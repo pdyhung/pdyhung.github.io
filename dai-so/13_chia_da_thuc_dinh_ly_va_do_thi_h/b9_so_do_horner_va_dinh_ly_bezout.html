@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ Horner và định lý Bézout · Đại số toàn tập</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch13_horner.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Chia đa thức, định lý và đồ thị hàm đa thức (phần 2) · Bài 9</div>
+<h1>Bài 9. Sơ đồ Horner và định lý Bézout <span class="en">(Horner scheme and the Bezout theorem)</span></h1>
+<p class="lead">Bài mở rộng theo chương trình Việt Nam: sơ đồ Horner là cách trình bày gọn việc chia đa thức cho x − a, định lý Bézout nối số dư với giá trị đa thức, và hệ quả quan trọng: nghiệm hữu tỉ của đa thức hệ số nguyên chỉ có thể là phân số p/q với p chia hết hệ số tự do, q chia hết hệ số cao nhất.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Thực hiện sơ đồ Horner để chia $P(x)$ cho $x-a$ và tính $P(a)$.</li><li>Phát biểu và dùng định lý Bézout; hệ quả về chia hết.</li><li>Lập danh sách các nghiệm hữu tỉ có thể có của đa thức hệ số nguyên và tìm nghiệm bằng Horner.</li><li>Phân tích đa thức bậc ba, bậc bốn thành nhân tử khi biết một nghiệm.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Tính $P(2)$ của $P(x)=2x^3-3x^2-3x+2$ theo cách thường: $2\cdot8-3\cdot4-3\cdot2+2=0$, phải làm ba phép nhân lũy thừa. Viết lại $P(x)=((2x-3)x-3)x+2$, ta chỉ cần lặp “nhân $x$ rồi cộng hệ số”: $2;\ 2\cdot2-3=1;\ 1\cdot2-3=-1;\ (-1)\cdot2+2=0$. Đó là sơ đồ Horner, và các số $2, 1, -1$ lại chính là hệ số của thương!</p><h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title"><b>Sơ đồ Horner</b> <span class="en">(Horner scheme)</span></div>
+<p>Để chia $P(x)=a_nx^n+\dots+a_0$ cho $x-a$: viết hàng hệ số $a_n,a_{n-1},\dots,a_0$. Đặt $b_{n-1}=a_n$ và $b_{k-1}=a_k+a\,b_k$ (nhân với $a$ rồi cộng hệ số kế tiếp). Khi đó thương $Q(x)=b_{n-1}x^{n-1}+\dots+b_0$ và số dư $r=a_0+a\,b_0=P(a)$.</p><table>
+<tr><th>Hệ số $P$</th><th>$a_n$</th><th>$a_{n-1}$</th><th>…</th><th>$a_0$</th></tr>
+<tr><td>Nhân $a$</td><td></td><td>$a\,b_{n-1}$</td><td>…</td><td>$a\,b_0$</td></tr>
+<tr><td>Kết quả</td><td>$b_{n-1}$</td><td>$b_{n-2}$</td><td>…</td><td>số dư $r$</td></tr>
+</table>
+</div><div class="box dinh-ly">
+<div class="box-title"><b>Định lý Bézout</b> <span class="en">(Bezout theorem)</span></div>
+<p>Số dư của phép chia $P(x)$ cho $x-a$ bằng $P(a)$. Hệ quả: $P(x)$ chia hết cho $x-a$ khi và chỉ khi $P(a)=0$, tức $a$ là nghiệm. (Đây là định lý phần dư ở bài 3, trong sách Việt Nam gọi là định lý Bézout.)</p>
+</div><div class="box dinh-ly">
+<div class="box-title">Định lý nghiệm hữu tỉ</div>
+<p>Cho $P(x)=a_nx^n+\dots+a_0$ có hệ số nguyên. Nếu phân số tối giản $\dfrac pq$ là nghiệm thì $p$ là ước của $a_0$ và $q$ là ước của $a_n$. Vì vậy nghiệm nguyên (khi $a_n=1$) là ước của hệ số tự do. Cách làm: liệt kê các ứng viên $\pm\dfrac pq$, thử bằng Horner, khi tìm được nghiệm thì chia để hạ bậc.</p>
+</div><div class="box dinh-nghia">
+<div class="box-title">Quy trình giải</div>
+<ul><li>Nếu $a_0=0$, đưa nhân tử $x$ ra ngoài.</li><li>Liệt kê ước $p$ của $a_0$ và ước $q$ của $a_n$; lập các số $\pm\dfrac pq$ (tối giản).</li><li>Thử lần lượt bằng sơ đồ Horner; số nào cho dư 0 là nghiệm.</li><li>Chia đa thức cho nhân tử vừa tìm và lặp lại với thương (bậc thấp hơn); bậc hai thì dùng công thức nghiệm.</li></ul>
+</div>
+<h2>3. Khám phá: máy Horner</h2><div data-widget="ch13_horner"  data-title="Sơ đồ Horner và nghiệm hữu tỉ" data-try="nhập hệ số của P(x) (đến bậc 4) và số a. Máy hiện hai hàng của sơ đồ Horner, thương, số dư, kiểm tra P(a), và liệt kê toàn bộ ứng viên nghiệm hữu tỉ p/q rồi cho biết ứng viên nào thật sự là nghiệm."></div><p>Trạng thái đầu: $P(x)=2x^3-3x^2-3x+2$, $a=2$ cho thương $2x^2+x-1$ và dư $0$; ba nghiệm hữu tỉ $2,\ -1,\ \dfrac12$.</p><h2>4. Ví dụ minh họa</h2><div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chia bằng Horner</div>
+<p>Chia $x^4-3x^3+2x-5$ cho $x-2$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hệ số $1,-3,0,2,-5$, $a=2$: $1$; $-3+2=-1$; $0-2=-2$; $2-4=-2$; $-5-4=-9$. Thương $x^3-x^2-2x-2$, dư $-9$. Kiểm tra: $P(2)=16-24+4-5=-9$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bézout, tìm tham số</div>
+<p>Tìm $m$ để $x^3+mx^2-2x-3$ chia hết cho $x+1$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chia hết khi $P(-1)=0$: $-1+m+2-3=m-2=0$, nên $m=2$. Kiểm tra bằng Horner với $a=-1$ và hệ số $1,2,-2,-3$: $1;\ 2-1=1;\ -2-1=-3;\ -3+3=0$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nghiệm hữu tỉ, hệ số đầu khác 1</div>
+<p>Giải $2x^3-3x^2-3x+2=0$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ước của $2$: $1,2$; ước của hệ số đầu $2$: $1,2$. Ứng viên: $\pm1,\pm2,\pm\tfrac12$ (sáu số). Thử $a=2$: dư $0$, thương $2x^2+x-1=(2x-1)(x+1)$. Vậy $P(x)=(x-2)(2x-1)(x+1)$, nghiệm $2,\ \tfrac12,\ -1$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nghiệm nguyên</div>
+<p>Giải $x^3-6x^2+11x-6=0$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ứng viên: ước của $6$: $\pm1,\pm2,\pm3,\pm6$. $P(1)=0$, Horner với $a=1$: $1,-5,6,0$, thương $x^2-5x+6=(x-2)(x-3)$. Vậy $P(x)=(x-1)(x-2)(x-3)$; nghiệm $1,2,3$ (tổng $6$, tích $6$ khớp với hệ thức Viète).</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 5. Không có nghiệm hữu tỉ</div>
+<p>Chứng tỏ $x^3-2$ không có nghiệm hữu tỉ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ứng viên: $\pm1,\pm2$. $P(1)=-1$, $P(-1)=-3$, $P(2)=6$, $P(-2)=-10$, không số nào là $0$. Vậy nghiệm duy nhất $\sqrt[3]{2}$ là số vô tỉ.</p>
+</details>
+</div><h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dùng $a$ của nhân tử $x-a$: chia cho $x+1$ thì $a=-1$.</li><li>Quên hạng tử 0 khi thiếu một bậc, khiến thương sai.</li><li>Chỉ liệt kê ước của hệ số tự do khi hệ số đầu khác $1$: phải xét cả phân số $\dfrac pq$.</li><li>Định lý nghiệm hữu tỉ chỉ áp dụng cho đa thức hệ số nguyên (nhân mẫu chung nếu cần).</li><li>Ứng viên chỉ là điều kiện cần: phải thử để biết có thật sự là nghiệm.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Số dư ở ô cuối của sơ đồ Horner (chia cho $x-a$) bằng</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $P(a)$</label>
+<label><input type="radio" name="q1" value="b"> $P(-a)$</label>
+<label><input type="radio" name="q1" value="c"> $a$</label>
+<label><input type="radio" name="q1" value="d"> hệ số tự do</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Định lý Bézout.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đa thức $P(x)$ chia hết cho $x-a$ khi</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $P(a)=0$</label>
+<label><input type="radio" name="q2" value="b"> $P(0)=a$</label>
+<label><input type="radio" name="q2" value="c"> $P(-a)=0$</label>
+<label><input type="radio" name="q2" value="d"> $a=0$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Số dư bằng 0.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tính $P(4)$ với $P(x)=x^3-6x^2+11x-6$ (có thể dùng Horner).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1;\ -6+4=-2;\ 11-8=3;\ -6+12=6$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ứng viên nghiệm hữu tỉ của $2x^3-3x^2-3x+2$ là</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> $\pm1,\pm2,\pm\tfrac12$</label>
+<label><input type="radio" name="q4" value="b"> $\pm1,\pm2$</label>
+<label><input type="radio" name="q4" value="c"> $\pm\tfrac12,\pm\tfrac13$</label>
+<label><input type="radio" name="q4" value="d"> $\pm1,\pm3$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>p thuộc {1; 2}, q thuộc {1; 2}.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Có bao nhiêu ứng viên nghiệm hữu tỉ của $2x^3-3x^2-3x+2$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Sáu số: $\pm1,\pm2,\pm\tfrac12$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tìm $m$ để $x^3+mx^2-2x-3$ chia hết cho $x+1$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P(-1)=m-2=0$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Nghiệm lớn nhất của $2x^3-3x^2-3x+2=0$ là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Các nghiệm $2,\tfrac12,-1$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>$x^3-6x^2+11x-6$ phân tích thành</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $(x-1)(x-2)(x-3)$</label>
+<label><input type="radio" name="q8" value="b"> $(x+1)(x+2)(x+3)$</label>
+<label><input type="radio" name="q8" value="c"> $(x-1)(x-6)(x+1)$</label>
+<label><input type="radio" name="q8" value="d"> $(x-2)(x^2-4x+3)+1$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nghiệm $1,2,3$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Horner: hạ hệ số đầu, nhân a rồi cộng; hàng kết quả là thương, ô cuối là số dư = P(a).</li><li>Bézout: P chia hết cho x − a khi và chỉ khi P(a) = 0.</li><li>Nghiệm hữu tỉ p/q của đa thức hệ số nguyên: p | a₀ và q | aₙ.</li><li>Tìm một nghiệm, chia để hạ bậc, lặp lại.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

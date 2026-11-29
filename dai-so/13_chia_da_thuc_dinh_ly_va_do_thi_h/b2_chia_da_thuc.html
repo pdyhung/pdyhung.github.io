@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chia đa thức · Đại số toàn tập</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch13_chia.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Chia đa thức, định lý và đồ thị hàm đa thức (phần 2) · Bài 2</div>
+<h1>Bài 2. Chia đa thức <span class="en">(Dividing polynomials)</span></h1>
+<p class="lead">Chia hai số tự nhiên bằng cách đặt tính là thao tác quen thuộc. Đa thức cũng chia được theo đúng khuôn đó. Khi số chia có dạng x − a còn có một sơ đồ ngắn gọn gọi là chia tổng hợp (sơ đồ Horner).</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Thực hiện phép chia đa thức theo cột (đặt tính) cho đa thức bậc nhất, bậc hai, đơn thức.</li><li>Dùng chia tổng hợp khi chia cho x − a, hiểu vì sao sơ đồ đó đúng.</li><li>Viết kết quả dạng thương cộng số dư chia cho số chia: P = D·Q + R.</li><li>Chia đa thức cho biểu thức bậc nhất không có hệ số đầu bằng 1, như 2x + 3.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Chia $157$ cho $12$: được thương $13$, dư $1$, tức $157 = 12\cdot 13 + 1$. Với đa thức cũng có phép chia có dư: chia $x^2+3x+5$ cho $x+1$ được thương $x+2$ và dư $3$, vì $(x+1)(x+2)+3 = x^2+3x+5$. Câu hỏi: làm sao tìm thương và số dư một cách có hệ thống?</p><h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Phép chia có dư</div>
+<p>Với đa thức $D(x)$ khác 0, mọi đa thức $P(x)$ đều viết được duy nhất dưới dạng $P(x) = D(x)\cdot Q(x) + R(x)$, trong đó bậc của <b>số dư</b> <span class="en">(remainder)</span> $R$ nhỏ hơn bậc của $D$. $Q$ là <b>thương</b> <span class="en">(quotient)</span>. Khi $R=0$ ta nói $D$ là ước của $P$ (chia hết). Cách viết khác: $\dfrac{P}{D} = Q + \dfrac{R}{D}$.</p>
+</div><div class="box dinh-nghia">
+<div class="box-title"><b>Chia đa thức đặt tính</b> <span class="en">(polynomial long division)</span></div>
+<ul><li>Sắp xếp cả hai đa thức theo lũy thừa giảm dần, thêm hạng tử 0 cho bậc bị thiếu (ví dụ $x^3 - 1$ viết là $x^3 + 0x^2 + 0x - 1$).</li><li>Lấy hạng tử đầu của số bị chia chia cho hạng tử đầu của số chia, được một hạng tử của thương.</li><li>Nhân hạng tử đó với toàn bộ số chia, rồi trừ (đổi dấu cả dòng).</li><li>Lặp lại với phần còn lại cho tới khi bậc của phần còn lại nhỏ hơn bậc số chia.</li></ul>
+</div><div class="box dinh-nghia">
+<div class="box-title"><b>Chia tổng hợp</b> <span class="en">(synthetic division)</span></div>
+<p>Khi số chia là $x - a$: viết các hệ số của $P$ (kể cả hệ số 0), hạ hệ số đầu xuống, rồi lặp lại: <b>nhân số vừa hạ với $a$, cộng vào hệ số kế tiếp</b>. Các số ở hàng kết quả là hệ số của thương (bậc thấp hơn $P$ một bậc), số cuối cùng là số dư. Chú ý dùng $a$, không phải $-a$: chia cho $x+2$ thì dùng $a=-2$.</p>
+</div><div class="box dinh-ly">
+<div class="box-title">Vì sao chia tổng hợp đúng</div>
+<p>Khi đặt tính chia $P$ cho $x - a$, hạng tử đầu của số chia là $x$ (hệ số 1) nên hệ số mới của thương chính là hệ số đầu của phần còn lại. Phép trừ $c - (\text{hệ số thương})\cdot(-a)$ chính là phép cộng $c + a\cdot(\text{hệ số thương})$. Như vậy hàng “nhân $a$ rồi cộng” là bản rút gọn của phép đặt tính, chỉ giữ lại các hệ số.</p>
+</div><div class="box dinh-nghia">
+<div class="box-title">Chia cho đơn thức và cho $x$</div>
+<p>Chia từng hạng tử cho đơn thức: $\dfrac{4x^3-6x^2+5x-2}{x} = 4x^2-6x+5-\dfrac{2}{x}$. Hạng tử $-\dfrac{2}{x}$ là “số dư” chia cho $x$. Tương tự $\dfrac{12x^3+8x^2-5x+7}{4x^2}=3x+2+\dfrac{-5x+7}{4x^2}$.</p>
+</div><div class="box dinh-nghia">
+<div class="box-title">Chia cho biểu thức bậc nhất $mx+n$</div>
+<p>Dùng đặt tính trực tiếp, hạng tử của thương lấy bằng (hạng tử đầu) : $m x$. Hoặc chia tổng hợp cho $x + \dfrac{n}{m}$ (tức $a = -\dfrac nm$) rồi <b>chia các hệ số thương cho $m$</b>; số dư không đổi.</p>
+</div>
+<h2>3. Khám phá: máy chia đa thức</h2><div data-widget="ch13_chia"  data-title="Chia đa thức từng bước" data-try="nhập hệ số của P(x) (đến bậc 4) và của D(x) (đến bậc 2). Máy in từng bước đặt tính, thương, số dư, kiểm tra Q·D + R = P tại một giá trị x, và với số chia bậc nhất còn hiện sơ đồ Horner."></div><p>Trạng thái đầu: $(2x^3-3x^2+4x-5):(x-2)$ cho thương $2x^2+x+6$ dư $7$ (Ví dụ 1).</p><h2>4. Ví dụ minh họa</h2><div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chia tổng hợp</div>
+<p>Chia $2x^3-3x^2+4x-5$ cho $x-2$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hệ số $2, -3, 4, -5$, $a = 2$. Hạ $2$; $-3+2\cdot2=1$; $4+2\cdot1=6$; $-5+2\cdot6=7$. Thương $2x^2+x+6$, dư $7$. Kiểm tra: $P(2)=16-12+8-5=7$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đặt tính, số chia bậc hai</div>
+<p>Chia $x^3+3x^2-4x+5$ cho $x^2+1$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hạng tử $x$: $x(x^2+1)=x^3+x$; còn $3x^2-5x+5$. Hạng tử $3$: $3(x^2+1)=3x^2+3$; còn $-5x+2$ (bậc 1, nhỏ hơn 2). Thương $x+3$, dư $-5x+2$, tức $\dfrac{P}{D}=x+3+\dfrac{-5x+2}{x^2+1}$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thiếu hạng tử, chia cho $x+2$</div>
+<p>Chia $x^4-3x^2+x+6$ cho $x+2$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hệ số $1, 0, -3, 1, 6$ (có hệ số $0$ của $x^3$), $a=-2$. Hạ $1$; $0+(-2)(1)=-2$; $-3+(-2)(-2)=1$; $1+(-2)(1)=-1$; $6+(-2)(-1)=8$. Thương $x^3-2x^2+x-1$, dư $8$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chia cho đơn thức</div>
+<p>Viết $\dfrac{12x^3+8x^2-5x+7}{4x^2}$ dưới dạng thương và dư.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chia từng hạng tử: $3x + 2 + \dfrac{-5x+7}{4x^2}$. Thương $3x+2$, dư $-5x+7$ (bậc 1 nhỏ hơn bậc 2 của $4x^2$).</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 5. Chia cho $2x+3$</div>
+<p>Chia $6x^2+x-7$ cho $2x+3$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đặt tính: $3x\cdot(2x+3)=6x^2+9x$, còn $-8x-7$; $-4(2x+3)=-8x-12$, còn $5$. Thương $3x-4$, dư $5$. Cách khác: chia tổng hợp với $a=-\dfrac32$ cho thương $6x-8$, dư $5$; chia hệ số cho $2$ được $3x-4$. Nhân lại: $(2x+3)(3x-4)+5=6x^2+x-7$.</p>
+</details>
+</div><h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quên hạng tử 0 khi thiếu một bậc: sơ đồ tổng hợp sẽ sai.</li><li>Chia cho $x+2$ mà dùng $a=2$: phải dùng $a=-2$.</li><li>Quên đổi dấu khi trừ trong phép đặt tính.</li><li>Chia tổng hợp chỉ dùng được cho $x-a$ (hoặc sau khi chia hệ số như ở Ví dụ 5).</li><li>Kết quả đúng phải thỏa P = D·Q + R với bậc R nhỏ hơn bậc D.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi chia $P(x)$ cho $x-3$ bằng sơ đồ tổng hợp, ta dùng số</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $3$</label>
+<label><input type="radio" name="q1" value="b"> $-3$</label>
+<label><input type="radio" name="q1" value="c"> $1$</label>
+<label><input type="radio" name="q1" value="d"> $P(3)$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$x-3=x-a$ với $a=3$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi chia cho đa thức bậc hai, số dư có bậc</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> luôn bằng 2</label>
+<label><input type="radio" name="q2" value="b"> nhỏ hơn 2</label>
+<label><input type="radio" name="q2" value="c"> lớn hơn 2</label>
+<label><input type="radio" name="q2" value="d"> bằng bậc số bị chia</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Số dư phải có bậc nhỏ hơn bậc số chia.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tìm số dư khi chia $x^3-4x^2+x+7$ cho $x-3$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Hạ $1$; $-4+3=-1$; $1-3=-2$; $7-6=1$. Số dư $1$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-2" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chia $x^4-3x^2+x+6$ cho $x+2$. Hệ số của $x^2$ trong thương là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Thương $x^3-2x^2+x-1$ nên hệ số là $-2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>$\dfrac{12x^3-8x^2+6x-5}{2x}$ bằng</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> $6x^2-4x+3-\dfrac{5}{2x}$</label>
+<label><input type="radio" name="q5" value="b"> $6x^2-4x+3-5$</label>
+<label><input type="radio" name="q5" value="c"> $6x^3-4x^2+3x-\dfrac{5}{2}$</label>
+<label><input type="radio" name="q5" value="d"> $6x^2-8x^2+3x-\dfrac{5}{2x}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chia từng hạng tử cho $2x$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tìm số dư khi chia $6x^2+x-7$ cho $2x+3$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Số dư là $P\left(-\tfrac32\right)=13{,}5-1{,}5-7=5$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-3" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khi chia $x^3+3x^2-4x+5$ cho $x^2+1$ ta được dư $R(x)$. Tính $R(1)$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R(x)=-5x+2$ nên $R(1)=-3$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Kết quả của $(x^3-1):(x-1)$ là</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $x^2+x+1$, dư $0$</label>
+<label><input type="radio" name="q8" value="b"> $x^2-x+1$, dư $0$</label>
+<label><input type="radio" name="q8" value="c"> $x^2+1$, dư $-1$</label>
+<label><input type="radio" name="q8" value="d"> $x^2+x+1$, dư $-2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ số $1,0,0,-1$, $a=1$: $1,1,1,0$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>P = D·Q + R với bậc R nhỏ hơn bậc D; R = 0 là chia hết.</li><li>Đặt tính: lấy hạng tử đầu chia hạng tử đầu, nhân với số chia, trừ, lặp lại; nhớ thêm hạng tử 0.</li><li>Chia tổng hợp cho x − a: hạ, nhân a, cộng; số cuối là số dư.</li><li>Chia cho mx + n: chia tổng hợp cho x + n/m rồi chia hệ số thương cho m.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

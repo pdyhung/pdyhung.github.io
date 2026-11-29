@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình hóa bằng dãy số và dãy số tổng quát · Đại số toàn tập</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch04_truy_hoi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Dãy số, cấp số cộng và cấp số nhân · Bài 4</div>
+<h1>Bài 4. Mô hình hóa bằng dãy số và dãy số tổng quát <span class="en">(Modelling with sequences and general sequences)</span></h1>
+<p class="lead">Nhiều hiện tượng trong đời sống (lãi suất, dân số, trả góp, xếp hàng) diễn ra theo từng bước rời rạc nên mô tả được bằng dãy số. Bài này nói về dãy số tổng quát, cách tính theo công thức truy hồi và cách lập mô hình.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu các cách cho một dãy số: liệt kê, công thức tổng quát, công thức truy hồi, mô tả bằng lời.</li><li>Tính các số hạng của dãy cho bằng công thức truy hồi (kể cả khi cần hai số hạng trước).</li><li>Nhận biết tình huống tăng đều (cấp số cộng) và tăng theo tỉ lệ (cấp số nhân) và lập công thức.</li><li>Giải bài toán lời văn bằng dãy số: lãi suất, dân số, hàng ghế, nợ trả dần.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Gửi 100 triệu đồng vào ngân hàng với lãi suất 6% một năm, tiền lãi nhập vào gốc. Sau năm 1 có 106 triệu; sau năm 2 có 106 · 1,06 = 112,36 triệu; … Mỗi năm, số tiền là số tiền năm trước nhân 1,06. Một dãy số được sinh ra từ một quy tắc lặp lại như vậy.</p><h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Ba cách cho một dãy số</div>
+<table>
+<tr><th>Cách cho</th><th>Ví dụ</th><th>Ưu điểm</th></tr>
+<tr><td>Liệt kê (một vài số hạng)</td><td>$1; 4; 9; 16; \dots$</td><td>trực quan, nhưng chưa đủ xác định</td></tr>
+<tr><td>Công thức tổng quát (tường minh)</td><td>$u_n = n^2$</td><td>tính ngay $u_{100}$</td></tr>
+<tr><td><b>Công thức truy hồi</b> <span class="en">(recursive formula)</span></td><td>$u_1 = 1$, $u_n = u_{n-1} + 2n - 1$</td><td>tự nhiên với quy tắc lặp lại</td></tr>
+</table><p>Cũng có thể mô tả bằng lời, như “$u_n$ là số nguyên tố thứ $n$”. Chỉ số có thể bắt đầu từ $0$ nếu bài toán có “thời điểm đầu” (ví dụ năm gửi tiền đầu tiên).</p>
+</div><div class="box dinh-ly">
+<div class="box-title">Tính số hạng theo công thức truy hồi</div>
+<p>Thay lần lượt: từ $u_1$ tính $u_2$, từ $u_2$ tính $u_3$, … Tuyệt đối không bỏ bước. Có công thức cần hai số hạng trước (như <b>dãy Fibonacci</b> <span class="en">(Fibonacci sequence)</span>: $u_1 = u_2 = 1$, $u_n = u_{n-1} + u_{n-2}$); khi đó phải cho đủ hai số hạng đầu.</p>
+</div><div class="box dinh-ly">
+<div class="box-title">Hai mô hình cơ bản và mô hình hỗn hợp</div>
+<table>
+<tr><th>Tình huống</th><th>Dãy số</th><th>Công thức</th></tr>
+<tr><td>Tăng (giảm) một lượng cố định mỗi bước</td><td>cấp số cộng</td><td>$u_n = u_{n-1} + d$, $u_n = u_1 + (n-1)d$</td></tr>
+<tr><td>Tăng (giảm) theo tỉ lệ phần trăm cố định</td><td>cấp số nhân</td><td>$u_n = q\,u_{n-1}$ với $q = 1 + \dfrac{r}{100}$, $u_n = u_1 q^{n-1}$</td></tr>
+<tr><td>Vừa nhân vừa cộng (trả góp, thuốc trong cơ thể)</td><td>hỗn hợp</td><td>$u_n = a\,u_{n-1} + b$</td></tr>
+</table><p>Tăng $3\%$ nghĩa là nhân $1{,}03$; giảm $10\%$ nghĩa là nhân $0{,}9$.</p>
+</div><h2>3. Khám phá: tính từng bước một dãy truy hồi</h2><div data-widget="ch04_truy_hoi"  data-title="Máy tính dãy truy hồi" data-try="chọn dạng công thức, nhập u₁, a, b rồi kéo n. Bảng bên dưới ghi từng bước thay số. Thử a = 1 (cấp số cộng), b = 0 (cấp số nhân), hoặc dạng cần hai số hạng trước (Fibonacci)."></div><p>Trạng thái đầu: $u_1 = 2$, $u_n = 3u_{n-1} - 1$, tính đến $u_5 = 122$ (Ví dụ 1).</p><h2>4. Ví dụ minh họa</h2><div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tính theo truy hồi</div>
+<p>Cho $u_1 = 2$, $u_n = 3u_{n-1} - 1$. Tính $u_5$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$u_2 = 3 \cdot 2 - 1 = 5$; $u_3 = 3 \cdot 5 - 1 = 14$; $u_4 = 3 \cdot 14 - 1 = 41$; $u_5 = 3 \cdot 41 - 1 = 122$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 2. Truy hồi hai bước</div>
+<p>Cho $u_1 = 1$, $u_2 = 1$, $u_n = u_{n-1} + u_{n-2}$. Tính $u_8$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dãy: $1; 1; 2; 3; 5; 8; 13; 21$. Vậy $u_8 = 21$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mô hình tăng theo phần trăm</div>
+<p>a) Một xưởng sản xuất 5000 sản phẩm trong tháng 1, mỗi tháng sau tăng 3% so với tháng trước. Tháng 6 sản xuất bao nhiêu sản phẩm? b) Gửi 100 triệu đồng, lãi kép 6% một năm. Sau 5 năm có bao nhiêu triệu đồng?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>a) $u_1 = 5000$, $q = 1{,}03$: $u_6 = 5000 \cdot 1{,}03^5 \approx 5796{,}37$ (sản phẩm), làm tròn khoảng $5796$.</p><p>b) Số tiền sau $n$ năm là $A_n = 100 \cdot 1{,}06^n$; $A_5 = 100 \cdot 1{,}06^5 \approx 133{,}82$ triệu đồng.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 4. Từ công thức tổng quát</div>
+<p>Cho $u_n = n^2 - 3n$. Tính $u_5$ và tìm $n$ để $u_n = 40$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$u_5 = 25 - 15 = 10$. $n^2 - 3n = 40 \Rightarrow n^2 - 3n - 40 = 0 \Rightarrow (n - 8)(n + 5) = 0$; chỉ nhận $n = 8$ vì $n$ là số nguyên dương.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 5. Nợ trả dần</div>
+<p>Một khoản nợ 100 triệu đồng, mỗi tháng tính lãi 1% rồi người vay trả 10 triệu đồng. Gọi $u_n$ là số dư nợ (triệu đồng) sau $n$ tháng. Lập công thức truy hồi và tính $u_3$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$u_0 = 100$ và $u_n = 1{,}01\,u_{n-1} - 10$ (nhân $1{,}01$ vì lãi, trừ $10$ vì trả). Khi đó $u_1 = 91$; $u_2 \approx 81{,}91$; $u_3 \approx 72{,}7291$ triệu đồng. Đây là dãy hỗn hợp, không phải cấp số cộng hay nhân.</p>
+</details>
+</div><h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tăng $3\%$ là nhân $1{,}03$, không phải cộng $0{,}03$; giảm $10\%$ là nhân $0{,}9$, không phải trừ $10$.</li><li>Với công thức truy hồi, mỗi số hạng cần số hạng trước: phải tính tuần tự, không thay $n$ vào một vế như công thức tổng quát.</li><li>Đọc kỹ chỉ số bắt đầu (từ 0 hay từ 1); “sau n bước” khác với “số hạng thứ n”.</li><li>Nếu bài cho hai số hạng đầu thì công thức truy hồi mới đủ để tính tiếp.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cho $u_1 = 4$, $u_n = u_{n-1} - 3$. Giá trị $u_3$ là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $-2$</label>
+<label><input type="radio" name="q1" value="b"> $1$</label>
+<label><input type="radio" name="q1" value="c"> $-5$</label>
+<label><input type="radio" name="q1" value="d"> $7$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$u_2 = 1$, $u_3 = 1 - 3 = -2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cho $u_n = 2^n - 1$. Giá trị $u_4$ là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $7$</label>
+<label><input type="radio" name="q2" value="b"> $15$</label>
+<label><input type="radio" name="q2" value="c"> $16$</label>
+<label><input type="radio" name="q2" value="d"> $9$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$2^4 - 1 = 15$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="47" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $u_1 = 2$, $u_n = 2u_{n-1} + 1$. Tính $u_5$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2; 5; 11; 23; 47$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="18" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $u_1 = 1$, $u_2 = 3$, $u_n = u_{n-1} + u_{n-2}$. Tính $u_6$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1; 3; 4; 7; 11; 18$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $u_n = n^2 - 3n$. Tìm số nguyên dương $n$ sao cho $u_n = 40$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n^2 - 3n - 40 = 0 \Rightarrow n = 8$ (loại $n = -5$).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="53060.4" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dân số một thị trấn là 50000 người, mỗi năm tăng 2%. Sau 3 năm dân số khoảng bao nhiêu người (làm tròn đến hàng phần mười)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$50000 \cdot 1{,}02^3 \approx 53060{,}4$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="729.0000000000001" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Một bể có 1000 lít nước, mỗi giờ lượng nước giảm 10% so với giờ trước. Sau 3 giờ còn bao nhiêu lít?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1000 \cdot 0{,}9^3 = 729$ lít.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tình huống nào được mô hình bằng cấp số cộng?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Số vi khuẩn nhân đôi sau mỗi giờ</label>
+<label><input type="radio" name="q8" value="b"> Mỗi tháng gửi thêm đúng 5 triệu đồng vào hộp tiết kiệm không lãi</label>
+<label><input type="radio" name="q8" value="c"> Giá xe giảm 8% mỗi năm</label>
+<label><input type="radio" name="q8" value="d"> Số tiền gửi có lãi kép 5% một năm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cộng thêm một lượng cố định mỗi bước là cấp số cộng; các tình huống còn lại là nhân với một hệ số cố định.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Dãy số cho bằng liệt kê, công thức tổng quát, công thức truy hồi hoặc lời mô tả.</li><li>Công thức truy hồi: tính tuần tự từng số hạng, cần đủ số hạng đầu.</li><li>Tăng cố định: cấp số cộng; tăng $r\%$: cấp số nhân với $q = 1 + \dfrac{r}{100}$; vừa nhân vừa cộng: $u_n = a u_{n-1} + b$.</li><li>Lập mô hình: xác định số hạng đầu, quy tắc đi từ bước này sang bước sau, rồi tính hoặc tìm công thức.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

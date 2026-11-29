@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma trận như phép biến đổi · Đại số toàn tập</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch24_bien_doi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 24 · Ma trận · Bài 6</div>
+<h1>Bài 6. Ma trận như phép biến đổi <span class="en">(Matrices as transformations)</span></h1>
+<p class="lead">Một ma trận có thể xem như một “máy” biến mỗi vectơ thành một vectơ mới: quay, đối xứng, phóng to, kéo nghiêng. Nhìn ma trận bằng hình học, ta hiểu vì sao phép nhân ma trận có quy tắc kỳ lạ như vậy.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính ảnh của vectơ và của đa giác qua phép biến đổi cho bởi ma trận, kể cả vectơ 3 và 4 chiều.</li><li>Hiểu hai cột của ma trận là ảnh của hai vectơ cơ sở $\vec{i}$, $\vec{j}$.</li><li>Viết ma trận từ hình ảnh của phép biến đổi và đọc phép biến đổi từ ma trận.</li><li>Nhận biết các phép quay, đối xứng, giãn, trượt, chiếu bằng ma trận.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Khi phóng to một hình trên màn hình hay xoay nó, máy tính tính tọa độ mới của từng đỉnh bằng cách nhân một ma trận nhỏ với tọa độ cũ. Ví dụ, ma trận $\begin{pmatrix}2 & 0 \\ 0 & 2\end{pmatrix}$ nhân mọi tọa độ với $2$: hình to gấp đôi.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Ma trận biến đổi vectơ</div>
+<p>Với $M = \begin{pmatrix}a & b \\ c & d\end{pmatrix}$ và vectơ $v = (x; y)$ viết dạng cột, ảnh của $v$ là</p>$$Mv = \begin{pmatrix}a & b \\ c & d\end{pmatrix}\begin{pmatrix}x \\ y\end{pmatrix} = \begin{pmatrix}ax + by \\ cx + dy\end{pmatrix}.$$<p>Phép biến đổi này giữ gốc $O$ cố định, biến đường thẳng thành đường thẳng và là <b>tuyến tính</b>: $M(u + v) = Mu + Mv$.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Hai cột là ảnh của vectơ cơ sở</div>
+<p>Vì $\begin{pmatrix}a & b \\ c & d\end{pmatrix}\begin{pmatrix}1 \\ 0\end{pmatrix} = \begin{pmatrix}a \\ c\end{pmatrix}$ và $\begin{pmatrix}a & b \\ c & d\end{pmatrix}\begin{pmatrix}0 \\ 1\end{pmatrix} = \begin{pmatrix}b \\ d\end{pmatrix}$, nên <b>cột 1 là ảnh của $\vec{i} = (1; 0)$, cột 2 là ảnh của $\vec{j} = (0; 1)$</b>. Biết ảnh của $\vec{i}$ và $\vec{j}$ là biết cả ma trận.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Một số ma trận quen thuộc</div>
+<table>
+<tr><th>Ma trận</th><th>Phép biến đổi</th></tr>
+<tr><td>$\begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix}$</td><td>đồng nhất (không đổi)</td></tr>
+<tr><td>$\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$</td><td>quay $90^{\circ}$ ngược chiều kim đồng hồ quanh $O$</td></tr>
+<tr><td>$\begin{pmatrix}1 & 0 \\ 0 & -1\end{pmatrix}$</td><td>đối xứng qua trục hoành $Ox$</td></tr>
+<tr><td>$\begin{pmatrix}-1 & 0 \\ 0 & 1\end{pmatrix}$</td><td>đối xứng qua trục tung $Oy$</td></tr>
+<tr><td>$\begin{pmatrix}k & 0 \\ 0 & k\end{pmatrix}$</td><td>phóng to (thu nhỏ) tỉ số $k$</td></tr>
+<tr><td>$\begin{pmatrix}1 & 1 \\ 0 & 1\end{pmatrix}$</td><td>biến dạng trượt (shear)</td></tr>
+<tr><td>$\begin{pmatrix}1 & 0 \\ 0 & 0\end{pmatrix}$</td><td>chiếu lên trục hoành</td></tr>
+</table>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Biến đổi đa giác; không gian nhiều chiều</div>
+<p>Để biến đổi đa giác, nhân $M$ với từng đỉnh; có thể xếp các đỉnh thành các cột của một ma trận $V$ rồi tính $MV$ một lần. Với vectơ 3 chiều, dùng ma trận $3 \times 3$; với vectơ 4 chiều, dùng ma trận $4 \times 4$. Quy tắc dòng nhân cột không đổi. Kỹ thuật <b>tọa độ thuần nhất</b> <span class="en">(homogeneous coordinates)</span> thêm một tọa độ $1$ để biểu diễn cả phép tịnh tiến bằng ma trận.</p>
+</div>
+<h2>3. Khám phá: nhìn ma trận như phép biến đổi</h2><div data-widget="ch24_bien_doi"  data-title="Ảnh của hình qua ma trận" data-try="kéo thanh trượt a, b, c, d (hoặc gõ số), hoặc chọn phép biến đổi mẫu. Mũi tên xanh lục là ảnh của i (cột 1), mũi tên tím là ảnh của j (cột 2). Kéo điểm P xem ảnh P′ của nó. Theo dõi định thức và diện tích."></div><p>Trạng thái đầu: $M = I$ nên ảnh trùng hình gốc. Chọn “Quay 90°” để thấy Ví dụ 5.</p>
+<h2>4. Ví dụ minh họa</h2><div class="box vi-du">
+<div class="box-title">Ví dụ 1. Biến đổi một vectơ</div>
+<p>Cho $M = \begin{pmatrix}2 & 0 \\ 1 & 3\end{pmatrix}$ và $v = (4; -1)$. Tìm $Mv$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$Mv = \begin{pmatrix}2 \cdot 4 + 0 \cdot (-1) \\ 1 \cdot 4 + 3 \cdot (-1)\end{pmatrix} = \begin{pmatrix}8 \\ 1\end{pmatrix}$, tức ảnh là điểm $(8; 1)$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 2. Biến đổi đa giác</div>
+<p>Tam giác có các đỉnh $(0; 0)$, $(2; 0)$, $(0; 3)$. Tìm ảnh của nó qua $M = \begin{pmatrix}1 & 1 \\ 0 & 1\end{pmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ma trận các đỉnh $V = \begin{pmatrix}0 & 2 & 0 \\ 0 & 0 & 3\end{pmatrix}$. $MV = \begin{pmatrix}0 & 2 & 3 \\ 0 & 0 & 3\end{pmatrix}$. Ảnh là tam giác $(0; 0)$, $(2; 0)$, $(3; 3)$: đáy giữ nguyên, đỉnh trên bị kéo sang phải.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 3. Vectơ 3 chiều và 4 chiều</div>
+<p>Tính $\begin{pmatrix}1 & 0 & 2 \\ 0 & 1 & -1 \\ 2 & 0 & 1\end{pmatrix}\begin{pmatrix}1 \\ 2 \\ 3\end{pmatrix}$. Tính ảnh của $(5; 5; 5; 1)$ qua $T = \begin{pmatrix}1 & 0 & 0 & 1 \\ 0 & 1 & 0 & 2 \\ 0 & 0 & 1 & 3 \\ 0 & 0 & 0 & 1\end{pmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phép đầu: $(1 + 6;\ 2 - 3;\ 2 + 3) = (7; -1; 5)$. Phép sau: $(5 + 1;\ 5 + 2;\ 5 + 3;\ 1) = (6; 7; 8; 1)$, tức điểm $(5; 5; 5)$ được tịnh tiến thêm $(1; 2; 3)$ nhờ tọa độ thuần nhất.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 4. Ma trận từ hình ảnh</div>
+<p>Phép biến đổi đưa $\vec{i}$ thành $(2; 1)$ và $\vec{j}$ thành $(-1; 3)$. Viết ma trận và tìm ảnh của $(3; 2)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hai ảnh làm hai cột: $M = \begin{pmatrix}2 & -1 \\ 1 & 3\end{pmatrix}$. Ảnh của $(3; 2)$: $3 \cdot (2; 1) + 2 \cdot (-1; 3) = (4; 9)$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 5. Đọc phép biến đổi từ ma trận</div>
+<p>Ma trận $\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$ làm gì với $\vec{i}$, $\vec{j}$ và điểm $(2; 1)$?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cột 1: $\vec{i} \to (0; 1)$; cột 2: $\vec{j} \to (-1; 0)$. Đó là phép quay $90^{\circ}$ ngược chiều kim đồng hồ. Điểm $(2; 1) \to (0 \cdot 2 - 1 \cdot 1;\ 1 \cdot 2 + 0 \cdot 1) = (-1; 2)$.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Viết vectơ dạng <b>cột</b> và nhân ma trận ở <b>bên trái</b>: $Mv$ (không phải $vM$).</li><li>Cột của ma trận (không phải hàng) là ảnh của $\vec{i}$, $\vec{j}$; dễ viết nhầm khi chuyển từ hình sang số.</li><li>Mọi phép biến đổi bằng ma trận $2 \times 2$ giữ cố định gốc $O$; tịnh tiến cần thêm tọa độ thuần nhất.</li><li>Nhân hai ma trận ứng với thực hiện hai phép biến đổi liên tiếp, phép bên phải tác dụng trước.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="num" data-answer="8" data-tol="0.01">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cho $M = \begin{pmatrix}2 & 0 \\ 1 & 3\end{pmatrix}$, $v = (4; -1)$. Hoành độ của $Mv$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2 \cdot 4 + 0 \cdot (-1) = 8$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Ảnh của $\vec{i} = (1; 0)$ qua ma trận $\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$ là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $(1; 0)$</label>
+<label><input type="radio" name="q2" value="b"> $(0; 1)$</label>
+<label><input type="radio" name="q2" value="c"> $(0; -1)$</label>
+<label><input type="radio" name="q2" value="d"> $(-1; 0)$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Là cột 1 của ma trận: $(0; 1)$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tam giác có đỉnh $(0; 0)$, $(2; 0)$, $(0; 3)$ qua $M = \begin{pmatrix}1 & 1 \\ 0 & 1\end{pmatrix}$. Hoành độ ảnh của đỉnh $(0; 3)$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1 \cdot 0 + 1 \cdot 3 = 3$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ma trận của phép đối xứng qua trục hoành là</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> $\begin{pmatrix}1 & 0 \\ 0 & -1\end{pmatrix}$</label>
+<label><input type="radio" name="q4" value="b"> $\begin{pmatrix}-1 & 0 \\ 0 & 1\end{pmatrix}$</label>
+<label><input type="radio" name="q4" value="c"> $\begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix}$</label>
+<label><input type="radio" name="q4" value="d"> $\begin{pmatrix}-1 & 0 \\ 0 & -1\end{pmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\vec{i} = (1; 0)$ giữ nguyên, $\vec{j} = (0; 1) \to (0; -1)$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tính $\begin{pmatrix}1 & 0 & 2 \\ 0 & 1 & -1 \\ 2 & 0 & 1\end{pmatrix}\begin{pmatrix}1 \\ 2 \\ 3\end{pmatrix}$ rồi cộng ba tọa độ của kết quả.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Kết quả $(7; -1; 5)$, tổng $= 11$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dùng $T = \begin{pmatrix}1 & 0 & 3 \\ 0 & 1 & -2 \\ 0 & 0 & 1\end{pmatrix}$ (tịnh tiến $(3; -2)$ trong tọa độ thuần nhất) cho điểm $(5; 4; 1)$. Tính tổng hoành độ và tung độ ảnh.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Ảnh $(8; 2; 1)$, tổng $= 10$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Phép biến đổi đưa $\vec{i} \to (2; 1)$, $\vec{j} \to (-1; 3)$. Tung độ ảnh của $(3; 2)$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3 \cdot 1 + 2 \cdot 3 = 9$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phép biến đổi giãn gấp 3 lần theo phương $Ox$ và giữ nguyên theo phương $Oy$ có ma trận</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $\begin{pmatrix}3 & 0 \\ 0 & 1\end{pmatrix}$</label>
+<label><input type="radio" name="q8" value="b"> $\begin{pmatrix}1 & 0 \\ 0 & 3\end{pmatrix}$</label>
+<label><input type="radio" name="q8" value="c"> $\begin{pmatrix}3 & 0 \\ 0 & 3\end{pmatrix}$</label>
+<label><input type="radio" name="q8" value="d"> $\begin{pmatrix}0 & 3 \\ 1 & 0\end{pmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\vec{i} \to (3; 0)$, $\vec{j} \to (0; 1)$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ma trận $M$ biến vectơ cột $v$ thành $Mv$; có thể áp dụng cho đa giác (từng đỉnh) và vectơ nhiều chiều.</li><li>Hai cột của $M$ là ảnh của $\vec{i}$ và $\vec{j}$.</li><li>Quay, đối xứng, giãn, trượt, chiếu đều có ma trận $2 \times 2$ riêng.</li><li>Tọa độ thuần nhất cho phép biểu diễn cả phép tịnh tiến bằng ma trận.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
