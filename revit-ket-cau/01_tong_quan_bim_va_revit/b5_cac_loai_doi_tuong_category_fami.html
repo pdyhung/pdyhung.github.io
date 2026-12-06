@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Các loại đối tượng: Category, Family, Type, Instance · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch01_doi_tuong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Tổng quan BIM và Revit · Bài 5</div>
+<h1>Bài 5. Các loại đối tượng: Category, Family, Type, Instance <span class="en">(Category, Family, Type, Instance)</span></h1>
+<p class="lead">Mọi thứ trong Revit được xếp theo bốn tầng: Category, Family, Type, Instance. Hiểu bốn tầng này là hiểu vì sao sửa một kích thước lại làm đổi cả chục cột.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Category, Family, Type, Instance.</li><li>Phân biệt System family, Loadable family và In-place family.</li><li>Biết tham số nào là Type, tham số nào là Instance.</li><li>Tạo Type mới bằng Duplicate thay vì sửa Type có sẵn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn sửa b của cột C1 từ 220 thành 300 trong Edit Type. Kết quả: cả 20 cột C1 trong dự án đều to ra, dù bạn chỉ muốn sửa một cột. Đó không phải lỗi mà là cách Revit tổ chức đối tượng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<table>
+<tr><th>Tầng</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+<tr><td><b>Nhóm đối tượng</b> <span class="en">(Category)</span></td><td>Nhóm lớn do Revit định nghĩa sẵn, không tạo thêm được</td><td>Structural Columns, Structural Framing (dầm), Floors, Structural Foundations, Structural Rebar</td></tr>
+<tr><td><b>Họ đối tượng</b> <span class="en">(Family)</span></td><td>Một họ có cùng hình dạng, khác kích thước</td><td>M_Concrete-Rectangular-Column</td></tr>
+<tr><td><b>Kiểu</b> <span class="en">(Type)</span></td><td>Một bộ giá trị tham số Type cụ thể</td><td>C1 220×220, C2 220×300</td></tr>
+<tr><td><b>Đối tượng</b> <span class="en">(Instance)</span></td><td>Từng đối tượng đặt trong mô hình</td><td>Cột tại trục 1-A, tầng 1</td></tr>
+</table>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b5_category_family_tree.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch01/b5_category_family_tree.jpg" width="1280" height="720" loading="lazy" alt="Project Browser ▸ Families: mỗi Category (Doors, Ducts...) chứa các Family, mỗi Family có các Type (kích thước)." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Project Browser ▸ Families: mỗi Category (Doors, Ducts...) chứa các Family, mỗi Family có các Type (kích thước). <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=GtypW2o9yz8&amp;t=77s" target="_blank" rel="noopener">Inayah BIM Academy English</a>, 1:17)</span></figcaption></figure>
+<div class="box dinh-nghia">
+<div class="box-title">Ba loại family</div>
+<ul>
+<li><b>Family hệ thống</b> <span class="en">(System family)</span>: có sẵn trong dự án, không lưu ra .rfa: sàn, tường, Level, Grid, kiểu thanh thép (Rebar Bar).</li>
+<li><b>Family nạp được</b> <span class="en">(Loadable family)</span>: tệp .rfa riêng, nạp bằng Load Family: cột, dầm, móng đơn, đài cọc, ký hiệu, tag.</li>
+<li><b>Family tại chỗ</b> <span class="en">(In-place family)</span>: dựng trực tiếp trong dự án cho đối tượng đặc biệt, dùng một lần (<b class="menu">Structure ▸ Component ▸ Model In-Place</b>).</li>
+</ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Tham số Type và tham số Instance</div>
+<p><b>Type</b> (Edit Type): áp dụng cho mọi Instance cùng Type, ví dụ b, h của cột; vật liệu của kiểu sàn. <b>Instance</b> (Properties): riêng từng đối tượng, ví dụ Base Level, Top Level, Base Offset, Top Offset, Comments.</p><p>Muốn có kích thước mới: chọn Type gần giống → <b>Edit Type ▸ Duplicate</b> → đặt tên (ví dụ "C3 300×300") → sửa b, h. Không sửa thẳng Type đang dùng ở nơi khác.</p>
+</div>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b5_category_family_type.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch01/b5_category_family_type.jpg" width="1280" height="720" loading="lazy" alt="Di chuột vào một đối tượng, tooltip hiện đúng dạng Category : Family : Type (ví dụ Ducts : Rectangular Duct : Default)." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Di chuột vào một đối tượng, tooltip hiện đúng dạng Category : Family : Type (ví dụ Ducts : Rectangular Duct : Default). <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=GtypW2o9yz8&amp;t=245s" target="_blank" rel="noopener">Inayah BIM Academy English</a>, 4:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b5_rds_type_properties.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch01/b5_rds_type_properties.jpg" width="1152" height="756" loading="lazy" alt="Chọn một đối tượng (ở đây là lưới trục Grid): bảng Properties bên trái là tham số Instance; Edit Type mở Type Properties với Family, Type và các tham số Type." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Chọn một đối tượng (ở đây là lưới trục Grid): bảng Properties bên trái là tham số Instance; Edit Type mở Type Properties với Family, Type và các tham số Type. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 2, 58:01)</span></figcaption></figure>
+
+<h2>3. Khám phá: sửa Type và sửa Instance</h2>
+<div data-widget="ch01_doi_tuong"  data-title="Sáu cột, hai Type C1 và C2" data-try="đổi b của Type C1 thành 300 và xem cả 3 cột C1 đổi theo; sau đó chọn cột 2-B, đổi Top Offset thành 600: chỉ cột đó cao lên. Đổi Type của cột 1-A sang C2 để thấy số Instance thay đổi."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Xếp tầng</div>
+<p>Cho: "Structural Framing", "M_Concrete-Rectangular Beam", "D1 220×400", "dầm trục B nhịp 1–2 tầng 2". Mỗi cụm thuộc tầng nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Category: Structural Framing. Family: M_Concrete-Rectangular Beam. Type: D1 220×400. Instance: dầm trục B nhịp 1–2 tầng 2.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tổng thể tích theo Type</div>
+<p>Mô hình có 3 cột C1 220×220 và 3 cột C2 220×300, cùng cao 3,6 m. Tính tổng thể tích cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V = 3\cdot 0{,}22\cdot 0{,}22\cdot 3{,}6 + 3\cdot 0{,}22\cdot 0{,}3\cdot 3{,}6 \approx 1{,}236$ m³. Widget ở trạng thái đầu hiện đúng giá trị này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chỉ sửa một cột</div>
+<p>Cột góc 1-A cần tiết diện 300×300, các cột C1 khác giữ nguyên. Làm thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chọn cột 1-A → Edit Type → <b>Duplicate</b>, đặt tên "C3 300×300", sửa b = h = 300 → OK. Cột 1-A chuyển sang Type C3; các cột C1 khác không đổi. Nếu sửa thẳng C1 thì mọi cột C1 đều đổi.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đặt tên Type có kích thước (D1 220×400) để đọc được ngay trên Type Selector và bảng thống kê.</li><li>Category quyết định đối tượng được thống kê, lọc, ẩn hiện ở đâu: dầm vẽ bằng family cột sẽ không vào bảng thống kê dầm.</li><li>Xóa Type đang dùng sẽ xóa luôn các Instance của nó; dùng Purge Unused cho Type không dùng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dầm kết cấu trong Revit thuộc Category nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Structural Framing</label>
+<label><input type="radio" name="q1" value="b"> Structural Columns</label>
+<label><input type="radio" name="q1" value="c"> Floors</label>
+<label><input type="radio" name="q1" value="d"> Generic Models</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm = Structural Framing.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đối tượng nào là System family?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Sàn (Floor)</label>
+<label><input type="radio" name="q2" value="b"> Cột bê tông chữ nhật</label>
+<label><input type="radio" name="q2" value="c"> Móng đơn</label>
+<label><input type="radio" name="q2" value="d"> Ký hiệu mặt cắt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sàn, tường, Level, Grid là family hệ thống.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tham số nào là tham số Instance của cột?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Top Offset</label>
+<label><input type="radio" name="q3" value="b"> b</label>
+<label><input type="radio" name="q3" value="c"> h</label>
+<label><input type="radio" name="q3" value="d"> Vật liệu của Type</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Top Offset riêng từng cột.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Sửa h của Type C2 từ 300 thành 400. Điều gì xảy ra?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Mọi cột thuộc C2 đổi theo</label>
+<label><input type="radio" name="q4" value="b"> Chỉ cột đang chọn đổi</label>
+<label><input type="radio" name="q4" value="c"> Không cột nào đổi</label>
+<label><input type="radio" name="q4" value="d"> Revit tạo Type mới</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tham số Type áp dụng cho mọi Instance cùng Type.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn tạo kiểu dầm 300×600 từ kiểu 220×400 mà không ảnh hưởng dầm cũ:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Edit Type ▸ Duplicate rồi sửa</label>
+<label><input type="radio" name="q5" value="b"> Sửa thẳng b, h của 220×400</label>
+<label><input type="radio" name="q5" value="c"> Xóa kiểu 220×400</label>
+<label><input type="radio" name="q5" value="d"> Model In-Place</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Duplicate tạo Type mới.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.236" data-tol="0.002">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>3 cột C1 220×220 và 3 cột C2 220×300 cao 3,6 m. Tổng thể tích (m³, làm tròn 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}52272 + 0{,}7128 \approx 1{,}236$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Trong widget, đổi Type của 2 cột C1 sang C2. Lúc đó có bao nhiêu Instance thuộc C2?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Ban đầu 3 cột C2, thêm 2 cột: 5.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Một kỹ sư vẽ dầm bằng family cột đặt nằm ngang. Hậu quả chính?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Dầm không vào bảng thống kê dầm, gán thép và tag sai loại</label>
+<label><input type="radio" name="q8" value="b"> Không có hậu quả</label>
+<label><input type="radio" name="q8" value="c"> Tệp không lưu được</label>
+<label><input type="radio" name="q8" value="d"> Mất lưới trục</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Category quyết định thống kê, lọc, tag.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bốn tầng: Category ▸ Family ▸ Type ▸ Instance.</li><li>System family (sàn, tường, trục), Loadable family (.rfa), In-place family.</li><li>Tham số Type áp dụng cho mọi Instance cùng Type; tham số Instance riêng từng đối tượng.</li><li>Tạo kích thước mới bằng Edit Type ▸ Duplicate, đặt tên có kích thước.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

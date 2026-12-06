@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clone và cập nhật bản vẽ khi mô hình thay đổi · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch09_dim_cot.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Bản vẽ chế tạo (Shop drawing) · Bài 5</div>
+<h1>Bài 5. Clone và cập nhật bản vẽ khi mô hình thay đổi <span class="en">(Cloning and updating drawings when the model changes)</span></h1>
+<p class="lead">Một công trình có hàng chục cột, dầm: không ai làm tay từng bản vẽ. Bài này dùng Clone để nhân bộ thuộc tính và dim sang các cột còn lại, cập nhật bản vẽ khi mô hình đổi, rồi in PDF (@IN) và xuất DWG để giao xưởng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dùng Clone để tạo hàng loạt bản vẽ assembly từ một bản đã hoàn chỉnh.</li><li>Hiểu bản vẽ liên kết với mô hình, biết Update drawing khi mô hình thay đổi.</li><li>In bản vẽ ra PDF với thiết lập @IN: tỷ lệ, khổ giấy, đen trắng, độ dày nét theo màu.</li><li>Xuất bản vẽ sang DWG và kiểm tra lỗi; tự đối chiếu với bản shop mẫu.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn vừa hoàn chỉnh bản vẽ SC-1 sau hai giờ dim, ghi mark, chỉnh nét. BT-01 còn tám cột nữa (SC-2 đến SC-9). Nếu làm tay từng cột, chín bản vẽ mất cả ngày; nếu Clone, mỗi bản chỉ cần chỉnh gọn vài phút. Hơn nữa, cuối tuần khách đổi vị trí bản mã 35 mm: bản vẽ phải đổi theo mà không vẽ lại.</p>
+<p>Câu hỏi gợi mở: <i>dim tay đã vẽ có "chết" khi mô hình đổi không, hay vẫn bám theo bản mã?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Clone</div>
+<p><b>Clone</b> <span class="en">(clone drawing)</span> sao chép <b>thuộc tính và nội dung dim, mark</b> của một bản vẽ đã hoàn chỉnh sang các bản vẽ của cấu kiện tương tự, để bản mới gần như giống bản gốc. Chỉ cần chỉnh lại cho gọn (dời mark, dời dim). Nguyên tắc cả khóa: hoàn chỉnh <b>một</b> bản vẽ, rồi Clone.</p>
+</div>
+<h3>Quy trình Clone</h3>
+<ol>
+<li>Hoàn chỉnh bản vẽ gốc (SC-1), nhấn <kbd>Ctrl</kbd>+<kbd>S</kbd> lưu, đóng bản vẽ.</li>
+<li>Mở Document manager bằng <kbd>Ctrl</kbd>+<kbd>L</kbd>: bản gốc vẫn được tích sẵn.</li>
+<li>Chọn các cột còn lại (lọc cột, Select assemblies, quét chọn) để tạo bản vẽ cho chúng.</li>
+<li>Chuột phải ▸ <b>Clone</b> (Clone drawing): Tekla chạy ra hàng loạt bản vẽ (SC-2…).</li>
+<li>Mở từng bản, kéo mark và dim cho gọn.</li>
+</ol>
+<h3>Bản vẽ liên kết với mô hình</h3>
+<p>Bản vẽ không phải hình tĩnh: mỗi đường dim, mark gắn với part, bolt trong mô hình. Khi sửa mô hình (dời bản mã, đổi tiết diện, thêm lỗ), Tekla đánh dấu bản vẽ <b>cần cập nhật</b> (xem cột trạng thái trong Document manager); mở bản vẽ và chạy <b>Update drawing</b> thì số liệu dim và mark làm mới theo mô hình. Nhờ vậy mô hình là nguồn duy nhất; không sửa số trên bản vẽ bằng tay.</p>
+<div class="box dinh-ly">
+<div class="box-title">Thứ tự an toàn khi mô hình đổi</div>
+<p>1) Sửa mô hình. 2) Chạy lại Numbering (Chương 7) vì mark có thể đổi. 3) Update drawing (hoặc tạo lại nếu cấu kiện đổi hẳn). 4) Kiểm tra dim và mark trước khi in. Một bản vẽ chưa cập nhật có thể cho thợ cắt theo số cũ.</p>
+</div>
+<h3>In bản vẽ ra PDF (@IN)</h3>
+<p>Mở bản vẽ cần in, nhấn <kbd>Shift</kbd>+<kbd>P</kbd> (theo thiết lập của khóa) để mở hộp thoại <b>Print drawings</b>.</p>
+<table>
+<tr><th>Mục</th><th>Thiết lập</th><th>Ghi chú</th></tr>
+<tr><td>Printer</td><td>Máy in PDF có sẵn (PDF Factory Pro, Foxit… )</td><td>Lưu PDF ra Desktop hoặc thư mục dự án</td></tr>
+<tr><td>Scale</td><td>1</td><td>In đúng tỷ lệ bản vẽ (tỷ lệ view đã đặt ở Bài 1)</td></tr>
+<tr><td>Paper / Orientation</td><td>A3 / Landscape</td><td>Khớp layout 420 × 297</td></tr>
+<tr><td>Color</td><td>Black and white</td><td>Xưởng in đen trắng</td></tr>
+<tr><td>Preview</td><td>Bấm để xem trước</td><td>Kiểm tra trước khi in</td></tr>
+<tr><td>Line width theo màu</td><td>Ô "1" = 0.1 mm, ô "3" = 0.3 mm</td><td>Nét chính (màu xanh, màu vàng): 3; các màu khác: 1</td></tr>
+<tr><td>Lưu thiết lập</td><td>Save as @IN</td><td>Tệp <code>@IN.PdfPrintOptions</code></td></tr>
+</table>
+<p>PDF in từ Tekla sắc nét hơn in qua AutoCAD, vì nét theo màu đã quy định độ dày.</p>
+<h3>Xuất bản vẽ sang DWG</h3>
+<p>Vào <b class="menu">File ▸ Export ▸ Drawing</b>, chọn thư mục đích (ví dụ Desktop), đặt tên là số bản vẽ (ví dụ 1) rồi Export. Mở bằng AutoCAD: trong buổi mẫu chỉ riêng <b>đường trục</b> bị lỗi nét; phần còn lại nguyên vẹn. Luôn mở thử file DWG trước khi giao cho xưởng hay đối tác. Khóa còn có tệp CAD mẫu <code>SHOP MAU.dwg</code> (bản shop đầy đủ mặt cắt và chi tiết), <code>KHUNG-TEN-A3.dwg</code> (khung tên) để đối chiếu cách trình bày.</p>
+<h3>Đối chiếu với bản shop mẫu</h3>
+<ul>
+<li>Cột vẽ đứng (Model), Front và Top, tỷ lệ 1:25; không có nét cắt.</li>
+<li>Mark part bên phải, dim bên trái; dim tổng, dim gá bản mã, dim lỗ, dim mép trong.</li>
+<li>Bolt mark dạng 3D22; bolt Symbol 2; nét khuất đứt màu 8; không hatch.</li>
+<li>Hướng lắp dựng chữ Y tại bản mã; mặt cắt MC 1-10 cho vùng chân cột, bản mã.</li>
+<li>Tách single part SG 1-10 cho từng bản mã.</li>
+</ul>
+
+<h2>3. Khám phá: cập nhật bản vẽ và Clone</h2>
+<div data-widget="ch09_dim_cot" data-mode="update" data-title="Mô hình đổi, bản vẽ cập nhật; Clone tiết kiệm bao nhiêu phút" data-try="gõ -35 hoặc 35 vào ô &quot;Dời bản mã tầng 1&quot; rồi Enter và xem trạng thái &quot;Cần cập nhật&quot;; bấm Update drawing để chuỗi dim đổi theo; đặt số cột cần Clone 8, mỗi bản 25 phút và 6 phút chỉnh gọn để xem thời gian tiết kiệm."></div>
+<p>Quan sát: sau khi dời bản mã, bản vẽ cũ vẫn ghi số cũ cho đến khi Update; đoạn dim giữa hai bản mã giảm đúng bằng độ dời. Với Clone, thời gian tăng gần như tuyến tính theo số cột chỉ ở phần chỉnh gọn.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Clone SC-1 sang 8 cột còn lại</div>
+<p>Mất 25 phút hoàn chỉnh SC-1; mỗi bản sau Clone mất 6 phút chỉnh gọn. So sánh thời gian với làm tay cả 9 cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Hoàn chỉnh SC-1, <kbd>Ctrl</kbd>+<kbd>S</kbd>, đóng bản vẽ.</li>
+<li><kbd>Ctrl</kbd>+<kbd>L</kbd>; chọn 8 cột còn lại bằng bộ lọc cột và Select assemblies.</li>
+<li>Chuột phải ▸ Clone; chờ Tekla tạo SC-2…SC-9.</li>
+<li>Mở lần lượt, kéo mark và dim cho gọn.</li>
+</ol><p>Làm tay: $9 \times 25 = 225$ phút. Clone: $25 + 8 \times 6 = 73$ phút. Tiết kiệm $152$ phút (hơn 2,5 giờ).</p><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l5_drawing_list.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l5_drawing_list.jpg" alt="Drawing list với 4 bản vẽ khổ 420 × 297 đã tạo (dòng sáng là bản đang chọn); hộp thoại View Properties đang mở phía trên" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Drawing list với 4 bản vẽ khổ 420 × 297 đã tạo (dòng sáng là bản đang chọn); hộp thoại View Properties đang mở phía trên <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l5_clone_ket_qua.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l5_clone_ket_qua.jpg" alt="Bản vẽ assembly cột SC-1 sau khi hoàn chỉnh (hai view cột, các mặt cắt, single part, bảng khối lượng); bản này làm gốc để Clone" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bản vẽ assembly cột SC-1 sau khi hoàn chỉnh (hai view cột, các mặt cắt, single part, bảng khối lượng); bản này làm gốc để Clone <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mô hình đổi: dời bản mã tầng 1 lên 35 mm</div>
+<p>Bản mã tầng 1 của SC-1 đáy cách chân 2765, cao 220; tầng 2 đáy cách chân 5765. Sau khi dời bản mã tầng 1 lên 35 mm, chuỗi dim mới là gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đáy bản mã tầng 1 là $2765 + 35 = 2800$. Đỉnh bản mã: $2800 + 220 = 3020$. Đoạn giữa hai bản mã: $5765 - 3020 = 2745$. Đoạn cuối vẫn $6000 - 5985 = 15$.</p>
+<p>Chuỗi mới: $2800 + 220 + 2745 + 220 + 15 = 6000$, khớp dim tổng 6000. Quy trình: sửa mô hình ▸ chạy lại Numbering ▸ mở bản vẽ ▸ <b>Update drawing</b> ▸ kiểm tra.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. In PDF bằng @IN</div>
+<p>In bản vẽ SC-1 ra PDF khổ A3, đen trắng, nét chính 0,3 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở bản vẽ; nhấn <kbd>Shift</kbd>+<kbd>P</kbd>.</li>
+<li>Printer: máy in PDF; Scale = 1; Paper = A3; Orientation = Landscape; Color = Black and white.</li>
+<li>Line width: màu nét chính (xanh, vàng) = <b>3</b> (0,3 mm), các màu khác = <b>1</b> (0,1 mm). Bấm Preview để xem trước.</li>
+<li>Save as <b>@IN</b> ▸ Print; chọn nơi lưu file PDF.</li>
+</ol><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l5_print_dialog.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l5_print_dialog.jpg" alt="Hộp thoại Print Drawings, tab Options: chọn Printer (pdfFactory Pro), Scale 1.00, Center drawing on paper, Paper size Auto, Color Color. Giá trị đã chỉnh trong video khác ví dụ (A3, đen trắng) nhưng bố cục như bước 2" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Print Drawings, tab Options: chọn Printer (pdfFactory Pro), Scale 1.00, Center drawing on paper, Paper size Auto, Color Color. Giá trị đã chỉnh trong video khác ví dụ (A3, đen trắng) nhưng bố cục như bước 2 <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l5_print_line.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l5_print_line.jpg" alt="Tab Line properties của thuộc tính @IN: cột Color on screen, Color on output và Line thickness; ô màu xanh lá đang để 5, hộp xem trước hiện tờ A3" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Tab Line properties của thuộc tính @IN: cột Color on screen, Color on output và Line thickness; ô màu xanh lá đang để 5, hộp xem trước hiện tờ A3 <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Xuất DWG và kiểm tra</div>
+<p>Xuất bản vẽ số 1 sang AutoCAD và kiểm tra.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li><b>File ▸ Export ▸ Drawing</b>; chọn Desktop; tên là <b>1</b>; Export.</li>
+<li>Mở file bằng AutoCAD, kiểm tra kích thước, mark, nét khuất.</li>
+<li>Nếu đường trục bị lỗi nét thì sửa lại trong CAD hoặc dùng bản PDF làm bản chính.</li>
+</ol><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l5_export_dwg.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l5_export_dwg.jpg" alt="Hộp thoại Export Drawings: Type = DWG, ô Name là đường dẫn file; trong video giảng viên lưu ra Desktop" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Export Drawings: Type = DWG, ô Name là đường dẫn file; trong video giảng viên lưu ra Desktop <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l5_autocad.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l5_autocad.jpg" alt="File DWG vừa xuất mở trong AutoCAD 2018: các view GA hiện đúng bố cục, màu theo layer" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">File DWG vừa xuất mở trong AutoCAD 2018: các view GA hiện đúng bố cục, màu theo layer <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Tự đối chiếu bản shop với danh sách kiểm tra</div>
+<p>Bản vẽ SC-1 của bạn có chuỗi dim tổng 6000 nhưng các đoạn cộng lại 5985. Bạn kết luận gì và làm gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chuỗi thiếu $6000 - 5985 = 15$ mm: thiếu điểm dim ở đỉnh cột (đoạn 15 từ đỉnh bản mã tầng 2 tới đỉnh cột). Thêm điểm đỉnh cột bằng Add dimension point rồi kiểm tra lại: chuỗi khép kín thì mới đủ thông tin gá.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 6. Cách tiếp cận đề kiểm tra mẫu</div>
+<p>Đề mẫu của khóa trước: giàn pin mặt trời trên cọc, có đai ôm và sàn thao tác kèm cầu thang; thời gian làm 2 đến 3 giờ. Nên làm theo thứ tự nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li><b>Đọc đề 10 đến 15 phút</b>: liệt kê cấu kiện (cọc, thanh xà, đai ôm, sàn thao tác, cầu thang), cao độ và khoảng cách chính; không cần dựng đất nền.</li>
+<li><b>Lưới</b> (Chương 2): nhập Grid và cao độ theo bản vẽ trước, vì mọi cấu kiện sau đều bám lưới.</li>
+<li><b>Cấu kiện</b> (Chương 3, 6): dựng từ phần chính ra phần phụ, tức cọc rồi thanh xà, đai ôm, sàn thao tác, cầu thang; đặt tên và prefix ngay khi tạo thuộc tính.</li>
+<li><b>Liên kết</b> (Chương 4, 5): dùng component thư viện nếu có; nơi nào không áp dụng được (ví dụ đai ôm) thì vẽ bản mã và đặt bu lông thủ công.</li>
+<li><b>Đánh số</b> (Chương 7): Numbering rồi kiểm tra mark, khối lượng; Ctrl+S sau mỗi bước lớn.</li>
+<li><b>Bản vẽ</b> (Chương 8, 9): làm assembly cho cấu kiện chính, Clone cho phần giống nhau, phần còn lại để cuối.</li>
+</ol><p>Chia thời gian tham khảo cho 3 giờ: đọc đề và lưới khoảng 15 phút, dựng cấu kiện khoảng 70 phút, liên kết khoảng 40 phút, đánh số và bản vẽ khoảng 55 phút. Phần khó nhất là sàn thao tác: gặp vướng thì làm phần chắc điểm trước và quay lại sau. Làm im lặng, không hỏi bạn bên cạnh; không bị trừ điểm nếu chưa xong.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Chỉ Clone sau khi bản gốc hoàn chỉnh và đã lưu; sửa sau Clone phải làm lại từng bản.</li>
+<li>Clone dùng được cho cấu kiện tương tự; cấu kiện khác hẳn (thêm bản mã) vẫn phải dim thêm.</li>
+<li>Mô hình đổi mà không Update drawing thì bản vẽ in ra sai số; thợ cắt theo số cũ.</li>
+<li>Quên đặt Scale = 1 khi in: bản vẽ bị phóng hoặc thu, không còn đúng tỷ lệ 1:25.</li>
+<li>Chọn màu nhiều nét dày 3 làm bản vẽ đậm nét, chữ khó đọc; chỉ nét chính dùng 3.</li>
+<li>Xuất DWG xong phải mở thử; đường trục có thể lỗi.</li>
+<li>Bài kiểm tra mẫu của khóa trước: giàn pin mặt trời có cọc và đai ôm, bu lông vẽ thủ công, làm trong 2 đến 3 giờ; phần khó nhất là sàn thao tác. Làm trong im lặng; không bị trừ điểm nếu chưa xong; hỏi trên nhóm.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Nguyên tắc khi làm bản vẽ assembly cho nhiều cột tương tự là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Làm tay từng bản</label>
+<label><input type="radio" name="q1" value="b"> Hoàn chỉnh một bản rồi Clone</label>
+<label><input type="radio" name="q1" value="c"> Chỉ làm GA</label>
+<label><input type="radio" name="q1" value="d"> Xuất báo cáo thay bản vẽ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hoàn chỉnh một bản, rồi Clone.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phím mở hộp thoại Print drawings theo bảng của khóa là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Ctrl+L</label>
+<label><input type="radio" name="q2" value="b"> Shift+P</label>
+<label><input type="radio" name="q2" value="c"> Ctrl+F</label>
+<label><input type="radio" name="q2" value="d"> Ctrl+S</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Shift+P (theo khóa).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Xuất bản vẽ sang AutoCAD dùng menu:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> File ▸ Export ▸ Drawing</label>
+<label><input type="radio" name="q3" value="b"> Steel ▸ Column</label>
+<label><input type="radio" name="q3" value="c"> View ▸ Create view</label>
+<label><input type="radio" name="q3" value="d"> Edit ▸ Copy</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>File ▸ Export ▸ Drawing.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khi dời một bản mã trong mô hình, bản vẽ đã có cần:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Vẽ lại bằng tay</label>
+<label><input type="radio" name="q4" value="b"> Update drawing để dim và mark cập nhật</label>
+<label><input type="radio" name="q4" value="c"> Không cần làm gì</label>
+<label><input type="radio" name="q4" value="d"> Xóa hết dim</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dim và mark gắn với mô hình nên Update là đủ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Trong thiết lập in @IN của khóa, nét chính (màu xanh, vàng) đặt độ dày:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> 1</label>
+<label><input type="radio" name="q5" value="b"> 3</label>
+<label><input type="radio" name="q5" value="c"> 10</label>
+<label><input type="radio" name="q5" value="d"> 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ô nhập 3 = 0,3 mm; màu khác 1 = 0,1 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="152" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Làm tay 9 cột, mỗi cột 25 phút. Clone: bản gốc 25 phút, 8 bản sau mỗi bản chỉnh gọn 6 phút. Clone tiết kiệm bao nhiêu phút?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$9 \cdot 25 - (25 + 8 \cdot 6) = 152$ phút.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2745" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Sau khi dời bản mã tầng 1 lên 35 mm (đáy 2800, cao 220), đoạn dim giữa hai bản mã (đáy tầng 2 là 5765) bằng bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5765 - (2800 + 220) = 2745$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.5" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ô line width nhập 5 thì nét dày bao nhiêu mm (1 tương ứng 0,1 mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5 \times 0{,}1 = 0.5$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Clone: hoàn chỉnh bản gốc, Ctrl+S, đóng, Ctrl+L, chọn các cột còn lại ▸ Clone, rồi chỉnh gọn mark và dim.</li><li>Bản vẽ gắn với mô hình: sửa mô hình, chạy lại Numbering, Update drawing, kiểm tra trước khi in.</li><li>In PDF (@IN): Shift+P, Scale 1, A3, Landscape, đen trắng, nét chính 3 (0,3 mm), nét khác 1 (0,1 mm), xem Preview.</li><li>Xuất DWG bằng File ▸ Export ▸ Drawing, mở thử (đường trục có thể lỗi); đối chiếu bản shop với SHOP MAU.dwg.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

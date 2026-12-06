@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dựng dầm chính và dầm phụ · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch03_dam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Dựng cột và dầm thép · Bài 3</div>
+<h1>Bài 3. Dựng dầm chính và dầm phụ <span class="en">(Building primary and secondary beams)</span></h1>
+<p class="lead">Cột đã đứng, bây giờ ta nối chúng bằng dầm. Dầm chính chạy theo trục và đỡ sàn, dầm phụ chia nhỏ ô sàn. Bài này dựng dầm H250 của BT-01 từ một dầm đầu tiên, rồi nhân lên bằng lệnh Copy.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Khai báo Beam properties cho dầm H250 (SB-) và đặt các chế độ bắt điểm (Snap) trước khi vẽ.</li><li>Dựng một dầm bằng hai điểm, bắt trung điểm để dựng dầm phụ.</li><li>Phân biệt dầm chính và dầm phụ; đếm số dầm, chiều dài và khối lượng của một sàn.</li><li>Nhân dầm bằng Copy linear (phím B) để dựng cả tầng, sau đó xóa phần dư.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Khung BT-01 có 9 cột, hai tầng. Nếu mỗi dầm phải khai báo và vẽ riêng thì sẽ có hơn năm mươi lần nhấp hai điểm. Người dựng mô hình lành nghề chỉ vẽ một dầm thật chuẩn, rồi nhân bản theo khoảng cách lưới.</p>
+<p>Câu hỏi gợi mở: <i>vì sao dầm vẽ đầu tiên phải được khai báo đúng profile, prefix, cao độ trước khi sao chép?</i> (Đáp án nằm ở phần lưu ý.)</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Hộp thoại Beam properties</div>
+<p>Ở thẻ <b>Steel</b>, nhấp đúp <b class="menu">Steel ▸ Beam</b> mở <b>thuộc tính dầm</b> <span class="en">(Beam properties)</span>; ô nhập giống Column properties. Bộ thuộc tính dầm của khóa lưu là <code>@H250</code> (tệp <code>.prt</code>):</p>
+<ul>
+<li>Name: <code>H250*125*6*9</code>; Profile: <code>H-250X125X6X9</code>; Material: <code>SS400</code>;</li>
+<li>Numbering series: Part prefix <code>H250-</code>, Assembly prefix <code>SB-</code> (S = steel, B = beam);</li>
+<li>Thẻ Position: mẫu của khóa đặt At depth = Behind để đỉnh dầm trùng cao độ tầng (dầm "treo" dưới cao độ đặt).</li>
+</ul>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Dầm chính và dầm phụ</div>
+<p><b>Dầm chính</b> <span class="en">(primary beam)</span> chạy theo trục lưới, nối cột với cột và đỡ các dầm khác. <b>Dầm phụ</b> <span class="en">(secondary beam)</span> gác lên dầm chính để chia nhỏ ô sàn; ở BT-01, dầm phụ song song trục X và chia ô cách khoảng 1500. Về sau, khi làm liên kết, dầm chính là <b>phần tử chính</b> <span class="en">(primary part)</span> (chọn trước) còn dầm phụ là <b>phần tử phụ</b> <span class="en">(secondary part)</span> (chọn sau).</p>
+</div>
+<h3>Bắt điểm (Snap) trước khi vẽ</h3>
+<p>Tekla dựng đối tượng theo điểm bạn nhấp, nên bật đúng chế độ <b>bắt điểm</b> <span class="en">(snap)</span> trước khi khai báo dầm. Bảng sau là các chế độ giảng viên bật:</p>
+<table>
+<tr><th>Chế độ Snap</th><th>Bắt vào đâu</th><th>Dùng khi</th></tr>
+<tr><td>Reference point and grid intersection</td><td>điểm tham chiếu và giao điểm lưới</td><td>nối đầu dầm với tim cột</td></tr>
+<tr><td>End point</td><td>đầu mút của cấu kiện</td><td>nối tiếp từ đầu một dầm có sẵn</td></tr>
+<tr><td>Center point</td><td>tâm</td><td>bắt tâm đường tròn, bản</td></tr>
+<tr><td>Middle point</td><td>trung điểm</td><td>dựng dầm phụ giữa nhịp, cắt dầm</td></tr>
+<tr><td>Intersection point</td><td>giao điểm hai đường</td><td>giao hai đường dựng</td></tr>
+<tr><td>Any position (free)</td><td>điểm bất kỳ</td><td>khi không cần chính xác</td></tr>
+<tr><td>Nearest point</td><td>điểm gần nhất trên đối tượng</td><td>chọn điểm nằm trên một cấu kiện</td></tr>
+</table>
+<p>Bật chế độ nhìn xuyên <kbd>Ctrl</kbd>+<kbd>2</kbd> cho dễ bắt điểm. Dừng lệnh bằng <kbd>Esc</kbd> hoặc chuột phải ▸ <b>Interrupt</b>.</p>
+<div class="box dinh-ly">
+<div class="box-title">Số dầm phụ trong một ô</div>
+<p>Ô có nhịp $d_y$ (mm), bước dầm phụ tối đa $s$: số dầm phụ trong ô là $n = \left\lceil \dfrac{d_y}{s} \right\rceil - 1$, bước thực tế $= \dfrac{d_y}{n+1}$. Ví dụ ô 3000 với $s = 1500$ cho $n = 1$ dầm ở giữa.</p>
+</div>
+
+<h3>Beam properties cũng dùng cho xà gồ và bản thép</h3>
+<p>Lệnh Beam không chỉ dựng dầm H: đổi Profile là dựng được xà gồ chữ Z, chữ C hoặc một tấm thép. Bộ thuộc tính mẫu của khóa (dùng nhiều ở Chương 6):</p>
+<table>
+<tr><th>Bộ thuộc tính</th><th>Part / Assembly prefix</th><th>Name</th><th>Profile</th><th>Ghi chú</th></tr>
+<tr><td>@Z200</td><td>Z200- / Z-</td><td>Z200*68*62*20*2</td><td>ZZ200-2-20-62-20-68</td><td>xà gồ Z; chọn trong Select Profile ▸ ZZ profiles, dạng h-t-e1-b1-e2-b2; SS400, Class 5</td></tr>
+<tr><td>@C200</td><td>C200- / C-</td><td>C200*65*20*2</td><td>CC200-2-20-65</td><td>xà gồ C; nhóm CC profiles, dạng h-t-e-b; SS400</td></tr>
+<tr><td>@P6</td><td>P6- / P</td><td>PLATE 6</td><td>PLT6X150</td><td>bản thép dày 6, rộng 150 (dựng bằng Beam)</td></tr>
+</table>
+<p>Với xà gồ ZZ200-2-20-68-20-62 (h = 200, dày 2, môi 20, cánh 68 và 62): $A = t\,(h + b_1 + b_2 + e_1 + e_2 - 4t) = 2\,(200 + 68 + 62 + 20 + 20 - 8) = 724$ mm² $= 7{,}24$ cm², tức $g = 5,68$ kg/m.</p>
+
+<h2>3. Khám phá: lưới dầm của một sàn</h2>
+<div data-widget="ch03_dam" data-mode="build" data-title="Dầm chính và dầm phụ trên sàn" data-try="giữ k = 1; đổi số ô theo X và Y; gõ nhịp Y = 4200 để thấy 2 dầm phụ mỗi ô với bước thực 1400; đổi bước dầm phụ về 3000 để dầm phụ biến mất; đọc số đầu liên kết cần làm."></div>
+<p>Quan sát: dầm chính màu cam nối các cột (cột H300 xoay Top), dầm phụ màu xanh lục gác lên dầm chính. Số "đầu liên kết" = 2 × số dầm sẽ là số chỗ phải làm bản mã ở Chương 4, nên chọn bước dầm phụ ảnh hưởng trực tiếp tới khối lượng công việc.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khai báo dầm H250 của BT-01</div>
+<p>Tạo bộ thuộc tính dầm <code>@H250</code>.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Nhấp đúp <b class="menu">Steel ▸ Beam</b>.</li>
+<li>Name <code>H250*125*6*9</code>; Part prefix <code>H250-</code>, Assembly prefix <code>SB-</code>, start number 1.</li>
+<li>Profile: Select… ▸ H ▸ nhóm 200–300 ▸ <code>H-250X125X6X9</code>. Material <code>SS400</code>. Class: màu khác với cột.</li>
+<li>Thẻ Position: kiểm tra On plane, Rotation, At depth (mẫu của khóa: At depth = Behind).</li>
+<li>Save as <code>@H250</code>, Modify/Apply, OK.</li>
+</ol>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b3_beam_properties_h250.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/b3_beam_properties_h250.jpg" alt="Hộp thoại Beam properties của dầm BT-01: Part H250-, Assembly SB-, Name H250*125*6*9, Profile H-250X125X6X9, Material SS400, Finish H250, Class 3; con trỏ đang ở nút Modify." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Beam properties của dầm BT-01: Part H250-, Assembly SB-, Name H250*125*6*9, Profile H-250X125X6X9, Material SS400, Finish H250, Class 3; con trỏ đang ở nút Modify. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vẽ dầm đầu tiên</div>
+<p>Dựng dầm trục A từ A1 đến A2 ở cao độ +3.00.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chuyển view sang mặt bằng cao độ +3.00; bật <kbd>Ctrl</kbd>+<kbd>2</kbd> và bật Snap Reference point and grid intersection.</li>
+<li>Nhấp một lần vào biểu tượng Beam (đã Apply bộ <code>@H250</code>).</li>
+<li>Nhấp điểm đầu ở A1, nhấp điểm cuối ở A2: dầm dài đúng 3000 mm giữa hai tim cột.</li>
+<li>Bấm <kbd>Esc</kbd> để thoát lệnh.</li>
+</ol>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b3_dam_dau_tien.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/b3_dam_dau_tien.jpg" alt="Dầm đầu tiên (màu xanh lục, Class 3) vừa dựng nối đầu hai cột B và C ở tầng cao; các cột tím là H300, cột đỏ là H350." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Dầm đầu tiên (màu xanh lục, Class 3) vừa dựng nối đầu hai cột B và C ở tầng cao; các cột tím là H300, cột đỏ là H350. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nhân dầm bằng Copy linear</div>
+<p>Từ dầm A1–A2 ở +3.00, dựng toàn bộ dầm theo phương Y của hai ô ngang và của tầng dưới.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chọn dầm A1–A2, nhấn <kbd>B</kbd> (Copy linear, theo bảng lệnh tắt của khóa).</li>
+<li>Nhập $dX = 3000$, số bản = 2 rồi bấm Copy: ra dầm ở trục B và trục C (X = 3000; 6000).</li>
+<li>Muốn nhân dầm này xuống tầng dưới: chọn lại, nhập $dZ = -3000$, số bản = 1.</li>
+<li>Xóa những dầm sinh dư (ví dụ nửa B–C ở tầng +6.00) bằng <kbd>Delete</kbd>.</li>
+</ol><p>Ghi nhớ trục: X là phương ngang trên mặt bằng, Z là phương đứng; số âm đi ngược chiều trục.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dầm phụ chia ô và bước thực tế</div>
+<p>Ô sàn nhịp Y = 4200 mm, bước dầm phụ tối đa 1500 mm. Cần bao nhiêu dầm phụ trong một ô và bước thực tế là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n = \lceil 4200/1500 \rceil - 1 = \lceil 2{,}8 \rceil - 1 = 2$ dầm. Bước thực tế $= 4200/(2+1) = 1400$ mm, nhỏ hơn 1500 nên thỏa yêu cầu. Gõ 4200 vào ô "Nhịp theo Y" của widget để đối chiếu.</p>
+<p>Trong Tekla: vẽ một dầm phụ bằng hai điểm trung điểm hoặc Copy linear $dY = 1400$, số bản = 1 từ dầm chính, rồi lặp lại cho các ô còn lại.</p>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b3_luoi_dam_san.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/b3_luoi_dam_san.jpg" alt="Kết quả sau khi nhân dầm bằng Copy linear: lưới dầm của các sàn tầng 2 và tầng 3 trên khung cột BT-01 (một dầm đang được chọn, viền vàng)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Kết quả sau khi nhân dầm bằng Copy linear: lưới dầm của các sàn tầng 2 và tầng 3 trên khung cột BT-01 (một dầm đang được chọn, viền vàng). <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thống kê dầm của sàn 2 × 2 ô</div>
+<p>Sàn 2 × 2 ô, mỗi ô 3000 × 3000, dầm phụ chia 1500, dầm H250. Đếm số dầm, tổng chiều dài, khối lượng và số đầu liên kết.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Dầm chính theo X: $(2+1)\times2 = 6$; theo Y: $(2+1)\times2 = 6$.</li>
+<li>Dầm phụ: $1$ dầm/ô × 4 ô = 4.</li>
+<li>Tổng: $6 + 6 + 4 = 16$ dầm; chiều dài $16 \times 3 = 48$ m.</li>
+<li>Khối lượng: $48 \times 28,59 \approx 1372,31$ kg.</li>
+<li>Mỗi dầm có hai đầu liên kết ⇒ $2 \times 16 = 32$ đầu.</li>
+</ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Vẽ dầm đầu tiên thật chuẩn (đúng profile, prefix, cao độ) <b>trước</b> khi Copy, vì dầm sao chép mang nguyên thuộc tính của dầm gốc; sai ở bản gốc là sai cả loạt.</li>
+<li>Chọn Snap rồi mới khai báo dầm; thiếu Snap thì điểm nhấp có thể lệch vài milimét và về sau liên kết không khớp.</li>
+<li>Dầm đặt sai cao độ thường do Position hoặc view đang ở sai cao độ: kiểm tra view mặt bằng trước khi nhấp.</li>
+<li>Copy linear luôn tính khoảng cách theo trục X, Y, Z của mặt phẳng làm việc; nếu dầm chạy sai hướng, kiểm tra dấu của dX, dY, dZ.</li>
+<li>Xóa dầm dư ngay sau khi copy; dầm thừa sẽ lọt vào báo cáo khối lượng.</li>
+<li>Bài về nhà của buổi: dựng đủ dầm ngang, dầm dọc theo PDF bản vẽ BT-01 bằng lệnh B/C; liên kết làm ở Chương 4.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Prefix assembly của dầm thép trong bảng đặt tên của khóa là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> SC-</label>
+<label><input type="radio" name="q1" value="b"> SB-</label>
+<label><input type="radio" name="q1" value="c"> FB-</label>
+<label><input type="radio" name="q1" value="d"> SS-</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>SB = steel beam; SC dành cho cột.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Muốn bắt trung điểm của một dầm để dựng dầm phụ, ta bật Snap:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Middle point</label>
+<label><input type="radio" name="q2" value="b"> End point</label>
+<label><input type="radio" name="q2" value="c"> Any position</label>
+<label><input type="radio" name="q2" value="d"> Nearest point</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Middle point bắt vào trung điểm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm phụ khác dầm chính ở chỗ:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Dầm phụ gác lên dầm chính để chia ô sàn</label>
+<label><input type="radio" name="q3" value="b"> Dầm phụ luôn dài hơn</label>
+<label><input type="radio" name="q3" value="c"> Dầm phụ không có profile</label>
+<label><input type="radio" name="q3" value="d"> Dầm phụ chỉ vẽ ở tầng 1</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm chính nối cột; dầm phụ gác lên dầm chính chia nhỏ ô sàn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cách thoát khỏi lệnh vẽ dầm là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <kbd>Esc</kbd> hoặc chuột phải ▸ Interrupt</label>
+<label><input type="radio" name="q4" value="b"> <kbd>Ctrl</kbd>+<kbd>F</kbd></label>
+<label><input type="radio" name="q4" value="c"> Đổi tên model</label>
+<label><input type="radio" name="q4" value="d"> Bấm Apply</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Esc hoặc Interrupt thoát lệnh đang chạy.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ô sàn nhịp Y = 4500, bước dầm phụ tối đa 1500. Số dầm phụ trong một ô là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lceil 4500/1500 \rceil - 1 = 3 - 1 = 2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="23" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Sàn 3 ô theo X × 2 ô theo Y (mỗi ô 3000 × 3000), dầm phụ chia 1500. Tổng số dầm là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Dầm chính theo X: $(2+1)\times3 = 9$; theo Y: $(3+1)\times2 = 8$; dầm phụ: $1\times6 = 6$. Tổng $= 23$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1372.31" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khối lượng dầm H250 của sàn 2 × 2 ô (48 m dầm) là bao nhiêu kg? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$48 \times 28,59 \approx 1372,31$ kg.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Để copy dầm xuống tầng dưới cách 3000 mm, trong Copy linear (phím B) ta nhập:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> dZ = −3000, số bản = 1</label>
+<label><input type="radio" name="q8" value="b"> dX = 3000, số bản = 1</label>
+<label><input type="radio" name="q8" value="c"> dY = 3000, số bản = 2</label>
+<label><input type="radio" name="q8" value="d"> dZ = 3000, số bản = 3</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xuống tầng dưới là đi ngược chiều trục Z, nên dZ âm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Beam properties giống Column properties: @H250, Profile H-250X125X6X9, SS400, part H250-, assembly SB-; bật Snap và Ctrl+2 trước khi vẽ.</li><li>Dầm chính nối cột theo trục, dầm phụ gác lên dầm chính chia ô (BT-01: bước 1500); số dầm phụ mỗi ô $n = \lceil d/s \rceil - 1$.</li><li>Vẽ một dầm chuẩn rồi nhân bằng Copy linear (B) với dX, dY, dZ và số bản; xóa dầm dư ngay.</li><li>Số dầm quyết định số đầu liên kết (2 × số dầm) và khối lượng thép: đếm bằng công thức trước khi dựng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

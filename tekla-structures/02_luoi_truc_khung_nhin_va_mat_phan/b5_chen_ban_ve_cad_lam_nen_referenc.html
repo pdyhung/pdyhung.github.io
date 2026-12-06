@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chèn bản vẽ CAD làm nền (Reference model) · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch02_mat_phang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Lưới trục, khung nhìn và mặt phẳng làm việc · Bài 5</div>
+<h1>Bài 5. Chèn bản vẽ CAD làm nền (Reference model) <span class="en">(Inserting a CAD drawing as a reference model)</span></h1>
+<p class="lead">Nhiều hồ sơ chỉ có bản vẽ AutoCAD. Tekla cho chèn bản vẽ đó làm nền để bạn dựng cột, kèo, dầm bám đúng theo hình. Bài này dạy chuẩn bị tệp CAD, kiểm tra tỷ lệ bằng lệnh đo, chèn bằng Add model đúng gốc và đúng Scale, và xử lý khi tệp CAD không khớp lưới.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chuẩn bị tệp CAD: cắt vùng cần thiết, đưa về gốc (0; 0), đơn vị mm, tên tệp không dấu.</li><li>Xác định Scale đúng từ một số đo trong CAD so với kích thước thật (Scale = thật ÷ CAD).</li><li>Chèn bằng Reference model ▸ Add model sau khi đặt work plane song song khung nhìn; bật/tắt, sửa, lưu cấu hình.</li><li>Giải thích vai trò của bản CAD nền và xử lý các lỗi lệch khung, lệch tỷ lệ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Giảng viên gửi bản vẽ mặt đứng khung nhà thép ở dạng DWG. Dựng cột và kèo bằng cách nhập tọa độ từng điểm sẽ chậm và dễ sai; nếu đặt bản vẽ CAD ngay sau lưng mô hình thì chỉ cần bắt điểm theo hình. Tekla gọi đó là <b>mô hình tham chiếu</b> <span class="en">(reference model)</span>.</p>
+<p>Câu hỏi gợi mở: <i>trong CAD, nhịp 5400 mm đo được là 36 đơn vị. Bạn phải nhập Scale bằng bao nhiêu để bản vẽ khớp mô hình?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Reference model</div>
+<p><b>Reference model</b> <span class="en">(reference model)</span> là tệp bên ngoài (DWG, DXF, IFC…) được hiển thị trong mô hình Tekla <b>chỉ để tham khảo</b>: không thuộc mô hình, không có khối lượng, không được đánh số. Bản CAD chỉ là hình ảnh nền để vẽ cho chuẩn; khi thiết kế mới, mô hình được dựng hoàn toàn trên Tekla.</p>
+</div>
+<h3>Bước 1. Chuẩn bị tệp CAD trong AutoCAD</h3>
+<ol>
+<li>Chọn vùng cần dùng (ví dụ khung 1), <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+<li>Mở một bản vẽ mới, <kbd>Ctrl</kbd>+<kbd>V</kbd> vào.</li>
+<li>Dùng Move (<kbd>M</kbd>) đưa điểm gốc của hình (giao hai trục đầu tiên) về <b>(0; 0)</b>, trùng gốc lưới trong Tekla.</li>
+<li>Kiểm tra đơn vị bằng lệnh Units: <b>millimeters</b> (International). </li>
+<li>Lưu tệp (<kbd>Ctrl</kbd>+<kbd>S</kbd>) với <b>tên không dấu</b>, ví dụ <code>mat dung X1</code>, rồi đóng.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b5_autocad_units.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b5_autocad_units.jpg" alt="Trong AutoCAD, lệnh Units mở hộp thoại Drawing Units; danh sách Units to scale inserted content đang xổ ra, cần chọn Millimeters. Phía sau là khung kèo vừa dán sang tệp mới." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Trong AutoCAD, lệnh Units mở hộp thoại Drawing Units; danh sách Units to scale inserted content đang xổ ra, cần chọn Millimeters. Phía sau là khung kèo vừa dán sang tệp mới. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<h3>Bước 2. Xác định tỷ lệ (Scale)</h3>
+<p>Dùng lệnh đo (phím F của khóa) trên một đoạn đã biết của bản CAD và so với kích thước thật:</p>
+<div class="box dinh-ly">
+<div class="box-title">Công thức Scale</div>
+<p>$$\text{Scale} = \frac{\text{kích thước thật (mm)}}{\text{số đo hiển thị trong CAD}} .$$</p><p>Ví dụ đo được 36 trong khi thật là 5400 mm thì Scale $= 5400/36 = 150$ (tỷ lệ 1:150). Bản vẽ vẽ ở tỷ lệ 1:75 thì khoảng 10000 mm chỉ dài $10000/75 \approx 133,33$ đơn vị CAD.</p>
+</div>
+<p>Những tỷ lệ gặp trong khóa: 1:50, 1:75 (bản vẽ khung BT-02), 1:150 (mặt đứng nhà xe). Tệp CAD vẽ theo tỷ lệ nào thì nhập đúng tỷ lệ đó vào Scale.</p>
+<h3>Bước 3. Chèn vào Tekla</h3>
+<ol>
+<li>Mở khung nhìn mặt đứng cần chèn (ví dụ trục 1 hoặc trục Y1).</li>
+<li>Đặt work plane song song khung nhìn: <b class="menu">View ▸ Work plane ▸ Parallel to view plane</b>, rồi bấm một điểm làm gốc (điểm gốc 0 của lưới).</li>
+<li>Mở bảng Reference models (ribbon Applications/Referenced model hoặc bảng bên cạnh). Chọn <b>Add model</b>.</li>
+<li>Browse tới tệp CAD, nhập <b>Scale</b> (ví dụ 1:75 nhập 75), chọn điểm gốc/bấm điểm đặt rồi bấm <b>Add model</b>.</li>
+<li>Nền CAD hiện trong mô hình. Dùng <kbd>Ctrl</kbd>+<kbd>2</kbd> để nhìn xuyên và bắt điểm lên hình.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b5_hop_thoai_add_model.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b5_hop_thoai_add_model.jpg" alt="Hộp thoại Add model: ô Files (Browse), Group Default, Location by (Model origin hoặc Work plane), Offset, Scale và Rotation. Trong video ô Scale còn 1.00 vì chưa nhập tỷ lệ của bản CAD (bản của buổi này là 1/75)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Add model: ô Files (Browse), Group Default, Location by (Model origin hoặc Work plane), Offset, Scale và Rotation. Trong video ô Scale còn 1.00 vì chưa nhập tỷ lệ của bản CAD (bản của buổi này là 1/75). <span style="opacity:.75">(Ảnh: video buổi 8, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b5_cad_nen_trong_tekla.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b5_cad_nen_trong_tekla.jpg" alt="Bản CAD (nét xanh, vàng) sau khi chèn nằm khít lưới: trục A, mức ±0.000, kích thước 5900 và 4900 hiện ngay trong khung nhìn Tekla; bảng Reference Models bên phải liệt kê mô hình vừa thêm." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bản CAD (nét xanh, vàng) sau khi chèn nằm khít lưới: trục A, mức ±0.000, kích thước 5900 và 4900 hiện ngay trong khung nhìn Tekla; bảng Reference Models bên phải liệt kê mô hình vừa thêm. <span style="opacity:.75">(Ảnh: video buổi 8, khóa RDS04)</span></figcaption></figure>
+<h3>Quản lý reference model</h3>
+<ul>
+<li>Bảng <b>Reference Models</b> có nhóm mặc định (Default group), nút Add model và New group; mỗi mô hình có biểu tượng con mắt để <b>ẩn/hiện</b>.</li>
+<li>Muốn sửa vị trí hoặc Scale, chọn mô hình trong bảng, sửa số rồi bấm Modify.</li>
+<li>Cấu hình đã chỉnh có thể lưu bằng Save as để lần sau dùng; chuyển work plane về như ban đầu bằng lệnh đưa về mặt phẳng XY (Bài 4).</li>
+<li>Khi chọn lẫn, chọn nhầm hoặc Numbering báo lỗi lạ, hãy <b>tắt (ẩn) reference model</b> để chỉ làm việc với mô hình thật.</li>
+</ul>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b5_bang_reference_models.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b5_bang_reference_models.jpg" alt="Bảng Reference Models bên phải màn hình (nhóm Default, nút Add model và New group); khung nhìn mặt đứng Y1, Y2, Y3 đã sẵn sàng, chưa chèn nền." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bảng Reference Models bên phải màn hình (nhóm Default, nút Add model và New group); khung nhìn mặt đứng Y1, Y2, Y3 đã sẵn sàng, chưa chèn nền. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<h3>Dựng theo nền CAD</h3>
+<p>Sau khi nền khớp, dựng cột/kèo bám theo hình (với nhà thép tổ hợp dùng PEB Tool, Chương 6): chọn chế độ bắt điểm, bấm hai đầu cấu kiện trên hình, rồi dùng Move/Rotate để chỉnh khít cạnh. Ví dụ cột H250×200×6×8 có bề rộng cánh ngoài 8 mm, bụng cao $250 - 2\times 8 = 234$ mm (tham số "clear web"); giá trị lấy từ bản vẽ và gán vào hộp thoại PEB Member.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b5_cad_nen_va_peb.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b5_cad_nen_va_peb.jpg" alt="Nền CAD khung BT-02 đã hiện trong Tekla (nhãn RF1: H-194x150x6x9, SB1: H-198x99x4.5x7, GB1: H-350x200x6x10, SC1: H-250x200x6x8); bên phải là danh mục Applications and components lọc theo từ khóa PEB." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Nền CAD khung BT-02 đã hiện trong Tekla (nhãn RF1: H-194x150x6x9, SB1: H-198x99x4.5x7, GB1: H-350x200x6x10, SC1: H-250x200x6x8); bên phải là danh mục Applications and components lọc theo từ khóa PEB. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b5_peb_member_tren_nen_cad.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b5_peb_member_tren_nen_cad.jpg" alt="Hộp thoại PEB Member mở trên nền CAD: các tab Parameters, Parts, Assembly và bảng Depth definition cho tiết diện thay đổi; con trỏ bấm điểm theo hình CAD." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại PEB Member mở trên nền CAD: các tab Parameters, Parts, Assembly và bảng Depth definition cho tiết diện thay đổi; con trỏ bấm điểm theo hình CAD. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+
+<h2>3. Khám phá: kiểm tra Scale</h2>
+<div data-widget="ch02_mat_phang" data-mode="ref" data-title="Scale khi Add model" data-try="giữ số đo CAD 36 và kích thước thật 5400, bấm các nút 1:50, 1:75, 1:150 và xem bản vẽ lệch bao nhiêu; chỉ khi Scale = 150 thì bảng báo khít. Thử đổi số đo CAD thành 72 để thấy Scale đúng đổi thành 75."></div>
+<p>Quan sát: lệch tỷ lệ luôn làm sai kích thước cùng một hệ số; nếu nền CAD lớn hoặc nhỏ hơn lưới đều khắp, nguyên nhân là Scale chứ không phải điểm gốc.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Xác định Scale cho mặt đứng Y1</div>
+<p>Trong Tekla, đo một đoạn của bản CAD thấy 36 đơn vị trong khi thực tế là 5400 mm. Tìm tỷ lệ cần nhập.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Scale $= 5400/36 = 150$, tức tỷ lệ <b>1:150</b>. Nếu nhập nhầm 75 thì bản CAD chỉ hiển thị $36 \times 75 = 2700$ mm, thiếu 2700 mm so với thật.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Chuẩn bị tệp CAD cho khung trục X1</div>
+<p>Nêu trình tự chuẩn bị tệp từ bản CAD nhiều khung để chèn riêng khung 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chọn vùng khung 1, <kbd>Ctrl</kbd>+<kbd>C</kbd>; mở file mới, <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+<li>Move (<kbd>M</kbd>) giao hai trục đầu tiên về (0; 0).</li>
+<li>Units: International, millimeters.</li>
+<li>Lưu thành <code>mat dung X1</code> (không dấu), đóng AutoCAD.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chèn bản vẽ 1:75 của khung BT-02</div>
+<p>Bản CAD được vẽ ở tỷ lệ 1:75. Nhịp 10000 mm là bao nhiêu đơn vị trong CAD? Nhập Scale bao nhiêu khi Add model?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Độ dài trong CAD $= 10000/75 \approx 133,33$ đơn vị; Scale nhập vào là <b>75</b>. Với tỷ lệ 1:50, nhịp 8000 mm tương ứng $8000/50 = 160$ đơn vị CAD.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Quy trình Add model</div>
+<p>Chèn tệp mat dung X1 vào khung nhìn mặt đứng trục 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở khung nhìn mặt đứng trục 1.</li>
+<li><b class="menu">View ▸ Work plane ▸ Parallel to view plane</b>, bấm điểm gốc của lưới.</li>
+<li>Reference Models ▸ Add model ▸ Browse chọn <code>mat dung X1</code>, nhập Scale 75 (nếu bản vẽ 1:75), chọn điểm gốc, bấm Add model.</li>
+<li>Kiểm tra: đo (F) từ trục 1 đến trục 2, so với lưới.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Nền CAD không khớp lưới</div>
+<p>Học viên chèn xong nhưng nền lệch khỏi lưới. Liệt kê các nguyên nhân cần kiểm tra theo thứ tự.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Work plane chưa đặt song song khung nhìn và gốc hiện hành chưa là gốc lưới: đặt lại work plane rồi Add model lại.</li>
+<li>Điểm gốc trong tệp CAD chưa về (0; 0): quay lại AutoCAD, Move về gốc.</li>
+<li>Sai Scale (đo kiểm bằng F; Scale = thật ÷ CAD).</li>
+<li>Đơn vị CAD không phải mm: đổi Units, lưu lại, thử lần nữa.</li>
+</ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Lỗi hay gặp nhất là chèn mà chưa đưa work plane/gốc về đúng, nên nền không khít lưới.</li>
+<li>Đặt tên tệp CAD và thư mục không dấu để tránh lỗi mở tệp.</li>
+<li>Reference model không phải mô hình thật: không đếm khối lượng, không đánh số; tắt nó khi chọn hoặc đánh số bị rối.</li>
+<li>Tỷ lệ phụ thuộc bản CAD (1:50, 1:75, 1:150): luôn đo kiểm một đoạn trước khi nhập Scale.</li>
+<li>Thiết kế mới không có CAD thì dựng trực tiếp trong Tekla; CAD chỉ là nền.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mục đích của reference model trong Tekla là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tính khối lượng thép</label>
+<label><input type="radio" name="q1" value="b"> Làm nền tham khảo (ví dụ bản vẽ CAD) để dựng mô hình</label>
+<label><input type="radio" name="q1" value="c"> Xuất bản vẽ chế tạo</label>
+<label><input type="radio" name="q1" value="d"> Đánh số cấu kiện</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Reference model chỉ để tham khảo, không thuộc mô hình.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đơn vị cần đặt cho tệp CAD trước khi chèn là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Feet</label>
+<label><input type="radio" name="q2" value="b"> Inches</label>
+<label><input type="radio" name="q2" value="c"> Millimeters</label>
+<label><input type="radio" name="q2" value="d"> Kilometers</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Units của AutoCAD đặt International, millimeters.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Trước khi Add model, bạn nên:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Xóa lưới</label>
+<label><input type="radio" name="q3" value="b"> Đặt work plane song song khung nhìn và bấm điểm gốc</label>
+<label><input type="radio" name="q3" value="c"> Đánh số mô hình</label>
+<label><input type="radio" name="q3" value="d"> Tạo bản vẽ GA</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Work plane đúng và gốc đúng thì nền khớp lưới.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khi Numbering báo lỗi lạ hoặc chọn nhầm, bước đầu nên làm là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Xóa mô hình</label>
+<label><input type="radio" name="q4" value="b"> Tắt (ẩn) reference model</label>
+<label><input type="radio" name="q4" value="c"> Đổi môi trường</label>
+<label><input type="radio" name="q4" value="d"> Tăng Line extension</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Reference model có thể gây chọn nhầm; ẩn nó đi để làm việc với mô hình thật.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="150" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đo một đoạn trong CAD được 36 đơn vị, thực tế 5400 mm. Scale cần nhập là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5400/36 = 150$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="133.33" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Bản CAD vẽ ở tỷ lệ 1:75. Nhịp 10000 mm là bao nhiêu đơn vị trong CAD? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10000/75 \approx 133,33$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="160" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bản CAD tỷ lệ 1:50, nhịp 8000 mm. Độ dài trong CAD (đơn vị) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8000/50 = 160$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2700" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Số đo CAD 36, Scale nhập nhầm 75 trong khi đúng là 150. Bản CAD hiển thị thiếu bao nhiêu mm so với thật (5400 mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Hiển thị $36 \times 75 = 2700$ mm, thiếu $5400 - 2700 = 2700$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Reference model chỉ là nền tham khảo; chuẩn bị tệp CAD: vùng cần dùng, gốc (0; 0), đơn vị mm, tên không dấu.</li><li>Scale = kích thước thật ÷ số đo trong CAD (ví dụ 5400/36 = 150); tỷ lệ gặp: 1:50, 1:75, 1:150.</li><li>Đặt work plane song song khung nhìn rồi Reference model ▸ Add model, nhập Scale, chọn gốc.</li><li>Nền lệch thường do work plane/gốc/Scale/đơn vị; có thể ẩn bằng biểu tượng con mắt khi chọn hoặc đánh số bị rối.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

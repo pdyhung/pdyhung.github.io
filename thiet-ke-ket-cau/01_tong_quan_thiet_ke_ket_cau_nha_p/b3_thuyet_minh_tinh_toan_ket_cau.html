@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thuyết minh tính toán kết cấu · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch01_mgh.js"></script>
+<script defer src="../assets/widgets/ch01_coc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Tổng quan thiết kế kết cấu nhà phố · Bài 3</div>
+<h1>Bài 3. Thuyết minh tính toán kết cấu <span class="en">(Structural calculation report)</span></h1>
+<p class="lead">Thuyết minh tính toán (report) là tài liệu chứng minh kết cấu đủ khả năng chịu lực. Bài này đọc từng phần của thuyết minh mẫu 43 trang (nhà liền kề Quận 9, 05/2019): vật liệu, tiêu chuẩn, tải trọng, tổ hợp, mô hình, rồi cách trình bày kết quả sàn, dầm, cột, móng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Trình bày được bố cục chuẩn của một thuyết minh kết cấu nhà phố và nội dung từng mục.</li><li>Đọc được số liệu vật liệu, lớp bảo vệ, tải trọng, gió, bảng tổ hợp ULS/SLS trong thuyết minh.</li><li>Hiểu đối tượng phần tử trong ETABS (điểm, thanh, tấm), trục cục bộ, bậc tự do và nội lực phần tử.</li><li>Tính lại được các đại lượng kiểm tra: $M_{gh}$ của sàn/dầm, $Q_b + Q_{sw}$ của dầm, hệ số PMM của cột, phản lực đầu cọc $P_i$.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Chủ đầu tư gửi hồ sơ cho đơn vị thẩm tra. Người thẩm tra không mở mô hình ETABS của bạn — họ đọc thuyết minh: vật liệu gì, tải bao nhiêu, tổ hợp ra sao, nội lực lớn nhất bao nhiêu, khả năng chịu lực bao nhiêu, kết luận gì. Một thuyết minh tốt giúp họ trả lời mọi câu hỏi đó mà không phải gọi điện cho bạn.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Bố cục thuyết minh</h3>
+<table>
+<tr><th>Mục</th><th>Nội dung</th></tr>
+<tr><td>Bìa, thông tin</td><td>Công trình (Nhà ở liền kề), địa điểm (Quận 9, TP.HCM), chủ đầu tư, đơn vị thiết kế, thời gian</td></tr>
+<tr><td>1. Tổng quan</td><td>1.1 Giới thiệu chung (hệ kết cấu: khung BTCT đổ toàn khối; móng cọc ép D300) · 1.2 Vật liệu · 1.3 Tiêu chuẩn thiết kế</td></tr>
+<tr><td>2. Tải trọng – tổ hợp</td><td>2.1 Tĩnh tải · 2.2 Hoạt tải · 2.3 Tải trọng gió WX, WY · 2.4 Tổ hợp tải trọng</td></tr>
+<tr><td>3. Mô hình kết cấu</td><td>Mô hình ETABS 3D, mặt bằng dầm sàn từng tầng; móng kiểm tra bằng SAFE</td></tr>
+<tr><td>4. Kết quả thiết kế</td><td>4.1 Sàn · 4.2 Dầm · 4.3 Cột · 4.4 Móng (cọc, đài, giằng)</td></tr>
+</table>
+<p>Báo cáo kết cấu dạng giáo trình (Dự án biệt thự Techcon) có bố cục chi tiết hơn: tổng quan, vị trí, địa chất; tiêu chí thiết kế (quy chuẩn, vật liệu, trạng thái giới hạn sử dụng, tải đứng, tải gió, trường hợp tải và tổ hợp); phương án kết cấu; tải gió theo TCVN; kiểm tra kết quả ETABS/Robot Structural; ổn định công trình; móng cọc lệch tâm, đúng tâm; móng cọc và sàn hầm; tường tầng hầm; cột; sàn (SAFE); dầm (ETABS); đọc hiểu bản vẽ; kỹ năng cần thiết; phần tử hữu hạn; phụ lục móng.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c01_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c01_04m20s.jpg" loading="lazy" alt="Mục lục thuyết minh mẫu: 1 Tổng quan, 2 Tải trọng – tổ hợp tải trọng, 3 Mô hình kết cấu, 4 Kết quả thiết kế (sàn, dầm, cột, móng) – chính là bố cục bài này đi qua." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mục lục thuyết minh mẫu: 1 Tổng quan, 2 Tải trọng – tổ hợp tải trọng, 3 Mô hình kết cấu, 4 Kết quả thiết kế (sàn, dầm, cột, móng) – chính là bố cục bài này đi qua. <i>(Ảnh chụp từ video c01, phút 4:20)</i></figcaption></figure>
+
+<h3>2.2. Vật liệu, lớp bảo vệ, tiêu chuẩn</h3>
+<table>
+<tr><th>Vật liệu</th><th>Thông số trong thuyết minh</th></tr>
+<tr><td>Bê tông B20 (M250), bê tông nặng</td><td>$R_b$ = 11,5 MPa; $R_{bt}$ = 0,9 MPa; $E_b$ = 27 000 MPa; $\gamma_b$ = 2500 kg/m³</td></tr>
+<tr><td>Cốt thép</td><td>$E_s$ = 200 000 MPa (bản gốc ghi nhầm ký hiệu $E_b$); 7850 kg/m³</td></tr>
+<tr><td>Thép AII (≥ Ø10)</td><td>$R_s$ = 290 MPa</td></tr>
+<tr><td>Thép AI (< Ø10)</td><td>$R_s$ = 225 MPa</td></tr>
+</table>
+<p><b>Lớp bê tông bảo vệ</b>: móng 70 mm nếu đổ trực tiếp trên đất, 50 mm nếu có bê tông lót hoặc cốp pha; dầm, đà, cột 30 mm; sàn 20 mm.</p>
+<p><b>Tiêu chuẩn</b> ghi trong thuyết minh (năm 2019) và tiêu chuẩn hiện hành tương ứng:</p>
+<table>
+<tr><th>Trong thuyết minh</th><th>Nội dung</th><th>Hiện hành / ghi chú</th></tr>
+<tr><td>TCVN 2737:1995</td><td>Tải trọng và tác động</td><td>TCVN 2737:2023 (chương 2)</td></tr>
+<tr><td>TCXDVN 356:2005 (bản gốc gõ 365)</td><td>Kết cấu BT và BTCT</td><td>TCVN 5574:2018</td></tr>
+<tr><td>TCXD 205:1998</td><td>Móng cọc</td><td>TCVN 10304:2014</td></tr>
+<tr><td>TCXD 45:1978 (bản gốc ghi "45–48")</td><td>Nền nhà và công trình</td><td>TCVN 9362:2012</td></tr>
+<tr><td>TCVN 4453:1995</td><td>Kết cấu BT, BTCT toàn khối – thi công, nghiệm thu</td><td></td></tr>
+<tr><td>TCVN 1765:1975</td><td>Thép cacbon kết cấu thông thường</td><td></td></tr>
+<tr><td>TCVN 6283-1:1997</td><td>Thép thanh cán nóng – thép tròn</td><td></td></tr>
+</table>
+
+<h3>2.3. Tải trọng</h3>
+<table>
+<tr><th>Khu vực</th><th>Tĩnh tải hoàn thiện (kN/m²)</th><th>Khu vực</th><th>Hoạt tải (kN/m²)</th></tr>
+<tr><td>Phòng ngủ, khách, ăn</td><td>1,2</td><td>Nhà ở (văn phòng)</td><td>2</td></tr>
+<tr><td>Vệ sinh, hành lang</td><td>1,5</td><td>Hành lang, sảnh, cầu thang, ban công</td><td>3</td></tr>
+<tr><td>Sân thượng, mái</td><td>2,5</td><td>Sân thượng, tầng kỹ thuật</td><td>1</td></tr>
+<tr><td>Cầu thang</td><td>3</td><td>Mái</td><td>0,75</td></tr>
+<tr><td>Thang máy</td><td>1</td><td>Thang máy</td><td>5</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Gió tĩnh theo TCVN 2737:1995</div>
+<p>$$W = W_0\,k\,c\,\gamma$$</p><p>$W_0$: áp lực gió theo vùng; $k$: hệ số thay đổi áp lực gió theo độ cao (theo dạng địa hình); $c$: hệ số khí động; $\gamma$: hệ số độ tin cậy (thuyết minh lấy $\gamma = 1$ — tải tiêu chuẩn, hệ số vượt tải đưa vào tổ hợp). Thuyết minh: TP.HCM, vùng <b>II-A</b>, $W_0$ = 83 kg/m² (≈ 0,83 kN/m²), địa hình <b>C</b>, mặt đón gió $c = +0{,}8$, mặt khuất gió $c = 0{,}6$; chỉ xét thành phần tĩnh.</p>
+</div>
+<p>Báo cáo mẫu nhà phố 3 tầng lại nêu: gió thiết kế theo TCVN 2737:1995 với chu kỳ lặp 100 năm; nhà cao khoảng 15 m (< 40 m) nên không cần tính thành phần động; do hai bên có nhà che chắn nên bỏ qua gió tĩnh. Đây là giả thiết của hồ sơ đó — trong sách ta vẫn tính gió tĩnh để an toàn (chương 2, 4).</p>
+
+<h3>2.4. Tổ hợp tải trọng</h3>
+<p>Các <b>trường hợp tải</b> <span class="en">(load case)</span>: DEAD (trọng lượng bản thân, ETABS tự tính), SDL (tĩnh tải hoàn thiện), WALL (tường), LIVE (hoạt tải), WX, WY (gió). Thuyết minh lập hai nhóm <b>tổ hợp</b> <span class="en">(load combination)</span> theo TCVN 2737:1995:</p>
+<table>
+<tr><th>Tổ hợp</th><th>D, SDL, WALL</th><th>LIVE</th><th>Gió X</th><th>Gió Y</th></tr>
+<tr><td>ULS1</td><td>1,1</td><td>1,2</td><td></td><td></td></tr>
+<tr><td>ULS2 / ULS3</td><td>1,1</td><td></td><td>+1,2 / −1,2</td><td></td></tr>
+<tr><td>ULS4 / ULS5</td><td>1,1</td><td></td><td></td><td>+1,2 / −1,2</td></tr>
+<tr><td>ULS6 / ULS7</td><td>1,1</td><td>1,08</td><td>+1,08 / −1,08</td><td></td></tr>
+<tr><td>ULS8 / ULS9</td><td>1,1</td><td>1,08</td><td></td><td>+1,08 / −1,08</td></tr>
+<tr><td>ENV</td><td>Bao (envelope) ULS1 … ULS9</td><td></td><td></td><td></td></tr>
+<tr><td>SLS1</td><td>1 (cả ba)</td><td>1</td><td></td><td></td></tr>
+<tr><td>SLS2 / SLS3</td><td>DEAD = 1</td><td></td><td>+1 / −1</td><td></td></tr>
+<tr><td>SLS4 / SLS5</td><td>DEAD = 1</td><td></td><td></td><td>+1 / −1</td></tr>
+</table>
+<p>ULS (<b>trạng thái giới hạn thứ nhất</b> <span class="en">(ultimate limit state)</span>) có hệ số vượt tải, dùng để tính thép; SLS (<b>trạng thái giới hạn thứ hai</b> <span class="en">(serviceability limit state)</span>) hệ số 1, dùng kiểm tra võng, nứt, chuyển vị. Hệ số 1,08 = 0,9 × 1,2 (tổ hợp cơ bản 2 nhân hệ số tổ hợp 0,9). Báo cáo giáo trình dùng ba trường hợp tải DL, SDL (loại D) và LL (loại L) với ULS_01 = 1,1D + 1,2L; ULS_02…05 = 1,1D + 1,08L ± 1,08W (gió X, Y hai chiều). Nguyên tắc tổ hợp chi tiết và TCVN 2737:2023 học ở chương 2.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p1_14m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p1_14m20s.jpg" loading="lazy" alt="Bảng tổ hợp ULS1…ULS9 và ENV trong thuyết minh mẫu: các cột D, SDL, WALL, LIVE, GIÓ X, GIÓ Y với hệ số 1,1; 1,2; 1,08." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng tổ hợp ULS1…ULS9 và ENV trong thuyết minh mẫu: các cột D, SDL, WALL, LIVE, GIÓ X, GIÓ Y với hệ số 1,1; 1,2; 1,08. <i>(Ảnh chụp từ video c02_p1, phút 14:20)</i></figcaption></figure>
+
+<h3>2.5. Mô hình kết cấu và phần tử</h3>
+<p>Thuyết minh trình bày mô hình ETABS 3D và mặt bằng dầm sàn từng tầng (trệt, 2, 3, 4, mái; tầng trong mô hình: G, Tầng 2, 3, 4, Mái, Top parapet). Móng kiểm tra trong SAFE, cọc mô phỏng bằng <b>gối lò xo</b> <span class="en">(spring support)</span>.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Đối tượng và phần tử trong ETABS</div>
+<ul>
+<li>Ba loại đối tượng: <b>Point</b> (điểm/nút), <b>Line</b> (đường — phần tử thanh: dầm, cột), <b>Area</b> (diện tích — tấm/vỏ tam giác hoặc tứ giác: sàn, vách).</li>
+<li>Mỗi nút có 6 <b>bậc tự do</b> <span class="en">(degrees of freedom)</span>: 3 chuyển vị U1, U2, U3 và 3 góc xoay R1, R2, R3 (hệ toàn cục: ux, uy, uz, rx, ry, rz). Phần tử khung (frame) dùng đủ 6 bậc tự do ở hai nút.</li>
+<li><b>Trục cục bộ</b> <span class="en">(local axes)</span> hiển thị màu đỏ (1), xanh lá (2), xanh dương (3). Dầm: trục 1 dọc dầm từ nút i đến j; cột: trục 1 song song +Z, trục 2 xoay 90° từ mặt phẳng X-1. Tấm: trục 3 là pháp tuyến.</li>
+<li>Nội lực phần tử khung: lực dọc P và mô men xoắn T theo trục 1; lực cắt V2 và mô men M3 trong mặt phẳng 1-2 (mô men chính của dầm); V3 và M2 trong mặt phẳng 1-3.</li>
+<li>Tải lên thanh: trọng lượng bản thân, tải tập trung, phân bố đều, hình thang, nhiệt độ. Tải hình thang khai báo bằng các đoạn (khoảng cách đầu da, cuối db, cường độ u3a, u3b).</li>
+<li>Phần tử vỏ (shell) 3 nút j1–j3 hoặc 4 nút j1–j4; mặt trên là mặt +3 (Face 6), mặt dưới −3 (Face 5); các cạnh là các mặt ±1, ±2.</li>
+</ul>
+</div>
+
+<h3>2.6. Kết quả thiết kế: sàn và dầm</h3>
+<div class="box dinh-ly">
+<div class="box-title">Khả năng chịu uốn tiết diện chữ nhật cốt đơn</div>
+<p>$$M_{gh} = R_s A_s\,\gamma\,h_0,\qquad \gamma = 1 - 0{,}5\xi,\qquad \xi = \frac{R_s A_s}{R_b\,b\,h_0}$$</p><p>Sàn: dải rộng $b$ = 1 m, $A_s$ là diện tích thép trên 1 m dài; dầm: $b$ là bề rộng dầm. $h_0$ = chiều cao tiết diện trừ khoảng cách từ mép chịu kéo tới trọng tâm thép. Sàn đạt khi mô men M11, M22 (max, min) đọc từ bản đồ mô men ETABS nhỏ hơn $M_{gh}$ của thép đã bố trí.</p>
+</div>
+<table>
+<tr><th>Thép sàn (h = 120)</th><th>ξ</th><th>$M_{gh}$ (kN·m)</th><th>μ (%)</th></tr>
+<tr><td>Ø8a150</td><td>0,080</td><td>6,5</td><td>0,32</td></tr>
+<tr><td>Ø8a100</td><td>0,119</td><td>9,6</td><td>0,46</td></tr>
+<tr><td>Ø10a150</td><td>0,196</td><td>14,7</td><td>0,50</td></tr>
+<tr><td>Ø10a200</td><td>0,147</td><td>11,3</td><td>0,39</td></tr>
+</table>
+<table>
+<tr><th>Dầm B × H (mm)</th><th>Thép</th><th>$A_s$ (mm²)</th><th>$M_{gh}$ (kN·m)</th></tr>
+<tr><td>200 × 400</td><td>2Ø16 / 3Ø16 / 4Ø16 / 5Ø16</td><td>402 / 603 / 804 / 1005</td><td>49 / 67 (70) / 82 / 99</td></tr>
+<tr><td>200 × 300</td><td>2Ø16 / 3Ø16</td><td>402 / 603</td><td>35 / 48</td></tr>
+<tr><td>200 × 300</td><td>2Ø14 / 3Ø14</td><td>308 / 462</td><td>27 / 39</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Khả năng chịu cắt của dầm (TCXDVN 356:2005)</div>
+<p>$$Q \le Q_b + Q_{sw},\quad Q_b = \frac{\varphi_{b2}(1+\varphi_f+\varphi_n)R_{bt}\,b\,h_0^2}{c},\quad Q_{sw} = q_{sw}c_0,\quad q_{sw} = \frac{R_{sw}A_{sw}}{s},\quad c_0 = \sqrt{\frac{\varphi_{b2}R_{bt}\,b\,h_0^2}{q_{sw}}}$$</p><p>$\varphi_{b2} = 2$ (bê tông nặng), $\varphi_f = 0$ (tiết diện chữ nhật), $\varphi_n = 0$ (bỏ qua lực dọc); $A_{sw}$ = diện tích một nhánh đai × số nhánh; $s$ bước đai; theo tiêu chuẩn $h_0 \le c_0 \le 2h_0$. Bảng thuyết minh (2 nhánh): dầm 20×40: Ø6a200 → 84,11 kN; Ø6a150 → 99,14 kN; Ø8a100 → 181,66 kN; dầm 20×30: Ø6a100 → 98,88; Ø6a150 → 74,64; Ø6a200 → 60,65 kN.</p>
+</div>
+<p>Dầm được kiểm tra bằng <b>biểu đồ bao mô men và lực cắt</b> (tổ hợp ENV) từng tầng; kết luận của thuyết minh: mọi giá trị nhỏ hơn khả năng chịu lực → tất cả dầm thỏa.</p>
+
+<h3>2.7. Kết quả thiết kế: cột</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Biểu đồ tương tác và hệ số PMM</div>
+<p>Cột chịu nén lệch tâm xiên có khả năng chịu lực là một <b>mặt tương tác</b> trong hệ trục $(N, M_x, M_y)$. Ta cắt mặt này bằng mặt phẳng chứa trục $N$, lập với trục x góc $\varphi_0$ với $\tan\varphi_0 = \dfrac{\eta_y e_{0y}}{\eta_x e_{0x}}$, và dùng mô men tổng $M = \sqrt{M_x^{*2} + M_y^{*2}}$. Mỗi vị trí trục trung hòa (cách trục V-V một đoạn $x$ từ 0 tới $d$) cho một cặp $(M, N)$:</p>
+<p>$$N = R_bA_b - \sum\sigma_{si}A_{si},\qquad M = R_bS_b + \sum\sigma_{si}S_i,\qquad \sigma_{si} = \frac{\sigma_{sc,u}}{1-\omega/1{,}1}\left(\frac{\omega}{\xi_i} - 1\right),\ \xi_i = \frac{x}{h_{0i}}$$</p>
+<p>(ứng suất thép kéo dương, nén âm; $A_b$, $S_b$: diện tích và mô men tĩnh vùng bê tông nén; $\omega$: đặc trưng vùng nén). <b>Hệ số PMM</b> <span class="en">(PMM ratio)</span> $= OA/OB$, với A là điểm nội lực, B là giao của tia OA với mặt tương tác. <b>Cột an toàn khi PMM < 1.</b></p>
+</div>
+<p>Thuyết minh dùng ba loại cột: C20×40 (8Ø18 ở Top parapet, Mái, Tầng 4; 8Ø20 ở Tầng 3, 2, G), C20×50 (10Ø18 từ Top parapet tới Tầng 3; 10Ø20 ở Tầng 2, G) và C20×20 (4Ø16, chỉ ở Top parapet). Bảng "Concrete Column PMM Envelope" của ETABS liệt kê từng cột, tầng, đầu/chân (Top/Bottom), P, M major, M minor, tổ hợp điều khiển và PMM. Lực dọc lớn nhất ở tầng trệt ≈ 1228 kN (C9); PMM lớn nhất 0,964 (C19 cột 20×20 ở Top parapet, ULS9), tiếp theo 0,917 (C7 tầng 4), 0,903 (C8 tầng 2) — mọi cột < 1, đạt. Tổ hợp điều khiển phần lớn là ULS8, ULS9 (có gió Y): gió vẫn quan trọng dù nhà thấp.</p>
+
+<h3>2.8. Kết quả thiết kế: móng</h3>
+<div class="box dinh-ly">
+<div class="box-title">Phản lực đầu cọc</div>
+<p>$$P_i = \frac{N + W}{n} \pm \frac{M_y\,x_i}{\sum x_i^2} \pm \frac{M_x\,y_i}{\sum y_i^2} \le P_{tk}$$</p><p>$W$: trọng lượng đài; $n$: số cọc; $x_i, y_i$: khoảng cách từ cọc $i$ tới trọng tâm đài; $P_{tk}$: sức chịu tải thiết kế cọc đơn. Thuyết minh: căn cứ lực ép cọc, $P_{tk}$ = 50 T = 500 kN.</p>
+</div>
+<ul>
+<li>Trong SAFE, cọc là gối lò xo; phản lực gối (Nodal Reactions, tổ hợp ENVE) chính là lực đầu cọc. Bảng 27 nút: $F_z$ lớn nhất 468 kN (nút 52), nhỏ nhất 290 kN — đều < 500 kN.</li>
+<li>Móng M1–M7 (vẽ TL 1:20): đài cao 900, 2–4 cọc, thép Ø12a150 (T1, T2, D1, D2), 7Ø20 cho đài dài M4, M6; đài M6 dài 3900 với 4 cọc.</li>
+<li><b>Đà giằng</b>: kiểm tra từ biểu đồ mô men, lực cắt (lực cắt lớn tới ~188 kN). Khả năng chịu lực: 30×80 (4Ø16 nén; 4Ø25 + 4Ø20 kéo; Ø8a150) $M$ = 800,36 kN·m, $Q$ = 426,23 kN; 30×60 (3Ø25 + 3Ø20) 426,09 / 312,12; 30×70 (3Ø20 + 3Ø20) 424,46 / 368,03; 20×60 (2Ø20 + 2Ø20, Ø10a250) 238,46 / 270,82.</li>
+<li><b>Đài</b>: thép dầm móng (chống lệch tâm) đều chạy vào đài nên mô men thớ trên của đài do thép lớp trên của dầm móng chịu; đài không có mô men thớ dưới chỉ cần thép cấu tạo Ø12@150.</li>
+</ul>
+<div class="box dinh-ly">
+<div class="box-title">🧭 Quy trình rút ra từ thuyết minh</div>
+<ol><li>Khung BTCT toàn khối, cọc ép 300×300; B20, thép AI/AII; lớp bảo vệ.</li><li>Tĩnh tải hoàn thiện, hoạt tải, gió tĩnh (vùng II-A, địa hình C); tổ hợp ULS1–9 + ENV, SLS1–5.</li><li>ETABS 3D: bản đồ mô men sàn M11, M22 → so với $M_{gh}$.</li><li>Dầm: biểu đồ bao M, Q → $M_{gh}$, $Q_b + Q_{sw}$.</li><li>Cột: PMM envelope < 1.</li><li>Móng: SAFE, cọc lò xo, phản lực ≤ 500 kN; giằng, đài (Ø12@150 cấu tạo).</li></ol>
+</div>
+
+<h2>3. Khám phá</h2>
+<h3>3.1. Khả năng chịu uốn $M_{gh}$</h3>
+<div data-widget="ch01_mgh"  data-title="Tính M_gh của dải sàn hoặc dầm" data-try="giữ mặc định (sàn h = 120, Ø8a150, Rs = 225) để đọc kết quả Ví dụ 1; đổi bước thép thành 100 rồi Ø10 a150, so với bảng thuyết minh; chọn &quot;Dầm&quot;, gõ n = 3 và quan sát vùng nén x = ξh₀ tăng."></div>
+<h3>3.2. Phản lực đầu cọc</h3>
+<div data-widget="ch01_coc"  data-title="Phân phối phản lực cọc trong đài" data-try="giữ mặc định (đài 4 cọc dưới cột C9, N = 1228 kN) để đọc Ví dụ 5; chọn đài 3 cọc, gõ N = 600, My = 40, Mx = 0; tăng My tới khi một cọc chuyển sang chịu nhổ (P < 0)."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. $M_{gh}$ của sàn Ø8a150</div>
+<p>Sàn dày 120 mm, thép Ø8a150 (AI, $R_s$ = 225 MPa), bê tông B20 ($R_b$ = 11,5 MPa), $a$ = 25 mm. Tính $M_{gh}$ của dải 1 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_s = \dfrac{\pi\cdot8^2}{4}\cdot\dfrac{1000}{150} = 335{,}1$ mm²; $h_0 = 120 - 25 = 95$ mm.</p><p>$\xi = \dfrac{225\times335{,}1}{11{,}5\times1000\times95} = 0{,}069$; $\gamma = 1 - 0{,}5\xi = 0{,}965$.</p><p>$M_{gh} = 225\times335{,}1\times0{,}965\times95 = 6{,}92$ kN·m; $\mu = 0{,}35$%. Bảng thuyết minh ghi 6,5 kN·m với ξ = 0,080 — khác vì giả thiết $h_0$, $R_s$ không ghi rõ. Khi dùng bảng có sẵn, hãy tính lại một dòng để biết giả thiết.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. $M_{gh}$ của dầm 200×400, 2Ø16</div>
+<p>Dầm 200×400, thép 2Ø16 (AII, $R_s$ = 290 MPa), $h_0$ = 362 mm, B20. Tính $M_{gh}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_s = 2\cdot\pi\cdot16^2/4 = 402{,}1$ mm². $\xi = \dfrac{290\times402{,}1}{11{,}5\times200\times362} = 0{,}140$; $\gamma = 0{,}930$.</p><p>$M_{gh} = 290\times402{,}1\times0{,}930\times362 = 39{,}26$ kN·m. Bảng thuyết minh ghi 49 kN·m — lớn hơn khoảng 25%: đây là chỗ thẩm tra sẽ hỏi. Không dùng trị số không kiểm chứng được.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khả năng chịu cắt dầm 200×400, đai Ø6a150</div>
+<p>Dầm 200×400, $h_0$ = 360 mm, đai Ø6 hai nhánh a150 ($R_{sw}$ = 175 MPa), $R_{bt}$ = 0,9 MPa, $\varphi_{b2}$ = 2. Tính $Q_b + Q_{sw}$ tại $c = c_0$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_{sw} = 2\times28{,}27 = 56{,}55$ mm²; $q_{sw} = 175\times56{,}55/150 = 65{,}97$ N/mm.</p><p>$c_0 = \sqrt{2\times0{,}9\times200\times360^2/65{,}97} = 841$ mm > $2h_0$ = 720 mm → lấy $c_0 = c = 720$ mm.</p><p>$Q_b = 2\times0{,}9\times200\times360^2/720 = 64{,}8$ kN; $Q_{sw} = 65{,}97\times720 = 47{,}5$ kN; tổng $112{,}3$ kN (bảng thuyết minh: 99,14 kN).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Áp lực gió tĩnh</div>
+<p>TP.HCM vùng II-A ($W_0$ = 0,83 kN/m²), địa hình C, ở độ cao 10 m có $k$ = 0,66. Tính áp lực gió đẩy (c = 0,8), gió hút (c = 0,6) và tổng lên công trình.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Gió đẩy: $0{,}83\times0{,}66\times0{,}8 = 0{,}438$ kN/m². Gió hút: $0{,}83\times0{,}66\times0{,}6 = 0{,}329$ kN/m². Tổng (c = 1,4): $0{,}767$ kN/m², với $\gamma = 1$ (tải tiêu chuẩn). Nhân với bề rộng đón gió và chiều cao tầng để ra lực gió tầng (chương 2, 4).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Phản lực cọc dưới cột C9</div>
+<p>Cột C9 tầng trệt có N = 1228 kN, $M_x$ = 9 kN·m, $M_y$ = 12 kN·m. Đài 4 cọc, khoảng cách cọc 0,9 m, đài 1,5 × 1,5 × 0,9 m (γ = 25 kN/m³), $P_{tk}$ = 500 kN. Kiểm tra cọc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$W = 25\times1{,}5\times1{,}5\times0{,}9 = 50{,}6$ kN; $x_i = y_i = \pm0{,}45$ m; $\sum x_i^2 = \sum y_i^2 = 4\times0{,}45^2 = 0{,}81$ m².</p><p>$P_{max} = \dfrac{1228 + 50{,}6}{4} + \dfrac{12\times0{,}45}{0{,}81} + \dfrac{9\times0{,}45}{0{,}81} = 319{,}7 + 6{,}7 + 5{,}0 = 331{,}3$ kN; $P_{min} = 308{,}0$ kN.</p><p>$0 < P_{min}$, $P_{max} < 500$ kN → đạt (tận dụng $66$%).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Thuyết minh mẫu có chỗ không nhất quán (ký hiệu $E_s$ ghi $E_b$; TCXDVN 365 thay vì 356; bảng $M_{gh}$, $Q$ không ghi đủ giả thiết). Khi viết thuyết minh của mình: ghi rõ $h_0$, $R_s$, $R_{sw}$, tiêu chuẩn và năm, để người thẩm tra tính lại được.</li>
+<li>Ghi số liệu tải theo kN/m² và hệ số rõ ràng; nếu dùng kG/m², T thì ghi cả quy đổi (1 T ≈ 10 kN; 83 kg/m² ≈ 0,83 kN/m²).</li>
+<li>Không dùng một tổ hợp cho cả tính thép và kiểm tra võng: ULS để tính thép, SLS để kiểm tra võng, nứt, chuyển vị.</li>
+<li>Báo cáo PMM gần 1 (như 0,964) vẫn đạt, nhưng nên xem lại cột đó (cột nhỏ 200×200 trên mái, chịu gió) khi có thay đổi kiến trúc.</li>
+<li>Phản lực cọc lấy từ tổ hợp bao (ENVE) cho giá trị lớn nhất/nhỏ nhất; khi $P_{min} < 0$ phải kiểm tra cọc chịu nhổ và neo thép đầu cọc.</li>
+<li>Tiêu chuẩn cũ trong thuyết minh 2019 đã được thay; sách dùng TCVN 5574:2018 và TCVN 10304:2014 cho phần tính toán ở các chương sau.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mục nào <b>không</b> thuộc bố cục bốn phần của thuyết minh mẫu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tổng quan</label>
+<label><input type="radio" name="q1" value="b"> Tải trọng – tổ hợp</label>
+<label><input type="radio" name="q1" value="c"> Dự toán khối lượng</label>
+<label><input type="radio" name="q1" value="d"> Kết quả thiết kế</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bốn phần: Tổng quan, Tải trọng – tổ hợp, Mô hình kết cấu, Kết quả thiết kế.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lớp bê tông bảo vệ của sàn theo thuyết minh là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 15 mm</label>
+<label><input type="radio" name="q2" value="b"> 20 mm</label>
+<label><input type="radio" name="q2" value="c"> 30 mm</label>
+<label><input type="radio" name="q2" value="d"> 50 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sàn 20; dầm, cột 30; móng 50 hoặc 70.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Phần tử Area trong ETABS dùng để mô hình</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Dầm</label>
+<label><input type="radio" name="q3" value="b"> Cột</label>
+<label><input type="radio" name="q3" value="c"> Sàn, vách</label>
+<label><input type="radio" name="q3" value="d"> Nút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Area: tấm/vỏ; Line: dầm, cột; Point: nút.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="604" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tổ hợp ULS1 với D + SDL + WALL = 440 kN và LIVE = 100 kN cho lực bao nhiêu kN?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}1\times440 + 1{,}2\times100 = 604$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="646" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với số liệu câu trên và gió X = 50 kN, tổ hợp ULS6 cho lực bao nhiêu kN?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}1\times440 + 1{,}08\times100 + 1{,}08\times50 = 646$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột đạt yêu cầu khi hệ số PMM</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> > 1</label>
+<label><input type="radio" name="q6" value="b"> < 1</label>
+<label><input type="radio" name="q6" value="c"> = 0</label>
+<label><input type="radio" name="q6" value="d"> âm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>PMM = OA/OB < 1: điểm nội lực nằm trong mặt tương tác.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.936" data-tol="0.002">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Phản lực đầu cọc lớn nhất trong bảng SAFE là 468 kN, $P_{tk}$ = 500 kN. Tỷ số tận dụng (lấy 3 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$468/500 = 0{,}936$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.92" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tính $M_{gh}$ (kN·m) của sàn h = 120, Ø8a150, $R_s$ = 225 MPa, $R_b$ = 11,5 MPa, $a$ = 25 mm.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A_s = 335{,}1$, $h_0$ = 95, $\xi = 0{,}069$, $M_{gh} = 6{,}92$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="233" data-tol="0.1">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Đài 3 cọc thẳng hàng cách 0,9 m, N = 600 kN, $M_y$ = 40 kN·m, W = 32,4 kN. Tính $P_{max}$ (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sum x_i^2 = 2\times0{,}81 = 1{,}62$; $P_{max} = (600 + 32{,}4)/3 + 40\times0{,}9/1{,}62 = 210{,}8 + 22{,}2 = 233{,}0$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="80" data-tol="0.01">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Tải hình thang trên thanh dài 20: tăng từ 0 lên 5 trên đoạn 0–4, giữ 5 từ 4 đến 16, giảm về 0 từ 16 đến 20. Tổng tải (đơn vị lực)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tfrac12\cdot4\cdot5 + 12\cdot5 + \tfrac12\cdot4\cdot5 = 80$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Thuyết minh gồm: Tổng quan (vật liệu, tiêu chuẩn) → Tải trọng, tổ hợp → Mô hình → Kết quả sàn, dầm, cột, móng.</li><li>Vật liệu mẫu: B20 ($R_b$ 11,5; $R_{bt}$ 0,9 MPa), thép AI 225 / AII 290 MPa; lớp bảo vệ 20/30/50–70 mm; gió $W = W_0kc\gamma$.</li><li>Tổ hợp TCVN 2737:1995: ULS1–9 (1,1; 1,2; 1,08) + ENV để tính thép, SLS1–5 hệ số 1 để kiểm tra võng, chuyển vị.</li><li>Kiểm tra: $M \le M_{gh}$, $Q \le Q_b + Q_{sw}$, PMM < 1, $P_i \le P_{tk}$ — luôn ghi rõ giả thiết để người thẩm tra tính lại được.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

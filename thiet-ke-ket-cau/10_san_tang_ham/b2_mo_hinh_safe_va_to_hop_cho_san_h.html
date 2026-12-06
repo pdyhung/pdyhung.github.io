@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình SAFE và tổ hợp cho sàn hầm · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch10_mo_men_dai.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Sàn tầng hầm · Bài 2</div>
+<h1>Bài 2. Mô hình SAFE và tổ hợp cho sàn hầm <span class="en">(SAFE model and load combinations)</span></h1>
+<p class="lead">Từ mô hình ETABS, xuất sàn hầm sang SAFE, nhập áp lực nước và hai tổ hợp, vẽ dải thiết kế (design strip) để lấy moment. Bài này là phần thực hành từng bước.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu vì sao không vẽ sàn hầm trong ETABS mà tính riêng bằng SAFE, và cách xử lý hố pit thang máy.</li><li>Thực hiện chuỗi: export ETABS sang SAFE (.f2k), import, sửa property sàn 150, tránh lỗi đường dẫn có tiếng Việt.</li><li>Tạo Load Pattern (hoạt tải xe, SDL, áp lực nước âm) và hai Load Combination Case 1, Case 2.</li><li>Vẽ Design Strip hai phương, chạy và đọc Show Strip Forces; hiểu vì sao không kiểm tra chọc thủng sàn hầm.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn đã có mô hình ETABS cho cả nhà. Sàn hầm nằm dưới cùng, chịu thêm nước nên cần tính riêng. Nếu vẽ sàn hầm vào ETABS thì mô hình rối thêm. Cách của khóa: ETABS chỉ lo khung phía trên, SAFE lo sàn.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Mô hình ETABS cho tầng hầm</h3>
+<ul>
+<li><b>Cao độ âm 1 m</b>: ở buổi trước đã cố ý cho mô hình "âm xuống" một mét (cao độ móng, hầm) để về sau thiết kế móng. <b>Không vẽ sàn hầm vào ETABS</b>, chỉ cần vẽ móng/đáy cột, vì tải từ tầng hầm đã truyền về các điểm cột.</li>
+<li><b>Dầm</b> vẽ trước hay sau đều được; vì dầm tầng hầm thường rất lớn nên đặt sơ bộ $20\times40$ (cm) rồi tăng dần khi cần.</li>
+<li>Dầm đỡ cột thang máy: vẽ một dầm đỡ các cột thang máy, thêm dầm giằng cho cứng. Cột thang máy nhỏ (khoảng 200 × 200 mm theo buổi giảng) nhưng dầm đỡ chịu tải thang máy nên thường rất lớn.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c16_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c16_08m20s.jpg" loading="lazy" alt="Mô hình ETABS tầng hầm: hộp thoại Select Plan View chọn mặt bằng &quot;Tầng hầm&quot;, tường vây tô đỏ trên khối 3D." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mô hình ETABS tầng hầm: hộp thoại Select Plan View chọn mặt bằng "Tầng hầm", tường vây tô đỏ trên khối 3D. <i>(Ảnh chụp từ video c16, phút 8:20)</i></figcaption></figure>
+<h3>2.2 Hố pit thang máy: hai cách</h3>
+<table>
+<tr><th>Cách</th><th>Làm thế nào</th><th>Khi nào dùng</th></tr>
+<tr><td>1. Hạ sàn (hố bít)</td><td>Sàn hạ âm 1–2 m tại vị trí hố pit để gắn lò xo giảm chấn dưới đáy; cabin xuống tới chạm lò xo, không đâm vào sàn</td><td>Thang máy phải đi xuống sâu hơn tầng hầm</td></tr>
+<tr><td>2. Sàn phẳng</td><td>Lợi dụng sàn tầng hầm, <b>không</b> làm hố pit âm; đặt lò xo lên sàn, thang dừng ở đây; người đi vào từ tầng 1</td><td>Nhà có tầng hầm, thang không xuống thêm; thi công dễ hơn</td></tr>
+</table>
+<p>Hạ cốt hố pit thì áp lực nước lên đáy hố lớn hơn (tăng thêm độ sâu hố) và thi công đổ bê tông khó, nên nhà phố ưu tiên cách 2.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c16_10m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c16_10m20s.jpg" loading="lazy" alt="Hình vẽ tay: mặt cắt móng bè với hố pit thang máy, minh họa chỗ cao độ đáy móng thay đổi." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hình vẽ tay: mặt cắt móng bè với hố pit thang máy, minh họa chỗ cao độ đáy móng thay đổi. <i>(Ảnh chụp từ video c16, phút 10:20)</i></figcaption></figure>
+<h3>2.3 Export ETABS sang SAFE</h3>
+<p>Chỉ cần xuất tải của tầng cần sàn (tầng hầm): tĩnh tải, hoàn thiện (SDL), tải tường nếu có, hoạt tải. <b>Tầng hầm không có gió nên bỏ gió</b>; chỉ lấy tổ hợp 1 (tải đứng), vì các tổ hợp từ 2 trở đi có gió.</p>
+<ol>
+<li>Trong ETABS: <b class="menu">File ▸ Export ▸ Save as SAFE .f2k</b> (tên menu có thể khác một chút theo phiên bản), chỉ chọn tầng hầm và tải đứng.</li>
+<li>Trong SAFE: <b class="menu">File ▸ Import ▸ SAFE .f2k</b>, chọn tệp vừa xuất.</li>
+<li>Kiểm tra property sàn: sàn dày 150 mm; nếu có ô bị gán nhầm (ví dụ 800 mm) thì chọn đối tượng và gán lại property 150 mm (bật nhãn property để dễ nhìn).</li>
+</ol>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<p><b>Đường dẫn tệp không được có tiếng Việt.</b> Nếu có, SAFE báo lỗi khi import; chép tệp sang thư mục có đường dẫn không dấu thì hết lỗi.</p>
+</div>
+
+<h3>2.4 Load Pattern và Load Combination trong SAFE</h3>
+<table>
+<tr><th>Đối tượng</th><th>Giá trị</th><th>Ghi chú</th></tr>
+<tr><td><b class="menu">Define ▸ Load Patterns</b>: LL xe</td><td>$5$ kN/m²</td><td>Loại Live, hoạt tải xe</td></tr>
+<tr><td>Load Pattern SDL</td><td>$2$ kN/m²</td><td>Hoàn thiện</td></tr>
+<tr><td>Load Pattern áp lực nước</td><td>$-25$ kN/m²</td><td>Loại Live; <b>giá trị âm</b> vì hướng lên: $\gamma_w h = 10\times2{,}5$</td></tr>
+<tr><td><b class="menu">Define ▸ Load Combinations</b>: Case 1</td><td>$1{,}2DL+1{,}2LL$</td><td>Tĩnh tải + hoạt tải (sửa hệ số cho đúng 1,2, không phải 1,08)</td></tr>
+<tr><td>Case 2 (Linear Add)</td><td>$0{,}9\,TT + 1{,}2\,P_{nuoc}$</td><td>Chỉ bản thân (TT), không SDL; nguy hiểm nhất khi nước đẩy</td></tr>
+</table>
+<p>Trên màn hình, bản đồ màu áp lực nước cho giá trị $-25{,}0$ trên toàn sàn. Case 2 trong hộp thoại <i>Load Combination Data</i> có tên Case 2, kiểu <i>Linear Add</i>, thêm <i>Load Name</i> và <i>Scale Factor</i> của từng tải.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c16_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c16_16m20s.jpg" loading="lazy" alt="SAFE: hộp thoại Surface Loads gán tải phân bố đều (Uniform Load) lên tấm móng, tên Load Pattern ở góc trên." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 SAFE: hộp thoại Surface Loads gán tải phân bố đều (Uniform Load) lên tấm móng, tên Load Pattern ở góc trên. <i>(Ảnh chụp từ video c16, phút 16:20)</i></figcaption></figure>
+<h3>2.5 Design Strip và chạy phân tích</h3>
+<ol>
+<li><b class="menu">Draw ▸ Draw Design Strips</b>: vẽ strip theo hai phương X và Y, đi từ cột này qua cột kia; tắt bớt lớp hiển thị cho đỡ rối. Layer A theo phương X, Layer B theo phương Y.</li>
+<li>Dải rộng $1$ m; có thể vẽ một dải rồi <i>copy/mirror</i>, xóa bớt dải thừa. Chọn số dải vừa đủ để đọc, đừng quá nhiều.</li>
+<li>Chạy phân tích, rồi <b class="menu">Display ▸ Show Strip Forces</b>: chọn <i>Load Combination</i> = Case 1 hoặc Case 2, <i>Component</i> = Moment, Layer A/B, Scaling Automatic, đánh dấu <i>Fill Diagram</i> và <i>Show Values on Diagram</i>.</li>
+</ol>
+<p>Triết lý của khóa: <b>tính đơn giản nhất, dễ nhất</b>; đừng nhét cả sàn và móng vào một mô hình khổng lồ. Hai tổ hợp dùng chung một mô hình, chỉ đổi Load Combination để đọc kết quả.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Không kiểm tra chọc thủng sàn hầm</div>
+<p>Sàn tầng hầm đặt trực tiếp lên mặt đất, không có cột chọc xuyên như sàn phẳng trên cao, nên <b>không cần kiểm tra chọc thủng</b> (<b>chọc thủng</b> <span class="en">(punching shear)</span>); tắt kiểm tra này trong SAFE.</p>
+</div>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch10_mo_men_dai"  data-title="Moment dải sàn hầm hai tổ hợp" data-try="thay nhịp L từ 4,2 sang 6 m rồi ngược lại; đổi cột nước và để ý đường màu cam (tổ hợp 2) lớn hơn đường xanh (tổ hợp 1); đổi sơ đồ gần đúng giữa &quot;ngàm hai đầu&quot; và &quot;hai đầu khớp&quot;."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thực hành từng bước: ETABS sang SAFE</div>
+<p>Mô tả chuỗi thao tác đưa tải tầng hầm sang SAFE và chuẩn bị mô hình sàn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>ETABS: chỉ tổ hợp 1 (tải đứng), tắt gió; <b class="menu">File ▸ Export ▸ Save as SAFE .f2k</b> vào thư mục có đường dẫn không tiếng Việt.</li><li>SAFE: <b class="menu">File ▸ Import</b>, kiểm tra tải cột/tường truyền về.</li><li>Gán lại property sàn 150 cho ô bị gán nhầm.</li><li><b class="menu">Define ▸ Load Patterns</b>: LL $5$, SDL $2$, nước $-25$; <b class="menu">Define ▸ Load Combinations</b>: Case 1, Case 2.</li><li>Vẽ strip hai phương, chạy, xem Show Strip Forces cho từng case.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra cân bằng tải đưa vào SAFE</div>
+<p>Sàn hầm $12{,}6\times16{,}8$ m. Tổng tải mỗi tổ hợp là bao nhiêu để so với tổng phản lực các gối?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Diện tích $A = 12{,}6\times16{,}8 = 211{,}68$ m².</p><p>Case 1: $12{,}900\times211{,}68 = 2731$ kN hướng xuống. Case 2: $26{,}625\times211{,}68 = 5636$ kN hướng lên. Tổng phản lực (Joint Reactions) của hai tổ hợp phải khớp hai con số này (Case 2 ngược dấu); lệch nhiều tức là tải nhập sai hoặc sai dấu nước.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hố pit làm sâu thêm</div>
+<p>Cột nước tại sàn phẳng là $2{,}5$ m. Nếu làm hố pit hạ thêm $1{,}5$ m thì áp lực nước tại đáy hố là bao nhiêu và tăng bao nhiêu lần?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$p = 10\times(2{,}5+1{,}5) = 40$ kN/m², tăng 1,60 lần so với $25$ kN/m². Cách 2 (sàn phẳng) giữ $25$ kN/m², thi công cũng dễ hơn, nên nhà phố chọn cách 2.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Moment dải theo sơ đồ gần đúng</div>
+<p>Dải 1 m nhịp $L = 4{,}2$ m, sơ đồ ngàm hai đầu (gối $qL^2/12$, nhịp $qL^2/24$). Tính moment của hai tổ hợp ($q_1 = 12{,}900$; $q_2 = 26{,}625$ kN/m²).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$L^2 = 17{,}64$.</p><p>Tổ hợp 1: gối $12{,}900\times17{,}64/12 = 18{,}96$, nhịp $/24 = 9{,}48$ kN·m/m.</p><p>Tổ hợp 2: gối $26{,}625\times17{,}64/12 = 39{,}14$ (căng thớ dưới), nhịp $/24 = 19{,}57$ (căng thớ trên). Đây chỉ là ước lượng để đối chiếu; số liệu thiết kế lấy từ strip của SAFE.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đường dẫn tệp có tiếng Việt làm SAFE báo lỗi import.</li><li>Quên đổi property sàn (800 thay vì 150) sẽ cho tải bản thân và độ cứng sai.</li><li>Nhập áp lực nước dương: sàn bị ép xuống, kết quả hai tổ hợp không đảo chiều.</li><li>Xuất cả các tổ hợp có gió sang SAFE: tầng hầm không có gió, chỉ cần tổ hợp 1.</li><li>Vẽ quá nhiều strip chồng nhau làm rối bảng kết quả.</li></ul>
+</div>
+<div class="box luu-y">
+<div class="box-title">💡 Kinh nghiệm</div>
+<p>Cao độ hố pit hạ thấp là phiền toái thi công (bê tông, chống thấm, áp lực nước lớn hơn). Nếu có thể, dùng sàn phẳng và đặt lò xo lên sàn.</p>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao không vẽ sàn tầng hầm trong mô hình ETABS?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Làm rối mô hình; tải hầm đã truyền về cột, sàn tính riêng bằng SAFE</label>
+<label><input type="radio" name="q1" value="b"> ETABS không có sàn</label>
+<label><input type="radio" name="q1" value="c"> Sàn hầm không chịu tải</label>
+<label><input type="radio" name="q1" value="d"> Do SAFE bắt buộc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ cần vẽ móng, tải đã truyền về điểm cột.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi export sang SAFE chỉ lấy tổ hợp nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tổ hợp có gió X</label>
+<label><input type="radio" name="q2" value="b"> Tổ hợp 1 (tải đứng)</label>
+<label><input type="radio" name="q2" value="c"> Tổ hợp có gió Y</label>
+<label><input type="radio" name="q2" value="d"> Toàn bộ tổ hợp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tầng hầm không có gió.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Áp lực nước nhập vào SAFE có dấu thế nào và vì sao?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Dương, vì là hoạt tải</label>
+<label><input type="radio" name="q3" value="b"> Âm, vì nước nhẹ</label>
+<label><input type="radio" name="q3" value="c"> Bằng 0 khi có xe</label>
+<label><input type="radio" name="q3" value="d"> Âm, vì hướng lên ngược trọng lực</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giá trị -25 kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="32" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Áp lực nước (kN/m², đáp số dương) cần nhập khi cột nước là 3,2 m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\times3{,}2 = 32$ (nhập $-32$).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Điều nào đúng về kiểm tra chọc thủng sàn hầm đặt trên đất?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Bắt buộc như sàn phẳng</label>
+<label><input type="radio" name="q5" value="b"> Chỉ kiểm tra khi có xe</label>
+<label><input type="radio" name="q5" value="c"> Không cần kiểm tra, tắt đi</label>
+<label><input type="radio" name="q5" value="d"> Kiểm tra ở ETABS</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sàn nằm trên mặt đất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5635.9800000000005" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tổng tải hướng lên (kN) của tổ hợp 2 trên sàn 12,6 × 16,8 m với q2 = 26,625 kN/m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$26{,}625\times211{,}68 = 5636$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="40" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Áp lực nước (kN/m²) tại đáy hố pit hạ thêm 1,5 m, cột nước sàn phẳng 2,5 m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\times4 = 40$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Trong hộp thoại Load Combination Data, Case 2 gồm những gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> TT 1,2 và LL 1,2</label>
+<label><input type="radio" name="q8" value="b"> Linear Add: tĩnh tải TT hệ số 0,9 và áp lực nước hệ số 1,2</label>
+<label><input type="radio" name="q8" value="c"> Gió X và gió Y</label>
+<label><input type="radio" name="q8" value="d"> SDL 1,1 và nước 1,0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ bản thân, không SDL, không xe.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>ETABS giữ khung và tải; sàn hầm được export (tải đứng, tổ hợp 1, không gió) sang SAFE; đường dẫn tệp không dấu tiếng Việt, kiểm tra lại property sàn 150.</li><li>Trong SAFE khai báo LL, SDL, áp lực nước âm ($-25$) và hai tổ hợp: Case 1 $1{,}2DL+1{,}2LL$, Case 2 $0{,}9TT+1{,}2P_{nuoc}$.</li><li>Hố pit thang máy: hạ cốt có lò xo hoặc sàn phẳng; ưu tiên sàn phẳng. Dầm đỡ cột thang máy thường rất lớn.</li><li>Vẽ design strip hai phương (Layer A, B), đọc Show Strip Forces; không kiểm tra chọc thủng sàn hầm; luôn chọn cách tính đơn giản.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

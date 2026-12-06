@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cao độ (Level) · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch02_level.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Lưới trục, cao độ và cấu kiện bê tông · Bài 1</div>
+<h1>Bài 1. Cao độ (Level) <span class="en">(Levels)</span></h1>
+<p class="lead">Mọi cột, dầm, sàn trong Revit đều "treo" vào một cao độ. Bài này dạy tạo Level, đọc cao độ tầng và dùng Base/Top Offset để hạ cốt kết cấu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo hệ cao độ tầng bằng lệnh Level trên mặt đứng và tạo mặt bằng kết cấu tương ứng.</li><li>Tính cao độ từng tầng từ chiều cao tầng, và đổi sang cao độ so với mốc dự án.</li><li>Dùng Base Offset, Top Offset để hạ cốt cột kết cấu (ví dụ −50 mm).</li><li>Nêu được vì sao sửa cao độ Level thì cấu kiện bám theo.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bản vẽ kiến trúc ghi "sàn tầng 2 cao +3,600". Nhưng mặt sàn bê tông thô thường thấp hơn mặt hoàn thiện khoảng 50 mm vì còn lớp vữa, gạch lát. Kỹ sư kết cấu cần một "thước chuẩn" để mọi cấu kiện cùng tham chiếu, và khi kiến trúc đổi chiều cao tầng thì mô hình đổi theo. Thước chuẩn ấy chính là cao độ.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Cao độ (Level)</div>
+<p><b>Cao độ</b> <span class="en">(Level)</span> là một mặt phẳng nằm ngang dùng làm chuẩn cho chiều cao. Cột, dầm, sàn chọn Level làm tham chiếu (Base Level, Top Level, Reference Level) rồi chênh thêm một khoảng <b>độ lệch</b> <span class="en">(Offset)</span>. Level chỉ vẽ được trên khung nhìn đứng như mặt đứng (Elevation) hoặc mặt cắt (Section).</p>
+</div>
+<p><b>Cách tạo.</b> Mở một mặt đứng bất kỳ, chọn <b class="menu">Structure ▸ Level</b> (phím tắt <kbd>LL</kbd>), bấm hai điểm để vẽ một đường ngang. Có thể sửa trực tiếp tên Level hoặc giá trị cao độ trên đầu Level. Để tạo nhanh nhiều tầng, vẽ một Level rồi dùng Copy hoặc Array, nhập khoảng cách bằng chiều cao tầng.</p>
+<p>Khi vẽ Level có thể bật tùy chọn <em>Make Plan View</em> để Revit tạo luôn mặt bằng. Level đã có mà chưa có mặt bằng thì chọn <b class="menu">View ▸ Plan Views ▸ Structural Plan</b> rồi chọn các Level cần hiện (mặt bằng kết cấu).</p>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b1_level_rds.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch02/b1_level_rds.jpg" width="1280" height="723" loading="lazy" alt="Hệ Level trên mặt đứng: mỗi Level có tên tầng và cao độ (Level 1 = 0, Level 2 = 3000)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hệ Level trên mặt đứng: mỗi Level có tên tầng và cao độ (Level 1 = 0, Level 2 = 3000) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 2, 47:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b1_structural_plan_rds.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch02/b1_structural_plan_rds.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại chọn các Level để tạo mặt bằng kết cấu (View ▸ Plan Views ▸ Structural Plan)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại chọn các Level để tạo mặt bằng kết cấu (View ▸ Plan Views ▸ Structural Plan) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 2, 61:05)</span></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Cao độ các tầng</div>
+<p>Với tầng 1 cao $h_1$ và các tầng trên cao $h_2$, lấy Tầng 1 làm $\pm 0{,}000$:</p>
+<p>$$z_1 = 0,\qquad z_2 = h_1,\qquad z_k = h_1 + (k-2)\,h_2 \quad (k\ge 2).$$</p>
+<p>Nếu Tầng 1 nằm ở $z_0$ so với mốc dự án thì cao độ tuyệt đối là $z_0 + z_k$. Mốc này do <b>Project Base Point</b> <span class="en">(Project Base Point)</span> và <b>Survey Point</b> <span class="en">(Survey Point)</span> quyết định (tùy chọn <em>Elevation Base</em> trong Edit Type của Level).</p>
+</div>
+<table>
+<tr><th>Tham số</th><th>Ý nghĩa</th><th>Ví dụ cột tầng 1</th></tr>
+<tr><td>Base Level</td><td>Level của chân cột</td><td>Tầng 1 (hoặc Mặt móng)</td></tr>
+<tr><td>Top Level</td><td>Level của đỉnh cột</td><td>Tầng 2</td></tr>
+<tr><td>Base Offset</td><td>Chênh cao chân so với Base Level</td><td>0</td></tr>
+<tr><td>Top Offset</td><td>Chênh cao đỉnh so với Top Level; âm là hạ xuống</td><td>−50 mm (hạ cốt kết cấu)</td></tr>
+</table>
+<p>Chiều dài thực của cột là $h + \text{Top Offset} - \text{Base Offset}$, với $h$ là khoảng cách giữa Base Level và Top Level.</p>
+
+<h2>3. Khám phá: bảng cao độ và độ lệch của cột</h2>
+<div data-widget="ch02_level"  data-title="Hệ Level của nhà nhiều tầng" data-try="đổi số tầng từ 3 lên 5 và theo dõi cao độ Tầng 5; gõ Top Offset = −50 rồi Base Offset = −500 và đọc chiều dài cột; gõ Cao độ Tầng 1 so với mốc = 5,2 để xem cao độ tuyệt đối."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cao độ các tầng nhà 3 tầng</div>
+<p>Tầng 1 cao 3600 mm, các tầng trên cao 3300 mm; Tầng 1 là ±0,000. Tính cao độ Tầng 2, Tầng 3 và Mái.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$z_2 = 3{,}6$ m; $z_3 = 3{,}6 + 3{,}3 = 6,9$ m; Mái (đặt trên Tầng 3 một tầng cao 3,3 m): $10,2$ m. Ghi là +3,600; +6,900; +10,200.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Các bước tạo hệ Level</div>
+<p>Mô tả thao tác tạo 4 Level cho nhà trên bằng ít lần vẽ nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Mở mặt đứng (ví dụ South), chọn <b class="menu">Structure ▸ Level</b> hoặc gõ <kbd>LL</kbd>, vẽ Level đầu, đặt tên Tầng 1, cao độ 0.</li><li>Chọn Level đó, dùng Copy, nhập 3600 để có Tầng 2.</li><li>Copy tiếp 3300 hai lần cho Tầng 3 và Mái; đổi tên.</li><li>Nếu chưa thấy mặt bằng của Level mới: <b class="menu">View ▸ Plan Views ▸ Structural Plan</b>, chọn các Level.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hạ cốt đỉnh cột</div>
+<p>Cột tầng 1 nối Tầng 1 (±0,000) với Tầng 2 (+3,600). Đặt Base Offset = 0, Top Offset = −50. Tính chiều dài cột và thể tích bê tông cột 220×220.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chiều dài: $3{,}6 + (-0{,}05) - 0 = 3,55$ m. Thể tích: $0{,}22\cdot 0{,}22 \cdot 3,55 \approx 0,1718$ m³. Kết quả khớp bảng số đo của widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cao độ tuyệt đối</div>
+<p>Mốc dự án (Project Base Point) ở cao độ 0; Tầng 1 đặt ở +5,200 m so với mốc. Tính cao độ tuyệt đối của Tầng 3.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$5{,}2 + 6,9 = 12,1$ m. Trong thực tế có thể nhập luôn +5,200 làm cao độ của Tầng 1; khi đó cao độ tương đối ±0,000 vẫn dùng để ghi trên bản vẽ.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chỉ vẽ được Level trên khung nhìn đứng. Ở mặt bằng, lệnh Level bị mờ.</li><li>Level hiện ở các mặt đứng khác nếu chúng cắt qua; nếu không thấy, kiểm tra phạm vi (extent) của khung nhìn.</li><li>Sửa cao độ Level làm các cột, dầm, sàn gắn với nó dời theo. Đó là ưu điểm, nhưng cũng là lý do không nên kéo Level tùy tiện.</li><li>Hạ cốt −50 mm phản ánh cốt kết cấu thấp hơn cốt hoàn thiện; hãy thống nhất với kiến trúc trước khi đặt Level.</li><li>Tên Level nên đặt có nghĩa (Tầng 1, Mặt móng, Mái) vì nó xuất hiện trong bảng thống kê và Filter.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh Level chỉ vẽ được trong khung nhìn nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mặt bằng kết cấu</label>
+<label><input type="radio" name="q1" value="b"> Mặt đứng hoặc mặt cắt</label>
+<label><input type="radio" name="q1" value="c"> Khung nhìn 3D</label>
+<label><input type="radio" name="q1" value="d"> Bảng thống kê</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Level là mặt phẳng ngang nên cần khung nhìn đứng (Elevation/Section).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phím tắt của lệnh Level là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> GR</label>
+<label><input type="radio" name="q2" value="b"> CL</label>
+<label><input type="radio" name="q2" value="c"> LL</label>
+<label><input type="radio" name="q2" value="d"> BM</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>LL = Level; GR = Grid; CL = Column; BM = Beam.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.9" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tầng 1 cao 3600 mm, các tầng trên cao 3300 mm, Tầng 1 là ±0,000. Cao độ Tầng 3 (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3{,}6 + 3{,}3 = 6{,}9$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.05" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cột nối hai Level cách nhau 3,6 m, Base Offset = −500 mm, Top Offset = −50 mm. Chiều dài cột (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3{,}6 + (-0{,}05) - (-0{,}5) = 4{,}05$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sửa cao độ Level Tầng 2 từ +3,600 lên +3,900. Cột có Top Level là Tầng 2 sẽ:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Giữ nguyên chiều dài</label>
+<label><input type="radio" name="q5" value="b"> Bị xóa</label>
+<label><input type="radio" name="q5" value="c"> Chỉ đổi khi mở lại tệp</label>
+<label><input type="radio" name="q5" value="d"> Dài thêm 300 mm theo Level</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cấu kiện bám theo Level mà nó tham chiếu nên đỉnh cột dời lên 300 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13.8" data-tol="0.001">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Nhà 5 tầng, Tầng 1 cao 3900 mm, các tầng trên 3300 mm. Cao độ Tầng 5 (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3{,}9 + 3\cdot 3{,}3 = 13{,}8$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12.1" data-tol="0.001">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tầng 1 ở +5,200 m so với mốc dự án; Tầng 1 cao 3,6 m, Tầng 2 cao 3,3 m. Cao độ tuyệt đối của Tầng 3 (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5{,}2 + 3{,}6 + 3{,}3 = 12{,}1$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.172" data-tol="0.002">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cột 220×220 nối Tầng 1 và Tầng 2 (cách nhau 3,6 m), Base Offset 0, Top Offset −50 mm. Thể tích bê tông cột (m³, làm tròn 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}22^2 \cdot 3{,}55 \approx 0{,}172$ m³.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Level là mặt phẳng chuẩn; vẽ ở mặt đứng bằng Structure ▸ Level (LL); mặt bằng kết cấu tạo bằng View ▸ Plan Views ▸ Structural Plan.</li><li>Cao độ tầng cộng dồn các chiều cao tầng; cao độ tuyệt đối = cao độ Tầng 1 so với mốc + cao độ tương đối.</li><li>Chiều dài cột = h + Top Offset − Base Offset; hạ cốt −50 mm ở đỉnh là thói quen kết cấu.</li><li>Sửa Level thì cấu kiện tham chiếu dời theo.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

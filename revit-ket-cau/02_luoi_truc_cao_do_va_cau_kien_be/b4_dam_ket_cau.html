@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dầm kết cấu · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch02_dam.js"></script>
+<script defer src="../assets/widgets/ch02_khung.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Lưới trục, cao độ và cấu kiện bê tông · Bài 4</div>
+<h1>Bài 4. Dầm kết cấu <span class="en">(Structural beams)</span></h1>
+<p class="lead">Dầm nối các cột và đỡ sàn. Bài này dạy tạo Type dầm, vẽ dầm theo trục, hạ cốt dầm bằng Z Offset và Start/End Level Offset, rồi bóc khối lượng dầm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo Type dầm bê tông chữ nhật (D1 220×400) và vẽ dầm giữa các cột.</li><li>Dùng Reference Level, Z Offset Value, Start/End Level Offset để hạ cốt và làm dầm dốc.</li><li>Tính thể tích dầm theo nhịp thông thủy, độ dốc và đáy dầm.</li><li>Đếm số đoạn dầm và thể tích dầm của một khung nhà.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cột đã đứng. Dầm sẽ nối chúng, nhưng nên vẽ mỗi nhịp một dầm hay một dầm dài chạy qua nhiều cột? Mặt trên dầm bằng mặt sàn, hay thấp hơn 50 mm? Hai câu hỏi này quyết định bản vẽ và khối lượng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Dầm kết cấu</div>
+<p><b>Dầm kết cấu</b> <span class="en">(Structural Framing, Beam)</span> là cấu kiện nằm ngang (hoặc nghiêng nhẹ) nối các gối đỡ, thuộc category Structural Framing. Hình học dầm được định bởi đường tim đi qua hai điểm đầu cuối cộng với tiết diện của Type.</p>
+</div>
+<p><b>Tạo Type.</b> <b class="menu">Structure ▸ Beam</b> (<kbd>BM</kbd>); chọn dầm bê tông chữ nhật, <em>Edit Type</em> ▸ <em>Duplicate</em>, đặt tên D1 220x400 (hoặc 220x350, 220x500…), sửa b, h.</p>
+<p><b>Vẽ dầm.</b> Mở mặt bằng tầng đỡ dầm, chọn Type, đặt <em>Reference Level</em> cho dầm (mặt bằng đang mở), bấm điểm đầu và điểm cuối. Có thể bắt điểm vào giao trục hoặc tim cột. Dầm có tiết diện không đổi nên vẽ một dầm dài đi qua nhiều cột, không ngắt từng nhịp; cần ngắt thì dùng <b class="menu">Modify ▸ Split Element</b> (<kbd>SL</kbd>).</p>
+<p><b>Hạ cốt và dầm dốc.</b> Trong Properties: <em>z Offset Value</em> dời cả dầm lên/xuống (ví dụ −50 để hạ cốt); <em>Start Level Offset</em> và <em>End Level Offset</em> là chênh cao hai đầu, nên khác nhau thì dầm nghiêng và đường tính toán đổi theo. Ghi chú: widget giả sử đỉnh dầm bám Reference Level (Z Justification = Top); với Z Justification khác, cách tính cao độ đỉnh dầm sẽ khác.</p>
+<div class="box dinh-ly">
+<div class="box-title">Thể tích dầm</div>
+<p>Dầm $b\times h$ nối hai cột có mặt cột cách nhau $L_0 = L - c$ ($L$ là khoảng cách tim, $c$ là cạnh cột theo phương dầm). Khi độ chênh cao hai đầu là $\Delta$:</p>
+<p>$$V = b\,h\,\sqrt{L_0^2+\Delta^2},\qquad i = \frac{\Delta}{L_0}\cdot 100\%.$$</p>
+<p>Khi dầm nằm ngang, $V = b\,h\,L_0$. Khi bóc theo quy ước của widget, phần dầm nằm trong sàn dày $t$ tính vào sàn, nên chỉ lấy tiết diện $b\,(h-t)$.</p>
+</div>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b4_dam_type_rds.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch02/b4_dam_type_rds.jpg" width="1280" height="723" loading="lazy" alt="Type Properties của dầm: Duplicate, đặt tên và nhập kích thước tiết diện" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Type Properties của dầm: Duplicate, đặt tên và nhập kích thước tiết diện <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 2, 100:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b4_dam_3d_rds.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch02/b4_dam_3d_rds.jpg" width="1280" height="723" loading="lazy" alt="Dầm đã vẽ nối các cột, xem trong 3D" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Dầm đã vẽ nối các cột, xem trong 3D <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 2, 103:05)</span></figcaption></figure>
+<h2>3. Khám phá: một dầm giữa hai cột</h2>
+<div data-widget="ch02_dam"  data-title="Dầm D1 220×400: hạ cốt và độ dốc" data-try="giữ b = 220, h = 400, L = 4,2 và đọc thể tích; đặt Z Offset Value = −50 rồi xem đáy dầm; đặt End Level Offset = −100 để dầm nghiêng và đọc độ dốc."></div>
+<div data-widget="ch02_khung" data-show="col,beam" data-title="Số đoạn dầm của khung nhà" data-try="bật Cột và Dầm, tắt Sàn; đọc số đoạn dầm và thể tích dầm của khung 4×3 trục, 3 tầng; sau đó đổi h dầm thành 500."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Vẽ dầm D1</div>
+<p>Nêu các bước vẽ dầm D1 220×400 dọc trục B từ trục 1 đến trục 4.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Mở mặt bằng Tầng 2. <b class="menu">Structure ▸ Beam</b> (<kbd>BM</kbd>); Duplicate Type thành D1 220x400.</li><li>Đặt Reference Level là Tầng 2; bấm giao trục 1–B rồi giao trục 4–B (một đoạn dài, không ngắt).</li><li>Kiểm tra bằng khung nhìn 3D; nếu cần hạ cốt, nhập z Offset Value = −50 trong Properties.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thể tích dầm</div>
+<p>Dầm D1 220×400 giữa hai cột 220×220, khoảng cách tim 4,2 m. Tính thể tích (m³, 2 chữ số).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$L_0 = 4{,}2 - 0{,}22 = 3{,}98$ m; $V = 0{,}22\cdot 0{,}4\cdot 3{,}98 \approx 0,35$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hạ cốt và dầm dốc</div>
+<p>Dầm D1 có z Offset Value = −50 mm. Tính cao độ đáy dầm so với Reference Level. Nếu End Level Offset = −100 mm (Start = 0) trên nhịp thông thủy 3,98 m, tính độ dốc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đỉnh dầm ở −50 mm, đáy ở $-50 - 400 = -450$ mm. Độ dốc: $100/3980\cdot 100\% \approx 2,51$ %.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dầm của một tầng khung</div>
+<p>Khung 4×3 trục, dầm 220×400, sàn 120, cột 220×220. Tính số đoạn dầm một tầng và thể tích dầm (phần dưới sàn, m³).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Theo X: 3 hàng × 3 nhịp = 9 đoạn; theo Y: 4 hàng × 2 nhịp = 8 đoạn, tổng 17 đoạn. Chiều dài thông thủy tổng $= 3(3{,}38+3{,}98+3{,}38) + 4(4{,}28+2{,}78) = 60{,}46$ m. $V = 0{,}22\cdot(0{,}4-0{,}12)\cdot 60{,}46 \approx 3,72$ m³.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Vẽ một dầm dài cho cả hàng dầm có tiết diện không đổi; ngắt từng nhịp làm tăng số đối tượng và dễ sai khi sửa.</li><li>Dầm chỉ liên kết đúng khi điểm đầu cuối nằm trên tim cột hoặc giao trục; bắt điểm cẩn thận.</li><li>Hạ cốt sai dấu: âm là xuống, dương là lên.</li><li>Khối lượng dầm và sàn có phần giao nhau; Revit tính theo các đối tượng đã được nối (Join Geometry). Thứ tự ưu tiên khi nối nên kiểm tra lại trên bản Revit đang dùng.</li><li>Đặt tên Type D1 220x400… giúp tag và lọc dầm theo kích thước.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phím tắt lệnh vẽ dầm là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> CL</label>
+<label><input type="radio" name="q1" value="b"> GR</label>
+<label><input type="radio" name="q1" value="c"> SL</label>
+<label><input type="radio" name="q1" value="d"> BM</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>BM = Beam.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dầm có tiết diện không đổi chạy qua nhiều cột nên được vẽ:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Một đoạn dài liên tục</label>
+<label><input type="radio" name="q2" value="b"> Từng nhịp một dầm</label>
+<label><input type="radio" name="q2" value="c"> Bằng Detail Line</label>
+<label><input type="radio" name="q2" value="d"> Bằng Floor</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vẽ một đoạn dài, khi cần ngắt dùng Split Element.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.372" data-tol="0.002">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm 220×500 giữa hai cột 220×220, khoảng cách tim 3,6 m. Thể tích (m³, 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}22\cdot 0{,}5\cdot 3{,}38 \approx 0{,}372$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-450" data-tol="0">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm cao 400 mm có z Offset Value = −50 mm. Cao độ đáy dầm so với Reference Level (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$-50 - 400 = -450$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Phím tắt lệnh Split Element (ngắt dầm) là:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> TL</label>
+<label><input type="radio" name="q5" value="b"> SL</label>
+<label><input type="radio" name="q5" value="c"> DI</label>
+<label><input type="radio" name="q5" value="d"> PN</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>SL = Split Element.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.51" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm nhịp thông thủy 3,98 m, Start Level Offset 0, End Level Offset −100 mm. Độ dốc (%, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$100/3980\cdot 100 \approx 2{,}51\%$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="17" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khung 4×3 trục: số đoạn dầm trong một tầng?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\cdot 3 + 4\cdot 2 = 17$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.72" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Khung 4×3 trục, dầm 220×400, sàn 120, cột 220×220. Thể tích dầm (phần dưới sàn) một tầng (m³, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}22\cdot 0{,}28\cdot 60{,}46 \approx 3{,}72$ m³.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Beam (BM): Duplicate Type, đặt Reference Level, vẽ một dầm dài qua nhiều cột; ngắt bằng Split Element (SL).</li><li>z Offset Value hạ cả dầm; Start/End Level Offset khác nhau làm dầm nghiêng.</li><li>V = b·h·√(L₀² + Δ²), L₀ = L − c; độ dốc i = Δ/L₀.</li><li>Số đoạn dầm một tầng của lưới m×n: n(m−1) + m(n−1).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

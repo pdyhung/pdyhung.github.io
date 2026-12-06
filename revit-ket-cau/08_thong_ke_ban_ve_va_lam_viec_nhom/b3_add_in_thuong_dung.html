@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add-in thường dùng · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch08_add_in.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thống kê, bản vẽ và làm việc nhóm · Bài 3</div>
+<h1>Bài 3. Add-in thường dùng <span class="en">(Common add-ins)</span></h1>
+<p class="lead">Add-in là phần mở rộng giúp Revit làm tự động các việc lặp đi lặp lại. Bài này nói cách tìm, cài đặt, kiểm tra an toàn và cân nhắc xem một add-in có đáng dùng hay không.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt add-in, macro và Dynamo.</li><li>Biết nơi tìm và thư mục chép tệp .addin theo phiên bản Revit.</li><li>Xử lý hộp thoại bảo mật khi mở Revit lần đầu với add-in mới.</li><li>Tính thời gian tiết kiệm và số lần lặp để hòa vốn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn phải xuất 30 sheet ra PDF, mỗi sheet 6 phút thao tác. Làm tay thì cả buổi sáng. Có công cụ làm hàng loạt trong một lần bấm, vậy thời gian bỏ ra để cài và học nó có đáng không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Add-in</div>
+<p><b>Add-in</b> <span class="en">(Add-in)</span> là chương trình viết bằng API của Revit, chạy bên trong Revit. Revit nhận ra add-in qua một tệp mô tả đuôi <code>.addin</code> (XML) trỏ tới tệp <code>.dll</code>. Nút lệnh của add-in thường hiện ở tab <b>Add-Ins</b> hoặc một tab riêng.</p>
+</div>
+<table>
+<tr><th>Cách mở rộng Revit</th><th>Đặc điểm</th></tr>
+<tr><td><b>Add-in</b> <span class="en">(Add-in)</span> (.addin + .dll)</td><td>Lập trình bằng C# hoặc ngôn ngữ .NET; cài vào thư mục Addins; mạnh nhất, dùng cho công cụ thương mại</td></tr>
+<tr><td><b>Dynamo</b> <span class="en">(Dynamo)</span> (tab Manage)</td><td>Lập trình trực quan bằng các khối nối dây; không cần viết mã</td></tr>
+<tr><td>Macro</td><td>Đoạn mã nhỏ nằm trong tệp dự án hoặc tệp mẫu, tiện cho việc cá nhân</td></tr>
+</table>
+<table>
+<tr><th>Việc</th><th>Cách làm</th></tr>
+<tr><td>Tìm add-in</td><td>Autodesk App Store (apps.autodesk.com), trang nhà phát hành, cộng đồng BIM</td></tr>
+<tr><td>Cài cho một người dùng</td><td>Chép tệp .addin (và thư mục chứa .dll) vào <code>%AppData%\Autodesk\Revit\Addins\&lt;năm&gt;</code></td></tr>
+<tr><td>Cài cho mọi người dùng trên máy</td><td>Chép vào <code>C:\ProgramData\Autodesk\Revit\Addins\&lt;năm&gt;</code></td></tr>
+<tr><td>Kiểm tra</td><td>Đóng hẳn Revit, mở lại. Khi gặp add-in chưa ký số, Revit hỏi: <i>Always Load</i>, <i>Load Once</i> hay <i>Do Not Load</i></td></tr>
+</table>
+<p>Nhiều add-in cài bằng bộ cài (.exe, .msi) tự làm các bước trên. Mỗi add-in chỉ chạy với đúng phiên bản Revit mà nhà phát hành hỗ trợ: Revit 2024 cần bản dành cho 2024.</p>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b3_tab_rdsic.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b3_tab_rdsic.jpg" width="1280" height="57" loading="lazy" alt="Add-in cài xong hiện thành thẻ riêng trên ribbon (ví dụ BimSpeed-VN, BIM Studio cạnh thẻ Add-Ins)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Add-in cài xong hiện thành thẻ riêng trên ribbon (ví dụ BimSpeed-VN, BIM Studio cạnh thẻ Add-Ins) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 107:10)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b3_addins_manager.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b3_addins_manager.jpg" width="1280" height="760" loading="lazy" alt="Hộp thoại Add-Ins Manager: bật/tắt từng add-in và xem thời gian nạp khi khởi động Revit" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Add-Ins Manager: bật/tắt từng add-in và xem thời gian nạp khi khởi động Revit <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=SB2hRNLKiLU&amp;t=80s" target="_blank" rel="noopener">Balkan Architect</a>, 1:20)</span></figcaption></figure>
+
+<h2>3. Khám phá: add-in có đáng dùng?</h2>
+<div data-widget="ch08_add_in"  data-title="Thời gian tiết kiệm và đường dẫn cài đặt" data-try="chọn &quot;Xuất PDF/DWG hàng loạt&quot;; đặt số dự án dùng lại bằng 1, rồi 3; giảm số lần lặp đến lúc &quot;Số lần hòa vốn&quot; lớn hơn số lần bạn cần; đổi phiên bản Revit và phạm vi để xem thư mục chép tệp."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cài một add-in từ tệp nén</div>
+<p>Bạn tải về một add-in dạng .zip cho Revit 2024. Cài cho riêng tài khoản của mình.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Đóng Revit; giải nén tệp.</li><li>Chép tệp <code>.addin</code> và thư mục chứa <code>.dll</code> vào <code>%AppData%\Autodesk\Revit\Addins\2024</code> (đường dẫn đúng với năm Revit đang dùng).</li><li>Mở Revit. Khi hộp thoại bảo mật hiện ra, chọn <b>Always Load</b> nếu tin tưởng nguồn tải, hoặc <b>Load Once</b> để thử một lần.</li><li>Tìm nút lệnh ở tab <b>Add-Ins</b> (hoặc tab riêng của add-in).</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thời gian tiết kiệm</div>
+<p>Xuất 30 sheet mỗi dự án, làm tay 6 phút/sheet, add-in 1 phút/sheet, cài và học mất 120 phút. Dùng cho 3 dự án. Tính số giờ tiết kiệm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng số lần: $30\cdot 3 = 90$.</p><p>Làm tay: $90\cdot 6/60 = 9$ giờ.</p><p>Add-in: $(90\cdot 1 + 120)/60 = 3{,}5$ giờ.</p><p>Tiết kiệm: $9 - 3{,}5 = 5{,}5$ giờ, giảm khoảng 61%.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hòa vốn</div>
+<p>Với số liệu trên nhưng chỉ dùng cho 1 dự án: cần tối thiểu bao nhiêu lần lặp để thời gian dùng add-in không lớn hơn làm tay?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi lần tiết kiệm $6 - 1 = 5$ phút. Cần $\lceil 120/5\rceil = 24$ lần. Nếu dùng lại cho 3 dự án, mỗi dự án chỉ cần khoảng $8$ lần.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm tra trước khi tin dùng</div>
+<p>Liệt kê các bước kiểm tra một add-in lạ trước khi dùng trên dự án thật.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Kiểm tra phiên bản Revit được hỗ trợ.</li><li>Chạy thử trên bản sao của tệp dự án, không chạy trên tệp gốc.</li><li>Đọc kỹ các thao tác add-in sẽ làm (sửa, xóa đối tượng?), kiểm tra bản quyền và tình trạng cập nhật.</li><li>Chỉ chọn Always Load với add-in từ nguồn tin cậy.</li><li>Ghi tên add-in và phiên bản vào quy ước làm việc của nhóm.</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đổi phiên bản Revit thì phải cài lại add-in bản tương ứng; thư mục <code>Addins\2023</code> không dùng cho Revit 2024.</li><li>Add-in lỗi có thể làm Revit đóng đột ngột: lưu tệp thường xuyên và thử trên bản sao.</li><li>Không bật quá nhiều add-in chạy nền, Revit khởi động chậm và dễ xung đột.</li><li>Cả nhóm nên dùng cùng phiên bản add-in để kết quả giống nhau.</li><li>Đừng tin mọi con số "tiết kiệm" quảng cáo: tự đo thời gian trên việc thật của mình.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tệp nào cho Revit biết một add-in nằm ở đâu và tên là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tệp .addin</label>
+<label><input type="radio" name="q1" value="b"> Tệp .rvt</label>
+<label><input type="radio" name="q1" value="c"> Tệp .rfa</label>
+<label><input type="radio" name="q1" value="d"> Tệp .pdf</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tệp .addin là tệp mô tả (manifest) của add-in.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Muốn cài một add-in cho mọi người dùng trên máy, chép vào thư mục nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> %AppData%\Autodesk\Revit\Addins\[năm]</label>
+<label><input type="radio" name="q2" value="b"> C:\ProgramData\Autodesk\Revit\Addins\[năm]</label>
+<label><input type="radio" name="q2" value="c"> C:\Windows\System32</label>
+<label><input type="radio" name="q2" value="d"> Thư mục Documents của người dùng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ProgramData dùng chung cho cả máy; AppData chỉ cho một tài khoản.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>"Load Once" trong hộp thoại bảo mật nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Xóa add-in sau khi dùng</label>
+<label><input type="radio" name="q3" value="b"> Cho phép mọi add-in nạp vĩnh viễn</label>
+<label><input type="radio" name="q3" value="c"> Chỉ nạp add-in cho lần mở Revit này, lần sau hỏi lại</label>
+<label><input type="radio" name="q3" value="d"> Chuyển add-in sang chế độ chỉ đọc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Always Load nhớ lựa chọn; Load Once chỉ cho một lần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao add-in cho Revit 2022 thường không chạy trên Revit 2024?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Vì tệp .addin bị mã hóa</label>
+<label><input type="radio" name="q4" value="b"> Vì Revit 2024 không hỗ trợ add-in</label>
+<label><input type="radio" name="q4" value="c"> Vì Windows chặn mọi tệp .dll</label>
+<label><input type="radio" name="q4" value="d"> Mỗi phiên bản Revit có API riêng, cần bản add-in biên dịch cho đúng phiên bản</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>API đổi theo phiên bản.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9" data-tol="0.05">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Làm tay 90 lần, mỗi lần 6 phút. Tổng số giờ làm tay?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$90\cdot 6/60 = 9$ giờ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.5" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Dùng add-in 90 lần, mỗi lần 1 phút, cộng 120 phút cài và học. Tổng số giờ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(90\cdot 1 + 120)/60 = 3{,}5$ giờ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Một add-in tốn 120 phút cài và học, mỗi lần dùng tiết kiệm 5 phút. Cần tối thiểu bao nhiêu lần dùng để hòa vốn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lceil 120/5\rceil = 24$ lần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Công việc lặp 4 lần mỗi năm, add-in tốn 3 giờ để học và chỉ tiết kiệm 2 phút mỗi lần. Nhận xét hợp lý?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Không đáng cài: thời gian tiết kiệm xa mới bù được thời gian học</label>
+<label><input type="radio" name="q8" value="b"> Luôn đáng cài vì add-in nào cũng nhanh hơn</label>
+<label><input type="radio" name="q8" value="c"> Chỉ đáng cài khi add-in miễn phí</label>
+<label><input type="radio" name="q8" value="d"> Đáng cài vì Revit yêu cầu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tiết kiệm 4·2 = 8 phút/năm, trong khi học mất 180 phút.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Add-in gồm tệp .addin và .dll, cài vào thư mục Addins của đúng phiên bản Revit.</li><li>AppData là cho một người dùng; ProgramData là cho mọi người dùng trên máy.</li><li>Hộp thoại bảo mật: Always Load, Load Once hoặc Do Not Load; chỉ tin nguồn đáng tin.</li><li>Đánh giá add-in bằng thời gian tiết kiệm trừ thời gian cài, học và số lần lặp thật.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

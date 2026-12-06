@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đọc hồ sơ và lập kế hoạch dựng hình nhà xưởng · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch06_khung_keo.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Nhà thép tổ hợp nhà công nghiệp · Bài 1</div>
+<h1>Bài 1. Đọc hồ sơ và lập kế hoạch dựng hình nhà xưởng <span class="en">(Reading the drawings and planning the model)</span></h1>
+<p class="lead">Nhà xưởng thép tổ hợp khác khung thép định hình ở chỗ cột và kèo là thép tổ hợp có tiết diện thay đổi, và mọi thứ nằm trên mái dốc. Trước khi mở Tekla, ta đọc hồ sơ BT-02, chọn cách dựng và lập thứ tự làm việc để khỏi phải làm lại.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc được các con số chính của BT-02: lưới, cao độ, độ dốc, tiết diện cột kèo, xà gồ, giằng, sàn thao tác.</li><li>So sánh hai hướng dựng khung: PEB Tool và component 94, rồi chọn hướng phù hợp.</li><li>Chuẩn bị mô hình: lưới và cao độ, bản vẽ CAD làm nền (Reference model), Work plane đúng.</li><li>Lập kế hoạch dựng theo thứ tự và nhớ các thói quen an toàn (Start number, lưu 5 phút một lần).</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn nhận bài tập số 2 của khóa: một nhà xưởng thép dài 36 m, rộng 11,8 m, kèm 10 trang PDF và một tệp AutoCAD. Cột nhìn như cột H nhưng đầu to đầu nhỏ, kèo cũng đổi chiều cao hai lần, trên mái còn hàng chục xà gồ nghiêng. Nếu lao vào vẽ từng thanh, bạn sẽ mất hàng giờ rồi mới phát hiện cả khung xoay sai chiều.</p>
+<p>Câu hỏi gợi mở: <i>để dựng đúng ngay lần đầu, ta cần biết trước những số liệu nào, và nên bắt đầu từ đâu?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">BT-02: nhà xưởng thép tổ hợp</div>
+<p>Bài tập số 2 của khóa lấy từ một dự án thật, trạm xử lý nước thải (khu hóa chất và máy ép bùn) ở Lào, năm 2016. Mô hình mẫu có tên "NHA THEP TO HOP". Đây là <b>nhà thép tổ hợp</b> <span class="en">(built-up steel building)</span> kiểu nhà tiền chế: cột và kèo là các thanh <b>hàn từ bản thép</b> (cánh – bụng – cánh) nên chiều cao tiết diện thay đổi theo nội lực. Tiếng Anh gọi loại nhà này là <b>nhà tiền chế</b> <span class="en">(pre-engineered building, PEB)</span>.</p>
+</div>
+<h3>Số liệu đọc từ bản vẽ</h3>
+<table>
+<tr><th>Hạng mục</th><th>Số liệu BT-02</th></tr>
+<tr><td>Mặt bằng</td><td>36 000 × 11 800 mm</td></tr>
+<tr><td>Trục dọc 1–5</td><td>Các nhịp 10 000 – 10 000 – 8 000 – 8 000 (tổng 36 000); 5 khung</td></tr>
+<tr><td>Trục ngang A–B</td><td>Nhịp 11 800 (= 2 × 5 900)</td></tr>
+<tr><td>Cao độ</td><td>±0.00 (nền) · +0.40 (mặt bản đế, chân cột) · +5.30 (TOS: đỉnh cột, nách khung) · +6.24 (đỉnh kèo)</td></tr>
+<tr><td>Độ dốc mái</td><td>Cao 940 trên 5 900 ngang → khoảng 15,9 % (≈ 9,05°)</td></tr>
+<tr><td>Cột</td><td>Tổ hợp vát H(150–400)×150×8×10; riêng cột trục 2, 3 là H(150–400)×200×10×12</td></tr>
+<tr><td>Kèo</td><td>Tổ hợp vát H(400–200)×150×6×8 rồi H(200–300)×150×6×8 lên đỉnh; dầm mái nhịp 3–5 có đoạn H(200–500)×200×10×10</td></tr>
+<tr><td>Xà gồ</td><td>Mái Z200 (Z-200×62×68×20×2) cách nhau 1 200; xà gồ biên C200; xà gồ tường C150 (C-150×65×20×2) cách 1 000</td></tr>
+<tr><td>Giằng và thanh chống</td><td>Giằng mái, giằng cột thanh tròn RB16 chéo chữ X; thanh chống xà gồ (sag rod) Ø12; giàn L75×75×6 ở khoang 2–3 trục B</td></tr>
+<tr><td>Móng</td><td>F1 800×800×550, cổ cột C1 300×300; 4 bu lông neo M20 dài 500; bản đế PL16; cọc BTCT 300×300 dài 7 m</td></tr>
+<tr><td>Chi tiết liên kết (trang 6)</td><td>Detail 1–5: nút cột–kèo (bản mã đầu PL12, 8 hoặc 10 bu lông M20 cường độ cao, sườn PL6/8/9, tấm PL4), nối kèo ở đỉnh (PL12, 8 bu lông M20), nối kèo giữa nhịp (8 bu lông M20), góc L-100×10</td></tr>
+<tr><td>Sàn thao tác (trang 7–10)</td><td>Cầu thang C200 (11 bậc, mỗi bậc cao 250, tổng cao 2 750), sàn lưới thép dày 25, dầm H200, cột H150, giằng L50×50×6, lan can</td></tr>
+</table>
+<h3>Cấu kiện, prefix và cách dựng</h3>
+<p>Quy ước đặt tên theo bảng của khóa (xem Chương 1). Với thép tổ hợp, mỗi cánh và bụng là một part riêng nên có prefix riêng:</p>
+<table>
+<tr><th>Cấu kiện</th><th>Prefix part</th><th>Prefix assembly</th><th>Cách dựng chính</th></tr>
+<tr><td>Cột tổ hợp</td><td>FC- (cánh), WC- (bụng)</td><td>SC-</td><td>Component 94 hoặc PEB Member</td></tr>
+<tr><td>Kèo tổ hợp</td><td>FB- (cánh), WB- (bụng)</td><td>RF-</td><td>Component 94 hoặc PEB Member</td></tr>
+<tr><td>Xà gồ Z200</td><td>Z200-</td><td>Z-</td><td>Beam với profile ZZ200-2-20-68-20-62</td></tr>
+<tr><td>Xà gồ C200</td><td>C200-</td><td>C-</td><td>Beam với profile CC200-2-20-65</td></tr>
+<tr><td>Bản mã có bu lông xuyên</td><td>P12-, P16-…</td><td>(theo cấu kiện chính)</td><td>Do component sinh ra</td></tr>
+<tr><td>Sườn, tấm không lỗ</td><td>S8-, S10-…</td><td>(theo cấu kiện chính)</td><td>Do component sinh ra</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Hai hướng dựng khung</div>
+<p><b>PEB Tool</b> (tiện ích cài thêm) có bộ lệnh riêng: PEB Member dựng cột/kèo, PEB Base plate, PEB Knee joint (nút cột–kèo), PEB Splice (nối kèo), PEB AntiSag (xà gồ và giằng). <b>Component 94</b> là component có sẵn trong Tekla, dựng dầm hoặc cột tổ hợp tiết diện thay đổi, và đi cùng các liên kết chuẩn 1068, 93, 200. Ở buổi 8 (bài kiểm tra số 2) khóa dùng hướng 94 vì tận dụng được liên kết của Tekla; vẽ bằng Beam với profile tham số h1…h5 cũng được nhưng không dùng lại được liên kết, mất thời gian.</p>
+</div>
+<h3>Cài PEB Tool (một lần cho mỗi máy)</h3>
+<ol>
+<li>Nhấp đúp tệp tiện ích để mở <b>Tekla Extension Manager</b>; chọn đúng phiên bản Tekla đang dùng rồi bấm <b>Import</b>. Khi hỏi, bấm Yes; ở bước hỏi về Cloud chọn No (để không xóa tệp tải về).</li>
+<li><b>Tắt hẳn Tekla rồi mở lại</b> mô hình thì tiện ích mới xuất hiện (mở nhanh: <b class="menu">File ▸ Open</b> rồi chọn mô hình).</li>
+<li>Kiểm tra: <kbd>Ctrl</kbd>+<kbd>F</kbd>, ô Search gõ <code>PEB</code>; mục Applications hiện các thành phần màu vàng (PEB Member…). Chưa thấy thì tắt Tekla bật lại.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/peb_ext_manager.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/peb_ext_manager.jpg" alt="Hộp thoại Tekla Structures extension manager – Pre Engineered Building 1.1 khi cài PEB Tool: tích phiên bản Tekla đang dùng (danh sách trong video có 2017 và 2021.0) rồi bấm Import; chỉ những phiên bản tương thích với tiện ích mới được liệt kê." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Tekla Structures extension manager – Pre Engineered Building 1.1 khi cài PEB Tool: tích phiên bản Tekla đang dùng (danh sách trong video có 2017 và 2021.0) rồi bấm Import; chỉ những phiên bản tương thích với tiện ích mới được liệt kê. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/peb_danh_muc.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/peb_danh_muc.jpg" alt="Sau khi cài, gõ PEB vào ô Search của bảng Applications &amp; components (Ctrl+F) thì hiện PEB End Plate to Flange, PEB Frame (592), PEB Knee, PEB Knee Joint (593)… Nền là mô hình khung BT-01 của buổi học." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Sau khi cài, gõ PEB vào ô Search của bảng Applications &amp; components (Ctrl+F) thì hiện PEB End Plate to Flange, PEB Frame (592), PEB Knee, PEB Knee Joint (593)… Nền là mô hình khung BT-01 của buổi học. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+
+<h3>Bản vẽ CAD làm nền: Reference model</h3>
+<p>Tệp CAD của bài chỉ là <b>hình nền để vẽ cho chuẩn</b>; công trình thiết kế mới thì dựng hoàn toàn trên Tekla, không cần nhúng CAD. Hai phía chuẩn bị như sau:</p>
+<ol>
+<li><b>Trong AutoCAD</b>: sao chép vùng khung cần dùng (Ctrl+C) và dán sang tệp mới; dùng lệnh Move (M) đưa về gốc tọa độ (0,0) trùng gốc trục; lệnh Units đổi về mm (International); lưu bằng tên không dấu (ví dụ <code>mat dung X1</code>) rồi đóng.</li>
+<li><b>Trong Tekla</b>: đặt mặt phẳng làm việc song song mặt nhìn (<b class="menu">View ▸ Work plane ▸ Parallel to view plane</b>, nhấp một điểm), mở <b>Reference model</b> trên ribbon Applications, chọn <b>Add model</b>, Browse tới tệp CAD, nhập <b>Scale</b> đúng tỷ lệ của tệp (buổi 2 dùng 1:50, buổi 8 dùng 1:75: CAD vẽ ở tỷ lệ nào thì nhập đúng tỷ lệ đó), chọn điểm gốc rồi Add.</li>
+<li>Bật/tắt bản nền bằng biểu tượng con mắt; muốn dùng lại thì lưu cấu hình (Save as) cho Reference model.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/cad_doi_don_vi.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/cad_doi_don_vi.jpg" alt="Trong AutoCAD, hộp thoại Drawing Units (lệnh UNITS) khi chuẩn bị bản vẽ khung làm nền: ô Units to scale inserted content đang mở danh sách để chọn đơn vị chiều dài (bước đổi về mm). Phía sau là bản vẽ khung KHUNG FR-1." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Trong AutoCAD, hộp thoại Drawing Units (lệnh UNITS) khi chuẩn bị bản vẽ khung làm nền: ô Units to scale inserted content đang mở danh sách để chọn đơn vị chiều dài (bước đổi về mm). Phía sau là bản vẽ khung KHUNG FR-1. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/cad_nen_peb_catalog.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/cad_nen_peb_catalog.jpg" alt="Bản vẽ CAD mặt đứng khung (các nhãn RF1: H-194x150x6x9, DETAIL 1–6, cao độ +2.695, +5.700, +6.700) đã được đưa vào Tekla làm nền; bên phải, bảng components liệt kê nhóm PEB (PEB Anchor Rods, PEB Base Plate, PEB Bolts…)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bản vẽ CAD mặt đứng khung (các nhãn RF1: H-194x150x6x9, DETAIL 1–6, cao độ +2.695, +5.700, +6.700) đã được đưa vào Tekla làm nền; bên phải, bảng components liệt kê nhóm PEB (PEB Anchor Rods, PEB Base Plate, PEB Bolts…). <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/peb_member_hop_thoai.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/peb_member_hop_thoai.jpg" alt="Hộp thoại PEB Member, tab Parameters: No of depths = 2 và bảng Depth definition với D0 = 500, D1 = 600 (hình tiết diện thay đổi dọc thanh), đặt trên nền CAD (RF1: H-194x150x6x9). Hai tab Parts và Assembly dùng để khai báo tên part và prefix." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại PEB Member, tab Parameters: No of depths = 2 và bảng Depth definition với D0 = 500, D1 = 600 (hình tiết diện thay đổi dọc thanh), đặt trên nền CAD (RF1: H-194x150x6x9). Hai tab Parts và Assembly dùng để khai báo tên part và prefix. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/peb_khung_3d.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/peb_khung_3d.jpg" alt="Kết quả dựng bằng PEB Member bám theo nền CAD: khung (màu vàng) trong view 3D có lưới X1–X11 và Y1–Y2, nhìn xuyên bằng Ctrl+2; bên phải vẫn là bảng PEB components." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Kết quả dựng bằng PEB Member bám theo nền CAD: khung (màu vàng) trong view 3D có lưới X1–X11 và Y1–Y2, nhìn xuyên bằng Ctrl+2; bên phải vẫn là bảng PEB components. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+
+<h3>Lưới trục và cao độ cho BT-02</h3>
+<p>Mở New model (đặt tên theo "nhà thép tổ hợp"), nhấp đúp vào Grid để mở hộp thoại. Chi tiết hộp thoại Grid học ở Chương 2; riêng BT-02:</p>
+<table>
+<tr><th>Ô</th><th>Nhập</th><th>Ghi chú</th></tr>
+<tr><td>Coordinates X (trục 1–5)</td><td>0 2*10000 2*8000</td><td>Các khoảng liên tiếp; nhãn 1 2 3 4 5</td></tr>
+<tr><td>Coordinates Y (trục A–B)</td><td>0 11800</td><td>Nhãn A B</td></tr>
+<tr><td>Coordinates Z (cao độ)</td><td>0 400 5300 6240</td><td>Đơn vị mm, nhập số tuyệt đối từ ±0.00</td></tr>
+<tr><td>Labels Z</td><td>±0.00 +0.40 +5.30 +6.24</td><td>Gõ ký tự ± lấy từ Character Map của Windows</td></tr>
+<tr><td>Extension</td><td>khoảng 1000 mỗi đầu</td><td>Kéo dài trục cho dễ nhìn, dễ chọn</td></tr>
+</table>
+<p>Sau khi nhập bấm <b>Modify</b> để áp dụng. Grid tạo rất nhanh nên thường không cần lưu để dùng lại, nhưng có thể đặt tên (Save as, ví dụ "Grid 2") nếu muốn.</p>
+<div class="box dinh-ly">
+<div class="box-title">Quy tắc vàng: đổi Work plane trước</div>
+<p>Các lệnh dựng cột, kèo và liên kết chỉ cho kết quả đúng khi trục <b>Z là phương thẳng đứng</b>. Nếu lưới không hiện ở mặt đứng hoặc liên kết "không hiện ra", việc đầu tiên là kiểm tra Work plane. Về mặt bằng: <b class="menu">View ▸ Work plane ▸ Parallel to view plane</b> rồi chọn view Plan, hoặc phím tắt <b>X</b> (Work plane to XY(Z) plane, theo bảng lệnh tắt của khóa). Giảng viên nhấn mạnh đây là thao tác quan trọng nhất của buổi 8; các lệnh còn lại dễ hơn nhiều.</p>
+</div>
+
+<h2>3. Khám phá: khung BT-02 từ các số liệu</h2>
+<div data-widget="ch06_khung_keo"  data-title="Khung kèo vát BT-02" data-try="gõ nhịp B (thử 14000), cao độ đỉnh kèo (thử 6240 → 7000) rồi Enter để xem độ dốc và chiều dài mái đổi; xoay mô hình bằng chuột; bấm Đặt lại BT-02 để quay về số liệu của bản vẽ."></div>
+<p>Quan sát bảng số đo: với nhịp 11 800 và đỉnh cao hơn nách 940, độ dốc là 940/5 900; chiều dài mái mỗi bên dài hơn nửa nhịp một chút (vì là cạnh huyền).</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Độ dốc và góc mái</div>
+<p>Từ cao độ nách +5.30 và đỉnh +6.24, nhịp 11 800, tính độ dốc (%) và góc nghiêng mái.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chênh cao: $6240 - 5300 = 940$ mm; nửa nhịp: $11800/2 = 5900$ mm.</li>
+<li>Độ dốc: $i = 940/5900 \approx 0{,}1593$, tức 15,93 %.</li>
+<li>Góc: $\alpha = \arctan(940/5900) \approx 9,05^\circ$.</li>
+</ol><p>Nhớ số này: các bước xà gồ, độ xoay của xà gồ Z200 đều theo góc ≈ 9,05°.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Chiều dài mái và diện tích mái</div>
+<p>Tính chiều dài mái mỗi bên (dọc dốc) và diện tích hai mái của nhà dài 36 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$L_r = \sqrt{5900^2 + 940^2} \approx 5974,4$ mm. Diện tích hai mái $= 2 \times 5,974 \times 36 \approx 430,2$ m² (chưa kể phần mái đua).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lập kế hoạch dựng BT-02</div>
+<p>Sắp xếp thứ tự công việc để dựng toàn bộ khung BT-02 mà ít phải sửa lại.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Tạo model mới, môi trường se_asia, đặt tên không dấu; <b class="menu">File ▸ Save</b> ngay.</li>
+<li>Tạo Grid (X, Y, Z), kéo dài trục; kiểm tra Work plane.</li>
+<li>Chuẩn bị tệp CAD, nhúng bằng Reference model (đúng tỷ lệ), khớp gốc tọa độ với giao điểm trục.</li>
+<li>Dựng cột rồi kèo của một khung bằng component 94 (hoặc PEB Member); xoay/đối xứng cho đủ khung.</li>
+<li>Copy các khung còn lại, làm liên kết: chân cột 1068, nách 93, đỉnh 200.</li>
+<li>Xà gồ, giằng, thanh chống; rồi sàn thao tác, cầu thang.</li>
+<li>Kiểm tra va chạm, đánh số, báo cáo, cuối cùng mới ra bản vẽ (Chương 5, 7, 8, 9).</li>
+</ol><p>Lý do: liên kết và xà gồ phụ thuộc vị trí cột, kèo; còn bản vẽ chỉ sinh từ mô hình đã đúng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nhập Grid cho BT-02</div>
+<p>Viết nội dung các ô Coordinates X, Y, Z và kiểm tra tổng chiều dài nhà.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>X: <code>0 2*10000 2*8000</code> nghĩa là hai nhịp 10 000 rồi hai nhịp 8 000, tổng $2\cdot10000 + 2\cdot8000 = 36000$ mm = 36 m, khớp mặt bằng. Y: <code>0 11800</code>. Z: <code>0 400 5300 6240</code> (số tuyệt đối, mm). Bấm Modify; đỉnh kèo +6.24 cao hơn TOS +5.30 là 940 mm, đúng chênh cao dùng ở Ví dụ 1.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li><b>Start number của prefix luôn để 1</b>. Đặt số bắt đầu lớn sẽ gây lỗi khi đánh số (có học viên đã gặp).</li>
+<li><b>Lưu 5 phút một lần</b> (<kbd>Ctrl</kbd>+<kbd>S</kbd>). Tekla nặng với mô hình tổ hợp, đôi khi đơ hoặc màn hình đen: tắt hẳn rồi mở lại mô hình; có lưu thì chỉ mất vài phút làm việc.</li>
+<li>Chọn nhầm tỷ lệ khi Add model làm bản nền to nhỏ sai: kiểm tra tỷ lệ in trên tệp CAD (1:50 hay 1:75) và nhập đúng ô Scale.</li>
+<li>Dùng PEB Tool mà không thấy trong Ctrl+F: chưa tắt hẳn Tekla sau khi Import.</li>
+<li>Đường dẫn thư mục có dấu tiếng Việt làm Tekla không mở được mô hình hoặc tệp CAD: dùng đường dẫn không dấu.</li>
+<li>Cao độ trong Grid nhập bằng <b>mm</b> (6240) chứ không phải mét; nhãn hiển thị mới ghi mét (+6.24).</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cao độ +5.30 trong bản vẽ BT-02 là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Cao độ đỉnh kèo</label>
+<label><input type="radio" name="q1" value="b"> Cao độ đỉnh cột (nách khung)</label>
+<label><input type="radio" name="q1" value="c"> Cao độ nền nhà</label>
+<label><input type="radio" name="q1" value="d"> Cao độ đáy móng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>TOS +5.30 là đỉnh cột; đỉnh kèo là +6.24; nền ±0.00; chân cột +0.40.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phím tắt của khóa để đưa Work plane về mặt phẳng XY(Z) là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <kbd>X</kbd></label>
+<label><input type="radio" name="q2" value="b"> <kbd>D</kbd></label>
+<label><input type="radio" name="q2" value="c"> <kbd>T</kbd></label>
+<label><input type="radio" name="q2" value="d"> <kbd>O</kbd></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bảng lệnh tắt của khóa: X = Work plane to XY(Z) plane; D đo bu lông; O copy sang đối tượng khác; T work plane theo mặt đỉnh part.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao nên dựng khung bằng component 94 thay vì vẽ Beam với profile tham số?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Vì 94 nhanh hơn khi in</label>
+<label><input type="radio" name="q3" value="b"> Vì tận dụng được các liên kết 1068, 93, 200 của Tekla</label>
+<label><input type="radio" name="q3" value="c"> Vì 94 không cần Work plane</label>
+<label><input type="radio" name="q3" value="d"> Vì 94 tự đánh số</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Profile tham số không dùng lại được liên kết, mất thời gian.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Sau khi Import PEB Tool bằng Extension Manager, để dùng được cần:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Chỉ nhấn Ctrl+F</label>
+<label><input type="radio" name="q4" value="b"> Tắt hẳn Tekla rồi mở lại mô hình</label>
+<label><input type="radio" name="q4" value="c"> Xóa thư mục attributes</label>
+<label><input type="radio" name="q4" value="d"> Đổi môi trường sang usimp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tiện ích chỉ xuất hiện sau khi khởi động lại.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15.93" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tính độ dốc mái của BT-02 theo phần trăm (940/5900). Làm tròn 2 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$940/5900 \approx 0{,}1593 = 15,93$ %.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.05" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tính góc nghiêng mái (độ) của BT-02. Làm tròn 2 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\arctan(940/5900) \approx 9,05^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5974.41" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tính chiều dài mái mỗi bên dọc dốc (mm). Làm tròn đến 0,1 mm.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sqrt{5900^2 + 940^2} \approx 5974,4$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="430.2" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Diện tích hai mái của nhà dài 36 m (tính theo chiều dài mái ở câu trên), làm tròn đến 0,1 m².</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2 \times 5,974 \times 36 \approx 430,2$ m².</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>BT-02 là nhà thép tổ hợp 36 × 11,8 m; cao độ ±0.00, +0.40 (chân cột), +5.30 (TOS), +6.24 (đỉnh); dốc 940/5900 ≈ 15,9 %.</li><li>Hai hướng dựng khung: PEB Tool (cài bằng Extension Manager, phải khởi động lại Tekla) hoặc component 94 (dùng được liên kết 1068, 93, 200).</li><li>Chuẩn bị: Grid, Reference model đúng tỷ lệ, Work plane đúng (Z lên); Start number luôn 1; lưu 5 phút một lần.</li><li>Thứ tự: lưới → cột kèo → liên kết → xà gồ, giằng → sàn thao tác → kiểm tra, đánh số → báo cáo, bản vẽ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

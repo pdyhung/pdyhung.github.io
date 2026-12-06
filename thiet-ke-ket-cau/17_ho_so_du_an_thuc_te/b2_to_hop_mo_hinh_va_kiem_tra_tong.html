@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổ hợp, mô hình và kiểm tra tổng thể · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch17_tai_to_hop.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 17 · Hồ sơ dự án thực tế · Bài 2</div>
+<h1>Bài 2. Tổ hợp, mô hình và kiểm tra tổng thể <span class="en">(Combinations, model and global checks)</span></h1>
+<p class="lead">Có đủ tải thì phải ghép chúng lại thành các trường hợp tính, dựng mô hình ETABS, rồi kiểm tra "tổng thể" trước khi đi vào từng cấu kiện: chuyển vị đỉnh, lệch tầng và ổn định. Bài này theo trình tự đó trên hồ sơ Go! Phủ Lý.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt ba nhóm tổ hợp SLS, ULS, PLS và đọc được hệ số của từng tổ hợp (kể cả hệ số 1,08 và 1,17 khi gió đi cùng hoạt tải).</li><li>Biết các cao độ tầng và chiều cao tầng trong mô hình ETABS của dự án, cách gán tải tường, hoạt tải và gió.</li><li>Kiểm tra tổng thể bằng chuyển vị đỉnh, lệch tầng tương đối $\Delta/h$ so với giới hạn $H/500$.</li><li>Đọc một trang kiểm tra cột lệch tâm xiên: $\eta$, $M_{design}$ và hệ số an toàn FS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong thuyết minh nhà phố ở bài trước, mục 2.4 "Tổ hợp tải trọng" chỉ có chín tổ hợp. Hồ sơ của một trung tâm thương mại có hàng chục tổ hợp: ULS1, ULS12, ULS12-T, ULS13, ULS13N, ULS123... Bạn sẽ gặp câu hỏi "tổ hợp nào mới khống chế cột này?" Muốn trả lời, phải hiểu hồ sơ đặt tên và chọn hệ số theo quy tắc nào.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Ký hiệu tải và ba nhóm tổ hợp</h3>
+<p>Ký hiệu của dự án: DL (bản thân), SDL (hoàn thiện), BW (tải tường), LL (hoạt tải $p \ge 2$), LLA (hoạt tải $p < 2$), WX, WY (gió), EX, EY (động đất), T (nhiệt). Mỗi tổ hợp là một dãy hệ số nhân các trường hợp này.</p>
+<table>
+<tr><th>Nhóm</th><th>Mục đích</th><th>Một số tổ hợp tiêu biểu</th></tr>
+<tr><td>SLS (trạng thái giới hạn sử dụng)</td><td>Võng, chuyển vị, nứt</td><td>SLS1 = $1{,}0$(DL+SDL+BW); SLS12 = SLS1 + LL + LLA; SLS13 = SLS12 gió X; ...</td></tr>
+<tr><td>ULS (trạng thái giới hạn cường độ)</td><td>Thiết kế cột, dầm, sàn, đài</td><td>ULS1 = $1{,}1$DL + $1{,}25$SDL + $1{,}1$BW; ULS12 = ULS1 + $1{,}2$LL + $1{,}3$LLA</td></tr>
+<tr><td>PLS (tổ hợp tính cọc)</td><td>Phản lực đầu cọc, so với sức chịu tải cọc</td><td>PLS12 = ULS12; PLS13 = $0{,}92$DL + $1{,}05$SDL + $0{,}92$BW + $1{,}0$W</td></tr>
+</table>
+<p>Khi có gió, hồ sơ nhân hoạt tải và gió với hệ số tổ hợp 0,9: LL $1{,}2\times0{,}9 = 1{,}08$, LLA $1{,}3\times0{,}9 = 1{,}17$, gió $1{,}2\times0{,}9 = 1{,}08$ (tổ hợp ULS123, ULS124). Tổ hợp động đất ULS15, ULS16, ULS125, ULS126 dùng hệ số 1,0 cho tĩnh tải, $E_X + 0{,}3E_Y$ (hoặc ngược lại) và hoạt tải 0,3. Với tổ hợp PLS có gió, <b>tĩnh tải giảm</b> (0,92 và 1,05) vì tĩnh tải lúc đó có lợi cho lực nhổ; theo TCVN 10304:2014, sức chịu tải cọc khi kiểm tra tổ hợp gió được <b>tăng 20 %</b> (không áp dụng cho động đất).</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:520px"><a href="../assets/img/techcon_Thuyet_minh_ket_cau_p07_c60-240-740-660.jpg" target="_blank" rel="noopener"><img src="../assets/img/techcon_Thuyet_minh_ket_cau_p07_c60-240-740-660.jpg" loading="lazy" alt="Trang &quot;Tổ hợp tải trọng&quot; của thuyết minh nhà phố: bảng ULS1–ULS9 và SLS1–SLS5 với cột D, SDL, WALL, LIVE, gió X, gió Y. Nhìn hàng ULS6, ULS7: hoạt tải 1,08 đi cùng gió ±1,08, giống quy tắc 0,9 của Go! Phủ Lý." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Trang "Tổ hợp tải trọng" của thuyết minh nhà phố: bảng ULS1–ULS9 và SLS1–SLS5 với cột D, SDL, WALL, LIVE, gió X, gió Y. Nhìn hàng ULS6, ULS7: hoạt tải 1,08 đi cùng gió ±1,08, giống quy tắc 0,9 của Go! Phủ Lý. <i>(Ảnh từ tài liệu khóa học)</i></figcaption></figure>
+
+<h3>2.2 Mô hình ETABS của dự án</h3>
+<table>
+<tr><th>Tầng</th><th>Cao độ (m)</th><th>Chiều cao tầng (m)</th><th>Ghi chú</th></tr>
+<tr><td>Base</td><td>−6,00</td><td>—</td><td>Ngàm giả định ở đáy mô hình</td></tr>
+<tr><td>Bể nước</td><td>−5,00</td><td>1,0</td><td>Dầm B1000×1200 và B600×1200, B30</td></tr>
+<tr><td>1ST (tầng 1)</td><td>±0,00</td><td>5,0</td><td>Sàn phẳng đài cọc, dầm lớn B300×1200 đến B1200×1200</td></tr>
+<tr><td>1MF (tầng lửng)</td><td>+3,10</td><td>3,10</td><td>Sàn căng cáp, dầm 200×600 đến 200×800</td></tr>
+<tr><td>2ND (tầng 2)</td><td>+6,40</td><td>3,30</td><td>Sàn căng cáp</td></tr>
+<tr><td>RF (mái)</td><td>+11,90</td><td>5,50</td><td>SDL 9,75 kN/m²</td></tr>
+<tr><td>URF (mái trên cùng)</td><td>+14,70</td><td>2,80</td><td>SDL 2,4, LLA 0,75 kN/m²</td></tr>
+</table>
+<p>Tệp mô hình đặt tên <code>220909_GO HN_R34_100EI.EDB</code>; "100EI" cho biết độ cứng tiết diện lấy 100 % (không giảm). Với mỗi tầng, thuyết minh có sơ đồ tiết diện dầm, tải SDL, tải tường BW (12-40 kN/m tuỳ chiều cao tầng), hoạt tải LL và lực gió đặt tại tâm sàn. Cọc và đài tính ở SAFE riêng (bài 3).</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:520px"><a href="../assets/img/techcon_Thuyet_minh_ket_cau_p08_c60-380-740-660.jpg" target="_blank" rel="noopener"><img src="../assets/img/techcon_Thuyet_minh_ket_cau_p08_c60-380-740-660.jpg" loading="lazy" alt="Mô hình khung 3D (ETABS) trong thuyết minh nhà phố nhiều tầng: cột, dầm, sàn dạng khung không gian. Hồ sơ Go! Phủ Lý cũng bắt đầu từ ảnh mô hình 3D như vậy (tr. 26) rồi mới đến mặt bằng từng tầng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mô hình khung 3D (ETABS) trong thuyết minh nhà phố nhiều tầng: cột, dầm, sàn dạng khung không gian. Hồ sơ Go! Phủ Lý cũng bắt đầu từ ảnh mô hình 3D như vậy (tr. 26) rồi mới đến mặt bằng từng tầng. <i>(Ảnh từ tài liệu khóa học)</i></figcaption></figure>
+
+<h3>2.3 Kiểm tra tổng thể</h3>
+<p>Chuyển vị tâm cứng khi tải gió (mm), diaphragm D1:</p>
+<table>
+<tr><th>Tầng</th><th>Cao độ (m)</th><th>WX: $U_x$</th><th>WY: $U_y$</th></tr>
+<tr><td>URF</td><td>14,7</td><td>1,829</td><td>2,713</td></tr>
+<tr><td>RF</td><td>11,9</td><td>1,592</td><td>2,547</td></tr>
+<tr><td>2ND</td><td>6,4</td><td>1,133</td><td>1,830</td></tr>
+<tr><td>1MF</td><td>3,1</td><td>0,879</td><td>1,331</td></tr>
+<tr><td>1ST</td><td>0</td><td>0,444</td><td>0,727</td></tr>
+<tr><td>Bể nước</td><td>−5</td><td>0,014</td><td>0,026</td></tr>
+</table>
+<p>Lệch tầng tương đối lớn nhất (không thứ nguyên): WX: $1{,}45\times10^{-4}$ (tầng 2ND); WY: $2{,}15\times10^{-4}$ (tầng 2ND), tức khoảng $1/4650$. Chuyển vị đỉnh lớn nhất 2,7 mm so với $H = 14{,}7$ m. Giới hạn thông dụng $H/500 \approx 29$ mm (người biên soạn nêu; báo cáo chỉ trình kết quả). Hệ khung-vách thấp nên rất cứng; vấn đề của công trình này không phải chuyển vị ngang mà là cột và móng chịu moment lệch tâm xiên.</p>
+<h3>2.4 Trang kiểm tra cột trong hồ sơ</h3>
+<p>PL06 gồm 298 trang kiểm tra cột chữ nhật và 22 trang vách. Mỗi trang trình bày: tiết diện, nội lực $P, M_x, M_y$, độ lệch tâm $e_{0x} = M_y/P$, lực tới hạn, hệ số uốn dọc $\eta = \dfrac{1}{1 - N/N_{cr}}$, moment sau uốn dọc $M_{x,tt} = \eta M_x$, $M_{design} = \sqrt{M_{x,tt}^2 + M_{y,tt}^2}$ và <b>hệ số an toàn FS = OB/OA</b> (OA: điểm nội lực; OB: giao của tia từ gốc qua điểm đó với đường bao khả năng chịu lực). FS lớn hơn hoặc bằng 1 là đạt; thống kê 298 trang cho FS nhỏ nhất 1,05.</p>
+
+<h2>3. Khám phá: một cột, nhiều tổ hợp</h2>
+<div data-widget="ch17_tai_to_hop"  data-title="So sánh các tổ hợp ULS, SLS và PLS cho một cột" data-try="giữ số liệu mặc định (DL = 1000, SDL = 400, BW = 100, LL = 500, LLA = 50 kN) rồi tăng gió từ 150 lên 600 kN để xem khi nào ULS13 hoặc ULS123 vượt ULS12; tăng $E_1$ để xem tổ hợp động đất; so PLS13 với ULS13 để thấy tĩnh tải giảm thì tổ hợp thay đổi ra sao."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Các tổ hợp lực dọc cột</div>
+<p>Một cột có DL = 1000, SDL = 400, BW = 100, LL = 500, LLA = 50 kN; gió $\pm150$ kN; động đất $E_1 = 250$, $E_2 = 75$ kN. Tính ULS1, ULS12, ULS13, ULS123, ULS15, ULS125 và chọn tổ hợp lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>ULS1 $= 1{,}1\cdot1000 + 1{,}25\cdot400 + 1{,}1\cdot100 = 1710{,}0$ kN.</p><p>ULS12 $= ULS1 + 1{,}2\cdot500 + 1{,}3\cdot50 = 2375{,}0$ kN.</p><p>ULS13 $= ULS1 + 1{,}2\cdot150 = 1890{,}0$; ULS123 $= ULS1 + 1{,}08\cdot500 + 1{,}17\cdot50 + 1{,}08\cdot150 = 2470{,}5$ kN.</p><p>ULS15 $= 1000 + 400 + 100 + 250 + 0{,}3\cdot75 = 1772{,}5$; ULS125 $= ULS15 + 0{,}3\cdot550 = 1937{,}5$ kN.</p><p>Lớn nhất: ULS123 $= 2470{,}5$ kN. Với số liệu này gió cộng hoạt tải khống chế lực dọc cột; điều đó chưa chắc đúng với moment, vì moment thường do gió hoặc động đất quyết định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hệ số khi gió đi cùng hoạt tải</div>
+<p>Vì sao hoạt tải LL trong ULS123 là 1,08 và LLA là 1,17?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hệ số tổ hợp 0,9 nhân với hệ số vượt tải: $0{,}9\cdot1{,}2 = 1{,}08$ cho LL, $0{,}9\cdot1{,}3 = 1{,}17$ cho LLA, và gió $0{,}9\cdot1{,}2 = 1{,}08$. Khi hai tải biến đổi cùng tác dụng, xác suất cả hai đạt giá trị lớn nhất cùng lúc thấp nên giảm bớt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tổ hợp tính cọc khi có gió</div>
+<p>Cùng cột ở ví dụ 1: tính PLS13 $= 0{,}92$DL + $1{,}05$SDL + $0{,}92$BW + $1{,}0$W và PLS123 (LL 0,9; LLA 0,98; gió 0,9).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>PLS13 $= 920 + 420 + 92 + 150 = 1582$ kN.</p><p>PLS123 $= 920 + 420 + 92 + 0{,}9\cdot500 + 0{,}98\cdot50 + 0{,}9\cdot150 = 2066{,}0$ kN.</p><p>Sức chịu tải cọc dùng để so được tăng 20 % khi kiểm tổ hợp gió.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Lệch tầng và chuyển vị đỉnh</div>
+<p>Lệch tầng lớn nhất do gió Y là $2{,}15\times10^{-4}$; chuyển vị đỉnh 2,713 mm; $H = 14{,}7$ m. Tính $1/(\Delta/h)$, tỉ số $H/U$ và so với giới hạn $H/500$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1/(2{,}15\cdot10^{-4}) = 4651$, tức lệch tầng 1/4651.</p><p>$H/U = 14\,700/2{,}713 = 5418$, lớn hơn rất nhiều 500. Giới hạn $H/500 = 29{,}4$ mm, trong khi $U = 2{,}7$ mm: đạt dư.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Trang kiểm tra cột C01</div>
+<p>Cột C01 tầng 1MF-2ND, 600×600, $L = 3{,}3$ m: $P = 884{,}17$ kN, $M_x = 429{,}36$, $M_y = 453{,}02$ kN·m, $N_{cr} = 36\,854$ kN. Tính $e_{0x}$, $\eta$ và $M_{design}$ (hồ sơ: FS = 1,68).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$e_{0x} = M_y/P = 512$ mm (hồ sơ 512 mm).</p><p>$\eta = 1/(1 - 884{,}17/36\,854) = 1{,}025$.</p><p>$M_{design} = \eta\sqrt{429{,}36^2 + 453{,}02^2} = 639{,}5$ kN·m, khớp với 639,4 trong hồ sơ. FS = 1,68 nghĩa là đường bao khả năng chịu lực cách điểm nội lực 1,68 lần theo tia từ gốc.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Chạy đủ tổ hợp rồi lấy bao:</b> không đoán trước tổ hợp khống chế; một cột có thể bị ULS123 khống chế lực dọc nhưng ULS13 khống chế moment.</li><li><b>Phân loại hoạt tải trước khi tổ hợp:</b> LL và LLA có hệ số khác nhau; gán nhầm làm sai cả ULS lẫn PLS.</li><li><b>Tổ hợp tính cọc khác tổ hợp tính cột:</b> tĩnh tải giảm khi có gió; không được lấy lực ULS để tính phản lực cọc dưới gió rồi dùng nhầm sức chịu tải.</li><li><b>Kiểm tra tổng thể là bước đầu, không phải bước cuối:</b> chuyển vị bé không bảo đảm cột đủ thép. Hồ sơ vẫn kiểm 298 trang cột.</li><li>Các giá trị giới hạn như $H/500$ được người biên soạn ghi chú; khi nộp hồ sơ phải dẫn tiêu chuẩn hoặc yêu cầu của chủ đầu tư.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>PLS là nhóm tổ hợp dùng để</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> tính phản lực đầu cọc</label>
+<label><input type="radio" name="q1" value="b"> tính võng sàn</label>
+<label><input type="radio" name="q1" value="c"> tính cốt đai</label>
+<label><input type="radio" name="q1" value="d"> tính dự ứng lực</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tổ hợp tính cọc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hoạt tải $p < 2{,}0$ kN/m² trong hồ sơ ký hiệu là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> LLA</label>
+<label><input type="radio" name="q2" value="b"> LL</label>
+<label><input type="radio" name="q2" value="c"> SDL</label>
+<label><input type="radio" name="q2" value="d"> BW</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>LL cho $p \ge 2$, LLA cho $p < 2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi có gió, tĩnh tải trong PLS được</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> giảm xuống 0,92 (DL) và 1,05 (SDL)</label>
+<label><input type="radio" name="q3" value="b"> tăng lên 1,3</label>
+<label><input type="radio" name="q3" value="c"> bỏ qua</label>
+<label><input type="radio" name="q3" value="d"> giữ 1,1</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tĩnh tải có lợi cho lực nhổ nên giảm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>FS = OB/OA lớn hơn 1 nghĩa là</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> điểm nội lực nằm trong đường bao, cột đạt</label>
+<label><input type="radio" name="q4" value="b"> cột không đạt</label>
+<label><input type="radio" name="q4" value="c"> cột bị uốn dọc</label>
+<label><input type="radio" name="q4" value="d"> chưa xét gió</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>OB ở ngoài OA, còn dư khả năng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.08" data-tol="0.005">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Hệ số của hoạt tải LL trong ULS123 (0,9 nhân hệ số vượt tải 1,2)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}9\cdot1{,}2 = 1{,}08$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1710" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cột có DL = 1000, SDL = 400, BW = 100 kN; tính ULS1 (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1100 + 500 + 110 = 1710$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1582" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tính PLS13 cho cùng cột với gió 150 kN (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$920 + 420 + 92 + 150 = 1582$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.025" data-tol="0.002">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Hệ số uốn dọc $\eta$ của C01 ($N = 884{,}17$, $N_{cr} = 36\,854$ kN), 3 chữ số thập phân?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1/(1 - 0{,}023991) = 1{,}025$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tổ hợp chia ba nhóm: SLS (sử dụng), ULS (cường độ), PLS (cọc); gió và hoạt tải đi cùng nhân thêm 0,9.</li><li>Mô hình ETABS có base −6,0 m, bể nước −5,0, tầng 1 ±0,00, lửng +3,10, tầng 2 +6,40, mái +11,90, mái trên +14,70.</li><li>Kiểm tra tổng thể: chuyển vị đỉnh 2,7 mm, lệch tầng $2{,}15\times10^{-4}$, rất nhỏ so với giới hạn; cột mới là chỗ cần kiểm kỹ (FS nhỏ nhất 1,05).</li><li>Cột lệch tâm xiên: $\eta$, $M_{design}$ và FS = OB/OA.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

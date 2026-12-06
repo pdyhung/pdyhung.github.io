@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kích thước kiểu Việt Nam và mặt cắt · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch09_dim_cot.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Bản vẽ chế tạo (Shop drawing) · Bài 3</div>
+<h1>Bài 3. Kích thước kiểu Việt Nam và mặt cắt <span class="en">(Vietnamese-style dimensions and section views)</span></h1>
+<p class="lead">Bản vẽ shop "đủ thông tin" khi thợ không phải hỏi lại: cắt tấm bao nhiêu, hàn ở đâu, đột lỗ chỗ nào. Bài này thiết lập kiểu kích thước @DIM, dim tay cột SC-1 theo cách Việt Nam và tạo mặt cắt 1:10 cho vùng khó đọc.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu nguyên tắc "đủ thông tin": kích thước phôi, kích thước gá, kích thước lỗ.</li><li>Thiết lập kiểu kích thước @DIM: dim thẳng, chữ 2.5, đường gióng màu 8, tắt dim tự động.</li><li>Dim tay theo phương dọc và ngang bằng Add/Remove dimension point; dim tổng và dim vị trí gá bản mã.</li><li>Tạo mặt cắt (Section view) tỷ lệ 1:10 với thuộc tính @MC 1-10 và biết Detail view.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai bản vẽ cùng cột SC-1: bản thứ nhất ghi 40 kích thước tự động toàn tính từ trục lưới; bản thứ hai ghi ít hơn nhưng có đúng ba loại số: chiều dài và bề rộng tấm thép để cắt, khoảng cách từ chân cột tới từng bản mã để gá, và tâm các lỗ để đột. Thợ làm được bản thứ hai ngay, còn bản thứ nhất thì phải tự tính.</p>
+<p>Câu hỏi gợi mở: <i>vì sao Tekla dim tự động giữa các trục lưới lại không dùng được cho shop cột?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Bản vẽ đủ thông tin</div>
+<ul>
+<li><b>Kích thước phôi</b> <span class="en">(blank size)</span>: chiều dài, chiều rộng (và dày) của thép tấm, thép hình dùng để cắt.</li>
+<li><b>Kích thước gá</b> <span class="en">(fit-up position dimension)</span>: vị trí gá, hàn bản mã lên cấu kiện, tính từ một gốc cố định (thường là chân cột).</li>
+<li>Kích thước lỗ: tâm lỗ và đường kính lỗ để đột hoặc khoan.</li>
+</ul>
+</div>
+<p>Vì vậy bản shop không dùng dim tự động (Dimensioning = None ở Bài 1) mà <b>dim tay</b>. Làm hoàn chỉnh một bản rồi Clone cho các bản còn lại (Bài 5).</p>
+<h3>Thiết lập kiểu kích thước (@DIM)</h3>
+<p>Vào <b>Dimensioning</b> của View properties, nhấp đúp mục <b>Horizontal</b> (và Vertical) để mở thuộc tính kiểu dim; lưu bằng Save as <b>@DIM</b> (hoặc <b>A.Dim</b>).</p>
+<table>
+<tr><th>Mục</th><th>Thiết lập</th><th>Ghi chú</th></tr>
+<tr><td>Loại dim</td><td>Dim thẳng (straight)</td><td>Luôn chọn dim thẳng; dim cộng dồn (cumulative) dùng cho chuỗi gốc chung</td></tr>
+<tr><td>Kiểu đường gióng ở góc</td><td>Chọn mục thứ hai từ trên xuống; đoạn đưa ra 100</td><td>Mục thứ nhất là kiểu cơ bản như CAD</td></tr>
+<tr><td>Short extension line</td><td>Bản chi tiết không dùng (tắt); GA có thể bật (rút ngắn đường gióng)</td><td></td></tr>
+<tr><td>Đơn vị / độ chính xác</td><td>mm, 0 chữ số thập phân</td><td>0,9 được làm tròn thành 1 mm; ở GA dùng làm tròn 0.5</td></tr>
+<tr><td>Group</td><td>Off (None)</td><td>Kiểu Việt Nam ghi từng dim rời, không gộp thành "3 x 60"</td></tr>
+<tr><td>Chữ</td><td>Cao 2.5, font .VN Arial Narrow, màu xanh</td><td>Cùng quy cách với mark</td></tr>
+<tr><td>Đường gióng</td><td>Màu 8 (thứ 3 từ dưới lên)</td><td>Mờ để chữ nổi</td></tr>
+<tr><td>Inside / Outside</td><td>Outside khi dim hẹp</td><td>Chữ ra ngoài đường gióng cho dễ đọc</td></tr>
+</table>
+<p>Cuối cùng nhấn Apply, Save, OK. Ở GA (Chương 8) quy tắc ngược lại: dim đặt <b>bên trái và bên trên</b> vì đường gióng ngắn nằm phía đó, chữ không bị che. Bản shop cũng dùng bên trái cho dim và bên phải cho mark.</p>
+<h3>Dim dọc bằng Add dimension point</h3>
+<ol>
+<li>Chọn lệnh <b>Vertical dimension</b>.</li>
+<li><b>Dim tổng</b>: click điểm dưới cùng (đáy bản đế), điểm trên cùng (đỉnh cột), rồi <b>click chuột giữa</b> ra ngoài để đặt đường dim.</li>
+<li><b>Dim vị trí gá</b>: chuột phải vào đường dim ▸ <b>Add dimension point</b>, click mép dưới của bản mã (chọn mép, không chọn giữa vì khó thi công).</li>
+<li>Bắt nhầm điểm: chuột phải ▸ <b>Remove dimension point</b> rồi click vào điểm đó.</li>
+<li>Kéo đường dim, đầu mũi: click đầu mút cho sáng rồi kéo; hoặc giữ <kbd>Shift</kbd> và click mark rồi kéo.</li>
+</ol>
+<p>Dim lỗ: dùng Vertical dimension, click lần lượt lỗ thứ nhất, thứ hai, thứ ba rồi click ra ngoài. Mẹo: dim một lỗ trước rồi mới thêm các lỗ còn lại, không dim liên tục sát nhau. Theo phương ngang dùng <b>Horizontal dimension</b>. Cần thêm dim từ mép trong bản mã tới lỗ để đủ thông tin.</p>
+<p>Tên part ghi bằng <b>Add mark</b> (chuột phải): hiện Part position; muốn hiện tên khác thì chọn nội dung mark. Đường kính lỗ ghi bằng bolt mark (Bài 2): chuột phải ▸ thêm mark cho bolt, click lỗ rồi click ra ngoài; mặc định hiện ø22, chỉnh bằng Bolt mark thành D22. Bản thép dày 6 ghi <b>PL6</b>.</p>
+<p>Khi dim bị chèn vào đường gióng: nhấp đúp đường dim, chọn <b>Outside</b>, Modify; chỗ rộng thì để Inside.</p>
+<h3>Mặt cắt (Section view) và chi tiết (Detail view)</h3>
+<p>Sau khi đủ thông tin ở view chính, cắt những vùng khó nhìn (chân cột, vùng có bản mã) bằng <b class="menu">View ▸ Create view ▸ Section</b>. Bật <b>Snap</b> (truy bắt điểm) trước khi tạo.</p>
+<table>
+<tr><th>Loại view</th><th>Thao tác</th><th>Ký hiệu</th><th>Thuộc tính</th></tr>
+<tr><td>Section view</td><td>Click điểm 1, dóng ngang, điểm 2, dóng xuống, điểm 3, dóng lên, điểm cuối; kéo ra ngoài đặt vị trí</td><td>Tên A, B, C… (hoặc 1, 2, 3 trong GA)</td><td><code>@MC 1-10</code>: Scale 1:10, bỏ dấu tích Label "A1"</td></tr>
+<tr><td>Detail view</td><td>Click tâm, click điểm thứ hai (bán kính vùng), ném ra ngoài đặt</td><td>Detail A, B, C…</td><td>Đổi Scale bằng cách nhấp đúp chữ "Detail A"</td></tr>
+</table>
+<p>Thuộc tính <b>@MC 1-10</b> lấy từ thuộc tính assembly 1:25 rồi đổi: tên <b>MC 1-10</b>, tỷ lệ <b>10</b>, <b>bỏ dấu tích Label A1</b> để mặt cắt không lấy thuộc tính của Front/Top (vẫn giữ tên A, B, C). Mũi tên mặt cắt đổi sang kiểu kết cấu: kích thước mũi tên 6, chữ section name cao 3, màu xanh. Mỗi mặt cắt dim <b>một lần</b>; Clone sẽ dùng lại.</p>
+
+<h2>3. Khám phá: chuỗi kích thước dọc cột SC-1</h2>
+<div data-widget="ch09_dim_cot" data-mode="dim" data-title="Dim vị trí bản mã dọc cột SC-1" data-try="đổi đáy bản mã tầng 1 từ 2765 sang 3000 rồi Enter và xem chuỗi dim, kiểm tra tổng; chọn kiểu &quot;Cộng dồn từ chân cột&quot;; gõ đáy bản mã tầng 2 là 5900 để thấy cảnh báo vượt đỉnh cột; đổi tỷ lệ 1:40 và xem số mm trên giấy."></div>
+<p>Quan sát: chuỗi liên tiếp 2765 + 220 + 2780 + 220 + 15 = 6000 luôn khép kín với dim tổng; nếu một số sai thì tổng lệch và bảng số đo báo lỗi. Thợ gá lấy chân cột làm gốc.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thiết lập @DIM</div>
+<p>Tạo kiểu kích thước kiểu Việt Nam và lưu tên @DIM.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>View properties ▸ <b>Dimensioning</b>; để dim tự động = None.</li>
+<li>Nhấp đúp <b>Horizontal</b>: chọn dim thẳng, kiểu góc thứ hai (đoạn đưa ra 100), đơn vị mm, độ chính xác 0, Group Off.</li>
+<li>Chữ cao 2.5, .VN Arial Narrow, màu xanh; đường gióng màu 8.</li>
+<li>Save as <b>@DIM</b> ▸ Apply ▸ OK; làm tương tự cho Vertical.</li>
+</ol><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l3_dimension_props.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l3_dimension_props.jpg" alt="Hộp thoại Dimension Properties, tab General: Straight, Units automatic, Precision 0.00, Use grouping = No; ô Save as đang gõ tên @DIM" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Dimension Properties, tab General: Straight, Units automatic, Precision 0.00, Use grouping = No; ô Save as đang gõ tên @DIM <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dim dọc vị trí hai bản mã trên SC-1</div>
+<p>Cột SC-1 dài 6000 (đo từ đáy bản đế). Đáy bản mã tầng 1 cách chân 2765, tầng 2 cách chân 5765, mỗi bản mã cao 220. Lập chuỗi dim liên tiếp từ chân lên đỉnh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Các điểm dim: 0, 2765, 2985 (2765 + 220), 5765, 5985, 6000. Hiệu liên tiếp: 2765; 220; 2780 (5765 − 2985); 220; 15 (6000 − 5985). Tổng $2765 + 220 + 2780 + 220 + 15 = 6000$: khớp dim tổng.</p>
+<ol>
+<li>Vertical dimension: click đáy bản đế, đỉnh cột, click chuột giữa ra ngoài (dim tổng 6000).</li>
+<li>Chuột phải đường dim ▸ Add dimension point: click mép dưới và mép trên của từng bản mã (4 điểm).</li>
+<li>Remove dimension point nếu bắt nhầm điểm giữa bản mã.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dim lỗ và ghi D22</div>
+<p>Bản mã có 3 lỗ Ø22 cách nhau 60. Dim lỗ và ghi chú đường kính theo kiểu Việt Nam.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Vertical dimension: click lỗ thứ nhất, lỗ thứ hai, lỗ thứ ba, rồi click ra ngoài (hai khoảng 60 + 60).</li>
+<li>Thêm dim từ mép trong bản mã tới lỗ đầu và lỗ cuối để đủ thông tin (vd 50 và 50, với bản mã cao 220).</li>
+<li>Chọn lỗ ▸ chuột phải ▸ thêm mark ▸ click lỗ rồi click ra ngoài; ghi chú hiện theo @BM: <b>3D22</b>.</li>
+<li>Bản thép ghi <b>PL10</b> bằng Add mark.</li>
+</ol><p>Kiểm tra: $50 + 60 + 60 + 50 = 220$, khớp chiều cao bản mã.</p><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l3_dim_phoi.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l3_dim_phoi.jpg" alt="Dim ngang chân cột trong bản vẽ tỷ lệ 1:25: bản đế rộng 300, hai bên 30; các mũi tên hồng là điểm dim đã chọn" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Dim ngang chân cột trong bản vẽ tỷ lệ 1:25: bản đế rộng 300, hai bên 30; các mũi tên hồng là điểm dim đã chọn <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l3_dim_ban_ma.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l3_dim_ban_ma.jpg" alt="Dim bản mã P10-2: lỗ cách nhau 60, từ mép bản mã ra lỗ 45, ghi chú 6 D 22 và D 22 theo bolt mark @BM" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Dim bản mã P10-2: lỗ cách nhau 60, từ mép bản mã ra lỗ 45, ghi chú 6 D 22 và D 22 theo bolt mark @BM <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tạo Section view 1:10 cho bản mã</div>
+<p>Cắt vùng bản mã tầng 1 ở tỷ lệ 1:10, bản mã cao 220 mm và thân H300. Cho biết kích thước chúng trên giấy.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Bật Snap; <b>View ▸ Create view ▸ Section</b>.</li>
+<li>Click bốn điểm quanh vùng cần cắt, kéo ra ngoài đặt hình cắt.</li>
+<li>Nhấp đúp view cắt ▸ nạp <b>@MC 1-10</b> (Scale 10, bỏ tích Label A1) ▸ Modify ▸ Save.</li>
+<li>Dim hình cắt một lần (Add dimension point); ghi tên part bằng Add mark.</li>
+</ol><p>Trên giấy: bản mã $220/10 = 22$ mm, thân H300 $300/10 = 30$ mm. Ở 1:25 chúng chỉ còn 8,8 mm và 12 mm, quá nhỏ để dim rõ; đó là lý do phải cắt riêng.</p><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l3_section_aa.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l3_section_aa.jpg" alt="Mặt cắt A-A tỷ lệ 1:10 của bản đế chân cột: dim 100-160-100 và lỗ D 26, mark P16-1" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mặt cắt A-A tỷ lệ 1:10 của bản đế chân cột: dim 100-160-100 và lỗ D 26, mark P16-1 <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l3_section_symbol.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l3_section_symbol.jpg" alt="Hộp thoại Section symbol properties (tên mặt cắt A) và hai ký hiệu cắt A trên Front view 1:25 của cột" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Section symbol properties (tên mặt cắt A) và hai ký hiệu cắt A trên Front view 1:25 của cột <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Dim tự động chỉ dim giữa trục lưới theo kiểu châu Âu, không có kích thước gá: tắt nó.</li>
+<li>Gốc dim luôn lấy ở chân cột (đáy bản đế), không lấy giữa bản mã cho khó thi công.</li>
+<li>Không dim sát liên tục các lỗ; dim một lỗ trước rồi thêm điểm.</li>
+<li>Dim thủ công vẫn gắn với đối tượng: chỉnh mô hình thì dim đổi theo sau khi cập nhật bản vẽ (Bài 5).</li>
+<li>Quên bỏ dấu tích Label "A1" ở mặt cắt thì mặt cắt lấy thuộc tính Front/Top.</li>
+<li>Short extension line chỉ phù hợp GA, không dùng cho bản chi tiết.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Kích thước gá là kích thước dùng để:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Cắt tấm thép</label>
+<label><input type="radio" name="q1" value="b"> Xác định vị trí hàn bản mã lên cấu kiện</label>
+<label><input type="radio" name="q1" value="c"> Tính khối lượng</label>
+<label><input type="radio" name="q1" value="d"> Đo đường kính bu lông</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gá = định vị bản mã trên cấu kiện.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Muốn thêm một điểm vào chuỗi dim đã có, chuột phải đường dim chọn:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Add dimension point</label>
+<label><input type="radio" name="q2" value="b"> Remove dimension point</label>
+<label><input type="radio" name="q2" value="c"> Delete</label>
+<label><input type="radio" name="q2" value="d"> Clone</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Add dimension point; Remove để bỏ điểm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Chữ kích thước trong bản shop của khóa có chiều cao:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 1.5</label>
+<label><input type="radio" name="q3" value="b"> 2.5</label>
+<label><input type="radio" name="q3" value="c"> 5</label>
+<label><input type="radio" name="q3" value="d"> 10</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>2.5 mm, font .VN Arial Narrow.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Trong @DIM, Group đặt Off nghĩa là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Gộp các dim bằng nhau thành 3 x 60</label>
+<label><input type="radio" name="q4" value="b"> Ghi từng dim rời</label>
+<label><input type="radio" name="q4" value="c"> Ẩn mọi dim</label>
+<label><input type="radio" name="q4" value="d"> In đậm dim</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kiểu Việt Nam ghi từng dim rời.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khi tạo @MC 1-10 từ thuộc tính assembly, cần bỏ dấu tích:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Scale</label>
+<label><input type="radio" name="q5" value="b"> Label A1</label>
+<label><input type="radio" name="q5" value="c"> Hatch</label>
+<label><input type="radio" name="q5" value="d"> Layout</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Để mặt cắt không lấy thuộc tính Front/Top.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2780" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Với hai bản mã như Ví dụ 2, đoạn dim giữa hai bản mã (mm) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5765 - (2765 + 220) = 2780$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bản mã cao 220 mm vẽ ở mặt cắt 1:10 cao bao nhiêu mm trên giấy?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$220/10 = 22$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2985" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Chuỗi dim cộng dồn từ chân cột (gốc chung): khoảng cách tới đỉnh bản mã tầng 1 là bao nhiêu mm? (đáy 2765, cao 220)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2765 + 220 = 2985$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Shop đủ thông tin gồm kích thước phôi, kích thước gá và kích thước lỗ; dim tay thay cho dim tự động.</li><li>@DIM: dim thẳng, mm, độ chính xác 0, Group Off, chữ 2.5 Arial Narrow, đường gióng màu 8; dim bên trái, mark bên phải.</li><li>Dim dọc: dim tổng bằng hai điểm và click giữa; vị trí gá bằng Add dimension point mép bản mã; bỏ điểm sai bằng Remove dimension point.</li><li>Mặt cắt dùng Section view với @MC 1-10 (1:10, bỏ Label A1), mỗi mặt cắt dim một lần; Detail view dùng cho chi tiết phóng to.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

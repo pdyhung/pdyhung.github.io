@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tĩnh tải hoàn thiện và tải tường · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch04_tai_san.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Gán tải và kiểm tra tổng thể · Bài 1</div>
+<h1>Bài 1. Tĩnh tải hoàn thiện và tải tường <span class="en">(Superimposed dead load and wall load)</span></h1>
+<p class="lead">Tĩnh tải hoàn thiện và tải tường là hai khoản tải mà phần mềm không tự biết: gạch lát, vữa, trần, tường xây phải do người thiết kế tính ra rồi khai báo. Bài này đi từ bảng Excel đến bộ tải Uniform Load Set trong ETABS.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Khai báo và quản lý được Uniform Load Set (bộ tải sàn) trong ETABS, nhớ quy tắc hướng trọng lực không thêm dấu trừ.</li><li>Tính được tĩnh tải hoàn thiện SDL theo công thức q = γ·t cho từng cấu tạo sàn và đổi đơn vị kG/m² sang kN/m².</li><li>Tính được tải tường trên mét dài, biết hai cách gán (đều trên sàn hoặc trên dầm/dầm ảo) và chọn đúng chiều cao tường.</li><li>Tra được bảng trọng lượng vật liệu và bảng tải tường gạch.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn dựng xong khung sàn dầm cột của một nhà phố 1 hầm, 3 tầng. Chạy thử, kết quả nhẹ đến mức vô lý, vì mô hình mới chỉ có <b>tự trọng</b> của bê tông. Còn lớp gạch granite, vữa lót, trần thạch cao, tường gạch 200 chạy khắp mặt bằng thì sao? Nếu chủ nhà cộng thêm lớp gạch dày lên một chút, tải thay đổi bao nhiêu? Bài này giúp bạn trả lời bằng con số.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Bộ tải sàn (Uniform Load Set)</h3>
+<p>Một nhà có vài loại sàn: phòng chung, cầu thang, ban công, sàn mái, sân thượng, phòng vệ sinh, tầng hầm, hồ bơi. Thay vì gán tải riêng cho từng sàn của từng tầng, ta gom thành vài <b>bộ tải</b> dùng chung. Mỗi bộ chứa cả tĩnh tải hoàn thiện lẫn hoạt tải nên chỉ phải gán một lần (trước đây phải gán tĩnh tải rồi gán hoạt tải thành hai lượt).</p>
+<ol>
+<li>Chọn các ô sàn rồi vào <b class="menu">Assign ▸ Shell Loads ▸ Uniform Load Sets</b> (hộp <em>Shell Assignment – Uniform Load Set</em>). File mẫu có sẵn: None, PHONG CHUNG, CAU THANG, BAN CONG, SAN MAI, SAN THUONG, PHONG VE SINH.</li>
+<li>Muốn tạo mới: nút <b>Modify/Show Definitions…</b> mở hộp <em>Shell Uniform Load Sets</em> với các nút <b>Add New Load Set…</b>, <b>Add Copy of Load Set…</b>, <b>Modify/Show Load Set…</b>, <b>Delete Load Set</b>.</li>
+<li>Hộp <em>Shell Uniform Load Set Data</em>: ô <b>Uniform Load Set Name</b> (tên bộ tải, đây là tên sẽ "gắn vào sàn"), bảng <b>Load Pattern / Load Value</b>, nút <b>Add</b> và <b>Delete</b>.</li>
+<li>Bấm <b>Add</b>, chọn pattern <b>TTHT</b> (tĩnh tải hoàn thiện, SDL) nhập giá trị; bấm <b>Add</b> lần nữa chọn <b>HOAT TAI</b> (hoạt tải, Live) nhập giá trị. Ví dụ giảng: TTHT = 2, HOAT TAI = 3 (kN/m²): sàn gán bộ này tự hiểu SDL = 2 và Live = 3.</li>
+</ol>
+<div class="box Quy tắc hướng tải">
+<div class="box-title"><p>Hộp thoại ghi rõ <em>Loads are in the gravity direction</em>: giá trị nhập đã là <b>chiều trọng lực</b>, nên <b>không thêm dấu trừ</b>. Nếu thêm dấu trừ, tải sẽ đẩy sàn lên trên. Tải để xe 500 kG/m² (5 kN/m²) cũng nhập thẳng, <b>chưa nhân hệ số</b>; hệ số vượt tải nằm ở tổ hợp (xem bài 5).</p></div>
+undefined
+</div>
+<p>Không làm bộ tải riêng cho "tầng 1", "tầng 2"; chỉ làm theo loại sàn: Phòng chung, Cầu thang, Ban công, Vệ sinh, Sàn mái, Sân thượng, Tầng hầm, Hồ bơi. Nếu nhà có trần giả hoặc trần thạch cao thì cộng vào tĩnh tải hoàn thiện, không có thì bỏ qua.</p>
+<h3>2.2. Đổi đơn vị kG/m² và kN/m²</h3>
+<p>Bảng Excel hay dùng kG/m² (kgf/m²), còn mô hình nên dùng kN, m. Đổi đơn vị ở ô <b>Units</b> góc dưới bên phải màn hình. Quy đổi: $1\ \mathrm{kG} = 9{,}81\ \mathrm{N}$ nên $1\ \mathrm{kG/m^2}\approx 0{,}01\ \mathrm{kN/m^2}$ (chia khoảng 100). Với vật liệu: $\gamma$ tính bằng kG/m³ hay T/m³ (1 T/m³ = 1000 kG/m³ ≈ 10 kN/m³).</p>
+<h3>2.3. Công thức tĩnh tải hoàn thiện</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Tĩnh tải hoàn thiện (SDL)</div>
+<p><b>Tĩnh tải hoàn thiện</b> <span class="en">(superimposed dead load, SDL)</span> là tải của các lớp cấu tạo nằm trên và dưới bản bê tông (gạch lát, vữa lót, vữa trát, lớp đệm, trần giả, thiết bị) không tính trong tự trọng bản. Tải tiêu chuẩn của một lớp:</p>
+$$q_{tc}=\gamma\cdot t$$
+<p>$\gamma$ là trọng lượng riêng (kG/m³ hoặc kN/m³), $t$ là bề dày lớp (m); kết quả là tải <b>tiêu chuẩn</b> (chưa nhân hệ số vượt tải), đơn vị kG/m² hoặc kN/m². Tải toàn sàn là tổng của mọi lớp.</p>
+</div>
+<p>Với $t$ tính bằng mm và $\gamma$ bằng kG/m³ thì $q_{tc}$ [kG/m²] $=t\cdot\gamma\cdot 0{,}001$. Bảng Excel <em>Techcon – Loading TCVN.xls</em> có 4 sheet: <b>Tai trong tac dung (LL)</b> (hoạt tải), <b>Vat lieu xay dung</b> (trọng lượng vật liệu), <b>Tai trong san (SDL)</b> (cấu tạo sàn), <b>Load combination</b> (tổ hợp).</p>
+<p>Ví dụ dòng trong bảng vật liệu: gạch ceramic dày 10 mm, γ = 2000 kG/m³ cho 20 kG/m²; vữa lót 30 mm, γ = 1600 cho 48; vữa trát 15 mm cho 24; lớp hồ dầu 5 mm cho 8; trần giả cùng thiết bị 50; tường ngăn 30. Cộng lại cho tổng tải phân bố đều 180 kG/m² (khoảng 1,8 kN/m²).</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c05_p1_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c05_p1_06m20s.jpg" loading="lazy" alt="Bảng Excel &quot;Techcon-Loading TCVN&quot;: tải phân bố trên diện tích của vách ngăn (20 và 40 kG/m²) quy ra tải tuyến kG/m dọc tường theo chiều cao tầng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng Excel "Techcon-Loading TCVN": tải phân bố trên diện tích của vách ngăn (20 và 40 kG/m²) quy ra tải tuyến kG/m dọc tường theo chiều cao tầng. <i>(Ảnh chụp từ video c05_p1, phút 6:20)</i></figcaption></figure>
+<h3>2.4. Cấu tạo các loại sàn (kG/m²)</h3>
+<table>
+<tr><th>Loại sàn</th><th>Các lớp (t mm × γ kG/m³ × 0,001)</th><th>SDL (kG/m²)</th><th>kN/m²</th></tr>
+<tr><td>Sàn tầng hầm</td><td>gạch 10×2000=20; vữa 35×1800=63; BT đá 50×1600=80; cát 50×1400=70</td><td>233</td><td>2,29</td></tr>
+<tr><td>Sàn vệ sinh tầng hầm</td><td>granite 40 + vữa 63 + đôn nền BT gạch vỡ 50</td><td>153</td><td>1,50</td></tr>
+<tr><td>Sàn lầu 1, 2, 3</td><td>granite 20; vữa 63; trần giả 50</td><td>133</td><td>1,30</td></tr>
+<tr><td>Sàn vệ sinh lầu / hồ bơi</td><td>granite 20; vữa 63; BT gạch vỡ 80; trần 50</td><td>213</td><td>2,09</td></tr>
+<tr><td>Sân thượng</td><td>gạch lá nem 100×1500=150; vữa 55×1800=99; trần 50</td><td>299</td><td>2,93</td></tr>
+<tr><td>Mái BT - sê nô</td><td>vữa 55×2000</td><td>110</td><td>1,08</td></tr>
+<tr><td>Cầu thang</td><td>đá mài 15×2000=30; bậc gạch 150×1800=270; vữa 40×1800=72</td><td>372</td><td>3,65</td></tr>
+</table>
+<p>Thuyết minh kết cấu mẫu của khóa dùng các con số làm tròn theo kN/m²: phòng ngủ, phòng khách, phòng ăn 1,2; vệ sinh, hành lang 1,5; sân thượng, mái 2,5; cầu thang 3; thang máy 1. Sàn vệ sinh và hồ bơi nặng hơn sàn thường vì có lớp đệm gạch vỡ, lớp tạo dốc và chống thấm. Video lấy sàn tầng hầm 333 kG/m² (3,33 kN/m²), bảng Excel trích ra 233; hiệu 100 kG/m² có thể là thiết bị hay lớp phụ, không rõ nên số thiết kế phải theo cấu tạo thực của công trình.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c05_p1_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c05_p1_08m20s.jpg" loading="lazy" alt="Sheet &quot;Tai trong tac dung (LL)&quot;: bảng cấu tạo lớp (gạch ceramic, vữa lót, vữa trát, hồ dầu) và bảng tải tường 10/20/30 gạch; nhìn cột q (kG/m²) và cột H tường để thấy cách ra kG/m." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Sheet "Tai trong tac dung (LL)": bảng cấu tạo lớp (gạch ceramic, vữa lót, vữa trát, hồ dầu) và bảng tải tường 10/20/30 gạch; nhìn cột q (kG/m²) và cột H tường để thấy cách ra kG/m. <i>(Ảnh chụp từ video c05_p1, phút 8:20)</i></figcaption></figure>
+<h3>2.5. Tải tường</h3>
+<p>Tải tường trên mét dài bằng tải tiêu chuẩn của mặt tường nhân chiều cao: $q = q_{mat}\cdot h$ [kG/m]. Bảng tải tường gạch (kG/m² mặt tường, chiều cao H, kG/m dài):</p>
+<table>
+<tr><th>Loại tường</th><th>kG/m²</th><th>H (m)</th><th>kG/m</th></tr>
+<tr><td>10 gạch thẻ</td><td>200</td><td>3,3</td><td>660</td></tr>
+<tr><td>10 gạch ống</td><td>180</td><td>3,1</td><td>558</td></tr>
+<tr><td>20 gạch thẻ</td><td>400</td><td>6,5</td><td>2600</td></tr>
+<tr><td>20 gạch ống</td><td>330</td><td>3,0</td><td>990</td></tr>
+<tr><td>30 gạch ống</td><td>480</td><td>3,3</td><td>1584</td></tr>
+<tr><td>10 gạch ống (bs)</td><td>300</td><td>3,375</td><td>1012,5</td></tr>
+<tr><td>20 gạch ống (bs)</td><td>500</td><td>2,875</td><td>1437,5</td></tr>
+</table>
+<p>Trọng lượng viên gạch: gạch 4 lỗ 80×80×190 nặng 1,2 kg, 1 m² tường 100 cần 65 viên = 78 kG, tường 200 cần 130 viên = 156 kG; gạch 6 lỗ 220×150×105 nặng 2 kg, 50 viên (tường 100) = 100 kG, 70 viên (tường 200) = 140 kG. Các tải này chưa gồm vữa xây, vữa trát. Tường bê tông 100: 2,5×0,1 = 0,25 T/m² nhân 3,3 m = 0,825 T/m. Khu trồng cây dày 300 mm, γ = 1800 kG/m³: $0{,}3\times1800=540$ kG/m². Vách ngăn nhẹ 20 kG/m² cao 5,5 m cho 110 kG/m (tầng lưng), cao 3,9 m cho 78 kG/m (tầng điển hình); vách kính 40 kG/m² cao 5,5 m cho 220 kG/m.</p>
+<p>Với tường 200 gạch ống: $330\times3=990$ kG/m ≈ 9,9 kN/m, <b>làm tròn 10 kN/m</b>; tường 100 làm tròn <b>5 kN/m</b>. Không cần chính xác đến phần lẻ (10,9 làm tròn 11 kN/m). Một số vật liệu hay dùng (T/m³): BTCT 2,5; bê tông thường 2,2; khối xây gạch đặc 1,8; gạch lỗ 1,5; vữa tam hợp 1,8; vữa vôi 1,75; cát vừa 1,4; đất thịt 1,4; BT gạch vỡ 1,6; thép 7,85 (78,5 kN/m³).</p>
+<h3>2.6. Hai cách gán tải tường trong ETABS</h3>
+<ol>
+<li><b>Gán thành tải phân bố đều trên sàn</b> (cộng vào SDL): nhanh nhưng không chính xác, vì tải truyền vào cả dầm lân cận chứ không đi đúng đường tường.</li>
+<li><b>Gán thành tải phân bố đều trên dầm</b> dọc đường tường: chính xác hơn, nên dùng. Chọn dầm ▸ <b class="menu">Assign ▸ Frame Loads ▸ Distributed</b> ▸ Load Pattern (ví dụ TUONG) ▸ Load = 10 (kN/m) ▸ Apply.</li>
+</ol>
+<p>Chỗ tường không có dầm bên dưới thì vẽ <b>dầm ảo</b> <span class="en">(dummy beam)</span> (<b class="menu">Draw ▸ Draw Beam/Column/Brace</b>) dọc đường tường, tiết diện nhỏ, không tải tự trọng, chỉ để nhận tải tường. Chiều cao tường nhập là chiều cao từ mặt sàn đến đáy dầm trên: $3{,}3-0{,}4=2{,}9$ m, thực tế thường lấy chung 3 m cho tiện. Tường nhỏ, đoạn ngắn vẫn gán vào dầm gần nhất; tường quá nhỏ có thể bỏ qua. Các tầng trên làm tương tự tầng 1.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c05_p1_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c05_p1_04m20s.jpg" loading="lazy" alt="Hộp thoại Shell Uniform Load Sets của ETABS: danh sách bộ tải (BAN CONG, CAU THANG, SAN MAI, PHONG VE SINH...) và các nút Add New / Modify Load Set." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Shell Uniform Load Sets của ETABS: danh sách bộ tải (BAN CONG, CAU THANG, SAN MAI, PHONG VE SINH...) và các nút Add New / Modify Load Set. <i>(Ảnh chụp từ video c05_p1, phút 4:20)</i></figcaption></figure>
+<h2>3. Khám phá tĩnh tải hoàn thiện và tải tường</h2>
+<div data-widget="ch04_tai_san"  data-title="Máy tính SDL và tải tường" data-try="chọn Cấu tạo mẫu &quot;Sàn tầng hầm&quot; rồi đổi bề dày lớp 1 từ 10 sang 20 mm: SDL tăng bao nhiêu? Đổi loại tường 200 sang 100 và chiều cao dầm trên để xem tải tường (kN/m) làm tròn ra mấy."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. SDL sàn lầu</div>
+<p>Sàn lầu 1: gạch granite dày 10 mm (γ = 2000 kG/m³), vữa lót 35 mm (γ = 1800 kG/m³), trần giả và thiết bị 50 kG/m². Tính SDL theo kG/m² và kN/m².</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Granite: $10\times2000\times0{,}001=20$. Vữa: $35\times1800\times0{,}001=63$. Cộng trần: $20+63+50=133$ kG/m². Đổi: $133\times0{,}00981=1,30$ kN/m² (≈ 1,33 khi chia 100). Giá trị này nhập vào pattern TTHT của bộ tải PHONG CHUNG.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tải tường 200</div>
+<p>Tường gạch ống 200 có tải 330 kG/m². Tính tải tường nhập vào dầm khi (a) lấy chiều cao chung 3 m; (b) tính đúng với tầng cao 3,3 m, dầm cao 400 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $q=330\times3=990$ kG/m ≈ 9,9 kN/m (chia 100), làm tròn <b>10 kN/m</b>.</p>
+<p>(b) Chiều cao tường $h=3{,}3-0{,}4=2,9$ m; $q=330\times2{,}9=957$ kG/m ≈ 9,39 kN/m. Chênh nhỏ so với 10 kN/m nên thực hành lấy 3 m cho cả công trình.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bảng tải tường 10 gạch ống</div>
+<p>Tường 10 gạch ống 180 kG/m², tầng cao 3,1 m. Tính kG/m và kN/m, so với quy ước 5 kN/m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$q=180\times3{,}1=558$ kG/m $=5,47$ kN/m (≈ 5,6 khi chia 100). Quy ước thực hành 5 kN/m cho tường 100 (một nửa tường 200), sai khác khoảng 10%, nằm trong độ tin cậy của việc lấy chiều cao chung.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thực hành từng bước: tạo bộ tải PHONG CHUNG</div>
+<p>Tạo bộ tải cho phòng ở với SDL = 1,33 kN/m² và hoạt tải 2 kN/m² (đơn vị kN, m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Đổi ô Units sang <b>kN, m, C</b>.</li><li><b class="menu">Assign ▸ Shell Loads ▸ Uniform Load Sets ▸ Modify/Show Definitions… ▸ Add New Load Set…</b>.</li><li>Gõ tên PHONG CHUNG; <b>Add</b>, chọn Load Pattern TTHT, nhập 1,33; <b>Add</b>, chọn HOAT TAI, nhập 2. Không đặt dấu trừ. OK.</li><li>Chọn các ô sàn phòng ở ▸ <b class="menu">Assign ▸ Shell Loads ▸ Uniform Load Sets</b> ▸ PHONG CHUNG ▸ Apply.</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Tải trong bảng tính là tải <b>tiêu chuẩn</b>; hệ số 1,1 (tĩnh tải) và 1,2 (hoạt tải) nằm trong tổ hợp, không nhân sẵn vào bộ tải. Riêng vài con số trong sheet SDL (72,9; 594 của thành sê nô) đã nhân 1,35: $54\times1{,}35=72{,}9$, $440\times1{,}35=594$, đừng nhân lần hai.</li>
+<li>Đơn vị: $\gamma$ luôn là lực/thể tích (kN/m³); thành phần "kN/m" chỉ xuất hiện khi nhân thêm chiều cao.</li>
+<li>Gán tải tường lên sàn dễ làm dầm lân cận chịu sai tải; ưu tiên gán lên dầm, thêm dầm ảo ở chỗ không có dầm.</li>
+<li>Tải phân bố trên diện tích 20 kG/m² của vách ngăn nhẹ chỉ là kinh nghiệm riêng; ghi lại nguồn trong thuyết minh.</li>
+<li>Giữ pattern riêng TTHT cho tĩnh tải hoàn thiện (không trộn vào Dead) để tổ hợp và xuất tải móng minh bạch.</li>
+</ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong hộp Shell Uniform Load Set Data, giá trị tải nhập theo hướng nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Hướng trọng lực, không thêm dấu trừ</label>
+<label><input type="radio" name="q1" value="b"> Hướng ngược trọng lực, phải thêm dấu trừ</label>
+<label><input type="radio" name="q1" value="c"> Hướng X của hệ trục tổng thể</label>
+<label><input type="radio" name="q1" value="d"> Tùy theo pattern, phải đổi trong Define</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hộp ghi "Loads are in the gravity direction".</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Công thức tải tiêu chuẩn của một lớp vật liệu là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $q_{tc}=\gamma/t$</label>
+<label><input type="radio" name="q2" value="b"> $q_{tc}=\gamma\cdot t$</label>
+<label><input type="radio" name="q2" value="c"> $q_{tc}=t/\gamma$</label>
+<label><input type="radio" name="q2" value="d"> $q_{tc}=\gamma\cdot t^2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trọng lượng riêng nhân bề dày cho tải trên mỗi m² mặt sàn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Tải tường gán chính xác hơn khi nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Gán thành tải đều lên mọi sàn của tầng</label>
+<label><input type="radio" name="q3" value="b"> Cộng thẳng vào tải gió</label>
+<label><input type="radio" name="q3" value="c"> Gán thành tải phân bố trên dầm hoặc dầm ảo dọc đường tường</label>
+<label><input type="radio" name="q3" value="d"> Bỏ qua và chỉ dùng tự trọng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải tường truyền đúng đường đi qua dầm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao dùng bộ tải (Uniform Load Set) thay cho gán từng pattern?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Vì ETABS không cho gán pattern riêng</label>
+<label><input type="radio" name="q4" value="b"> Vì bộ tải tự nhân hệ số vượt tải</label>
+<label><input type="radio" name="q4" value="c"> Vì bộ tải bỏ qua tự trọng</label>
+<label><input type="radio" name="q4" value="d"> Một bộ chứa cả TTHT và hoạt tải nên gán một lần, dùng chung nhiều sàn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tiết kiệm thao tác và đồng nhất tải.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="133" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn có gạch dày 10 mm (γ = 2000 kG/m³), vữa 35 mm (γ = 1800 kG/m³), trần 50 kG/m². Tính SDL (kG/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20+63+50=133$ kG/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.3" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Đổi SDL ở câu trên sang kN/m² (1 kG = 0,00981 kN). Làm tròn hai chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$133\times0{,}00981\approx1{,}30$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="990" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Tường gạch ống 200 (330 kG/m²) cao 3 m. Tải tường theo kG/m là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$330\times3=990$ kG/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="372" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cầu thang: đá mài 15 mm × 2000, bậc gạch 150 mm × 1800, vữa 40 mm × 1800 kG/m³. Tính SDL (kG/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$30+270+72=372$ kG/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.39" data-tol="0.03">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Tầng cao 3,3 m, dầm trên cao 400 mm, tường 200 (330 kG/m²). Tải tường theo kN/m (nhân 0,00981), làm tròn 2 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$330\times2{,}9=957$ kG/m $\approx9{,}39$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Khu trồng cây dày 300 mm, γ = 1800 kG/m³ cho tải bao nhiêu kG/m²?</p>
+<div class="options">
+<label><input type="radio" name="q10" value="a"> 54</label>
+<label><input type="radio" name="q10" value="b"> 540</label>
+<label><input type="radio" name="q10" value="c"> 5400</label>
+<label><input type="radio" name="q10" value="d"> 180</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$0{,}3\times1800=540$ kG/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 11 <span class="q-level">Vận dụng</span></div>
+<p>Vách kính 40 kG/m² cao 5,5 m cho tải bao nhiêu kG/m?</p>
+<div class="options">
+<label><input type="radio" name="q11" value="a"> 22</label>
+<label><input type="radio" name="q11" value="b"> 2200</label>
+<label><input type="radio" name="q11" value="c"> 220</label>
+<label><input type="radio" name="q11" value="d"> 45,5</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$40\times5{,}5=220$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Gom sàn thành vài bộ tải dùng chung; mỗi bộ chứa TTHT và hoạt tải, nhập theo hướng trọng lực, không dấu trừ.</li><li>SDL = tổng γ·t các lớp; tải tiêu chuẩn kG/m² chia khoảng 100 ra kN/m².</li><li>Tải tường = tải mặt tường × chiều cao; tường 200 ≈ 10 kN/m, tường 100 ≈ 5 kN/m, gán lên dầm hoặc dầm ảo.</li><li>Hệ số vượt tải nằm ở tổ hợp, không nhân sẵn vào bộ tải.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

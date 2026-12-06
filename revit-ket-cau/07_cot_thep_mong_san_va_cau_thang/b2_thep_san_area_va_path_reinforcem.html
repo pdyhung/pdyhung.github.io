@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thép sàn: Area và Path Reinforcement · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch07_luoi_san.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Cốt thép móng, sàn và cầu thang · Bài 2</div>
+<h1>Bài 2. Thép sàn: Area và Path Reinforcement <span class="en">(Slab rebar: Area and Path Reinforcement)</span></h1>
+<p class="lead">Sàn có hàng trăm thanh thép giống nhau. Thay vì đặt từng thanh, Revit có hai công cụ đặt nhanh theo vùng và theo đường: Area Reinforcement cho lưới phủ cả ô sàn, Path Reinforcement cho thép mũ dọc theo gối.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Area Reinforcement và Path Reinforcement, biết khi nào dùng loại nào.</li><li>Hiểu phương chính (Major) và phương phụ (Minor) của lưới thép sàn.</li><li>Tính được số thanh, chiều dài thanh và khối lượng lưới thép một lớp.</li><li>Tính số thanh và khối lượng thép mũ đặt bằng Path.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một ô sàn dày 120, thép Ø8 bước 150 theo phương ngắn cần hơn 20 thanh, theo phương dài còn thêm hơn 20 thanh nữa. Cả nhà có hàng chục ô sàn, không ai đặt từng thanh bằng tay. Revit cho đặt thép theo <em>vùng</em>: vẽ biên một lần, chọn Ø và bước, số thanh tự tính.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Area Reinforcement</div>
+<p><b>Thép theo vùng</b> <span class="en">(Area Reinforcement)</span> rải thép đều trong một vùng phẳng của sàn hoặc vách. Vùng được xác định bằng đường biên phác (sketch). Mỗi vùng có bốn lớp thép bật hoặc tắt riêng: Top Major, Top Minor, Bottom Major, Bottom Minor. Lệnh nằm ở <b class="menu">Structure ▸ Area</b> (nhóm Reinforcement).</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Path Reinforcement</div>
+<p><b>Thép theo đường dẫn</b> <span class="en">(Path Reinforcement)</span> đặt các thanh vuông góc với một đường phác, thích hợp cho thép mũ gối, thép gia cường quanh lỗ. Lệnh ở <b class="menu">Structure ▸ Path</b>. Ta chọn mặt đặt (Top hoặc Bottom), loại thép, bước và chiều dài mỗi thanh.</p>
+</div>
+<table>
+<tr><th>Tiêu chí</th><th>Area Reinforcement</th><th>Path Reinforcement</th></tr>
+<tr><td>Hình dạng vùng đặt</td><td>Mặt phẳng (vùng nhiều cạnh)</td><td>Một đường (thẳng hoặc gấp khúc)</td></tr>
+<tr><td>Thanh đặt theo</td><td>Hai phương Major, Minor</td><td>Vuông góc với đường phác</td></tr>
+<tr><td>Dùng cho</td><td>Lưới thép phủ ô sàn, thép lớp trên và lớp dưới</td><td>Thép mũ trên dầm, thép gia cường mép lỗ</td></tr>
+<tr><td>Số lớp</td><td>Tối đa 4 lớp</td><td>Một lớp, theo mặt chọn</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Số thanh của lưới một lớp</div>
+<p>Biên vùng $L_x \times L_y$, lớp bảo vệ $c$, phương chính song song trục X với bước $s_a$, phương phụ bước $s_b$:</p>
+<p>$$n_{\text{major}} = \left\lfloor \dfrac{L_y - 2c}{s_a} \right\rfloor + 1,\quad \ell_{\text{major}} = L_x - 2c$$</p>
+<p>$$n_{\text{minor}} = \left\lfloor \dfrac{L_x - 2c}{s_b} \right\rfloor + 1,\quad \ell_{\text{minor}} = L_y - 2c$$</p>
+<p>Ở đây bước cố định, phần dư dồn về cuối vùng. Khối lượng $m = (n_{\text{major}}\ell_{\text{major}} + n_{\text{minor}}\ell_{\text{minor}})\cdot 0{,}00617 d^2$ (chiều dài bằng mét, d bằng mm).</p>
+</div>
+<p>Phương chính (Major Direction) là phương của các thanh thép chủ, thường là phương ngắn của ô bản vì nội lực lớn hơn. Hãy đặt mũi tên phương chính khi vẽ biên để thanh Major chạy đúng phương mong muốn.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_area_reinforcement.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b2_area_reinforcement.jpg" width="1280" height="723" loading="lazy" alt="Area Reinforcement trên sàn: Properties hiển thị Layout Rule và các lớp Top/Bottom Major, Minor." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Area Reinforcement trên sàn: Properties hiển thị Layout Rule và các lớp Top/Bottom Major, Minor. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 14, 45:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_luoi_thep_san_chi_tiet.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b2_luoi_thep_san_chi_tiet.jpg" width="1280" height="723" loading="lazy" alt="Cận cảnh lưới thép sàn: thanh Major và Minor vuông góc, mỗi phương có bước riêng." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Cận cảnh lưới thép sàn: thanh Major và Minor vuông góc, mỗi phương có bước riêng. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 14, 47:49)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_path_reinforcement.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b2_path_reinforcement.jpg" width="1280" height="684" loading="lazy" alt="Path Reinforcement: thép đặt dọc theo đường Path vẽ ở mép sàn." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Path Reinforcement: thép đặt dọc theo đường Path vẽ ở mép sàn. <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=IQO5v741vRc&amp;t=560s" target="_blank" rel="noopener">Balkan Architect</a>, 9:20)</span></figcaption></figure>
+
+<h2>3. Khám phá: lưới thép một lớp</h2>
+<div data-widget="ch07_luoi_san" data-mode="area" data-title="Lưới thép sàn Area Reinforcement" data-try="đặt Lx = 3980, Ly = 3380, Ø8, bước Major 150, bước Minor 200 rồi so với Ví dụ 1; đổi Major Direction sang song song trục Y và xem số thanh hai phương hoán đổi; thử đổi bước Minor thành 150."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lưới dưới của ô S1</div>
+<p>Ô sàn S1 giữa mép dầm có biên $3980\times 3380$ mm, $c = 20$, Ø8, phương chính song song trục X bước 150, phương phụ bước 200. Tính số thanh, chiều dài và khối lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Major: $n = \lfloor 3340/150\rfloor + 1 = 23$ thanh, dài $3980 - 40 = 3940$ mm.</p><p>Minor: $n = \lfloor 3940/200\rfloor + 1 = 20$ thanh, dài $3380 - 40 = 3340$ mm.</p><p>Khối lượng: $(23\cdot 3{,}94 + 20\cdot 3{,}34)\cdot 0{,}395 \approx 62{,}2$ kg, tương đương $4{,}62$ kg/m² (diện tích $13{,}45$ m²).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Các bước đặt Area Reinforcement</div>
+<p>Hãy nêu các bước đặt lưới thép dưới cho ô S1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Mở mặt bằng kết cấu tầng 2, kiểm tra Rebar Cover của sàn là 20 mm.</li><li>Chạy <b class="menu">Structure ▸ Area</b>, chọn sàn S1 làm host.</li><li>Vẽ đường biên trùng mép dầm bằng đường phác, đặt mũi tên phương chính theo phương ngắn.</li><li>Trong Properties bật Bottom Major và Bottom Minor, tắt hai lớp Top.</li><li>Chọn Rebar Type Ø8, đặt bước, rồi bấm dấu tích xanh để kết thúc.</li><li>Kiểm tra bằng mặt cắt qua sàn và view 3D.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thép mũ đặt bằng Path</div>
+<p>Thép mũ Ø10, bước 200, mỗi thanh dài 1000 mm, đặt dọc theo đường dài 3980 mm. Tính số thanh và khối lượng ($0{,}00617\cdot 10^2 = 0{,}617$ kg/m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số thanh $\lfloor 3980/200\rfloor + 1 = 20$.</p><p>Khối lượng $20\cdot 1{,}0\cdot 0{,}617 \approx 12{,}34$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đổi bước, số thanh thay đổi</div>
+<p>Cũng ô S1, đổi bước Major từ 150 thành 200. Số thanh Major giảm bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với bước 200: $\lfloor 3340/200\rfloor + 1 = 17$ thanh, giảm 6 thanh so với 23. Bước thưa hơn nên tiết kiệm thép nhưng phải kiểm tra lại với tính toán kết cấu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+Lỗi thường gặp
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công cụ đặt thép phủ cả ô sàn theo hai phương là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Area Reinforcement</label>
+<label><input type="radio" name="q1" value="b"> Path Reinforcement</label>
+<label><input type="radio" name="q1" value="c"> Rebar Cover</label>
+<label><input type="radio" name="q1" value="d"> Callout View</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Area rải thép trong một vùng phẳng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Một vùng Area Reinforcement có tối đa bao nhiêu lớp thép bật tắt riêng?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 1 lớp</label>
+<label><input type="radio" name="q2" value="b"> 2 lớp</label>
+<label><input type="radio" name="q2" value="c"> 4 lớp (Top/Bottom × Major/Minor)</label>
+<label><input type="radio" name="q2" value="d"> 6 lớp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Top Major, Top Minor, Bottom Major, Bottom Minor.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Thép mũ trên dầm nên đặt bằng công cụ nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Area Reinforcement</label>
+<label><input type="radio" name="q3" value="b"> Rebar Cover</label>
+<label><input type="radio" name="q3" value="c"> Dimension</label>
+<label><input type="radio" name="q3" value="d"> Path Reinforcement</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thép mũ là dải thanh vuông góc với đường dầm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="23" data-tol="0">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Biên 3980×3380, c = 20, Major song song X bước 150. Số thanh Major?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lfloor 3340/150\rfloor + 1 = 23$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Phương chính (Major) của lưới thép ô bản nên chọn là:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> phương dài nhất của nhà</label>
+<label><input type="radio" name="q5" value="b"> phương của thanh thép chủ, thường là phương ngắn</label>
+<label><input type="radio" name="q5" value="c"> luôn phương X</label>
+<label><input type="radio" name="q5" value="d"> phương thẳng đứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thép chủ chịu mô men lớn nên đặt theo phương làm việc chính.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3340" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Chiều dài mỗi thanh Minor của ô S1 (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3380 − 2·20 = 3340 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="62.2" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khối lượng lưới dưới Ø8 (Major 150, Minor 200) của S1 (kg, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(23\cdot 3{,}94 + 20\cdot 3{,}34)\cdot 0{,}39488 \approx 62{,}2$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12.34" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Thép mũ Ø10 bước 200, dài 1000 mm đặt dọc đường dài 3980 mm. Khối lượng (kg, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20\cdot 0{,}617 = 12{,}34$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Area Reinforcement rải thép trong vùng, có bốn lớp Top/Bottom × Major/Minor.</li><li>Path Reinforcement đặt thanh vuông góc đường phác, hợp với thép mũ.</li><li>n = ⌊(cạnh − 2c)/bước⌋ + 1; chiều dài thanh = cạnh − 2c.</li><li>Phương chính là phương của thép chủ, đặt bằng mũi tên khi vẽ biên.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

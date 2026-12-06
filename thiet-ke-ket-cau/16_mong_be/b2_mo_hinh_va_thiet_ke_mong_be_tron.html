@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình và thiết kế móng bè trong SAFE · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch16_xuyen_thung.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 16 · Móng bè · Bài 2</div>
+<h1>Bài 2. Mô hình và thiết kế móng bè trong SAFE <span class="en">(Modeling and designing the mat in SAFE)</span></h1>
+<p class="lead">Có hệ số nền rồi, ta dựng mô hình SAFE cho cả tấm bè: gán đất, đặt tải nước đẩy nổi, cắt dải tính thép, kiểm tra xuyên thủng và bố trí thép chờ cột. Mọi bước đều có số liệu từ video và bản vẽ móng bè thật của khóa.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Gán hệ số nền cho toàn bản bằng Soil Subgrade (Linear) hoặc bằng lò xo điểm góc–biên–giữa; nêu ưu nhược của hai cách.</li><li>Tạo tải áp lực nước SOI hướng lên, tổ hợp bổ sung (1,1 Dead + 1,2 Wind, bốn hướng gió) và hiểu vì sao tổ hợp nước làm đảo moment.</li><li>Cắt dải 1 m theo hai phương, đọc Strip Forces, tính và bố trí thép lớp trên, lớp dưới cho bè dày 1 m.</li><li>Kiểm tra xuyên thủng cột tại bè không sườn: $F_{b,u} = R_{bt}\,u\,h_0$, tối ưu bề dày, và bố trí thép chờ cột $\ge 1\%$ tiết diện.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Chủ đầu tư hỏi: "Bè dày 1 m thì tốn bê tông lắm, sao không làm 0,8 m?" Người thiết kế có hai dữ kiện để trả lời: kết quả xuyên thủng của cột nặng nhất và biểu đồ moment trong các dải. Bài này đi qua chuỗi thao tác đó trong SAFE để bạn tự trả lời được câu hỏi ấy bằng số, chứ không bằng cảm giác.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Chuẩn bị tải</h3>
+<ol>
+<li><b>Xuất tải</b> từ ETABS tại tất cả chân cột và tất cả tổ hợp (kể cả tải bao), như bài móng đơn. Phản lực chân cột ở đây là lực tập trung gán lên bè trong SAFE.</li>
+<li><b>Tạo tải áp lực nước:</b> tạo load pattern tên <b>SOI</b> (nhập thủ công). Ví dụ đào sâu móng 2 m, mực nước ngầm ngang đáy móng thì $u = \gamma_w h = 10 \cdot 2 = 20$ kN/m²; ở ví dụ video móng sâu 2,7 m so với mực nước ngầm cho $u = 27$ kN/m². Chiều áp lực nước là <b>đẩy lên</b>, ngược với tải xuống.</li>
+<li><b>Tổ hợp bổ sung:</b> ngoài tải đứng, thêm tổ hợp gió dạng $1{,}1\,\text{Dead} + 1{,}2\,\text{Wind}$ với <b>bốn trường hợp gió</b> (WX+, WX−, WY+, WY−). Tổ hợp Dead + Live + Wind chưa đủ vì tĩnh tải nhỏ cộng gió là trường hợp bất lợi riêng của móng.</li>
+</ol>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<p>Dù hồ sơ địa chất không ghi mực nước ngầm, nhà phố vẫn nên <b>gán mực nước ngầm</b> ngang đáy hoặc ngang mặt đất để an toàn, vì nước ngầm thay đổi theo mùa. Lấy chiều cao cột nước nhân $\gamma_w$ cho áp lực đẩy lên sàn hầm hoặc bè.</p>
+</div>
+<p>Tổ hợp nguy hiểm là <b>100% tải đất và tĩnh tải cùng áp lực nước SOI</b>: moment bị đảo, thép lớp trên nhiều ở vùng giữa ô (bụng), thép lớp dưới nhiều ngay tại chân cột. Với tổ hợp tải đứng thông thường thì ngược lại: thép lớp dưới nhiều ở bụng, lớp trên nhiều tại gối cột. Vì vậy bè luôn cần thép cả hai lớp trên và dưới.</p>
+
+<h3>2.2 Gán hệ số nền cho bè</h3>
+<p>Trong SAFE: <b class="menu">Define ▸ Soil Subgrade Properties ▸ Add New Property</b>. Đặt tên <b>HSN</b>, ô <b>Subgrade Modulus (Linear)</b> nhập hệ số nền theo <b>kN/m³</b> (nhớ đổi đơn vị: $2249$ kN/m³ hiển thị là $2{,}2\mathrm{E}{+}03$). <b>Nonlinear Option chọn None (Linear)</b>, không dùng Tension Only, Compression Only hay Elasto-Plastic: giảng viên nhắc những lựa chọn phi tuyến này "rất nguy hiểm", cứ để tuyến tính. Sau đó chọn toàn bộ bản, <b class="menu">Assign ▸ Area ▸ Soil Properties ▸ HSN ▸ OK</b>.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f16_20m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f16_20m20s.jpg" loading="lazy" alt="Hộp thoại Soil Subgrade Property Data trong SAFE 2016 (cửa sổ tiêu đề &quot;Mat Foundation&quot;). Property Name = HSN; ô Subgrade Modulus (Linear) đang tô sáng giá trị 2,2E+03 với đơn vị kN/m3; mục Nonlinear Option đã chọn None (Linear). Mặt bằng phía sau là cả tấm bè với 11 trục số." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Soil Subgrade Property Data trong SAFE 2016 (cửa sổ tiêu đề "Mat Foundation"). Property Name = HSN; ô Subgrade Modulus (Linear) đang tô sáng giá trị 2,2E+03 với đơn vị kN/m3; mục Nonlinear Option đã chọn None (Linear). Mặt bằng phía sau là cả tấm bè với 11 trục số. <i>(Ảnh chụp từ video f16, phút 20:20)</i></figcaption></figure>
+<p>Cách gán thứ hai chính xác hơn nhưng tốn thời gian: <b>chia bản thành các ô nhỏ</b> $a \times b$ rồi gán lò xo điểm (Point Spring) $K = k \cdot a \cdot b$ nhân tỉ lệ diện tích truyền tải: <b>điểm góc 1/4 ô, điểm biên 1/2 ô, điểm giữa cả ô</b>. Ví dụ giảng viên dùng $k = 20\,000$ kN/m³; với ô $3 \times 3$ m: điểm giữa $K = 180000$ kN/m, biên $90000$ kN/m, góc $45000$ kN/m. Cách thứ nhất (gán theo diện tích toàn bản) nhanh và chấp nhận được cho nhà dưới 10 tầng.</p>
+
+<h3>2.3 Cắt dải và đọc moment</h3>
+<p>Rải <b>Design Strip</b> theo hai phương, mỗi dải rộng <b>1 m</b>, nên $b = 1000$ mm trong tính thép. Chạy phân tích (<b class="menu">Run</b>), rồi <b class="menu">Display ▸ Show Forces/Stresses ▸ Strip Forces</b>: Load Combination = ULS1 (hoặc tổ hợp bao), Component = Moment, Layer A, Scaling Automatic, bật Fill Diagram và Show Values on Diagram.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f16_24m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f16_24m20s.jpg" loading="lazy" alt="Hộp thoại Strip Forces (bên trái) và biểu đồ moment dải của tổ hợp ULS1 (Layer A) trên nền mặt bằng bè. Các múi đỏ là moment trong từng dải 1 m, đỉnh múi nằm ngay tại chân cột; thanh trạng thái phía dưới ghi giá trị của dải đang trỏ chuột (STRIP SA25 = 318,7 kN·m)." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Strip Forces (bên trái) và biểu đồ moment dải của tổ hợp ULS1 (Layer A) trên nền mặt bằng bè. Các múi đỏ là moment trong từng dải 1 m, đỉnh múi nằm ngay tại chân cột; thanh trạng thái phía dưới ghi giá trị của dải đang trỏ chuột (STRIP SA25 = 318,7 kN·m). <i>(Ảnh chụp từ video f16, phút 24:20)</i></figcaption></figure>
+<p>Vẽ biểu đồ moment của <b>bao các tổ hợp</b> để bố trí thép; lấy giá trị lớn nhất trong các dải, tùy khoảng cách mà gộp cho hợp lý. Ví dụ của khóa: nhà 8 tầng, bè dày <b>1 m</b>, tại vị trí cột moment lớn nhất khoảng 735 kN·m cho dải 1 m; bê tông B30, thép lớp trên Φ25 a200, vùng thường rải Φ16 a200 toàn bản, vùng moment lớn tăng cường D28 a200.</p>
+<div class="box dinh-ly">
+<div class="box-title">Tính thép dải 1 m (TCVN 5574:2018)</div>
+<p>$\alpha_m = \dfrac{M}{R_b b h_0^2}$, $\xi = 1 - \sqrt{1 - 2\alpha_m}$, $A_s = \dfrac{R_b b h_0 \xi}{R_s}$. Với $M = 735$ kN·m, $b = 1000$, $h_0 = 1000 - 50 = 950$ mm, B30 ($R_b = 17$ MPa), CB500-V ($R_s = 435$ MPa): $\alpha_m = 0{,}0479$, $\xi = 0{,}0491$, $A_s = 1823$ mm²/m. Φ25 a200 (5 thanh/m) $= 2454$ mm² đạt ($\mu = 0{,}26$%). Thép tối thiểu $0{,}1\%\,b h_0 = 950$ mm²: Φ16 a200 $= 1005$ mm² vừa đủ cho vùng thường.</p>
+</div>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/Ban_ve_mong_be_p04_c120-120-1800-600.jpg" target="_blank" rel="noopener"><img src="../assets/img/Ban_ve_mong_be_p04_c120-120-1800-600.jpg" loading="lazy" alt="Mặt cắt thật của móng bè dày 1000 mm (mặt móng RL −1,700): thép lớp trên và lớp dưới là hai hàng chấm tròn, mép biên bè có thép U D25-200 và thép biên điển hình D16-300, dưới là lớp bê tông lót 100 và nền được gia cố (soil strengthening). Ký hiệu &quot;D25-200&quot; nghĩa là thanh Φ25 cách nhau 200 mm." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mặt cắt thật của móng bè dày 1000 mm (mặt móng RL −1,700): thép lớp trên và lớp dưới là hai hàng chấm tròn, mép biên bè có thép U D25-200 và thép biên điển hình D16-300, dưới là lớp bê tông lót 100 và nền được gia cố (soil strengthening). Ký hiệu "D25-200" nghĩa là thanh Φ25 cách nhau 200 mm. <i>(Ảnh từ tài liệu khóa học)</i></figcaption></figure>
+
+<h3>2.4 Kiểm tra xuyên thủng tại bè không sườn</h3>
+<p>Móng bè thực chất là nhiều móng đơn ghép lại, nên nguyên tắc như móng đơn: tháp xuyên $45^\circ$, từ mép cột mở ra mỗi phía $h_0/2$ để có chu vi tính toán $u$ (chu vi trung bình). Chọn cột có lực lớn nhất để kiểm tra. Nếu có sườn (dầm móng) chạy hết thì không cần kiểm tra xuyên thủng.</p>
+<div class="box dinh-ly">
+<div class="box-title">Chọc thủng bản bè (TCVN 5574:2018 mục 8.1.6.3.1)</div>
+<p>$$L_x = C_x + h_0,\quad L_y = C_y + h_0,\quad u = 2(L_x + L_y),\quad F_{b,u} = R_{bt}\,u\,h_0$$ $$\dfrac{F}{F_{b,u}} + \dfrac{M_x}{M_{bx,u}} + \dfrac{M_y}{M_{by,u}} \le 1$$ Chân cột liên kết khớp thì không nhập moment ($M_x = M_y = 0$) và điều kiện còn $F \le F_{b,u}$.</p>
+</div>
+<p>Ví dụ của khóa (bảng <b>Choc thung techcon.xlsx</b>, sheet Cot Giua): B30 ($R_{bt} = 1{,}15$ MPa), CB500-V ($R_{sw} = 300$ MPa), $h_0 = 1{,}0 - 0{,}05 = 0{,}95$ m, cột $C_x = 0{,}4$ m, $C_y = 0{,}5$ m: $L_x = 1{,}35$, $L_y = 1{,}45$, $u = 5{,}60$ m; $W_{bx} = 2{,}66$ m³ và $W_{by} = 2{,}57$ m³ (dùng khi có moment). Lực tập trung $F = 4000$ kN (tổ hợp $1{,}1\,\text{Dead} + 1{,}2\,\text{Live}$ gồm cả tường và tĩnh tải hoàn thiện, cột nặng nhất khoảng 3980 kN làm tròn 4000): $F_{b,u} = 1{,}15 \cdot 5{,}60 \cdot 0{,}95 \cdot 1000 = 6118$ kN, $F/F_{b,u} = 0{,}65 < 1$: đạt.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f16_34m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f16_34m20s.jpg" loading="lazy" alt="Bảng Choc thung techcon.xlsx, sheet Cot Giua. Cột trái là dữ liệu vào: B30, Rbt = 1,15 MPa, CB500-V, h0 = 0,95 m, Cx = 0,4, Cy = 0,5; kết quả Lx = 1,35, Ly = 1,45, u = 5,60 m, Wbx = 2,66, Wby = 2,57. Phần &quot;Ngoại lực&quot;: F = 4000 kN, Mx = My = −; phần &quot;Lực giới hạn&quot;: Fb,u = 6118 kN. Các ô bên phải là phép tính thép chờ: 2000 mm² và 3140 mm² (10Φ20)." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng Choc thung techcon.xlsx, sheet Cot Giua. Cột trái là dữ liệu vào: B30, Rbt = 1,15 MPa, CB500-V, h0 = 0,95 m, Cx = 0,4, Cy = 0,5; kết quả Lx = 1,35, Ly = 1,45, u = 5,60 m, Wbx = 2,66, Wby = 2,57. Phần "Ngoại lực": F = 4000 kN, Mx = My = −; phần "Lực giới hạn": Fb,u = 6118 kN. Các ô bên phải là phép tính thép chờ: 2000 mm² và 3140 mm² (10Φ20). <i>(Ảnh chụp từ video f16, phút 34:20)</i></figcaption></figure>
+<h3>2.5 Tối ưu bề dày và thép chờ cột</h3>
+<p>Nếu xuyên thủng còn dư nhiều thì thử giảm bề dày. Ví dụ ảnh của khóa: cột đổi $C_x = 0{,}85$ m, $h_0$ giảm còn $0{,}80$ m cho $L_x = 1{,}65$, $L_y = 1{,}30$, $u = 5{,}90$ m, $F_{b,u} = 5428$ kN, hệ số $F/F_{b,u} = 0{,}737 < 1$. Nhưng giảm bề dày làm thép uốn tăng, nhiều khi <b>thép uốn mới quyết định bề dày</b> chứ không phải xuyên thủng.</p>
+<p>Chân cột thường liên kết khớp, không nhập moment vào móng; vẫn phải có thép chờ đâm xuống bè đủ neo: tối thiểu <b>1% diện tích cột</b>. Cột $0{,}4 \times 0{,}5$ m $= 200\,000$ mm², $1\% = 2000$ mm². 10Φ20 $= 3142$ mm² hoặc 7Φ20 $= 2199$ mm² (đều lớn hơn 2000). Nếu tính cột ra thép lớn hơn thì lấy lớn hơn; nếu để moment vào chân cột thì thép móng sẽ rất lớn.</p>
+
+<h2>3. Khám phá: chọc thủng và thép chờ</h2>
+<div data-widget="ch16_xuyen_thung"  data-title="Chọc thủng cột qua bè và thép chờ" data-try="giữ Cx = 0,4, Cy = 0,5, h = 1000 mm, F = 4000 kN để đọc Fb,u = 6118 kN và hệ số 0,654; nhập Cx = 0,85 và h = 850 mm để thấy hệ số 0,737; giảm h dần đến khi hệ số vượt 1; đổi n và Φ để thấy thép chờ bao nhiêu thanh là đủ."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Áp lực nước đẩy nổi và tự trọng bè</div>
+<p>Đáy bè dày 1,0 m nằm dưới mực nước ngầm 2,7 m. So áp lực nước với tự trọng bè và nêu hệ quả.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$u = 10 \cdot 2{,}7 = 27$ kPa; tự trọng $25 \cdot 1{,}0 = 25$ kPa. Nước đẩy lớn hơn tự trọng bè 2 kPa, nên phải có tải từ các tầng trên (tĩnh tải) cân bằng; vì vậy tổ hợp SOI luôn phải được xét, và moment bè bị đảo ở bụng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thép dải 1 m</div>
+<p>Dải bè dày 1 m, $M = 735$ kN·m/m, $a = 50$ mm, B30, CB500-V. Tính $A_s$ và chọn Φ25 hay Φ16.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$h_0 = 950$; $\alpha_m = 0{,}0479$; $\xi = 0{,}0491$; $A_s = 1823$ mm²/m. Φ25 a200 cho $2454$ mm² đạt (dư 35%); Φ16 a200 chỉ $1005$ mm² không đủ, nhưng đủ cho vùng chỉ cần thép tối thiểu $950$ mm².</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chọc thủng cột Cx = 0,4; Cy = 0,5</div>
+<p>$h_0 = 0{,}95$ m, B30, $F = 4000$ kN, $M = 0$. Tính $F_{b,u}$ và hệ số sử dụng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$L_x = 1{,}35$, $L_y = 1{,}45$, $u = 5{,}6$ m; $F_{b,u} = 6118$ kN; $4000/6118 = 0{,}654$. Đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cùng cột nhưng $h_0 = 0{,}75$ m (bảng mẫu thứ hai)</div>
+<p>Giảm $h_0$ xuống $0{,}75$ m. Tính lại và nhận xét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$L_x = 1{,}15$, $L_y = 1{,}25$, $u = 4{,}8$ m; $F_{b,u} = 4140$ kN; $F/F_{b,u} = 0{,}966$, sát giới hạn 1: chưa vượt nhưng không còn dự trữ; nên giữ $h_0 = 0{,}95$ hoặc đặt thêm thép ngang.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Gán lò xo điểm cho ô $4 	imes 3$ m</div>
+<p>$k = 20\,000$ kN/m³, ô lưới $a = 4$ m, $b = 3$ m. Tính $K$ điểm giữa, biên, góc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Diện tích truyền tải $12$ m². Giữa $K = 20\,000 \cdot 12 = 240000$ kN/m; biên $120000$ kN/m; góc $60000$ kN/m.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Nonlinear Option của Soil Subgrade để <b>None (Linear)</b>; đừng dùng Tension Only hay Compression Only.</li><li>Dải rộng 1 m nên $b = 1000$ mm; đọc giá trị lớn nhất trong các dải và gộp hợp lý.</li><li>Phải có tổ hợp SOI và tổ hợp gió bốn hướng; thép lớp trên ở bụng chính là hệ quả của nước đẩy nổi.</li><li>$h_0 = h - a$ (bè dày 1 m, lớp bảo vệ lấy 50 mm cho $h_0 = 0{,}95$ m).</li><li>Thép chờ cột đâm xuống từ 1% tiết diện cột trở lên kể cả khi chân cột là khớp.</li><li>Giảm bề dày để tiết kiệm bê tông thì thép uốn tăng: so sánh tổng chi phí, không chỉ xuyên thủng.</li><li>Nếu nhà nặng hơn lực đẩy nước thì tổ hợp có nước vẫn có thể không đảo moment: vẫn phải hiểu bản chất để tự kiểm tra.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Nonlinear Option của Soil Subgrade trong SAFE được chọn là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> None (Linear)</label>
+<label><input type="radio" name="q1" value="b"> Tension Only</label>
+<label><input type="radio" name="q1" value="c"> Compression Only</label>
+<label><input type="radio" name="q1" value="d"> Elasto-Plastic</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giảng viên nhắc các lựa chọn phi tuyến "rất nguy hiểm", để tuyến tính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Chiều của áp lực nước SOI tác dụng lên bè là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> hướng xuống</label>
+<label><input type="radio" name="q2" value="b"> đẩy lên</label>
+<label><input type="radio" name="q2" value="c"> theo phương ngang</label>
+<label><input type="radio" name="q2" value="d"> không có chiều</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ngược với tải xuống.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Dải thiết kế (Design Strip) trong bài này rộng</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 0,2 m</label>
+<label><input type="radio" name="q3" value="b"> 3 m</label>
+<label><input type="radio" name="q3" value="c"> 1 m</label>
+<label><input type="radio" name="q3" value="d"> bằng bề dày bè</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cắt 1 m nên $b = 1000$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với tổ hợp có nước đẩy nổi, thép lớp trên của bè nhiều ở</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> chân cột</label>
+<label><input type="radio" name="q4" value="b"> mép biên</label>
+<label><input type="radio" name="q4" value="c"> đáy bè</label>
+<label><input type="radio" name="q4" value="d"> vùng giữa ô (bụng)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Moment bị đảo so với tổ hợp tải đứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Thép chờ cột đâm xuống bè tối thiểu bằng</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> 1% diện tích tiết diện cột</label>
+<label><input type="radio" name="q5" value="b"> 0,1% diện tích cột</label>
+<label><input type="radio" name="q5" value="c"> 5% diện tích cột</label>
+<label><input type="radio" name="q5" value="d"> 1% diện tích bè</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cột $0{,}4 \times 0{,}5$ cho 2000 mm².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="32" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột nước 3,2 m trên đáy bè, $\gamma_w = 10$ kN/m³. Áp lực nước (kPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10 \cdot 3{,}2 = 32$ kPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5474" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cột $C_x = 0{,}5$, $C_y = 0{,}6$ m, $h_0 = 0{,}85$ m, $R_{bt} = 1{,}15$ MPa. $F_{b,u}$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$u = 2(1{,}35 + 1{,}45) = 5{,}6$ m; $F_{b,u} = 1{,}15 \cdot 5{,}6 \cdot 0{,}85 \cdot 1000 = 5474$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.639" data-tol="0.005">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cột trên chịu $F = 3500$ kN. Hệ số $F/F_{b,u}$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3500/5474 = 0{,}639$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="120000" data-tol="1">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>$k = 20\,000$ kN/m³, ô $4 \times 3$ m. Lò xo điểm biên $K$ (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20\,000 \cdot 12/2 = 120000$ kN/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bè cần tải SOI đẩy lên và tổ hợp gió bốn hướng; tổ hợp nước làm đảo moment nên bè phải có thép cả hai lớp.</li><li>Gán HSN bằng Soil Subgrade (Linear) cho toàn bản, hoặc chia lò xo điểm góc 1/4, biên 1/2, giữa 1.</li><li>Dải 1 m: tính $A_s$ từ moment lớn nhất; ví dụ $735$ kN·m/m, bè dày 1 m: Φ25 a200 lớp trên, Φ16 a200 vùng thường, D28 a200 vùng lớn.</li><li>Xuyên thủng: $F_{b,u} = R_{bt}\,u\,h_0$; thép chờ cột từ 1% tiết diện cột trở lên.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

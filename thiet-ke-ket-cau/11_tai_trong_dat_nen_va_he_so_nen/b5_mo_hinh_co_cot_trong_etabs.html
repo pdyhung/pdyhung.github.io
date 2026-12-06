@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình cổ cột trong ETABS · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch11_to_hop_tai.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Tải trọng, đất nền và hệ số nền · Bài 5</div>
+<h1>Bài 5. Mô hình cổ cột trong ETABS <span class="en">(Modeling column stubs in ETABS)</span></h1>
+<p class="lead">Chân cột trong mô hình thường dừng ở mặt đất, nhưng móng nằm sâu hơn nhiều. Bỏ qua đoạn cột trong đất là bỏ qua một phần mô men đáy móng. Bài này chỉ cách mô hình cổ cột (stub column) trong ETABS: kéo chân cột xuống đáy móng, ghim đầu cột thép, đọc nội lực để tính móng, rồi xuất sang SAFE.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao phải kéo mô hình cột xuống đáy móng và vì sao cột thép không được chôn trực tiếp trong đất mà đặt trên cổ cột bê tông.</li><li>Thực hiện các bước: copy mô hình, vẽ cổ cột (Stub column), ghim đầu cột (Pin release), đặt gối ngàm, chạy và đọc nội lực.</li><li>Tính mô men đáy móng $M = H\cdot h_{cc}$ và đưa $N$, $H$, $M$ vào bài kiểm tra áp lực đáy móng.</li><li>Xử lý tải tường và đà kiềng khi tính móng; xuất tải và nội lực từ ETABS sang SAFE.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn mô hình nhà phố với chân cột ở cốt mặt đất ±0,00 và gán gối ngàm tại đó. Nhưng móng đơn đặt sâu 1,5 m dưới mặt đất. Lực ngang do gió $H = 40$ kN tại chân cột trên mặt đất, khi truyền xuống đáy móng, sinh thêm mô men $40\cdot1{,}5 = 60$ kN·m mà mô hình ban đầu không có. Móng tính theo nội lực ở mặt đất sẽ thiếu mô men này.</p>
+<p>Giảng viên đặt vấn đề: "Anh lấy chân cột ở đâu? Đừng để chân cột ở mặt đất, hãy mô hình thẳng xuống đáy móng." Đó là nội dung của video 4 và của bài này.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:800px"><a href="../assets/img/f04_00m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f04_00m20s.jpg" loading="lazy" alt="Màn hình ETABS đầu video 4: mặt bằng lưới cột (trái) và khung nhìn 3D (phải) của một nhà khung thép nhiều nhịp; hai cột đỏ ở hai đầu là các cột đang được chọn. Đây là mô hình &quot;phần thân&quot; cần thêm cổ cột để xuất nội lực xuống móng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Màn hình ETABS đầu video 4: mặt bằng lưới cột (trái) và khung nhìn 3D (phải) của một nhà khung thép nhiều nhịp; hai cột đỏ ở hai đầu là các cột đang được chọn. Đây là mô hình "phần thân" cần thêm cổ cột để xuất nội lực xuống móng. <i>(Ảnh chụp từ video f04, phút 0:20)</i></figcaption></figure>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Đưa mô hình xuống đáy móng</h3>
+<p>Với nhà bê tông cốt thép, chân cột liên kết ngàm với móng, mặt ngàm nằm ngay tại đáy móng. Vì vậy cột được <b>kéo xuống đáy móng</b>. Chiều sâu đáy móng đơn thường chưa biết chính xác lúc mô hình, nên ước lượng: móng đơn dày hiếm khi vượt 1 m (thường khoảng 0,5 m), chiều sâu đặt móng lấy khoảng <b>1,5 – 2 m</b> kể từ mặt đất tự nhiên. Cột tầng 1 cao 3 m cộng thêm đoạn này, rồi kiểm tra lại sau khi đã chọn móng.</p>
+
+<h3>2.2 Cột thép: cổ cột bê tông và liên kết khớp</h3>
+<p>Cột thép không được chôn vào đất ẩm vì ăn mòn, oxy hóa. Hai cách xử lý: nâng móng cọc lên (đài cao, như đài trụ cầu) hoặc, phổ biến hơn ở Việt Nam, đặt cột thép trên một <b>cổ cột bê tông</b> (<b>cột cổ</b> <span class="en">(stub column)</span>), dưới đáy cổ là móng. Cũng có cách khoét <b>hốc</b> <span class="en">(pocket)</span> xuống khoảng 100 mm ở mặt móng nhưng ít dùng. Cổ cột đóng vai trò một cột console ngàm tại móng.</p>
+<p>Chân cột thép thường được thiết kế là <b>khớp</b>. Trong mô hình, cột thép nối với đầu cổ cột bằng liên kết khớp: ghim (<b>pin</b> <span class="en">(pin release)</span>) đầu cột, tức giải phóng mô men tại đó. Lực ngang và lực dọc truyền xuống đầu cổ cột; mô men tại đáy cổ cột tự có do lực ngang nhân với chiều cao cổ: $$M = H\cdot h_{cc}$$ Nếu chân cột ngàm vào cổ cột thì khỏi ghim, và $M = M_{top} + H\,h_{cc}$.</p>
+
+<h3>2.3 Các bước trong ETABS</h3>
+<ol>
+<li><b>Copy mô hình</b> thành một tệp thứ hai dùng riêng để tính móng; mô hình thân giữ nguyên để thiết kế cột, dầm, sàn.</li>
+<li>Vẽ <b>cổ cột</b> (Stub column) xuống đáy móng: tiết diện bê tông lớn hơn cột thép, cao khoảng 1,5 – 2 m, nằm trong vùng đất, tách biệt với thép nên thép không bị ăn mòn. Ghi lại tiết diện bê tông; chỉ cần phần bê tông, chưa cần thép.</li>
+<li><b>Pin đầu cột</b> thép: chọn cột, dùng <b class="menu">Assign ▸ Frame ▸ Releases/Partial Fixity</b> (nhả mô men $M_{22}$, $M_{33}$ ở đầu cột). Nếu chân cột là ngàm thì bỏ qua bước này.</li>
+<li>Gán <b>gối</b> ở đáy cổ cột: <b class="menu">Assign ▸ Joint ▸ Restraints</b> (ngàm hoặc gối theo giả thiết móng).</li>
+<li><b>Chạy mô hình</b> với các tổ hợp SLS và ULS (bài 1), đọc phản lực/nội lực tại đáy cổ cột: <b class="menu">Display ▸ Show Tables ▸ Joint Output ▸ Reactions</b>, hoặc xuất sang SAFE bằng <b class="menu">File ▸ Export ▸ Save Story as SAFE .f2k File</b> (tên lệnh có thể khác nhau theo phiên bản), chọn tầng đáy (Base) và các Load Case/Combo cần dùng; đặt tên là "Móng đơn" để dễ nhận.</li>
+</ol>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:520px"><a href="../assets/img/f04_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f04_08m20s.jpg" loading="lazy" alt="Hình vẽ tay của giảng viên về cổ cột: bên trái cột (khung chữ nhật dài) đặt lên cổ cột rồi đến móng (hình chữ nhật dưới), đường đỏ ngang là mặt đất; bên phải là phương án cột kéo sâu xuống. Mũi tên giữa hai hình chỉ việc chuyển từ mô hình thường sang mô hình có cổ cột." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hình vẽ tay của giảng viên về cổ cột: bên trái cột (khung chữ nhật dài) đặt lên cổ cột rồi đến móng (hình chữ nhật dưới), đường đỏ ngang là mặt đất; bên phải là phương án cột kéo sâu xuống. Mũi tên giữa hai hình chỉ việc chuyển từ mô hình thường sang mô hình có cổ cột. <i>(Ảnh chụp từ video f04, phút 8:20)</i></figcaption></figure>
+<p>Giảng viên nhấn mạnh nguyên tắc: cột trong vùng đất chịu lực giống một cột console, nên lực ngang phải được quy về mô men tại đáy. Không thể bỏ qua nó chỉ vì nó "không có trong mô hình".</p>
+
+<h3>2.4 Đà kiềng, giằng và tải tường</h3>
+<p>Đà kiềng liên kết các móng và đỡ tường, tuy độ cứng nhỏ nhưng vẫn góp phần chống lún lệch. Khi tính móng:</p>
+<ul>
+<li>Không mô hình đà kiềng để tính móng. Gán tải tường lên đà kiềng, tính đà kiềng riêng; lấy phản lực đầu đà kiềng làm tải tại móng.</li>
+<li>Hoặc tính nhanh: quy tải tường về lực tập trung nhập vào cột. Ví dụ tường 200 gạch ống $330$ kG/m² cao $3{,}0$ m cho $990$ kG/m $= 9{,}9$ kN/m; nhịp $4$ m thì mỗi đầu nhận $9{,}9\cdot4/2 = 19{,}8$ kN.</li>
+<li>Dạng móng đơn có đà kiềng đặt cao độ nền được dùng nhiều vì không phải đào hố riêng cho đà giằng; đà giằng đặt sát đáy dưới đà kiềng thường lớn hơn, nối hai móng để chống lún lệch.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:800px"><a href="../assets/img/f04_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f04_04m20s.jpg" loading="lazy" alt="Bản vẽ mặt bằng móng đơn kết cấu thép đọc trên Revu (&quot;Móng đơn kết cấu thép&quot;): các móng ký hiệu F1 (2600 × 3600), F13 (2200 × 3000), F7 (1800) đặt tại các giao điểm trục, nhịp 10000 mm; ô vuông đen ở giữa mỗi móng là cổ cột; các đường nét gạch chấm là trục và đà giằng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bản vẽ mặt bằng móng đơn kết cấu thép đọc trên Revu ("Móng đơn kết cấu thép"): các móng ký hiệu F1 (2600 × 3600), F13 (2200 × 3000), F7 (1800) đặt tại các giao điểm trục, nhịp 10000 mm; ô vuông đen ở giữa mỗi móng là cổ cột; các đường nét gạch chấm là trục và đà giằng. <i>(Ảnh chụp từ video f04, phút 4:20)</i></figcaption></figure>
+
+<h2>3. Khám phá: từ lực ngang đến áp lực đáy móng</h2>
+<div data-widget="ch11_to_hop_tai" data-hw="40" data-mt="0" data-hcc="1.5" data-title="Mô men đáy cổ cột và áp lực đáy móng đơn" data-try="giữ H = 40 kN và tăng chiều cao cổ cột từ 1,5 lên 2,5 m để xem M, p max tăng; đặt h = 0 để thấy áp lực thiếu khi bỏ qua cổ cột; nếu chân cột ngàm thì nhập mô men đỉnh cổ cột Mt khác 0; đổi B, L để áp lực đáy móng đạt điều kiện."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mô men đáy cổ cột</div>
+<p>Chân cột thép khớp, lực ngang gió $H = 40$ kN, cổ cột cao $1{,}5$ m. Tính mô men đáy cổ cột; đổi cổ cột cao $2{,}0$ m; nếu chân cột ngàm với $M_{top} = 30$ kN·m thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M = H h_{cc} = 40\cdot1{,}5 = 60$ kN·m; với $2{,}0$ m: $80$ kN·m (tăng $33$%). Chân cột ngàm: $M = 30 + 40\cdot1{,}5 = 90$ kN·m. Vì thế chiều sâu đặt móng càng lớn, mô men đáy càng lớn, và áp lực mép móng càng tăng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Nội lực đưa vào bài tính móng</div>
+<p>Cho $DL = 600$, $LL = 150$ kN, gió $\pm40$ kN (lực dọc) và $H = 40$ kN (chân cột khớp), cổ cột $1{,}5$ m. Liệt kê $N$, $M$ của nhóm 3 theo SLS và ULS ($\gamma_W = 1{,}2$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_b = 60$ kN·m. SLS nhóm 3: $N = 771$ hoặc $699$ kN, $M = 54$ kN·m. ULS nhóm 3: $N = 865{,}2$ hoặc $778{,}8$ kN, $M = 64{,}8$ kN·m. Dùng SLS để kiểm tra áp lực đáy móng, ULS để tính thép và chọc thủng (bài 1).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bỏ qua cổ cột thì sai bao nhiêu?</div>
+<p>Móng $2\times2$ m, $h = 1{,}5$ m, số liệu ví dụ 2. So $p_{max}$ khi có cổ cột và khi bỏ qua ($h_{cc} = 0$, $M = 0$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Có cổ cột: $p_{max} = 263{,}3$ kPa; bỏ qua: $p_{max} = 222{,}8$ kPa, thiếu $18{,}2$%. Độ lệch tâm có cổ cột: $e = 54/(771 + 120) = 0{,}061$ m $< B/6 = 0{,}333$ m: đáy móng không bị hở.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chiều cao cổ cột ảnh hưởng thế nào</div>
+<p>Với cùng $H = 40$ kN, lập bảng $M$, $p_{max}$ (SLS) và $M$ ULS nhóm 3 theo $h_{cc} = 1; 1{,}5; 2; 2{,}5$ m (móng $2\times2$, $h = 1{,}5$ m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>$h_{cc}$ (m)</th><th>$M = H h_{cc}$ (kN·m)</th><th>$p_{max}$ SLS (kPa)</th><th>$M$ ULS nhóm 3 (kN·m)</th></tr>
+<tr><td>1,0</td><td>40</td><td>249,8</td><td>43,2</td></tr>
+<tr><td>1,5</td><td>60</td><td>263,3</td><td>64,8</td></tr>
+<tr><td>2,0</td><td>80</td><td>276,8</td><td>86,4</td></tr>
+<tr><td>2,5</td><td>100</td><td>290,3</td><td>108,0</td></tr>
+</table><p>Mỗi 0,5 m cổ cột thêm vào làm $p_{max}$ tăng khoảng $13{,}5$ kPa.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Quy tải tường về cột</div>
+<p>Tường 200 gạch ống tải $9{,}9$ kN/m dọc theo đà kiềng nhịp $4$ m và $5$ m, cùng đỡ vào một cột ở giữa. Tải thêm vào cột đó là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi nhịp truyền nửa tải về cột: $9{,}9\cdot4/2 + 9{,}9\cdot5/2 = 44{,}55$ kN (tĩnh tải). Thêm vào $DL$ của cột trước khi lập tổ hợp.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Lấy chân cột ở mặt đất rồi tính móng: thiếu mô men do lực ngang nhân chiều cao đoạn cột trong đất.</li><li>Cột thép chôn trong đất: ăn mòn; phải có cổ cột bê tông và liên kết khớp hoặc ngàm đúng với bản vẽ chi tiết chân cột.</li><li>Quên ghim đầu cột khi chân cột thật là khớp: mô men truyền xuống cổ cột sai; kiểm tra bằng cách xem mô men ở đỉnh cổ cột phải bằng 0.</li><li>Mô hình dùng để tính móng là bản sao; đừng thiết kế cột thép bằng mô hình có cổ cột, vì chiều dài tính toán đã thay đổi.</li><li>Khi xuất sang SAFE, kiểm tra đơn vị và số tổ hợp; tên tầng đáy phải chọn đúng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao không chôn trực tiếp cột thép trong đất?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> thép quá nhẹ</label>
+<label><input type="radio" name="q1" value="b"> thép không chịu nén</label>
+<label><input type="radio" name="q1" value="c"> đất ẩm làm thép ăn mòn, oxy hóa</label>
+<label><input type="radio" name="q1" value="d"> ETABS không cho phép</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dùng cổ cột bê tông, tách thép khỏi đất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Việc "pin" đầu cột thép trong mô hình có nghĩa là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> giải phóng mô men để mô phỏng chân cột khớp</label>
+<label><input type="radio" name="q2" value="b"> tăng độ cứng cột</label>
+<label><input type="radio" name="q2" value="c"> ngàm cột vào dầm</label>
+<label><input type="radio" name="q2" value="d"> xóa cột</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Pin = release mô men tại đầu cột.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bước nào làm đầu tiên khi chuẩn bị mô hình tính móng?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> xóa hết tải</label>
+<label><input type="radio" name="q3" value="b"> copy mô hình thân thành một tệp mới</label>
+<label><input type="radio" name="q3" value="c"> đổi vật liệu</label>
+<label><input type="radio" name="q3" value="d"> nhập hệ số nền</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giữ nguyên mô hình thân để thiết kế kết cấu phần trên.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều cao cổ cột tăng thì mô men đáy móng do lực ngang:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> giảm</label>
+<label><input type="radio" name="q4" value="b"> không đổi</label>
+<label><input type="radio" name="q4" value="c"> bằng không</label>
+<label><input type="radio" name="q4" value="d"> tăng tỉ lệ với chiều cao</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$M = H\,h_{cc}$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="99" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>$H = 55$ kN, cổ cột $1{,}8$ m, chân cột khớp. Mô men đáy cổ cột (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$55\cdot1{,}8 = 99{,}0$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.7" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>$M = 60$ kN·m, $N + W = 891$ kN. Độ lệch tâm $e$ (cm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e = 60/891 = 0{,}0673$ m $= 6{,}7$ cm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="19.13" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tường $8{,}5$ kN/m, đà kiềng nhịp $4{,}5$ m, đầu đà kiềng truyền nửa tải về cột. Lực về cột (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8{,}5\cdot4{,}5/2 = 19{,}13$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="270" data-tol="0.2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Móng $2\times2$ m: $N + W = 900$ kN, $M = 60$ kN·m. $p_{max} = (N+W)/A + 6M/(B^2L)$ (kPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$900/4 + 6\cdot60/8 = 270{,}0$ kPa.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Kéo mô hình cột xuống đáy móng (khoảng 1,5 – 2 m), ngàm tại đó; chỉ tính móng bằng mô hình bản sao.</li><li>Cột thép đặt trên cổ cột bê tông; chân khớp thì pin đầu cột, mô men đáy $M = H\,h_{cc}$.</li><li>Tải tường và đà kiềng: tính đà kiềng riêng rồi lấy phản lực về móng, hoặc quy tải tường về lực tập trung.</li><li>Lấy $N, H, M$ từ các tổ hợp SLS (áp lực đáy móng) và ULS (thép, chọc thủng), xuất sang SAFE khi cần.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

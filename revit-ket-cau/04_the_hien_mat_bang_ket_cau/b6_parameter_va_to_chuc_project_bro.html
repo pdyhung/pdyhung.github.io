@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parameter và tổ chức Project Browser · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch04_browser.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Thể hiện mặt bằng kết cấu · Bài 6</div>
+<h1>Bài 6. Parameter và tổ chức Project Browser <span class="en">(Parameters and Project Browser organization)</span></h1>
+<p class="lead">Dự án thật có hàng chục mặt bằng, mặt cắt và bản vẽ. Hai tham số "Bộ môn" và "Hạng mục" cùng Browser Organization sắp chúng thành cây thư mục gọn gàng, ai mở dự án cũng tìm đúng khung nhìn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Project Parameter và Shared Parameter.</li><li>Tạo tham số "Bộ môn", "Hạng mục" cho View và Sheet.</li><li>Cấu hình Browser Organization với Group by và Then by.</li><li>Đếm số khung nhìn và số nhóm của cây Project Browser.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Nhà 3 tầng đã có 16 khung nhìn: mặt bằng kết cấu, mặt bằng cột, mặt cắt dầm, mặt đứng, 3D… Đặt tên theo tầng thì danh sách dài lê thê, tìm một mặt cắt phải cuộn nhiều lần. Làm sao để cây thư mục tự nhóm theo "Kết cấu", "Kiến trúc", "Cơ điện", rồi theo "Mặt bằng", "Chi tiết dầm"?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Parameter</div>
+<p><b>Tham số</b> <span class="en">(Parameter)</span> là một trường thông tin (văn bản, số, độ dài, có/không…) gắn vào đối tượng. Revit có hai kiểu tham số do người dùng tạo:
+</div>
+<table>
+<tr><th>Kiểu</th><th>Phạm vi</th><th>Lưu ở đâu</th><th>Dùng cho</th></tr>
+<tr><td>Project Parameter</td><td>Chỉ trong dự án hiện tại</td><td>Bên trong tệp dự án</td><td>Nhóm khung nhìn, bản vẽ, bảng thống kê</td></tr>
+<tr><td>Shared Parameter</td><td>Dùng chung family và nhiều dự án</td><td>Tệp văn bản .txt (Shared Parameter File)</td><td>Tag và bảng thống kê cần đọc cùng một tham số của family</td></tr>
+</table>
+<h3>Ba bước tổ chức Project Browser</h3>
+<ol>
+<li><b>Tạo tham số dự án</b>: <b class="menu">Manage ▸ Project Parameters ▸ Add</b>. Đặt Name = Bộ môn, Discipline = Common, Type of Parameter = Text, chọn nhóm hiển thị (Group parameter under), tích Categories là <i>Views</i> và <i>Sheets</i>. Làm tương tự cho "Hạng mục".</li>
+<li><b>Tạo kiểu tổ chức</b>: chuột phải mục <i>Views (all)</i> ▸ <i>Browser Organization</i> ▸ New, đặt tên; tab <b>Grouping and Sorting</b>: Group by = Bộ môn, Then by = Hạng mục. Chọn kiểu vừa tạo để áp dụng. Làm tiếp cho Sheets.</li>
+<li><b>Điền giá trị</b>: chọn khung nhìn, nhập Bộ môn và Hạng mục trong Properties. Khung nhìn chưa điền hiện trong nhóm "???".</li>
+</ol>
+<p>Với số liệu của một cây, nếu có $n$ tầng, mỗi tầng 4 khung nhìn (mặt bằng kết cấu, mặt bằng cột, mặt bằng kiến trúc, mặt cắt dầm) và thêm 4 khung nhìn chung (hai mặt đứng, một 3D, một mặt bằng cơ điện) thì:</p>
+$$N_{\text{view}} = 4n + 4.$$
+<p>Sau đó bạn kéo các khung nhìn vào bản vẽ (<b class="menu">View ▸ Sheet Composition ▸ Sheet</b> tạo Sheet mới; hoặc chuột phải Sheets ▸ New Sheet, chọn khung tên) và điền cùng hai tham số cho Sheet để cây Sheets cũng gọn như vậy.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b6_project_parameter.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b6_project_parameter.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Parameter Properties: tạo Project Parameter gắn cho Views" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Parameter Properties: tạo Project Parameter gắn cho Views <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 9, 46:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b6_browser_org.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b6_browser_org.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Browser Organization: thiết lập Grouping and Sorting cho Project Browser" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Browser Organization: thiết lập Grouping and Sorting cho Project Browser <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 9, 52:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b6_browser_ket_qua.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b6_browser_ket_qua.jpg" width="1280" height="723" loading="lazy" alt="Project Browser sau khi tổ chức lại theo tham số" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Project Browser sau khi tổ chức lại theo tham số <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 9, 58:05)</span></figcaption></figure>
+<h2>3. Khám phá: cây Project Browser</h2>
+<div data-widget="ch04_browser"  data-title="Browser Organization: Group by và Then by" data-try="đổi Group by thành Hạng mục rồi đổi Then by thành (không); tăng số tầng lên 5 và đọc tổng số view; nhập 3 vào &quot;chưa điền&quot; để xuất hiện nhóm ???."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn kiểu tham số</div>
+<p>Cần một tham số "Bộ môn" cho View và Sheet của một dự án, không cần dùng trong family. Chọn Project hay Shared?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Project Parameter là đủ, đơn giản hơn. Shared Parameter chỉ cần khi cùng tham số đó phải nằm trong family (ví dụ để tag family đọc) hoặc dùng chung nhiều dự án; khi ấy phải tạo tệp .txt lưu định nghĩa tham số.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tổng số khung nhìn</div>
+<p>Nhà 3 tầng theo mô hình trên. Tổng số khung nhìn? Group by Bộ môn thì có mấy nhóm cấp 1? Then by Hạng mục thì có tất cả mấy nhóm cấp 2?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng: $4\cdot 3 + 4 = 16$. Cấp 1: KẾT CẤU, KIẾN TRÚC, CƠ ĐIỆN = <b>3</b>. Cấp 2: KẾT CẤU có 5 hạng mục (Mặt bằng kết cấu, Mặt bằng cột, Chi tiết dầm, Mặt đứng, 3D), KIẾN TRÚC 1, CƠ ĐIỆN 1: 5 + 1 + 1 = <b>7</b>.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nhà 5 tầng</div>
+<p>Tăng lên 5 tầng. Tổng số khung nhìn và số nhóm cấp 2?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$4\cdot 5 + 4 = 24$ khung nhìn. Số nhóm không đổi: 3 nhóm cấp 1 và 7 nhóm cấp 2; chỉ số khung nhìn trong mỗi nhóm tăng. Đây là lợi ích: cây vẫn gọn dù dự án to ra.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chưa điền tham số</div>
+<p>Nhà 5 tầng, còn 3 khung nhìn chưa điền Bộ môn và Hạng mục. Cây có gì thay đổi?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>3 khung nhìn rơi vào nhóm "???" ở cả hai cấp. Cấp 1 thành 3 nhóm (KẾT CẤU, KIẾN TRÚC, ???) và cấp 2 còn 6 nhóm vì 3 khung nhìn bị tách ra là Mặt đứng thứ hai, 3D và mặt bằng cơ điện, làm biến mất hạng mục 3D và nhóm CƠ ĐIỆN, nhưng xuất hiện nhóm ???. Cách xử lý: điền đủ hai tham số.
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tạo tham số trước, tổ chức Browser sau. Nếu làm ngược, cây không có gì để nhóm.</li><li>Quên tích Category <i>Sheets</i> khi tạo tham số: View có tham số nhưng Sheet thì không.</li><li>Gõ khác nhau ("Kết cấu" và "KẾT CẤU") làm Revit tách thành hai nhóm. Thống nhất cách viết ngay từ đầu.</li><li>Browser Organization chỉ thay đổi cách <i>hiển thị</i> cây, không đổi tên hay xóa khung nhìn.</li><li>Nếu muốn dùng tham số cho cả family và dự án, tạo Shared Parameter và nhớ giữ tệp .txt cùng nhóm làm việc.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Shared Parameter được lưu định nghĩa trong:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tệp văn bản .txt</label>
+<label><input type="radio" name="q1" value="b"> Tệp .rte</label>
+<label><input type="radio" name="q1" value="c"> Bảng Object Styles</label>
+<label><input type="radio" name="q1" value="d"> Tệp ảnh</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Shared Parameter File là tệp .txt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Muốn tham số "Bộ môn" xuất hiện cho khung nhìn và bản vẽ, khi tạo tham số cần tích Categories:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Walls</label>
+<label><input type="radio" name="q2" value="b"> Views và Sheets</label>
+<label><input type="radio" name="q2" value="c"> Floors</label>
+<label><input type="radio" name="q2" value="d"> Grids</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tích Views và Sheets.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khung nhìn hiện trong nhóm "???" vì:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chưa điền giá trị tham số dùng để nhóm</label>
+<label><input type="radio" name="q3" value="b"> Bị ẩn</label>
+<label><input type="radio" name="q3" value="c"> Tỉ lệ sai</label>
+<label><input type="radio" name="q3" value="d"> Thuộc family</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chưa nhập giá trị cho Bộ môn hoặc Hạng mục.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Browser Organization: Group by Bộ môn, Then by Hạng mục nghĩa là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Nhóm theo Hạng mục rồi Bộ môn</label>
+<label><input type="radio" name="q4" value="b"> Nhóm cấp 1 theo Bộ môn, bên trong chia theo Hạng mục</label>
+<label><input type="radio" name="q4" value="c"> Xóa khung nhìn trùng</label>
+<label><input type="radio" name="q4" value="d"> Đổi tên khung nhìn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Group by là cấp 1, Then by là cấp 2.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Nhà 3 tầng theo mô hình bài này có bao nhiêu khung nhìn (4n + 4)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>4 · 3 + 4 = 16.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Nhà 4 tầng: tổng số khung nhìn là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>4 · 4 + 4 = 20.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Nhà 5 tầng, Group by Bộ môn rồi Then by Hạng mục: tổng số nhóm cấp 2?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>KẾT CẤU 5 + KIẾN TRÚC 1 + CƠ ĐIỆN 1 = 7.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nhà 5 tầng, 3 khung nhìn chưa điền tham số (Group by Bộ môn, Then by Hạng mục). Tổng số nhóm cấp 2?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>KẾT CẤU còn 4 hạng mục, KIẾN TRÚC 1, ??? 1: 6.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Project Parameter chỉ trong dự án; Shared Parameter lưu bằng tệp .txt và dùng được cho family.</li><li>Quy trình: tạo tham số Bộ môn, Hạng mục (Views, Sheets); tạo Browser Organization; điền giá trị.</li><li>Group by là cấp 1, Then by là cấp 2; khung nhìn chưa điền rơi vào nhóm ???.</li><li>Với n tầng và mô hình của bài, tổng khung nhìn là 4n + 4; số nhóm gần như cố định.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -3,7 +3,7 @@
 window.BOOK_CONFIG = {
  "title": "Hình học toàn tập",
  "brand": "📐 Hình học toàn tập",
- "homeUrl": null,
+ "homeUrl": "https://pdyhung.github.io/",
  "toc": [
   {
    "n": 1,

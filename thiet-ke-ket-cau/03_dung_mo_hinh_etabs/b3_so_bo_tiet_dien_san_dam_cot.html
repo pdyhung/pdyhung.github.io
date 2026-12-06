@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ bộ tiết diện sàn, dầm, cột · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch03_so_bo_tiet_dien.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Dựng mô hình ETABS · Bài 3</div>
+<h1>Bài 3. Sơ bộ tiết diện sàn, dầm, cột <span class="en">(Preliminary sizing of slabs, beams and columns)</span></h1>
+<p class="lead">Phải có tiết diện sơ bộ thì mới dựng được mô hình. Cột khó chọn nhất, dầm và sàn có công thức nhanh; kiến trúc luôn có tiếng nói cuối cùng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn sơ bộ tiết diện cột theo tải đứng: Ac = N/Rb, N = Ad·n·q.</li><li>Chọn sơ bộ chiều cao dầm theo L/12 và thống nhất tiết diện cho dễ thi công.</li><li>Chọn bề dày sàn (hầm 150 mm, tầng thường 100–120 mm) và biết lý do.</li><li>Dùng danh sách Frame Properties và đối chiếu tiết diện với kiến trúc, bản vẽ KC.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Kiến trúc sư muốn giấu cột trong tường gạch dày 200 mm. Kết cấu sơ bộ thì thấy cột 200×500 mm mới đủ chịu tải. Ai nhường ai? Nguyên tắc của khóa: <b>lấy theo kiến trúc là tốt nhất, sau đó điều chỉnh</b>: bề rộng cột theo tường (200 mm), cạnh còn lại do kết cấu quyết định. Nếu vẫn không đủ thì phải chia lại lưới hoặc tăng cạnh khác.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Cột theo tải đứng</h3>
+<div class="box dinh-ly">
+<div class="box-title">Công thức sơ bộ tiết diện cột</div>
+<p>$$A_c = k\cdot\dfrac{N}{R_b},\qquad N = A_d\cdot n\cdot q$$</p><p>$A_c$: diện tích tiết diện cột (mm²); $N$: lực dọc (N); $R_b$: cường độ chịu nén tính toán của bê tông (MPa = N/mm²); $A_d$: diện tích truyền tải của cột (m²) — nửa ô sàn quanh cột; $n$: số tầng (quy đổi); $q$: tải phân bố trên 1 m² sàn (kN/m²); $k\approx1{,}2$–$1{,}5$ kể thêm mômen (bản tính Mathcad bỏ k cho đơn giản, ở một bản tính khác k = 1,1–1,5).</p>
+</div>
+<ul>
+<li>Diện tích truyền tải: cột giữa nhận nửa nhịp mỗi phía; cột biên nhận một nửa; cột góc nhận một phần tư.</li>
+<li>Số tầng: đếm được 6 tầng, nhưng hồ bơi lớn có tải nước ảnh hưởng một phần lên cột nên lấy <b>n = 7</b>.</li>
+<li>Tải q để sơ bộ: 12–15 kN/m² (1,2–1,5 tấn/m²), nhà phố tối đa 15, thường ~13; giảng viên chọn 15 cho dư rồi "bóp" lại sau (bản tính Mathcad dùng 10).</li>
+<li>Bê tông B20: $R_b = 11{,}5$ MPa.</li>
+<li>Kinh nghiệm: nhà phố 2–3 tầng cột ~200×200 hoặc 220, cao lắm 200×250; nhà này cao 6–7 tầng và có hồ bơi nên lấy theo kiến trúc.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c03_28m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c03_28m20s.jpg" loading="lazy" alt="Bản tính Mathcad trong video: A_d = 5,5 m × 4 m = 22 m², n = 7, q = 15 kN/m², N = A_d·n·q = 2310 kN, R_b = 11,5 MPa và A_c = N/R_b ≈ 2×10⁵ mm²." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bản tính Mathcad trong video: A_d = 5,5 m × 4 m = 22 m², n = 7, q = 15 kN/m², N = A_d·n·q = 2310 kN, R_b = 11,5 MPa và A_c = N/R_b ≈ 2×10⁵ mm². <i>(Ảnh chụp từ video c03, phút 28:20)</i></figcaption></figure>
+
+<h3>2.2. Dầm và sàn</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Chiều cao dầm</div>
+<p>$h_d = \dfrac{L}{12}$ (có thể từ $L/10$ đến $L/12$; $L$ là nhịp dầm). Nhịp 4 m: $4000/12 = 333$ mm; nhịp 5,5 m: $5500/12 = 458$ mm. Bề rộng thường 200 mm theo tường.</p>
+</div>
+<ul>
+<li>Có thể chọn 200×350 cho nhịp ngắn và 200×450 cho nhịp dài; hoặc <b>thống nhất tất cả dầm 200×400 (B20X40)</b> cho dễ cốp pha và thi công (chênh 50 mm giữa hai loại dầm sẽ khiến cốp pha rắc rối).</li>
+<li>Dầm bao đỡ tường hầm B20×40; dầm khung hồ bơi 20×30; dầm đỡ chiếu nghỉ thang 20×30.</li>
+<li>Sàn tầng hầm nhà phố / biệt thự: <b>150 mm</b> (tối đa; làm hơn là dư, chỉ cần tăng thép). Giảm xuống thì lớp bảo vệ dưới (40 mm khi có bê tông lót, 50 mm khi không), chống thấm, mài nhẵn khiến chiều cao làm việc chỉ còn khoảng 90–100 mm.</li>
+<li>Sàn các tầng ở: dùng loại sàn S100 (100 mm); sàn dưới 100 mm thấy rung, nên tăng 110–120 mm cho nhà chủ nhà giàu; kiểm tra võng L/250 ở chương 4.</li>
+</ul>
+<h3>2.3. Danh sách Frame Properties và tiết diện tham chiếu</h3>
+<p>Khai báo trong <b class="menu">Define ▸ Section Properties ▸ Frame Sections</b>. Thư viện của giảng viên có: B10X30, B12X30, B20X30, B20X40, B20X70, B25X40, B25X70, B30X40, B30X70, B35X40, B40X20, B40X40, B50X70 (dầm); C20X20, C20X30, C20X35, C20X40, C25X30, C25X40, C25X50, C30X35… (cột). Quy ước tên: B/C + bề rộng × chiều cao (cm).</p>
+<table>
+<tr><th>Cấu kiện</th><th>Tiết diện chọn</th></tr>
+<tr><td>Cột giữa</td><td>C25X50 (250×500)</td></tr>
+<tr><td>Cột biên</td><td>C20X30 (200×300)</td></tr>
+<tr><td>Dầm chung</td><td>B20X40</td></tr>
+<tr><td>Dầm bao hầm</td><td>B20X40</td></tr>
+<tr><td>Sàn hầm</td><td>150 mm</td></tr>
+<tr><td>Sàn tầng thường</td><td>S100 (100 mm)</td></tr>
+<tr><td>Vách hầm / tường hồ bơi</td><td>150 mm</td></tr>
+</table>
+<p>Đối chiếu bản vẽ KC của công trình mẫu (kích thước cạnh ngắn × cạnh dài, mm): C1 200×300, C2 200×500 (hầm, tầng 1), C3 250×500, C4 200×500, C5 200×400, C6 200×500, cột sân thượng 200×200; dầm điển hình 200×400 và 200×300, 200×500 ở dầm hồ bơi; sàn BTCT dày 100 mm; vách hầm dày 200. Kết quả sơ bộ của khóa (C25X50, C20X30) cùng cỡ với bản vẽ.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c03_30m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c03_30m20s.jpg" loading="lazy" alt="Hộp thoại Frame Properties: danh sách tiết diện dầm B…, cột C… của file mẫu để chọn đúng tiết diện đã khai báo." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Frame Properties: danh sách tiết diện dầm B…, cột C… của file mẫu để chọn đúng tiết diện đã khai báo. <i>(Ảnh chụp từ video c03, phút 30:20)</i></figcaption></figure>
+
+<h2>3. Khám phá: máy tính sơ bộ</h2>
+<div data-widget="ch03_so_bo_tiet_dien"  data-title="Sơ bộ cột Ac = k·N/Rb và dầm L/12" data-try="giữ nhịp 4; 4; 5,5; 5,5 m, n = 7, q = 15, B20 rồi xem N = 2310 kN. Đổi q thành 13 hoặc 10, đổi b = 300 và quan sát h."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cột giữa với q = 15 kN/m²</div>
+<p>Cột giữa có nhịp 4 m hai phía (X) và 5,5 m hai phía (Y); n = 7, q = 15 kN/m², B20. Tính N, Ac, h khi b = 200 và b = 300.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_d = \dfrac{4+4}{2}\cdot\dfrac{5{,}5+5{,}5}{2} = 22$ m². $N = 22\times7\times15 = 2310$ kN. $A_c = 2310\times10^3/11{,}5 = 200870$ mm² (≈ 2·10⁵ mm²). Với b = 200: $h = 1004$ mm ≈ 1 m (quá lớn); b = 300: $h = 670$ mm. Giảng viên nhận xét 300×500 là hợp lý và hơi dư vì q = 15 lớn; chọn sơ bộ cột giữa <b>200×500</b> rồi thư viện chọn C25X50.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giảm tải q</div>
+<p>Làm lại ví dụ 1 với q = 13 và q = 10 kN/m² (bản tính Mathcad dùng 10).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>q = 13: $N=2002$ kN, $A_c = 174087$ mm² (≈ 1,74·10⁵), b = 200 → h = 870 mm, b = 300 → h = 580 mm. q = 10: $N = 1540$ kN, $A_c = 133913$ mm², b = 200 → h = 670 mm (≈ 670). Tải càng sát thực, cột càng nhỏ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Kiểm tra cột góc C20X30</div>
+<p>Cột góc nhận một phần tư ô: nhịp 4 m và 5,5 m. Kiểm tra C20X30 (60000 mm²) với n = 7, q = 15, B20.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_d = (4/2)(5{,}5/2) = 5{,}5$ m². $N = 5{,}5\times7\times15 = 577,5$ kN, $A_c = 50217$ mm² &lt; 60000 mm²: đạt. Cột biên giữa nhịp (Ad = 11 m²) với q = 15 cần 100435 mm² nên lấy 200×300 chỉ hợp lý với q thực tế nhỏ hơn (khi q = 10: 66957 mm²). Đó là lý do phải kiểm tra lại sau khi có nội lực.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chiều cao dầm và thống nhất tiết diện</div>
+<p>Nhịp 4 m và 5,5 m: tính L/12 và chọn tiết diện chung.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$4000/12 = 333$ mm → 350; $5500/12 = 458,3$ mm → 450. Hai loại 200×350 và 200×450 chênh 100 mm, cốp pha rối; chọn <b>200×400</b> cho tất cả, tiết kiệm thời gian và giảm chênh lệch. Đạt yêu cầu sơ bộ vì 400 nằm giữa hai kết quả.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Chiều cao làm việc của sàn hầm</div>
+<p>Sàn hầm dày 150 mm, thép Ø12, lớp bảo vệ 50 mm (không bê tông lót) và 40 mm (có bê tông lót). Tính chiều cao làm việc h0 = h − a.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$a = \text{lớp bảo vệ} + d/2$. Không lót: $h_0 = 150 - 50 - 6 = 94$ mm. Có lót: $h_0 = 150 - 40 - 6 = 104$ mm. Nếu bóp bề dày xuống 120 mm thì h0 chỉ còn khoảng 64–74 mm, không còn chỗ cho thép: vì vậy giữ 150 mm.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Sơ bộ chỉ là bước đầu: sau khi chạy mô hình phải kiểm tra lại cột, dầm, sàn theo nội lực.</li><li>Phải đổi thống nhất đơn vị: kN × 10³ → N khi chia cho MPa (N/mm²).</li><li>Chọn cột nhỏ hơn kiến trúc cho phép thì thi công khó (tường xây trùm cột); lớn hơn thì kiến trúc không chấp nhận: bề rộng cột lấy theo bề dày tường.</li><li>Cột là cấu kiện khó chọn nhất; dầm và sàn đã có công thức.</li><li>Đừng chọn sàn hầm dưới 150 mm; tăng thép thay vì giảm bề dày.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công thức sơ bộ cột theo tải đứng là?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Ac = k·N/Rb với N = Ad·n·q</label>
+<label><input type="radio" name="q1" value="b"> Ac = N·Rb</label>
+<label><input type="radio" name="q1" value="c"> Ac = Rb/N</label>
+<label><input type="radio" name="q1" value="d"> Ac = q·n/Ad</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Diện tích tỉ lệ với lực dọc và nghịch với Rb.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Chiều cao dầm sơ bộ thường lấy bằng?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> L/3</label>
+<label><input type="radio" name="q2" value="b"> L/12 (có thể L/10–L/12)</label>
+<label><input type="radio" name="q2" value="c"> L/50</label>
+<label><input type="radio" name="q2" value="d"> 2L</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm 4 m cho 333 mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Bề dày sàn tầng hầm nhà phố một hầm nên lấy tối đa?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 50 mm</label>
+<label><input type="radio" name="q3" value="b"> 250 mm</label>
+<label><input type="radio" name="q3" value="c"> 150 mm</label>
+<label><input type="radio" name="q3" value="d"> 300 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hơn 150 là dư, cần thì thêm thép.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Diện tích truyền tải của cột giữa với các nhịp 4; 4; 5,5; 5,5 m (m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(4+4)/2\times(5{,}5+5{,}5)/2 = 22$ m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2310" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tính N (kN) với Ad = 22 m², n = 7, q = 15 kN/m².</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$22\times7\times15 = 2310$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao lấy n = 7 dù chỉ đếm được 6 tầng?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Vì hầm tính 2 lần</label>
+<label><input type="radio" name="q6" value="b"> Vì ETABS yêu cầu n lẻ</label>
+<label><input type="radio" name="q6" value="c"> Vì Rb nhỏ</label>
+<label><input type="radio" name="q6" value="d"> Hồ bơi lớn có tải nước ảnh hưởng một phần lên cột</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quy đổi thêm tải hồ bơi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="200870" data-tol="5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tính Ac (mm²) với N = 2310 kN và Rb = 11,5 MPa.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2310000/11{,}5 = 200870$ mm².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="670" data-tol="1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Với Ac = 200870 mm² và b = 300 mm, h (mm) = ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$200870/300 = 670$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="458.3" data-tol="0.1">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Dầm nhịp 5,5 m: L/12 bằng bao nhiêu mm (lấy 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5500/12 = 458,3$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Vì sao thống nhất tất cả dầm 200×400?</p>
+<div class="options">
+<label><input type="radio" name="q10" value="a"> Dễ thi công cốp pha, giảm chênh lệch 50 mm giữa hai loại dầm</label>
+<label><input type="radio" name="q10" value="b"> Vì 200×400 là tiết diện duy nhất ETABS có</label>
+<label><input type="radio" name="q10" value="c"> Vì dầm 400 luôn không cần thép</label>
+<label><input type="radio" name="q10" value="d"> Vì bản vẽ cấm đổi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quyết định trong video để đơn giản cốp pha.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cột: Ac = k·N/Rb, N = Ad·n·q; ví dụ N = 2310 kN, Ac ≈ 2·10⁵ mm², chọn cột giữa C25X50, cột biên C20X30 theo kiến trúc.</li><li>Dầm: h = L/12; nhịp 4 và 5,5 m cho 333 và 458 mm; thống nhất B20X40.</li><li>Sàn hầm 150 mm (không giảm vì lớp bảo vệ, chống thấm), sàn tầng thường 100–120 mm.</li><li>Sơ bộ xong phải kiểm lại bằng nội lực; kiến trúc quyết định bề rộng cột.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

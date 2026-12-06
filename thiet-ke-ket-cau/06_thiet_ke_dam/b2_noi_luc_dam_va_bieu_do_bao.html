@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nội lực dầm và biểu đồ bao · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch06_bieu_do_bao.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Thiết kế dầm · Bài 2</div>
+<h1>Bài 2. Nội lực dầm và biểu đồ bao <span class="en">(Beam forces and envelope diagrams)</span></h1>
+<p class="lead">Nội lực dầm không do ta tự tính tay: nó nằm sẵn trong mô hình ETABS. Việc của người thiết kế là lấy đúng biểu đồ bao, đọc đúng giá trị tại gối và giữa nhịp rồi mang sang bảng tính thép.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Xuất được biểu đồ mô-men (Moment 3-3) và lực cắt (Shear 2-2) của dầm trong ETABS với tổ hợp BAO.</li><li>Giải thích biểu đồ bao (envelope) là đường biên lớn nhất và nhỏ nhất của mọi tổ hợp, và chọn các mặt cắt để đọc nội lực.</li><li>Tính được tải tính toán 1,1·TT + 1,2·HT, mô-men nhịp, mô-men gối và hiệu chỉnh nội lực về mép gối.</li><li>Biết thứ tự đọc: mô-men dương ở bụng dầm trước, mô-men âm ở gối sau, lực cắt để tính đai.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Sau khi chạy mô hình, ETABS cho ra hàng chục tổ hợp. Dầm nhịp 4,5 m chịu tĩnh tải, hoạt tải đặt cách nhịp, gió trái, gió phải. Ta không thể thiết kế dầm theo từng tổ hợp một. Cần một "tờ giấy bao" chứa giá trị lớn nhất và nhỏ nhất tại mỗi mặt cắt của dầm: đó là biểu đồ bao.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Biểu đồ bao (BAO)</h3>
+<p><b>Tổ hợp bao</b> <span class="en">(envelope combination)</span>, đặt tên <b>BAO</b>, là tổ hợp kiểu <em>Envelope</em> gồm mọi tổ hợp bền (ULS) đã khai báo. Tại mỗi mặt cắt, ETABS lấy <b>Max</b> và <b>Min</b> của từng thành phần nội lực. Với dầm ta quan tâm:</p>
+<ul><li><b>Moment 3-3</b> (mô-men uốn quanh trục 3): dương ở bụng (thớ dưới chịu kéo), âm ở gối (thớ trên chịu kéo);</li><li><b>Shear 2-2</b> (lực cắt theo phương đứng): quyết định thép đai.</li></ul>
+<p>Tổ hợp chỉ tải đứng của khóa là <b>ULS1 = 1,1·DL + 1,2·LL</b> (hệ số riêng của khóa); các tổ hợp có gió quan trọng hơn với khung nhiều tầng. Bao quanh tất cả nên ta chỉ cần tra một biểu đồ.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c08_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c08_04m20s.jpg" loading="lazy" alt="Hộp thoại Member Force Diagram for Frames của ETABS: chọn tổ hợp BAO, thành phần Moment 3-3, bật Fill Diagram." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Member Force Diagram for Frames của ETABS: chọn tổ hợp BAO, thành phần Moment 3-3, bật Fill Diagram. <i>(Ảnh chụp từ video c08, phút 4:20)</i></figcaption></figure>
+<h3>2.2. Quy trình xuất biểu đồ trong ETABS</h3>
+<ol>
+<li>Vào <b class="menu">Display ▸ Member Force/Stress Diagram ▸ Frame/Pier/Spandrel Forces</b>.</li>
+<li>Trong hộp thoại chọn <b>Load Case/Combo = BAO</b> (Max and Min), <b>Component = Moment 3-3</b>, <b>Scaling = Automatic</b>; ở Display Options tích <b>Fill Diagram</b> và <b>Include: Frames</b>; bấm OK.</li>
+<li>Muốn nhìn dầm rõ, mở <b class="menu">View ▸ Set View Options</b> (Ctrl) rồi <b>bỏ tích</b> các đối tượng không cần (sàn, cột, vách…).</li>
+<li>Đọc <b>mô-men bụng (thớ dưới) trước</b>, rồi lớp thép trên ở gối; đổi Component sang <b>Shear 2-2</b> để đọc lực cắt lớn nhất.</li>
+</ol>
+<p>Dầm ví dụ của khóa: 200 × 400, bê tông B20, thép CB300-T (nhóm C2/A2 ngày trước), thép dọc φ16, a = 40 mm.</p>
+
+<h3>2.3. Giá trị nội lực nào dùng để tính?</h3>
+<p>Khung nhà phố thường chỉ có <b>ba mặt cắt tính toán cho mỗi nhịp</b>: gối trái, giữa nhịp, gối phải. Với mỗi mặt cắt lấy mô-men tương ứng (âm ở gối, dương ở nhịp). Mô-men tại <b>trục cột</b> lớn hơn mô-men tại <b>mép cột</b> vì dầm trong vùng cột là cứng vô hạn. Có thể trừ bớt:</p>
+<p>$$M_{\text{mép}} \approx M_{\text{trục}} - V\cdot\frac{c}{2}$$</p>
+<p>trong đó $c$ là bề rộng cột theo phương dầm. Cách này thiên về tiết kiệm; nếu đọc đỉnh nhọn ở trục cột, thép trên sẽ ra quá lớn.</p>
+
+<h3>2.4. Công thức tay để kiểm tra ETABS</h3>
+<table><tr><th>Sơ đồ</th><th>Mô-men</th><th>Lực cắt</th></tr>
+<tr><td>Dầm kê tự do, tải đều $w$</td><td>$M_{\text{nhịp}} = wL^2/8$</td><td>$V = wL/2$</td></tr>
+<tr><td>Dầm ngàm cứng hai đầu</td><td>$M_{\text{gối}} = wL^2/12$; $M_{\text{nhịp}} = wL^2/24$</td><td>$V = wL/2$</td></tr>
+<tr><td>Dầm hai nhịp bằng nhau, cả hai nhịp chịu tải</td><td>$M_{\text{gối} \text{giữa}} = wL^2/8$</td><td>$V_{\text{giữa}} = 5wL/8$; $V_{\text{biên}} = 3wL/8$</td></tr>
+<tr><td>Dầm hai nhịp, chỉ một nhịp chịu tải $w_1$, nhịp kia $w_2$</td><td>$M_{\text{gối} \text{giữa}} = (w_1 + w_2)L^2/16$</td><td>$R_A = w_1L/2 - M_{\text{gối}}/L$</td></tr></table>
+<p>Dầm nhà phố trong khung nằm giữa hai cực trị "kê tự do" và "ngàm cứng", nên mô-men nhịp luôn nhỏ hơn $wL^2/8$ còn mô-men gối nhỏ hơn $wL^2/12$.</p>
+
+<h2>3. Khám phá biểu đồ bao</h2>
+<div data-widget="ch06_bieu_do_bao"  data-title="Biểu đồ bao mô-men của dầm" data-try="mở sơ đồ &quot;Dầm 1 nhịp, gối ngàm đàn hồi&quot; và kéo độ ngàm k từ 0 đến 1: M+ giảm còn M− tăng. Rồi chuyển sang dầm liên tục 2 nhịp, đặt hoạt tải q = 0 để thấy bao thu lại, tăng q để bao phồng ra. Đổi bề rộng cột để xem mô-men tại mép cột."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tải tính toán</div>
+<p>Dầm nhà phố chịu tĩnh tải g = 12 kN/m và hoạt tải q = 8 kN/m. Tính tải tính toán theo ULS1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$w = 1{,}1\cdot12 + 1{,}2\cdot8 = 22{,}8$ kN/m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dầm một nhịp 4,5 m, ngàm đàn hồi k = 0,7</div>
+<p>Với w ở ví dụ 1, tính $M_0 = wL^2/8$ (kê tự do), mô-men gối $M_{\text{gối}} = k\,wL^2/12$ và mô-men nhịp $M_{\text{nhịp}} = M_0 - M_{\text{gối}}$, cùng lực cắt ở gối.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_0 = 22{,}8\cdot4{,}5^2/8 = 57{,}7$ kN·m.<br>$M_{\text{gối}} = 0{,}7\cdot22{,}8\cdot4{,}5^2/12 = 26{,}9$ kN·m.<br>$M_{\text{nhịp}} = 57{,}7 - 26{,}9 = 30{,}8$ kN·m.<br>$V = wL/2 = 51{,}3$ kN.</p><p>Hai mô-men này sẽ được dùng ở bài 3 để chọn thép dưới và thép trên.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dầm liên tục hai nhịp 4 m: bao hoạt tải</div>
+<p>Cùng g, q như trên, mỗi nhịp 4 m. Tính (a) mô-men gối giữa khi cả hai nhịp đầy tải; (b) lực cắt lớn nhất ở gối giữa; (c) mô-men dương lớn nhất khi chỉ nhịp 1 có hoạt tải (nhịp 2 chỉ có tĩnh tải 1,1·g).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $M_{\text{gối}} = wL^2/8 = 22{,}8\cdot16/8 = 45{,}6$ kN·m.<br>(b) $V = 5wL/8 = 57{,}0$ kN.<br>(c) $w_1 = 22{,}8$, $w_2 = 1{,}1\cdot12 = 13{,}2$; $M_{\text{gối}} = (w_1 + w_2)L^2/16 = 36{,}0$ kN·m; $R_A = w_1L/2 - M_{\text{gối}}/L = 36{,}6$ kN; vị trí $x = R_A/w_1 = 1{,}61$ m; $M_{max}^{+} = R_A^2/(2w_1) = 29{,}4$ kN·m. Đó là lý do phải đặt hoạt tải cách nhịp khi tìm mô-men dương.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Hiệu chỉnh về mép cột</div>
+<p>Tại một gối, ETABS cho $M_{\text{trục}} = 60$ kN·m và $V = 90$ kN, cột rộng 400 mm. Tính mô-men tại mép cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_{\text{mép}} = 60 - 90\cdot0{,}4/2 = 42{,}0$ kN·m. Thép trên tính theo giá trị này tiết kiệm đáng kể so với đọc đỉnh ở trục cột. Với dầm hai nhịp ở ví dụ 3: $45{,}6 - 57{,}0\cdot0{,}3/2 = 37{,}05$ kN·m với cột 300 mm.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn kiểm tra biểu đồ đang là BAO (Max and Min) chứ không phải một tổ hợp riêng lẻ.</li><li>Đừng lấy đỉnh nhọn của mô-men ở tâm cột: lấy tại mép gối hoặc theo mặt cắt tính toán đã nêu.</li><li>Đọc mô-men bụng (dương) trước rồi mới đến lớp thép trên; dầm nhà phố thường có giá trị trên và dưới khác nhau nhiều.</li><li>Mô-men và lực cắt do ETABS trả về có đơn vị theo đơn vị đang chọn (kN, m); kiểm tra đơn vị góc phải màn hình trước khi chép số.</li></ul>
+</div>
+<div class="box luu-y">
+<div class="box-title">Kinh nghiệm</div>
+<p>Số liệu trong ví dụ chỉ để minh họa cách làm. Khi gặp tiết diện và tải khác, hãy tự đọc biểu đồ BAO của mô hình mình, rồi đối chiếu bằng công thức tay ở mục 2.4 để biết con số có hợp lý không (kết quả phần mềm lệch quá 15–20 % so với công thức tay thì nên soát lại mô hình).</p>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tổ hợp BAO trong ETABS cho ta điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Giá trị lớn nhất và nhỏ nhất của mỗi nội lực tại từng mặt cắt qua mọi tổ hợp</label>
+<label><input type="radio" name="q1" value="b"> Chỉ nội lực do tĩnh tải</label>
+<label><input type="radio" name="q1" value="c"> Giá trị trung bình của các tổ hợp</label>
+<label><input type="radio" name="q1" value="d"> Chỉ nội lực do gió</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Envelope lấy Max và Min.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thành phần nội lực nào dùng để tính thép đai?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Moment 3-3</label>
+<label><input type="radio" name="q2" value="b"> Shear 2-2</label>
+<label><input type="radio" name="q2" value="c"> Axial</label>
+<label><input type="radio" name="q2" value="d"> Torsion</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lực cắt theo phương đứng là Shear 2-2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Đường dẫn nào mở biểu đồ nội lực dầm trong ETABS?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Define ▸ Material Properties</label>
+<label><input type="radio" name="q3" value="b"> Assign ▸ Frame ▸ Sections</label>
+<label><input type="radio" name="q3" value="c"> Display ▸ Member Force/Stress Diagram ▸ Frame/Pier/Spandrel Forces</label>
+<label><input type="radio" name="q3" value="d"> Draw ▸ Draw Design Strips</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem mục 2.2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Để tìm mô-men dương lớn nhất ở nhịp của dầm liên tục, hoạt tải nên đặt như thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Trên cả hai nhịp</label>
+<label><input type="radio" name="q4" value="b"> Không đặt hoạt tải</label>
+<label><input type="radio" name="q4" value="c"> Chỉ đặt trên nhịp kề</label>
+<label><input type="radio" name="q4" value="d"> Trên nhịp đang xét, nhịp kề chỉ có tĩnh tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hoạt tải cách nhịp làm gối giữa ít bị hãm hơn nên mô-men nhịp tăng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="28.5" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm có g = 15 kN/m, q = 10 kN/m. Tải tính toán $w = 1{,}1g + 1{,}2q$ (kN/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}1\cdot15 + 1{,}2\cdot10 = 28{,}5$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="62.5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm kê tự do nhịp 5 m chịu w = 20 kN/m. Mô-men nhịp $wL^2/8$ (kN·m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20\cdot25/8 = 62{,}5$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="63.3" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm hai nhịp bằng nhau, mỗi nhịp 4,5 m, cả hai nhịp chịu w = 25 kN/m. Mô-men gối giữa $wL^2/8$ (kN·m), làm tròn một chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$25\cdot20{,}25/8 = 63{,}3$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="67.6" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tại gối: $M_{\text{trục}} = 82$ kN·m, V = 96 kN, cột rộng 300 mm. Tính $M_{\text{mép}} = M - Vc/2$ (kN·m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$82 - 96\cdot0{,}15 = 67{,}6$ kN·m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>BAO là biên Max/Min của mọi tổ hợp; dầm dùng Moment 3-3 (bụng, gối) và Shear 2-2 (đai).</li><li>Đường đi ETABS: Display ▸ Member Force/Stress Diagram ▸ Frame/Pier/Spandrel Forces; Fill Diagram; bỏ tích đối tượng không cần trong Set View Options.</li><li>Lấy nội lực tại mép gối, không lấy đỉnh nhọn ở trục cột: M<sub>mép</sub> ≈ M − V·c/2.</li><li>Dùng công thức tay wL²/8, wL²/12, 5wL/8 để kiểm tra kết quả của phần mềm.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

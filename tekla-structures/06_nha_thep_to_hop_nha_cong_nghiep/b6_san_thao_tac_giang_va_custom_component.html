@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sàn thao tác, giằng và Custom component · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch06_san_thao_tac.js"></script>
+<script defer src="../assets/widgets/ch06_lien_ket.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Nhà thép tổ hợp nhà công nghiệp · Bài 6</div>
+<h1>Bài 6. Sàn thao tác, giằng và Custom component <span class="en">(Working platform, bracing and custom components)</span></h1>
+<p class="lead">Cạnh nhà xưởng là một sàn thao tác nhỏ cho thiết bị: cột H150, dầm H200 ở +2.60, giằng chữ V L50 và một cầu thang C200. Bài này dựng nó, gắn giằng bằng Bolted gusset (11), rồi gom nút giằng lặp lại thành một Custom component.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Thiết lập thuộc tính cột H150, dầm H200 và giằng L50 rồi dựng khung sàn thao tác trên lưới cầu thang.</li><li>Dựng giằng chữ V L50 và gắn bằng component Bolted gusset (11); xử lý cảnh báo khoảng cách mép bu lông.</li><li>Tạo Custom component từ nút giằng bằng Custom component wizard để dùng lại.</li><li>Tính bước bậc, chiều dài limon thang, số dầm phụ sàn và khối lượng thép liên quan.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hồ sơ BT-02 có 4 trang cuối dành cho một sàn thao tác nhỏ: cột H150, dầm H200 ở cao độ +2.60, giằng chữ V bằng thép góc L50 và cầu thang. Điểm khó không nằm ở số lượng thanh mà ở chỗ mọi thứ đều phải đặt đúng Work plane và cùng một kiểu nút giằng lặp lại nhiều lần. Dựng nút đầu tiên thật kỹ rồi biến nó thành một component riêng sẽ tiết kiệm rất nhiều thời gian.</p>
+<p>Câu hỏi gợi mở: <i>nếu thang cao 2 750 và có 11 bậc, mỗi bậc cao bao nhiêu và thang dốc bao nhiêu độ?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Bảng cấu kiện sàn thao tác</div>
+<p>Hồ sơ ghi bảng <i>Member No. – Profile</i>: <b>H200</b> = H-200×100×5.5×8; <b>H150</b> = H-150×75×5×7; <b>C200</b> = C-200×80×7.5×11 (limon thang); <b>L50</b> = L-50×50×6 (giằng). Sàn dùng lưới thép (grating) dày 25 hoặc tôn sàn (checker plate), có lan can; bản đế PL180×180×16 hoặc PL250×350×16 với bu lông neo M16/M20. Phần khung bê tông Z015/Z017 có bảng thép dầm cột riêng.</p>
+</div>
+<h3>Thuộc tính cột, dầm, giằng (Save as)</h3>
+<table>
+<tr><th>Bộ thuộc tính</th><th>Part / Assembly prefix</th><th>Name và profile</th><th>Vật liệu, class</th></tr>
+<tr><td>@H150 (Column properties)</td><td>H150- / CT-</td><td>H150*75*5*7; H-150X75X5X7</td><td>SS400, class 7</td></tr>
+<tr><td>@H200 (Beam properties)</td><td>H200- / DT-</td><td>H200*100*5.5*8; H-200X100X5.5X8</td><td>SS400, class 3</td></tr>
+<tr><td>@L50 (Beam properties)</td><td>L50- / L50-</td><td>L50*5 (xem lưu ý); L-50X50X5</td><td>SS400, class 3</td></tr>
+</table>
+<p>Khi mở các bộ thuộc tính lưu sẵn, vật liệu có thể đang là S275 và profile còn là UC254*254*73: nhớ chọn lại profile đúng và đổi Material sang SS400. Hồ sơ ghi giằng <b>L50×50×6</b> còn mô hình mẫu trong buổi học dùng L-50X50X5; hãy chọn theo bản vẽ đang làm. Tab <b>Position</b> của cột/dầm/giằng: On plane = Right 0, Rotation = Back, At depth = Middle, End offset Dx/Dy/Dz = 0, không dùng Curved beam.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/san_cot_h150_thuoc_tinh.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/san_cot_h150_thuoc_tinh.jpg" alt="Hộp thoại Column Properties với bộ thuộc tính @H150: Part prefix H150-, Assembly prefix CT-, start number 1. Phần Attributes bên dưới (Name, Profile, Material) cần chỉnh theo bảng." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Column Properties với bộ thuộc tính @H150: Part prefix H150-, Assembly prefix CT-, start number 1. Phần Attributes bên dưới (Name, Profile, Material) cần chỉnh theo bảng. <span style="opacity:.75">(Ảnh: video buổi 10, khóa RDS04)</span></figcaption></figure>
+
+<h3>Dựng khung sàn thao tác</h3>
+<ol>
+<li>Dùng lưới riêng của cầu thang (<code>@Luoi Thang.grd</code>): trục B, 1, 2, các trục phụ B1–B3, 1A, 1B, 2A, 2B. Xem mặt bằng và đặt Work plane về XY (phím <b>X</b>).</li>
+<li>Cột H150 đặt trên giao điểm trục B với trục 1 và 2 (Column properties <code>@H150</code>).</li>
+<li>Dầm H200 theo các trục 1A, 1B, B1, B2, B3 và dầm dài dọc trục B2; cao độ +2.60 (Beam properties <code>@H200</code>, chọn Pick first/second position, Snap bắt điểm).</li>
+<li>Dầm gối khớp hai đầu (<i>pinned–pinned</i>) là cách làm của bài; liên kết đầu dầm thường dùng liên kết chịu cắt như ở Chương 4.</li>
+<li>Sàn tôn dùng contour plate hoặc <i>Surfacing</i> (<code>@CKP.srf</code> cho checker plate); lưới thép sàn và lan can (component Handrail 1 (74) trong catalog) bổ sung sau.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/san_dam_mat_bang.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/san_dam_mat_bang.jpg" alt="Mặt bằng lưới trục (1, 2, 2A; B1–B3, 1A, 1B) sau khi dựng các dầm H200 (màu xanh lục): khung chữ nhật giữa 1A–1B và B1–B3 cùng dầm dài dọc trục B2; hai cột nằm trên trục B." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mặt bằng lưới trục (1, 2, 2A; B1–B3, 1A, 1B) sau khi dựng các dầm H200 (màu xanh lục): khung chữ nhật giữa 1A–1B và B1–B3 cùng dầm dài dọc trục B2; hai cột nằm trên trục B. <span style="opacity:.75">(Ảnh: video buổi 10, khóa RDS04)</span></figcaption></figure>
+
+<div class="box dinh-ly">
+<div class="box-title">Gióng điểm không sang phải được</div>
+<p>Lỗi hay gặp: bắt được điểm giữa (tim) nhưng khi gióng chỉ lên hoặc xuống, không sang phải. Hãy kiểm tra theo thứ tự: (1) Work plane hiện hành (phím <b>X</b> đưa về XY), (2) hướng và loại view (Plane view), (3) Snap settings đã bật các chế độ gióng/perpendicular chưa. Làm lại thao tác từ điểm đầu thường khắc phục được.</p>
+</div>
+<h3>Giằng chữ V L50</h3>
+<p>Chi tiết bản vẽ trang 10: hai thanh L50 tạo chữ V giữa cột H150 và dầm H200, khoảng cách <b>700</b> (TYP., giống nhau cho mọi vị trí), độ dốc <b>1:1</b>. Dựng trên mặt đứng (ví dụ cột trục 1B, cao độ +2.60):</p>
+<ol>
+<li>Chọn Beam với <code>@L50</code>; nhấp điểm đầu trên dầm, rồi định điểm sau bằng khoảng 700 ngang và 700 đứng (nhập số, hoặc bắt điểm trên cột khi quay Work plane đúng). Màn hình đo hiện 700 và độ dài thanh.</li>
+<li>Dựng thanh thứ hai đối xứng qua cột (Mirror) hoặc làm lại phía kia; nhớ Rotate lại nếu bị lật.</li>
+<li>Phím <b>D</b> (Measure bolt spacing) và <b>X</b> (Work plane về XY) theo bảng của khóa giúp kiểm tra và đưa Work plane về chuẩn.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/giang_v_mat_dung.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/giang_v_mat_dung.jpg" alt="Mặt đứng khung (trục 1, 1A, 1B, 2) cao độ +2.60: hai thanh giằng chữ V tại cột 1B và 2, số đo 717.21 hiện trên một thanh khi đang dựng." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mặt đứng khung (trục 1, 1A, 1B, 2) cao độ +2.60: hai thanh giằng chữ V tại cột 1B và 2, số đo 717.21 hiện trên một thanh khi đang dựng. <span style="opacity:.75">(Ảnh: video buổi 10, khóa RDS04)</span></figcaption></figure>
+
+<h3>Bolted gusset (11)</h3>
+<p>Trong catalog gõ <code>11</code> sẽ thấy nhiều component trùng số: <i>Bolted gusset (11)</i>, <i>JP Floor beam gusset (11)</i>, <i>Kingspan Panel Joint at Column (11)</i>, <i>Macro 11 – Angle to Angle</i>, <i>Purlin connections (11)</i>. Chọn <b>Bolted gusset</b>.</p>
+<ol>
+<li>Nhấp cấu kiện chính (cột hoặc dầm); thanh trạng thái hiện <i>Pick secondary parts (at the maximum 10 parts)</i>: nhấp thanh L50 (tối đa 10 thanh), nhấn chuột giữa.</li>
+<li>Tab Picture: sơ đồ thép bản gusset. Tab <b>Brace bolts 1</b>: Bolt size 16, Bolt standard mặc định, Thread in mat = Yes, Site; Hole type = Slotted, Rotate slots = Parallel.</li>
+<li>Lưu cấu hình, ví dụ <code>11-T1</code>; Modify rồi OK. Làm tiếp cho thanh còn lại và cột khác (mỗi nút giằng có thép bản và 2 bu lông trên mỗi thanh).</li>
+<li>Cảnh báo <i>Bolt edge distance of the bolt … is too small</i>: mép bu lông nhỏ hơn mức tối thiểu; tăng kích thước thép bản hoặc chỉnh khoảng cách (với M16: mép ≥ 1,5d = 24 mm).</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/gusset11_catalog.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/gusset11_catalog.jpg" alt="Gõ 11 vào ô tìm: Bolted gusset (11), JP Floor beam gusset (11), Kingspan Panel Joint at Column (11), Macro 11 – Angle to Angle, Purlin connections (11). Bên trái là thanh L50 xiên nối vào cột qua thép bản gusset và hai bu lông." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Gõ 11 vào ô tìm: Bolted gusset (11), JP Floor beam gusset (11), Kingspan Panel Joint at Column (11), Macro 11 – Angle to Angle, Purlin connections (11). Bên trái là thanh L50 xiên nối vào cột qua thép bản gusset và hai bu lông. <span style="opacity:.75">(Ảnh: video buổi 10, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/gusset11_hop_thoai.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/gusset11_hop_thoai.jpg" alt="Hộp thoại Bolted gusset (11), tab Brace bolts 1, cấu hình 11-T1: Bolt size 16, Bolt standard Default, Thread in mat = Yes, Site; Hole type = Slotted, Rotate slots = Parallel." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Bolted gusset (11), tab Brace bolts 1, cấu hình 11-T1: Bolt size 16, Bolt standard Default, Thread in mat = Yes, Site; Hole type = Slotted, Rotate slots = Parallel. <span style="opacity:.75">(Ảnh: video buổi 10, khóa RDS04)</span></figcaption></figure>
+
+<h3>Custom component</h3>
+<p>Nếu cả nút (thép bản, bu lông, thanh L50) lặp lại ở nhiều cột, ta gom thành <b>Custom component</b> bằng <b>Custom component wizard</b>: (bước 1/4) chọn loại component và đặt tên, ở bài này tên <b>LKG</b>; (bước 2/4, <i>Objects</i>) chọn các đối tượng sẽ nằm trong component (thép bản, hai bu lông, thanh L50); các bước sau xác định cấu kiện chính–phụ và điểm đặt rồi lưu. Component mới tìm được trong catalog bằng ô Search (gõ <code>LKG</code>, ra LKG và LKG2); gọi ra, nhấp cột, nhấp thanh là có nút giằng. Tên các bước có thể khác chút giữa các phiên bản.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/custom_wizard.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/custom_wizard.jpg" alt="Custom Component Wizard, bước 2/4 – Objects (COMPONENT OBJECTS): chọn các đối tượng sẽ tạo nên custom component (thép bản gusset, bu lông, thanh L50) quanh cột trục 1B; trạng thái đang chọn 2 đối tượng." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Custom Component Wizard, bước 2/4 – Objects (COMPONENT OBJECTS): chọn các đối tượng sẽ tạo nên custom component (thép bản gusset, bu lông, thanh L50) quanh cột trục 1B; trạng thái đang chọn 2 đối tượng. <span style="opacity:.75">(Ảnh: video buổi 10, khóa RDS04)</span></figcaption></figure>
+
+<h3>Cầu thang</h3>
+<p>Thang C200 của hồ sơ có 11 bậc, mỗi bậc cao 250, tổng cao 2 750; limon (thanh chạy dọc hai bên thang) là hai thanh C200. Số bậc là số lần bước lên: $n = H/R$.</p>
+
+<h2>3. Khám phá: thang, giằng V và khung sàn</h2>
+<div data-widget="ch06_san_thao_tac" data-mode="thang" data-title="Cầu thang, giằng chữ V và khung sàn" data-try="ở chế độ Cầu thang đổi số bậc 11 → 12 và bước bậc 250 → 280; chuyển sang Giằng chữ V đặt a = 700, v = 500; chuyển sang Khung sàn đổi bước dầm phụ 1000 → 1500."></div>
+<div data-widget="ch06_lien_ket" data-mode="11" data-title="Thép bản gusset cho giằng L50 (component 11)" data-try="đổi khoảng cách bu lông đứng 50 → 20 để thấy cảnh báo mép; đổi d sang 20; thay đổi chiều rộng thép bản."></div>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cầu thang C200</div>
+<p>Thang lên cao 2 750 với 11 bậc, bước bậc (mặt bậc) 250 mm. Tính chiều cao mỗi bậc, góc dốc, chiều dài limon và khối lượng hai limon C200 (đơn trọng 24,3 kg/m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>$R = 2750/11 = 250$ mm.</li>
+<li>Góc: $\arctan(250/250) = 45^\circ$. Hiệu $2R + T = 2\cdot250 + 250 = 750$ mm, lớn hơn khoảng 600 của thang đi lại thông thường, nghĩa là thang khá dốc, kiểu thang công nghiệp/bảo trì.</li>
+<li>Chiều dài mặt chạy $= 11\cdot250 = 2750$ mm; limon dài $\sqrt{2750^2 + 2750^2} \approx 3889,1$ mm.</li>
+<li>Hai limon: $2\cdot3,889\cdot24,3 \approx 189$ kg.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giằng chữ V</div>
+<p>Mỗi thanh L50×50×6 có khoảng ngang 700 và khoảng đứng 700. Tính chiều dài, đơn trọng, khối lượng hai thanh và số bu lông (mỗi thanh 2 bu lông).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>$L = \sqrt{700^2 + 700^2} \approx 990$ mm, góc 45° (độ dốc 1:1).</li>
+<li>$A = 6\,(2\cdot50 - 6) = 564$ mm², $g = 564\cdot7850\cdot10^{-6} \approx 4,43$ kg/m.</li>
+<li>Hai thanh: $2\cdot0{,}98995\cdot4,43 \approx 8,77$ kg. Số bu lông $= 2\cdot2 = 4$.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khung sàn thao tác</div>
+<p>Sàn 6 000 × 4 000, dầm phụ H200 cách nhau 1 000 theo phương 6 000 (mỗi dầm dài 4 000), hai dầm biên dài 6 000 mỗi dầm. Tính số dầm phụ, khối lượng thép H200 và khối lượng tôn sàn dày 5.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Số dầm phụ kể cả hai đầu: $\lfloor 6000/1000 \rfloor + 1 = 7$.</li>
+<li>Tổng chiều dài: dầm phụ $7\cdot4 = 28$ m, hai dầm biên $2\cdot6 = 12$ m, tổng 40 m. H-200×100×5.5×8: $A = 2\cdot100\cdot8 + 184\cdot5{,}5 = 2612$ mm², $g = 20,5$ kg/m. Khối lượng $= 40\cdot20,5 \approx 820,2$ kg.</li>
+<li>Tôn sàn: diện tích $6\cdot4 = 24$ m², dày 5 nên mỗi m² nặng $5\cdot7{,}85 = 39{,}25$ kg; tổng $\approx 942$ kg.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thực hành: dựng khung sàn thao tác</div>
+<p>Dựng cột và dầm của sàn thao tác.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở Column properties, chọn profile H-150X75X5X7, Material SS400, prefix part H150- / assembly CT-, class 7; Save as <code>@H150</code>.</li>
+<li>Dùng lưới cầu thang; Work plane về XY (phím X); đặt cột tại các giao điểm trục B.</li>
+<li>Beam properties: profile H-200X100X5.5X8, prefix H200- / DT-, class 3; Save as <code>@H200</code>; đặt tại cao độ +2.60 theo trục 1A, 1B, B1, B2, B3 (Pick first/second position).</li>
+<li>Dầm dài dọc trục B2; dầm phụ copy theo bước (B hoặc C).</li>
+<li>Cầu thang: tạo khung thang bằng hai limon C200 và các bậc; sàn bằng contour plate hoặc Surfacing.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thực hành: giằng V, gusset 11 và Custom component LKG</div>
+<p>Làm một nút giằng và biến nó thành component.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Beam properties <code>@L50</code> (L-50X50X6 hoặc X5 theo bản vẽ, SS400, class 3). Trên mặt đứng cột 1B, dựng thanh L50 từ dầm +2.60 xuống cột, khoảng 700 ngang và 700 đứng; thanh còn lại đối xứng qua cột.</li>
+<li><kbd>Ctrl</kbd>+<kbd>F</kbd>, gõ 11, chọn <b>Bolted gusset (11)</b>; nhấp cột (hoặc dầm), nhấp hai thanh L50, nhấn chuột giữa.</li>
+<li>Tab Brace bolts 1: M16, Thread in mat Yes, Site, Slotted/Parallel; Save as <code>11-T1</code>; Modify, OK.</li>
+<li>Kiểm tra bằng D: mép bu lông ≥ 24 mm; xử lý cảnh báo nếu có.</li>
+<li>Chọn các đối tượng của nút (thép bản, 2 bu lông mỗi thanh, thanh L50) rồi chạy <b>Custom component wizard</b>: đặt tên <b>LKG</b>, chọn các Objects, hoàn tất.</li>
+<li>Gọi LKG (hoặc LKG2) từ catalog cho cột 2 và các cột còn lại; làm cho nút gusset ở cột 1B và cột 2 giống nhau.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 6. Thực hành: dựng dốc xe (ramp) đơn giản (bài tập về nhà buổi 5)</div>
+<p>Dựng một dốc xe nghiêng bằng dầm đỡ và bản thép; số liệu bên dưới chỉ để minh họa, lấy số thật từ bản vẽ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Đọc bản vẽ: lấy chiều dài ngang $L$, chiều cao nâng $H$ và bề rộng dốc. Ví dụ $L = 4000$, $H = 400$: độ dốc $400/4000 = 10$ %, góc $\arctan(0{,}1) \approx 5{,}71^\circ$, chiều dài dầm nghiêng $\sqrt{4000^2 + 400^2} \approx 4020$ mm.</li>
+<li>Tạo thuộc tính Beam cho dầm dốc (profile và vật liệu theo bản vẽ), prefix riêng.</li>
+<li>Dựng dầm bằng <b class="menu">Steel ▸ Beam</b>: điểm đầu ở cao độ chân dốc, điểm cuối ở cao độ đỉnh dốc (nhập tọa độ qua Numeric location hoặc đổi Work plane sang mặt đứng theo phương dốc); các dầm song song thì Copy linear theo bề rộng.</li>
+<li>Dựng bản thép mặt dốc bằng <b class="menu">Steel ▸ Contour plate</b> (hoặc Plate): chọn các góc theo điểm của dầm để bản nằm nghiêng đúng trên dầm.</li>
+<li>Kiểm tra góc nghiêng và cao độ hai đầu bằng lệnh đo D, rồi gắn liên kết vào đầu dầm hoặc bản mã bằng bu lông thủ công nếu thư viện không có component phù hợp.</li>
+</ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Thuộc tính lưu sẵn có thể còn profile UC254*254*73 và vật liệu S275: kiểm tra Profile và Material trước khi dựng.</li>
+<li>L50×50×6 (bản vẽ) khác L-50X50X5 (mô hình mẫu): luôn theo bản vẽ đang làm.</li>
+<li>Gióng điểm chỉ lên xuống: Work plane sai; về Plan (phím X) và kiểm tra Snap.</li>
+<li>Bolted gusset: tối đa 10 thanh phụ; nhớ nhấn chuột giữa để kết thúc chọn.</li>
+<li>Cảnh báo "Bolt edge distance … too small": tăng thép bản hoặc khoảng cách mép (M16 cần mép ≥ 24 mm).</li>
+<li>Nếu phím Ctrl không có tác dụng trong lúc chọn, kiểm tra cửa sổ Tekla đang được focus và phím Ctrl không bị gán lại trong Keyboard shortcuts; làm lại thao tác từ đầu.</li>
+<li>Transcript buổi này rất ngắn; nội dung dựa vào ảnh màn hình và bản vẽ, nên đối chiếu video gốc khi làm bài thật.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Giằng chữ V của sàn thao tác dùng thép hình nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> H150</label>
+<label><input type="radio" name="q1" value="b"> H200</label>
+<label><input type="radio" name="q1" value="c"> Thép góc L50</label>
+<label><input type="radio" name="q1" value="d"> C200</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giằng chữ V dùng L50; C200 là limon thang; H200 là dầm; H150 là cột.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Component nào được dùng để gắn thanh giằng L50 vào thép bản (gusset)?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Base plate (1068)</label>
+<label><input type="radio" name="q2" value="b"> Bolted gusset (11)</label>
+<label><input type="radio" name="q2" value="c"> Tapered beam to tapered beam (200)</label>
+<label><input type="radio" name="q2" value="d"> Knee connection (93)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bolted gusset (11); nhấp cấu kiện chính rồi các thanh phụ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Công dụng của Custom component wizard trong bài là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Đổi màu cấu kiện</label>
+<label><input type="radio" name="q3" value="b"> Gom nút giằng lặp lại thành component dùng lại được</label>
+<label><input type="radio" name="q3" value="c"> In bản vẽ</label>
+<label><input type="radio" name="q3" value="d"> Đánh số cấu kiện</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tạo component LKG từ thép bản, bu lông và thanh L50.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cảnh báo "Bolt edge distance … is too small" nghĩa là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Bu lông quá dài</label>
+<label><input type="radio" name="q4" value="b"> Khoảng cách từ tim bu lông đến mép tấm nhỏ hơn mức tối thiểu</label>
+<label><input type="radio" name="q4" value="c"> Bu lông sai cấp bền</label>
+<label><input type="radio" name="q4" value="d"> Sai Work plane</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần tăng mép (ví dụ M16 mép ≥ 24 mm).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="250" data-tol="0">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều cao mỗi bậc (mm) của thang cao 2 750 với 11 bậc.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2750/11 = 250$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3889.1" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Chiều dài limon (mm) của thang 11 bậc cao 250, mặt bậc 250. Làm tròn 0,1.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sqrt{2750^2+2750^2} \approx 3889,1$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8.77" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khối lượng hai thanh giằng L50×50×6 dài 989,95 mm mỗi thanh (kg, làm tròn 2 chữ số).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A = 564$ mm², $g \approx 4,43$ kg/m; $2\cdot0{,}98995\cdot4,43 \approx 8,77$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Sàn 6 000 × 4 000, dầm phụ H200 cách 1 000 theo phương 6 000: số dầm phụ kể cả hai đầu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lfloor 6000/1000\rfloor + 1 = 7$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sàn thao tác: cột H150 (@H150, CT-), dầm H200 (@H200, DT-) ở +2.60 trên lưới cầu thang, giằng chữ V L50 (700 TYP., dốc 1:1), thang C200 11 bậc @250 cao 2 750; luôn đổi vật liệu sang SS400.</li><li>Gắn giằng bằng Bolted gusset (11): chọn cấu kiện chính, các thanh phụ (tối đa 10), chuột giữa; Brace bolts 1: M16, Slotted/Parallel, lưu 11-T1; mép M16 ≥ 24 mm.</li><li>Custom component wizard gom nút giằng lặp lại thành component (LKG, LKG2) gọi lại từ catalog.</li><li>Phím D (đo bu lông) và X (Work plane XY) từ bảng lệnh tắt của khóa; khi gióng điểm hỏng, kiểm tra Work plane và Snap.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

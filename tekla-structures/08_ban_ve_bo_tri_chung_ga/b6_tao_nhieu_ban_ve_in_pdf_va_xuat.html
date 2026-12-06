@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo nhiều bản vẽ, in PDF và xuất DWG · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch08_in_pdf.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Bản vẽ bố trí chung (GA) · Bài 6</div>
+<h1>Bài 6. Tạo nhiều bản vẽ, in PDF và xuất DWG <span class="en">(Multi-drawing, PDF printing and DWG export)</span></h1>
+<p class="lead">Thiết lập đã lưu thành tệp @, giờ là lúc gặt quả: tạo cùng lúc nhiều bản vẽ mặt đứng bằng multi-drawing, in ra PDF với độ dày nét theo màu, xuất sang AutoCAD. Cuối bài là hai kỹ năng hỗ trợ: chèn bản vẽ CAD làm nền đúng tỷ lệ và sửa lỗi đánh số.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo nhiều bản vẽ GA cùng lúc bằng Create multi-drawing (mặt đứng trục 1, 2, 3 và B).</li><li>Thiết lập Print drawings: máy in PDF, Scale 1, A3, đen trắng, độ dày nét theo màu; lưu @IN.</li><li>Xuất bản vẽ sang DWG và biết lỗi thường gặp (đường trục).</li><li>Chèn bản vẽ CAD làm nền bằng Add model đúng tỷ lệ và sửa lỗi đánh số thường gặp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Khách hàng yêu cầu bốn mặt đứng: trục 1, 2, 3 và trục B. Làm từng bản vẽ một sẽ tốn thời gian; nhưng nếu thuộc tính GA đã lưu thì cả bốn có thể sinh ra trong một lần bấm. Sau đó in PDF gửi khách và xuất DWG cho bộ phận dùng AutoCAD.</p>
+<p>Câu hỏi gợi mở: <i>nếu ta muốn mọi nét vàng dày gấp 3 nét xanh nhạt khi in, thiết lập đó nằm ở đâu?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Create multi-drawing</h3>
+<ol>
+<li>Hiện lần lượt view mặt đứng trục 1, trục 2, trục 3 và trục B; mỗi view chuột phải ▸ <b>Fit work area</b> (theo các part đang chọn/toàn mô hình), xoay cho thấy rõ.</li>
+<li><b class="menu">Drawings &amp; reports ▸ Create multi-drawing</b>: chọn kiểu <b>General arrangement</b>, chọn 4 view (1, 2, 3, B).</li>
+<li>Bấm <b>Open and Create</b>. Bốn bản vẽ sinh ra đã đẹp vì dùng thuộc tính đã lưu (@GA 1-75, @DIM, @PM, @DUONG NET, @GRID); chỉ cần kéo gọn dim và mark.</li>
+<li>Xóa mark thừa phía dưới: chọn rồi nhấn <b>Delete</b>, chỉ giữ mark phía trên.</li>
+</ol>
+<p>Nút <b>Previous</b> trên thanh bản vẽ mở lại bản vẽ trước.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b6_bon_mat_dung.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b6_bon_mat_dung.jpg" alt="Bản vẽ GA gồm bốn hình mặt đứng trong khung A3, sinh ra từ các view mặt đứng đã hiện trước khi tạo bản vẽ." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bản vẽ GA gồm bốn hình mặt đứng trong khung A3, sinh ra từ các view mặt đứng đã hiện trước khi tạo bản vẽ. <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+<h3>2.2. In bản vẽ ra PDF</h3>
+<p>Nhấn <kbd>Shift</kbd>+<kbd>P</kbd> (theo cách đặt của khóa; nếu máy khác không phản hồi thì in bằng menu in của Tekla) để mở hộp <b>In bản vẽ</b> <span class="en">(Print drawings)</span>.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b6_hop_thoai_in_pdf.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b6_hop_thoai_in_pdf.jpg" alt="Hộp Print Drawings, tab Options: chọn PDF file, tích Output to single file, Center drawing on paper; các ô Scale, Paper size, Orientation, Color. Nút Select area và Print nằm ở dưới." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp Print Drawings, tab Options: chọn PDF file, tích Output to single file, Center drawing on paper; các ô Scale, Paper size, Orientation, Color. Nút Select area và Print nằm ở dưới. <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+<table>
+<tr><th>Thiết lập</th><th>Giá trị của khóa</th></tr>
+<tr><td>Printer</td><td>Máy in PDF cài sẵn trong máy (ví dụ PDF Factory Pro, Foxit PDF printer)</td></tr>
+<tr><td>Scale</td><td>1 (in đúng 1:1 so với khổ giấy bản vẽ)</td></tr>
+<tr><td>Paper</td><td>A3; Orientation: Landscape (ngang)</td></tr>
+<tr><td>Color</td><td>Black and white (đen trắng)</td></tr>
+<tr><td>Preview</td><td>Xem trước trước khi in</td></tr>
+<tr><td>Line width theo màu</td><td>Nhập 1 = 0,1 mm, 3 = 0,3 mm. Nét chính (xanh và vàng) = 3; các màu còn lại = 1</td></tr>
+<tr><td>Lưu cấu hình</td><td>Save với tên @IN (tệp .PdfPrintOptions)</td></tr>
+</table>
+<p>Bấm <b>Print</b>, chọn nơi lưu PDF (ví dụ Desktop). Nét in từ Tekla sắc nét hơn in từ AutoCAD.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b6_do_day_net.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b6_do_day_net.jpg" alt="Tab Line properties của Print Drawings: bảng màu trên màn hình (Color on screen), màu in (Color on output) và cột Line thickness; bên phải là xem trước bản vẽ sẽ in." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Tab Line properties của Print Drawings: bảng màu trên màn hình (Color on screen), màu in (Color on output) và cột Line thickness; bên phải là xem trước bản vẽ sẽ in. <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b6_pdf_ket_qua.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b6_pdf_ket_qua.jpg" alt="Kết quả PDF: bản vẽ A3 nét mảnh, đen trắng, gồm hình 3D, ba mặt bằng và khung tên bên phải." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Kết quả PDF: bản vẽ A3 nét mảnh, đen trắng, gồm hình 3D, ba mặt bằng và khung tên bên phải. <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Độ dày nét theo mã</div>
+<p>Mã độ dày nhập vào ô nhân với 0,1 mm: mã 3 là 3 × 0,1 = 0,3 mm; mã 1 là 0,1 mm. Nét chính đậm gấp 3 lần nét phụ nên bản vẽ có thứ bậc rõ ràng ngay cả khi in đen trắng.</p>
+</div>
+<h3>2.3. Xuất sang AutoCAD (DWG)</h3>
+<p><b class="menu">File ▸ Export ▸ Drawing</b>: chọn thư mục đích (ví dụ Desktop), đặt tên là số bản vẽ (ví dụ 1) ▸ OK/Export. Mở bằng AutoCAD: thường chỉ <b>đường trục</b> bị vỡ nét, phần còn lại nguyên vẹn.</p>
+<h3>2.4. Chèn bản vẽ CAD làm nền (Add model)</h3>
+<ol>
+<li>Kiểm tra tỷ lệ bản CAD bằng lệnh đo (Distance, phím tự đặt <kbd>F</kbd> của khóa): đoạn thật 5400 mm hiện 36 đơn vị CAD ⇒ tỷ lệ 5400 / 36 = <b>150</b>, tức 1:150.</li>
+<li>Trong CAD: <kbd>Ctrl</kbd>+<kbd>C</kbd> phần hình cần, mở bản mới <kbd>Ctrl</kbd>+<kbd>V</kbd>, dùng Move (<code>M</code>) đưa điểm gốc về (0, 0, 0); đơn vị Units = millimeters; <kbd>Ctrl</kbd>+<kbd>S</kbd> lưu (ví dụ "mat dung Y1").</li>
+<li>Trong Tekla: hiện view mặt đứng trục Y1; đổi work plane về XY bằng <b class="menu">View ▸ Work plane ▸ Set work plane parallel to view plane</b> rồi click điểm gốc; mở <b>Add model</b>, chọn tệp, đặt <b>Scale 1/150</b>, pick điểm gốc ▸ Add model. Bản vẽ nền khớp tỷ lệ với mô hình.</li>
+</ol>
+<p>Nếu "Add" mà không khớp thì thường do chưa đưa work plane về đúng trục.</p>
+<h3>2.5. Sửa lỗi đánh số khi bản vẽ không có mark đúng</h3>
+<p>Triệu chứng: một số cột SC không được đánh số, hiện "SC0" hoặc số bắt đầu sai. Cách xử lý: tắt Reference model; dùng Select filter/View filter chỉ hiện cột SC; chọn các cột ▸ Properties ▸ nhóm <b>Assembly numbering</b>: <b>Assembly prefix = SC</b>, <b>Start number = 1</b> (luôn để 1), <b>Name</b> điền profile ▸ Modify ▸ Apply ▸ OK. Sau đó <b class="menu">Drawings &amp; reports ▸ Numbering</b>: mục đầu (<b>Number series of selected objects</b>) khi đã quét chọn cấu kiện, hoặc mục cuối (đánh toàn bộ/những đối tượng đã sửa) khi không chọn gì. Nguyên nhân thường gặp: sai tên, số bắt đầu khác 1.</p>
+
+<h2>3. Khám phá: bộ bản vẽ và thiết lập in</h2>
+<div data-widget="ch08_in_pdf"  data-title="Thiết lập Print drawings" data-try="đặt khổ A3, Scale 1 rồi thử 0,7 để xem khổ giấy ra (gần A4); đổi mã nét chính 3, nét phụ 1 và xem độ dày mm cùng tỷ số; chỉnh số bản vẽ để xem tổng và cơ cấu bộ bản vẽ."></div>
+<p>Quan sát: Scale 0,7 biến A3 thành 294 × 207,9 mm, xấp xỉ A4 (297 × 210). Do đó khi cần bản thu nhỏ để họp, ta in A3 ở Scale 0,7 lên giấy A4.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Sinh 4 bản vẽ mặt đứng bằng multi-drawing</div>
+<p>Tạo GA cho mặt đứng trục 1, 2, 3 và B của BT-01.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Hiện từng view mặt đứng, Fit work area.</li>
+<li>Create multi-drawing ▸ General arrangement ▸ chọn 4 view ▸ Open and Create.</li>
+<li>Kéo gọn dim/mark; xóa mark thừa phía dưới bằng Delete.</li>
+</ol><p>Số bản vẽ sinh ra: 4 (mỗi view một bản); nếu thêm trục A, C thì còn 6 bản.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. In PDF và lưu @IN</div>
+<p>In bản vẽ GA ra PDF A3, đen trắng, nét chính 0,3 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li><kbd>Shift</kbd>+<kbd>P</kbd> ▸ chọn máy in PDF.</li>
+<li>Scale = 1, Paper = A3, Landscape, Color = Black and white, bấm Preview kiểm tra.</li>
+<li>Line width: màu xanh và vàng nhập 3 (0,3 mm); các màu khác nhập 1 (0,1 mm).</li>
+<li>Save tên <b>@IN</b> ▸ Print ▸ chọn thư mục lưu PDF.</li>
+</ol><p>Tỷ số nét chính : nét phụ = 3 : 1 = 3.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Xuất DWG</div>
+<p>Gửi bản vẽ số 1 sang AutoCAD.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li><b class="menu">File ▸ Export ▸ Drawing</b> ▸ chọn bản vẽ số 1.</li>
+<li>Chọn thư mục (Desktop), tên là số bản vẽ (1) ▸ OK.</li>
+<li>Mở bằng AutoCAD: kiểm tra đường trục; nếu bị vỡ thì vẽ lại bằng lệnh CAD, các phần khác giữ nguyên.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chèn mặt đứng CAD làm nền</div>
+<p>Đoạn thật 5400 mm đo trên CAD ra 36. Tìm tỷ lệ nhập vào Add model và kích thước đoạn đó trên giấy ở 1/150.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tỷ lệ: 5400 / 36 = <b>150</b> nên nhập Scale 1/150. Ở 1/150, 5400 mm thành 5400 / 150 = 36 mm, đúng bằng 36 đơn vị CAD. Làm đủ các bước: kiểm tra Units mm, đưa gốc về (0, 0, 0), work plane XY, Add model Scale 1/150, pick điểm gốc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Sửa cột SC không đánh số</div>
+<p>Cột SC hiện SC0, số bắt đầu 4.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Tắt Reference model; lọc chỉ cột SC.</li>
+<li>Chọn cột ▸ Properties ▸ Assembly numbering: prefix SC, Start number = 1, Name = tiết diện ▸ Modify ▸ Apply ▸ OK.</li>
+<li>Numbering ▸ chạy đúng chế độ (đã chọn cấu kiện thì dùng mục đầu).</li>
+</ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Multi-drawing chỉ đẹp khi đã lưu @GA 1-75, @DIM, @PM, @DUONG NET, @GRID trước.</li>
+<li>Nhớ chọn Black and white và nhập line width đúng mã khi in; nếu không bản vẽ in ra mờ, nét vàng nhạt.</li>
+<li>Đường trục thường bị vỡ khi mở DWG bằng AutoCAD.</li>
+<li>Add model không khớp: kiểm tra work plane, gốc (0, 0, 0) và Scale.</li>
+<li>Lỗi đánh số: Start number luôn là 1 và đúng prefix.</li>
+<li>Bài về nhà của khóa: xuất bản vẽ GA nhà xe (mặt đứng trục 1, 2, 3, B; dim, mark, lưới đúng chuẩn; in PDF). Sau đó có bài kiểm tra dựng hình 2–3 giờ.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh sinh nhiều bản vẽ GA cùng lúc nằm ở:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> File ▸ Export</label>
+<label><input type="radio" name="q1" value="b"> Drawings &amp; reports ▸ Create multi-drawing</label>
+<label><input type="radio" name="q1" value="c"> View ▸ Detail view</label>
+<label><input type="radio" name="q1" value="d"> Component catalog</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Create multi-drawing, chọn kiểu GA và các view.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi in PDF theo thiết lập của khóa, Color chọn:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Full color</label>
+<label><input type="radio" name="q2" value="b"> Black and white</label>
+<label><input type="radio" name="q2" value="c"> Gray</label>
+<label><input type="radio" name="q2" value="d"> Auto</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Black and white, Scale 1, A3, Landscape.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mã độ dày nét nhập 3 tương ứng:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 0,03 mm</label>
+<label><input type="radio" name="q3" value="b"> 0,3 mm</label>
+<label><input type="radio" name="q3" value="c"> 3 mm</label>
+<label><input type="radio" name="q3" value="d"> 30 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mã 1 = 0,1 mm nên 3 = 0,3 mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khi xuất DWG và mở bằng AutoCAD, phần thường bị vỡ là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Cột</label>
+<label><input type="radio" name="q4" value="b"> Đường trục</label>
+<label><input type="radio" name="q4" value="c"> Dầm</label>
+<label><input type="radio" name="q4" value="d"> Bu lông</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ đường trục bị vỡ/lỗi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.3" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mã nét chính là 3 (mỗi mã 0,1 mm). Độ dày nét chính là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3 × 0,1 = 0,3 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="150" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn thật 5400 mm đo trên CAD ra 36 đơn vị. Tỷ lệ 1:N, nhập N.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>5400 / 36 = 150.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="294" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>In bản vẽ A3 (420 mm) ở Scale 0,7. Cạnh dài của giấy ra là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>420 × 0,7 = 294 mm, gần cạnh dài A4 (297 mm).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn 5400 mm vẽ ở tỷ lệ 1/150 dài bao nhiêu mm trên giấy?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>5400 / 150 = 36 mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Multi-drawing sinh nhiều GA một lượt từ các view đã hiện; kết quả đẹp nhờ thuộc tính đã lưu.</li><li>In bằng Shift+P: máy in PDF, Scale 1, A3, Landscape, Black and white, mã nét chính 3 (0,3 mm), nét phụ 1 (0,1 mm), lưu @IN.</li><li>Xuất DWG bằng File ▸ Export ▸ Drawing; thường chỉ đường trục bị vỡ.</li><li>Add model: tỷ lệ = kích thước thật / số đo CAD, gốc (0, 0, 0), work plane XY. Lỗi đánh số: prefix đúng, Start number = 1.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

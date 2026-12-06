@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bu lông và đường hàn thủ công · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch05_nhom_bu_long.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Chi tiết thủ công và kiểm tra mô hình · Bài 2</div>
+<h1>Bài 2. Bu lông và đường hàn thủ công <span class="en">(Manual bolts and welds)</span></h1>
+<p class="lead">Bản mã vẽ xong mới chỉ là một tấm thép. Để nó thành liên kết, ta phải khoan lỗ, đặt bu lông đúng khoảng cách và hàn bản mã vào cấu kiện chính. Bài này hướng dẫn tạo nhóm bu lông và đường hàn thủ công, đặt thông số lỗ (kể cả lỗ Slotted) và kiểm tra khoảng cách bằng phím D.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo nhóm bu lông bằng lệnh Bolt và đọc các thông số Bolt size, Bolt standard, Tolerance, Hole type, Bolt distances.</li><li>Tính đường kính lỗ và kiểm tra khoảng cách tim–mép 1,5d, giữa hai bu lông 2,5d.</li><li>Đo và kiểm tra khoảng cách bằng Measure bolt spacing (phím D) ở chế độ Select objects in components.</li><li>Tạo đường hàn Weld giữa bản mã và bụng; hiểu vì sao hàn xưởng tạo nên assembly.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn gắn liên kết chân cột nhưng khi kiểm tra, thanh trạng thái báo: <i>"Bolt edge distance of the bolt with id … is too small"</i>. Nghĩa là có một bu lông nằm quá gần mép bản. Xưởng sẽ không khoan được lỗ như vậy mà vẫn đảm bảo thép không bị xé mép. Câu hỏi: <i>giữ nguyên bu lông, ta phải đổi gì: kích thước bản mã, khoảng cách bu lông hay đường kính lỗ?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Bolt group và đường kính lỗ</div>
+<p>Một <b>nhóm bu lông</b> <span class="en">(bolt group)</span> tạo bởi lệnh <b class="menu">Steel ▸ Bolt</b>: Tekla nhắc từng bước ở thanh trạng thái (chọn part cần bắt bu lông, bấm <i>first position</i> và <i>second position</i> để định vị trí và phương), rồi tự khoan lỗ trong mọi part bị xuyên qua. Xưởng chế tạo chỉ cần biết <b>đường kính lỗ</b>; bu lông 22 hay 24 đều cùng một lỗ 26 trong cùng một mô hình.</p>
+<p>Đường kính lỗ $= d + $ tolerance. Ví dụ bu lông M24 với Tolerance 2 cho lỗ Ø26; nếu để Tolerance 0 thì lỗ và bu lông khít nhau, rất khó lắp và phải mài.</p>
+</div>
+<h3>Các thông số của bu lông (hộp thoại Bolt properties)</h3>
+<table>
+<tr><th>Thông số</th><th>Ý nghĩa</th><th>Ví dụ trong khóa</th></tr>
+<tr><td><b>Bolt size</b> <span class="en">(bolt size)</span></td><td>Đường kính bu lông d (mm)</td><td>M24 chân cột; M20 liên kết dầm; M16 giằng L50</td></tr>
+<tr><td><b>Bolt standard</b> <span class="en">(bolt standard)</span></td><td>Tiêu chuẩn/cấp bền</td><td>8.8XOX (cường độ cao); Default cho giằng</td></tr>
+<tr><td><b>Tolerance</b> <span class="en">(tolerance)</span></td><td>Độ rơ của lỗ so với bu lông</td><td>2 mm (lỗ = d + 2)</td></tr>
+<tr><td>Thread in material</td><td>Ren có nằm trong chiều dày vật liệu không (Yes/No)</td><td>Yes</td></tr>
+<tr><td>Bolt type</td><td>Bu lông xưởng (Workshop) hay công trường (Site)</td><td>Site (lắp tại công trường)</td></tr>
+<tr><td><b>Hole type</b> <span class="en">(hole type)</span></td><td>Dạng lỗ: Standard, Slotted…</td><td>Slotted ở Bolted gusset 11 và liên kết 200</td></tr>
+<tr><td>Slotted hole X / Y, Rotate slots</td><td>Kích thước thêm và phương xoay của lỗ oval</td><td>Rotate slots = Parallel</td></tr>
+<tr><td>Bolt distances X / Y</td><td>Dãy khoảng cách giữa các bu lông; gõ cách nhau bằng dấu cách</td><td>60 60 cho 3 bu lông; 50 50 50 cho 4 bu lông</td></tr>
+<tr><td>Location / Position</td><td>Vị trí và xoay nhóm bu lông (On plane, Rotation, At depth)</td><td>Xoay thành Front nếu nhóm đặt sai phương</td></tr>
+</table>
+<p>Quy tắc khoảng cách của khóa (theo TCVN 5575:2012, d là đường kính bu lông): <b>tim bu lông đến mép bản mã $\ge 1{,}5d$</b>; <b>giữa hai tim bu lông $\ge 2{,}5d$</b>. Nên đặt gần mức tối thiểu để bu lông làm việc hết khả năng, nhưng thực tế tiêu chuẩn thường cho giá trị lớn hơn. Cấp bền cũng khác nhau: bu lông neo chân cột chủ yếu chịu kéo nên dùng cấp thấp hơn (5.6 hoặc 6.6), còn bu lông liên kết dầm chịu cắt nhiều nên dùng bu lông cường độ cao 8.8.</p>
+<h3>Chỉnh nhóm bu lông trong liên kết thư viện</h3>
+<ul>
+<li><b>Bolt distances</b>: chỉ cần gõ dãy khoảng cách. Gõ <code>50 50 50</code> được ba khoảng 50 (bốn bu lông); gõ một giá trị được một khoảng. Hai bu lông thì căn theo mép; nhiều hơn hai bu lông phải điền thêm khoảng cách ngoài.</li>
+<li><b>Delete bolt</b>: nhập số thứ tự bu lông cần bỏ (2, 3, 4…); ô để trống hoặc 0 nghĩa là không bỏ.</li>
+<li>Khi thông số bu lông đã đúng, bấm <b>Modify</b> rồi <b>Save</b>, <b>Apply</b>, <b>OK</b>. Nếu hộp thoại bị che mất các nút dưới (màn hình nhỏ), dùng <kbd>Alt</kbd>+<kbd>M</kbd> (Modify), <kbd>Alt</kbd>+<kbd>A</kbd> (Apply), <kbd>Alt</kbd>+<kbd>O</kbd> (OK).</li>
+</ul>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/bolt_properties_dialog.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/bolt_properties_dialog.jpg" alt="Hộp thoại Bolt Properties: Bolt size 24, Bolt standard 8.8XOX, Bolt type Site, Thread in material Yes, Cut length 100, nhóm Array với Bolt dist X/Y = 100, Tolerance 3.00, Hole type Slotted (chữ mờ), Dx start = 63.00." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Bolt Properties: Bolt size 24, Bolt standard 8.8XOX, Bolt type Site, Thread in material Yes, Cut length 100, nhóm Array với Bolt dist X/Y = 100, Tolerance 3.00, Hole type Slotted (chữ mờ), Dx start = 63.00. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<h3>Đo khoảng cách: Measure bolt spacing (phím D)</h3>
+<p>Phím <kbd>D</kbd> là phím tự đặt của khóa cho lệnh <i>Measure bolt spacing</i> (<b class="menu">File ▸ Settings ▸ Keyboard shortcuts</b>, gõ "bolt" vào ô tìm, chọn lệnh, nhấn <kbd>D</kbd> vào ô Shortcut). Cách dùng: chuyển sang chế độ chọn <b>Select objects in components</b>, nhấn <kbd>D</kbd>, nhấp nhóm lỗ bu lông rồi nhấp bản mã hoặc tiết diện cột: Tekla hiện khoảng cách tim–tim và tim–mép để đối chiếu bản vẽ. Xong thì trả về chế độ <b>Select components</b> để chọn cả liên kết.</p>
+<h3>Làm bu lông thủ công cho liên kết tự vẽ</h3>
+<ol>
+<li>Tận dụng nhóm bu lông có sẵn: copy ra vị trí mới (hoặc chọn <b>Steel ▸ Bolt</b> và nhấp hai điểm theo trục của bản).</li>
+<li>Nhấp đúp nhóm bu lông, ở Bolt properties vào <b>Location</b> và xoay nhóm (ví dụ sang Front) cho đúng mặt bản; nhập <b>Distances</b> (ví dụ 100 và 100).</li>
+<li>Dịch nhóm vào đúng giữa bản bằng <i>Move special – Line</i> (phím <kbd>N</kbd>) theo phương Z/X/Y, rồi <b>Modify</b>. Làm việc trên view mặt bằng đúng cao độ (ví dụ +6.700) để căn bu lông cân giữa mép ngoài.</li>
+<li>Kiểm tra bằng phím <kbd>D</kbd> như trên.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/nhom_bu_long_3d.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/nhom_bu_long_3d.jpg" alt="Hộp thoại Move - Linear dùng để dịch nhóm bu lông đã copy: dX = 0, dY = 0, dZ = -96.03 (nhóm bu lông đang được chọn, viền vàng); bấm Move để áp dụng." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Move - Linear dùng để dịch nhóm bu lông đã copy: dX = 0, dY = 0, dZ = -96.03 (nhóm bu lông đang được chọn, viền vàng); bấm Move để áp dụng. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<p>Làm liên kết thủ công khá mất công: chỉ làm khi thư viện không có liên kết phù hợp, còn lại dùng component rồi chỉnh thông số.</p>
+<h3>Đường hàn (Weld)</h3>
+<p>Lệnh <b class="menu">Steel ▸ Weld</b> (nhóm Details) nối hai part: bấm part thứ nhất rồi part thứ hai (với bản mã vào bụng dầm, hàn vào các tấm phía trên và phía dưới của bụng). Trong hộp thoại Weld chọn kiểu hàn (thường là mối hàn góc, <b>fillet weld</b> <span class="en">(fillet weld)</span>) và kích thước cạnh hàn $a$. Các part hàn với nhau <b>tại xưởng</b> hợp thành một <b>assembly</b> <span class="en">(assembly)</span>; vì vậy mối hàn xưởng phải có trước khi chạy Numbering (Chương 7). Bu lông công trường (Site) thì không tạo assembly.</p>
+<div class="box dinh-ly">
+<div class="box-title">Khối lượng kim loại hàn</div>
+<p>Mối hàn góc cạnh $a$ có tiết diện gần đúng tam giác vuông cân diện tích $\tfrac12a^2$. Với chiều dài hàn $\ell$ (mm): $$m = \tfrac12 a^2\,\ell\cdot7850\cdot10^{-9}\ \text{(kg)}.$$ Với $a = 6$: $\tfrac12\cdot6^2 = 18$ mm², tức $0,1413$ kg trên mỗi mét hàn.</p>
+</div>
+<h3>Lỗ oval (Slotted) và Bolted gusset (11)</h3>
+<p>Trong <b>Bolted gusset</b> <span class="en">(Bolted gusset (11))</span> (component 11, tìm bằng ô search trong <kbd>Ctrl</kbd>+<kbd>F</kbd>), liên kết giằng chữ V bằng thép góc L50 dùng cấu hình lưu tên <code>11-T1</code>: Bolt size 16, Bolt standard Default, Thread in material Yes, Site, <b>Hole type = Slotted</b>, <b>Rotate slots = Parallel</b>. Lỗ oval cho phép điều chỉnh khi lắp giằng. Component báo thanh trạng thái <i>"Pick secondary parts (at the maximum 10 parts)"</i>: chọn thanh giằng làm part phụ (tối đa 10 part) rồi chuột giữa. Liên kết 200 (nối kèo) cũng dùng bu lông 20, 8.8XOX, Site, lỗ Slotted, Parallel. Sau khi liên kết hoàn chỉnh, ta có thể gom gusset, bu lông và thanh thành <i>Custom component</i> để dùng lại (Chương 6).</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/bolted_gusset_catalog.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/bolted_gusset_catalog.jpg" alt="Tìm 11 trong Applications and components ra Bolted gusset (11); mô hình cho thấy thanh giằng L50 nối vào cột qua bản mã tam giác với hai bu lông." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Tìm 11 trong Applications and components ra Bolted gusset (11); mô hình cho thấy thanh giằng L50 nối vào cột qua bản mã tam giác với hai bu lông. <span style="opacity:.75">(Ảnh: video buổi 10, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/bolted_gusset_bolts_tab.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/bolted_gusset_bolts_tab.jpg" alt="Hộp thoại Bolted gusset (11), cấu hình 11-T1, tab Brace bolts 1: Bolt size 16, Thread in mat Yes, Site, Hole type Slotted, Rotate Slots Parallel, Slots in No (ô Tolerance đang trống, khác ví dụ bên dưới)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Bolted gusset (11), cấu hình 11-T1, tab Brace bolts 1: Bolt size 16, Thread in mat Yes, Site, Hole type Slotted, Rotate Slots Parallel, Slots in No (ô Tolerance đang trống, khác ví dụ bên dưới). <span style="opacity:.75">(Ảnh: video buổi 10, khóa RDS04)</span></figcaption></figure>
+
+<h2>3. Khám phá: nhóm bu lông và kiểm tra khoảng cách</h2>
+<div data-widget="ch05_nhom_bu_long"  data-title="Nhóm bu lông trên bản mã" data-try="bấm &quot;Liên kết 144 (M20)&quot; và đọc dãy kích thước 40-60-40 / 65-60-60-75; giảm &quot;Tim bu lông đến mép trái/phải&quot; xuống 25 để thấy lỗi mép; đổi d sang 24 và so với 1,5d, 2,5d; bấm &quot;Bolted gusset 11&quot; rồi tăng chiều dài oval s để xem điều kiện mép thay đổi."></div>
+
+<h2>4. Ví dụ minh họa: thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kiểm tra bố trí bu lông bản mã liên kết 144</div>
+<p>Bản mã liên kết 144 của BT-01 là PL-140×260×10, bu lông M20 8.8XOX, 6 lỗ (2 cột × 3 hàng). Khoảng cách theo phương rộng: 40-60-40; theo phương cao: 65-60-60-75. Kiểm tra tổng kích thước và điều kiện 1,5d, 2,5d.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Phương rộng: $40 + 60 + 40 = 140$ mm, đúng bề rộng bản. Phương cao: $65 + 60 + 60 + 75 = 260$ mm, đúng chiều cao bản 260.</li>
+<li>Với $d = 20$: $1{,}5d = 30$ mm và $2{,}5d = 50$ mm. Mép nhỏ nhất là 40 mm $\ge 30$ mm: đạt. Khoảng cách giữa các tim là 60 mm $\ge 50$ mm: đạt.</li>
+<li>Đường kính lỗ $= 20 + 2 = 22$ mm (đúng ô Ø22 trong bản vẽ).</li>
+</ol>
+<p><b>Thực hành bằng phím D:</b> chọn Select objects in components, nhấn <kbd>D</kbd>, nhấp một bu lông rồi nhấp bản mã, đọc các khoảng cách và đối chiếu với dãy 40-60-40 và 65-60-60-75.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Chân cột H350: bản mã 255×410, bu lông M24</div>
+<p>Chân cột H350 dùng bản đế PL255×410×16, 4 bu lông neo M24 (lỗ Ø26). Theo bản vẽ: phương dài 410 có tim bu lông cách mép 100 và hai bu lông cách nhau 210; phương rộng 255 có mép 50 và khoảng cách 155. Kiểm tra.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>$100 + 210 + 100 = 410$ và $50 + 155 + 50 = 255$: khớp kích thước bản.</li>
+<li>$1{,}5d = 1{,}5\cdot24 = 36$ mm; mép nhỏ nhất 50 mm: đạt. $2{,}5d = 60$ mm; khoảng cách nhỏ nhất 155 mm: đạt.</li>
+<li>Lỗ $= 24 + 2 = 26$ mm. Nếu ở thanh trạng thái hiện cảnh báo mép, hãy tăng kích thước bản hoặc dịch bu lông vào trong chứ không giảm đường kính lỗ.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bolted gusset 11-T1: lỗ oval M16</div>
+<p>Bu lông M16, Tolerance 2, lỗ Slotted Parallel, thêm chiều dài oval 8 mm. Hỏi kích thước lỗ oval và khoảng cách mép tối thiểu theo quy ước của bài (tim bu lông đến mép $\ge 1{,}5d + s/2$ theo phương oval).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lỗ tròn $16 + 2 = 18$ mm; lỗ oval rộng 18 mm, dài $18 + 8 = 26$ mm. Mép tối thiểu theo phương oval: $1{,}5\cdot16 + 8/2 = 28$ mm; theo phương vuông góc: $1{,}5\cdot16 = 24$ mm. Với bản mã đặt tim bu lông cách mép 40 mm thì cả hai phương đều đạt.</p>
+<p><b>Thực hành:</b> tìm "11" trong <kbd>Ctrl</kbd>+<kbd>F</kbd>, chọn Bolted gusset (11); ở tab bu lông đặt size 16, Hole type Slotted, Rotate slots Parallel; ô Save as gõ <code>11-T1</code> rồi Save; nhấp thanh L50 làm part phụ; chuột giữa kết thúc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Hàn bản mã vào bụng dầm</div>
+<p>Bản mã PL140×260×10 hàn quanh hai cạnh dài vào bụng dầm bằng mối hàn góc cạnh $a = 6$ mm: tổng chiều dài hàn $2\cdot260 + 2\cdot140 = 800$ mm. Tính khối lượng kim loại hàn (tính gần đúng).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><b>Thực hành:</b> chọn lệnh <b class="menu">Steel ▸ Weld</b>, nhấp bản mã (part thứ nhất), nhấp bụng dầm (part thứ hai); trong hộp thoại đặt kiểu mối hàn góc, kích thước 6, bấm Modify/OK.</p>
+<p>Tiết diện mối hàn $\tfrac12\cdot6^2 = 18$ mm²; thể tích $18\cdot800 = 14\,400$ mm³; khối lượng $= 14\,400\cdot7850\cdot10^{-9} \approx 0,113$ kg. Rất nhỏ so với bản mã, nhưng đường hàn quyết định bản mã và dầm cùng thuộc một assembly.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li><b>Từ tim bu lông đến mép bản mã</b> là khoảng cách ghi vào ô Bolt distances. Học viên hay nhầm: bản vẽ BT-01 ghi 30-70-80-80-70-30, nhưng khoảng "tim bu lông đến mép bản" là $30 + 70 = 100$ mm chứ không phải 70.</li>
+<li><b>Đo bằng D phải ở chế độ Select objects in components</b>; ở chế độ Select components Tekla coi cả liên kết là một khối nên không đo được. Đo xong trả lại Select components.</li>
+<li><b>Chọn đúng cấp bền và tolerance</b>: lỗ bằng đúng đường kính bu lông là lỗi lắp dựng; bu lông neo chân cột chọn cấp thấp hơn bu lông liên kết dầm.</li>
+<li><b>Cảnh báo "Bolt edge distance … is too small"</b>: kiểm tra Bolt distances và kích thước bản; không bỏ qua rồi in bản vẽ.</li>
+<li><b>Tekla thoát đột ngột khi Modify liên kết</b> thường do nhập sai/thiếu số ở một tab. Mở lại mô hình, kiểm tra từng tab rồi Modify lại.</li>
+<li>Bu lông phải <b>cắt xuyên đủ các part</b>: chọn đủ part chính và part phụ trước khi bấm hai điểm, nếu không lỗ chỉ được khoan trong một tấm.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phím tắt tự đặt của khóa cho lệnh Measure bolt spacing là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <kbd>D</kbd></label>
+<label><input type="radio" name="q1" value="b"> <kbd>X</kbd></label>
+<label><input type="radio" name="q1" value="c"> <kbd>O</kbd></label>
+<label><input type="radio" name="q1" value="d"> <kbd>Q</kbd></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>D = Measure bolt spacing, X = Work plane to XY(Z) plane, O = Copy to another object, Q = Select component.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi hộp thoại bị che mất nút Modify, phím nhanh tương ứng là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <kbd>Alt</kbd>+<kbd>M</kbd></label>
+<label><input type="radio" name="q2" value="b"> <kbd>Ctrl</kbd>+<kbd>M</kbd></label>
+<label><input type="radio" name="q2" value="c"> <kbd>Shift</kbd>+<kbd>M</kbd></label>
+<label><input type="radio" name="q2" value="d"> <kbd>F2</kbd></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Alt+chữ gạch chân: Alt+M = Modify, Alt+A = Apply, Alt+O = OK.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Để đo khoảng cách bu lông bằng phím D, nên dùng chế độ chọn:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Select assembly</label>
+<label><input type="radio" name="q3" value="b"> Select components</label>
+<label><input type="radio" name="q3" value="c"> Select objects in components</label>
+<label><input type="radio" name="q3" value="d"> Select all</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần chọn từng đối tượng trong liên kết (nhóm lỗ, bản mã).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Bu lông M24 với Tolerance 2 cho lỗ có đường kính bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$24 + 2 = 26$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khoảng cách tim bu lông đến mép bản mã tối thiểu (theo 1,5d) với bu lông M20 là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}5\cdot20 = 30$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="320" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Một bản mã có 4 hàng bu lông cách nhau 60 mm, tim bu lông đến mép trên 65 mm và mép dưới 75 mm. Chiều cao bản mã là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$65 + 3\cdot60 + 75 = 320$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.14129999999999998" data-tol="0.002">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mối hàn góc cạnh 6 mm có tiết diện gần đúng $\tfrac12a^2$. Khối lượng kim loại hàn trên mỗi mét dài là bao nhiêu kg? (làm tròn 4 chữ số thập phân)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tfrac12\cdot36 = 18$ mm²; $18\cdot1000\cdot7850\cdot10^{-9} \approx 0,1413$ kg/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Vì sao không nên để Tolerance bằng 0 (lỗ đúng bằng đường kính bu lông)?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Vì Tekla không tạo lỗ</label>
+<label><input type="radio" name="q8" value="b"> Vì bu lông và lỗ khít nhau, rất khó lắp và phải mài</label>
+<label><input type="radio" name="q8" value="c"> Vì bu lông sẽ nhẹ hơn</label>
+<label><input type="radio" name="q8" value="d"> Vì phải đổi sang bu lông cấp 5.6</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lỗ phải lớn hơn bu lông một khoảng rơ (thường 2 mm) để lắp được.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Lệnh Bolt tạo nhóm bu lông và tự khoan lỗ; xưởng chỉ cần đường kính lỗ $= d + $ tolerance (M24, tol. 2 cho lỗ Ø26).</li><li>Quy tắc khoảng cách: tim–mép $\ge 1{,}5d$, giữa hai tim $\ge 2{,}5d$; nhập dãy khoảng cách ở ô Bolt distances (ví dụ 60 60).</li><li>Kiểm tra bằng phím D ở chế độ Select objects in components; dùng Alt+M/A/O nếu hộp thoại bị che.</li><li>Weld nối các part tại xưởng thành assembly; Bolted gusset (11) dùng bu lông 16, lỗ Slotted Parallel, lưu cấu hình 11-T1.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

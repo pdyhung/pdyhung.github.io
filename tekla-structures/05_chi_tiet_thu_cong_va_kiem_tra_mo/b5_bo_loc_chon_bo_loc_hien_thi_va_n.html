@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bộ lọc chọn, bộ lọc hiển thị và nhóm đối tượng · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch05_loc.js"></script>
+<script defer src="../assets/widgets/ch05_clash.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Chi tiết thủ công và kiểm tra mô hình · Bài 5</div>
+<h1>Bài 5. Bộ lọc chọn, bộ lọc hiển thị và nhóm đối tượng <span class="en">(Select filters, view filters and object groups)</span></h1>
+<p class="lead">Mô hình thật có hàng trăm part. Muốn chỉ nhìn cột, chỉ chọn dầm, tách thép khỏi bê tông, hay xuất khối lượng riêng từng loại, ta cần bộ lọc. Bài này dạy tạo Object group (bộ lọc chọn và lọc hiển thị), dùng các chế độ chọn, tắt biểu tượng liên kết và dùng Clip plane để nhìn xuyên vào nút.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo bộ lọc bằng Object group với ba phần Object type – Property – Condition – Value, lưu bằng Save as.</li><li>Chọn đúng thuộc tính để lọc: Name H300*, Assembly/Position number SC*, Material SS400 hoặc C40; hiểu vì sao không lọc theo chiều dài.</li><li>Phân biệt các chế độ chọn (Select assembly, Select components, Select objects in components) và biết dùng filter Standard để hiện lại tất cả.</li><li>Tắt Component symbol, dùng Clip plane và khôi phục khung nhìn 3D khi lỡ mất.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn muốn xuất khối lượng riêng của cột, rồi riêng của dầm, rồi riêng phần bê tông. Quét chọn bằng chuột lẫn lộn thì chọn cả bản mã, bu lông, móng. Cách chuyên nghiệp là tạo <b>bộ lọc</b>: chỉ cần đặt điều kiện một lần, lần sau chọn tên bộ lọc là Tekla chỉ cho chọn đúng nhóm.</p>
+<p>Câu hỏi gợi mở: <i>trong mô hình BT-01, đặc điểm nào "khác với dầm và các phần tử khác, nhưng chung cho mọi cột"?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Object group và bộ lọc</div>
+<p><b>Nhóm đối tượng</b> <span class="en">(object group)</span> là một tập điều kiện lọc đã đặt tên. Cùng một hộp thoại (<i>Object group</i>) phục vụ hai việc: <b>bộ lọc chọn</b> <span class="en">(select filter)</span> (chọn ở thanh <i>Select filter</i> phía dưới màn hình, quyết định đối tượng nào được phép chọn) và <b>bộ lọc hiển thị</b> <span class="en">(view filter)</span> (đặt trong thuộc tính view, quyết định đối tượng nào hiện lên). Tên hộp thoại và vị trí nút mở có thể khác chút giữa các phiên bản; dùng ô <i>Quick Launch</i> gõ "filter" để mở nhanh.</p>
+</div>
+<h3>Cách tạo bộ lọc (ví dụ: lọc cột)</h3>
+<ol>
+<li>Mở hộp thoại Object group. Ở ô tên bên cạnh nút <b>Save as</b> gõ tên bộ lọc (đặt tùy ý, ví dụ <code>loc cot</code>) rồi bấm <b>Save as</b>.</li>
+<li>Ở vùng điều kiện bên dưới, xóa các dòng có sẵn.</li>
+<li>Chọn <b>Object type</b>: Part (phần tử), Bolt (bu lông), Weld (đường hàn), Reinforcement (cốt thép), Surface (xử lý bề mặt) hoặc Assembly (cấu kiện hàn xưởng; với bê tông là cast unit).</li>
+<li>Đặt điều kiện theo ba cột: <b>Property</b> (thuộc tính trong bảng Properties) – <b>Condition</b> (bằng, không bằng, bắt đầu bằng, chứa…) – <b>Value</b> (giá trị).</li>
+<li>Bấm <b>Modify</b> để áp dụng điều kiện vào dòng, rồi <b>Save</b>, <b>Apply</b>, <b>OK</b>.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/object_group_view_filter.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/object_group_view_filter.jpg" alt="Hộp thoại Object Group - View Filter lúc mới mở: ô Save/Load là standard, bảng điều kiện còn các dòng có sẵn (Part, Assembly với Phase, Lot, Prefix, Start number...) và các nút Add row, Delete row, New filter." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Object Group - View Filter lúc mới mở: ô Save/Load là standard, bảng điều kiện còn các dòng có sẵn (Part, Assembly với Phase, Lot, Prefix, Start number...) và các nút Add row, Delete row, New filter. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/filter_part_profile.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/filter_part_profile.jpg" alt="Bộ lọc @LOC-COT sau khi đặt điều kiện: Category Part, Property Profile, Condition Equals, Value đang gõ H300; tên bộ lọc đặt ở ô cạnh nút Save as." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bộ lọc @LOC-COT sau khi đặt điều kiện: Category Part, Property Profile, Condition Equals, Value đang gõ H300; tên bộ lọc đặt ở ô cạnh nút Save as. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<p>Để biết lọc theo thuộc tính nào, nhấp đúp một cột để xem bảng Properties. Nhấp <b>Select from model</b> rồi chọn một cột trong mô hình để lấy giá trị thật; sau đó xóa phần đuôi (số thứ tự) và để lại dấu <code>*</code> ở cuối.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/chi_hien_cot.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/chi_hien_cot.jpg" alt="Kết quả lọc hiển thị: bộ lọc @LOC-COT (Part, Profile, Equals, H-300X150X6.5X9) áp dụng cho view, màn hình chỉ còn các cột tím; trong video giảng viên lọc theo Profile chứ không theo Name như bảng bên dưới." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Kết quả lọc hiển thị: bộ lọc @LOC-COT (Part, Profile, Equals, H-300X150X6.5X9) áp dụng cho view, màn hình chỉ còn các cột tím; trong video giảng viên lọc theo Profile chứ không theo Name như bảng bên dưới. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<table>
+<tr><th>Muốn lọc</th><th>Object type</th><th>Property</th><th>Condition</th><th>Value</th></tr>
+<tr><td>Cột H300</td><td>Part hoặc Assembly</td><td>Name</td><td>Starts with</td><td><code>H300*</code></td></tr>
+<tr><td>Tất cả cột (cả phần hàn trên cột)</td><td>Assembly</td><td>Assembly/Position number</td><td>Starts with</td><td><code>SC*</code></td></tr>
+<tr><td>Tất cả dầm</td><td>Assembly</td><td>Assembly/Position number</td><td>Starts with</td><td><code>SB*</code></td></tr>
+<tr><td>Thép</td><td>Part</td><td>Material</td><td>Equals</td><td><code>SS400</code></td></tr>
+<tr><td>Bê tông</td><td>Part</td><td>Material</td><td>Equals</td><td>mác bê tông, ví dụ <code>C40</code></td></tr>
+</table>
+<ul>
+<li><b>Lọc theo Profile</b> phải gõ đúng tên profile đầy đủ; cột giữa H350 có profile khác nên lọc Profile H300 chỉ ra cột H300. Muốn chắc chắn, lấy giá trị bằng Select from model.</li>
+<li><b>Lọc tất cả cột</b>: chuyển Object type sang Assembly, Property là Assembly/Position number, Value <code>SC*</code> (SC là prefix assembly của cột). Khi lọc theo Assembly thì lọc cả cột và các chi tiết hàn trên nó.</li>
+<li><b>Không lọc dầm theo chiều dài</b>: dầm bị cắt đôi nên có nhiều chiều dài khác nhau. Đặc điểm chung là prefix assembly <code>SB*</code> (hoặc profile H250 vì mô hình chỉ có một loại dầm).</li>
+<li><b>Thép và bê tông</b> phân biệt bằng Material (SS400, C40…).</li>
+</ul>
+<h3>Hiện lại tất cả và biểu tượng liên kết</h3>
+<ul>
+<li>Lọc xong mà không nhấp chọn được cấu kiện (do filter chặn hoặc chế độ chọn sai): nhấp vùng trống, mở thuộc tính view, chọn filter <b>Standard</b> (cái đầu tiên trong danh sách) rồi <b>Modify</b>; ở thanh dưới đặt Select filter về Standard. Hộp Modify phải được áp dụng vào vùng đang chọn thì mới lọc.</li>
+<li>Các hình "nón" màu trên màn hình là <b>biểu tượng liên kết</b> <span class="en">(component symbol)</span>: nhấp đúp vùng trống, vào <b>Display</b>, bỏ chọn <b>Component symbol</b>, bấm Modify. Bu lông cũng ẩn được tương tự.</li>
+</ul>
+<h3>Các chế độ chọn</h3>
+<table>
+<tr><th>Chế độ</th><th>Phím (theo bảng lệnh tắt của khóa)</th><th>Chọn được gì</th><th>Dùng khi</th></tr>
+<tr><td>Select assembly</td><td><kbd>A</kbd></td><td>Cả assembly (cột + bản đế + sườn)</td><td>Đánh số, xuất khối lượng, quét chọn cả nhà</td></tr>
+<tr><td>Select components</td><td><kbd>Q</kbd></td><td>Cả liên kết (bản mã, bu lông, mối hàn): nhấp đúp để mở thuộc tính</td><td>Gắn/sao chép/Modify liên kết, Clash check toàn nhà</td></tr>
+<tr><td>Select objects in components</td><td><kbd>E</kbd></td><td>Từng tấm, từng nhóm lỗ trong liên kết</td><td>Đo bằng D, sửa một tấm, chọn bụng rời của cột tổ hợp</td></tr>
+</table>
+<p>Trên thanh công cụ <b>Selection switches</b> hai nút Select components và Select objects in components nằm cạnh nhau. Ngoài ra hai nhóm phím hiển thị: <kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>4</kbd> đổi cách thể hiện các part vẽ bằng lệnh Tekla, còn <kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>4</kbd> đổi cho các thành phần thuộc component; <b>Representation</b> <span class="en">(object representation)</span> cho phép tô màu theo bộ lọc hay theo class để nhìn nhóm đối tượng rõ hơn.</p>
+<h3>Xuất khối lượng theo bộ lọc</h3>
+<p>Muốn xuất khối lượng riêng từng loại: bật <b>Select assembly</b>, chọn bộ lọc đã tạo, quét chọn toàn bộ cấu kiện cần xuất, rồi mở <b class="menu">Drawings &amp; reports ▸ Create report</b>, chọn mẫu (Assembly list, Material list, Pack list), tích <i>Open with associated viewer</i> và bấm <i>Create from selected</i>. Chi tiết báo cáo ở Chương 7. Nếu chưa đánh số, cột Position hiện dấu <code>?</code>.</p>
+<h3>Clip plane và khôi phục khung nhìn</h3>
+<p><b>Mặt cắt xem</b> <span class="en">(clip plane)</span> (nút trên thanh View) ẩn đi một phía của mô hình để nhìn xuyên vào nút khi làm liên kết: nhấp phần tử để chọn mặt cắt rồi kéo mặt cắt; <b>xóa clip plane</b> để trở lại bình thường. Nếu lỡ xóa mất view 3D, đừng tạo mới: chọn một view mặt bằng, xoay thành 3D, đặt độ sâu cho thấy toàn bộ, rồi vào <i>View properties</i> đổi tên thành <code>3D</code>.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/clip_plane_3d.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/clip_plane_3d.jpg" alt="Clip plane trong Tekla: mặt phẳng cắt (khối xanh đậm) cắt ngang khung kèo, chỉ phần mô hình nằm phía sau mặt phẳng còn hiện đầy đủ; nút Clip plane nằm trên thanh View." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Clip plane trong Tekla: mặt phẳng cắt (khối xanh đậm) cắt ngang khung kèo, chỉ phần mô hình nằm phía sau mặt phẳng còn hiện đầy đủ; nút Clip plane nằm trên thanh View. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/view_properties_depth.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/view_properties_depth.jpg" alt="Hộp thoại View Properties với phần View depth (Up/Down) của mặt bằng Plan ±0: trong video giảng viên đang gõ giá trị Up để thu hẹp độ sâu hiển thị, còn Down là 500; đây là cách khác ngoài Clip plane để chỉ nhìn một lớp của mô hình." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại View Properties với phần View depth (Up/Down) của mặt bằng Plan ±0: trong video giảng viên đang gõ giá trị Up để thu hẹp độ sâu hiển thị, còn Down là 500; đây là cách khác ngoài Clip plane để chỉ nhìn một lớp của mô hình. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+
+<h2>3. Khám phá: lọc và mặt cắt</h2>
+<div data-widget="ch05_loc"  data-title="Bộ lọc chọn trên mô hình BT-01 rút gọn" data-try="bấm &quot;Cột H300 (Name)&quot; rồi &quot;Tất cả cột (SC*)&quot; và đọc số mark, khối lượng; tắt lọc bằng &quot;Standard&quot;; thử &quot;Dầm dài > 2000&quot; và đổi ngưỡng; đổi Object type sang Part, chọn Material Equals C40 để tách bê tông; bật điều kiện 2 và đổi AND/OR."></div>
+<div data-widget="ch05_clash" data-mode="clip" data-title="Clip plane: nhìn xuyên vào nút dầm–cột" data-try="chọn trục Y, vị trí 0 mm, giữ phía nhỏ hơn: một nửa nút biến mất; đổi sang trục Z hoặc X; kéo vị trí để các part lần lượt bị ẩn và xem số part bị cắt trong bảng số đo. Xoay mô hình để nhìn mặt cắt."></div>
+
+<h2>4. Ví dụ minh họa: thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lọc cột H300 theo Name</div>
+<p>Tạo bộ lọc chỉ chọn các cột H300 của BT-01 và cho biết số mark, khối lượng. Mô hình rút gọn của widget có 9 cột: các cột trục 2 là H350; cột trục A, B cao 6 m, trục C cao 3 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở hộp Object group, gõ tên <code>loc H300</code>, bấm <b>Save as</b>, xóa các dòng điều kiện cũ.</li>
+<li>Object type = <b>Part</b> (hoặc Assembly), Property = <b>Name</b>, Condition = <b>Starts with</b>, Value = <code>H300*</code>. Bấm <b>Modify</b>, rồi <b>Save</b>, <b>Apply</b>, <b>OK</b>.</li>
+<li>Màn hình chỉ còn cột H300 (nếu đặt filter hiển thị). Chọn bộ lọc trong Select filter để chỉ chọn được cột H300.</li>
+</ol>
+<p>Kết quả: $6$ cột H300, với tổng chiều dài $4\cdot6 + 2\cdot3 = 30$ m; khối lượng $= 30\cdot35,584 \approx 1067,5$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lọc tất cả cột bằng Assembly/Position number</div>
+<p>Tạo bộ lọc chọn mọi cột (SC*) và tính khối lượng thép cột của mô hình rút gọn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Object type chuyển sang <b>Assembly</b>.</li>
+<li>Property = <b>Assembly/Position number</b>, Condition = <b>Starts with</b>, Value = <code>SC*</code>.</li>
+<li>Modify, Save, Apply, OK. Nếu không nhớ prefix, bấm <b>Select from model</b>, chọn một cột, xóa phần số ở cuối và thêm <code>*</code>.</li>
+</ol>
+<p>Có 9 cột: 6 cột H300 ($1067,5$ kg) và 3 cột H350 với chiều dài $2\cdot6 + 3 = 15$ m, khối lượng $15\cdot48,246 \approx 723,7$ kg. Tổng cột $\approx 1791,2$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lọc dầm dài hơn 2000 mm</div>
+<p>Trong 13 mark dầm SB của mô hình rút gọn, có bao nhiêu mark, bao nhiêu cái và bao nhiêu kg dầm dài hơn 2000 mm? (dầm H250X125X6X9, dữ liệu như widget).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dùng hai điều kiện nối AND: <code>Assembly/Position number Starts with SB*</code> và <code>Length Greater than 2000</code>. Các mark thỏa: SB-1, SB-2, SB-3 (2790), SB-4, SB-5 (2760), SB-11, SB-12 (2840): $7$ mark. Số cái $= 4 + 2 + 2 + 2 + 2 + 2 + 2 = 16$. Khối lượng $= \sum L_i n_i g \approx 1278,5$ kg (so với tổng dầm $1912,7$ kg).</p>
+<p>Lưu ý: lọc theo chiều dài chỉ dùng để thống kê; để chọn "tất cả dầm" vẫn nên lọc theo prefix SB*, vì dầm đã bị cắt đôi có nhiều chiều dài.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Clip plane cắt đôi nút dầm–cột</div>
+<p>Trong cảnh của widget "Clip plane" (cột H300, hai dầm, hai bản mã và bốn sườn gần: 11 part), đặt mặt cắt vuông góc trục Y tại 0, giữ phía tọa độ nhỏ hơn. Có bao nhiêu part nhìn thấy đủ, bị cắt một phần, bị ẩn hoàn toàn?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dầm A, bản mã A và hai sườn gần của A nằm hoàn toàn ở $y \lt 0$: <b>4 part nhìn thấy đủ</b>. Bụng và hai cánh cột nằm trên cả hai phía: <b>3 part bị cắt</b>. Dầm B, bản mã B và hai sườn gần của B ở $y \gt 0$: <b>4 part bị ẩn</b>. Tổng $= 11$ part.</p>
+<p><b>Thực hành trong Tekla:</b> bật <b>Clip plane</b> trên thanh View, nhấp phần tử cột để chọn mặt cắt, kéo mặt cắt cho tới khi thấy bản mã bên trong; làm liên kết xong thì xóa clip plane.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li><b>Lọc xong không chọn được gì</b>: do filter chọn chỉ cho phép một loại đối tượng hoặc chế độ chọn không đúng. Đặt Select filter về <b>Standard</b> ở thanh dưới.</li>
+<li><b>Dấu * ở cuối</b> nghĩa là "bắt đầu bằng"; bỏ dấu * thì Equals so khớp đúng toàn bộ chuỗi.</li>
+<li>Lọc theo <b>Name</b> hay <b>Profile</b> phụ thuộc cách đặt tên; vì vậy mới có bảng đặt tên chung của khóa (H300-, SC-, SB-…) để bộ lọc dùng được cho mọi mô hình.</li>
+<li><b>Bê tông</b> lọc theo mác (ví dụ C40), <b>thép</b> theo SS400; đừng nhầm sang Material của bản mã khác.</li>
+<li>Khi chọn assembly để xuất báo cáo, nhớ bật <b>Select assembly</b> (phím A); nếu để Select components bạn chỉ chọn được liên kết.</li>
+<li>Mất view 3D: không cần tạo mới; chọn một view mặt bằng, xoay 3D và đổi tên trong View properties.</li>
+<li>Bản 2017 và bản 2021 hơi khác về tên menu và hình dạng hộp thoại; thao tác gốc (Property – Condition – Value, Modify/Save/Apply/OK) giống nhau.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn hiện lại tất cả đối tượng sau khi lọc ta đặt filter về:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Standard</label>
+<label><input type="radio" name="q1" value="b"> Assembly</label>
+<label><input type="radio" name="q1" value="c"> Component symbol</label>
+<label><input type="radio" name="q1" value="d"> SB*</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Filter Standard (đầu danh sách) hiện/chọn mọi đối tượng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Bộ lọc nào chọn đủ cột và chi tiết hàn trên cột?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Part, Name = H300*</label>
+<label><input type="radio" name="q2" value="b"> Assembly, Assembly/Position number bắt đầu bằng SC*</label>
+<label><input type="radio" name="q2" value="c"> Bolt, Material = SS400</label>
+<label><input type="radio" name="q2" value="d"> Weld, Class = 2</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Assembly + SC* gồm cả cột và các phần hàn trên nó.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao không nên lọc tất cả dầm bằng Length?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Tekla không có thuộc tính Length</label>
+<label><input type="radio" name="q3" value="b"> Dầm bị cắt đôi nên có nhiều chiều dài khác nhau</label>
+<label><input type="radio" name="q3" value="c"> Dầm không có Profile</label>
+<label><input type="radio" name="q3" value="d"> Length chỉ dùng cho cột</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nên lọc theo prefix SB* (hoặc profile H250).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mô hình rút gọn có bao nhiêu cột H300 (Name bắt đầu bằng H300*)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cột trục A, B, C ở hai hàng 1 và 3: $3\cdot2 = 6$ cột.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="723.7" data-tol="0.2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tổng khối lượng 3 cột H350X175X7X11 (hai cột cao 6 m, một cột cao 3 m), làm tròn 1 chữ số thập phân (kg).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tổng dài $15$ m; $15\cdot48,246 \approx 723,7$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Lọc dầm SB* có Length &gt; 2000: tổng số cái dầm (cộng số lượng của mỗi mark) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4 + 2 + 2 + 2 + 2 + 2 + 2 = 16$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1279" data-tol="0.6">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khối lượng của các dầm trên (làm tròn đến kg)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sum L_i n_i g \approx 1278,5$ kg.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Muốn đo khoảng cách nhóm bu lông trong liên kết bằng phím D, cần ở chế độ chọn:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Select assembly (A)</label>
+<label><input type="radio" name="q8" value="b"> Select components (Q)</label>
+<label><input type="radio" name="q8" value="c"> Select objects in components (E)</label>
+<label><input type="radio" name="q8" value="d"> Không cần chế độ nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần chọn được từng đối tượng trong liên kết (nhóm lỗ, bản mã).</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Object group là tập điều kiện Property – Condition – Value đã đặt tên, dùng làm bộ lọc chọn và bộ lọc hiển thị; tạo bằng Save as → xóa dòng cũ → điều kiện → Modify, Save, Apply, OK.</li><li>Cột lọc bằng Assembly/Position number SC* (hoặc Name H300*), dầm bằng SB*, thép/bê tông bằng Material; không lọc dầm theo chiều dài.</li><li>Filter Standard hiện lại tất cả; tắt Component symbol để bớt hình nón; chọn đúng chế độ Select assembly/components/objects in components (A, Q, E).</li><li>Clip plane ẩn một phía của mô hình để làm liên kết trong nút; xóa clip plane khi xong.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

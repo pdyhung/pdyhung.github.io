@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính toán móng băng · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch13_ap_luc_day_mong.js"></script>
+<script defer src="../assets/widgets/ch13_ban_mong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Móng băng · Bài 1</div>
+<h1>Bài 1. Tính toán móng băng <span class="en">(Strip footing design)</span></h1>
+<p class="lead">Móng băng là kiểu móng "ngon" nhất cho nhà phố khi nền không quá yếu: dầm móng gom tải các cột, bản móng trải tải xuống đất. Bài này đi từ chọn bề rộng móng, mô hình SAFE, kiểm tra áp lực đáy đến tính thép dầm móng và thép ngang theo cách giảng viên làm trong video.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Gọi tên các bộ phận của móng băng (dầm móng, bản móng) và ba nhóm thép: thép dọc dầm lớp trên và lớp dưới, thép ngang bản móng, thép phân bố dọc.</li><li>Chọn bề rộng móng $B$ sơ bộ từ tải tiêu chuẩn và cường độ đất nền $R$, rồi kiểm tra áp lực đáy theo $\sigma_{tb} \le R$ và $\sigma_{max} \le 1{,}2R$ (đổi tải ULS sang tiêu chuẩn bằng cách chia 1,15).</li><li>Tính moment dầm móng theo sơ đồ móng cứng, và tính thép bản móng trên dải 1 m ngàm tại mép dầm.</li><li>Biết vì sao móng băng không cần kiểm tra xuyên thủng, trượt, lật như móng đơn.</li></ul>
+</div>
+
+<h2>1. Khởi động</h2>
+<p>Chủ nhà nhận bản vẽ móng của đơn vị thi công và hỏi ngay hai câu: "Sao dầm móng to thế?" và "Sao không làm móng đơn cho đỡ tốn?". Giảng viên trả lời gọn: nhà phố nằm sát nhau, tải dồn xuống hai hàng cột biên; nếu muốn móng ổn định và ít lún lệch thì <b>móng băng là tốt nhất</b>, còn nếu muốn tiết kiệm thì mới tính tới móng đơn. Muốn trả lời có cơ sở, người làm móng phải nắm được từng bước tính của móng băng.</p>
+<p>Câu hỏi của bài: cho ba cột tải 550, 850 và 650 kN trên một đoạn móng dài 9 m, đất có $R = 150$ kPa. Bề rộng móng cần bao nhiêu, dầm móng chịu moment bao nhiêu và đặt thép thế nào?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Cấu tạo móng băng</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Móng băng</div>
+<p><b>Móng băng</b> <span class="en">(strip footing)</span> là móng kéo dài theo một phương, đỡ nhiều cột hoặc cả một đoạn tường. Gồm hai phần: <b>dầm móng</b> (<b>dầm móng</b> <span class="en">(foundation beam)</span>, còn gọi là sườn) gom lực từ các cột, và <b>bản móng</b> (phần cánh hai bên) trải lực xuống đất. Bản móng chỉ cần tính trên một dải rộng 1 m vuông góc với dầm.</p>
+</div>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f07_00m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f07_00m20s.jpg" loading="lazy" alt="Bản vẽ móng băng điển hình mở trong phần mềm Revu: bên trái là mặt bằng và mặt cắt dọc của móng băng nhiều cột (M7, M2), bên phải là mặt cắt ngang chi tiết thép. Hãy so sánh dầm ở giữa với phần cánh hai bên." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bản vẽ móng băng điển hình mở trong phần mềm Revu: bên trái là mặt bằng và mặt cắt dọc của móng băng nhiều cột (M7, M2), bên phải là mặt cắt ngang chi tiết thép. Hãy so sánh dầm ở giữa với phần cánh hai bên. <i>(Ảnh chụp từ video f07, phút 0:20)</i></figcaption></figure>
+<p>Có ba nhóm thép cần phân biệt (xem hình mặt cắt bên dưới):</p>
+<ol>
+<li><b>Thép dọc dầm móng:</b> lớp trên và lớp dưới, chạy theo chiều dài móng. Dầm móng là bộ phận chịu lực lớn nhất.</li>
+<li><b>Thép ngang bản móng:</b> vuông góc với dầm, đặt ở <b>lớp dưới</b>, là thép chịu lực chính của bản móng vì đất đẩy lên làm cánh uốn như công xôn.</li>
+<li><b>Thép dọc của bản móng</b> (song song với dầm): thép phân bố, đặt phía trên thép ngang.</li>
+</ol>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f07_10m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f07_10m20s.jpg" loading="lazy" alt="Mặt cắt ngang móng băng rộng 1600 mm: vòng đỏ khoanh thép lớp trên của dầm (4Ø25 + 4Ø25) và thép lớp dưới 4Ø20; các mũi tên đỏ chỉ thép ngang Ø12@150 đặt lớp dưới, nằm trên lớp bê tông lót đá 10×20." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mặt cắt ngang móng băng rộng 1600 mm: vòng đỏ khoanh thép lớp trên của dầm (4Ø25 + 4Ø25) và thép lớp dưới 4Ø20; các mũi tên đỏ chỉ thép ngang Ø12@150 đặt lớp dưới, nằm trên lớp bê tông lót đá 10×20. <i>(Ảnh chụp từ video f07, phút 10:20)</i></figcaption></figure>
+
+<h3>2.2 Bước 1: chọn bề rộng móng B sơ bộ</h3>
+<p>Cách tính giống hệt móng đơn: lấy tổng lực dọc tiêu chuẩn chia cho cường độ đất đã trừ phần trọng lượng móng và đất đắp. Khác móng đơn ở chỗ chiều dài $L$ của băng bị nhà "chốt" (bằng chiều dài nhà, từ cột đầu đến cột cuối cộng đoạn chìa), nên ta chỉ tăng được bề rộng $B$:</p>
+$$A \ge \dfrac{\sum N^{tc}}{R - \gamma_{tb}h},\qquad B = \dfrac{A}{L},\qquad N^{tc} = \dfrac{N^{tt}}{1{,}15}$$
+<p>Trong đó $\gamma_{tb}h$ là áp lực do bê tông và đất đắp (kể gộp, khoảng 20 kN/m³ nhân độ sâu chôn $h$). Chọn $B$ xong, mô hình vào phần mềm để kiểm tra cho sát hơn: tính ra $B$ hợp lý thì ứng suất đáy móng không quá nhỏ cũng không quá lớn.</p>
+
+<h3>2.3 Bước 2: mô hình SAFE</h3>
+<p>Vẽ bản móng hình chữ nhật $B\times L$ như vẽ một móng băng thông thường, gán gối đàn hồi <b>Soil Subgrade</b> với hệ số nền $K_z$ (xem chương 11; với nhà phố thông thường giảng viên chọn số nhỏ, thiên về an toàn), đặt tải cột và vẽ thêm <b>dầm móng</b> ở giữa. Lấy moment của dầm móng để tính thép dọc; lấy moment của một dải 1 m để tính thép ngang.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f07_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f07_06m20s.jpg" loading="lazy" alt="Mô hình SAFE 2016 của móng băng: dải xám dài ở giữa là bản móng kèm dầm móng chạy dọc, các dải gạch chéo ngang tại trục A, B, C là Design Strip (dải thiết kế) dùng để lấy moment tính thép ngang." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mô hình SAFE 2016 của móng băng: dải xám dài ở giữa là bản móng kèm dầm móng chạy dọc, các dải gạch chéo ngang tại trục A, B, C là Design Strip (dải thiết kế) dùng để lấy moment tính thép ngang. <i>(Ảnh chụp từ video f07, phút 6:20)</i></figcaption></figure>
+
+<h3>2.4 Bước 3: kiểm tra áp lực đáy móng</h3>
+<p>SAFE xuất áp lực đất theo tổ hợp tính toán ULS nên phải đổi về tiêu chuẩn trước khi so với $R$: chia cho hệ số tải bình quân (giảng viên lấy 1,15). Hai điều kiện:</p>
+$$\sigma_{tb} \le R,\qquad \sigma_{max} \le 1{,}2R$$
+<p>Nhà phố không có hồ sơ địa chất hầu như đều thỏa vùng giữa móng, nhưng chỗ đầu móng và các góc thì ứng suất tăng lên. Nếu không thỏa thì <b>tăng bề rộng $B$</b> (chiều dài không tăng được). Giảng viên nhắc: có tài liệu cho phép đến $1{,}5R$, nhưng thầy thấy 1,5 hơi lớn nên thường lấy 1,2; với nhà 3–4 tầng trở xuống lấy 1,5 cũng chấp nhận được. Đừng cố gắng cho thỏa bằng mọi giá đến mức băng rộng 2,5–3 m cho nhà 2–3 tầng: nhìn đã thấy bất hợp lý.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f07_18m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f07_18m20s.jpg" loading="lazy" alt="Biểu đồ áp lực đất dưới móng (Soil Pressure Diagram, tổ hợp ULS1) trong SAFE: thang màu từ −145 đến −177 kPa, giá trị lớn nhất ở hai đầu móng. Máy tính nổi trên màn hình đang tính 174 ÷ 1,15 = 151,3 kPa để đổi về áp lực tiêu chuẩn." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Biểu đồ áp lực đất dưới móng (Soil Pressure Diagram, tổ hợp ULS1) trong SAFE: thang màu từ −145 đến −177 kPa, giá trị lớn nhất ở hai đầu móng. Máy tính nổi trên màn hình đang tính 174 ÷ 1,15 = 151,3 kPa để đổi về áp lực tiêu chuẩn. <i>(Ảnh chụp từ video f07, phút 18:20)</i></figcaption></figure>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<p><b>Không cần kiểm tra xuyên thủng, trượt, lật cho móng băng.</b> Móng băng dài, có sườn (dầm móng) cứng nên các kiểm tra này không còn ý nghĩa như với móng đơn; thay vào đó chú ý kiểm tra áp lực đáy móng và tính thép.</p>
+</div>
+
+<h3>2.5 Bước 4: tính thép</h3>
+<table>
+<tr><th>Bộ phận</th><th>Cách tính</th><th>Ghi chú</th></tr>
+<tr><td>Dầm móng, thép lớp trên</td><td>Từ moment âm lớn nhất; $A_s$ theo tiết diện chữ nhật $b \times h_0$</td><td>Đất đẩy lên giữa hai cột làm căng thớ trên; thép lớp trên thường lớn (ví dụ 4Ø25 + 4Ø25 hoặc 10Ø20 hai lớp)</td></tr>
+<tr><td>Dầm móng, thép lớp dưới</td><td>Bố trí theo $A_{s,min}$ hoặc moment dương nhỏ</td><td>Ví dụ 3–4Ø16; chỗ cắt thép theo kinh nghiệm khoảng $\ell/5$ (bản ghi không rõ mốc tính, nên kiểm lại bằng biểu đồ moment)</td></tr>
+<tr><td>Bản móng, thép ngang (lớp dưới)</td><td>Dải 1 m, ngàm tại mép dầm, $M = q c^2/2$</td><td>Chiều cao tính toán lấy tại mép dầm (kể cả phần vát), không lấy chiều dày mỏng ở mép bản</td></tr>
+<tr><td>Bản móng, thép dọc (phân bố)</td><td>Kinh nghiệm khoảng 30% $A_s$ lớp dưới, hoặc $A_{s,min}$</td><td>Con số 30% chỉ là kinh nghiệm; nên kiểm tra theo $A_{s,min}$ như khi tính móng đơn</td></tr>
+</table>
+<p>Với dầm móng, khi chọn thép cứ thử rồi so: ví dụ 8Ø25 thừa, 6Ø25 đủ, 10Ø20 (hai lớp, mỗi lớp 5 thanh) cũng đủ. Chọn sao cho thép lớp trên vừa đủ, vì thép móng nhiều quá vừa tốn vừa khó đổ bê tông. Bảng tính $A_s$ giống bảng tính dầm ở chương 6, chỉ thay $M$ bằng moment của dầm móng.</p>
+
+<h2>3. Khám phá: kéo móng băng và đọc biểu đồ</h2>
+<div data-widget="ch13_ap_luc_day_mong"  data-title="Móng băng cứng ba cột: áp lực đáy và biểu đồ moment" data-try="tăng B từ 1,7 lên 2,0 m rồi giảm xuống 1,4 m để xem σ_max và dòng &quot;Kiểm tra&quot; thay đổi; đổi vị trí cột 3 từ 8,5 lên 9,0 m để thấy độ lệch tâm e tăng, áp lực nghiêng về một phía; thử đưa e vượt L/6 để thấy q_min âm (đáy tách khỏi đất)."></div>
+<p>Số liệu ban đầu của hình là ví dụ 1 và 2 bên dưới. Đây là sơ đồ <b>móng cứng</b>: áp lực đất phân bố tuyến tính nên dầm móng có thể tính tay như một thanh tĩnh định chịu tải cột hướng xuống và áp lực đất hướng lên. Sơ đồ móng mềm (SAFE) cho kết quả sát thực tế hơn, nhưng móng cứng rất tiện để kiểm tra nhanh.</p>
+<div data-widget="ch13_ban_mong"  data-title="Dải bản móng 1 m: moment ngàm tại mép dầm và thép lớp dưới" data-try="đổi B từ 1,7 lên 2,2 m để thấy phần công xôn dài ra và moment tăng theo bình phương; giảm chiều dày h xuống 250 mm để xem khi nào As,min không còn khống chế; đổi Φ và @ để tìm bố trí vừa đủ."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn bề rộng sơ bộ</div>
+<p>Móng băng ba cột, $L = 9$ m, tải tính toán 550; 850; 650 kN, đất $R = 150$ kPa, độ sâu chôn $h = 1{,}5$ m (cộng bê tông và đất đắp $\gamma_{tb}h = 30$ kPa). Tìm $B$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sum N = 550 + 850 + 650 = 2050$ kN. Đổi về tiêu chuẩn: $2050/1{,}15 = 1782{,}6$ kN.</p><p>$A \ge 1782{,}6/(150 - 30) = 14{,}86$ m², nên $B \ge 14{,}86/9 = 1{,}65$ m. Chọn $B = 1{,}7$ m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Áp lực đáy theo móng cứng</div>
+<p>Với $B = 1{,}7$ m, ba cột đặt tại $x = 0{,}5;\ 4{,}5;\ 8{,}5$ m tính từ đầu trái. Tìm hợp lực, độ lệch tâm, áp lực ULS ở hai đầu và kiểm tra theo tiêu chuẩn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Vị trí hợp lực: $x_c = (550\cdot0{,}5 + 850\cdot4{,}5 + 650\cdot8{,}5)/2050 = 4{,}695$ m, lệch tâm $e = 4{,}695 - 4{,}5 = 0{,}195$ m $< L/6 = 1{,}5$ m nên toàn đáy chịu nén. Moment $M = \sum N\cdot e = 400$ kN·m.</p><p>$q_{tb} = 2050/(1{,}7\cdot9) = 134{,}0$ kPa; $\Delta q = 6M/(BL^2) = 17{,}4$ kPa. Vậy $q_{max} = 151{,}4$ và $q_{min} = 116{,}6$ kPa (ULS).</p><p>Về tiêu chuẩn và cộng 30 kPa: $\sigma_{max} = 161{,}7$ kPa $\le 1{,}2R = 180$; $\sigma_{tb} = 146{,}5$ kPa $\le 150$. Cả hai đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thép lớp trên của dầm móng</div>
+<p>Từ biểu đồ M (móng cứng, ví dụ 2), moment âm lớn nhất $|M| = 514$ kN·m ở $x = 6{,}4$ m. Dầm $400 \times 900$, $a = 70$ mm (nên $h_0 = 830$), B20 và CB300-T. Tìm $A_s$ và chọn thép.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\alpha_m = 514\cdot10^6/(11{,}5\cdot400\cdot830^2) = 0{,}162$; $\xi = 0{,}178$.</p><p>$A_s = 11{,}5\cdot400\cdot830\cdot0{,}178/260 = 2616$ mm².</p><p>Thử: 9Ø20 $= 2827$ mm², 10Ø20 $= 3142$ mm², 6Ø25 $= 2945$ mm² đều đủ. Chọn 6Ø25 (hàm lượng $0{,}89\%$). Thép lớp dưới: $A_{s,min} = 0{,}1\%\cdot400\cdot830 = 332$ mm² nên 3Ø16 ($603$ mm²) là đủ. Coi dầm là hình chữ nhật (bỏ qua cánh chịu nén phía dưới) là thiên về an toàn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thép ngang bản móng</div>
+<p>Dải 1 m ở bản móng $B = 1{,}7$ m, dầm rộng 0,4 m, chịu $q_{max} = 151{,}4$ kPa. Chiều dày bản tại mép dầm 400 mm, $a = 50$ mm. Tìm $M$, $A_s$ và chọn thép (B20, CB300-T).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$c = (1{,}7 - 0{,}4)/2 = 0{,}65$ m; $M = q c^2/2 = 151{,}4\cdot0{,}65^2/2 = 32{,}0$ kN·m/m.</p><p>$h_0 = 350$ mm: $\alpha_m = 0{,}0227$, $\xi = 0{,}0230$, $A_s = 356$ mm²/m. Nhưng $A_{s,min} = 0{,}1\%\cdot1000\cdot400 = 400$ mm²/m lớn hơn nên $A_{s,min}$ khống chế. Chọn Ø12a200 ($565$ mm²/m).</p><p>Thép dọc phân bố: $30\%\cdot565 = 170$ mm²/m nhỏ hơn $A_{s,min}$, nên chọn Ø10a150 ($524$ mm²/m); Ø10a200 chỉ có $393$ mm²/m, chưa đủ 400.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Đọc kết quả SAFE</div>
+<p>Áp lực ULS1 trong SAFE nằm trong khoảng 174–177 kPa. Với $R = 150$ kPa (tính tay), kiểm tra đạt không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$174/1{,}15 = 151{,}3$ kPa; $177/1{,}15 = 153{,}9$ kPa. Hai giá trị này hơi lớn hơn $R = 150$ nhưng nhỏ hơn $1{,}2R = 180$ kPa, và vùng giữa móng chỉ khoảng 150 kPa. Điều kiện $\sigma_{max} \le 1{,}2R$ đạt; nếu muốn chặt hơn thì tăng bề rộng $B$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Dùng tải tính toán của ETABS đúng tổ hợp</b>, nhưng so với $R$ phải đổi về tiêu chuẩn (chia 1,15 theo cách của giảng viên). Quên bước chia làm sai kết luận về sức chịu tải.</li><li><b>Chiều dài móng băng cố định</b> theo nhà; muốn giảm ứng suất chỉ có cách tăng $B$.</li><li><b>Chiều cao tính thép bản móng</b>: lấy tại mép dầm, kể cả phần vát. Lấy chiều dày mép ngoài là quá thiên về an toàn; lấy trung bình cũng được.</li><li>Thép lớp dưới dầm không cần nhiều, thép lớp trên mới lớn; đừng bê nguyên thép của móng nhà khác sang.</li><li>Nhà có hồ sơ địa chất thật mà thiết kế sai với hồ sơ thì rắc rối lớn; nhà phố không có hồ sơ thì tính đúng quy trình và giữ cấu tạo dư một chút.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Thép chịu lực chính của bản móng (cánh) trong móng băng là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Thép ngang vuông góc dầm, đặt lớp dưới</label>
+<label><input type="radio" name="q1" value="b"> Thép dọc song song dầm, lớp trên</label>
+<label><input type="radio" name="q1" value="c"> Thép đai của dầm móng</label>
+<label><input type="radio" name="q1" value="d"> Thép cổ cột</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất đẩy lên làm cánh uốn như công xôn nên thép ngang lớp dưới chịu lực chính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Móng băng thông thường có cần kiểm tra xuyên thủng không?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Không cần vì có dầm móng cứng</label>
+<label><input type="radio" name="q2" value="b"> Luôn cần</label>
+<label><input type="radio" name="q2" value="c"> Chỉ cần khi có gió</label>
+<label><input type="radio" name="q2" value="d"> Chỉ cần khi nền tốt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Băng dài và có sườn nên bỏ qua xuyên thủng, trượt, lật.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Điều kiện áp lực lớn nhất dưới đáy móng được dùng trong bài:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $\sigma_{max} \le 1{,}2R$</label>
+<label><input type="radio" name="q3" value="b"> $\sigma_{max} \le 0{,}5R$</label>
+<label><input type="radio" name="q3" value="c"> $\sigma_{max} \le R/1{,}2$</label>
+<label><input type="radio" name="q3" value="d"> $\sigma_{max} \le 2R$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cùng với $\sigma_{tb} \le R$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn giảm áp lực đáy móng băng mà chiều dài không đổi được thì làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tăng bề rộng $B$</label>
+<label><input type="radio" name="q4" value="b"> Giảm số cột</label>
+<label><input type="radio" name="q4" value="c"> Giảm chiều cao dầm móng</label>
+<label><input type="radio" name="q4" value="d"> Bỏ lớp bê tông lót</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chiều dài bị nhà chốt; chỉ tăng được $B$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="153.9" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Áp lực ULS 177 kPa đổi về tiêu chuẩn bằng cách chia 1,15 (kPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$177/1{,}15 = 153{,}9$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="32" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Moment dải 1 m của cánh bản: $q = 151{,}4$ kPa, công xôn dài $c = 0{,}65$ m. $M$ (kN·m/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$151{,}4\cdot0{,}65^2/2 = 32{,}0$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.65" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ba cột tổng 2050 kN, $L = 9$ m, $R = 150$ kPa, $\gamma_{tb}h = 30$ kPa, hệ số 1,15. $B$ tối thiểu (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2050/1{,}15/(9\cdot120) = 1{,}65$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="400" data-tol="1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>$A_{s,min}$ (mm²/m) của dải bản dày 400 mm với $\mu_{min} = 0{,}1\%$, $b = 1000$ mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}001\cdot1000\cdot400 = 400$ mm²/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Móng băng gồm dầm móng và bản móng; thép gồm dọc dầm (lớp trên lớn, lớp dưới nhỏ), ngang bản (lớp dưới, chịu lực chính) và dọc phân bố.</li><li>Chọn $B$ sơ bộ từ $\sum N^{tc}/[L(R-\gamma_{tb}h)]$; chiều dài bị cố định nên chỉ tăng $B$ khi không thỏa.</li><li>Kiểm tra $\sigma_{tb} \le R$ và $\sigma_{max} \le 1{,}2R$ sau khi đổi ULS về tiêu chuẩn (chia 1,15); bỏ qua xuyên thủng, trượt, lật.</li><li>Tính thép: dầm từ moment SAFE hoặc móng cứng; bản móng lấy dải 1 m ngàm tại mép dầm và kiểm tra $A_{s,min}$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

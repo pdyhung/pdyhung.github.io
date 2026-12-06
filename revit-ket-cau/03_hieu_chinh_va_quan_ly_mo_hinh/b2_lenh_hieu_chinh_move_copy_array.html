@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lệnh hiệu chỉnh: Move, Copy, Array, Align, Trim · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch03_array.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Hiệu chỉnh và quản lý mô hình · Bài 2</div>
+<h1>Bài 2. Lệnh hiệu chỉnh: Move, Copy, Array, Align, Trim <span class="en">(Modify tools: Move, Copy, Array, Align, Trim)</span></h1>
+<p class="lead">Sao chép và dời đối tượng chính xác là kỹ năng dùng nhiều nhất khi dựng mô hình: từ vẽ nhanh hệ lưới trục đến nhân cột, dầm lên các tầng. Bài này học các lệnh hiệu chỉnh cơ bản và mô phỏng lệnh Array.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dùng Move, Copy, Rotate, Mirror, Align, Trim/Extend, Offset trong tab Modify.</li><li>Hiểu tùy chọn Constrain và Multiple của Move/Copy.</li><li>Dùng Array tuyến tính: Number, Move To 2nd / Last, Group and Associate.</li><li>Copy và dán cột, dầm, sàn lên tầng trên bằng Paste Aligned to Selected Levels.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Để vẽ hệ lưới trục 5 trục cách đều 3,6 m, bạn có thể vẽ từng trục rồi nhập từng khoảng cách, hoặc vẽ một trục rồi để Revit nhân thành 5 trục trong một lệnh. Lệnh nào đúng, và nhập con số nào cho "khoảng cách"? Câu hỏi đó chính là sự khác nhau giữa <b>2nd</b> và <b>Last</b>.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<table>
+<tr><th>Lệnh</th><th>Phím tắt mặc định</th><th>Công dụng</th></tr>
+<tr><td><b>Dời</b> <span class="en">(Move)</span></td><td><kbd>MV</kbd></td><td>Dời đối tượng; có Constrain (dóng thẳng), Disjoin (tách khỏi liên kết)</td></tr>
+<tr><td><b>Sao chép</b> <span class="en">(Copy)</span></td><td><kbd>CO</kbd> hoặc <kbd>CC</kbd></td><td>Copy; tùy chọn Multiple để copy liên tiếp nhiều lần</td></tr>
+<tr><td><b>Xoay</b> <span class="en">(Rotate)</span></td><td><kbd>RO</kbd></td><td>Xoay quanh tâm; có thể vừa xoay vừa copy</td></tr>
+<tr><td><b>Đối xứng</b> <span class="en">(Mirror)</span></td><td><kbd>MM</kbd> (chọn trục) / <kbd>DM</kbd> (vẽ trục)</td><td>Lấy đối xứng qua một trục</td></tr>
+<tr><td><b>Căn dóng</b> <span class="en">(Align)</span></td><td><kbd>AL</kbd></td><td>Click cạnh chuẩn rồi click cạnh của đối tượng cần dóng theo</td></tr>
+<tr><td><b>Cắt/kéo dài đến góc</b> <span class="en">(Trim/Extend to Corner)</span></td><td><kbd>TR</kbd></td><td>Click lần lượt hai cạnh để tạo giao nhau gọn tại góc</td></tr>
+<tr><td><b>Dời song song</b> <span class="en">(Offset)</span></td><td><kbd>OF</kbd></td><td>Tạo bản song song cách một khoảng nhập sẵn</td></tr>
+<tr><td><b>Mảng</b> <span class="en">(Array)</span></td><td><kbd>AR</kbd></td><td>Nhân đối tượng theo tuyến (Linear) hoặc quanh tâm (Radial)</td></tr>
+</table>
+<div class="box dinh-nghia">
+<div class="box-title">Array tuyến tính</div>
+<p>Trong lệnh <b>Array</b> <span class="en">(Array)</span> (kiểu Linear), ô <b>Number</b> là <b>tổng số</b> đối tượng sau lệnh, đã tính cả bản gốc (nên số bản mới là $n-1$). Ô <b>Move To</b> quyết định ý nghĩa của khoảng cách $d$ nhập vào:</p><ul><li><b>2nd</b>: $d$ là khoảng cách giữa hai bản liền kề. Bản cuối cách bản đầu $(n-1)\cdot d$.</li><li><b>Last</b>: $d$ là khoảng cách từ bản đầu đến bản cuối. Bước giữa hai bản liền kề là $d/(n-1)$.</li></ul><p>Tùy chọn <b>Group and Associate</b> gom các bản vào một <b>Group</b> để sửa số lượng sau này; có thể phá nhóm bằng <b>Ungroup</b>.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Copy nhiều lần và Constrain</div>
+<p>Copy: chọn đối tượng ▸ <kbd>CO</kbd> ▸ đánh dấu <b>Multiple</b> trên Options Bar ▸ click điểm gốc ▸ rê chuột theo phương muốn copy, gõ khoảng cách ▸ <kbd>Enter</kbd>; mỗi lần gõ thêm một bản. <b>Constrain</b> giữ bản sao chạy thẳng theo phương ngang hoặc dọc. Khác Array, mỗi bản Copy có thể cách nhau một khoảng khác nhau (nhịp 3,6 / 4,2 / 3,6 m).</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Sao chép lên tầng trên</div>
+<p>Chọn cột, dầm, sàn tầng 1 ▸ <kbd>Ctrl</kbd>+<kbd>C</kbd> ▸ tab <b>Modify</b> ▸ <b>Paste ▸ Aligned to Selected Levels</b> ▸ chọn <b>Level</b> đích. Sau khi dán, kiểm tra lại Base Level, Top Level và các Offset của cột, vì chiều cao tầng 2 có thể khác tầng 1.</p>
+</div>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b2_array_options.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b2_array_options.jpg" width="1280" height="723" loading="lazy" alt="Lệnh Array dạng tuyến tính: thanh Options có Number, Move To (2nd / Last) và Group and Associate" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Lệnh Array dạng tuyến tính: thanh Options có Number, Move To (2nd / Last) và Group and Associate <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 4, 38:19)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b2_array_ketqua.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b2_array_ketqua.jpg" width="1280" height="723" loading="lazy" alt="Kết quả Array: các bản sao cách đều và được gộp thành Model Group (Array Group 1)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Kết quả Array: các bản sao cách đều và được gộp thành Model Group (Array Group 1) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 4, 40:35)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b2_paste_aligned.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b2_paste_aligned.jpg" width="1280" height="723" loading="lazy" alt="Copy rồi Paste ▸ Aligned to Selected Levels: dán đối tượng lên các Level khác cùng vị trí" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Copy rồi Paste ▸ Aligned to Selected Levels: dán đối tượng lên các Level khác cùng vị trí <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 3, 43:08)</span></figcaption></figure>
+
+<h2>3. Khám phá: Array và Copy</h2>
+<div data-widget="ch03_array"  data-title="Mô phỏng Array và Copy Multiple" data-try="đặt Number = 4, d = 3600, Move To = 2nd rồi đổi sang Last và xem bước giữa hai bản; nhập Number = 5, Last, d = 14400; chuyển sang Copy với 3 bản sao cách nhau 4200."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Array 4 trục cách đều</div>
+<p>Vẽ trục 1 rồi Array ra 4 trục cách nhau 3600 mm. Nhập Number và d thế nào ở hai chế độ? Trục cuối cách trục đầu bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chế độ <b>2nd</b>: Number = 4, $d = 3600$. Trục cuối cách trục đầu $3\cdot 3600 = 10800$ mm.</p><p>Chế độ <b>Last</b>: Number = 4, $d = 10800$ (khoảng cách đầu–cuối). Bước $= 10800/3 = 3600$ mm. Hai cách cho cùng kết quả.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Nhập Last khi biết tổng chiều dài</div>
+<p>Cần 6 trục từ trục đầu đến trục cuối dài tổng 18000 mm, cách đều. Chọn Move To = Last. Bước giữa hai trục là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Number = 6, Last, $d = 18000$. Có $6-1 = 5$ khoảng nên bước $= 18000/5 = 3600$ mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dùng Copy khi các nhịp không bằng nhau</div>
+<p>Hệ trục 1–4 có nhịp 3,6 / 4,2 / 3,6 m. Có dùng Array được không? Vị trí các trục so với trục 1?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không dùng Array vì nhịp không đều. Dùng <b>Copy</b> với <b>Multiple</b>, gõ lần lượt 3600, 4200, 3600. Vị trí các trục: $0;\ 3600;\ 7800;\ 11400$ mm. Sau khi copy, kiểm tra bằng kích thước tạm (temporary dimension).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Move và Align</div>
+<p>Cột C1 lệch tim lưới 300 mm theo x và 400 mm theo y. Dời về đúng tim bằng Move: khoảng cách dời thực là bao nhiêu? Sau đó cột C2 220×300 cần dóng mặt ngoài trùng với mặt ngoài cột C1 220 theo phương cạnh dài: dùng Align thì cột nhích bao nhiêu mm (hai cột chung tim)?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dời: $\sqrt{300^2 + 400^2} = 500$ mm (có thể gõ trực tiếp hai thành phần hoặc dùng kích thước tạm).</p><p>Align: nếu hai cột chung tim thì mỗi bên của cột C2 nhô hơn C1 một đoạn $(300 - 220)/2 = 40$ mm; dóng cạnh C2 vào cạnh C1 thì cột nhích $40$ mm theo phương đó (đồng thời tim cột lệch đi nên cần kiểm tra lại vị trí tim).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Number của Array gồm cả bản gốc</b>: muốn có thêm 4 bản thì nhập 5.</li><li>Quên đổi <b>Move To</b> giữa 2nd và Last khiến khoảng cách lệch gấp nhiều lần.</li><li>Phím tắt trên là mặc định; có thể đổi trong <b class="menu">View ▸ User Interface ▸ Keyboard Shortcuts</b> (xem Bài 4).</li><li>Dán lên tầng khác bằng Paste Aligned xong phải kiểm tra chiều cao cột (Top Level, Offset).</li><li>Ở các phiên bản khác nhau, vị trí nút trên Options Bar có thể chút khác; tên lệnh không đổi.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ô Number trong lệnh Array (Linear) tính:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Cả bản gốc</label>
+<label><input type="radio" name="q1" value="b"> Không tính bản gốc</label>
+<label><input type="radio" name="q1" value="c"> Chỉ số bản sao nằm bên phải</label>
+<label><input type="radio" name="q1" value="d"> Số nhóm (Group)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Number là tổng số đối tượng sau lệnh, đã tính cả bản gốc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phím tắt mặc định của lệnh Align là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> AL</label>
+<label><input type="radio" name="q2" value="b"> AR</label>
+<label><input type="radio" name="q2" value="c"> MM</label>
+<label><input type="radio" name="q2" value="d"> TR</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>AL = Align; AR = Array; MM = Mirror pick axis; TR = Trim/Extend to Corner.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Với Move To = 2nd, giá trị nhập d là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Khoảng cách giữa hai bản liền kề</label>
+<label><input type="radio" name="q3" value="b"> Khoảng cách đầu–cuối</label>
+<label><input type="radio" name="q3" value="c"> Số bản sao</label>
+<label><input type="radio" name="q3" value="d"> Góc xoay</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>2nd: bước giữa hai bản liền kề.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn copy ba trục với ba khoảng cách khác nhau (3600, 4200, 3600) thì nên dùng:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Copy với Multiple</label>
+<label><input type="radio" name="q4" value="b"> Array 2nd</label>
+<label><input type="radio" name="q4" value="c"> Array Last</label>
+<label><input type="radio" name="q4" value="d"> Mirror</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Array chỉ tạo bước đều; khác nhịp thì dùng Copy Multiple.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="27000" data-tol="0">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Array: Number = 7, Move To = 2nd, d = 4500 mm. Khoảng cách từ bản đầu đến bản cuối (mm) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(7-1)\cdot 4500 = 27000$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3600" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Array: Number = 5, Move To = Last, d = 14400 mm. Bước giữa hai bản liền kề (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$14400/(5-1) = 3600$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12600" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Copy Multiple 3 lần, mỗi lần cách bản trước 4200 mm. Bản cuối cách bản gốc bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\cdot 4200 = 12600$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Array: Number = 8. Số đối tượng MỚI được tạo thêm (không kể bản gốc) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>8 − 1 = 7.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Move, Copy, Rotate, Mirror, Align, Trim, Offset: chọn trước hoặc gọi lệnh trước đều được; Esc để thoát.</li><li>Array Linear: Number gồm cả bản gốc; 2nd = bước giữa hai bản; Last = tổng khoảng từ đầu đến cuối.</li><li>Nhịp không đều thì dùng Copy Multiple, nhập từng khoảng cách.</li><li>Copy lên tầng trên bằng Paste Aligned to Selected Levels rồi kiểm tra Base/Top Level.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

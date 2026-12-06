@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single part drawing và Multi drawing · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch09_single_part.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Bản vẽ chế tạo (Shop drawing) · Bài 4</div>
+<h1>Bài 4. Single part drawing và Multi drawing <span class="en">(Single part drawing and multi drawing)</span></h1>
+<p class="lead">Một cột có thể có vài chục bản mã, mỗi tấm do thợ cắt và đột riêng. Bài này tách từng bản mã thành bản vẽ single part (SG 1-10), tính phôi và khối lượng, rồi dùng multi drawing để sinh hàng loạt bản vẽ trong một lần.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo bản vẽ single part từ bản mã, bản đế và sườn; nạp thuộc tính @SG 1-10.</li><li>Đọc kích thước phôi, vị trí lỗ và tính khối lượng, diện tích của một tấm thép.</li><li>Dùng Create multi-drawing để tạo nhiều bản vẽ cùng loại một lượt.</li><li>Biết bộ thuộc tính @SBC_* của nhà xưởng BT-02 và vì sao mỗi mark chỉ cần một bản vẽ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong bản vẽ assembly, bản đế chân cột chỉ là một nét nhỏ ở tỷ lệ 1:25. Người thợ cắt tấm không cần xem cả cột; họ cần một tờ giấy ghi rõ "PL16, 180 × 360, 4 lỗ Ø26, vị trí lỗ thế này". Đó là bản vẽ <b>single part</b>. Nhưng nếu BT-01 có 18 tấm bản mã giống nhau, ta chỉ cần <i>một</i> bản vẽ cho cả 18 tấm.</p>
+<p>Câu hỏi gợi mở: <i>vì sao Tekla chỉ cần một bản vẽ cho nhiều tấm giống nhau, và điều kiện để chúng "giống nhau" là gì?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Single part drawing</div>
+<p><b>Bản vẽ part đơn</b> <span class="en">(single part drawing)</span> là bản vẽ của <b>một part</b> (tấm hoặc thanh) với kích thước phôi, vị trí lỗ, bolt mark và mã part. Tekla tạo một bản vẽ cho mỗi <b>mã part</b> (mark). Các part giống nhau (cùng mark từ bước đánh số, Chương 7) dùng chung một bản vẽ; số lượng nằm trong bảng khối lượng.</p>
+</div>
+<h3>Tạo bản vẽ single part (thuộc tính @SG 1-10)</h3>
+<ol>
+<li>Chọn bản mã (ví dụ bản đế chân cột): chuột phải ▸ <b>Create single part drawing</b>.</li>
+<li>Mở bản vẽ bằng <kbd>Ctrl</kbd>+<kbd>L</kbd>. Xóa <b>Top view</b> nếu không cần, chỉ giữ view cần.</li>
+<li>Nhấp đúp vùng trống ▸ đặt tên thuộc tính <b>SG 1-10</b> (tỷ lệ 1:10; tệp <code>@SG 1-10.vi</code>); sang <b>Label</b> tắt dấu tích A1; Modify ▸ Save ▸ Apply ▸ OK.</li>
+<li>Ghi mark bản mã bằng chuột phải ▸ Add mark; dim lại theo kiểu Việt Nam (Bài 3); làm tương tự các bản mã còn lại và sườn tăng cứng.</li>
+</ol>
+<p>Các thuộc tính @PM, @BM, @DIM, @DUONG NET đã lưu dùng lại nguyên cho single part. Nên hoàn chỉnh một single part rồi Clone sang tấm khác (Bài 5).</p>
+<h3>Đọc thông tin trên bản vẽ single part</h3>
+<table>
+<tr><th>Thông tin</th><th>Ví dụ BT-01</th><th>Dùng để</th></tr>
+<tr><td>Phôi</td><td>PL16X180X360</td><td>Cắt tấm thép (kích thước phôi)</td></tr>
+<tr><td>Vị trí lỗ</td><td>30-70-80-80-70-30 (dài 360); 15-25-100-25-15 (rộng 180)</td><td>Đột lỗ, kiểm tra khoảng cách</td></tr>
+<tr><td>Bolt mark</td><td>4D26</td><td>Số lỗ và đường kính lỗ</td></tr>
+<tr><td>Khối lượng, diện tích</td><td>Khối lượng 1 tấm (trừ lỗ)</td><td>Báo giá, tính sơn, chọn thép tấm</td></tr>
+</table>
+<p>Với tấm dày $t$ (mm), rộng $W$, dài $L$ (mm) và $n$ lỗ đường kính $d_h$, khối lượng một tấm là</p>
+<p>$$m = \left(W\,L - n\,\dfrac{\pi d_h^{2}}{4}\right) t \cdot 7850 \cdot 10^{-9}\ \text{(kg)}.$$</p>
+<p>Dư cắt mỗi cạnh theo quy định của từng công ty (một số xưởng cắt dư 10, 15 hoặc 5 mm); hỏi xưởng trước khi chọn.</p>
+<p>Khi ghi kích thước phôi cần cộng thêm dư cắt này: với bản đế PL16 × 180 × 360 mà xưởng quy định dư 10 mm mỗi cạnh thì phôi để cắt là $(180 + 2 \cdot 10) \times (360 + 2 \cdot 10) = 200 \times 380$ mm; nếu xưởng quy định 15 mm thì $210 \times 390$ mm. Con số 10 hay 15 mm là quy định của từng xưởng, không phải chuẩn của Tekla, nên phải hỏi trước khi ghi phôi lên bản vẽ.</p>
+<h3>Create multi-drawing</h3>
+<p>Dùng khi cần tạo nhiều bản vẽ cùng loại trong một lần: <b class="menu">Drawings &amp; reports ▸ Create multi-drawing</b>. Ví dụ ở GA: sau khi mở các view mặt đứng trục 1, 2, 3 và B, vào Create multi-drawing, chọn kiểu <b>GA</b>, chọn 4 view rồi <b>Open and Create</b>; Tekla ra 4 bản vẽ, các thuộc tính đã lưu (@GA 1-75, @DIM, @PM, @DUONG NET, @GRID) được áp ngay, chỉ cần kéo gọn dim và mark, xóa mark thừa bằng <kbd>Delete</kbd>.</p>
+<p>Với nhà xưởng BT-02, bộ @SBC_* gồm assembly 1-10 và 1-20, single part 1-10 và các thuộc tính multi: <code>@SBC_MULTI.md</code> và <code>@SEICO_A2_MULTISINGLEPART.mdl</code> xếp nhiều single part lên một tờ A2 với layout <code>SBC_MULTI</code> (có ký hiệu đô la đứng trước), khung tên <code>@SBC-A2.tpl</code>, bảng <code>@SBC_assembly_part_list.tpl</code>.</p>
+
+<h2>3. Khám phá: bản vẽ single part và khối lượng tấm</h2>
+<div data-widget="ch09_single_part" data-preset="bd300" data-title="Single part: phôi, lỗ, khối lượng" data-try="chọn lần lượt ba mẫu bản đế H300, bản đế H350, bản mã 144 và đọc khối lượng; gõ số lượng 6, 3, 18; đổi dày 16 sang 20 hoặc đường kính lỗ 26 sang 30 rồi Enter; đặt dư cắt 5 mm để xem phôi để cắt; kéo bước lỗ xuống 40 để thấy cảnh báo bước lỗ nhỏ hơn 3d."></div>
+<p>Quan sát: bản đế H300 có 4 lỗ Ø26 nên nhẹ hơn tấm đặc $180 \times 360 \times 16$ khoảng 0,27 kg. Phần kiểm tra lỗ dùng quy tắc mép lỗ ≥ 1,5d và bước lỗ ≥ 3d (d là đường kính bu lông).</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Single part cho bản đế H300</div>
+<p>Tạo bản vẽ single part của bản đế PL-180X360X16 (4 lỗ Ø26) và đọc khối lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chọn bản đế chân cột SC-1 ▸ chuột phải ▸ <b>Create single part drawing</b>.</li>
+<li>Ctrl+L ▸ mở bản vẽ; xóa Top view; nạp <b>SG 1-10</b>, tắt Label A1; Modify ▸ Save.</li>
+<li>Dim lại: ngang 30-70-80-80-70-30 (tổng 360), dọc 15-25-100-25-15 (tổng 180); bolt mark <b>4D26</b>; ghi <b>PL16</b>.</li>
+</ol><p>Khối lượng: $\left(180 \cdot 360 - 4 \cdot \dfrac{\pi \cdot 26^2}{4}\right) \cdot 16 \cdot 7850 \cdot 10^{-9} \approx 7.87$ kg. Sáu bản đế H300 (BT-01) nặng 47.23 kg.</p><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l4_menu_single_part.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l4_menu_single_part.jpg" alt="Menu chuột phải trên hình bản đế: dòng Create single-part views (đang sáng)" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Menu chuột phải trên hình bản đế: dòng Create single-part views (đang sáng) <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l4_single_part.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l4_single_part.jpg" alt="Single part view của bản đế P16-1, tỷ lệ 1:10, 4 lỗ ghi 4 D 26. Trong video giảng viên chia dim ngang 100-160-100, còn bài chia 30-70-80-80-70-30; tổng cùng bằng 360" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Single part view của bản đế P16-1, tỷ lệ 1:10, 4 lỗ ghi 4 D 26. Trong video giảng viên chia dim ngang 100-160-100, còn bài chia 30-70-80-80-70-30; tổng cùng bằng 360 <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l4_tong_the_sp.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l4_tong_the_sp.jpg" alt="Tờ A3 sau khi có nhiều view: hai hình cột, mặt cắt A-A, B-B và các single part view, cùng bảng khối lượng và khung tên bên phải" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Tờ A3 sau khi có nhiều view: hai hình cột, mặt cắt A-A, B-B và các single part view, cùng bảng khối lượng và khung tên bên phải <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tại sao 18 bản mã chỉ có một bản vẽ</div>
+<p>BT-01 có 18 bản mã PL-140X260X10 (6 lỗ Ø22). Cần bao nhiêu bản vẽ single part và các thông số của chúng là gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Các bản mã cùng profile, cùng lỗ và cùng chi tiết nên đã nhận cùng một mark khi đánh số: chỉ cần <b>1 bản vẽ</b>, bảng khối lượng ghi số lượng 18.</p>
+<p>Khối lượng một tấm: $(140 \cdot 260 - 6 \cdot \dfrac{\pi \cdot 22^2}{4}) \cdot 10 \cdot 7850 \cdot 10^{-9} \approx 2.68$ kg; cả 18 tấm: 48.21 kg. Kiểm tra khoảng cách đứng: $65 + 60 + 60 + 75 = 260$ và ngang $40 + 30 + 30 + 40 = 140$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dư cắt và số tấm cắt từ thép tấm</div>
+<p>Tấm thép PL10 khổ 1500 × 6000 mm. Cắt bản mã 140 × 260 có dư 5 mm mỗi cạnh (phôi 150 × 270). Cắt được tối đa bao nhiêu tấm theo hàng ngang dọc? Đủ cho 18 bản mã không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Theo chiều 1500: $\lfloor 1500/150 \rfloor = 10$. Theo chiều 6000: $\lfloor 6000/270 \rfloor = 22$. Tổng $10 \times 22 = 220$ tấm, vượt xa 18. Chỉ cần 1 tấm thép khổ này (thực tế còn tùy cách xếp và loại phế liệu của xưởng).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Create multi-drawing mặt đứng GA</div>
+<p>Tạo một lượt mặt đứng trục 1, 2, 3 và trục B của BT-01.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở lần lượt các view mặt đứng trục 1, 2, 3 và B (xem Chương 2).</li>
+<li><b>Drawings &amp; reports ▸ Create multi-drawing</b>; chọn kiểu <b>GA</b>.</li>
+<li>Chọn 4 view ▸ <b>Open and Create</b>.</li>
+<li>Kéo gọn dim, mark; xóa mark thừa ở phía dưới (chọn ▸ Delete), chỉ để mark phía trên.</li>
+</ol><p>Kết quả: 4 bản vẽ GA với thuộc tính đã lưu, tiết kiệm bốn lần tạo thủ công.</p><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l4_multi_dialog.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l4_multi_dialog.jpg" alt="Hộp thoại Create General Arrangement Drawing: danh sách view (3d, Grid 1, 2, 3, A, B, C, Plan +3.00, +6.00, +0.00) và tùy chọn All selected views to one drawing; trong video giảng viên tạo GA từ danh sách này" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Create General Arrangement Drawing: danh sách view (3d, Grid 1, 2, 3, A, B, C, Plan +3.00, +6.00, +0.00) và tùy chọn All selected views to one drawing; trong video giảng viên tạo GA từ danh sách này <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l4_multi_ket_qua.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l4_multi_ket_qua.jpg" alt="Kết quả tạo GA: một tờ gồm hình 3D và ba mặt bằng, kèm khung tên" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Kết quả tạo GA: một tờ gồm hình 3D và ba mặt bằng, kèm khung tên <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Phải đánh số trước (Chương 7); chưa đánh số thì tấm giống nhau không chung mark và Tekla tạo nhiều bản vẽ thừa.</li>
+<li>Single part cần tắt Label A1 như mặt cắt, nếu không view thừa thuộc tính view khác.</li>
+<li>Khối lượng và diện tích trong Tekla đã trừ lỗ; tính tay phải trừ lỗ cho khớp.</li>
+<li>Dư cắt (10 hoặc 15 mm mỗi cạnh) do quy định của xưởng; cộng vào kích thước phôi và ghi rõ khi giao thợ.</li>
+<li>Sau Create multi-drawing luôn kiểm tra mark, dim bị chồng; kéo gọn rồi mới in.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Bản vẽ single part dùng chủ yếu để:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Lắp dựng tại công trường</label>
+<label><input type="radio" name="q1" value="b"> Cắt phôi và đột lỗ một tấm thép</label>
+<label><input type="radio" name="q1" value="c"> Kiểm tra va chạm</label>
+<label><input type="radio" name="q1" value="d"> Xuất báo cáo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Single part là bản vẽ gia công từng tấm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tên thuộc tính single part của khóa là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> @AS 1-25</label>
+<label><input type="radio" name="q2" value="b"> @SG 1-10</label>
+<label><input type="radio" name="q2" value="c"> @MC 1-10</label>
+<label><input type="radio" name="q2" value="d"> @GA 1-75</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>@SG 1-10 (single part, tỷ lệ 1:10).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh tạo nhiều bản vẽ GA cùng lúc nằm ở tab:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Steel</label>
+<label><input type="radio" name="q3" value="b"> Drawings &amp; reports ▸ Create multi-drawing</label>
+<label><input type="radio" name="q3" value="c"> View ▸ Fit work area</label>
+<label><input type="radio" name="q3" value="d"> File ▸ Export</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Create multi-drawing, chọn kiểu GA rồi Open and Create.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao 18 bản mã giống nhau chỉ cần một bản vẽ single part?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tekla bỏ bớt bản vẽ</label>
+<label><input type="radio" name="q4" value="b"> Chúng chung một mark sau khi đánh số</label>
+<label><input type="radio" name="q4" value="c"> Do khổ giấy A3</label>
+<label><input type="radio" name="q4" value="d"> Do tỷ lệ 1:10</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cùng mark thì dùng chung bản vẽ, số lượng ở bảng khối lượng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng một tấm trong Tekla khác tính "đặc" ở chỗ:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Cộng thêm hàn</label>
+<label><input type="radio" name="q5" value="b"> Đã trừ lỗ khoan</label>
+<label><input type="radio" name="q5" value="c"> Nhân hệ số 1,05</label>
+<label><input type="radio" name="q5" value="d"> Không tính bề dày</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lỗ bị trừ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.87" data-tol="0.03">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng (kg) của một bản đế PL-180X360X16 có 4 lỗ Ø26, làm tròn 2 chữ số?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tính theo công thức: 7.87 kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12.86" data-tol="0.03">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khối lượng (kg) của một bản đế PL-255X410X16 có 4 lỗ Ø26 (bản đế H350), làm tròn 2 chữ số?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(255 \cdot 410 - 4\pi \cdot 26^2/4) \cdot 16 \cdot 7850 \cdot 10^{-9} \approx 12.86$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="48.2" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Khối lượng (kg) của 18 bản mã PL-140X260X10 (mỗi tấm 6 lỗ Ø22), làm tròn 1 chữ số?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Một tấm ≈ 2.68 kg; 18 tấm ≈ 48.21 kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Single part drawing: chọn part ▸ Create single part drawing; nạp @SG 1-10, xóa Top view, tắt Label A1, dim lại kiểu Việt Nam.</li><li>Mỗi mark chỉ một bản vẽ; số lượng nằm trong bảng khối lượng, cho nên phải đánh số trước.</li><li>Khối lượng tấm = (W·L − n·πd²/4)·t·7850·10⁻⁹; dư cắt theo quy định của xưởng.</li><li>Create multi-drawing sinh nhiều bản vẽ cùng loại một lượt (GA mặt đứng, bộ @SBC_* của BT-02 cho assembly, single part, multi A2).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

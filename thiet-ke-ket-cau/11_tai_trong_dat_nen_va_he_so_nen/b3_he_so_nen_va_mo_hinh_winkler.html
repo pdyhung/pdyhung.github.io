@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ số nền và mô hình Winkler · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch11_winkler.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Tải trọng, đất nền và hệ số nền · Bài 3</div>
+<h1>Bài 3. Hệ số nền và mô hình Winkler <span class="en">(Subgrade modulus and the Winkler model)</span></h1>
+<p class="lead">Móng cứng cho kết quả tính tay nhanh nhưng không cho biết móng lún bao nhiêu và lực phân bố ra sao. Muốn mô hình bản móng, dầm móng trong SAFE hay ETABS, đất được thay bằng các lò xo. Độ cứng của lò xo đó là hệ số nền. Bài này nói rõ ba loại hệ số nền, ý nghĩa của đơn vị, cách ước lượng sơ bộ và vì sao nội lực ít nhạy với giá trị của nó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt ba loại hệ số nền: lò xo điểm (kN/m), lò xo đường (kN/m²), lò xo diện tích (kN/m³) và hiểu ý nghĩa vật lý của đơn vị.</li><li>Nêu được mô hình Winkler $p = K_s\,s$, giới hạn của nó (đàn hồi, không kể dẻo) và vì sao vẫn dùng.</li><li>Ước lượng $K_s = R_{tc}/s$ với độ lún giả định 1 cm; biết giá trị gợi ý khi chưa có hồ sơ địa chất.</li><li>Quy đổi $K_s$ sang lò xo đường, lò xo điểm; nhận ra nội lực hội tụ khi $K_s$ thay đổi.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Giả sử mô hình phía trên đã xong, bạn cần tính móng bè hay móng băng. Nếu ai đó đưa cho bạn hệ số nền, chỉ việc gán vào móng rồi chạy, bạn nhẹ nhõm biết bao. Nhưng ở Việt Nam chính bạn phải tìm con số đó. Giảng viên nói thẳng ngay đầu bài: <b>đừng mong tìm ra hệ số nền chính xác</b>. Vậy tại sao còn dùng? Vì kết quả "gần thực tế hơn" móng cứng, và kinh nghiệm cho thấy nội lực ít nhạy với nó. Bài này chỉ rõ cách dùng đúng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Ý nghĩa và ba loại hệ số nền</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Hệ số nền</div>
+<p><b>Hệ số nền</b> <span class="en">(coefficient of subgrade reaction)</span> (<b>độ cứng lò xo nền</b> <span class="en">(subgrade spring stiffness)</span>) là lực cần để nền lún một đơn vị chuyển vị. Ví dụ lò xo có độ cứng $1000$ kN/m nghĩa là lực $1000$ kN đặt xuống làm nó lún $1$ m (lực $1$ kN làm lún $1$ mm).</p>
+</div>
+<table>
+<tr><th>Loại</th><th>Ký hiệu trong ETABS/SAFE</th><th>Đơn vị</th><th>Dùng cho</th><th>Ý nghĩa</th></tr>
+<tr><td>Điểm</td><td>Point spring</td><td>kN/m (hoặc kN/mm)</td><td>đầu cọc, móng cọc</td><td>$K = P/s$: lực tập trung chia cho độ lún</td></tr>
+<tr><td>Đường</td><td>Line spring</td><td>kN/m² (kN/m trên mỗi m dài)</td><td>dầm móng, móng băng</td><td>$K_l$: tải trên 1 m dài làm lún 1 m</td></tr>
+<tr><td>Diện tích</td><td>Area spring / Soil Subgrade</td><td>kN/m³</td><td>móng đơn, móng bè</td><td>$K_s = p/s$: áp lực làm lún 1 m</td></tr>
+</table>
+<p>Trong ba loại, <b>diện tích có sai số lớn nhất</b>, vì diện tích càng lớn thì giả thiết "mỗi điểm một lò xo độc lập" càng xa thực tế. Cách giảm sai số là chia nhỏ vùng đất; nhưng nhiều khi chia nhỏ ra kết quả vẫn y chang, nên đừng tốn thời gian vô ích.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f02_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f02_02m20s.jpg" loading="lazy" alt="Trang giáo trình có hình các lò xo Winkler đỡ bản móng (mép trên) và ghi chú tay của giảng viên: K = P/S (kN/m) là lò xo điểm cho cọc; K = kN/m² là lò xo đường cho móng băng; K = kN/m³ là lò xo diện tích cho bè và móng đơn." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Trang giáo trình có hình các lò xo Winkler đỡ bản móng (mép trên) và ghi chú tay của giảng viên: K = P/S (kN/m) là lò xo điểm cho cọc; K = kN/m² là lò xo đường cho móng băng; K = kN/m³ là lò xo diện tích cho bè và móng đơn. <i>(Ảnh chụp từ video f02, phút 2:20)</i></figcaption></figure>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f02_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f02_04m20s.jpg" loading="lazy" alt="Hộp thoại Line Spring Property Data của SAFE: nhập Property Name, độ cứng Vertical (Linear) theo kN/mm/mm. Giá trị lò xo đường đổi từ kN/m² sang kN/mm/mm trước khi nhập." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Line Spring Property Data của SAFE: nhập Property Name, độ cứng Vertical (Linear) theo kN/mm/mm. Giá trị lò xo đường đổi từ kN/m² sang kN/mm/mm trước khi nhập. <i>(Ảnh chụp từ video f02, phút 4:20)</i></figcaption></figure>
+
+<h3>2.2 Mô hình Winkler và giới hạn</h3>
+<p>Mô hình <b>Winkler</b> <span class="en">(Winkler foundation)</span>: đất là hàng lò xo đàn hồi tuyến tính độc lập, áp lực tại mỗi điểm tỉ lệ với độ lún tại điểm đó: $$p = K_s\,s$$ Mọi hệ số nền ta dùng đều <b>nằm trong miền đàn hồi</b>: tải bỏ đi thì lún phục hồi, như miếng mút lau bảng. Cây thép mỏng uốn quá giới hạn thì không trở lại (chảy dẻo). Nền đất thật có cả đàn hồi lẫn biến dạng dẻo và lún không hồi lại: nhà xây 10 năm lún 1 m rồi tự nâng lên 1 m là điều không có. Nên mô hình Winkler "không chính xác", nhưng đúng hơn móng cứng, vì cho biết điểm nào lún nhiều, điểm nào ít, và nội lực tương ứng.</p>
+<p>Ở các nước tiên tiến, đơn vị địa kỹ thuật tính hệ số nền rồi giao cho kỹ sư kết cấu gắn vào mô hình. Ở Việt Nam kỹ sư kết cấu thường tự tính, nên cần hiểu rõ nguồn gốc con số.</p>
+
+<h3>2.3 Hệ số nền hội tụ</h3>
+<p>Nhận xét quan trọng của giảng viên: nội lực phụ thuộc vào $K_s$ như một hàm <b>hội tụ</b>. Tăng $K_s$ từ 1000 lên 1500 hay 2000, nội lực gần như không đổi; tăng đến 10000 – 15000 chỉ đổi chút; đến cỡ một tỷ thì không thay đổi nữa. Vì vậy sai lệch 20 – 50% của $K_s$ chỉ làm nội lực lệch vài phần trăm, miễn là cùng bậc độ lớn. Phần khám phá bên dưới cho bạn tự kiểm tra bằng dầm móng trên nền Winkler.</p>
+
+<h3>2.4 Ước lượng sơ bộ $K_s$</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Công thức ước lượng</div>
+<p>$$K_s = \dfrac{R_{tc}}{s}$$ $R_{tc}$ là cường độ tiêu chuẩn của nền (bài 4), $s$ là độ lún giả định trong miền đàn hồi. Ngoài nước thường lấy $s = 1$ inch (khoảng 2,5 cm); giảng viên lấy $s = 1$ cm, tức $K_s = R_{tc}/0{,}01$.</p>
+</div>
+<p>Khi <b>không có hồ sơ địa chất</b> (nhà phố 2 – 3 tầng, nền đã có nhà xung quanh đứng vững trên móng nông): $R_{tc}$ có thể đạt 100 – 200 kPa; giảng viên lấy giữa khoảng, <b>móng băng 150 kPa</b> (cứng, dài) và <b>móng đơn 120 – 150 kPa</b>, cho $K_s = 15000$ kN/m³ và 12000 – 15000 kN/m³. Nếu $R_{tc}$ lớn hơn 200, 300, 400, 500 kPa thì đó là nền đá hay đất rất tốt. Nhà 5 – 6 tầng không nên làm bè khi chưa có hồ sơ địa chất để tính $R_{tc}$.</p>
+<p>Khi <b>có hồ sơ địa chất</b>, $R_{tc}$ tính theo TCVN 9362:2012 (bài 4). Ví dụ bảng tính của khóa cho $R_{tc} = 387{,}98$ kPa nên $K_z = 38798$ kN/m³; với dữ liệu khác $R_{tc} = 352{,}34$ kPa cho $K_z = 35234$ kN/m³.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f03_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f03_02m20s.jpg" loading="lazy" alt="Bảng tính Mathcad Sức chịu tải đất nền: hệ số m1 = 1,3, m2 = 1,1, ktc = 1; A = 1,287, B = 6,147, D = 8,396; R_tc = 352,337 kPa; ngay bên dưới là hệ số nền K_z = R_tc / 1 cm = 35233,7 kN/m³ (tính bằng cách chia cho độ lún giả định 1 cm)." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng tính Mathcad Sức chịu tải đất nền: hệ số m1 = 1,3, m2 = 1,1, ktc = 1; A = 1,287, B = 6,147, D = 8,396; R_tc = 352,337 kPa; ngay bên dưới là hệ số nền K_z = R_tc / 1 cm = 35233,7 kN/m³ (tính bằng cách chia cho độ lún giả định 1 cm). <i>(Ảnh chụp từ video f03, phút 2:20)</i></figcaption></figure>
+
+<h3>2.5 Hệ số nền từ độ lún thực tính</h3>
+<p>Cách thứ hai dùng cho bè nhà phố nhiều tầng: tính lún $S$ trước (chương 16), rồi $K_s = \sigma_{tb}/S$. Bảng tính móng bè của khóa có $\sigma_{tb} = 18{,}13$ T/m² và lún $S = 8{,}06$ cm nên $K_s = 18{,}13/0{,}0806 = 224{,}9$ T/m³ ≈ $2249$ kN/m³. Cách dùng $q_a/S$ với $q_a$ theo Bowles cho $10568$ kN/m³: lớn hơn gấp 4{,}7 lần. Hai kết quả cách nhau hàng bậc, minh chứng cho việc <b>không có con số "đúng", chỉ có con số hợp lý và nên kiểm tra độ nhạy</b>.</p>
+
+<h2>3. Khám phá: dầm móng trên nền Winkler</h2>
+<div data-widget="ch11_winkler"  data-title="Dầm móng băng 10 m dưới hai cột, nền là lò xo Winkler" data-try="đổi Ks từ 15000 lên 22500 rồi 5000 và xem mô men dương, áp lực nền thay đổi bao nhiêu phần trăm; đặt Ks = 1000 để dầm gần như móng cứng (so với đường nét đứt); đặt Ks rất lớn để thấy áp lực dồn xuống ngay dưới cột; hoặc nhập R và s để Ks tự cập nhật."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ks khi chưa có hồ sơ địa chất</div>
+<p>Nhà phố 3 tầng, nền cát đã có nhà xung quanh đứng vững. Lấy $R_{tc} = 150$ kPa, $s = 1$ cm cho móng băng. Tính $K_s$ và độ lún của vùng chịu áp lực $120$ kPa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_s = 150/0{,}01 = 15000$ kN/m³. Độ lún $s = p/K_s = 120/15000 = 8$ mm. Móng đơn lấy $R_{tc} = 120$ kPa thì $K_s = 12000$ kN/m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đổi sang lò xo đường, lò xo điểm và đơn vị SAFE</div>
+<p>Với $K_s = 15000$ kN/m³: (a) dầm móng bề rộng $b = 1{,}2$ m; (b) cột đỡ vùng nền $A = 2{,}0$ m²; (c) nhập SAFE theo kN/mm. Tìm $K_l$, $K_{pt}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $K_l = K_s\cdot b = 15000\cdot1{,}2 = 18000$ kN/m² $= 0{,}018$ kN/mm/mm. (b) $K_{pt} = K_s\cdot A = 30000$ kN/m $= 30$ kN/mm. (c) Lò xo diện tích: $0{,}000015$ kN/mm³ (giảm $10^9$ lần từ kN/m³).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lò xo điểm cho cọc</div>
+<p>Cọc có sức chịu tải $Q_a = 420$ kN, độ lún giả định $10$ mm (xem chương 14). Tìm $K_z$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_z = 420/10 = 42$ kN/mm $= 42000$ kN/m. Loại lò xo là Point Spring; không dùng Soil Subgrade cho cọc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Ks từ hồ sơ địa chất và từ độ lún</div>
+<p>(a) Bảng tính cho $R_{tc} = 387{,}976$ kPa. (b) Bè có $\sigma_{tb} = 18{,}13$ T/m² và lún $8{,}06$ cm. Tính $K_s$ mỗi trường hợp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $K_s = 387{,}976/0{,}01 = 38797{,}6$ kN/m³. (b) $K_s = 18{,}13/0{,}0806 = 224{,}9$ T/m³ $\approx 2249$ kN/m³. Hai con số ứng với hai nền và hai cách tính khác nhau nên cách nhau nhiều; điều quan trọng là chọn đúng bậc độ lớn và kiểm tra độ nhạy.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Nội lực có nhạy với Ks không?</div>
+<p>Dầm móng 10 m, $b = 1$ m, $h = 0{,}6$ m, $E = 30000$ MPa, hai cột $600$ kN tại $x = 2{,}5$ và $7{,}5$ m. So mô men dương lớn nhất khi $K_s = 15000$ và $22500$ kN/m³ ($+50\%$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giải bằng phần tử hữu hạn dầm + lò xo (widget): $M^+ = 338{,}8$ kN·m ($K_s = 15000$) và $328{,}3$ kN·m ($K_s = 22500$): giảm chỉ $3{,}1$%. Áp lực nền lớn nhất tăng từ $127{,}4$ lên $129{,}7$ kPa. Độ lún lớn nhất $8{,}49$ mm khi $K_s = 15000$. Khi $K_s = 1000$ dầm gần như cứng, $M^+ = 371$ kN·m, sát giá trị móng cứng $375$ kN·m.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đọc kỹ đơn vị: lò xo điểm kN/m, lò xo đường kN/m² (kN/m trên mét dài), lò xo diện tích kN/m³. Nhập SAFE bằng kN/mm phải chia $10^3$ (điểm), $10^3$ (đường), $10^9$ (diện tích).</li><li>Độ lún giả định chỉ nằm trong miền đàn hồi, không phải độ lún cuối cùng của nhà; đừng đem so với giới hạn lún tuyệt đối 8 cm.</li><li>Cọc dùng lò xo điểm, bè và móng đơn dùng lò xo diện tích, móng băng dùng lò xo đường. Mỗi loại dùng đúng chỗ.</li><li>Nhìn tổng phản lực: kiểm tra $\sum R = \sum P$ sau khi chạy; sai chênh nhiều là nhập sai đơn vị.</li><li>Với nhà 5 – 6 tầng trở lên mà thiếu hồ sơ địa chất, không tự lấy $K_s$ gợi ý ở trên cho móng bè.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Đơn vị của hệ số nền dạng diện tích là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> kN/m</label>
+<label><input type="radio" name="q1" value="b"> kN/m³</label>
+<label><input type="radio" name="q1" value="c"> kN/m²</label>
+<label><input type="radio" name="q1" value="d"> kN·m</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Áp lực (kN/m²) chia cho độ lún (m).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cọc trong mô hình SAFE dùng loại lò xo nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> lò xo diện tích</label>
+<label><input type="radio" name="q2" value="b"> lò xo đường</label>
+<label><input type="radio" name="q2" value="c"> không cần lò xo</label>
+<label><input type="radio" name="q2" value="d"> lò xo điểm (Point Spring)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cọc truyền lực tập trung tại đầu cọc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Hạn chế chính của mô hình Winkler là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> chỉ mô tả nền đàn hồi, không kể biến dạng dẻo và lún không hồi</label>
+<label><input type="radio" name="q3" value="b"> luôn cho lún bằng 0</label>
+<label><input type="radio" name="q3" value="c"> không dùng được với kN</label>
+<label><input type="radio" name="q3" value="d"> chỉ dùng cho cọc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất thật có biến dạng dẻo; hệ số nền "không chính xác" nhưng đúng hơn móng cứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tăng $K_s$ từ 15000 lên 22500 kN/m³ thì mô men trong dầm móng thường:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> gấp đôi</label>
+<label><input type="radio" name="q4" value="b"> đổi dấu</label>
+<label><input type="radio" name="q4" value="c"> chỉ thay đổi vài phần trăm</label>
+<label><input type="radio" name="q4" value="d"> bằng 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ số nền hội tụ; mô men tính được giảm khoảng 3%.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20000" data-tol="1">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>$R_{tc} = 200$ kPa, độ lún giả định $1$ cm. $K_s$ (kN/m³)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$200/0{,}01 = 20000$ kN/m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5906" data-tol="2">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>$R_{tc} = 150$ kPa và độ lún giả định 1 inch ($2{,}54$ cm). $K_s$ (kN/m³)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$150/0{,}0254 = 5906$ kN/m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="14400" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>$K_s = 18000$ kN/m³, dầm móng $b = 0{,}8$ m. Lò xo đường $K_l$ (kN/m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$18000\cdot0{,}8 = 14400$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Áp lực nền $90$ kPa, $K_s = 15000$ kN/m³. Độ lún (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$90/15000 = 0{,}006$ m $= 6$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Hệ số nền là lực gây lún một đơn vị: điểm (kN/m, cọc), đường (kN/m², băng), diện tích (kN/m³, bè và đơn).</li><li>Mô hình Winkler chỉ đàn hồi, không chính xác nhưng đúng hơn móng cứng; nội lực hội tụ nên sai số vài chục phần trăm của $K_s$ ít ảnh hưởng.</li><li>Ước lượng $K_s = R_{tc}/s$ với $s = 1$ cm; không hồ sơ địa chất: $R_{tc}$ 100 – 200 kPa, băng 150, đơn 120 – 150.</li><li>Kiểm tra độ nhạy bằng cách chạy hai giá trị $K_s$ cách nhau 50%, và kiểm tra tổng phản lực.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

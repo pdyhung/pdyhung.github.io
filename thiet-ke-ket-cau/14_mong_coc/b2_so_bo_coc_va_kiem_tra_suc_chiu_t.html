@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ bộ cọc và kiểm tra sức chịu tải · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch14_phan_luc_coc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 14 · Móng cọc · Bài 2</div>
+<h1>Bài 2. Sơ bộ cọc và kiểm tra sức chịu tải <span class="en">(Preliminary piles and capacity check)</span></h1>
+<p class="lead">Biết một cọc chịu 420 kN, ta cần bao nhiêu cọc cho một chân cột 700 kN, bố trí thế nào cho đúng khoảng cách, rồi kiểm tra bằng mô hình SAFE trong đó mỗi cọc là một lò xo. Bài này chỉ tính trường hợp cọc đúng tâm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính số cọc sơ bộ $n_c = kN/Q_a$ với $k$ từ 1,0 đến 1,4, rồi chọn đài và bố trí cọc đúng khoảng cách ($\ge 3D$, $c \ge 0{,}7D$).</li><li>Mô hình móng cọc trong SAFE: vẽ điểm cọc, gán Point Spring $K_z = Q_a/\Delta$, $K_x = K_y = 10\%K_z$, chạy và đọc Reactions.</li><li>Kiểm tra phản lực đầu cọc theo tổ hợp ULS với $Q_a$ đã có hệ số an toàn, biết khi nào được tăng 20% (gió) và khi nào không.</li><li>Nắm quy trình 8 bước tính móng cọc, khác biệt đài cứng và đài mềm, và công thức phản lực cọc $P_i$.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở bài trước ta đã chọn được cọc ép 250 × 250 mm có $Q_a = 420$ kN. Chân cột cần đỡ là 700 kN. Một cọc không đủ; hai cọc thì đài kéo dài và dễ xoay; bốn cọc thì đài vuông đẹp nhưng có thừa không? Câu hỏi này được trả lời bằng ba việc: ước lượng số cọc, bố trí và kiểm tra bằng mô hình.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Quy trình tính móng cọc (8 bước)</h3>
+<ol>
+<li>Xác định số liệu cọc (loại, chiều dài, tiết diện); bước 1–3 lặp vòng với nhau vì chiều dài cọc, độ sâu đài và SCT ảnh hưởng lẫn nhau.</li>
+<li>Chọn độ sâu chôn đài.</li>
+<li>Xác định sức chịu tải của cọc (bài 1).</li>
+<li>Chọn chiều cao đài.</li>
+<li>Bố trí cọc (số cọc và khoảng cách).</li>
+<li>Kiểm tra chọc thủng cho đài cọc (bài 3).</li>
+<li>Tính thép cho đài (bài 3).</li>
+<li>Tính lún cho nhóm cọc (chương 15).</li>
+</ol>
+<h3>2.2 Đài cứng và đài mềm</h3>
+<p>Với đài đỡ tải $P$ trên 3 cọc: nếu giả thiết <b>đài cứng</b> (<b>đài tuyệt đối cứng</b> <span class="en">(rigid pile cap)</span>) thì phản lực ba cọc bằng nhau, $R_1 = R_2 = R_3 = P/3$; nếu đài <b>mềm</b> (<b>đài mềm</b> <span class="en">(flexible cap)</span>) thì tải tập trung ở cọc ngay dưới cột, $R_2 = P$, $R_1 = R_3 = 0$. Thực tế đài nhà phố dày 0,8–1,0 m rất cứng nên dùng giả thiết đài cứng; sơ đồ đài mềm không dùng.</p>
+<div class="box dinh-ly">
+<div class="box-title">Phản lực đầu cọc của đài cứng</div>
+<p>$$P_i = \dfrac{N + W}{n} \pm \dfrac{M_y\,x_i}{\sum x_i^2} \pm \dfrac{M_x\,y_i}{\sum y_i^2} \le Q_a$$</p><p>$N$: lực dọc chân cột; $W$: trọng lượng đài; $n$: số cọc; $M_x, M_y$: moment quy về tâm nhóm cọc; $x_i, y_i$: khoảng cách từ cọc $i$ đến trọng tâm nhóm; $Q_a$: SCT thiết kế của một cọc. Cọc lớn nhất phải thỏa $P_{max} \le Q_a$ và cọc nhỏ nhất phải không âm (nếu âm là cọc chịu nhổ, cần xét riêng).</p>
+</div>
+
+<h3>2.3 Số cọc sơ bộ</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f11_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f11_06m20s.jpg" loading="lazy" alt="Giảng viên viết phép tính số cọc sơ bộ: lấy tải cột nhân hệ số 1,4 rồi chia cho sức chịu tải một cọc 420 kN, kèm sơ đồ bố trí 5 cọc." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Giảng viên viết phép tính số cọc sơ bộ: lấy tải cột nhân hệ số 1,4 rồi chia cho sức chịu tải một cọc 420 kN, kèm sơ đồ bố trí 5 cọc. <i>(Ảnh chụp từ video f11, phút 6:20)</i></figcaption></figure>
+<p>$$n_c = \dfrac{k\,N}{Q_a}$$ $k$ là hệ số xét moment và độ lệch tâm, từ 1,0 đến 1,4: nhà nhỏ, tải nhỏ lấy thấp; nhà có moment lớn hoặc kết cấu thép lấy cao nhưng tối đa 1,4. Ví dụ $n_c = 1{,}4\times700/420 = 2{,}33$ nên làm 3 cọc (đài tam giác) hoặc 4 cọc. Khuyên: <b>đừng bố trí quá nhiều cọc</b> vì đài càng nhiều cọc càng phức tạp, tốn thép. Đài 3 cọc cực hơn về thép nên khóa chọn <b>đài 4 cọc</b> cho dễ bố trí thép và thi công.</p>
+
+<h3>2.4 Quy định khoảng cách và bố trí cọc</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f11_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f11_04m20s.jpg" loading="lazy" alt="Các sơ đồ bố trí cọc trong đài của tài liệu và các điều kiện khoảng cách viết bên dưới (c ≥ 0,7d; a, b ≥ 3d)." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Các sơ đồ bố trí cọc trong đài của tài liệu và các điều kiện khoảng cách viết bên dưới (c ≥ 0,7d; a, b ≥ 3d). <i>(Ảnh chụp từ video f11, phút 4:20)</i></figcaption></figure>
+<table>
+<tr><th>Loại cọc</th><th>Khoảng cách tim cọc tối thiểu</th></tr>
+<tr><td>Cọc ma sát, thẳng đứng</td><td>$3d$</td></tr>
+<tr><td>Cọc chống, thẳng đứng</td><td>$2d$</td></tr>
+<tr><td>Cọc có mở rộng đáy</td><td>1,5 lần đường kính mở rộng $D$, hoặc $D + 1$ (m)</td></tr>
+<tr><td>Cọc xiên: tại đáy đài / tại mũi cọc</td><td>$1{,}5d$ / $3d$</td></tr>
+</table>
+<p>Trong thực hành khóa lấy <b>tim cọc cách nhau 3D</b> ($D$ là cạnh hoặc đường kính cọc): bố trí 3D thì khỏi xét hiệu ứng nhóm cọc. Mép cọc đến mép đài $c \ge 0{,}7D$ (giảng viên thường lấy $c = 1D$). Điều kiện trong giáo trình: $c \ge 0{,}7d$; $2m \ge 3d$, $n^2 \ge (3d)^2 - m^2$; $a, b \ge 3d$, trong đó khoảng cách chéo giữa hai cọc cũng phải $\ge 3D$ và tính bằng định lý Pythagoras. Giáo trình có hình mẫu bố trí từ 1 đến 12 cọc (1 cọc, 2 cọc, tam giác 3 cọc, 4 cọc, 5, 6, ... 12 cọc lưới chữ nhật hoặc hình thoi).</p>
+
+<h3>2.5 Mô hình SAFE: cọc đúng tâm</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f11_10m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f11_10m20s.jpg" loading="lazy" alt="Hộp thoại Point Spring Property Data trong SAFE: nhập độ cứng lò xo Translation Z (Linear) cho cọc, các hướng còn lại để bằng 0." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Point Spring Property Data trong SAFE: nhập độ cứng lò xo Translation Z (Linear) cho cọc, các hướng còn lại để bằng 0. <i>(Ảnh chụp từ video f11, phút 10:20)</i></figcaption></figure>
+<p>Cọc đúng tâm nghĩa là tâm cột và tâm nhóm cọc trùng nhau. Đầu vào là $Q_a = 420$ kN từ bài 1. Mở lại file SAFE đã xuất ở bài móng nông (đặt tên "Mong coc"), giữ nguyên cột và tải, <b>xóa móng nông và lò xo cũ</b>, chỉ thay phần móng bằng móng cọc.</p>
+<ol>
+<li>Bố trí đài 4 cọc: $D = 250$ mm, tim cọc cách nhau $3D = 750$ mm, mép cọc đến mép đài 250 mm, nên đài $750 + 250 + 2\cdot250 = 1500$ mm vuông (1250 × 1250). Nửa cạnh $0{,}625$ m; tọa độ tim cọc $\pm0{,}375$ m.</li>
+<li>Vẽ điểm cọc: <b class="menu">Draw ▸ Draw Points</b>, nhập Plan Offset X = −0,375 và Y = −0,625 (và các điểm tương ứng) để đặt 4 điểm.</li>
+<li>Khai báo lò xo: không dùng "Soil Subgrade" (dành cho bản móng) mà dùng <b>lò xo điểm</b> <span class="en">(point spring)</span>: <b class="menu">Define ▸ Property Definitions ▸ Point Spring Properties ▸ Add New Property</b>, đặt tên <b>KZ</b>: Translation X = 4,2 kN/mm, Translation Y = 4,2 kN/mm, Translation Z (Linear) = 42 kN/mm; ba Rotation = 0; Nonlinear Option: None (Linear).</li>
+<li>Gán: chọn 4 điểm cọc rồi <b class="menu">Assign ▸ Support Data ▸ Point Springs ▸ KZ</b>.</li>
+<li>Chạy phân tích, xem <b class="menu">Display ▸ Show Reactions</b> (Load Combination, Point Reactions, Plot Type: Arrows, Fz).</li>
+</ol>
+<div class="box dinh-ly">
+<div class="box-title">Độ cứng lò xo cọc</div>
+<p>$$K_z = \dfrac{Q_a}{\Delta},\quad \Delta = 10\ \text{mm giả định},\quad K_x = K_y = 10\%\,K_z$$</p><p>$K_z = 420/10 = 42$ kN/mm; $K_x = K_y = 4{,}2$ kN/mm (giảng viên nhập 4,2).</p>
+</div>
+<p><b>Chỉ mô hình MỘT móng điển hình</b> cho cọc đúng tâm, đừng vẽ cả nhà (trừ khi nhà có móng lệch tâm cần dầm móng, bài 4). Nếu nhiều móng, chọn móng có lực lớn nhất; chỉ làm loại đài khác khi các móng chênh nhau khoảng 60–70% lực; hạn chế số loại móng (báo cáo phức tạp, thi công khó), giữ nguyên bề dày đài và chỉ đổi thép; độ sâu đáy đài thống nhất (ví dụ 1,5 m).</p>
+
+<h3>2.6 Kiểm tra phản lực cọc</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f11_14m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f11_14m20s.jpg" loading="lazy" alt="Joint Reaction Diagram của móng 4 cọc: mỗi mũi tên là phản lực đầu cọc (kN), dùng để so với sức chịu tải thiết kế của một cọc." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Joint Reaction Diagram của móng 4 cọc: mỗi mũi tên là phản lực đầu cọc (kN), dùng để so với sức chịu tải thiết kế của một cọc. <i>(Ảnh chụp từ video f11, phút 14:20)</i></figcaption></figure>
+<p>$Q_a = 420$ kN đã nhân hệ số an toàn ($\gamma_0/\gamma_n/\gamma_k$) nên là SCT cho trạng thái giới hạn (ULS): kiểm tra phản lực đầu cọc theo <b>tổ hợp ULS</b> (khác móng đơn dùng tổ hợp tiêu chuẩn). Ví dụ kết quả tổ hợp ULS2-1 trong SAFE: các phản lực đầu cọc <b>76,5; 80,3; 211,3; 215,1 kN</b>; lớn nhất 215,1 kN nhỏ hơn 420 kN nên đạt. Nếu lớn hơn thì tăng số cọc hoặc tăng chiều sâu và chiều dài cọc. Khi có tải gió (hoặc cầu trục) SCT cọc được tăng 20%: $420 \times 1{,}2 = 504$ kN; tổ hợp chỉ có tĩnh tải và hoạt tải đứng thì <b>không</b> được nhân.</p>
+<p>Ví dụ hồ sơ thực (Pile report, nhà ở liền kề Quận 9, 05/2019): cọc ép vuông 300 × 300, SCT tính toán xác định theo tải trọng ép cọc là 500 kN (50 tấn). Mô hình SAFE mô phỏng cọc bằng gối lò xo; bảng Nodal Reactions tổ hợp ENVE cho $F_z$ lớn nhất 468 kN (nút 52), nhỏ nhất 290 kN (nút 80, 81), đa số nhỏ hơn 500 kN nên đạt. Lớp bảo vệ móng 70 mm khi đổ trực tiếp trên đất, 50 mm khi có bê tông lót; tiêu chuẩn hồ sơ lúc đó là TCXD 205:1998 (Móng cọc), nay thay bằng TCVN 10304:2014.</p>
+
+<h2>3. Khám phá: phản lực đầu cọc của đài cứng</h2>
+<div data-widget="ch14_phan_luc_coc"  data-title="Phản lực đầu cọc theo bố trí, tải và moment" data-try="chọn 4 cọc, s = 0,75 m, N = 700 kN (cọc đúng tâm); đổi s xuống 0,6 m để thấy cảnh báo khoảng cách nhỏ hơn 3D; nhập thêm Mx = 150 kN·m để thấy phản lực tách ra hai phía; đặt Qa = 420 và bật ô gió."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Số cọc sơ bộ</div>
+<p>Chân cột $N = 700$ kN, $Q_a = 420$ kN, nhà có moment trung bình nên chọn $k = 1{,}4$. Cần bao nhiêu cọc?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n_c = 1{,}4\cdot700/420 = 2{,}33$ nên chọn 3 cọc (đài tam giác) hoặc 4 cọc. Chọn 4 cọc cho dễ bố trí thép và thi công; sức chịu tải còn dư: $4\cdot420 = 1680$ kN so với 700 kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bố trí đài 4 cọc</div>
+<p>Cọc 250 × 250, tim cọc cách nhau $3D$, mép cọc đến mép đài 250 mm. Tìm cạnh đài, tọa độ tim cọc và khoảng cách chéo.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$3D = 750$ mm. Cạnh đài $= 750 + 250 + 2\cdot250 = 1500$ mm. Tim cọc tại $\pm375$ mm so với tâm đài. Khoảng cách chéo $= 750\sqrt2 = 1061$ mm $> 750$: đạt $\ge 3D$. Mép cọc đến mép đài $c = 250 \ge 0{,}7\cdot250 = 175$: đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Độ cứng lò xo cọc trong SAFE</div>
+<p>Với $Q_a = 420$ kN và độ lún giả định 10 mm, tìm $K_z$, $K_x$, $K_y$. Nếu dùng cọc 300 với $Q_a = 500$ kN thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_z = 420/10 = 42$ kN/mm; $K_x = K_y = 0{,}1\cdot42 = 4{,}2$ kN/mm. Với 500 kN: $K_z = 50$ kN/mm, $K_x = K_y = 5$ kN/mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Phản lực đầu cọc khi có moment</div>
+<p>Đài 4 cọc, $s = 0{,}75$ m, chiều dày 0,8 m, $N = 1000$ kN, $M_x = 150$ kN·m. Tính trọng lượng đài $W = 1{,}1\cdot25\cdot A\cdot h$ và các phản lực cọc, so với $Q_a = 420$ kN.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đài $1{,}25\times1{,}25$: $W = 1{,}1\cdot25\cdot1{,}5625\cdot0{,}8 = 34{,}4$ kN. $\sum y^2 = 4\cdot0{,}375^2 = 0{,}5625$ m².</p><p>$\Delta P = 150\cdot0{,}375/0{,}5625 = 100$ kN; $(N + W)/4 = 258{,}6$ kN.</p><p>$P_{max} = 358{,}6$ kN, $P_{min} = 158{,}6$ kN, đều nhỏ hơn 420 kN và không âm: đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Kiểm tra hồ sơ thực (cọc 300, SCT 500 kN)</div>
+<p>Bảng Nodal Reactions của hồ sơ có $F_z$ lớn nhất 468 kN, nhỏ nhất 290 kN. So với SCT 500 kN và nêu nhận xét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$468/500 = 0{,}936$, tức dùng 93,6% khả năng; cọc ít chịu nhất $290/500 = 0{,}58$. Tất cả đạt. Chênh lệch giữa cọc lớn nhất và nhỏ nhất cho thấy moment do gió và độ lệch tâm; vì vậy nên kiểm tra theo tổ hợp bao ENVE chứ không chỉ tải đứng.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Không tăng 20% SCT khi chỉ có tĩnh tải và hoạt tải đứng</b>; chỉ tăng với tổ hợp có gió (hoặc cầu trục), và với động đất thì không tăng.</li><li>Dùng tổ hợp ULS khi so với $Q_a$ đã có $\gamma$; đừng dùng tổ hợp SLS cho bước này (SLS dùng cho lún).</li><li>Không dùng Soil Subgrade cho cọc; dùng Point Spring.</li><li>Khoảng cách chéo giữa các cọc cũng phải đủ $3D$.</li><li>Đừng thừa cọc: mỗi cọc ép ly tâm khoảng 500–600 nghìn đồng một mét, thêm một cọc là thêm hàng chục triệu đồng cho mỗi móng.</li><li>Giữ ít loại đài; chênh lực dưới 60–70% thì dùng chung một loại.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mô hình cọc trong SAFE dùng loại gối nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Point Spring (lò xo điểm)</label>
+<label><input type="radio" name="q1" value="b"> Soil Subgrade</label>
+<label><input type="radio" name="q1" value="c"> Area Spring</label>
+<label><input type="radio" name="q1" value="d"> Rigid Link</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Soil Subgrade dành cho bản móng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khoảng cách tim cọc thường chọn là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 3D</label>
+<label><input type="radio" name="q2" value="b"> 1D</label>
+<label><input type="radio" name="q2" value="c"> 0,5D</label>
+<label><input type="radio" name="q2" value="d"> 10D</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cọc ma sát không nhỏ hơn 3d.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Giả thiết đài cứng cho phản lực 3 cọc dưới tải $P$ là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $P/3$ mỗi cọc</label>
+<label><input type="radio" name="q3" value="b"> $P$ ở cọc giữa</label>
+<label><input type="radio" name="q3" value="c"> $P/2$</label>
+<label><input type="radio" name="q3" value="d"> $2P/3$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đài tuyệt đối cứng chia đều khi đúng tâm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tổ hợp nào được tăng SCT cọc 20%?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Có gió</label>
+<label><input type="radio" name="q4" value="b"> Có động đất</label>
+<label><input type="radio" name="q4" value="c"> Chỉ tĩnh tải</label>
+<label><input type="radio" name="q4" value="d"> Chỉ hoạt tải đứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gió hoặc cầu trục được tăng; động đất không tăng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.29" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Số cọc sơ bộ $n_c = kN/Q_a$ với $k = 1{,}2$, $N = 1500$ kN, $Q_a = 420$ kN?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}2\cdot1500/420 = 4{,}29$ nên chọn 5 cọc.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="42" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>$K_z$ (kN/mm) của lò xo cọc có $Q_a = 420$ kN, độ lún giả định 10 mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$420/10 = 42$ kN/mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="183.6" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đài 4 cọc, $s = 0{,}75$ m, $N = 700$ kN, không moment. Phản lực mỗi cọc (kN), tính cả trọng lượng đài $W = 34{,}4$ kN?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(700 + 34{,}4)/4 = 183{,}6$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="504" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cọc đơn $Q_a = 420$ kN, tổ hợp có gió. SCT được dùng (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$420\cdot1{,}2 = 504$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.936" data-tol="0.005">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Hồ sơ thực có $F_{z,max} = 468$ kN, SCT cọc 500 kN. Hệ số sử dụng $P_{max}/Q_a$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$468/500 = 0{,}936$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Số cọc sơ bộ $n_c = kN/Q_a$ với $k \le 1{,}4$; ưu tiên đài 4 cọc, tim cọc cách nhau $3D$, $c \ge 0{,}7D$.</li><li>SAFE: cọc là Point Spring với $K_z = Q_a/10$ mm, $K_x = K_y = 10\%K_z$; chỉ mô hình một móng điển hình.</li><li>Kiểm tra phản lực đầu cọc theo tổ hợp ULS, so với $Q_a$; tăng 20% chỉ khi có gió, không tăng khi động đất.</li><li>Đài cứng: $P_i = (N+W)/n \pm M x_i/\sum x^2$; hạn chế số loại móng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

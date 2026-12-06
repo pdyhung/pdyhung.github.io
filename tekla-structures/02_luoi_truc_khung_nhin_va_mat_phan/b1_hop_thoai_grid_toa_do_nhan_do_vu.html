@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hộp thoại Grid: tọa độ, nhãn, độ vươn · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch02_luoi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Lưới trục, khung nhìn và mặt phẳng làm việc · Bài 1</div>
+<h1>Bài 1. Hộp thoại Grid: tọa độ, nhãn, độ vươn <span class="en">(The Grid dialog: coordinates, labels and line extension)</span></h1>
+<p class="lead">Lưới trục là khung xương của mô hình Tekla: cột, dầm, kèo đều được đặt lên các giao điểm của lưới. Bài này giải thích từng ô trong hộp thoại Grid, quy tắc nhập khoảng cách (X, Y) và cao độ (Z), cách gõ nhãn ±0.00 và dựng lưới cho hai bài tập BT-01, BT-02.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mở hộp thoại Grid và nêu ý nghĩa ba nhóm ô: Coordinates, Labels, Line extension.</li><li>Nhập đúng khoảng cách liên tiếp cho phương X, Y và cao độ tuyệt đối cho phương Z; dùng cú pháp n*d khi các khoảng đều nhau.</li><li>Đặt nhãn trục và nhãn cao độ có dấu ± (lấy từ Character Map).</li><li>Dựng lưới BT-01 (3 × 3 × 3) và lưới nhà xưởng BT-02 (5 × 3 × 4) và đọc lại các vị trí tuyệt đối.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trước khi dựng cột đầu tiên, người triển khai phải trả lời: cột đặt ở đâu, cao tới đâu? Trong bản vẽ giấy, câu trả lời nằm ở các trục và cao độ. Trong Tekla, chúng nằm trong một đối tượng gọi là <b>lưới trục</b> <span class="en">(grid)</span>: các đường trục theo phương X, theo phương Y và các mặt cao độ theo phương Z. Có lưới, ta bắt điểm (snap) vào giao điểm trục để đặt cấu kiện chính xác, không phải gõ tọa độ từng điểm.</p>
+<p>Câu hỏi gợi mở: <i>lưới BT-01 có 3 trục theo X cách nhau 3000 và 3 mức cao độ ±0.00, +3.00, +6.00. Vì sao hai ô nhập đầu tiên chỉ cần ghi khoảng cách, còn ô cao độ phải ghi giá trị cụ thể từng mức?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>Mở hộp thoại Grid</h3>
+<p>Nhấp đúp (double-click) vào lưới trong khung nhìn để mở hộp thoại thuộc tính lưới (Modify Grid). Khi tạo lưới mới ta dùng lệnh Grid trên ribbon; khi chỉnh lưới đã có thì luôn nhấp đúp và dùng nút <b>Modify</b> (xem Bài 2). Hộp thoại có ba nhóm ô chính.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Coordinates, Labels, Line extension</div>
+<ul>
+<li><b>Tọa độ</b> <span class="en">(Coordinates)</span>: khai báo vị trí các đường lưới theo ba phương X, Y, Z (đơn vị mm).</li>
+<li><b>Nhãn</b> <span class="en">(Labels)</span>: tên hiển thị của từng đường lưới (A B C, 1 2 3, ±0.00 +3.00 +6.00).</li>
+<li><b>Độ vươn đường lưới</b> <span class="en">(Line extension)</span>: đoạn đường lưới kéo dài ra ngoài trục đầu và trục cuối, giúp bắt điểm và nhìn trục dễ hơn.</li>
+</ul>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b1_hop_thoai_grid.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b1_hop_thoai_grid.jpg" alt="Hộp thoại Grid thật trong Tekla, ba nhóm ô Coordinates, Labels, Line extensions. Trong video giảng viên đang để X = 0.00 2*3000.00, Y = 0.00 3*3000.00, Z = 0.00 6000.00 8000.00 9000.00, nhãn A B C / 1 2 3 4 / +0 +6000 +8000 +9000, độ vươn 1000; số liệu này khác bài tập BT-01 trong sách." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Grid thật trong Tekla, ba nhóm ô Coordinates, Labels, Line extensions. Trong video giảng viên đang để X = 0.00 2*3000.00, Y = 0.00 3*3000.00, Z = 0.00 6000.00 8000.00 9000.00, nhãn A B C / 1 2 3 4 / +0 +6000 +8000 +9000, độ vươn 1000; số liệu này khác bài tập BT-01 trong sách. <span style="opacity:.75">(Ảnh: video buổi 1, khóa RDS04)</span></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Quy tắc nhập Coordinates</div>
+<ul>
+<li><b>X và Y</b>: nhập <b>khoảng cách giữa hai đường lưới liên tiếp</b>, các số cách nhau bằng dấu cách. Số đầu tiên là 0 (trục đầu nằm tại gốc).</li>
+<li><b>Z</b>: nhập <b>cao độ tuyệt đối</b> của từng mức (tính từ gốc), không phải khoảng cách liên tiếp.</li>
+<li>Khi nhiều khoảng bằng nhau có thể viết gộp <code>n*d</code>: ví dụ <code>0 4*5000</code> nghĩa là 0 rồi bốn khoảng 5000 (5 trục, tổng 20000).</li>
+</ul>
+</div>
+<p>Vì sao khác nhau? Với X, Y bản vẽ thường ghi nhịp giữa hai trục kề nhau (3000, 3000), còn cao độ luôn đọc từ cốt ±0.00 (0, 3000, 6000). Lỗi hay gặp nhất là nhập Z theo kiểu X, Y (<code>0 3000 3000</code>): hai mức cao độ trùng nhau và mức +6.00 biến mất.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b1_go_toa_do_x.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b1_go_toa_do_x.jpg" alt="Giảng viên gõ thử ô X = 0.00 3000 3000 (khoảng cách giữa các trục, không phải tọa độ tuyệt đối) trong khi Y vẫn là 0.00 3*3000.00; ô Save as đang là @He Luoi. Bấm Modify thì lưới cập nhật." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Giảng viên gõ thử ô X = 0.00 3000 3000 (khoảng cách giữa các trục, không phải tọa độ tuyệt đối) trong khi Y vẫn là 0.00 3*3000.00; ô Save as đang là @He Luoi. Bấm Modify thì lưới cập nhật. <span style="opacity:.75">(Ảnh: video buổi 1, khóa RDS04)</span></figcaption></figure>
+<h3>Dữ liệu lưới của hai bài tập</h3>
+<table>
+<tr><th>Phương</th><th>Ô Coordinates</th><th>Vị trí tuyệt đối (mm)</th><th>Labels</th></tr>
+<tr><td>BT-01 — X</td><td>0 3000 3000</td><td>0; 3000; 6000</td><td>A B C</td></tr>
+<tr><td>BT-01 — Y</td><td>0 3000 3000</td><td>0; 3000; 6000</td><td>1 2 3</td></tr>
+<tr><td>BT-01 — Z</td><td>0 3000 6000</td><td>0; 3000; 6000</td><td>±0.00 +3.00 +6.00</td></tr>
+<tr><td>BT-02 — X</td><td>0 10000 10000 8000 8000</td><td>0; 10000; 20000; 28000; 36000</td><td>1 2 3 4 5</td></tr>
+<tr><td>BT-02 — Y</td><td>0 5900 5900</td><td>0; 5900; 11800</td><td>A B C</td></tr>
+<tr><td>BT-02 — Z</td><td>0 400 5300 6240</td><td>0; 400; 5300; 6240</td><td>±0.00 +0.40 +5.30 +6.24</td></tr>
+</table>
+<p>Trong BT-01 trục theo X là A B C và theo Y là 1 2 3; trong bản vẽ BT-02 các trục 1–5 chạy theo chiều dài nhà (36 000) nên được gán cho phương X, còn A–B–C chạy theo phương Y. Nhãn Z đặt theo mét có dấu: <b>±0.00</b>, <b>+0.40</b>, <b>+5.30</b>, <b>+6.24</b>. Chữ số 0 phải có dấu ± để không bị hiểu là số âm hay dương.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b1_luoi_3d_toan_canh.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b1_luoi_3d_toan_canh.jpg" alt="Lưới trong khung nhìn 3D sau khi Modify: trục A B C và 1 2 3 4, các đường nét chấm gạch kéo dài ra ngoài (độ vươn), khung nét đứt bao quanh là vùng làm việc." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Lưới trong khung nhìn 3D sau khi Modify: trục A B C và 1 2 3 4, các đường nét chấm gạch kéo dài ra ngoài (độ vươn), khung nét đứt bao quanh là vùng làm việc. <span style="opacity:.75">(Ảnh: video buổi 1, khóa RDS04)</span></figcaption></figure>
+<h3>Gõ ký hiệu ± bằng Character Map</h3>
+<p>Bàn phím không có ký tự ±. Cách làm: gõ <code>charmap</code> vào ô tìm kiếm của Windows để mở <b>bảng ký tự</b> <span class="en">(Character Map)</span>, chọn dấu ±, bấm <kbd>Ctrl</kbd>+<kbd>C</kbd>, quay lại Tekla và dán <kbd>Ctrl</kbd>+<kbd>V</kbd> vào đầu nhãn của mức 0 trong ô Labels của Z.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b1_character_map.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b1_character_map.jpg" alt="Cửa sổ Character Map (font Symbol) ở góc trái: chọn ký tự ± (mã 0xB1), bấm Select rồi Copy để dán vào ô Labels của Z trong hộp thoại Grid bên phải." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Cửa sổ Character Map (font Symbol) ở góc trái: chọn ký tự ± (mã 0xB1), bấm Select rồi Copy để dán vào ô Labels của Z trong hộp thoại Grid bên phải. <span style="opacity:.75">(Ảnh: video buổi 1, khóa RDS04)</span></figcaption></figure>
+<h3>Độ vươn đường lưới</h3>
+<p>Ô Line extension đặt phần đường lưới thò ra ngoài. Công trình nhỏ thường để <b>1000–2000</b>, công trình lớn để <b>5000–10000</b>. Với BT-01 dùng 1000. Độ vươn chỉ phục vụ nhìn và bắt điểm, không làm thay đổi vị trí trục.</p>
+<h3>Lưu thuộc tính lưới</h3>
+<p>Bộ thuộc tính lưới có thể lưu bằng ô <b>Save as</b> ở đầu hộp thoại, ví dụ <code>@He Luoi.grd</code> cho BT-01 hoặc <code>@Luoi Thang.grd</code> cho lưới riêng của khu cầu thang BT-02. Lưới dựng rất nhanh nên nhiều khi không cần lưu; việc lưu hữu ích khi một dự án có nhiều lưới phụ.</p>
+<h3>Ba điều thường gây thắc mắc</h3>
+<ul>
+<li><b>Khung màu vàng/xanh bao quanh mô hình</b> là <b>vùng làm việc</b> <span class="en">(work area)</span>; không phải lỗi và không xóa được (Bài 3).</li>
+<li>Cao độ nhập bằng <b>mm</b> (3000, 6000) nhưng nhãn Z viết bằng <b>mét</b> (+3.00, +6.00).</li>
+<li>Chưa có lưới thì mô hình vẫn dựng được, nhưng bạn mất điểm bắt (snap) vào giao điểm trục và sẽ phải gõ tọa độ bằng tay.</li>
+</ul>
+
+<h2>3. Khám phá: hộp thoại Grid mô phỏng</h2>
+<div data-widget="ch02_luoi"  data-title="Hộp thoại Grid và lưới 3D" data-try="bấm nút &quot;BT-01&quot; rồi sửa ô X thành 0 5000 4000 và nhấn Enter: lưới đổi ngay. Thử nạp &quot;BT-02&quot; để thấy 5 trục × 3 trục × 4 cao độ. Bấm &quot;Lỗi: Z như X&quot; để thấy cảnh báo khi Z nhập như khoảng cách. Gõ 0 4*5000 vào ô X để xem cú pháp n*d."></div>
+<p>Quan sát bảng số đo: dòng "Vị trí tuyệt đối X" là tổng cộng dồn các khoảng bạn gõ, còn dòng "Cao độ Z" chính là các số bạn gõ, không cộng dồn.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dựng lưới BT-01 từ đầu</div>
+<p>Dựng lưới 3 × 3 × 3 cho BT-01 với độ vươn 1000 và lưu thành @He Luoi.grd.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở mô hình BT-01 (đã tạo ở Chương 1). Chọn Grid trên ribbon để tạo lưới đầu tiên.</li>
+<li>Nhấp đúp vào lưới để mở hộp thoại. Ở ô Coordinates nhập: <b>X</b> = <code>0 3000 3000</code>, <b>Y</b> = <code>0 3000 3000</code>, <b>Z</b> = <code>0 3000 6000</code>.</li>
+<li>Ở ô Labels nhập: X = <code>A B C</code>, Y = <code>1 2 3</code>, Z = <code>±0.00 +3.00 +6.00</code> (dấu ± dán từ Character Map).</li>
+<li>Ở Line extension nhập <code>1000</code> cho các phương.</li>
+<li>Bấm <b>Modify</b> (nếu hỏi xác nhận, chọn Yes), rồi <b>Save as</b> với tên <code>@He Luoi</code>.</li>
+</ol><p>Kết quả: 3 trục X, 3 trục Y và 3 mức cao độ, tổng cộng 9 vị trí cột trên mặt bằng. Tổng chiều dài lưới theo X là 6000 mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lưới nhà xưởng BT-02</div>
+<p>Cho nhịp theo chiều dài nhà 10 000 – 10 000 – 8 000 – 8 000, bề rộng 2 nhịp 5 900, cao độ ±0.00; +0.40; +5.30; +6.24. Viết các ô Coordinates và cho biết kích thước tổng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ô X: <code>0 10000 10000 8000 8000</code> (5 trục, tuyệt đối 0; 10000; 20000; 28000; 36000). Ô Y: <code>0 5900 5900</code> (3 trục, tuyệt đối 0; 5900; 11800). Ô Z: <code>0 400 5300 6240</code> với nhãn <code>±0.00 +0.40 +5.30 +6.24</code>.</p>
+<p>Kích thước tổng: $10\,000 + 10\,000 + 8\,000 + 8\,000 = 36000$ mm theo X và $2 \times 5\,900 = 11800$ mm theo Y. Hiệu cao độ cuối: $6\,240 - 5\,300 = 940$ mm — đó là độ cao đỉnh mái so với mặt nách khung.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dùng cú pháp n*d</div>
+<p>Một nhà có 7 trục cách đều 2500. Viết ô Coordinates và tính chiều dài tổng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ô X: <code>0 6*2500</code> (số 0, rồi sáu khoảng 2500) cho 7 trục. Chiều dài tổng $6 \times 2500 = 15000$ mm.</p>
+<p>Nếu viết <code>0 7*2500</code> sẽ thừa một trục (8 trục), vì số khoảng luôn ít hơn số trục một đơn vị.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tìm lỗi trong ô Z</div>
+<p>Học viên nhập Z = 0 3000 3000 cho BT-01 và thấy không có tầng +6.00. Giải thích và sửa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ô Z nhận <b>cao độ tuyệt đối</b>, nên <code>0 3000 3000</code> cho hai mức cùng +3.00, mất mức +6.00. Sửa thành <code>0 3000 6000</code>. Đây là điểm khác giữa Z (tuyệt đối) với X, Y (khoảng cách liên tiếp).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Nhập Z kiểu khoảng cách liên tiếp là lỗi phổ biến nhất; luôn kiểm tra lại các cao độ trong mặt đứng.</li>
+<li>Số nhãn trong Labels phải khớp số đường lưới; thiếu nhãn thì đường tương ứng không có tên.</li>
+<li>Nhớ dùng mm cho Coordinates nhưng mét cho nhãn cao độ.</li>
+<li>Hiểu nhầm Work area (khung vàng/xanh) với lỗi: đó là vùng làm việc, không phải lỗi.</li>
+<li>Phải bấm Modify thì thay đổi mới vào mô hình; chỉ gõ số vào ô chưa đủ.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong hộp thoại Grid, ô Z nhận loại số liệu nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Khoảng cách giữa hai mức liên tiếp</label>
+<label><input type="radio" name="q1" value="b"> Cao độ tuyệt đối của từng mức</label>
+<label><input type="radio" name="q1" value="c"> Độ vươn của đường lưới</label>
+<label><input type="radio" name="q1" value="d"> Số bản sao của đường lưới</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Z là cao độ tuyệt đối, ví dụ 0 3000 6000.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Độ vươn (Line extension) thường chọn cho công trình nhỏ là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 0</label>
+<label><input type="radio" name="q2" value="b"> 1000–2000</label>
+<label><input type="radio" name="q2" value="c"> 5000–10000</label>
+<label><input type="radio" name="q2" value="d"> 20000</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Công trình nhỏ 1000–2000, công trình lớn 5000–10000.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cách đưa ký hiệu ± vào nhãn cao độ là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Gõ trực tiếp bằng bàn phím</label>
+<label><input type="radio" name="q3" value="b"> Mở Character Map, sao chép ± rồi dán</label>
+<label><input type="radio" name="q3" value="c"> Dùng Alt+F4</label>
+<label><input type="radio" name="q3" value="d"> Không thể, phải bỏ dấu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dùng charmap của Windows, Ctrl+C rồi Ctrl+V.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36000" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với ô X là 0 10000 10000 8000 8000 (BT-02), tổng chiều dài lưới theo X là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\,000 + 10\,000 + 8\,000 + 8\,000 = 36000$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11800" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với ô Y là 0 5900 5900, vị trí tuyệt đối của trục thứ 3 (mm) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0 + 5900 + 5900 = 11800$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15000" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Viết gộp 0 6*2500 cho 7 trục cách đều. Tổng chiều dài (mm) bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Sáu khoảng 2500: $6 \times 2500 = 15000$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15.93" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mái BT-02 lên cao từ +5.30 đến +6.24 trên nửa nhịp 5900. Độ dốc theo phần trăm là bao nhiêu? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(6240 - 5300)/5900 = 940/5900 \approx 0,1593$, tức khoảng 15,93 %.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nhà có 5 trục theo X cách nhau lần lượt 10000, 10000, 8000, 8000. Ô Coordinates X đúng là:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> 10000 10000 8000 8000</label>
+<label><input type="radio" name="q8" value="b"> 0 10000 20000 28000 36000</label>
+<label><input type="radio" name="q8" value="c"> 0 10000 10000 8000 8000</label>
+<label><input type="radio" name="q8" value="d"> 0 36000</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>X, Y nhập khoảng cách liên tiếp, bắt đầu bằng 0. Đáp án b là vị trí tuyệt đối, chỉ đúng cho ô Z.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Hộp thoại Grid gồm Coordinates, Labels, Line extension; mở bằng nhấp đúp vào lưới.</li><li>X, Y nhập khoảng cách liên tiếp (số đầu là 0, dùng được n*d); Z nhập cao độ tuyệt đối, đơn vị mm.</li><li>Nhãn cao độ viết theo mét có dấu (±0.00, +3.00); lấy ± từ Character Map.</li><li>BT-01: lưới 3 × 3 × 3; BT-02: X 0 10000 10000 8000 8000, Y 0 5900 5900, Z 0 400 5300 6240.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

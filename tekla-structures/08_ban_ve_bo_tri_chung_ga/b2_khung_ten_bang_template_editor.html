@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khung tên bằng Template Editor · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch08_khung_ten.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Bản vẽ bố trí chung (GA) · Bài 2</div>
+<h1>Bài 2. Khung tên bằng Template Editor <span class="en">(Title blocks with the Template Editor)</span></h1>
+<p class="lead">Bản vẽ nào cũng cần khung tên: tên công trình, người vẽ, ngày, tỷ lệ… Tekla không đọc trực tiếp khung tên CAD, mà cần đưa nó vào Template Editor để thành một "template" dùng được trong mọi bản vẽ. Bài này đi từ tệp CAD đến khung tên A3_T5 nằm trong thư viện môi trường.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chuẩn bị tệp CAD khung tên đúng gốc tọa độ và đúng phiên bản DWG.</li><li>Dùng Template Editor: tạo Graphic template, chèn tệp CAD, Crop, Ungroup, đổi font hàng loạt.</li><li>Lưu khung tên vào thư mục template của môi trường se_asia và biết đường dẫn ẩn ProgramData.</li><li>Giải thích tác dụng của Grid density khi dịch chữ và tránh các lỗi chèn tệp thường gặp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hãng thép của bạn có khung tên A3 vẽ sẵn trong CAD với logo, bảng chữ ký và các ô tên bản vẽ. Nếu mỗi lần làm bản vẽ lại vẽ tay khung này, mất thời gian và dễ sai. Cách làm của Tekla: đưa khung tên vào một lần, đặt tên (ví dụ A3_T5), sau đó chỉ việc "chọn khung A3_T5" trong mọi bản vẽ.</p>
+<p>Câu hỏi gợi mở: <i>nếu khung CAD của bạn có gốc tọa độ nằm lệch khỏi góc dưới trái, khi chèn vào Tekla điều gì xảy ra với vị trí khung?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Template Editor và Graphic template</div>
+<p><b>Trình soạn mẫu</b> <span class="en">(Template Editor)</span> là công cụ hỗ trợ đi kèm Tekla để tạo khung tên, mẫu báo cáo… Khung tên là một <b>mẫu đồ họa</b> <span class="en">(Graphic template)</span>: một vùng giấy chứa các đường, chữ và ô thông tin. Tekla lưu template thành tệp trong thư mục <b>template</b> của môi trường (ở khóa này là <b>se_asia</b>).</p>
+</div>
+<h3>Bước 1. Chuẩn bị tệp CAD</h3>
+<ul>
+<li>Gốc tọa độ <b>(0, 0, 0)</b> phải nằm ở <b>góc dưới bên trái</b> của khung. Kiểm tra bằng lệnh <code>ID</code> trong CAD, click vào góc: kết quả phải X = 0, Y = 0, Z = 0. Nếu lệch, dời cả khung về gốc rồi mới đưa vào Tekla.</li>
+<li>Lưu về phiên bản DWG thấp (giảng viên nhắc "đời thấp", khoảng AutoCAD 2007) để Tekla đọc được: gõ <code>OP</code> (Options) trong CAD, tab Open and Save, chọn định dạng lưu phiên bản thấp, OK rồi lưu lại.</li>
+<li><b>Thứ tự an toàn</b>: chạy lại lệnh <code>ID</code> ở góc dưới trái ngay trước khi lưu DWG phiên bản thấp. Phải thấy X = 0, Y = 0, Z = 0; nếu không thì Move về gốc rồi mới lưu, vì khung lệch gốc sẽ chèn lệch vào Template Editor và phải mở lại CAD để sửa.</li>
+<li>Khung thiết kế sẵn khổ 420 × 297 (A3). Lưu tệp ở thư mục <b>không dấu tiếng Việt</b>, tên ngắn.</li>
+<li>Tắt hẳn CAD (tệp đang mở thì Template Editor không đọc được).</li>
+</ul>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_cad_luu_dwg.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b2_cad_luu_dwg.jpg" alt="Trong AutoCAD, lệnh OP mở hộp thoại Options, tab Open and Save: ô Save as đang chọn định dạng DWG đời thấp (AutoCAD 2007/LT2007); tệp đang mở là KHUNG-TEN-A3.dwg." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Trong AutoCAD, lệnh OP mở hộp thoại Options, tab Open and Save: ô Save as đang chọn định dạng DWG đời thấp (AutoCAD 2007/LT2007); tệp đang mở là KHUNG-TEN-A3.dwg. <span style="opacity:.75">(Ảnh: video buổi 5, khóa RDS04)</span></figcaption></figure>
+<h3>Bước 2. Tạo Graphic template</h3>
+<ol>
+<li>Gõ "Template" ở ô tìm kiếm của Windows (Start) để mở Template Editor; chọn Standard/Environment là <b>South Asia</b> (se_asia), bấm OK.</li>
+<li><b class="menu">File ▸ New</b> ▸ chọn <b>Graphic template</b> ▸ OK.</li>
+<li><b class="menu">Insert ▸ Insert component</b> ▸ chọn <b>Row</b>, chế độ <b>Drawing</b> ▸ OK. Một vùng màu xanh xuất hiện: đó là khung bản vẽ (khung xanh).</li>
+<li><b class="menu">Insert ▸ File</b> ▸ chọn tệp CAD khung tên ▸ click vào vùng xanh; tỷ lệ chèn 1:1 (bấm Scale rồi OK). Khung tên hiện ra, lúc đầu bị lỗi font.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_import_file_cad.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b2_import_file_cad.jpg" alt="Trong Template Editor, Insert ▸ File mở hộp thoại Import File: chọn tệp khung tên KHUNG-TEN-A3 (loại AutoCAD Files .dxf/.dwg) trong thư mục không dấu." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Trong Template Editor, Insert ▸ File mở hộp thoại Import File: chọn tệp khung tên KHUNG-TEN-A3 (loại AutoCAD Files .dxf/.dwg) trong thư mục không dấu. <span style="opacity:.75">(Ảnh: video buổi 5, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_khung_trong_editor.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b2_khung_trong_editor.jpg" alt="Khung tên CAD (viền đỏ/đen, cột thông tin bên phải) đã chèn vào vùng khung ngoài của Graphic template; các chấm nhỏ là lưới grid dot, mỗi chấm mặc định 5 mm." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khung tên CAD (viền đỏ/đen, cột thông tin bên phải) đã chèn vào vùng khung ngoài của Graphic template; các chấm nhỏ là lưới grid dot, mỗi chấm mặc định 5 mm. <span style="opacity:.75">(Ảnh: video buổi 5, khóa RDS04)</span></figcaption></figure>
+<table>
+<tr><th>Lỗi khi chèn</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr>
+<tr><td>Hiện 2 row</td><td>Chèn Row hai lần</td><td>Giữ 1 row, xóa row thừa</td></tr>
+<tr><td>Không chèn được tệp</td><td>Tệp CAD đang mở</td><td>Tắt CAD rồi chèn lại</td></tr>
+<tr><td>Không đọc được đường dẫn</td><td>Thư mục có dấu tiếng Việt (ví dụ "bài giảng")</td><td>Đổi sang thư mục không dấu, tên ngắn</td></tr>
+<tr><td>Click 1 lần không ra</td><td>Click chưa trúng vùng xanh</td><td>Click lại vào vùng xanh; nhờ người hướng dẫn chia sẻ màn hình nếu cần</td></tr>
+</table>
+<h3>Bước 3. Crop khung xanh</h3>
+<p>Có hai khung: <b>khung xanh</b> là vùng chứa bản vẽ, <b>khung đen</b> là khung tên. Bản vẽ phải nằm hoàn toàn trong khung tên, nên khung xanh phải trùng khung tên. Click vào khung xanh (phần ngoài), chuột phải ▸ <b>Crop ▸ Left side</b> (fit cạnh trái), rồi lần nữa chuột phải ▸ Crop ▸ fit cạnh dưới (<b>Bottom</b>). Chỉ cần fit hai cạnh trái và dưới, vì hai góc đó sẽ được ghim ở Bài 3.</p>
+<h3>Bước 4. Ungroup và sửa font</h3>
+<ul>
+<li>Khung tên từ CAD vào dưới dạng <b>block</b>, không click từng chữ được. Click vào khung, chuột phải ▸ <b>Ungroup</b> để phá block: chữ và nét thành các phần tử rời.</li>
+<li>Đổi font: click đúp vào chữ (hoặc nút "…") rồi chọn font tiếng Việt, ví dụ <b>.VnArial H</b> (gõ "." rồi "VN" để lọc), kiểu Regular. Máy nhiều font sẽ tải chậm.</li>
+<li>Muốn đổi cả loạt: giữ <kbd>Ctrl</kbd> rồi click từng chữ (đừng quét chọn vì sẽ chọn luôn cả đường viền), chuột phải ▸ <b>Properties</b> (dòng cuối) ▸ Font ▸ .VnArial H ▸ OK.</li>
+<li>Máy chưa có bộ font .VN thì cài bằng cách chép bộ font vào thư mục Fonts của Windows (và thư mục font của CAD nếu cần).</li>
+</ul>
+<h3>Bước 5. Dịch chữ và Grid density</h3>
+<p>Mỗi chấm lưới (grid dot) mặc định cách nhau <b>5 mm</b>, nên chữ chỉ dịch từng bước 5 mm. Muốn sắp xếp chữ mịn hơn: <b class="menu">Option ▸ Grid ▸ Density</b> đặt về <b>1</b> (1 mm).</p>
+<h3>Bước 6. Lưu vào thư viện</h3>
+<p><kbd>Ctrl</kbd>+<kbd>S</kbd> để lưu template. Thư mục template của môi trường nằm trong ổ C, trong thư mục ẩn <b>ProgramData</b> (Tekla Structures ▸ phiên bản ▸ environments ▸ se_asia ▸ template). Muốn thấy thư mục ẩn: File Explorer ▸ View ▸ tích <b>Hidden items</b>. Đặt tên <b>A3_T5</b> (T5 = khóa tháng 5). Lưu xong tắt Template Editor và khởi động lại Tekla, mở lại mô hình.</p>
+
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_luu_template.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b2_luu_template.jpg" alt="Hộp thoại Save File As khi lưu template (Ctrl+S): kiểu tệp Graphical Template Files (.tpl), đang ở ổ C, thư mục ẩn ProgramData; từ đó đi tiếp vào Tekla Structures ▸ environments ▸ se_asia ▸ template." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Save File As khi lưu template (Ctrl+S): kiểu tệp Graphical Template Files (.tpl), đang ở ổ C, thư mục ẩn ProgramData; từ đó đi tiếp vào Tekla Structures ▸ environments ▸ se_asia ▸ template. <span style="opacity:.75">(Ảnh: video buổi 5, khóa RDS04)</span></figcaption></figure>
+<h2>3. Khám phá: khung xanh lệch khung tên</h2>
+<div data-widget="ch08_khung_ten"  data-title="Khung xanh và khung tên A3" data-try="gõ offset X = 10, Y = 5 (đúng lỗi lệch của lớp) để thấy bản vẽ tràn ra ngoài và mép khung tên bị bỏ trống; tích &quot;Ghim 2 góc&quot; để offset về 0. Ở khung bên dưới, đổi Grid density từ 5 sang 1 và xem số chấm lưới cần dịch."></div>
+<p>Quan sát: chỉ cần hai góc đối diện trùng nhau là hai khung khít hoàn toàn (vì cùng kích thước 420 × 297). Vì vậy Bước 3 chỉ fit hai cạnh trái và dưới.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kiểm tra gốc tọa độ khung CAD</div>
+<p>Lệnh ID ở góc dưới trái của khung báo X = 12, Y = 8, Z = 0. Phải làm gì và khung lệch bao xa?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Gốc đang lệch khỏi (0; 0). Khoảng cách lệch: sqrt(12² + 8²) = <b>14,42 mm</b>. Dùng lệnh Move (M), chọn toàn bộ khung, lấy điểm góc dưới trái làm điểm gốc và đưa về (0; 0; 0); kiểm tra lại bằng ID; lưu DWG đời thấp (OP); tắt CAD.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đưa khung vào Template Editor</div>
+<p>Tạo Graphic template và chèn tệp khung A3.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở Template Editor, chọn South Asia ▸ OK.</li>
+<li><b class="menu">File ▸ New ▸ Graphic template</b> ▸ OK.</li>
+<li><b class="menu">Insert ▸ Insert component ▸ Row</b>, chọn chế độ Drawing ▸ OK: xuất hiện vùng xanh. Nếu có 2 row, xóa 1.</li>
+<li><b class="menu">Insert ▸ File</b> ▸ chọn tệp CAD ▸ click vào vùng xanh, tỷ lệ 1:1 ▸ Scale ▸ OK.</li>
+<li>Chuột phải khung xanh ▸ Crop ▸ Left side; lặp lại với cạnh dưới (Bottom).</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đổi font toàn bộ chữ của khung</div>
+<p>Khung tên hiện chữ lỗi. Đổi toàn bộ sang .VnArial H.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chuột phải khung tên ▸ <b>Ungroup</b> để chữ thành phần tử rời.</li>
+<li>Giữ <kbd>Ctrl</kbd> và click lần lượt từng chữ (không quét chọn).</li>
+<li>Chuột phải ▸ <b>Properties</b> ▸ Font ▸ .VnArial H ▸ OK ▸ OK. Mọi chữ đổi font cùng lúc.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dịch chữ theo lưới và lưu template</div>
+<p>Cần dịch một dòng chữ 20 mm. Cần bao nhiêu chấm lưới khi mật độ là 5 mm và khi là 1 mm? Sau đó lưu template.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với mật độ 5 mm: 20 / 5 = <b>4</b> chấm. Với mật độ 1 mm: 20 / 1 = <b>20</b> chấm, dịch được từng 1 mm nên sắp xếp chữ mịn hơn. Muốn dịch 35 mm ở mật độ 5 mm cần 35 / 5 = 7 chấm.</p>
+<p>Lưu: <kbd>Ctrl</kbd>+<kbd>S</kbd>, đặt tên <b>A3_T5</b> trong thư mục template của se_asia (bật Hidden items để thấy ProgramData), tắt Template Editor, khởi động lại Tekla.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Gốc CAD lệch, tệp đang mở, đường dẫn có dấu tiếng Việt là ba nguyên nhân chèn lỗi thường gặp nhất.</li>
+<li>Lưu DWG bản thấp, nếu không Tekla/Template Editor có thể không đọc.</li>
+<li>Không quét chọn khi đổi font: quét sẽ chọn cả đường viền nên hộp Font không áp dụng được.</li>
+<li>Thư mục ProgramData bị ẩn mặc định để tránh xóa nhầm; chỉ mở khi cần chép/lưu template.</li>
+<li>Phải khởi động lại Tekla thì khung tên mới xuất hiện trong danh sách chọn.</li>
+<li>Tệp bố cục của khóa tên <b>KHUNG A3.lay</b> (layout 420 × 297); khung tên template là A3_T5. Hai thứ này khác nhau và được ghép ở Bài 3.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Gốc tọa độ của khung tên CAD khi đưa vào Template Editor phải nằm ở:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tâm khung</label>
+<label><input type="radio" name="q1" value="b"> Góc dưới bên trái</label>
+<label><input type="radio" name="q1" value="c"> Góc trên bên phải</label>
+<label><input type="radio" name="q1" value="d"> Bất kỳ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Góc dưới trái (0, 0, 0); kiểm tra bằng lệnh ID.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào trong Template Editor phá block khung tên để sửa từng chữ?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Crop</label>
+<label><input type="radio" name="q2" value="b"> Ungroup</label>
+<label><input type="radio" name="q2" value="c"> Insert file</label>
+<label><input type="radio" name="q2" value="d"> Grid density</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ungroup phá block thành các phần tử rời.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao nên lưu tệp DWG ở phiên bản thấp?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Để tệp nhẹ hơn</label>
+<label><input type="radio" name="q3" value="b"> Để Tekla/Template Editor đọc được</label>
+<label><input type="radio" name="q3" value="c"> Để đổi màu nét</label>
+<label><input type="radio" name="q3" value="d"> Để bỏ block</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phiên bản quá mới có thể không đọc được.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn đổi font nhiều chữ cùng lúc mà không dính đường viền, bạn:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Quét chọn cả khung</label>
+<label><input type="radio" name="q4" value="b"> Giữ Ctrl rồi click từng chữ</label>
+<label><input type="radio" name="q4" value="c"> Chọn khung xanh</label>
+<label><input type="radio" name="q4" value="d"> Đổi trong CAD</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quét chọn sẽ gồm cả đường viền, không đổi được font.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mật độ lưới 5 mm. Muốn dịch chữ 35 mm cần bao nhiêu chấm lưới?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>35 / 5 = 7 chấm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Mật độ lưới đặt về 1 mm. Dịch một dòng chữ 20 mm cần bao nhiêu chấm lưới?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>20 / 1 = 20 chấm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="14.42" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lệnh ID cho thấy góc dưới trái khung CAD ở (12; 8). Khoảng cách từ góc đó đến gốc (0; 0) là bao nhiêu mm? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>sqrt(12² + 8²) = sqrt(208) ≈ 14,42 mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Chèn tệp CAD vào Template Editor không được. Tệp nằm trong thư mục "bài giảng" và CAD vẫn đang mở. Cần làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Chỉ cần tắt CAD</label>
+<label><input type="radio" name="q8" value="b"> Chỉ cần đổi tên thư mục</label>
+<label><input type="radio" name="q8" value="c"> Tắt CAD và đưa tệp vào thư mục không dấu</label>
+<label><input type="radio" name="q8" value="d"> Cài lại Tekla</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cả hai nguyên nhân đều gây lỗi: phải tắt CAD và dùng thư mục không dấu.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Khung CAD phải có gốc (0, 0, 0) ở góc dưới trái, lưu DWG đời thấp, đặt trong thư mục không dấu và đã tắt CAD.</li><li>Template Editor: File ▸ New ▸ Graphic template, Insert component ▸ Row (Drawing), Insert ▸ File, Crop trái và dưới, Ungroup, đổi font .VnArial H.</li><li>Grid density mặc định 5 mm; đặt 1 mm để dịch chữ mịn.</li><li>Lưu A3_T5 bằng Ctrl+S trong thư mục template của se_asia (ProgramData ẩn), rồi khởi động lại Tekla.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Áp lực đất, áp lực nước và gió lên tường · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch08_ap_luc_gio.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Vách tầng hầm và hồ bơi · Bài 2</div>
+<h1>Bài 2. Áp lực đất, áp lực nước và gió lên tường <span class="en">(Soil, water and wind pressure on walls)</span></h1>
+<p class="lead">Ba loại tải ngang có thể tác dụng lên tường: áp lực đất, áp lực nước và gió. Bài này tính từng loại, cách nhập vào ETABS, và chỉ ra vì sao gió lên tường hầm hay hồ bơi nhỏ đến mức bỏ qua được.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính áp lực đất tam giác $q = \gamma h b$ cho dải 1 m, đổi đúng đơn vị T/m sang kN/m, và biết khi nào cần dùng hệ số $K$, tải mặt đất, đất nhiều lớp.</li><li>Tính áp lực nước $\gamma_n h$ và hiểu vì sao hồ bơi có hai trường hợp không tổ hợp chung.</li><li>Tính tải gió theo TCVN 2737:1995 ($W_0$, $k(z)$, $c$) và so sánh với đất, nước.</li><li>Tạo load pattern ALD, ALN và nhập tải tam giác (Trapezoidal) trong ETABS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hồ bơi trên sân thượng nhà phố chịu gió thổi qua thành hồ, tầng hầm chịu đất. Nhiều bạn mới lo: "có phải tính cả gió vào không?" Bài này trả lời bằng con số: gió cỡ 0,76 kN/m², trong khi áp lực đất ở chân tường hầm lên tới 45 kN/m². Hãy xem tại sao.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Áp lực đất lên dải 1 m</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Áp lực đất tam giác</div>
+<p><b>Áp lực đất</b> <span class="en">(earth pressure)</span> tăng dần theo độ sâu, vẽ thành tam giác: $p(z) = K\,\gamma\,z$. Trên dải rộng $b = 1$ m, tải phân bố ở chân tường là $q = \gamma\,h\,b$ (kN/m), bằng 0 ở đỉnh. Khóa lấy $K = 1$ (thiên về an toàn, giống áp lực chất lỏng); $\gamma$ thường 1,8 đến 2 T/m³ (18 đến 20 kN/m³).</p>
+</div>
+<p>Đổi đơn vị: ví dụ của khóa $\gamma = 1{,}8$ T/m³, $h = 2{,}5$ m, $b = 1$ m cho $q = 1{,}8 \cdot 2{,}5 \cdot 1 = 4{,}5$ T/m $= 45$ kN/m (nhân 10 để đổi T sang kN).</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c10_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c10_06m20s.jpg" loading="lazy" alt="Hình vẽ tay của giảng viên: áp lực đất lên tường dạng tam giác, công thức q = γ·h·K viết bên dưới." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hình vẽ tay của giảng viên: áp lực đất lên tường dạng tam giác, công thức q = γ·h·K viết bên dưới. <i>(Ảnh chụp từ video c10, phút 6:20)</i></figcaption></figure>
+<h3>2.2 Hệ số áp lực K</h3>
+<table>
+<tr><th>Cách chọn</th><th>Công thức</th><th>Với φ = 30°</th><th>Áp lực chân (γ = 18, h = 2,5)</th></tr>
+<tr><td>Khóa: K = 1</td><td>$K = 1$</td><td>1</td><td>45{,}0 kN/m²</td></tr>
+<tr><td>Đất đứng yên (tường cứng, hầm có sàn nắp)</td><td>$K_0 = 1 - \sin\varphi$</td><td>0{,}50</td><td>22{,}5 kN/m²</td></tr>
+<tr><td>Rankine chủ động (tường dịch chuyển được)</td><td>$K_a = \tan^2(45^\circ - \varphi/2)$</td><td>0{,}333</td><td>15{,}0 kN/m²</td></tr>
+</table>
+<p>Dùng $K = 1$ là cách làm nhanh và an toàn cho nhà phố. Nếu có số liệu địa chất đáng tin, dùng $K_0$ cho tường hầm có sàn nắp; moment chân với $K = 0{,}5$ chỉ còn 9{,}38 kN·m/m so với 18{,}75 khi $K = 1$.</p>
+
+<h3>2.3 Có tải bề mặt và đất nhiều lớp (Rankine)</h3>
+<div class="box dinh-ly">
+<div class="box-title">Áp lực chủ động Rankine (TCVN 9362:2012, lý thuyết Rankine)</div>
+<p>$$p_a = K_a\,\gamma z + q\,K_a - 2c\sqrt{K_a},\qquad K_a = \tan^2\!\Big(45^\circ - \frac{\varphi}{2}\Big)$$</p><p>Tải mặt đất $q$ (xe cộ, vật liệu) cộng thêm áp lực đều $qK_a$ trên cả chiều cao. Với lớp dưới, lấy $q_2 = q + \gamma_1 H_1$ làm tải trọng bề mặt của lớp đó. Áp lực không âm: $p_a = \max(0;\ldots)$.</p>
+</div>
+<p>Bảng tính mẫu của khóa ("Tính nhanh áp lực đất khi có tải trọng ngoài"): tường $H = 3$ m; lớp 1 dày 2 m ($\gamma_1 = 18$, $\varphi_1 = 20^\circ$, $c_1 = 0$); lớp 2 ($\gamma_2 = 19$, $\varphi_2 = 0$, $c_2 = 10$ kN/m²); tải sau lưng $q = 10$ kN/m². Kết quả $Q_1 = 4{,}90$ kN/m (đầu lớp 1) và $Q_2 = 22{,}55$ kN/m (cuối lớp 1).</p>
+
+<h3>2.4 Áp lực nước</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Áp lực nước</div>
+<p><b>Áp lực nước</b> <span class="en">(water pressure)</span> là áp lực thủy tĩnh $p = \gamma_n\,h$, với $\gamma_n = 1$ T/m³ $= 10$ kN/m³. Nước vuông góc với tường ở mọi hướng và không có hệ số $K$ (nước coi như $K = 1$). Với dải 1 m: $q = \gamma_n h b$ (kN/m).</p>
+</div>
+<p>Tầng hầm có nước ngầm: đất ngập nước dùng $\gamma' = \gamma - 10$ cho phần đất, cộng thêm áp lực nước đầy đủ $10(z - z_w)$ ở phần ngập. Widget cho phép nhập mực nước ngầm.</p>
+<h3>2.5 Hồ bơi: hai trường hợp và vì sao không tổ hợp chung</h3>
+<p>Tường hồ bơi có hai trường hợp: (1) <b>nước trong hồ</b> đẩy tường ra ngoài; (2) <b>đất hoặc gió bên ngoài</b> đẩy tường vào trong (hồ rỗng). Hai trường hợp ngược chiều nhau, nước triệt tiêu một phần đất/gió, nên không ai tổ hợp chung (cộng) chúng. Ta tính từng trường hợp và chọn trường hợp nguy hiểm hơn, thường là áp lực nước, hoặc áp lực đất nếu hồ có đất bên ngoài.</p>
+
+<h3>2.6 Tải gió theo TCVN 2737:1995</h3>
+<div class="box dinh-ly">
+<div class="box-title">Gió tĩnh lên tường</div>
+<p>$$W_j = W_0\,k(z_j)\,c,\qquad k(z) = 1{,}844\Big(\frac{z}{z_g}\Big)^{2\alpha}$$</p><p>Địa hình A: $k = 1{,}844(z/250)^{0{,}14}$; B: $1{,}844(z/300)^{0{,}18}$; C: $1{,}844(z/400)^{0{,}28}$. Hệ số khí động $c = 0{,}8 + 0{,}6 = 1{,}4$ (mặt đón gió $+0{,}8$, mặt hút $-0{,}6$).</p>
+</div>
+<table>
+<tr><th>Vùng áp lực gió</th><th>IA</th><th>IB</th><th>IIA</th><th>IIB</th><th>IIIA</th><th>IIIB</th><th>IVB</th><th>VB</th></tr>
+<tr><td>W0 (T/m²)</td><td>0,055</td><td>0,065</td><td>0,083</td><td>0,095</td><td>0,110</td><td>0,125</td><td>0,155</td><td>0,185</td></tr>
+</table>
+<p>TP.HCM thuộc vùng IIA: $W_0 = 0{,}083$ T/m² $= 83$ daN/m² $= 0{,}83$ kN/m². Dạng địa hình C (đô thị, bị che chắn). Bảng tính "Wind load.xls" của khóa cho cao độ $z = 13{,}4 - 3{,}5 = 9{,}9$ m (mặt hồ bơi): $k = 0{,}655$; $W = 0{,}083 \cdot 0{,}655 \cdot 1{,}4 = 0{,}076$ T/m² $= 0{,}76$ kN/m². Nhân dải 1 m: 0,76 kN/m.</p>
+<p>Bảng tính còn cho lực gió tĩnh theo tầng $F_x = W_j B_y (z_j - z_{j-1})$, $F_y = W_j B_x (z_j - z_{j-1})$ (đổi sang kN nhân 10), với $B_x, B_y$ là bề rộng đón gió (TM, MBM, ST, HB là ký hiệu tầng trong bảng tính mẫu; cột Fx, Fy của TM và MBM tính lại bằng JS khớp bảng, hai tầng sau lấy theo bảng):</p>
+<table>
+<tr><th>Tầng</th><th>z (m)</th><th>k(z) (địa hình C)</th><th>W (T/m²)</th><th>Fx (T)</th><th>Fy (T)</th></tr>
+<tr><td>TM</td><td>14,4</td><td>0{,}7270</td><td>0{,}0845</td><td>0{,}816</td><td>0{,}922</td></tr>
+<tr><td>MBM</td><td>12,3</td><td>0{,}6956</td><td>0{,}0808</td><td>2{,}716</td><td>3{,}010</td></tr>
+<tr><td>ST</td><td>9,5</td><td>0{,}6471</td><td>0{,}0752</td><td>0,722</td><td>0,800</td></tr>
+<tr><td>HB</td><td>8,7</td><td>0{,}6313</td><td>0{,}0734</td><td>1,320</td><td>2,047</td></tr>
+</table>
+<p><b>Gió động</b> (phần dao động): chỉ xét khi công trình đủ cao hoặc mềm. Bảng tính xác định các mode có tần số $f \le 1{,}3$ Hz theo phương x hoặc y (bỏ mode xoắn), và dùng hệ số áp lực động $\zeta$: địa hình A $0{,}303(z/10)^{-0{,}07}$, B $0{,}486(z/10)^{-0{,}09}$, C $0{,}684(z/10)^{-0{,}14}$ (ví dụ C ở $z = 30$ m: $\zeta = 0{,}586$), cùng hệ số tương quan không gian $\nu$ và hệ số $\xi$ tra theo bảng của tiêu chuẩn. Với một tường thấp như tầng hầm hoặc hồ bơi, không cần gió động. TCVN 2737:2023 đã thay bản 1995; đối chiếu số hiệu mục trước khi trích dẫn trong thuyết minh.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c10_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c10_16m20s.jpg" loading="lazy" alt="Bảng tính Excel tải trọng gió theo TCVN 2737:1995: nhập địa điểm, vùng áp lực gió, dạng địa hình, chiều cao, số tầng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng tính Excel tải trọng gió theo TCVN 2737:1995: nhập địa điểm, vùng áp lực gió, dạng địa hình, chiều cao, số tầng. <i>(Ảnh chụp từ video c10, phút 16:20)</i></figcaption></figure>
+<h3>2.7 Nhập tải trong ETABS</h3>
+<ol>
+<li><b class="menu">Define ▸ Load Patterns</b>: tạo hai pattern <b>ALD</b> (áp lực đất) và <b>ALN</b> (áp lực nước), nhấn Add New / Modify (hệ số trọng lượng bản thân 0).</li>
+<li>Chọn thanh tường, <b class="menu">Assign ▸ Frame Loads ▸ Distributed</b>: Load Pattern ALD, loại Forces, hướng <i>Global-X</i>, kiểu <i>Trapezoidal Loads</i>, chọn <i>Absolute Distance from End-I</i>.</li>
+<li>Nhập khoảng cách (m) và tải (kN/m) cho bốn điểm: khoảng cách 0; 0; 0; 2,5 và tải 0; 0; 0; 45 (tải 0 ở đỉnh tăng đến 45 kN/m ở chân). Chọn <i>Replace Existing Loads</i>. Có thể chia thành 4 đoạn 0,625 m cho chính xác hơn nhưng không cần. Hoặc dùng <i>Relative Distance</i> với các mốc 0,25, 0,75, 1.</li>
+<li>Pattern ALN làm tương tự với $\gamma_n = 10$; không nhập gió vào tường vì quá nhỏ (xem dưới).</li>
+</ol>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c10_10m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c10_10m20s.jpg" loading="lazy" alt="Hộp thoại Trapezoidal Loads trong ETABS: nhập khoảng cách và giá trị tải tại hai đầu để tạo tải hình thang/tam giác lên dải tường." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Trapezoidal Loads trong ETABS: nhập khoảng cách và giá trị tải tại hai đầu để tạo tải hình thang/tam giác lên dải tường. <i>(Ảnh chụp từ video c10, phút 10:20)</i></figcaption></figure>
+<h2>3. Khám phá: so sánh đất, nước, gió</h2>
+<div data-widget="ch08_ap_luc_gio"  data-title="Đất, nước và gió lên tường" data-try="đổi chiều cao, γ, kiểu hệ số K, vùng gió, địa hình và cao độ z. Trạng thái đầu khớp ví dụ của khóa: gió 0,76 kN/m², đất 45 kN/m², tỉ lệ khoảng 59 lần. Đổi sang vùng V B và z = 100 m: gió vẫn chỉ cỡ vài kN/m²."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Áp lực đất lên tường hầm, đổi đơn vị</div>
+<p>Đất $\gamma = 1{,}8$ T/m³, cao 2,5 m. Tìm tải tam giác trên dải 1 m theo kN/m và hợp lực trên 1 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$q = 1{,}8 \cdot 2{,}5 \cdot 1 = 4{,}5$ T/m $= 45$ kN/m. Hợp lực $W = qh/2 = 45 \cdot 2{,}5 / 2 = 56{,}25$ kN/m, đặt tại $h/3$ kể từ chân.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Áp lực chủ động nhiều lớp có tải bề mặt (bảng tính mẫu)</div>
+<p>Tường $H = 3$ m; lớp 1 dày 2 m ($\gamma = 18$, $\varphi = 20^\circ$, $c = 0$); lớp 2 ($\gamma = 19$, $\varphi = 0$, $c = 10$); tải mặt $q = 10$ kN/m². Tính $p_a$ đầu và cuối lớp 1 và đầu lớp 2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_a = \tan^2 35^\circ = 0{,}4903$. Đầu lớp 1: $p_a = qK_a = 4{,}90$ kN/m². Cuối lớp 1 ($z = 2$): $K_a(\gamma z + q) = 0{,}4903\cdot(36 + 10) = 22{,}55$ kN/m².</p>
+<p>Lớp 2 ($\varphi = 0 \Rightarrow K_a = 1$), tải mặt $q_2 = 10 + 18\cdot 2 = 46$: $p_a = 46 - 2\cdot10 = 26{,}0$ kN/m² ở đầu lớp, và 45{,}0 kN/m² sau 1 m nữa ($z = 3$ m). Áp lực nhảy từ 22{,}55 lên 26{,}0 tại mặt phân lớp vì $\varphi$ đổi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Gió lên tường hồ bơi và so sánh</div>
+<p>TP.HCM (vùng IIA, $W_0 = 0{,}083$ T/m²), địa hình C, $z = 13{,}4 - 3{,}5 = 9{,}9$ m, $c = 1{,}4$. Tính áp lực gió và so với áp lực đất 45 kN/m².</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$k = 1{,}844\,(9{,}9/400)^{0{,}28} = 0{,}6546$. $W = 0{,}083 \cdot 0{,}655 \cdot 1{,}4 = 0{,}0761$ T/m² $= 0{,}76$ kN/m².</p>
+<p>Tỉ số đất/gió $= 45 / 0{,}76 \approx 59$, gió chỉ khoảng 1{,}7 % áp lực đất. Vậy nhập áp lực đất hoặc nước là đủ; chứng minh được gió nhỏ thì không cần tạo pattern gió. Nếu muốn tính đúng quy trình, có thể thêm tổ hợp gió sau.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Hồ bơi hai trường hợp</div>
+<p>Hồ sâu 2,5 m. Trường hợp 1: đầy nước. Trường hợp 2: hồ rỗng, đất bên ngoài $\gamma = 18$ ($K = 1$). So sánh áp lực chân và moment chân (công xôn).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nước: $p = 25$ kN/m; $M = ph^2/6 = 26{,}04$ kN·m/m. Đất: $p = 45$ kN/m; $M = 46{,}88$ kN·m/m.</p>
+<p>Đất lớn hơn nên khi hồ rỗng (ví dụ thi công, sửa chữa) trường hợp đất mới nguy hiểm; đừng cộng hai trường hợp vì chúng ngược chiều nhau.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đổi đơn vị: 1 T/m³ = 10 kN/m³; 1 T/m = 10 kN/m; 83 daN/m² = 0,83 kN/m² = 0,083 T/m².</li><li>Khóa lấy $K = 1$ nên kết quả hơi lớn; nếu muốn tiết kiệm, dùng $K_0$ có số liệu địa chất, nhưng đừng quên tải mặt đất.</li><li>Ở thực tế nên nhân hệ số độ tin cậy về tải theo tiêu chuẩn (thường khoảng 1,1 đến 1,2) khi lập tổ hợp ULS; bảng của khóa dùng giá trị từ pattern ALD.</li><li>Đừng tổ hợp nước trong hồ cùng đất/gió bên ngoài.</li><li>Phải nhập hướng tải đúng (Global-X) và kiểm tra đầu I/J của thanh.</li><li>Không cần gió cho tường thấp, nhưng gió là tải chính của khung nhà; xem chương về tải gió.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="num" data-answer="45" data-tol="0.01">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Đổi áp lực 4,5 T/m sang kN/m (1 T ≈ 10 kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>4,5 x 10 = 45 kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao không tổ hợp chung áp lực nước trong hồ với đất/gió bên ngoài?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Hai tải ngược chiều nhau, nước triệt tiêu một phần đất/gió</label>
+<label><input type="radio" name="q2" value="b"> Vì nước nhẹ hơn đất</label>
+<label><input type="radio" name="q2" value="c"> Vì gió luôn lớn hơn</label>
+<label><input type="radio" name="q2" value="d"> Vì ETABS không cho phép</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nước đẩy ra, đất và gió đẩy vào.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Công thức $k(z)$ của địa hình C (TCVN 2737:1995) là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $1{,}844\,(z/250)^{0{,}14}$</label>
+<label><input type="radio" name="q3" value="b"> $1{,}844\,(z/400)^{0{,}28}$</label>
+<label><input type="radio" name="q3" value="c"> $1{,}844\,(z/300)^{0{,}18}$</label>
+<label><input type="radio" name="q3" value="d"> $0{,}684\,(z/10)^{-0{,}14}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>A: 250 và 0,14; B: 300 và 0,18; C: 400 và 0,28.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="25" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Áp lực nước ở chân bể sâu 2,5 m ($\gamma_n = 10$ kN/m³), kN/m² (trên 1 m: kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10 \cdot 2{,}5 = 25{,}0$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.5" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Hệ số đất đứng yên $K_0 = 1 - \sin\varphi$ với $\varphi = 30^\circ$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1 - 0{,}5 = 0{,}50$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.49029059656570206" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Hệ số Rankine chủ động $K_a$ với $\varphi = 20^\circ$ (lấy 2 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tan^2 35^\circ = 0{,}4903$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.7606206322098734" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Áp lực gió $W = W_0 k c$ tại $z = 9{,}9$ m, vùng IIA ($W_0 = 0{,}083$ T/m²), địa hình C, $c = 1{,}4$. Đáp số theo kN/m².</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}83 \cdot 0{,}655 \cdot 1{,}4 = 0{,}761$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22.553367442022296" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cuối lớp 1 (z = 2 m, $\gamma = 18$, $\varphi = 20^\circ$, $q = 10$ kN/m²): $p_a = K_a(\gamma z + q)$ (kN/m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}4903 \cdot 46 = 22{,}55$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="59" data-tol="1">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Tỉ số áp lực đất (45 kN/m²) với gió (0,76 kN/m²) làm tròn đến đơn vị?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$45/0{,}7606 \approx 59{,}2$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Áp lực đất tam giác: $q = \gamma h b$; 1,8 T/m³ x 2,5 m x 1 m = 4,5 T/m = 45 kN/m; $K = 1$ là cách làm nhanh của khóa.</li><li>Áp lực nước $\gamma_n h$ ($\gamma_n = 10$); hồ bơi có hai trường hợp (nước/đất-gió) không tổ hợp chung.</li><li>Gió TCVN 2737:1995: $W = W_0 k c$; ví dụ 0,76 kN/m² so với 45 kN/m² nên bỏ qua gió cho tường.</li><li>ETABS: Load Patterns ALD/ALN; Assign ▸ Frame Loads ▸ Distributed (Trapezoidal, Absolute Distance from End-I).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

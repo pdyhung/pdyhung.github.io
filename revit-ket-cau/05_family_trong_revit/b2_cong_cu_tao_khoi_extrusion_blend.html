@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ tạo khối: Extrusion, Blend, Revolve, Sweep, Void · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch05_lib.js"></script>
+<script defer src="../assets/widgets/ch05_khoi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Family trong Revit · Bài 2</div>
+<h1>Bài 2. Công cụ tạo khối: Extrusion, Blend, Revolve, Sweep, Void <span class="en">(Form tools: Extrusion, Blend, Revolve, Sweep, Void)</span></h1>
+<p class="lead">Mọi khối 3D trong family được tạo từ năm công cụ khối đặc và các công cụ khối rỗng (Void). Mỗi công cụ cần một profile phác thảo; đổi kích thước profile là đổi hình.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Extrusion, Blend, Revolve, Sweep, Swept Blend và cách phác thảo profile của từng công cụ.</li><li>Dùng Void để khoét khối đặc.</li><li>Chọn công cụ phù hợp cho cấu kiện thực tế (cột, móng bậc, cột tròn, thanh cong).</li><li>Tính thể tích khối từ tham số profile.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một cột vuông, một móng có phần vát, một khối cổ cột tròn cong, một ống luồn cáp: bốn hình khác nhau nhưng đều do vài công cụ cơ bản tạo ra. Nếu biết mỗi công cụ cần "nguyên liệu" gì (profile, đường dẫn, trục), bạn chọn được công cụ đúng trong vài giây.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Các công cụ nằm ở <b class="menu">Create ▸ Forms</b> trong Family Editor. Khối rỗng nằm trong nút thả xuống <b class="menu">Create ▸ Forms ▸ Void Forms</b> với cùng các công cụ.</p>
+<table>
+<tr><th>Công cụ</th><th>Cần phác thảo</th><th>Hình điển hình</th></tr>
+<tr><td><b>Extrusion</b> <span class="en">(Extrusion)</span> (kéo thẳng)</td><td>Một profile kín; đặt Extrusion Start/End (chiều sâu)</td><td>Cột, dầm, đế móng, bản</td></tr>
+<tr><td><b>Blend</b> <span class="en">(Blend)</span> (chuyển dạng)</td><td>Profile đáy (Edit Base) và profile đỉnh (Edit Top); đặt chiều cao</td><td>Chân cột loe, phần vát móng, chóp cụt</td></tr>
+<tr><td><b>Revolve</b> <span class="en">(Revolve)</span> (xoay)</td><td>Boundary Line (profile) và Axis Line (trục); Start/End Angle</td><td>Cột tròn, bể, vành tròn</td></tr>
+<tr><td><b>Sweep</b> <span class="en">(Sweep)</span> (quét)</td><td>Path (đường dẫn) và một profile</td><td>Gờ, đường ống, thanh cong, lan can</td></tr>
+<tr><td><b>Swept Blend</b> <span class="en">(Swept Blend)</span> (quét chuyển dạng)</td><td>Path và hai profile (đầu, cuối)</td><td>Thanh có tiết diện đổi dần dọc path</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Công thức thể tích theo tham số profile</div>
+<ul>
+<li>Extrusion: $V = A\cdot D$ ($A$ là diện tích profile, $D$ chiều sâu).</li>
+<li>Blend giữa hai chữ nhật đổi tuyến tính: $V = \dfrac{D}{6}\,(A_1 + 4A_m + A_2)$, trong đó $A_m$ là diện tích mặt cắt giữa (kích thước giữa là trung bình cộng).</li>
+<li>Revolve profile chữ nhật rộng $a$, cao $b$, cạnh trong cách trục $R$, góc $\theta$ (rad): $V = \theta\,(R + a/2)\,a\,b$.</li>
+<li>Sweep profile có trọng tâm nằm trên đường dẫn tròn bán kính $R$, góc $\theta$: $V = \theta\, R\, A$.</li></ul>
+</div>
+<p>Khối rỗng (<b>Void</b> <span class="en">(Void)</span>) cắt phần khối đặc mà nó giao nhau; thể tích còn lại là thể tích khối đặc trừ thể tích phần giao. Void dùng để khoét lỗ, rãnh, vát cạnh.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b2_extrusion.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b2_extrusion.jpg" width="1280" height="723" loading="lazy" alt="Extrusion: phác hình sáu cạnh trong Family Editor rồi kéo thành khối đặc" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Extrusion: phác hình sáu cạnh trong Family Editor rồi kéo thành khối đặc <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 5:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b2_blend.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b2_blend.jpg" width="1280" height="723" loading="lazy" alt="Blend: khối có tiết diện thay đổi giữa hai đầu (Base, Top)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Blend: khối có tiết diện thay đổi giữa hai đầu (Base, Top) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 6:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b2_revolve.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b2_revolve.jpg" width="1280" height="723" loading="lazy" alt="Revolve: quay profile quanh trục tạo khối tròn xoay" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Revolve: quay profile quanh trục tạo khối tròn xoay <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 9:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b2_sweep.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b2_sweep.jpg" width="1280" height="723" loading="lazy" alt="Sweep: profile chạy dọc đường dẫn (Path) tạo khối dạng khung" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Sweep: profile chạy dọc đường dẫn (Path) tạo khối dạng khung <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 23:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b2_void.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b2_void.jpg" width="1280" height="723" loading="lazy" alt="Void Form: khối rỗng khoét lỗ trên khối đặc" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Void Form: khối rỗng khoét lỗ trên khối đặc <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 35:05)</span></figcaption></figure>
+
+<h2>3. Khám phá: năm công cụ và Void</h2>
+<div data-widget="ch05_khoi"  data-title="Bảng tham số profile của năm công cụ" data-try="chọn lần lượt Extrusion, Blend, Revolve, Sweep, Swept Blend và đổi a1, b1, D, R, θ; ở Extrusion bật Void rồi đổi cạnh lỗ; so thể tích với công thức ở Kiến thức trọng tâm."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Extrusion có Void</div>
+<p>Một khối 300×200 dày 1000 mm. Khoét lỗ vuông 100×100 xuyên suốt bằng Void Extrusion. Tính thể tích còn lại.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V = (0{,}3\cdot 0{,}2 - 0{,}1\cdot 0{,}1)\cdot 1 = 0{,}05$ m³ (khối đặc ban đầu 0,06 m³).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Blend cho phần vát của móng</div>
+<p>Blend có profile đáy 400×300 mm, profile đỉnh 200×150 mm, cao 600 mm. Tính thể tích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_1 = 0{,}12$ m², $A_2 = 0{,}03$ m², mặt giữa $300\times 225$ nên $A_m = 0{,}0675$ m².</p><p>$V = \dfrac{0{,}6}{6}(0{,}12 + 4\cdot 0{,}0675 + 0{,}03) = 0{,}1\cdot 0{,}42 = 0{,}042$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Revolve vành tròn</div>
+<p>Profile chữ nhật rộng 150, cao 300 mm, cạnh trong cách trục 500 mm, xoay đủ 360°. Tính thể tích và kiểm tra bằng hiệu hai hình trụ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V = 2\pi\cdot 0{,}575\cdot 0{,}15\cdot 0{,}3 = 0{,}1626$ m³.</p><p>Kiểm tra: $\pi(0{,}65^2 - 0{,}5^2)\cdot 0{,}3 = 0{,}1626$ m³. Hai cách cho cùng kết quả.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Sweep theo cung</div>
+<p>Profile 120×200 mm quét theo cung tròn bán kính 800 mm (đến tâm profile), góc 90°. Tính thể tích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V = \theta R A = \dfrac{\pi}{2}\cdot 0{,}8\cdot (0{,}12\cdot 0{,}2) = 0{,}0302$ m³.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Profile của Extrusion, Blend, Revolve phải là vòng kín, không tự cắt nhau; thiếu một đoạn là không hoàn thành được.</li><li>Blend cần hai profile có số cạnh tương ứng (chữ nhật với chữ nhật); đổi chữ nhật sang tròn thường báo lỗi.</li><li>Sweep cần Path và Profile là hai bước riêng: hoàn thành path rồi mới chọn hoặc vẽ profile (có thể nạp profile .rfa tạo từ tệp mẫu Profile).</li><li>Muốn khối co giãn theo tham số: ràng buộc từng cạnh profile vào mặt phẳng tham chiếu và gán Label.</li><li>Widget minh họa Blend và Swept Blend với tiết diện đổi tuyến tính; Revit có thể tạo hình hơi khác khi profile phức tạp hơn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công cụ nào cần Axis Line (trục)?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Extrusion</label>
+<label><input type="radio" name="q1" value="b"> Blend</label>
+<label><input type="radio" name="q1" value="c"> Sweep</label>
+<label><input type="radio" name="q1" value="d"> Revolve</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Revolve xoay profile quanh Axis Line.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Công cụ nào cần Path (đường dẫn)?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Sweep</label>
+<label><input type="radio" name="q2" value="b"> Extrusion</label>
+<label><input type="radio" name="q2" value="c"> Revolve</label>
+<label><input type="radio" name="q2" value="d"> Blend</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sweep (và Swept Blend) cần Path.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Phần vát từ đế 1600×2000 thu về cổ 400×500 của móng nên tạo bằng:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Extrusion</label>
+<label><input type="radio" name="q3" value="b"> Revolve</label>
+<label><input type="radio" name="q3" value="c"> Blend</label>
+<label><input type="radio" name="q3" value="d"> Void Extrusion</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai chữ nhật khác nhau ở hai độ cao: Blend.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cột tròn đường kính 400 mm tạo bằng Revolve với profile chữ nhật khi:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Profile là hình tròn kín</label>
+<label><input type="radio" name="q4" value="b"> Cạnh trong profile nằm trên trục (R = 0), rộng 200 mm</label>
+<label><input type="radio" name="q4" value="c"> Không cần Axis Line</label>
+<label><input type="radio" name="q4" value="d"> Chỉ dùng Void</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chữ nhật rộng 200 từ trục, xoay 360° cho trụ bán kính 200.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.05" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khối Extrusion 300×200 dày 1000 mm có lỗ Void 100×100 xuyên suốt. Thể tích còn lại (m³, 3 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(0{,}06 - 0{,}01)\cdot 1 = 0{,}05$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.042" data-tol="0.001">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Blend: đáy 400×300, đỉnh 200×150, cao 600 mm. Thể tích (m³, 3 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}1\cdot(0{,}12 + 0{,}27 + 0{,}03) = 0{,}042$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.0813" data-tol="0.001">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Revolve profile 150×300 mm, cạnh trong cách trục 500 mm, góc 180°. Thể tích (m³, 3 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Một nửa vành 360°: $0{,}1626 / 2 \approx 0{,}0813$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.0302" data-tol="0.001">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Sweep profile 120×200 mm theo cung bán kính 800 mm, góc 90°. Thể tích (m³, 3 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\dfrac{\pi}{2}\cdot 0{,}8\cdot 0{,}024 \approx 0{,}0302$ m³.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Create ▸ Forms: Extrusion, Blend, Revolve, Sweep, Swept Blend; Void Forms để khoét.</li><li>Mỗi công cụ cần "nguyên liệu" riêng: profile, hai profile, trục, đường dẫn.</li><li>Thể tích: Extrusion A·D; Blend theo hai mặt đầu và mặt giữa; Revolve và Sweep theo diện tích nhân quãng đường trọng tâm.</li><li>Muốn tham số hóa, khóa cạnh profile vào mặt phẳng tham chiếu có Label.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

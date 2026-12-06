@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vách thang máy, vách giật cấp, sàn nghiêng · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch03_vach.js"></script>
+<script defer src="../assets/widgets/ch03_doc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Hiệu chỉnh và quản lý mô hình · Bài 6</div>
+<h1>Bài 6. Vách thang máy, vách giật cấp, sàn nghiêng <span class="en">(Elevator core walls, stacked walls and sloped floors)</span></h1>
+<p class="lead">Lõi thang máy, vách đổi tiết diện theo chiều cao và sàn dốc là những cấu kiện phổ biến mà cách dựng khác với cột, dầm thông thường. Bài này học dựng vách có hố pit và cửa, Stacked Wall, và sàn nghiêng bằng Slope Arrow.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dựng vách thang máy bằng Structural Wall với Base Offset âm cho hố pit.</li><li>Dựng vách giật cấp bằng Stacked Wall (nhiều tiết diện theo chiều cao).</li><li>Dựng sàn nghiêng và sàn cong bằng Slope Arrow / Slope.</li><li>Tính thể tích bê tông vách, và độ dốc, diện tích mặt sàn dốc.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Thang máy cần một hố sâu dưới sàn tầng 1 (hố pit), bốn vách bê tông bao quanh và ô cửa mỗi tầng. Phần vách bê tông dưới hố khác vách phía trên? Không đổi tiết diện thì đơn giản. Nhưng có những vách dày 300 ở đoạn dưới và 200 ở đoạn trên: vẽ một vách rồi sửa chiều dày từng đoạn thì không được, cần công cụ riêng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Vách thang máy</div>
+<ol><li>Về mặt bằng <b>Mặt móng</b> (hoặc tầng làm việc). <b class="menu">Structure ▸ Wall ▸ Wall: Structural</b>.</li><li><b>Edit Type ▸ Duplicate</b> tạo kiểu vách mới, ví dụ dày 250.</li><li>Options Bar: chọn <b>Height</b> từ Level thấp lên Level cao; <b>Chain</b> để vẽ liên tục bốn vách; <b>Location Line</b> chọn đường tim hay mặt vách; <b>Offset</b> dời mép vẽ.</li><li>Properties: <b>Base Offset</b> âm (ví dụ −700) để tạo hố pit sâu hơn Level.</li><li>Tạo ô cửa thang: chọn vách ▸ <b>Edit Profile</b> ▸ vẽ biên dạng lại, hoặc dùng Opening.</li></ol>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Vách giật cấp</div>
+<p><b>Vách ghép chồng</b> <span class="en">(Stacked Wall)</span> gồm nhiều đoạn vách xếp chồng theo chiều cao, mỗi đoạn có kiểu (độ dày) riêng. Cần tạo trước các kiểu vách thành phần. Vào <b class="menu">Structure ▸ Wall ▸ Stacked Wall</b> ▸ Edit Type ▸ Duplicate ▸ Edit: nhập chiều cao từng đoạn (một đoạn đặt <b>Variable</b> để co giãn theo chiều cao tổng), <b>Offset</b> chỉnh độ lệch tâm giữa hai tiết diện, <b>Flip</b> lật đối xứng, <b>Insert/Delete</b> thêm bớt đoạn, <b>Preview</b> xem trước. Cũng dùng được cho dầm chữ L, T, U.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Sàn nghiêng và sàn cong</div>
+<ul><li><b class="menu">Structure ▸ Floor ▸ Floor: Structural</b>. Vẽ biên (<b>Boundary Line</b>) rồi <b>Slope Arrow</b> thể hiện hướng dốc.</li><li>Chọn mũi tên, trong Properties: <b>Specify</b> chọn một trong hai: <b>Height at Tail</b> (chênh cao tại đuôi) hoặc <b>Slope</b>; <b>Level at Tail/Head</b> và <b>Height Offset at Tail/Head</b> là cao độ đuôi, đầu mũi tên.</li><li>Giá trị <b>Slope</b> hiển thị theo đơn vị Slope của Project Units (có thể là %, độ hoặc tỉ lệ).</li><li>Sàn cong, sàn xoắn: vẽ biên bằng các công cụ Draw (cung, spline…), rồi nhập <b>Elevation</b> cho từng điểm định vị.</li></ul>
+</div>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b6_vach_thang_may.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b6_vach_thang_may.jpg" width="1280" height="720" loading="lazy" alt="Vẽ vách bao thang máy bằng Structural Wall trên mặt bằng tầng hầm" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Vẽ vách bao thang máy bằng Structural Wall trên mặt bằng tầng hầm <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=bRk7Gp9Vk-8&amp;t=207s" target="_blank" rel="noopener">BIM Revit - Huỳnh Hiếu Liêm</a>, 3:27)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b6_wall_opening.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b6_wall_opening.jpg" width="1280" height="723" loading="lazy" alt="Lệnh Structure ▸ Opening ▸ Wall: đục lỗ chữ nhật xuyên vách (viền xanh là biên lỗ)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Lệnh Structure ▸ Opening ▸ Wall: đục lỗ chữ nhật xuyên vách (viền xanh là biên lỗ) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 5, 75:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b6_slope_sketch.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b6_slope_sketch.jpg" width="1280" height="687" loading="lazy" alt="Sketch sàn với Slope Arrow: Height Offset at Tail và Head trong Properties quyết định độ dốc" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Sketch sàn với Slope Arrow: Height Offset at Tail và Head trong Properties quyết định độ dốc <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 5, 49:40)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b6_slope_3d.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b6_slope_3d.jpg" width="1280" height="723" loading="lazy" alt="Sàn nghiêng sau khi hoàn tất sketch, nằm cạnh dầm nghiêng" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Sàn nghiêng sau khi hoàn tất sketch, nằm cạnh dầm nghiêng <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 5, 50:13)</span></figcaption></figure>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch03_vach" data-kind="core" data-title="Lõi thang máy: hố pit và ô cửa" data-try="đổi chiều sâu hố pit từ 700 sang 1200 và bề rộng cửa sang 1200; đọc thể tích bê tông vách. Thể tích gồm vách bao quanh hố, chưa tính bản đáy."></div>
+<div data-widget="ch03_vach" data-kind="stacked" data-title="Vách giật cấp 300 → 200" data-try="nhập chiều dài 3 m, đoạn dưới dày 300 cao 1000, đoạn trên dày 200 cao 1000 rồi thử lệch tâm 50."></div>
+<div data-widget="ch03_doc" data-kind="floor" data-l="5" data-z1="0" data-z2="2000" data-w="3" data-t="120" data-title="Sàn nghiêng: nhập Height Offset at Tail/Head" data-try="đổi chênh cao hai đầu và độ dài theo hướng dốc, đọc diện tích hình chiếu và diện tích mặt dốc."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Bê tông lõi thang máy</div>
+<p>Lõi thang thông thủy $2{,}2 	imes 2{,}4$ m, vách dày 250, cao từ đáy hố (Base Offset −700) đến đỉnh Level +3,6 m, có một ô cửa 1000×2100 xuyên qua một vách. Tính thể tích bê tông vách.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Kích thước ngoài: $2{,}7\times 2{,}9$ m. Chiều cao vách: $3{,}6 + 0{,}7 = 4{,}3$ m.</p><p>Vách nguyên: $(2{,}7\cdot 2{,}9 - 2{,}2\cdot 2{,}4)\cdot 4{,}3 \approx 10{,}965$ m³. Trừ cửa: $1\cdot 2{,}1\cdot 0{,}25 = 0{,}525$ m³. Còn $10{,}44$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vách giật cấp</div>
+<p>Vách dài 3 m, cao 2 m gồm đoạn dưới dày 300 cao 1 m, đoạn trên dày 200 cao 1 m. Thể tích bê tông?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V = 3\cdot(0{,}3\cdot 1 + 0{,}2\cdot 1) = 1{,}5$ m³. Nếu chỉ dùng vách dày đều 300 thì $3\cdot 0{,}3\cdot 2 = 1{,}8$ m³, tiết kiệm $0{,}3$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Sàn nghiêng 3×5 m, chênh cao 2 m</div>
+<p>Tấm sàn $3	imes 5$ m ở tầng 2, hướng dốc theo cạnh 5 m, chênh cao đầu–đuôi mũi tên 2 m. Tính độ dốc, góc, diện tích mặt sàn dốc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nhập Height Offset at Tail = 0, at Head = 2000 (hoặc Specify = Height at Tail rồi nhập chênh cao). $i = 2/5\cdot 100 = 40\%$; $\alpha = \arctan 0{,}4 \approx 21{,}8^\circ$; chiều dài mặt dốc $\sqrt{5^2+2^2} \approx 5{,}385$ m; diện tích mặt dốc $3\cdot 5{,}385 \approx 16{,}16$ m² (diện tích hình chiếu 15 m²).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Vách nhiều đoạn dày khác nhau</div>
+<p>Vách dài 4 m gồm đoạn dưới dày 250 cao 1,2 m và đoạn trên dày 150 cao 1,8 m. Thể tích bê tông?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V = 4\cdot(0{,}25\cdot 1{,}2 + 0{,}15\cdot 1{,}8) = 2{,}28$ m³.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Vách vẽ theo hướng nào thì mặt trong, mặt ngoài tính theo hướng đó; chú ý chiều vẽ và Location Line để vách đặt đúng phía.</li><li>Hố pit dùng Base Offset âm; không đổi Level.</li><li>Stacked Wall phải tạo trước các Type vách thành phần.</li><li>Sàn nghiêng: quên vẽ Slope Arrow thì sàn nằm ngang; thiết lập chọn Height at Tail hoặc Slope, không nhập cả hai kiểu.</li><li>Công thức thể tích sàn dốc: bài này chỉ tính diện tích mặt dốc; thể tích chính xác lấy từ bảng thống kê của Revit.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tạo hố pit cho thang máy bằng cách:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Base Offset âm của vách</label>
+<label><input type="radio" name="q1" value="b"> Đổi tên Level</label>
+<label><input type="radio" name="q1" value="c"> Dùng Align</label>
+<label><input type="radio" name="q1" value="d"> Dùng Trim</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Base Offset = -700 cho hố sâu hơn Level.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Công cụ tạo vách có hai tiết diện theo chiều cao là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Stacked Wall</label>
+<label><input type="radio" name="q2" value="b"> Curtain Wall</label>
+<label><input type="radio" name="q2" value="c"> Wall Opening</label>
+<label><input type="radio" name="q2" value="d"> Slab Edge</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Stacked Wall.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn nghiêng được tạo bằng:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Boundary Line + Slope Arrow</label>
+<label><input type="radio" name="q3" value="b"> Chỉ Boundary Line</label>
+<label><input type="radio" name="q3" value="c"> Align</label>
+<label><input type="radio" name="q3" value="d"> Section Box</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Slope Arrow chỉ hướng và độ dốc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Trong Slope Arrow, tham số Specify cho phép chọn:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Height at Tail hoặc Slope</label>
+<label><input type="radio" name="q4" value="b"> Chỉ Height at Head</label>
+<label><input type="radio" name="q4" value="c"> Material hoặc Slope</label>
+<label><input type="radio" name="q4" value="d"> Level hoặc Grid</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Specify: Height at Tail hoặc Slope.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="40" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn dốc theo cạnh 5 m, chênh cao 2 m. Độ dốc (%)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>2/5·100 = 40%.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16.16" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Diện tích mặt sàn dốc 3×5 m ở trên (m², làm tròn 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\cdot\sqrt{29} \approx 16{,}16$ m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.5" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Thể tích vách giật cấp trong Ví dụ 2 (m³)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3·(0,3+0,2) = 1,5 m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10.44" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lõi thang máy trong Ví dụ 1: thể tích bê tông sau khi trừ cửa (m³, 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10{,}965 - 0{,}525 = 10{,}44$ m³.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Vách thang máy: Structural Wall, Chain, Location Line, Base Offset âm cho hố pit; ô cửa bằng Edit Profile hoặc Opening.</li><li>Stacked Wall ghép các vách thành phần theo chiều cao, dùng được cả cho dầm L, T, U.</li><li>Sàn nghiêng: Boundary Line + Slope Arrow, nhập Height at Tail hoặc Slope.</li><li>Thể tích: bê tông vách = diện tích tiết diện × chiều dài (trừ lỗ); diện tích mặt dốc = chiều rộng × chiều dài thực.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

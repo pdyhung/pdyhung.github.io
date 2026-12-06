@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyển vị công trình · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch04_vong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Gán tải và kiểm tra tổng thể · Bài 5</div>
+<h1>Bài 5. Chuyển vị công trình <span class="en">(Building displacement checks)</span></h1>
+<p class="lead">Kết cấu đủ bền vẫn có thể hỏng chức năng nếu sàn võng, nhà lắc quá nhiều. Bài này kiểm tra hai loại chuyển vị: võng đứng của sàn, dầm (ngắn hạn và dài hạn) và chuyển vị ngang đỉnh nhà, theo Phụ lục M của TCVN 5574:2018.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt chuyển vị đứng (võng) và chuyển vị ngang (chuyển vị đỉnh), biết điều kiện f ≤ fu cho từng loại.</li><li>Đọc được độ võng sàn từ Show Deformed Shape với tổ hợp SLS1, so với L/250 và với bảng M.1 (kể cả đường chéo, công xôn 2L).</li><li>Tạo và dùng tổ hợp LONGTERM (3 lần tải thường xuyên, 1,5 lần hoạt tải) và biết khi nào cần kiểm dài hạn.</li><li>Kiểm tra chuyển vị đỉnh H/500 bằng Story Response và tra bảng M.4 cho chuyển vị tầng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một chủ nhà phàn nàn: sàn tầng 2 đi lại thấy rung, dậm chân thấy "đàn hồi", dù cốt thép đủ. Một công trình khác sàn nhìn thẳng mà lên tầng cao thấy tủ kính rung khi gió. Hai lỗi khác nhau, cùng thuộc nhóm "chuyển vị" mà thiết kế phải kiểm tra song song với cường độ.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hai loại chuyển vị cần kiểm</h3>
+<ol>
+<li><b>Chuyển vị thẳng đứng</b> (võng) của sàn, dầm do tải đứng: ngắn hạn (đàn hồi) và dài hạn.</li>
+<li><b>Chuyển vị ngang</b> do tải ngang (gió): chuyển vị đỉnh của cả nhà và chuyển vị giữa các tầng. Bắt buộc với mọi nhà.</li>
+</ol>
+<p>Điều kiện chung: $f\le f_u$, trong đó $f$ lấy từ phần mềm (tải tiêu chuẩn, trạng thái giới hạn thứ hai SLS) và $f_u$ là giá trị giới hạn trong TCVN 5574:2018 Phụ lục M. Khai báo vật liệu chính xác (bê tông B30, E = 32500 MPa, ν = 0,2, γ = 24,525 kN/m³, G = 13541,67 MPa, như bài khai báo vật liệu ở chương 3) vì độ cứng của mô hình quyết định kết quả chuyển vị.</p>
+<h3>2.2. Các tổ hợp tải kiểm tra</h3>
+<p>SLS dùng để kiểm chuyển vị (hệ số bằng 1), ULS dùng để tính thép. Theo thuyết minh mẫu (TCVN 2737:1995):</p>
+<table>
+<tr><th>Tổ hợp SLS</th><th>DEAD</th><th>SDL</th><th>WALL</th><th>LIVE</th><th>WX</th><th>WY</th></tr>
+<tr><td>SLS1</td><td>1</td><td>1</td><td>1</td><td>1</td><td></td><td></td></tr>
+<tr><td>SLS2</td><td>1</td><td></td><td></td><td></td><td>1</td><td></td></tr>
+<tr><td>SLS3</td><td>1</td><td></td><td></td><td></td><td>-1</td><td></td></tr>
+<tr><td>SLS4</td><td>1</td><td></td><td></td><td></td><td></td><td>1</td></tr>
+<tr><td>SLS5</td><td>1</td><td></td><td></td><td></td><td></td><td>-1</td></tr>
+</table>
+<p>SLS1 = DEAD + SDL + WALL + LIVE (chỉ tải đứng): dùng kiểm võng ngắn hạn. SLS2 đến SLS5 liên quan chuyển vị ngang. Bảng tổ hợp ULS (hệ số 1,1 cho tĩnh tải, 1,2 cho hoạt tải, 1,08 khi hoạt tải đi cùng gió; sheet Excel ghi tổ hợp tiêu chuẩn 1,0 DEAD + 0,9 LIVE ± 0,9 WIND) dùng tính thép: ULS1 = 1,1(D+SDL+WALL) + 1,2 LIVE; ULS2–5 = 1,1(D+SDL+WALL) ± 1,2 WX/WY; ULS6–9 = 1,1(D+SDL+WALL) + 1,08 LIVE ± 1,08 WX/WY; ENV là bao.</p>
+<h3>2.3. Độ võng sàn: kiểm ngắn hạn</h3>
+<ol>
+<li>Chạy mô hình <b class="menu">Analyze ▸ Run Analysis</b>. Tầng hầm chưa vẽ dầm móng không ảnh hưởng kết quả kiểm tra.</li>
+<li>Mở mặt bằng tầng 2 (Z = 6,3 m). <b class="menu">Display ▸ Show Deformed Shape</b>: chọn Combo = <b>SLS1</b> (Dead + SDL + Live, không gió).</li>
+<li>Contour Component = <b>Displacement UZ</b>, Contour Range tự động, bật <b>Draw Contours on Objects</b> ▸ Apply.</li>
+<li>Đọc giá trị trên thang màu (mm). Ví dụ vài điểm: 7,35; 9,4; 8,6 mm; lớn nhất khoảng 9 mm.</li>
+</ol>
+<p>Đây là độ võng <b>đàn hồi</b> <span class="en">(elastic deflection)</span>: như lò xo, nhấn xuống Δ rồi thả thì phục hồi. Phần phục hồi được này rất nhỏ (tối đa 9 mm trong ví dụ).</p>
+<h3>2.4. Giới hạn võng (Phụ lục M, bảng M.1)</h3>
+<p>Điều kiện $f\le f_u=L/250$ là mức quen dùng cho sàn nhà dân dụng. Với ô sàn 4 × 5,5 m: cạnh ngắn 4000/250 = <b>16 mm</b>, cạnh dài 5500/250 = <b>22 mm</b>, đường chéo $L=\sqrt{5{,}5^2+4^2}\approx6{,}8$ m cho $6800/250=27{,}2$ mm. Lấy cạnh ngắn là mức chặt nhất, an toàn và đỡ tính đường chéo; chỉ khi không thỏa mới chuyển sang đường chéo cho đúng định nghĩa $L$.</p>
+<p>Bảng M.1, mục 2 (dầm, giàn, xà, bản, xà gồ… của mái và sàn tầng nhìn thấy được theo yêu cầu thẩm mỹ - tâm lý, tải thường xuyên và tạm thời dài hạn), giá trị $f_u$ theo nhịp, các giá trị trung gian nội suy tuyến tính:</p>
+<table>
+<tr><th>Nhịp L</th><th>≤ 1 m</th><th>3 m</th><th>6 m</th><th>24 m (12 m)</th><th>≥ 36 m (24 m)</th></tr>
+<tr><td>f_u</td><td>L/120</td><td>L/150</td><td>L/200</td><td>L/250</td><td>L/300</td></tr>
+</table>
+<p>Dầm cầu trục: L/250; nhóm A1–A6 là L/400, A7 là L/500, A8 là L/600. Với đường chéo 6,8 m nội suy: mẫu số $200+(6{,}8-6)/(24-6)\times50=202,2$, $f_u=6800/202,2=33,6$ mm. Thông thường lấy luôn L/250 theo thói quen cho dễ nhớ; chỉ khi không thỏa mới tra kỹ.</p>
+<p><b>Công xôn</b> (console): thay L bằng $2L$ (hai lần chiều dài vươn) khi tra giới hạn. Ví dụ vươn 3 m thì $L_{\text{tính}}=6$ m (bảng: L/200 → 30 mm); giảng viên khuyên đối chiếu thêm 250 cho an toàn (con số chốt nghe không rõ). Phụ lục M còn có M.4.1.3 cho nhà và công trình không nêu trong phụ lục: võng và chuyển vị đứng, ngang do tải dài hạn và ngắn hạn không vượt 1/150 nhịp hoặc 1/75 chiều dài vươn công xôn.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c18_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c18_02m20s.jpg" loading="lazy" alt="TCVN 5574:2018, Bảng M.1 (độ võng giới hạn theo phương đứng): nhìn dòng &quot;Mái và sàn tầng nhìn thấy được theo nhịp L&quot; được bôi vàng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 TCVN 5574:2018, Bảng M.1 (độ võng giới hạn theo phương đứng): nhìn dòng "Mái và sàn tầng nhìn thấy được theo nhịp L" được bôi vàng. <i>(Ảnh chụp từ video c18, phút 2:20)</i></figcaption></figure>
+<h3>2.5. Độ võng dài hạn (Long term)</h3>
+<p>Muốn biết độ võng sau khoảng 10 năm (từ biến, nứt): tạo tổ hợp <b>LONGTERM</b> (<b class="menu">Define ▸ Load Combinations ▸ Add New Combo</b>), nhân tải thường xuyên (DEAD, SDL, WALL) với <b>3</b> và hoạt tải với <b>1,5</b> (giảng viên nói "3 lần tải thường xuyên, tải tường 3 lần, hoạt tải 1,5"; công thức chính xác nghe không rõ nên dùng như quy ước nhanh của khóa). Vẽ <b class="menu">Display ▸ Show Deformed Shape</b> ▸ LONGTERM. Kết quả ví dụ khoảng 25–26 mm: đạt với đường chéo 27,2 mm nhưng không đạt với cạnh ngắn 16 mm, nên độ võng dài hạn rất khó thỏa.</p>
+<ul>
+<li>Nhà phố sát nhau, nhịp nhỏ (3–5,5 m), không yêu cầu đặc biệt thường chỉ kiểm ngắn hạn SLS1; dài hạn dành cho nhà giàu, khách sạn, khẩu độ 6–7 m trở lên.</li>
+<li>Nhịp 7–8–9 m: dùng phương pháp này, nếu không đủ phải tăng tiết diện đến khi thỏa rồi mới bố trí thép; giảng viên dùng 17 năm cho nhiều công trình nhà phố lẫn cao tầng.</li>
+<li>Kinh nghiệm bề dày: sàn dưới 100 mm đi nhảy, dậm chân thấy rung gây khó chịu; nên tăng lên 110–120 mm cho nhà phố đòi hỏi cao.</li>
+<li>Dù ngắn hạn hay dài hạn đều bắt buộc nhỏ hơn L/250 (nhà dân dụng); cả dầm lẫn sàn đều kiểm hai tổ hợp.</li>
+<li>Phụ lục M còn có M.4.5 về sàn tầng chịu lực nén trước: độ võng giới hạn theo yêu cầu cấu tạo 15 mm khi L ≤ 3 m và 40 mm khi L ≤ 12 m (nội suy tuyến tính), tính do lực nén trước, trọng lượng bản thân và lớp lát sàn.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c06_p2_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c06_p2_08m20s.jpg" loading="lazy" alt="Bản đồ màu chuyển vị Uz của tổ hợp LONGTERM trong ETABS; thang màu phía dưới cho biết giá trị lớn nhất (mm)." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bản đồ màu chuyển vị Uz của tổ hợp LONGTERM trong ETABS; thang màu phía dưới cho biết giá trị lớn nhất (mm). <i>(Ảnh chụp từ video c06_p2, phút 8:20)</i></figcaption></figure>
+<h3>2.6. Chuyển vị đỉnh (chuyển vị ngang)</h3>
+<ol>
+<li><b class="menu">Display ▸ Show Story Response Plots</b> (tab Story Response) ▸ chọn <b>Maximum Story Displacement</b>.</li>
+<li>Chọn các tổ hợp có gió (SLS2, SLS3,…); xem hướng X (xanh) và Y (đỏ); lấy giá trị max. Cách nhanh nhất: dùng thẳng tải gió WX/WY không cần tổ hợp (thiên về an toàn). Nếu dùng tổ hợp thì bỏ SLS1 (chỉ tải đứng).</li>
+<li>Chiều cao H tính <b>từ mặt đất lên</b>, không đo xuống đáy hầm: $H=18{,}3-3{,}5=14{,}8$ m (cao trình Mai 2 là 18,3 m, mặt đất 3,5 m). Giới hạn $\Delta_{max}\le H/500=14800/500=29{,}6$ mm. Lời giảng ghi "26,9/26,2" là nhận dạng sai, đúng 29,6 mm.</li>
+</ol>
+<p>Kết quả ví dụ: max ≈ 7,2; 6,2; 4,2 mm, đều nhỏ hơn 29,6 mm nên đạt. Story Data của ví dụ (cao tầng/cao trình, m): Mai 2: 2,1/18,3; Mai 1: 2,8/16,2; ST: 1,7/13,4; HB: 2,5/11,7; T3: 2,9/9,2; T2: 2,8/6,3; T1: 2,5/3,5; Tầng hầm cao trình 1.</p>
+<p>Bảng M.4 (chuyển vị ngang giới hạn theo yêu cầu cấu tạo, $h_s$ là chiều cao tầng): nhà nhiều tầng liên kết bất kỳ: $h/500$; một tầng của nhà nhiều tầng: kết cấu mềm $h_s/300$; cứng (tường gạch, bê tông thạch cao, panen BT cốt thép) $h_s/500$; tường ốp đá tự nhiên hoặc gạch ceramic $h_s/700$; nhà một tầng: $h_s<6$ m $h_s/150$, 15 m $h_s/200$, ≥30 m $h_s/300$. M.4.1.2: khe hở từ đỉnh dưới cùng cần trục đến kết cấu chịu lực mái ≥ 100 mm. M.4.4.3–M.4.4.6: chuyển vị ngang cột, tường treo L/200; $h/250$ với đường cẩu; điều kiện nhiệt độ $h_s/150$, $h_s/200$ (các mục này dành cho nhà công nghiệp, ít gặp ở nhà phố).</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c18_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c18_06m20s.jpg" loading="lazy" alt="TCVN 5574:2018, Bảng M.4 (chuyển vị ngang giới hạn): dòng &quot;Nhà nhiều tầng&quot; bôi vàng cho giới hạn h/500." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 TCVN 5574:2018, Bảng M.4 (chuyển vị ngang giới hạn): dòng "Nhà nhiều tầng" bôi vàng cho giới hạn h/500. <i>(Ảnh chụp từ video c18, phút 6:20)</i></figcaption></figure>
+<h2>3. Khám phá kiểm tra chuyển vị</h2>
+<div data-widget="ch04_vong"  data-title="Kiểm tra võng và chuyển vị đỉnh" data-try="đặt f ngắn hạn = 9 mm, cạnh 4 × 5,5 m rồi nhìn kết quả đạt/không đạt với cạnh ngắn, đường chéo, dài hạn. Chuyển loại cấu kiện sang công xôn (L = 2 × vươn). Đổi H và Δ max để kiểm tra H/500."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giới hạn võng ô sàn</div>
+<p>Ô sàn 4 × 5,5 m. Tính fu = L/250 theo cạnh ngắn, cạnh dài và đường chéo.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cạnh ngắn $4000/250=16$ mm; cạnh dài $5500/250=22$ mm; đường chéo $L=\sqrt{5{,}5^2+4^2}=6,80$ m nên $f_u=27,2$ mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra ngắn hạn</div>
+<p>Từ SLS1 đọc được f = 9,4 mm tại ô sàn 4 × 5,5 m. Có đạt không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$9{,}4\le16$ mm (cạnh ngắn, chặt nhất) nên đạt cả hai mức. Mức dùng $9{,}4/16=59\%$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Võng dài hạn</div>
+<p>Tách kết quả của SLS1: do tĩnh tải (DEAD + SDL + WALL) 6,5 mm, do hoạt tải 2,9 mm. Ước lượng võng dài hạn với hệ số 3 và 1,5; so với 16 mm và 27,2 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f_{dh}\approx3\times6{,}5+1{,}5\times2{,}9=23,85$ mm (tương đương kết quả 25–26 mm trong video). Không đạt 16 mm nhưng đạt 27,2 mm theo đường chéo. Với nhà phố nhịp 4 m có thể chấp nhận kiểm ngắn hạn; muốn kiểm kỹ thì tăng bề dày sàn lên 110–120 mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Công xôn</div>
+<p>Ban công vươn 3 m. Chọn L tra bảng và fu.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$L_{\text{tính}}=2\times3=6$ m; bảng M.1 cho L/200, $f_u=6000/200=30$ mm. Đối chiếu L/250 cho an toàn: $6000/250=24$ mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Chuyển vị đỉnh</div>
+<p>Cao trình mái 18,3 m, mặt đất 3,5 m, kết quả Δmax = 7,2 mm. Kiểm tra theo H/500.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$H=14,8$ m; $H/500=29,6$ mm; $7{,}2<29{,}6$ nên đạt, mức dùng 24%. Nếu đo nhầm từ đáy hầm (18,3 m): giới hạn $36,6$ mm, kết luận sai theo hướng không an toàn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 6. Thực hành từng bước: kiểm võng LONGTERM</div>
+<p>Tạo tổ hợp LONGTERM và đọc độ võng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li><b class="menu">Define ▸ Load Combinations ▸ Add New Combo</b>, tên LONGTERM.</li><li>Thêm DEAD ×3, SDL ×3, WALL ×3, LIVE ×1,5.</li><li>Chạy lại, <b class="menu">Display ▸ Show Deformed Shape</b> ▸ LONGTERM, UZ; đọc max trên mặt bằng ô sàn.</li><li>So với L/250; nếu không đạt thì tăng bề dày hoặc thêm dầm rồi chạy lại.</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Chuyển vị đứng và chuyển vị ngang là hai kiểm tra độc lập; thỏa cái này không thay cái kia.</li>
+<li>H/500 đo từ mặt đất lên, không tính tầng hầm. Chuyển vị ngang dùng tải tiêu chuẩn (SLS), ULS chỉ để tính thép.</li>
+<li>Võng dài hạn rất khó thỏa; đừng bắt nhà phố nhịp nhỏ đạt như cao ốc. Với khẩu độ từ 6–7 m trở lên (khách sạn, nhà giàu) mới kiểm.</li>
+<li>Đọc võng ở ô sàn đang xét, không lấy giá trị Max/Min toàn mô hình trên thanh trạng thái (ví dụ Min −97,81 ở nơi khác).</li>
+<li>Mục đích của cả bài là chọn chính xác bề dày sàn: chọn theo cách này thì hầu như không sợ vấn đề võng, rung.</li>
+</ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tổ hợp dùng kiểm võng ngắn hạn là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> SLS1 = DEAD + SDL + WALL + LIVE</label>
+<label><input type="radio" name="q1" value="b"> SLS2 = DEAD + WX</label>
+<label><input type="radio" name="q1" value="c"> ULS1 = 1,1 DEAD + 1,2 LIVE</label>
+<label><input type="radio" name="q1" value="d"> ENV</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>SLS1 chỉ có tải đứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Chuyển vị đỉnh của nhà nhiều tầng bị giới hạn bởi:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> H/50</label>
+<label><input type="radio" name="q2" value="b"> H/500</label>
+<label><input type="radio" name="q2" value="c"> H/5000</label>
+<label><input type="radio" name="q2" value="d"> H/100</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>H tính từ mặt đất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Với công xôn vươn l, giá trị L dùng để tra giới hạn là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> l/2</label>
+<label><input type="radio" name="q3" value="b"> l</label>
+<label><input type="radio" name="q3" value="c"> 2l</label>
+<label><input type="radio" name="q3" value="d"> 4l</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thay L bằng hai lần chiều dài vươn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Nhận biết</span></div>
+<p>Độ võng đàn hồi là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Độ võng sau 10 năm do từ biến</label>
+<label><input type="radio" name="q4" value="b"> Chuyển vị ngang do gió</label>
+<label><input type="radio" name="q4" value="c"> Độ lún móng</label>
+<label><input type="radio" name="q4" value="d"> Phần biến dạng phục hồi được khi bỏ tải, như lò xo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ví dụ hình ảnh lò xo.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ô sàn cạnh ngắn 4 m: giới hạn L/250 (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4000/250=16$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ô sàn cạnh dài 5,5 m: giới hạn L/250 (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5500/250=22$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="27.2" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Giới hạn theo đường chéo ô 4 × 5,5 m, L/250 (mm), làm tròn 1 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6800/250=27{,}2$ mm (L = 6,80 m).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="23.85" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tĩnh tải gây võng 6,5 mm, hoạt tải 2,9 mm. Võng dài hạn với hệ số 3 và 1,5 (mm), làm tròn 2 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\times6{,}5+1{,}5\times2{,}9=23{,}85$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="29.6" data-tol="0.1">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Cao trình mái 18,3 m, mặt đất 3,5 m. Chuyển vị đỉnh cho phép H/500 (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$14{,}8\times1000/500=29{,}6$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.6" data-tol="0.1">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Tầng cao 3,3 m, tường gạch (kết cấu cứng) giới hạn hs/500. Chuyển vị tầng cho phép (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3300/500=6{,}6$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 11 <span class="q-level">Vận dụng</span></div>
+<p>Sàn 4 m, SLS1 cho f = 9 mm, LONGTERM cho 25 mm. Kết luận hợp lý với nhà phố thông thường?</p>
+<div class="options">
+<label><input type="radio" name="q11" value="a"> Đạt ngắn hạn (9 < 16); dài hạn 25 mm chỉ đạt theo đường chéo 27,2 mm, cân nhắc tăng sàn lên 110–120 mm nếu cần</label>
+<label><input type="radio" name="q11" value="b"> Không đạt cả hai vì 25 > 16</label>
+<label><input type="radio" name="q11" value="c"> Đạt cả hai theo cạnh ngắn</label>
+<label><input type="radio" name="q11" value="d"> Không cần kiểm gì</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>So từng mức giới hạn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 12 <span class="q-level">Vận dụng</span></div>
+<p>Nhà có hầm, cao trình mái 18,3 m, mặt đất 3,5 m. Cách lấy H đúng là:</p>
+<div class="options">
+<label><input type="radio" name="q12" value="a"> 18,3 m, từ đáy móng</label>
+<label><input type="radio" name="q12" value="b"> 14,8 m, từ mặt đất lên</label>
+<label><input type="radio" name="q12" value="c"> 3,5 m</label>
+<label><input type="radio" name="q12" value="d"> 21,8 m</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không tính tầng hầm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Kiểm hai loại chuyển vị: võng đứng (SLS1 ngắn hạn, LONGTERM dài hạn) và chuyển vị ngang (chuyển vị đỉnh, chuyển vị tầng).</li><li>Võng: f ≤ L/250 (cạnh ngắn 16 mm, cạnh dài 22 mm, đường chéo 27,2 mm); bảng M.1 từ L/120 đến L/300; công xôn dùng 2L.</li><li>LONGTERM = 3 lần tải thường xuyên + 1,5 hoạt tải; nhà phố nhịp nhỏ có thể chỉ kiểm ngắn hạn, sàn nên dày 110–120 mm.</li><li>Chuyển vị đỉnh: Δ ≤ H/500 với H từ mặt đất (14,8 m cho 29,6 mm); bảng M.4 cho chuyển vị tầng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

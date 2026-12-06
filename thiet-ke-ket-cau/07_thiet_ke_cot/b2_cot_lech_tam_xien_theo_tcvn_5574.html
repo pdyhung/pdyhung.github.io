@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cột lệch tâm xiên theo TCVN 5574:2018 · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch07_cot_lech_tam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Thiết kế cột · Bài 2</div>
+<h1>Bài 2. Cột lệch tâm xiên theo TCVN 5574:2018 <span class="en">(Biaxial eccentric compression columns per TCVN 5574:2018)</span></h1>
+<p class="lead">Bảng tính Excel là "trọng tài" của cột: nhập vật liệu, tiết diện, thép và nội lực, bảng tính trả về độ mảnh, hệ số uốn dọc η và hệ số sử dụng D/C cho từng phương. Bài này mổ xẻ từng công thức và làm lại bằng tay các ví dụ của khóa.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân tích cột chữ nhật chịu nén lệch tâm xiên thành hai phương độc lập theo TCVN 5574:2018 mục 8.1.2.</li><li>Tính tay đủ chuỗi: $e_1$, $e_a$, $e_0$, λ, độ cứng D, $N_{cr}$, η, e, ξR, x, [M] và D/C; đếm đúng số thanh $n_x$, $n_y$.</li><li>Dùng bảng tính/widget để chọn lại tiết diện (ví dụ 200 × 450) và thép khi D/C quá nhỏ hoặc quá lớn.</li><li>Biết thêm cách kiểm tra cột tròn theo Phụ lục F.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>ETABS cho cột C25X50 cần $A_s = 337\ \text{mm}^2$ — chỉ 0,27 %, mà ai cũng thấy chưa đủ. Giảng viên dùng một file Excel riêng, nhập N = 1105 kN, M = 12–19 kN·m, bảng tính trả ra 10Φ16 với hệ số sử dụng 0,90. Con số 0,90 ấy đến từ đâu, và vì sao khi giảm tiết diện xuống 200 × 400 thì phải chạy lại cả ETABS?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Vật liệu dùng trong bảng tính</h3>
+<p>Bảng tính có sheet ẩn "DATA" chứa cấp độ bền bê tông B15…B60 và nhóm thép; chọn trong ô thả xuống thì $R_b$, $R_{bt}$, $E_b$ và $R_s$, $R_{sc}$, $R_{sw}$, $E_s$ tự điền (macro <code>DropDown1/2_Change</code>). Một bộ số thống nhất (MPa), theo TCVN 5574:2018 bảng 7 và bảng thép:</p>
+<table>
+<tr><th>Cấp độ bền</th><th>$R_b$</th><th>$R_{bt}$</th><th>$E_b$</th><th>Mác cũ</th></tr>
+<tr><td>B15</td><td>8,5</td><td>0,75</td><td>24000</td><td>M200</td></tr>
+<tr><td>B20</td><td>11,5</td><td>0,90</td><td>27500</td><td>M250</td></tr>
+<tr><td>B25</td><td>14,5</td><td>1,05</td><td>30000</td><td>M350 (gần đúng)</td></tr>
+<tr><td>B30</td><td>17,0</td><td>1,15</td><td>32500</td><td>M400</td></tr>
+<tr><td>B35</td><td>19,5</td><td>1,30</td><td>34500</td><td>M450</td></tr>
+<tr><td>B40</td><td>22,0</td><td>1,40</td><td>36000</td><td>M500</td></tr>
+</table>
+<table>
+<tr><th>Nhóm thép</th><th>$R_{sn}$</th><th>$R_s$</th><th>$R_{sc}$</th><th>$R_{sw}$</th><th>$\xi_R$</th></tr>
+<tr><td>CB240-T</td><td>240</td><td>210</td><td>210</td><td>170</td><td>0,6154</td></tr>
+<tr><td>CB300-T / CB300-V</td><td>300</td><td>260</td><td>260</td><td>210</td><td>0,5833</td></tr>
+<tr><td>CB400-V</td><td>400</td><td>350</td><td>350</td><td>280</td><td>0,5333</td></tr>
+<tr><td>CB500-V</td><td>500</td><td>435</td><td>400</td><td>300</td><td>0,4934</td></tr>
+</table>
+<p>$E_s = 200000$ MPa. Các bảng tính cũ ghi $E_b$ của B20 là 27000 hoặc 27500 MPa, B15 là 23000 hoặc 24000 MPa; sách này dùng 27500 và 24000, sai khác nhỏ không đổi kết luận. Thuyết minh mẫu (2019) còn dùng thép AI/AII ($R_a = 225$ và 290 MPa) theo tiêu chuẩn cũ; số liệu cũ không dùng cho TCVN 5574:2018.</p>
+
+<h3>2.2. Dữ liệu vào bảng tính</h3>
+<table>
+<tr><th>Nhóm dữ liệu</th><th>Nội dung ô nhập</th><th>Ghi chú</th></tr>
+<tr><td>Vật liệu</td><td>Cấp độ bền bê tông, nhóm thép</td><td>Ví dụ khóa: B20 + CB300-T ($R_s = R_{sc} = 260$, $R_{sw} = 210$) hoặc B30 + CB400-V</td></tr>
+<tr><td>Tiết diện</td><td>$C_x$ (cạnh theo x), $C_y$ (cạnh theo y), lớp bảo vệ đến tâm thép $a$</td><td>Video: $C_x = 500$ (phương dài), $C_y = 250$, $a = 35$ mm</td></tr>
+<tr><td>Chiều dài tính toán</td><td>$l_{0x}$, $l_{0y}$</td><td>Khoảng cách hai tầng 2,8 m; video lấy 2,8 m cho cả hai phương</td></tr>
+<tr><td>Thép</td><td>$n_x$, $n_y$ (số thanh mỗi cạnh <b>gồm cả thanh góc</b>), đường kính góc, đường kính giữa</td><td>Ví dụ $n_x = 4$, $n_y = 3$ cho 10 thanh: $n = 2(n_x + n_y) - 4$</td></tr>
+<tr><td>Nội lực</td><td>$N_z$, $M_x$, $M_y$</td><td>Lấy từ ETABS (bài 1): $N_z = 1105$ kN, 12 và 19 kN·m</td></tr>
+</table>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<p><b>Cách đếm thép:</b> ô số lượng đã tính cả 4 thanh góc, nên $n_x$, $n_y$ là số thanh trên mỗi cạnh <i>kể cả hai thanh góc</i>. $n_x = 4$, $n_y = 3$ cho tổng $2\cdot 4 + 2\cdot 3 - 4 = 10$ thanh (không phải 14). Với $n_x = 4$, $n_y = 2$: tổng 8 thanh. Bảng tính cho chọn kiểu "6Φ16 + 4Φ16": 4 thanh góc luôn có, 6 thanh còn lại nằm giữa các cạnh.</p>
+</div>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c09_14m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c09_14m20s.jpg" loading="lazy" alt="Bảng tính Excel &quot;Kiểm tra cột&quot; (TCVN 5574:2018): khối nhập vật liệu, tiết diện và hình mặt cắt cột với các thanh thép dọc." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng tính Excel "Kiểm tra cột" (TCVN 5574:2018): khối nhập vật liệu, tiết diện và hình mặt cắt cột với các thanh thép dọc. <i>(Ảnh chụp từ video c09, phút 14:20)</i></figcaption></figure>
+<h3>2.3. Công thức từng phương</h3>
+<p>Bảng tính kiểm tra <b>hai phương độc lập</b> (không nội suy xiên): phương có chiều sâu $h$ (cạnh nằm trong mặt phẳng uốn) và bề rộng $b$. Với moment $M_x$ ta lấy chiều sâu $h = C_y$, $b = C_x$, chiều dài $l_0 = l_{0y}$ và số thanh trên mặt chịu uốn $n_x$; với $M_y$ thì ngược lại. Với mỗi phương:</p>
+<div class="box dinh-ly">
+<div class="box-title">Chuỗi công thức theo TCVN 5574:2018 mục 8.1.2</div>
+<ol>
+<li><b>Độ lệch tâm.</b> Tĩnh học $e_1 = M/N$; ngẫu nhiên $e_a = \max\left(\dfrac{l}{600},\ \dfrac{h}{30},\ 10\ \text{mm}\right)$; $e_0 = \max(e_1,\ e_a)$.</li>
+<li><b>Độ mảnh.</b> $\lambda = \dfrac{l_0}{0{,}288\,h}$; yêu cầu $\lambda \le 100$ ("Ok"), nếu không "Tăng tiết diện".</li>
+<li><b>Độ cứng quy ước.</b> $I_b = \dfrac{bh^3}{12}$, $I_s = 2A_s\left(\dfrac h2 - a\right)^2$ (theo macro <code>DoCung_D</code>), $\delta_e = \min\left(\max\left(0{,}15;\ \dfrac{e_0}{h}\right);\ 1{,}5\right)$, $k_b = \dfrac{0{,}15}{\varphi_L(0{,}3 + \delta_e)}$, $k_s = 0{,}7$, $\varphi_L = 1 + \dfrac{M_{1L}}{M_1} = 1{,}8$ (giả thiết 0,8):
+$$D = k_b E_b I_b + k_s E_s I_s.$$</li>
+<li><b>Lực tới hạn và hệ số uốn dọc.</b> $N_{cr} = \dfrac{\pi^2 D}{l_0^2}$; $\eta = \dfrac{1}{1 - N/N_{cr}}$ ($\eta = 1$ khi $\lambda \le 14$; bảng báo "Check" nếu $\eta < 0$ tức $N \ge N_{cr}$).</li>
+<li><b>Khoảng cách từ lực dọc đến trọng tâm thép chịu kéo.</b> $e = e_0\eta + 0{,}5(h - 2a)$.</li>
+<li><b>Chiều cao vùng nén.</b> $\xi_R = \dfrac{0{,}8}{1 + \dfrac{R_s/E_s}{0{,}0035}}$; với $A_s = A_s'$ (một mặt):
+$$x_1 = \dfrac{N + R_sA_s - R_{sc}A_s'}{R_b b},\qquad x_2 = \dfrac{N + R_sA_s\dfrac{1+\xi_R}{1-\xi_R} - R_{sc}A_s'}{R_b b + \dfrac{2R_sA_s}{h_0(1-\xi_R)}}.$$
+Lấy $x = x_1$ nếu $x_1/h_0 \le \xi_R$, ngược lại $x = x_2$.</li>
+<li><b>Kiểm tra moment.</b> $M_u^{tt} = N e$; $[M] = R_b b\,x\,(h - a - 0{,}5x) + R_{sc}A_s'(h - 2a)$; hệ số sử dụng $D/C = M_u^{tt}/[M] < 1$ thì "Ok".</li></ol>
+</div>
+<p>$A_s$ và $A_s'$ trong bước 6–7 là diện tích thép <b>một mặt chịu uốn</b> (kể cả thanh góc), còn $A_s$ trong $I_s$ của bước 3 là tổng diện tích thép của cột.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c09_22m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c09_22m20s.jpg" loading="lazy" alt="Phần dưới của bảng tính cột: nội lực, kiểm tra khả năng chịu lực theo phương X và Y, ô kết luận cuối cùng (Ok) nằm ở cột bên phải." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Phần dưới của bảng tính cột: nội lực, kiểm tra khả năng chịu lực theo phương X và Y, ô kết luận cuối cùng (Ok) nằm ở cột bên phải. <i>(Ảnh chụp từ video c09, phút 22:20)</i></figcaption></figure>
+<h3>2.4. Cột tròn (Phụ lục F TCVN 5574:2018)</h3>
+<p>Bảng <i>Tinh_cot_tron.xls</i> tính cột đường kính $D$, thép phân bố đều. Trình tự: $M_{to} = \sqrt{M_x^2 + M_y^2}$; $e_1 = M_{to}/N$, $e_{a1} = H/600$, $e_{a2} = D/30$, $e_0 = \max$; $\theta = \dfrac{0{,}2e_0 + 1{,}05D}{1{,}5e_0 + D}$; $N_{cr} = \dfrac{2{,}5\theta E_b I}{l_0^2}$ với $I = \pi D^4/64$; $\eta = \dfrac{1}{1 - N/N_{cr}}$; $M_{tt} = N\eta e_0$. Sức chịu giới hạn: $N_{qu} = 0{,}77R_bA + 0{,}645R_sA_{s,tot}$; hệ số $\xi_{cir}$ tìm bằng lặp:</p>
+$$\xi_{cir} = \dfrac{N + R_bA\dfrac{\sin 2\pi\xi_{cir}}{2\pi}}{R_bA + R_sA_{s,tot}}\ (N<N_{qu});\qquad \xi_{cir} = \dfrac{N + R_sA_{s,tot} + R_bA\dfrac{\sin 2\pi\xi_{cir}}{2\pi}}{R_bA + 2{,}55R_sA_{s,tot}}\ (N\ge N_{qu}),$$
+$$\varphi = \min[1;\ 1{,}6(1 - 1{,}55\xi_{cir})]\ (N<N_{qu}),\ \text{ngược lại }0;\qquad M_u = \dfrac23R_bAr\dfrac{\sin^3\pi\xi_{cir}}{\pi} + R_sA_{s,tot}\left(\dfrac{\sin\pi\xi_{cir}}{\pi} + \varphi\right)r_s.$$
+
+<h2>3. Khám phá: bảng tính Excel trên trình duyệt</h2>
+<div data-widget="ch07_cot_lech_tam"  data-title="Bảng tính cột chữ nhật nén lệch tâm xiên" data-try="bấm &quot;Ví dụ bảng tính 30×50&quot; để khớp ví dụ khóa; sau đó bấm &quot;Cột 20×45&quot;, đổi dc, dm lên φ20 và quan sát D/C hai phương. Thử bỏ chọn ô Is để so với công thức Is = As(h/2 − a)²."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ví dụ bảng tính khóa — phương Mx</div>
+<p>Cột $C_x = 300$, $C_y = 500$ mm, $a = 50$ mm, B30 ($R_b = 17$, $E_b = 32500$), CB400-V ($R_s = R_{sc} = 350$), $l_{0y} = 5$ m, thép 6Φ20 + 4Φ25 ($n_x = 4$, $n_y = 3$), $N = 1000$ kN, $M_x = 300$ kN·m. Kiểm tra phương Mx (chiều sâu $h = 500$, $b = 300$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_s = 4\cdot 490{,}9 + 6\cdot 314{,}2 = 3848$ mm² ($= 38{,}48$ cm², μ = 2{,}566 %). Thép một mặt có $n_x = 4$ thanh (2Φ25 + 2Φ20): $A_s = A_s' = 1610$ mm².</p>
+<p>$e_1 = 300/1000 = 300$ mm; $e_a = \max(8{,}33;\ 16{,}67;\ 10) = 16{,}67$ mm nên $e_0 = 300$ mm. $\lambda = 5000/(0{,}288\cdot 500) = 34{,}7$.</p>
+<p>$\delta_e = \min(\max(0{,}15;\ 300/500 = 0{,}6);\ 1{,}5) = 0{,}6$; $k_b = 0{,}15/(1{,}8\cdot 0{,}9) = 0{,}0926$. $I_b = 3{,}125\cdot 10^{9}$ mm⁴, $I_s = 2\cdot 3848\cdot 200^2 = 3{,}079\cdot 10^{8}$ mm⁴. Do đó $D = 9404 + 43103 = 52506{,}6$ kN·m².</p>
+<p>$N_{cr} = \pi^2 D/5^2 = 20729$ kN; $\eta = 1/(1 - 1000/20729) = 1{,}0507$; $e = 300\cdot 1{,}0507 + 0{,}5(500 - 100) = 515{,}2$ mm.</p>
+<p>$\xi_R = 0{,}5333$; $x_1 = 1000000/(17\cdot 300) = 196{,}1$ mm, $x_1/h_0 = 0{,}436 < \xi_R$ nên $x = x_1$. $[M_x] = 17\cdot 300\cdot 196{,}1(450 - 0{,}5\cdot 196{,}1) + 350\cdot 1610\cdot 400 = 577{,}37$ kN·m. $M_u^{tt} = 1000\cdot 515{,}2/1000 = 515{,}2$ kN·m.</p>
+<p>$D/C = 0{,}892 < 1$: Ok.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ví dụ bảng tính khóa — phương My và kết luận</div>
+<p>Cùng cột trên, kiểm tra phương My: chiều sâu $h = 300$, $b = 500$, $l_{0x} = 3{,}5$ m, $M_y = 20$ kN·m, thép một mặt có $n_y = 3$ thanh (2Φ25 + 1Φ20).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_s = A_s' = 2\cdot 490{,}9 + 314{,}2 = 1296$ mm². $e_1 = 20$ mm; $e_a = \max(5{,}83;\ 10;\ 10) = 10$ mm nên $e_0 = 20$ mm; $\lambda = 3500/(0{,}288\cdot 300) = 40{,}5$.</p>
+<p>$D = 17546$ kN·m²; $N_{cr} = 14137$ kN; $\eta = 1{,}0761$; $e = 20\cdot 1{,}0761 + 0{,}5(300 - 100) = 121{,}5$ mm.</p>
+<p>$x = 1000000/(17\cdot 500) = 117{,}6$ mm; $[M_y] = 281{,}89$ kN·m; $M_u^{tt} = 121{,}52$ kN·m; $D/C = 0{,}431$: Ok.</p>
+<p>Kết luận: cả hai phương đạt (0,892 và 0,431). Bảng tính hiển thị $\lambda = 57{,}87$ ở dòng phương x vì ghép $l_{0y} = 5$ m với cạnh 300; giá trị dùng để tính D/C vẫn là chiều sâu đúng, và mọi λ đều nhỏ hơn 100.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bản "NLGH" — khi D/C &gt; 1</div>
+<p>Bảng tính phiên bản NLGH có $C_x = 500$, $C_y = 300$, $l_{0x} = l_{0y} = 5$ m, 10Φ20 ($A_s = 31{,}42$ cm², μ = 2,094 %), cùng vật liệu và nội lực $N = 1000$ kN, $M_x = 300$, $M_y = 20$. Kết quả có đạt không? Cách xử lý?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phương Mx (chiều sâu $C_y = 300$): $\eta = 1{,}2943$, $e = 488{,}3$ mm, $[M_x] = 279{,}14$ kN·m, $D/C = 1{,}749 > 1$: <b>Failed!</b> Phương My: $\eta = 1{,}0492$, $[M_y] = 483{,}91$ kN·m, $D/C = 0{,}457$: Ok.</p>
+<p>Nguyên nhân: moment lớn 300 kN·m tác dụng theo cạnh chỉ 300 mm. Cách xử lý đúng là quay cột để cạnh 500 nằm theo phương moment (đổi $C_x \leftrightarrow C_y$): tiết diện 300 × 500 với 6Φ20 + 4Φ25 (ví dụ 1) cho 0,89. Tăng thép trong tiết diện sai hướng không hiệu quả bằng đổi hướng cạnh dài.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cột nhà phố: 250 × 500 giảm xuống 200 × 450</div>
+<p>Cột nhà phố tầng 2 có N = 1105 kN, M3 = 18,88 kN·m (chiều sâu 500), M2 = 12,24 kN·m (chiều sâu 250), $l_0 = 2{,}8$ m cả hai phương, B20 + CB300-T, $a = 35$ mm, 10Φ16. Kiểm tra tiết diện 250 × 500, rồi 200 × 450, rồi 200 × 400.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><b>250 × 500</b> ($n_x = 3$, $n_y = 4$; μ = 1{,}61 %): phương chiều sâu 500: λ = 19{,}4, $e_0 = 17{,}09$, η = 1{,}0229, $[M] = 357{,}1$ kN·m, D/C = 0{,}719; phương chiều sâu 250: λ = 38{,}9, η = 1{,}1254, D/C = 0{,}697. Hệ số 0,7 cho thấy tiết diện hơi dư.</p>
+<p><b>200 × 450</b> (cùng 10Φ16): D/C = 0{,}897 (phương 450) và 0{,}903 (phương 200); μ = 2{,}23 %. Hệ số ≈ 0,90 (video ghi 0,909) — tiết diện tận dụng tốt; muốn dự trữ hơn thì dùng 10Φ20: D/C giảm còn 0{,}801 và 0{,}780.</p>
+<p><b>200 × 400</b>: D/C = 0{,}986 và 0{,}979: sát 1, và giảm tiết diện làm chuyển vị nhà tăng, moment cột tăng theo, nên phải chạy lại ETABS. Giảng viên chọn <b>200 × 450</b>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Cột tròn đường kính 400</div>
+<p>Cột C-1: $D = 0{,}4$ m, $a_0 = 0{,}04$ m, $H = 4$ m ($l_0 = 0{,}7H$), B30, CB400-V, $N = 1000$ kN, $M_x = 176$, $M_y = 3$ kN·m, 12Φ22. Kiểm tra theo Phụ lục F.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_{to} = \sqrt{176^2 + 3^2} = 176{,}03$ kN·m; $e_1 = 176{,}0$ mm là lớn nhất nên $e_0 = e_1$. $\theta = 0{,}6855$; $N_{cr} = 8927{,}5$ kN; $\eta = 1{,}1261$; $M_{tt} = 198{,}23$ kN·m.</p>
+<p>$A_{s,tot} = 45{,}62$ cm²; $N_{qu} = 2674{,}7$ kN &gt; N nên dùng công thức thứ nhất: lặp được $\xi_{cir} = 0{,}3437$, $\varphi = 0{,}7477$, $M_u = 324{,}87$ kN·m &gt; $M_{tt}$: <b>đạt</b> (tỉ số 0{,}61).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Hai biến thể của $I_s$.</b> Macro DoCung_D của bảng tính khóa dùng $I_s = 2A_s(h/2 - a)^2$ với $A_s$ là tổng thép; nếu dùng $I_s = A_s(h/2 - a)^2$ thì D nhỏ hơn và η lớn hơn một chút (cột 250 × 500: D/C 0{,}719 so với 0{,}720). Kết quả cuối theo bảng tính của khóa, nhưng nên biết chênh lệch này khi so với tính tay.</li>
+<li><b>Đếm thép sai</b> ($n_x + n_y$ thay vì $2(n_x + n_y) - 4$) làm As sai và D/C sai.</li>
+<li><b>Dấu moment</b> không cần quan tâm; nhưng <b>chiều sâu</b> phải đúng phương moment (xem bài 1).</li>
+<li>Khi $\lambda \le 14$ thì $\eta = 1$; khi $N \ge N_{cr}$ bảng báo "Check" — phải tăng tiết diện.</li>
+<li>Moment nhỏ hơn $N\,e_a$ thì dùng $e_a$: nhà phố tầng dưới thường chịu chi phối bởi độ lệch tâm ngẫu nhiên.</li>
+<li>Hệ số D/C quá nhỏ nghĩa là tiết diện dư: giảm tiết diện (phải chạy lại ETABS) hoặc giảm thép; quá sát 1 thì tăng thép trước khi tăng tiết diện.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Bảng tính cột theo TCVN 5574:2018 xử lý nén lệch tâm xiên bằng cách nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tách thành hai phương độc lập, mỗi phương kiểm tra như nén lệch tâm phẳng</label>
+<label><input type="radio" name="q1" value="b"> Chỉ kiểm tra phương có moment lớn hơn</label>
+<label><input type="radio" name="q1" value="c"> Cộng đại số Mx và My</label>
+<label><input type="radio" name="q1" value="d"> Bỏ qua uốn dọc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mục 8.1.2: kiểm tra từng phương với chiều sâu và chiều dài tính toán riêng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Công thức độ lệch tâm ngẫu nhiên là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $e_a = \min(l/600,\ h/30,\ 10)$</label>
+<label><input type="radio" name="q2" value="b"> $e_a = l/250$</label>
+<label><input type="radio" name="q2" value="c"> $e_a = \max(l/600,\ h/30,\ 10\ \text{mm})$</label>
+<label><input type="radio" name="q2" value="d"> $e_a = M/N$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lấy giá trị lớn nhất trong ba số.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số uốn dọc η bằng:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $1 - N/N_{cr}$</label>
+<label><input type="radio" name="q3" value="b"> $1/(1 - N/N_{cr})$</label>
+<label><input type="radio" name="q3" value="c"> $N_{cr}/N$</label>
+<label><input type="radio" name="q3" value="d"> $1 + N/N_{cr}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>η tăng khi N tiến gần $N_{cr}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với $n_x = 4$ và $n_y = 3$ (đã gồm thanh góc) thì tổng số thanh dọc là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> 14</label>
+<label><input type="radio" name="q4" value="b"> 7</label>
+<label><input type="radio" name="q4" value="c"> 12</label>
+<label><input type="radio" name="q4" value="d"> 10</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$2(n_x + n_y) - 4 = 10$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20729" data-tol="5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tính $N_{cr}$ (kN) cho $D = 52506{,}6$ kN·m² và $l_0 = 5$ m.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$N_{cr} = \pi^2 D/l_0^2 = 20729$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.0507" data-tol="0.001">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột 300 × 500 trong ví dụ 1 có $N_{cr} = 20729$ kN và $N = 1000$ kN. Hệ số uốn dọc η bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\eta = 1/(1 - 1000/20729) = 1{,}0507$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.9" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 4: cột 200 × 450, 10Φ16, D/C của phương chiều sâu 450 là bao nhiêu? (làm tròn 2 chữ số, dùng widget hoặc công thức)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tính bằng bảng tính: D/C = 0{,}897.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.748" data-tol="0.002">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cột tròn D = 0,4 m, $\xi_{cir} = 0{,}3437$: tính $\varphi = \min[1;\ 1{,}6(1 - 1{,}55\xi_{cir})]$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\varphi = 1{,}6(1 - 0{,}5327) = 0{,}748$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Bản NLGH báo Failed! (D/C = 1,75) ở phương Mx do moment 300 kN·m tác dụng theo cạnh 300. Cách hợp lý nhất là:</p>
+<div class="options">
+<label><input type="radio" name="q9" value="a"> Giảm tiết diện cột</label>
+<label><input type="radio" name="q9" value="b"> Quay cột để cạnh 500 nằm theo phương moment</label>
+<label><input type="radio" name="q9" value="c"> Giảm đường kính thép đai</label>
+<label><input type="radio" name="q9" value="d"> Bỏ kiểm tra uốn dọc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chiều sâu theo phương moment quyết định [M].</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cột chữ nhật nén lệch tâm xiên được kiểm tra theo hai phương độc lập: $e_0$, λ, D, $N_{cr}$, η, e, x, [M] và D/C < 1.</li><li>Số thanh $n_x$, $n_y$ tính cả thanh góc; tổng $n = 2(n_x + n_y) - 4$; thép một mặt chịu uốn quyết định $[M]$.</li><li>Chọn tiết diện nhà phố bằng D/C và chuyển vị: 250 × 500 dư (≈ 0,7), 200 × 450 với 10Φ16 cho ≈ 0,90; giảm tiết diện phải chạy lại ETABS.</li><li>Cột tròn kiểm tra theo Phụ lục F với θ, $N_{cr}$, $\xi_{cir}$ tìm bằng lặp và $M_u$ so với $M_{tt}$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

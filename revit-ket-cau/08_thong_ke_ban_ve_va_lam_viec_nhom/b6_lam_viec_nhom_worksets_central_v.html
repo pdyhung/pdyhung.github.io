@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Làm việc nhóm: Worksets, Central và Local · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch08_central_local.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thống kê, bản vẽ và làm việc nhóm · Bài 6</div>
+<h1>Bài 6. Làm việc nhóm: Worksets, Central và Local <span class="en">(Worksharing: worksets, central and local files)</span></h1>
+<p class="lead">Nhiều người cùng dựng một mô hình thì phải có luật: ai được sửa phần nào, khi nào đẩy thay đổi lên, khi nào nhận thay đổi của người khác. Revit giải quyết bằng Worksets và cặp tệp Central ↔ Local.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt tệp Central và tệp Local, vì sao không mở thẳng Central.</li><li>Chia mô hình thành các Worksets và hiểu quyền sở hữu, mượn phần tử (borrow).</li><li>Dùng đúng Synchronize with Central, Reload Latest và Relinquish.</li><li>Tính nhịp đồng bộ, dung lượng và thời gian chờ của nhóm.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bốn kỹ sư cùng dựng mô hình nhà 3 tầng: một người làm móng, một người cột, một người dầm, một người sàn. Nếu cùng mở một tệp thì ai lưu sau sẽ ghi đè người lưu trước. Muốn không mất việc của nhau cần một "tệp gốc" ở một nơi chung và mỗi người làm trên bản sao riêng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Central và Local</div>
+<p><b>Tệp Central</b> <span class="en">(Central file)</span> là tệp gốc đặt trên máy chủ hoặc thư mục mạng, chứa toàn bộ mô hình và thông tin ai đang sửa gì. Mỗi người mở một bản sao riêng gọi là <b>tệp Local</b> <span class="en">(Local file)</span> trên máy của mình, sửa ở đó, rồi đồng bộ về Central. Không ai sửa trực tiếp trên Central.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Workset</div>
+<p><b>Workset</b> <span class="en">(Workset)</span> là một nhóm phần tử của mô hình (ví dụ Cột, Dầm, Sàn, Móng, Liên kết kiến trúc). Mở bằng tab <b>Collaborate</b> ▸ <b>Worksets</b>. Mỗi phần tử thuộc đúng một workset. Workset do người nào đang sở hữu (Editable) thì người khác muốn sửa phải xin phép.</p>
+</div>
+<p><b>Thiết lập một lần (trưởng nhóm):</b></p>
+<ol><li><b class="menu">Collaborate ▸ Collaborate</b> (trong các bản cũ, nút Worksets) để bật làm việc nhóm; Revit tạo hai workset mặc định: <i>Shared Levels and Grids</i> và <i>Workset1</i>.</li><li>Mở hộp thoại Worksets, tạo các workset theo bộ môn hoặc theo hạng mục.</li><li>Lưu tệp vào thư mục chung: đây là tệp Central.</li></ol>
+<p><b>Mỗi thành viên:</b> <b class="menu">File ▸ Open</b>, chọn tệp Central, tick <b>Create New Local</b>; Revit tạo tệp local (tên thường thêm tên người dùng) trên máy.</p>
+<table>
+<tr><th>Lệnh (tab Collaborate ▸ Synchronize)</th><th>Tác dụng</th></tr>
+<tr><td>Synchronize with Central</td><td>Đẩy thay đổi của mình lên Central, đồng thời nhận thay đổi mới nhất của người khác về; có tùy chọn trả quyền (Relinquish) các phần tử đã mượn</td></tr>
+<tr><td>Reload Latest</td><td>Chỉ nhận thay đổi mới nhất từ Central về local, không đẩy gì lên; giữ nguyên phần mình đang sửa</td></tr>
+<tr><td>Relinquish All Mine</td><td>Trả lại mọi phần tử và workset mình đang giữ để người khác sửa được</td></tr>
+<tr><td>Editing Request</td><td>Gửi yêu cầu xin sửa phần tử đang bị người khác giữ; họ chấp nhận hay từ chối</td></tr>
+</table>
+<p><b>Lưu (Save)</b> ở tệp local chỉ ghi vào máy của bạn, không đưa gì lên Central.</p>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b6_worksets_dialog.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b6_worksets_dialog.jpg" width="960" height="810" loading="lazy" alt="Hộp thoại Worksets: danh sách workset, ai là Owner và workset nào Editable" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Worksets: danh sách workset, ai là Owner và workset nào Editable <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=HWUkZsobBJs&amp;t=153s" target="_blank" rel="noopener">Balkan Architect</a>, 2:33)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b6_new_workset.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b6_new_workset.jpg" width="960" height="810" loading="lazy" alt="Tạo workset mới bằng nút New và đặt tên theo phần mô hình" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Tạo workset mới bằng nút New và đặt tên theo phần mô hình <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=HWUkZsobBJs&amp;t=306s" target="_blank" rel="noopener">Balkan Architect</a>, 5:06)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b6_open_local.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b6_open_local.jpg" width="1280" height="771" loading="lazy" alt="Hộp thoại Open: chọn tệp Central và tích Create New Local để có bản Local riêng" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Open: chọn tệp Central và tích Create New Local để có bản Local riêng <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=HWUkZsobBJs&amp;t=459s" target="_blank" rel="noopener">Balkan Architect</a>, 7:39)</span></figcaption></figure>
+
+<h2>3. Khám phá: Central ↔ Local</h2>
+<div data-widget="ch08_central_local"  data-title="Mô phỏng ba người dùng chung một Central" data-try="chế độ &quot;Mượn tự động&quot;: người 1 sửa phần tử 1, rồi người 2 sửa phần tử 1 (bị chặn); người 1 đồng bộ; người 2 sửa lại (cần Reload Latest) rồi sửa được. Sau đó chuyển sang chế độ &quot;sở hữu workset&quot; và thử sửa phần tử của người khác."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tạo Central và Local</div>
+<p>Bạn là trưởng nhóm. Hãy tạo Central cho dự án và hướng dẫn một đồng nghiệp tạo Local.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Mở tệp dự án, <b class="menu">Collaborate ▸ Collaborate</b>, xác nhận làm việc nhóm trong mạng nội bộ.</li><li>Mở Worksets, tạo các workset Cột, Dầm, Sàn, Móng; gán phần tử vào workset thích hợp.</li><li><b class="menu">File ▸ Save As ▸ Project</b> vào thư mục chung trên máy chủ: đây là Central.</li><li>Đồng nghiệp: <b class="menu">File ▸ Open</b> chọn Central, tick <b>Create New Local</b>, đặt tên local trên ổ máy của mình.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hai người sửa cùng một phần tử</div>
+<p>Chế độ mượn tự động. Người 1 sửa phần tử 1 (cột). Người 2 cũng muốn sửa phần tử 1. Thứ tự nào để cả hai làm được?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Người 1 sửa: phần tử được mượn (borrow) bởi người 1.</li><li>Người 2 sửa: bị chặn vì người 1 đang mượn; có thể gửi Editing Request.</li><li>Người 1 chạy <b>Synchronize with Central</b> và trả lại phần tử; Central tăng một revision.</li><li>Người 2 phải <b>Reload Latest</b> (hoặc Synchronize) để local biết phần tử 1 đã đổi, rồi mới sửa được.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nhịp đồng bộ</div>
+<p>Nhóm làm 8 giờ một ngày, mỗi người đồng bộ mỗi 30 phút. Mỗi người đồng bộ bao nhiêu lần?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$8\cdot 60/30 = 16$ lần.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dung lượng ổ đĩa</div>
+<p>Tệp Central 450 MB, có 5 người, mỗi người một local cùng cỡ. Tổng dung lượng các bản (Central + local) là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$450 + 5\cdot 450 = 2700$ MB $= 2{,}7$ GB. Mỗi người thật sự chỉ cần chỗ cho một local (450 MB) cộng bản sao lưu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không mở thẳng Central để làm việc, không chép Central sang máy khác bằng Windows (nó nhớ các tệp local); nếu cần chuyển, dùng Save As của Revit.</li><li>Đóng tệp mà quên Synchronize thì phần việc chưa đẩy lên Central; đồng thời các phần tử mượn chưa trả khiến người khác bị chặn.</li><li>Tên workset nên theo quy ước nhóm; đừng để mọi thứ trong Workset1.</li><li>Synchronize ít nhất vài lần mỗi buổi, đặc biệt trước khi nghỉ trưa, và trước khi đóng Revit chọn Relinquish.</li><li>Đừng lẫn: Save trên local không cập nhật Central; Reload Latest không đẩy việc của bạn lên.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tệp nào là tệp gốc chứa toàn bộ mô hình dùng chung?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tệp Local của người đầu tiên</label>
+<label><input type="radio" name="q1" value="b"> Tệp .rfa</label>
+<label><input type="radio" name="q1" value="c"> Tệp Central</label>
+<label><input type="radio" name="q1" value="d"> Tệp .pdf xuất ra</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Central là tệp gốc đặt ở máy chủ hoặc thư mục chung.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh chỉ lấy thay đổi mới của người khác về mà không đẩy gì lên Central là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Synchronize with Central</label>
+<label><input type="radio" name="q2" value="b"> Relinquish All Mine</label>
+<label><input type="radio" name="q2" value="c"> Save As</label>
+<label><input type="radio" name="q2" value="d"> Reload Latest</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Reload Latest chỉ nhận về.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bấm Save trên tệp local thì xảy ra điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chỉ lưu trên máy của bạn, Central không thay đổi</label>
+<label><input type="radio" name="q3" value="b"> Cập nhật ngay lên Central</label>
+<label><input type="radio" name="q3" value="c"> Xóa tệp Central</label>
+<label><input type="radio" name="q3" value="d"> Trả mọi phần tử đã mượn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Muốn đẩy lên Central phải Synchronize.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Một phần tử thuộc workset do người khác sở hữu. Bạn muốn sửa. Cách đúng?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Mở thẳng tệp Central rồi sửa</label>
+<label><input type="radio" name="q4" value="b"> Gửi Editing Request và chờ chủ workset chấp nhận</label>
+<label><input type="radio" name="q4" value="c"> Xóa workset đó</label>
+<label><input type="radio" name="q4" value="d"> Đổi tên tệp local</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ai sở hữu workset thì quyết định cho phép sửa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Một ca 8 giờ, mỗi người đồng bộ mỗi 30 phút. Số lần đồng bộ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8\cdot 60/30 = 16$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2700" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Central 450 MB và 5 local cùng 450 MB. Tổng dung lượng (MB)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$450\cdot 6 = 2700$ MB.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="50" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Máy chủ xử lý đồng bộ lần lượt. Nhóm 5 người, mỗi người đồng bộ 4 lần mỗi ngày, mỗi lần mất 2,5 phút. Tổng thời gian đồng bộ cả nhóm (phút)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5\cdot 4\cdot 2{,}5 = 50$ phút.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Người 1 đã đồng bộ thay đổi phần tử 5 lên Central. Người 2 (chưa cập nhật) sửa phần tử 5 bị chặn. Việc cần làm trước?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Xóa tệp local</label>
+<label><input type="radio" name="q8" value="b"> Tạo Central mới</label>
+<label><input type="radio" name="q8" value="c"> Reload Latest (hoặc Synchronize) để nhận thay đổi mới nhất, rồi sửa lại</label>
+<label><input type="radio" name="q8" value="d"> Đổi sang workset khác</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Local phải mới hơn bản đã sửa của phần tử đó trên Central.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Central là tệp gốc dùng chung; mỗi người làm trên Local riêng, tạo bằng Create New Local khi mở Central.</li><li>Workset là nhóm phần tử; phần tử bị người khác sở hữu hoặc đang mượn thì phải xin phép bằng Editing Request.</li><li>Synchronize with Central vừa đẩy vừa nhận; Reload Latest chỉ nhận; Save chỉ lưu máy mình.</li><li>Đồng bộ đều đặn và trả quyền (Relinquish) khi nghỉ để người khác không bị chặn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

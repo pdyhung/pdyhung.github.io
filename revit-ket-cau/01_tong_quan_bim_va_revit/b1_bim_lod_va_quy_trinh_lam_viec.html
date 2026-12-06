@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIM, LOD và quy trình làm việc · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch01_lod.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Tổng quan BIM và Revit · Bài 1</div>
+<h1>Bài 1. BIM, LOD và quy trình làm việc <span class="en">(BIM, LOD and workflow)</span></h1>
+<p class="lead">Bản vẽ CAD là các đường nét; mô hình BIM là các cấu kiện có thông tin. Bài này giải thích BIM là gì, LOD nghĩa là mô hình "chi tiết đến đâu", và người kỹ sư kết cấu dùng Revit ở bước nào của dự án.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu được khái niệm BIM và khác biệt với cách làm bản vẽ 2D.</li><li>Phân biệt các mức LOD 100, 200, 300, 350, 400, 500.</li><li>Mô tả quy trình làm việc BIM của bộ môn kết cấu.</li><li>Biết ưu, nhược điểm khi áp dụng Revit.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trên bản vẽ CAD, một dầm 220×400 chỉ là hai đường thẳng song song và một dòng chữ. Muốn biết khối lượng bê tông, kỹ sư phải tự đo và tự cộng. Nếu kiến trúc dời một trục 300 mm, mọi mặt bằng, mặt cắt, bảng thống kê đều phải sửa tay. Có cách nào để <em>sửa một chỗ, mọi nơi tự cập nhật</em> không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">BIM</div>
+<p><b>Mô hình thông tin công trình</b> <span class="en">(Building Information Modeling, BIM)</span> là quy trình tạo và quản lý một <b>mô hình số</b> của công trình, trong đó mỗi cấu kiện (cột, dầm, sàn…) vừa có hình học 3D vừa có thông tin: vật liệu, kích thước, cao độ, khối lượng, giai đoạn thi công. Bản vẽ, bảng thống kê là các "góc nhìn" sinh ra từ cùng một mô hình.</p>
+</div>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b1_rds_mo_hinh_3d.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch01/b1_rds_mo_hinh_3d.jpg" width="1280" height="859" loading="lazy" alt="Mô hình kết cấu 3D trong Revit: móng, cột, dầm, sàn là các cấu kiện có hình học và thông tin, không chỉ là đường nét 2D." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mô hình kết cấu 3D trong Revit: móng, cột, dầm, sàn là các cấu kiện có hình học và thông tin, không chỉ là đường nét 2D. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 8, 7:05)</span></figcaption></figure>
+<div class="box dinh-nghia">
+<div class="box-title">LOD</div>
+<p><b>Mức độ phát triển thông tin</b> <span class="en">(Level of Development, LOD)</span> cho biết mô hình của một cấu kiện đã được phát triển đến đâu: hình học chính xác bao nhiêu và thông tin tin cậy đến mức nào. LOD được thỏa thuận cho từng giai đoạn trong <b>kế hoạch thực hiện BIM</b> <span class="en">(BIM Execution Plan, BEP)</span>.</p>
+</div>
+<table>
+<tr><th>Mức</th><th>Tên gọi</th><th>Cấu kiện dầm BTCT trông như thế nào</th><th>Dùng cho</th></tr>
+<tr><td>LOD 100</td><td>Khái niệm</td><td>Khối tượng trưng</td><td>Ý tưởng, ước tính sơ bộ</td></tr>
+<tr><td>LOD 200</td><td>Hình học gần đúng</td><td>Dầm "chung chung", kích thước gần đúng</td><td>Thiết kế cơ sở</td></tr>
+<tr><td>LOD 300</td><td>Hình học chính xác</td><td>Tiết diện, vị trí, cao độ, vật liệu chính xác</td><td>Thiết kế kỹ thuật, bản vẽ</td></tr>
+<tr><td>LOD 350</td><td>Có giao diện liên kết</td><td>Thêm phần giao với sàn, cột, lỗ xuyên dầm</td><td>Phối hợp bộ môn, kiểm tra va chạm</td></tr>
+<tr><td>LOD 400</td><td>Chi tiết chế tạo</td><td>Có cốt thép chủ, cốt đai, chi tiết neo</td><td>Bản vẽ thi công, gia công thép</td></tr>
+<tr><td>LOD 500</td><td>Hoàn công</td><td>Đã kiểm chứng ngoài hiện trường</td><td>Vận hành, bảo trì</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Quy trình BIM của bộ môn kết cấu</div>
+<ol>
+<li><b>Nhận mô hình kiến trúc</b> (liên kết tệp <b>Revit Link</b> <span class="en">(Revit Link)</span>) hoặc bản vẽ CAD.</li>
+<li><b>Dựng mô hình kết cấu</b>: cao độ, lưới trục, cột, dầm, sàn, vách, móng (LOD 300).</li>
+<li><b>Phân tích</b>: chuyển mô hình phân tích sang phần mềm tính toán (ETABS, Robot, SAFE…), nhận lại tiết diện.</li>
+<li><b>Phối hợp</b>: kiểm tra va chạm với kiến trúc, cơ điện (ví dụ bằng Navisworks), mở lỗ xuyên dầm (LOD 350).</li>
+<li><b>Triển khai</b>: cốt thép, bản vẽ mặt bằng, mặt cắt, bảng thống kê (LOD 400), in ấn và xuất DWG/PDF/IFC.</li>
+</ol>
+</div>
+<p>Ở Việt Nam, lộ trình áp dụng BIM trong hoạt động xây dựng được phê duyệt tại Quyết định 258/QĐ-TTg năm 2023; nhiều dự án vốn nhà nước và dự án lớn đã yêu cầu hồ sơ BIM.</p>
+<table>
+<tr><th>Ưu điểm</th><th>Nhược điểm</th></tr>
+<tr><td>Một mô hình, mọi bản vẽ liên kết; sửa một chỗ cập nhật toàn bộ</td><td>Cần máy cấu hình cao, tệp lớn</td></tr>
+<tr><td>Thống kê khối lượng tự động, chính xác</td><td>Đầu tư thời gian xây dựng thư viện family và tệp mẫu</td></tr>
+<tr><td>Phát hiện va chạm trước khi thi công</td><td>Thể hiện bản vẽ theo thói quen Việt Nam cần nhiều thiết lập</td></tr>
+<tr><td>Hình ảnh 3D giúp trao đổi với chủ đầu tư</td><td>Cần thống nhất quy trình, LOD giữa các bên</td></tr>
+</table>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b1_rds_ban_ve_2d.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch01/b1_rds_ban_ve_2d.jpg" width="1280" height="702" loading="lazy" alt="Mặt bằng 2D dạng CAD: chỉ là đường nét và chữ, muốn có mô hình BIM phải dựng lại từng cấu kiện." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt bằng 2D dạng CAD: chỉ là đường nét và chữ, muốn có mô hình BIM phải dựng lại từng cấu kiện. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 1, 35:05)</span></figcaption></figure>
+
+<h2>3. Khám phá: cùng một dầm ở các mức LOD</h2>
+<div data-widget="ch01_lod"  data-title="Dầm BTCT từ LOD 100 đến LOD 400" data-try="chọn lần lượt LOD 100 → 400; ở LOD 400 đổi bước đai s và xem số đai thay đổi; gõ b = 220, h = 400, L = 4,2 rồi so với Ví dụ 2."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn LOD theo giai đoạn</div>
+<p>Chủ đầu tư cần bản vẽ thiết kế kỹ thuật kết cấu và bảng khối lượng bê tông. Mô hình dầm nên đạt LOD nào? Có cần mô hình cốt thép không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bản vẽ thiết kế kỹ thuật và khối lượng bê tông cần tiết diện, cao độ, vị trí chính xác: <b>LOD 300</b>. Chưa cần cốt thép (cốt thép thuộc LOD 400, dùng cho bản vẽ thi công, gia công).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thể tích dầm ở LOD 300</div>
+<p>Dầm 220×400 nối hai cột 220×220, khoảng cách tim cột 4,2 m. Tính thể tích bê tông của dầm (bỏ qua phần sàn).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chiều dài thông thủy giữa hai mặt cột: $L_0 = 4{,}2 - 0{,}22 = 3{,}98$ m.</p><p>$V = b\cdot h\cdot L_0 = 0{,}22\cdot 0{,}4\cdot 3{,}98 \approx 0{,}35$ m³.</p><p>Đây đúng là con số widget hiện ở LOD 300.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đếm cốt đai ở LOD 400</div>
+<p>Dầm ở Ví dụ 2, cốt đai đầu tiên cách mặt cột 50 mm, bước đai 150 mm, đặt đều trên chiều dài thông thủy. Có bao nhiêu đai?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chiều dài rải đai: $3{,}98 - 2\cdot 0{,}05 = 3{,}88$ m. Số khoảng: $\lfloor 3{,}88 / 0{,}15 \rfloor = 25$. Số đai: $25 + 1 = 26$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Lợi ích "sửa một chỗ"</div>
+<p>Kiến trúc đổi khoảng cách trục 2–3 từ 4,2 m thành 4,5 m. Trong Revit, kỹ sư kết cấu cần làm gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dời lưới trục 3 (lệnh Move hoặc sửa kích thước tạm). Cột, dầm, sàn gắn với trục dịch theo; mặt bằng, mặt cắt, bảng thống kê tự cập nhật. Với CAD phải sửa từng bản vẽ và tính lại khối lượng bằng tay.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>LOD không phải "độ đẹp" của mô hình mà là độ tin cậy của thông tin. Mô hình LOD 400 nhưng sai cao độ vẫn là mô hình kém.</li><li>Không cần mô hình mọi thứ ở LOD 400: chỉ phát triển chi tiết khi giai đoạn dự án cần.</li><li>Ghi rõ LOD từng hạng mục trong BEP để tránh tranh cãi khi bàn giao.</li><li>Revit là công cụ; BIM là quy trình. Dùng Revit để vẽ như CAD (đường nét 2D) thì không phải BIM.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>BIM là viết tắt của cụm từ nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Building Information Modeling</label>
+<label><input type="radio" name="q1" value="b"> Building Integrated Management</label>
+<label><input type="radio" name="q1" value="c"> Basic Information Model</label>
+<label><input type="radio" name="q1" value="d"> Building Internal Map</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>BIM = Building Information Modeling: mô hình thông tin công trình.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mức LOD nào có cốt thép chủ và cốt đai để gia công?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> LOD 200</label>
+<label><input type="radio" name="q2" value="b"> LOD 300</label>
+<label><input type="radio" name="q2" value="c"> LOD 350</label>
+<label><input type="radio" name="q2" value="d"> LOD 400</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>LOD 400: chi tiết chế tạo.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mô hình phục vụ phối hợp, kiểm tra va chạm với lỗ xuyên dầm của cơ điện thường ở mức nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> LOD 100</label>
+<label><input type="radio" name="q3" value="b"> LOD 200</label>
+<label><input type="radio" name="q3" value="c"> LOD 350</label>
+<label><input type="radio" name="q3" value="d"> LOD 500</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>LOD 350 bổ sung giao diện liên kết giữa các cấu kiện và bộ môn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Phát biểu nào đúng về mô hình BIM?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Bản vẽ và bảng thống kê là các góc nhìn sinh từ cùng một mô hình</label>
+<label><input type="radio" name="q4" value="b"> Mỗi bản vẽ là một tệp độc lập</label>
+<label><input type="radio" name="q4" value="c"> BIM chỉ dùng cho kiến trúc</label>
+<label><input type="radio" name="q4" value="d"> BIM không chứa thông tin vật liệu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đây là điểm cốt lõi: một mô hình, nhiều góc nhìn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.35" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm 220×400, khoảng cách tim hai cột 220×220 là 4,2 m. Thể tích bê tông dầm (m³, làm tròn 2 chữ số) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}22\cdot 0{,}4\cdot(4{,}2 - 0{,}22) \approx 0{,}35$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Với dầm trên, đai đầu cách mặt cột 50 mm, bước 150 mm. Số cốt đai là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lfloor 3{,}88/0{,}15\rfloor + 1 = 26$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Giai đoạn thiết kế cơ sở, chủ đầu tư chỉ cần phương án kết cấu và khối lượng ước tính. LOD hợp lý là:</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> LOD 200</label>
+<label><input type="radio" name="q7" value="b"> LOD 400</label>
+<label><input type="radio" name="q7" value="c"> LOD 500</label>
+<label><input type="radio" name="q7" value="d"> Không cần mô hình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>LOD 200: hình học gần đúng, đủ cho phương án và ước tính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bước nào KHÔNG thuộc quy trình BIM kết cấu điển hình?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Liên kết mô hình kiến trúc</label>
+<label><input type="radio" name="q8" value="b"> Dựng cột, dầm, sàn</label>
+<label><input type="radio" name="q8" value="c"> Vẽ lại từng mặt bằng bằng đường line rời rạc</label>
+<label><input type="radio" name="q8" value="d"> Lập bảng thống kê cốt thép</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vẽ đường line rời rạc là cách làm 2D, mất liên kết thông tin.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>BIM là quy trình làm việc trên một mô hình số có cả hình học và thông tin.</li><li>LOD 100 → 500: từ khối khái niệm đến hoàn công; kết cấu thường làm LOD 300 (thiết kế) và LOD 400 (thi công, cốt thép).</li><li>Quy trình kết cấu: nhận kiến trúc → dựng mô hình → phân tích → phối hợp → cốt thép, bản vẽ, thống kê.</li><li>Sửa một chỗ, mọi bản vẽ và bảng khối lượng tự cập nhật.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

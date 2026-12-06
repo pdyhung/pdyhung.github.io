@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thuộc tính cốt thép: Bar Type, Shape, Hook · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch06_bar.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Cốt thép dầm và cột · Bài 2</div>
+<h1>Bài 2. Thuộc tính cốt thép: Bar Type, Shape, Hook <span class="en">(Bar Type, Shape and Hook)</span></h1>
+<p class="lead">Một thanh thép trong Revit được mô tả bởi ba thứ: kiểu thanh (đường kính, đường kính uốn), hình dạng (Shape) và móc (Hook). Bài này giải thích từng thuộc tính và cách chúng quyết định chiều dài, khối lượng thanh.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo kiểu thanh mới bằng Edit Type ▸ Duplicate và hiểu các thuộc tính Bar Diameter, Bend Diameter, Hook.</li><li>Phân biệt Rebar Shape của thép chủ (M_00) và cốt đai (M_T1).</li><li>Tính chiều dài thanh có móc và khối lượng thép theo kg/m = 0,00617·Ø².</li><li>Đọc đúng các thuộc tính hiển thị: Style, Partition, Layout Rule, Work Plane.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cùng là "thanh Ø20", nhưng một thanh thẳng 4,2 m và một thanh có hai đầu móc 90° dài hơn bao nhiêu? Bảng thống kê cần con số chính xác đến từng mm để đặt hàng, vậy Revit lấy dữ liệu ở đâu để tính?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Rebar Bar Type</div>
+<p><b>Kiểu thanh thép</b> <span class="en">(Rebar Bar Type)</span> là một Type của Category Structural Rebar, lưu các thuộc tính chung của mọi thanh cùng loại. Tạo kiểu mới bằng cách chọn một kiểu có sẵn, mở Type Properties rồi <b>Duplicate</b>. Đặt tên theo đường kính: d6, d8, d12, d16, d20…</p>
+</div>
+<table>
+<tr><th>Thuộc tính</th><th>Ý nghĩa</th></tr>
+<tr><td>Bar Diameter</td><td>Đường kính thanh Ø (mm)</td></tr>
+<tr><td>Material</td><td>Vật liệu và màu hiển thị của thép</td></tr>
+<tr><td>Standard Bend Diameter</td><td>Đường kính uốn của thép chủ; phải lớn hơn Ø</td></tr>
+<tr><td>Standard Hook Bend Diameter</td><td>Đường kính uốn ở đoạn móc của thép chủ</td></tr>
+<tr><td>Stirrup/Tie Bend Diameter</td><td>Đường kính uốn của cốt đai</td></tr>
+<tr><td>Hook Lengths</td><td>Chiều dài đoạn móc (hook length) theo từng kiểu móc</td></tr>
+</table>
+<div class="box dinh-nghia">
+<div class="box-title">Rebar Shape và Hook</div>
+<p><b>Hình dạng thanh</b> <span class="en">(Rebar Shape)</span> cho biết thanh gồm những đoạn nào và uốn ra sao. Trong thư viện của khóa học: <b>M_00</b> là thanh thẳng, <b>M_T1</b> là cốt đai kín, các shape có đầu uốn như M_17 dùng cho thép lớp trên. <b>Móc thép</b> <span class="en">(Rebar Hook)</span> là đoạn uốn ở đầu thanh, có góc 90°, 135° hoặc 180° và một chiều dài (hook length). Cốt đai thường dùng móc 135°.</p>
+</div>
+<table>
+<tr><th>Thuộc tính của thanh đã đặt</th><th>Ý nghĩa</th><th>Thép chủ</th><th>Cốt đai</th></tr>
+<tr><td>Style</td><td>Loại thanh dùng để lọc, tag</td><td>Standard</td><td>Stirrup / Tie</td></tr>
+<tr><td>Rebar Shape</td><td>Hình dạng thanh</td><td>M_00, M_17…</td><td>M_T1</td></tr>
+<tr><td>Partition</td><td>Nhóm/cấu kiện chứa thanh (để thống kê)</td><td>Tên cấu kiện, ví dụ D1</td><td>Tên cấu kiện</td></tr>
+<tr><td>Layout Rule</td><td>Cách rải thanh</td><td>Fixed Number</td><td>Maximum Spacing</td></tr>
+<tr><td>Work plane</td><td>Thanh đặt song song hay vuông góc mặt cắt</td><td>Song song mặt phẳng làm việc</td><td>Vuông góc lớp bảo vệ</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Chiều dài và khối lượng thanh</div>
+<p>Khối lượng đơn vị: $m_0 = 0{,}00617\,d^2$ (kg/m, $d$ tính bằng mm). Thanh thẳng có hai móc góc $\theta$, đoạn thẳng giữa hai chỗ uốn $L$, bán kính tim chỗ uốn $r = (D_b + d)/2$ ($D_b$ là đường kính uốn đo ở mặt trong), đoạn thẳng của móc $\ell$:</p>
+$$L_{thanh} = L + 2\left(\theta\, r + \ell\right) \quad (\theta \text{ tính bằng radian})$$
+<p>Cốt đai kín chữ nhật có cạnh đo theo tim đai $B = b - 2c - d$, $H = h - 2c - d$ (gần đúng, bốn góc bo tròn, hai đoạn móc $\ell$):</p>
+$$L_{\text{đai}} = 2(B + H) - 4\left(2 - \tfrac{\pi}{2}\right) r + 2\ell$$
+<p>Đây là mô hình tính của sách; Revit tính theo hình học thật của shape nên có thể lệch vài mm.</p>
+</div>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b2_shape_browser.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b2_shape_browser.jpg" width="1280" height="723" loading="lazy" alt="Rebar Shape Browser: danh sách hình dạng thanh (Rebar Shape 00, 01, 02...) để chọn khi đặt thép." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Rebar Shape Browser: danh sách hình dạng thanh (Rebar Shape 00, 01, 02...) để chọn khi đặt thép. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 84:02)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b2_shape_props.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b2_shape_props.jpg" width="1280" height="723" loading="lazy" alt="Properties của thanh thép: Shape, Hook At Start và Hook At End quyết định hình dạng và móc của thanh." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Properties của thanh thép: Shape, Hook At Start và Hook At End quyết định hình dạng và móc của thanh. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 84:51)</span></figcaption></figure>
+<h2>3. Khám phá: thanh, móc và đai</h2>
+<div data-widget="ch06_bar"  data-title="Chiều dài thanh theo Shape, Db và Hook" data-try="chọn &quot;Thanh thẳng, hai đầu có móc&quot;, Ø20, Db = 80, L = 4200, hook 120; đổi góc móc 90° → 135° → 180° và so chiều dài. Sau đó chọn &quot;Đai kín&quot; và nhập b = 220, h = 400, c = 25 với Ø8, Db = 32, hook 75."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tạo kiểu thanh d20</div>
+<p>Tạo kiểu thanh d20 cho thép chủ dầm, đường kính uốn 80 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở <b class="menu">Structure ▸ Reinforcement ▸ Rebar</b>, chọn một thanh bất kỳ trong Type Selector rồi bấm <b class="menu">Edit Type</b>.</li>
+<li>Bấm <b>Duplicate</b>, đặt tên "d20".</li>
+<li>Sửa Bar Diameter = 20, Material (màu thép), Standard Bend Diameter = 80 (lớn hơn Ø), chọn kiểu móc và chiều dài móc tương ứng.</li>
+<li>Làm tương tự d6, d8, d12, d16, d18 cho công trình.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khối lượng thanh thẳng</div>
+<p>Thanh Ø20 thẳng dài 4,2 m. Khối lượng đơn vị và khối lượng của 3 thanh?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$m_0 = 0{,}00617\cdot 20^2 = 2{,}468$ kg/m. Ba thanh: $3\cdot 4{,}2\cdot 2{,}468 \approx 31{,}1$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thanh có hai móc 90°</div>
+<p>Thanh Ø20, đoạn thẳng giữa hai chỗ uốn L = 4200 mm, đường kính uốn mặt trong D_b = 80 mm, hai móc 90° có đoạn thẳng 120 mm. Tính chiều dài và khối lượng một thanh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$r = (80 + 20)/2 = 50$ mm. Mỗi móc: $\dfrac{\pi}{2}\cdot 50 + 120 \approx 198{,}54$ mm.</p><p>$L_{thanh} = 4200 + 2\cdot 198{,}54 \approx 4597{,}1$ mm.</p><p>Khối lượng: $2{,}468\cdot 4{,}597 \approx 11{,}35$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chiều dài cốt đai D1</div>
+<p>Dầm 220×400, c = 25, đai Ø8, đường kính uốn đai 32 mm, hai đoạn móc 75 mm. Tính chiều dài một đai và khối lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$B = 220 - 50 - 8 = 162$, $H = 400 - 50 - 8 = 342$, $r = (32 + 8)/2 = 20$ mm.</p><p>$L_{\text{đai}} = 2(162 + 342) - 4(2 - \pi/2)\cdot 20 + 2\cdot 75 \approx 1123{,}7$ mm $\approx 1{,}12$ m.</p><p>Khối lượng: $0{,}00617\cdot 8^2 \cdot 1{,}124 \approx 0{,}444$ kg một đai.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đường kính uốn phải lớn hơn đường kính thanh; nếu không Revit báo lỗi khi đặt thanh có chỗ uốn.</li><li>Sửa thuộc tính trong Type của kiểu thanh là sửa cho mọi thanh cùng kiểu; muốn một thanh riêng khác, hãy Duplicate kiểu mới.</li><li>Muốn vẽ hình dạng không có trong thư viện, dùng <b class="menu">Sketch Rebar</b> hoặc Edit Sketch từ một thanh có sẵn.</li><li>Đặt đúng Style (Standard hay Stirrup/Tie): bộ lọc hiển thị và tag đều dựa vào Style.</li><li>Tên shape M_00, M_T1… là của thư viện khóa học; thư viện của công ty khác có thể đặt tên khác.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn tạo kiểu thanh d16 mới ta dùng:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Edit Type ▸ Duplicate</label>
+<label><input type="radio" name="q1" value="b"> Group</label>
+<label><input type="radio" name="q1" value="c"> Mirror</label>
+<label><input type="radio" name="q1" value="d"> Align</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Duplicate trong Type Properties tạo kiểu mới.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Shape của cốt đai kín trong thư viện khóa học là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> M_00</label>
+<label><input type="radio" name="q2" value="b"> M_T1</label>
+<label><input type="radio" name="q2" value="c"> M_17</label>
+<label><input type="radio" name="q2" value="d"> M_24</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>M_00 thanh thẳng, M_T1 đai kín.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Công thức khối lượng đơn vị thép (kg/m), d tính bằng mm:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 0,00617·d²</label>
+<label><input type="radio" name="q3" value="b"> 0,617·d</label>
+<label><input type="radio" name="q3" value="c"> 0,00785·d</label>
+<label><input type="radio" name="q3" value="d"> 0,00617·d</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>m0 = 0,00617·d² kg/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Thuộc tính nào phải lớn hơn đường kính thanh?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Đường kính uốn (Bend Diameter)</label>
+<label><input type="radio" name="q4" value="b"> Chiều dài móc</label>
+<label><input type="radio" name="q4" value="c"> Số thanh</label>
+<label><input type="radio" name="q4" value="d"> Bước đai</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đường kính uốn phải lớn hơn Ø.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Layout Rule thường dùng cho thép chủ và cốt đai theo thứ tự là:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Fixed Number và Maximum Spacing</label>
+<label><input type="radio" name="q5" value="b"> Maximum Spacing và Fixed Number</label>
+<label><input type="radio" name="q5" value="c"> Single và Single</label>
+<label><input type="radio" name="q5" value="d"> Minimum Clear Spacing cho cả hai</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thép chủ đếm số thanh; đai theo bước tối đa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.58" data-tol="0.002">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng đơn vị thép Ø16 (kg/m, 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}00617\cdot 256 \approx 1{,}580$ kg/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4675.6" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Thanh Ø20, L = 4200, D_b = 80, hai móc 135° có đoạn thẳng 120 mm. Chiều dài một thanh (mm, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$r = 50$; mỗi móc $\dfrac{3\pi}{4}\cdot 50 + 120$; $L = 4200 + 2(117{,}81 + 120) \approx 4675{,}6$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="883.7" data-tol="0.2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đai Ø8 của cột 220×300, c = 30, đường kính uốn 32 mm, hai móc 75 mm. Chiều dài một đai (mm, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$B = 220 - 60 - 8 = 152$, $H = 300 - 60 - 8 = 232$; $L = 2\cdot 384 - 4(2 - \pi/2)\cdot 20 + 150 \approx 883{,}7$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Kiểu thanh (Bar Type) lưu Ø, vật liệu, đường kính uốn, chiều dài móc; tạo bằng Duplicate.</li><li>Shape cho hình dạng (M_00 thẳng, M_T1 đai); Hook cho góc và chiều dài móc.</li><li>Style Standard/Stirrup, Partition, Layout Rule là các thuộc tính phục vụ lọc, tag và thống kê.</li><li>Khối lượng = 0,00617·Ø²·chiều dài; chiều dài thanh uốn gồm đoạn thẳng, cung và móc.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

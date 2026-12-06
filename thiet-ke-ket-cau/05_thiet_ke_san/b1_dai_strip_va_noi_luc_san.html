@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dải strip và nội lực sàn · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch05_dai_strip.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Thiết kế sàn · Bài 1</div>
+<h1>Bài 1. Dải strip và nội lực sàn <span class="en">(Design strips and slab forces)</span></h1>
+<p class="lead">Sàn nhà phố được thiết kế theo từng dải rộng 1 m cắt qua giữa ô sàn. Bài này nói cách vẽ dải strip trong ETABS, chọn tổ hợp, đọc biểu đồ moment và quan trọng nhất: lấy con số nào để tính thép.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt được Column Strip và Middle Strip, biết vì sao nhà phố sàn có dầm vẽ dải qua giữa ô theo mỗi phương và bề rộng 1 m (500 + 500 mm).</li><li>Vẽ đúng strip bằng Draw Design Strips, bật Snap Options để bắt trung điểm, biết khi nào dùng chung một strip cho nhiều ô.</li><li>Chọn tổ hợp ULS1, hiển thị Strip Moment, đọc Max/Min và các lớp Design Strip.</li><li>Lấy đúng nội lực thiết kế (tại mép dầm, không lấy đỉnh trục cột) và hiểu vì sao SAFE cho kết quả tiết kiệm hơn ETABS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mở biểu đồ moment sàn tầng 1 của một nhà phố. Thanh trạng thái báo <b>Max = 16,79</b> và <b>Min = −19,18 kN·m/m</b>. Nếu bạn lấy luôn 19,18 để tính thép lớp trên thì thép sàn dày 100 mm sẽ rất nặng. Trong khi đó, chỉ cách cột vài chục xăng-ti-mét moment đã giảm đáng kể. Con số nào mới đúng để thiết kế? Bài này trả lời câu hỏi đó.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Dải thiết kế (Design Strip)</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Strip</div>
+<p><b>Dải thiết kế</b> <span class="en">(design strip)</span> (strip) là một dải sàn có bề rộng cho trước, vẽ dọc theo một phương. ETABS cộng nội lực của sàn trong dải đó thành moment trên mỗi mét bề rộng, để ta lấy ra tính cốt thép như một dầm có bề rộng $b$.</p>
+</div>
+<p>Có hai loại dải:</p>
+<ul>
+<li><b>Column Strip</b> <span class="en">(column strip)</span> (dải trên cột): dải đi qua hàng cột. Dùng cho sàn <b>không dầm</b> (sàn phẳng), nơi moment tập trung quanh cột.</li>
+<li><b>Middle Strip</b> <span class="en">(middle strip)</span> (dải giữa nhịp): dải nằm giữa hai hàng cột. Với sàn không dầm phải vẽ đủ cả hai loại.</li>
+</ul>
+<p>Nhà phố có dầm đỡ quanh mỗi ô sàn thì làm đơn giản hơn: mỗi ô vẽ một strip theo mỗi phương qua giữa ô. Nhà phức tạp nên tính từng ô sàn một.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c07_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c07_02m20s.jpg" loading="lazy" alt="ETABS: bảng Properties of Object của Design Strip — Strip Layer A, kiểu Middle Strip, bề rộng trái/phải 500 mm." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 ETABS: bảng Properties of Object của Design Strip — Strip Layer A, kiểu Middle Strip, bề rộng trái/phải 500 mm. <i>(Ảnh chụp từ video c07, phút 2:20)</i></figcaption></figure>
+<h3>2.2. Bề rộng strip: 1 m</h3>
+<p>Strip được vẽ rộng <b>500 mm bên trái + 500 mm bên phải</b> trục dải, tổng 1 m. Nguyên tắc: tính thép trên bề rộng <b>b = 1 m = 1000 mm</b>, nên thép sàn ghi dạng "φ… @ …" (bố trí trên mỗi mét). Nếu chọn strip rộng 2 m thì khi tính phải nhập b = 2 m và thép tính ra là thép trên 2 m (phải chia lại về 1 m). Giảng viên chọn 1 m cho gọn.</p>
+<h3>2.3. Nguyên tắc vị trí strip</h3>
+<ul>
+<li>Moment nhịp lớn nhất của sàn nằm ở <b>giữa ô sàn</b>: mỗi ô vẽ một strip theo phương này và một strip theo phương kia, đều đi qua điểm giữa ô.</li>
+<li>Một strip có thể <b>kéo dài qua nhiều ô</b> có cùng nhịp (cùng điểm giữa) và dùng chung cho các ô đó. Ô cạnh cầu thang cũng vẽ qua điểm giữa và có thể kéo dài.</li>
+<li>Phương nào đã vẽ strip rồi thì không vẽ lại. Sàn các tầng khác (tầng 2, tầng 3…) làm tương tự: chỉ vẽ cho những phương và nhịp chưa có.</li>
+</ul>
+<h3>2.4. Thao tác vẽ và Snap Options</h3>
+<ol>
+<li>Vào <b class="menu">Draw ▸ Draw Design Strips</b>, vẽ dải qua giữa ô.</li>
+<li>Muốn bắt <b>trung điểm</b> cạnh dầm, mở hộp <b>Snap Options</b> và tích: <em>Joints</em>, <em>Grid Intersections</em>; thêm <em>Line Ends and Midpoints</em> (và <em>Extensions</em> nếu cần).</li>
+<li>Phần <em>Settings</em> của hộp ghi: <em>Plan Fine Grid Spacing</em> = 250 mm, <em>Plan Nudge Value</em> = 250 mm, <em>Screen Selection/Snap Tolerance</em> = 5 pixels; <em>Snap increments (Metric)</em>: 500; 100; 25; 5.</li>
+</ol>
+<table>
+<tr><th>Mục trong Snap Options</th><th>Giá trị / lựa chọn</th></tr>
+<tr><td>Snap to</td><td>Joints, Grid Intersections, Line Ends and Midpoints</td></tr>
+<tr><td>Plan Fine Grid Spacing</td><td>250 mm</td></tr>
+<tr><td>Plan Nudge Value</td><td>250 mm</td></tr>
+<tr><td>Snap Tolerance</td><td>5 pixels</td></tr>
+<tr><td>Snap increments (Metric)</td><td>500; 100; 25; 5</td></tr>
+</table>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c07_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c07_04m20s.jpg" loading="lazy" alt="Hộp thoại Snap Options của ETABS: tích chọn Joints và Grid Intersections để dải strip bắt đúng vào nút." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Snap Options của ETABS: tích chọn Joints và Grid Intersections để dải strip bắt đúng vào nút. <i>(Ảnh chụp từ video c07, phút 4:20)</i></figcaption></figure>
+<h3>2.5. Dữ liệu vật liệu cho bảng tính</h3>
+<p>Ví dụ của khóa: bê tông <b>M250 ≈ B20</b>; thép sàn <b>CB240-T</b> (nhóm A1 ngày xưa) hoặc CB300-T theo bài sau; <b>b = 1 m</b>; sàn dày <b>h = 100 mm</b>; khoảng cách trọng tâm thép tới mép bê tông kéo <b>a = 25 mm</b> (lớp bê tông bảo vệ cộng nửa đường kính thép).</p>
+<h3>2.6. Tổ hợp cho sàn: ULS1</h3>
+<p>Sàn nhà phố chỉ cần tổ hợp tải đứng <b>ULS1 = 1,1·DL + 1,2·LL</b> (hệ số theo bộ tổ hợp của khóa). Nhà phố không phải nhà cao tầng nên tải ngang (gió) không ảnh hưởng đến sàn, không cần xét tổ hợp có gió.</p>
+<h3>2.7. Hiển thị moment strip</h3>
+<ol>
+<li><b class="menu">Display ▸ Force/Stress Diagram ▸ Strip Forces</b> (hộp <em>Strip Moment</em>).</li>
+<li>Chọn tổ hợp <b>ULS1</b>, thành phần <b>Moment</b>, tích <em>Show Values on Diagram</em>, bấm Apply. Thanh trạng thái hiện Max và Min của biểu đồ (ví dụ tầng 1, Z = 3,5 m: Max = 16,79; Min = −19,18 kN·m/m).</li>
+<li>Muốn xem các strip đã vẽ: hộp <b>Set View Options</b> (Ctrl), chọn <b>Design Strip Layer A / B / Other</b>. Dải hiện màu đỏ/vàng kèm giá trị moment; lật 3D để quan sát mô hình.</li>
+</ol>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c07_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c07_08m20s.jpg" loading="lazy" alt="Biểu đồ Strip Moment (ULS1) hiển thị trên mặt bằng sàn: vùng đỏ/vàng là moment âm/dương, số ghi trên hình là giá trị đỉnh." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Biểu đồ Strip Moment (ULS1) hiển thị trên mặt bằng sàn: vùng đỏ/vàng là moment âm/dương, số ghi trên hình là giá trị đỉnh. <i>(Ảnh chụp từ video c07, phút 8:20)</i></figcaption></figure>
+<h3>2.8. Lấy nội lực nào?</h3>
+<div class="box luu-y">
+<div class="box-title">Quy tắc lấy nội lực</div>
+<ul><li>Lấy moment <b>tại mép dầm</b> (gối) và <b>giữa nhịp</b>, <b>không lấy đỉnh nhọn ở trục cột</b>. Đỉnh ở cột chỉ là hiệu ứng của lưới phần tử hữu hạn, thép ra rất lớn mà không cần thiết.</li><li>Ví dụ của khóa lấy khoảng 10,2 hoặc 10,1 kN·m/m thay vì 16,79 hay 19,18.</li><li>Nhà phố thường chỉ cần ETABS cho nhanh. Muốn tiết kiệm hơn thì xuất sang <b>SAFE</b>: SAFE kể đến độ cứng thật của dầm nên khi dải cắt qua cột, moment đỉnh được phân bố hợp lý hơn. Sàn tầng hầm cũng tổ chức trong SAFE (xem chương 10).</li></ul>
+</div>
+
+<h2>3. Khám phá: dải strip và moment tại mép dầm</h2>
+<div data-widget="ch05_dai_strip"  data-title="Ô sàn, strip qua điểm giữa và moment tại mép dầm" data-try="đổi nhịp Lx, Ly, bề rộng dầm bw, tải DL, LL. Chọn &quot;Ngàm hai đầu&quot; rồi tăng bề rộng dầm và quan sát giá trị moment tại mép dầm so với tại trục. Chọn phương dài Lx để xem nhịp dài cho moment lớn hơn."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đếm số strip</div>
+<p>Mặt bằng gồm 3 ô theo phương x và 2 ô theo phương y (6 ô cùng kích thước). Cần bao nhiêu strip để phủ cả hai phương nếu dùng chung strip cho các ô cùng nhịp?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Theo phương y (qua giữa mỗi cột ô): các ô cùng cột chung một strip nên cần 3 strip. Theo phương x: các ô cùng hàng chung một strip nên cần 2 strip.</p><p>Tổng: $3 + 2 = 5$ strip.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tổ hợp ULS1 và kiểm tra nhanh moment</div>
+<p>Sàn dày 100 mm: tĩnh tải $DL = 2{,}5 + 1{,}3 = 3{,}8\ \mathrm{kN/m^2}$ (tự trọng $0{,}1\cdot25$ cộng hoàn thiện), hoạt tải $LL = 2\ \mathrm{kN/m^2}$. Dải 1 m theo phương ngắn $L = 4$ m, coi ngàm hai đầu. Tính $q$, moment gối và nhịp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$q = 1{,}1\cdot 3{,}8 + 1{,}2\cdot 2 = 6{,}58\ \mathrm{kN/m}$ (dải 1 m).</p><p>$M_{\text{gối}} = \dfrac{qL^2}{12} = 8{,}77\ \mathrm{kN\cdot m/m}$; $M_{\text{nhịp}} = \dfrac{qL^2}{24} = 4{,}39\ \mathrm{kN\cdot m/m}$.</p><p>Con số gối 8,77 gần với 8,7 mà ETABS cho trong ví dụ của khóa. Đây chỉ là phép kiểm tra nhanh (bản làm việc hai phương nên moment nhịp thực tế khác); phải so khớp bậc độ lớn trước khi tin vào mô hình.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Moment tại mép dầm</div>
+<p>Tiếp ví dụ 2, dầm rộng 200 mm. Tính moment gối tại mép dầm (cách trục $e = 0{,}1$ m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với dải ngàm hai đầu: $M(e) = M_{\text{gối}} - \dfrac{qLe}{2} + \dfrac{qe^2}{2}$ (moment gối âm, độ lớn giảm).</p><p>$M(e) = 8{,}77 - 1{,}316 + 0{,}033 = 7{,}49\ \mathrm{kN\cdot m/m}$, giảm 14,6 % so với tại trục.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Vì sao không lấy đỉnh ở cột</div>
+<p>Sàn 100 mm, B20, CB300-T, $a = 25$ mm. Tính $A_s$ nếu lấy $M = 16{,}79$ và nếu lấy $M = 10{,}2\ \mathrm{kN\cdot m/m}$ (công thức xem bài 2).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$h_0 = 100 - 25 = 75$ mm. Với $M = 16{,}79$: $\alpha_m = 0{,}260$, $A_s = 10{,}17\ \mathrm{cm^2/m}$. Với $M = 10{,}2$: $\alpha_m = 0{,}158$, $A_s = 5{,}72\ \mathrm{cm^2/m}$.</p><p>Lấy đỉnh làm thép nhiều gấp khoảng 1,78 lần, tốn thép và tốn công nhưng không tăng độ an toàn thực sự.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Strip rộng 2 m</div>
+<p>Vẽ strip rộng 2 m, ETABS cho moment tổng $17{,}4\ \mathrm{kN\cdot m}$ trên cả dải. Tính thép thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cách 1: nhập $b = 2$ m, $M = 17{,}4$ → $A_s = 9{,}62\ \mathrm{cm^2}$ trên 2 m, tức $4{,}81\ \mathrm{cm^2/m}$.</p><p>Cách 2: chia về 1 m: $M = 8{,}7$ trên 1 m → cùng kết quả. Cho nên dùng strip 1 m sẽ tránh nhầm đơn vị.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Ô sàn nào hai phương chênh nhiều (cạnh dài / cạnh ngắn > 2) thì làm việc chủ yếu theo phương ngắn: vẫn vẽ cả hai strip nhưng thép phương dài chỉ cần theo cấu tạo hoặc theo kết quả nhỏ của ETABS.</li>
+<li>Không bắt được trung điểm khi vẽ? Mở lại <b>Snap Options</b> và tích <em>Line Ends and Midpoints</em>.</li>
+<li>Hộp hiển thị chỉ cho thấy tổ hợp bạn chọn. Nhớ chọn đúng <b>ULS1</b>, không phải một tổ hợp có gió hoặc tổ hợp tiêu chuẩn.</li>
+<li>Strip phải vẽ qua <b>giữa</b> ô; vẽ lệch giữa sẽ đọc được moment nhỏ hơn thật.</li>
+<li>Sai lệch vài trăm milimét khi vẽ dải không ảnh hưởng đáng kể đến kết quả.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong sàn nhà phố có dầm, cách vẽ strip đơn giản nhất là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mỗi ô một strip theo mỗi phương, qua điểm giữa ô</label>
+<label><input type="radio" name="q1" value="b"> Chỉ vẽ strip qua trục cột</label>
+<label><input type="radio" name="q1" value="c"> Chỉ vẽ một strip cho cả tầng</label>
+<label><input type="radio" name="q1" value="d"> Vẽ strip dọc theo trục dầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Moment nhịp lớn nhất ở giữa ô sàn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Bề rộng strip mặc định của khóa là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 0,5 m</label>
+<label><input type="radio" name="q2" value="b"> 1 m (500 mm mỗi bên trục)</label>
+<label><input type="radio" name="q2" value="c"> 2 m (1000 mm mỗi bên)</label>
+<label><input type="radio" name="q2" value="d"> Bằng bề rộng cột</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tính thép trên bề rộng b = 1 m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Tổ hợp dùng thiết kế sàn nhà phố là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chỉ tải gió</label>
+<label><input type="radio" name="q3" value="b"> DL + 0,9·WX</label>
+<label><input type="radio" name="q3" value="c"> ULS1 = 1,1·DL + 1,2·LL, không xét gió</label>
+<label><input type="radio" name="q3" value="d"> Chỉ tự trọng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải ngang không ảnh hưởng đến sàn nhà phố.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt bằng có 4 ô theo phương x và 3 ô theo phương y, mọi ô cùng nhịp. Nếu dùng chung strip cho các ô cùng nhịp thì cần tổng cộng bao nhiêu strip?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>4 strip theo phương y và 3 strip theo phương x: 4 + 3 = 7.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn bắt trung điểm cạnh dầm khi vẽ strip thì làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Tắt hết Snap</label>
+<label><input type="radio" name="q5" value="b"> Đổi đơn vị sang mm</label>
+<label><input type="radio" name="q5" value="c"> Bấm Delete</label>
+<label><input type="radio" name="q5" value="d"> Mở Snap Options và tích Line Ends and Midpoints</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hộp Snap Options điều khiển các điểm bắt.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.5" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Với DL = 4,2 kN/m² và LL = 2,4 kN/m², tính q theo ULS1 (kN/m², dải 1 m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q = 1{,}1\cdot4{,}2 + 1{,}2\cdot2{,}4 = 7{,}50$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Biểu đồ cho Max = 16,79 và Min = −19,18 kN·m/m, trong đó các đỉnh nằm ngay trục cột. Nên làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Lấy giá trị tại mép dầm và giữa nhịp, không lấy đỉnh cột</label>
+<label><input type="radio" name="q7" value="b"> Lấy Min = −19,18 để an toàn</label>
+<label><input type="radio" name="q7" value="c"> Lấy trung bình của Max và Min</label>
+<label><input type="radio" name="q7" value="d"> Bỏ qua moment âm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đỉnh ở cột là hiệu ứng cục bộ của lưới phần tử.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.49" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dải $L = 4$ m ngàm hai đầu chịu $q = 6{,}58\ \mathrm{kN/m}$. Moment gối tại mép dầm rộng 200 mm (kN·m/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M(e) = qL^2/12 - qLe/2 + qe^2/2 = 7{,}49$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Vì sao xuất sang SAFE thường cho thép sàn tiết kiệm hơn ETABS?</p>
+<div class="options">
+<label><input type="radio" name="q9" value="a"> SAFE bỏ qua hoạt tải</label>
+<label><input type="radio" name="q9" value="b"> SAFE kể đến độ cứng thật của dầm nên moment đỉnh ở cột được phân bố hợp lý hơn</label>
+<label><input type="radio" name="q9" value="c"> SAFE dùng bê tông mác cao hơn</label>
+<label><input type="radio" name="q9" value="d"> SAFE không cần tổ hợp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quan trọng là mô hình độ cứng, không phải số liệu tải.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8.7" data-tol="0.01">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Strip rộng 2 m cho moment tổng 17,4 kN·m. Moment tính trên mỗi mét bề rộng là bao nhiêu (kN·m/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>17,4 / 2 = 8,7 kN·m/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sàn nhà phố có dầm: mỗi ô một strip theo mỗi phương qua điểm giữa ô, rộng 1 m (500 + 500 mm); ô cùng nhịp dùng chung strip.</li><li>Column Strip và Middle Strip dùng cho sàn không dầm; bật Snap Options (Line Ends and Midpoints) để vẽ chính xác.</li><li>Tổ hợp ULS1 = 1,1·DL + 1,2·LL, hiển thị bằng Display ▸ Strip Forces; chọn Design Strip Layer trong Set View Options.</li><li>Lấy moment tại mép dầm và giữa nhịp, không lấy đỉnh ở cột; SAFE tiết kiệm hơn ETABS nhờ kể độ cứng dầm.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

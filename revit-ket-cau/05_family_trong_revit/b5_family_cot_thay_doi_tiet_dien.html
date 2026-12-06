@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family cột thay đổi tiết diện · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch05_lib.js"></script>
+<script defer src="../assets/widgets/ch05_cot_doi_tiet.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Family trong Revit · Bài 5</div>
+<h1>Bài 5. Family cột thay đổi tiết diện <span class="en">(Column family with changing section)</span></h1>
+<p class="lead">Cột nhà cao tầng thường thu nhỏ tiết diện theo chiều cao để tiết kiệm bê tông. Bài này tạo family cột đổi tiết diện bằng hai Extrusion hoặc có đoạn Blend chuyển dần, kèm kiểm tra tổng chiều cao khớp chiều cao tầng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mô tả hai cách đổi tiết diện: đột ngột (hai Extrusion) và thu dần (Blend).</li><li>Đặt tham số b1, h1, b2, h2, H1, Ht, H2 và khóa tổng chiều cao vào các cao độ tầng.</li><li>Tính thể tích cột đổi tiết diện.</li><li>Kiểm tra tổng chiều cao family khớp chiều cao tầng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cột góc ở tầng trệt chịu tải lớn nên to 300×400; lên tầng trên tải nhỏ lại, cột chỉ cần 220×300. Nếu chia thành hai cột riêng, thống kê bị tách đôi và dễ lệch cao độ. Một family cột đổi tiết diện giữ cả hai đoạn trong một đối tượng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Cột đổi tiết diện</div>
+<p>Family gồm ba đoạn theo chiều cao: đoạn dưới $b_1\times h_1$ cao $H_1$; đoạn chuyển cao $H_t$ (bằng 0 nếu đổi đột ngột); đoạn trên $b_2\times h_2$ cao $H_2$. Tổng chiều cao $H = H_1 + H_t + H_2$ phải bằng chiều cao tầng cần phủ.</p>
+</div>
+<table>
+<tr><th>Cách làm</th><th>Công cụ</th><th>Khi nào dùng</th></tr>
+<tr><td>Đổi đột ngột</td><td>2 Extrusion chồng nhau (đoạn trên và đoạn dưới)</td><td>Cột bê tông đổ từng đoạn; đơn giản, dễ thống kê</td></tr>
+<tr><td>Thu dần</td><td>Extrusion + Blend + Extrusion</td><td>Chân cột loe, đầu cột vát, chuyển tiết diện êm</td></tr>
+<tr><td>Hai cột riêng</td><td>Hai Instance cột thường</td><td>Khi hai đoạn khác tầng và khác cao độ liên kết</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Thể tích cột đổi tiết diện</div>
+<p>$V = b_1h_1H_1 + \dfrac{H_t}{6}(A_1 + 4A_m + A_2) + b_2h_2H_2$, với $A_1 = b_1h_1$, $A_2 = b_2h_2$, $A_m = \dfrac{b_1 + b_2}{2}\cdot\dfrac{h_1 + h_2}{2}$. Nếu đổi đột ngột thì $H_t = 0$ và đoạn giữa biến mất.</p>
+</div>
+<p>Các bước trong <b class="menu">File ▸ New ▸ Family</b> với <code>Metric Structural Column.rft</code>:</p>
+<ol>
+<li>Tạo mặt phẳng tham chiếu ngang cho các cao độ chuyển: dưới H1 và trên H1 + Ht; gán Label H1, Ht, H2 (hoặc đặt mặt chuyển bằng tham số).</li>
+<li>Vẽ Extrusion đoạn dưới giữa cao độ đáy và mặt chuyển dưới; khóa (<kbd>AL</kbd>) các cạnh vào mặt phẳng tham chiếu b1, h1.</li>
+<li>Nếu thu dần: <b class="menu">Create ▸ Blend</b> giữa hai mặt chuyển; Extrusion đoạn trên khóa vào mặt chuyển trên và đỉnh cột.</li>
+<li>Khóa đáy và đỉnh vào các cao độ tham chiếu của tệp mẫu cột (Lower/Upper Ref. Level), để chiều cao cột đi theo Base Level và Top Level khi đặt vào dự án.</li>
+<li>Tạo Type (C1: 300×400 / 220×300…), Flex, lưu, nạp vào dự án; đặt bằng <b class="menu">Structure ▸ Column ▸ Structural Column</b>.</li>
+</ol>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b5_cot_rong_tham_chieu.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b5_cot_rong_tham_chieu.jpg" width="1280" height="723" loading="lazy" alt="Family cột rỗng: hai đường tròn Ø300 và Ø180 gán tham số kích thước" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Family cột rỗng: hai đường tròn Ø300 và Ø180 gán tham số kích thước <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 9:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b5_cot_rong_3d.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b5_cot_rong_3d.jpg" width="1280" height="723" loading="lazy" alt="Cột rỗng dựng xong, Family Types cho phép đổi đường kính" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Cột rỗng dựng xong, Family Types cho phép đổi đường kính <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 11:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b5_cao_do_chuyen.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b5_cao_do_chuyen.jpg" width="1280" height="723" loading="lazy" alt="Mặt phẳng tham chiếu ngang và kích thước chiều cao H1, H2 của family cột đổi tiết diện" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt phẳng tham chiếu ngang và kích thước chiều cao H1, H2 của family cột đổi tiết diện <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 26:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b5_cot_doi_tiet_dien.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b5_cot_doi_tiet_dien.jpg" width="1280" height="723" loading="lazy" alt="Cột đổi tiết diện theo chiều cao trong Family Editor (3D)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Cột đổi tiết diện theo chiều cao trong Family Editor (3D) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 29:05)</span></figcaption></figure>
+
+<h2>3. Khám phá: cột đổi tiết diện</h2>
+<div data-widget="ch05_cot_doi_tiet"  data-title="Cột 300×400 thu về 220×300" data-try="chuyển giữa Đổi đột ngột và Thu dần; đổi H1, Ht, H2 sao cho tổng đúng 3600 mm; đổi b2, h2 và xem thể tích từng đoạn."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đổi đột ngột</div>
+<p>Cột tầng trệt cao 3600 mm: đoạn dưới 300×400 cao 2400, đoạn trên 220×300 cao 1200. Tính thể tích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V_1 = 0{,}3\cdot 0{,}4\cdot 2{,}4 = 0{,}288$ m³; $V_2 = 0{,}22\cdot 0{,}3\cdot 1{,}2 = 0{,}0792$ m³.</p><p>$V \approx 0{,}367$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thu dần bằng Blend</div>
+<p>Cùng hai tiết diện nhưng H1 = 2400, đoạn chuyển Ht = 400, H2 = 800 mm. Tính thể tích đoạn chuyển và tổng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_1 = 0{,}12$, $A_2 = 0{,}066$, mặt giữa $260\times 350$ nên $A_m = 0{,}091$ m².</p><p>$V_t = \dfrac{0{,}4}{6}(0{,}12 + 0{,}364 + 0{,}066) = 0{,}0367$ m³. Đoạn trên $0{,}066\cdot 0{,}8 = 0{,}0528$ m³.</p><p>Tổng $= 0{,}288 + 0{,}0367 + 0{,}0528 \approx 0{,}377$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bốn cột góc</div>
+<p>Có 4 cột như Ví dụ 1. Tính tổng thể tích bê tông các cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$4\cdot 0{,}367 = 1{,}47$ m³ (làm tròn hai chữ số).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm tra chiều cao tầng</div>
+<p>Một family có H1 = 2400, Ht = 300, H2 = 600 mm, tầng cao 3600 mm. Family có phủ hết chiều cao tầng không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$H = 2400 + 300 + 600 = 3300$ mm, thiếu $3600 - 3300 = 300$ mm. Cột sẽ lơ lửng cách dầm hoặc sàn phía trên; cần tăng H2 lên 900 mm hoặc ràng buộc H2 bằng công thức H2 = Hs − H1 − Ht.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chỉ nên để đoạn Blend khi thật sự cần; đoạn chuyển cao quá nhỏ gây khó dựng cốt thép và khó thi công.</li><li>Nên dùng công thức H2 = (chiều cao tầng) − H1 − Ht để tổng luôn khớp thay vì nhập tay ba giá trị.</li><li>Cột đổi tiết diện nối với dầm: kiểm tra lại giao cắt sau khi đổi tiết diện đoạn trên.</li><li>Tên tham số, thứ tự đoạn và tên Type có thể khác nhau giữa các tệp mẫu; đọc kỹ tên Reference Level trong tệp mẫu cột bạn đang dùng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cách đơn giản nhất để tạo cột đổi tiết diện đột ngột trong family là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Dùng một Revolve</label>
+<label><input type="radio" name="q1" value="b"> Dùng hai Extrusion chồng theo chiều cao</label>
+<label><input type="radio" name="q1" value="c"> Dùng hai Instance Void</label>
+<label><input type="radio" name="q1" value="d"> Không thể tạo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai Extrusion, mỗi đoạn một tiết diện.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đoạn chuyển tiết diện dần thường tạo bằng:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Blend</label>
+<label><input type="radio" name="q2" value="b"> Sweep</label>
+<label><input type="radio" name="q2" value="c"> Void Revolve</label>
+<label><input type="radio" name="q2" value="d"> Extrusion</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Blend nối hai chữ nhật khác kích thước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Công thức nào bảo đảm tổng chiều cao khớp chiều cao tầng Hs?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> H2 = Hs + H1 + Ht</label>
+<label><input type="radio" name="q3" value="b"> H2 = H1</label>
+<label><input type="radio" name="q3" value="c"> H2 = Hs − H1 − Ht</label>
+<label><input type="radio" name="q3" value="d"> H2 = Ht / 2</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần còn lại sau khi trừ hai đoạn kia.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khi Ht = 0 (đổi đột ngột), thể tích đoạn chuyển là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> b1·h1·Ht</label>
+<label><input type="radio" name="q4" value="b"> Bằng thể tích đoạn trên</label>
+<label><input type="radio" name="q4" value="c"> Không xác định</label>
+<label><input type="radio" name="q4" value="d"> 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chiều cao bằng 0 nên thể tích 0.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.288" data-tol="0.002">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn dưới 300×400 cao 2400 mm. Thể tích (m³, 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}3\cdot 0{,}4\cdot 2{,}4 = 0{,}288$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.367" data-tol="0.002">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cột đổi đột ngột 300×400 cao 2400 và 220×300 cao 1200 mm. Tổng thể tích (m³, 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>0,288 + 0,0792 ≈ 0,367 m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.0367" data-tol="0.001">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn Blend từ 300×400 về 220×300 cao 400 mm. Thể tích (m³, 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\dfrac{0{,}4}{6}(0{,}12 + 4\cdot 0{,}091 + 0{,}066) \approx 0{,}0367$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="300" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>H1 = 2400, Ht = 300, H2 = 600 mm, tầng cao 3600 mm. Thiếu bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3600 − 3300 = 300 mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cột đổi tiết diện: đoạn dưới, đoạn chuyển (nếu có), đoạn trên.</li><li>Đổi đột ngột dùng hai Extrusion; thu dần thêm một Blend.</li><li>Tổng H1 + Ht + H2 phải bằng chiều cao tầng; dùng công thức để khóa.</li><li>Thể tích = tổng ba đoạn; đoạn Blend dùng công thức lăng trụ cụt.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

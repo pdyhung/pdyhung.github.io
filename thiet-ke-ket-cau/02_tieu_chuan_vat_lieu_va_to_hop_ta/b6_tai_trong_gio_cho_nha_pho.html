@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải trọng gió cho nhà phố · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch02_gio.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Tiêu chuẩn, vật liệu và tổ hợp tải trọng · Bài 6</div>
+<h1>Bài 6. Tải trọng gió cho nhà phố <span class="en">(Wind load for townhouses)</span></h1>
+<p class="lead">Với nhà phố cao dưới 20 m, gió thường không quyết định tiết diện, nhưng vẫn phải tính đúng: lấy W0 theo vùng, hệ số k theo địa hình, quy ra lực từng tầng, nhập vào ETABS — và cân nhắc nhà bên cạnh che chắn đến đâu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tra áp lực gió W0 theo QCVN 02:2009/BXD (TP.HCM vùng II-A: 0,83 kN/m²) và hệ số khí động c = 0,8 + 0,6 = 1,4.</li><li>Tính k(z) theo địa hình A, B, C và lực gió từng tầng W<sub>j</sub>, F<sub>x</sub>, F<sub>y</sub> như bảng Excel "Wind load".</li><li>Khai báo Wind pattern WX, WY trong ETABS (góc 0° / 90°, từ tầng 1 trở lên, xử lý mái xiên).</li><li>Quyết định có tính gió hay không khi hai bên đã có nhà; nhớ khuyến cáo về tiêu chuẩn mới.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ngôi nhà phố 5 tầng nằm giữa hai nhà cao tương đương. Có cần tính gió? Nếu một nhà bên sau này bị đập đi thì sao? Bài này đưa ra cả công thức lẫn cách ra quyết định.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Số liệu đầu vào</h3>
+<ul>
+<li><b>Tiêu chuẩn:</b> TCVN 2737:1995 (tải trọng và tác động) và TCXD 229:1999 (thành phần động); quy chuẩn số liệu tự nhiên <b>QCVN 02:2009/BXD</b> (324 trang) liệt kê vùng áp lực gió theo địa danh.</li>
+<li><b>Vùng gió và W0:</b></li>
+</ul>
+<table>
+<tr><th>Vùng</th><th>I-A</th><th>I-B</th><th>II-A</th><th>II-B</th><th>III-A</th><th>III-B</th><th>IV-B</th><th>V-B</th></tr>
+<tr><td>W0 (kN/m²)</td><td>0,55</td><td>0,65</td><td>0,83</td><td>0,95</td><td>1,10</td><td>1,25</td><td>1,55</td><td>1,85</td></tr>
+<tr><td>W0 (T/m²)</td><td>0,055</td><td>0,065</td><td>0,083</td><td>0,095</td><td>0,110</td><td>0,125</td><td>0,155</td><td>0,185</td></tr>
+</table>
+<p>TP.HCM: vùng II-A, W0 = 0,83 kN/m² = 0,083 T/m² = 83 daN/m². Dạng địa hình: <b>A</b> trống trải, <b>B</b> tương đối trống trải, <b>C</b> bị che chắn mạnh (đô thị) — nhà phố thường chọn C.</p>
+<ul><li><b>Hệ số khí động:</b> mặt đón gió +0,8, mặt hút −0,6. ETABS cộng hai mặt nên nhập <b>c = 1,4</b>. (Thuyết minh mẫu chỉ xét gió đẩy với 0,8 và mặt khuất 0,6; tổng quy ước 1,4 khi nhập tự động.)</li>
+<li><b>Phạm vi:</b> công trình thấp (khoảng 15 m) chỉ xét <b>thành phần tĩnh</b>; gió động chỉ cần cho nhà cao, dao động có chu kỳ dài.</li></ul>
+
+<h3>2.2. Công thức gió tĩnh</h3>
+<div class="box dinh-ly">
+<div class="box-title">Gió tĩnh TCVN 2737:1995</div>
+<p>$$k(z)=1{,}844\left(\frac{z}{z_g}\right)^{2\alpha},\qquad W_j = W_0\,k(z_j)\,c$$</p><p>Địa hình A: $k=1{,}844(z/250)^{0{,}14}$; B: $k=1{,}844(z/300)^{0{,}18}$; C: $k=1{,}844(z/400)^{0{,}28}$. Lực tại tầng: $F_x = W_j B_y (z_j - z_{j-1})$, $F_y = W_j B_x (z_j - z_{j-1})$ với B<sub>x</sub>, B<sub>y</sub> là bề rộng đón gió. Tải tính toán nhân thêm hệ số vượt tải 1,2 trong tổ hợp.</p>
+</div>
+<p>Bảng Excel "Wind load.xls" (T/m² và T) cho tầng mái và các tầng: TM (z = 14,4 m, B<sub>x</sub> = 5,2; B<sub>y</sub> = 4,6): k = 0,727; W<sub>j</sub> = 0,0845 T/m²; F<sub>x</sub> = 0,816 T; F<sub>y</sub> = 0,922 T. Các tầng khác: MBM (z = 12,3) F<sub>x</sub> = 2,716; F<sub>y</sub> = 3,010; ST (9,5) 0,722/0,800; HB (8,7) 1,320/2,047; T3 (5,7) 2,268/2,514; T2 (2,8) 1,794/1,989 (T). Chuyển sang kN nhân 10. <b>Chú ý:</b> nếu bảng đã nhân diện tích S = B·Δz thì khi nhập vào ETABS dạng tải tập trung không nhân thêm bề rộng nữa (muốn ra kN/m thì phải chia ngược).</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p2_34m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p2_34m20s.jpg" loading="lazy" alt="Mục 8.2 TCVN 2737 bản mới: công thức (21) W = 1,2·(W₀ × k × c)·(…) và giải thích hệ số chuyển đổi 1,2 từ chu kỳ lặp 20 năm sang 50 năm." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mục 8.2 TCVN 2737 bản mới: công thức (21) W = 1,2·(W₀ × k × c)·(…) và giải thích hệ số chuyển đổi 1,2 từ chu kỳ lặp 20 năm sang 50 năm. <i>(Ảnh chụp từ video c02_p2, phút 34:20)</i></figcaption></figure>
+
+<h3>2.3. Thành phần động (tham khảo cho nhà cao)</h3>
+<p>Sheet "Period" của bảng tính lấy chu kỳ T, hệ số tham gia khối lượng từ ETABS (ví dụ mode 1 T = 4,922 s); tần số f = 1/T; chỉ xét các mode phương X, Y (bỏ mode xoắn) khi f ≤ 1,3 Hz. Áp lực động dùng hệ số ζ (A: 0,303(z/10)<sup>−0,07</sup>; B: 0,486(z/10)<sup>−0,09</sup>; C: 0,684(z/10)<sup>−0,14</sup>; tại z = 14,4 m địa hình C: ζ = 0,65), hệ số tương quan không gian ν (Bảng 4) và hệ số động lực ξ (theo f và độ giảm lôga). Nhà phố thấp không cần phần này.</p>
+
+<h3>2.4. Nhập gió trong ETABS</h3>
+<ol>
+<li><b class="menu">Define ▸ Load Patterns</b> ▸ chọn WX ▸ <i>Modify Lateral Load…</i>: áp lực gió tiêu chuẩn <b>0,83</b> kN/m²; hệ số khí động <b>1,4</b>; chọn dạng địa hình A/B/C.</li>
+<li><b>Góc xoay:</b> WX nhập 0°, WY nhập 90°.</li>
+<li><b>Nhập từ tầng 1 trở lên</b> (không nhập xuống tầng hầm) đến tầng mái cao nhất.</li>
+<li><b>Mái xiên, mái chóp:</b> ETABS chỉ tự nhập tốt gió trên mặt bằng phẳng. Với mái xiên tính tay rồi nhập thành <b>lực tập trung tại nút đỉnh</b>. Mẹo: thay vì mái chóp nhọn, vẽ một sàn thẳng cao khoảng 1 m ở trên để ETABS tự gán gió vào nút đó.</li>
+<li>Đã có WX, WY thì tạo tổ hợp ± ở bài 3 và 4.</li>
+</ol>
+
+<h3>2.5. Ảnh hưởng nhà bên cạnh</h3>
+<table>
+<tr><th>Trường hợp</th><th>Quyết định</th></tr>
+<tr><td>Nhà phân lô, hai bên chưa có nhà (tương lai sẽ xây) hoặc một bên chưa có nhà</td><td>Tính <b>100 %</b> gió</td></tr>
+<tr><td>Hai bên đã có nhà hiện hữu, nhà mình thấp hơn hoặc bằng</td><td>Có thể <b>bỏ gió</b></td></tr>
+<tr><td>Hai bên đã có nhà, nhà mình cao hơn</td><td>Tính 100 % gió từ cao độ <b>nhà bên trở lên</b></td></tr>
+</table>
+<p>Nhà hiện hữu có thể bị đập bỏ (ví dụ nhà 50 năm bỏ hoang không xây lại), khi đó gió đập thẳng vào nhà mình; không tính gió thì về sau có thể nứt. Tính hay không là quyết định của người thiết kế — cân nhắc và ghi rõ trong thuyết minh. Thuyết minh mẫu của khóa: nhà ~15 m, có hai nhà kế bên che chắn nên không tính gió.</p>
+
+<h3>2.6. Gió theo tiêu chuẩn mới</h3>
+<p>Nhà phố là công trình cấp 1. Bản mới chuyển chu kỳ lặp từ 25 sang <b>50 năm</b>, nhân thêm hệ số <b>1,2</b> vào áp lực gió (công thức giống bản cũ). Khuyến cáo: nhà phố vẫn dùng gió bản cũ, nhà cao tầng dùng bản mới. (Hồ sơ giáo trình ghi chu kỳ lặp 100 năm cho một dự án mẫu; mỗi hồ sơ phải nêu rõ chu kỳ đã dùng.)</p>
+
+<h2>3. Khám phá: lực gió từng tầng</h2>
+<div data-widget="ch02_gio"  data-title="Tải gió tĩnh theo tầng" data-try="giữ vùng II-A, địa hình C, c = 1,4; đổi số tầng; đặt cao độ nhà bên cạnh 6,6 m và xem lực cắt chân giảm; bật hệ số 1,2."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. k(z) theo địa hình</div>
+<p>Tính k tại z = 10 m cho địa hình A, B, C.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>A: 1,844 (10/250)<sup>0,14</sup> = <b>1,175</b>; B: 1,844 (10/300)<sup>0,18</sup> = <b>0,9997</b>; C: 1,844 (10/400)<sup>0,28</sup> = <b>0,6564</b>. Địa hình càng kín thì k càng nhỏ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tầng mái trong bảng Excel</div>
+<p>W0 = 0,083 T/m², địa hình C, c = 1,4, z = 14,4 m, Δz = 2,1 m, B<sub>x</sub> = 5,2 m, B<sub>y</sub> = 4,6 m. Tính W<sub>j</sub>, F<sub>x</sub>, F<sub>y</sub>.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>k = 1,844 (14,4/400)<sup>0,28</sup> = 0,727. W<sub>j</sub> = 0,083 × 0,727 × 1,4 = <b>0,0845 T/m²</b>. F<sub>x</sub> = W<sub>j</sub>B<sub>y</sub>Δz = <b>0,816 T</b> = 8,16 kN; F<sub>y</sub> = <b>0,922 T</b> = 9,22 kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nhà 5 tầng</div>
+<p>Nhà 5 tầng, h = 3,3 m, B<sub>x</sub> = 5 m, B<sub>y</sub> = 12 m, TP.HCM (W0 = 0,83), địa hình C, c = 1,4. Tính lực gió theo phương X từng tầng, lực cắt chân và mô men lật.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>Tầng</th><th>z (m)</th><th>k</th><th>W<sub>j</sub> (kN/m²)</th><th>F<sub>x</sub> (kN)</th></tr>
+<tr><td>1</td><td>3,3</td><td>0,4812</td><td>0,559</td><td>22,14</td></tr>
+<tr><td>2</td><td>6,6</td><td>0,5843</td><td>0,679</td><td>26,89</td></tr>
+<tr><td>3</td><td>9,9</td><td>0,6546</td><td>0,761</td><td>30,12</td></tr>
+<tr><td>4</td><td>13,2</td><td>0,7095</td><td>0,824</td><td>32,65</td></tr>
+<tr><td>5</td><td>16,5</td><td>0,7552</td><td>0,878</td><td>34,75</td></tr>
+</table><p>Lực cắt chân V<sub>x</sub> = <b>146,55 kN</b>; mô men lật = Σ F<sub>x</sub>z = <b>1553,1 kN·m</b>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nhà bên cạnh cao 6,6 m</div>
+<p>Với nhà ở ví dụ 3, hai bên đã có nhà cao 6,6 m (hai tầng). Tính lực cắt chân nếu tính gió từ cao độ nhà bên trở lên, và so sánh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tầng 1, 2 bị che (Δz = 0); từ tầng 3 trở lên tính đủ: V<sub>x</sub> = <b>97,52 kN</b>, so với 146,55 kN khi không có nhà bên: giảm <b>33,5 %</b>. Gió ở tầng thấp nhỏ vì k nhỏ nên chênh lệch không lớn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Gió theo bản mới</div>
+<p>Cùng nhà ở ví dụ 3, chu kỳ lặp 50 năm (hệ số 1,2). Tính V<sub>x</sub>.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>V<sub>x</sub> = 1,2 × 146,55 = <b>175,86 kN</b>.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Nhập gió <b>từ tầng 1 trở lên</b>, không nhập xuống tầng hầm.</li>
+<li>WX góc 0°, WY góc 90°; đừng nhầm hướng với phương bề rộng B<sub>x</sub>, B<sub>y</sub>.</li>
+<li>Mái xiên: tính tay, nhập lực tập trung tại nút đỉnh; hoặc vẽ mái phẳng cao 1 m làm mẹo.</li>
+<li>Gió ± hai chiều làm nhân đôi tổ hợp; kiểm tra chuyển vị ngang bằng SLS có gió (chương chuyển vị).</li>
+<li>Không tính gió vì "hai bên có nhà" là quyết định kỹ thuật phải ghi vào thuyết minh.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>TP.HCM thuộc vùng áp lực gió và có W0 bằng:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> II-A, 0,83 kN/m²</label>
+<label><input type="radio" name="q1" value="b"> I-A, 0,55 kN/m²</label>
+<label><input type="radio" name="q1" value="c"> IV-B, 1,55 kN/m²</label>
+<label><input type="radio" name="q1" value="d"> III-A, 1,10 kN/m²</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>QCVN 02:2009/BXD: TP.HCM vùng II-A, W0 = 0,83 kN/m² (0,083 T/m²).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số khí động 1,4 nhập cho ETABS gồm:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Mặt đón gió +0,8 và mặt hút 0,6</label>
+<label><input type="radio" name="q2" value="b"> Hai lần 0,7</label>
+<label><input type="radio" name="q2" value="c"> Chỉ mặt đón gió</label>
+<label><input type="radio" name="q2" value="d"> Mái +1,0 và tường 0,4</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>0,8 + 0,6 = 1,4.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Góc nhập cho WX và WY trong ETABS lần lượt là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 0° và 90°</label>
+<label><input type="radio" name="q3" value="b"> 90° và 0°</label>
+<label><input type="radio" name="q3" value="c"> 0° và 45°</label>
+<label><input type="radio" name="q3" value="d"> 45° và 135°</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>WX: 0°, WY: 90°.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.6564" data-tol="0.002">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tính k tại z = 10 m, địa hình C: 1,844 (10/400)<sup>0,28</sup> (4 chữ số).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>k = 0,6564.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.845" data-tol="0.005">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với W0 = 0,83 kN/m², c = 1,4, địa hình C, z = 14,4 m tính W<sub>j</sub> (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>0,83 × 0,727 × 1,4 = 0,845.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.996" data-tol="0.005">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Áp lực gió bản mới nhân 1,2: W0 = 0,83 → bao nhiêu kN/m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>0,83 × 1,2 = 0,996.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8.16" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tầng mái ví dụ Excel: W<sub>j</sub> = 0,0845 T/m², B<sub>y</sub> = 4,6 m, Δz = 2,1 m. Tính F<sub>x</sub> (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>0,0845 × 4,6 × 2,1 = 0,816 T ≈ 8,16 kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="146.6" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nhà 5 tầng ví dụ 3 (h = 3,3; B<sub>y</sub> = 12): tính lực cắt chân V<sub>x</sub> (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cộng F<sub>x</sub> của 5 tầng = 146,55 kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="97.5" data-tol="0.5">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Cùng nhà, nhà bên cạnh cao 6,6 m (chỉ tính từ cao độ này trở lên). Tính V<sub>x</sub> (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Chỉ cộng tầng 3, 4, 5: 97,52 kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Hai bên đã có nhà hiện hữu cao bằng nhà mình. Theo bài giảng:</p>
+<div class="options">
+<label><input type="radio" name="q10" value="a"> Có thể bỏ gió nhưng nên cân nhắc nhà bên bị phá bỏ</label>
+<label><input type="radio" name="q10" value="b"> Luôn phải tính 100 % gió</label>
+<label><input type="radio" name="q10" value="c"> Tính 50 % gió</label>
+<label><input type="radio" name="q10" value="d"> Chỉ tính gió hút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhà thấp hơn hoặc bằng nhà hai bên có thể bỏ gió; nhà bên có thể bị phá sau này, người thiết kế tự cân nhắc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 11 <span class="q-level">Vận dụng</span></div>
+<p>Mái xiên khó tự động nhập gió trong ETABS. Cách xử lý của bài là:</p>
+<div class="options">
+<label><input type="radio" name="q11" value="a"> Tính tay và nhập lực tập trung tại nút đỉnh, hoặc vẽ mái phẳng 1 m</label>
+<label><input type="radio" name="q11" value="b"> Bỏ gió</label>
+<label><input type="radio" name="q11" value="c"> Nhập gió cho tầng hầm</label>
+<label><input type="radio" name="q11" value="d"> Đổi c = 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ETABS chỉ nhập tự động tốt cho mặt bằng phẳng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>W0 theo QCVN 02:2009/BXD (II-A: 0,83 kN/m²); W<sub>j</sub> = W0·k(z)·c với c = 1,4; k theo địa hình A, B, C.</li><li>Lực tầng F = W<sub>j</sub>·B·Δz; nhập ETABS WX 0°, WY 90°, từ tầng 1 lên; mái xiên nhập tay.</li><li>Nhà bên cạnh: hai bên chưa có nhà → 100 %; hai bên có nhà cao ≥ nhà mình → có thể bỏ; cao hơn → tính từ chỗ cao hơn.</li><li>Bản mới nhân thêm 1,2 (chu kỳ 50 năm); nhà phố vẫn dùng gió bản cũ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -3,7 +3,10 @@
   'use strict';
 
   /* ===== MỤC LỤC TOÀN SÁCH (href tính từ thư mục gốc book/; null = chưa viết) ===== */
-  var TOC = [
+  /* Sách khác: đặt window.BOOK_CONFIG trong assets/js/book-config.js (nạp trước book.js) để thay TOC, tên sách, nhãn. */
+  var CFG = window.BOOK_CONFIG || {};
+  var UNIT = CFG.unit || 'Chương', EXTRA_LABEL = CFG.extraLabel || 'Phụ lục';
+  var TOC = CFG.toc || [
     { n: 1, t: 'Thực hiện phép biến hình', en: 'Performing transformations', dir: '01_phep_bien_hinh', lessons: [
       ['Nhập môn hình học Euclid', '01_phep_bien_hinh/b1_nhap_mon_euclid.html'], ['Giới thiệu phép biến hình', '01_phep_bien_hinh/b2_gioi_thieu_bien_hinh.html'], ['Phép tịnh tiến', '01_phep_bien_hinh/b3_tinh_tien.html'],
       ['Phép quay', '01_phep_bien_hinh/b4_phep_quay.html'], ['Phép đối xứng trục', '01_phep_bien_hinh/b5_doi_xung_truc.html'], ['Phép vị tự', '01_phep_bien_hinh/b6_vi_tu.html'], ['Kiểm tra chương 1', '01_phep_bien_hinh/kiem_tra_chuong.html']] },
@@ -32,8 +35,8 @@
       ['Thể tích lăng trụ, hình trụ, hình cầu', '08_hinh_hoc_khong_gian/b6_the_tich.html'], ['Mật độ', '08_hinh_hoc_khong_gian/b7_mat_do.html'],
       ['Kiểm tra chương 8', '08_hinh_hoc_khong_gian/kiem_tra_chuong.html']] }
   ];
-  var EXTRA = [ ['Phụ lục A. Bảng công thức', 'phu_luc/cong_thuc.html'], ['Phụ lục B. Thuật ngữ Anh – Việt', 'phu_luc/thuat_ngu.html'], ['Phụ lục C. Đáp án', 'phu_luc/dap_an.html'] ];
-  window.BOOK_TOC = TOC;
+  var EXTRA = CFG.extra || [ ['Phụ lục A. Bảng công thức', 'phu_luc/cong_thuc.html'], ['Phụ lục B. Thuật ngữ Anh – Việt', 'phu_luc/thuat_ngu.html'], ['Phụ lục C. Đáp án', 'phu_luc/dap_an.html'] ];
+  window.BOOK_TOC = TOC; window.BOOK_EXTRA = EXTRA;
 
   var root = document.body.getAttribute('data-root') || './';
   var here = location.pathname.replace(/\\/g, '/');
@@ -60,8 +63,8 @@
   function buildChrome() {
     var top = el('header', { class: 'topbar' });
     top.innerHTML = '<button class="icon-btn" id="menu-btn" aria-label="Mở mục lục">☰</button>' +
-      '<a class="brand" href="' + root + 'index.html">📐 Hình học cơ bản</a><span class="spacer"></span>' +
-      '<a class="home-site" href="https://pdyhung.github.io/" title="Về trang chủ pdyhung.github.io">← pdyhung.github.io</a>' +
+      '<a class="brand" href="' + root + 'index.html">' + (CFG.brand || '📐 Hình học cơ bản') + '</a><span class="spacer"></span>' +
+      (CFG.homeUrl === null ? '' : '<a class="home-site" href="' + (CFG.homeUrl || 'https://pdyhung.github.io/') + '" title="Về trang chủ ' + (CFG.homeLabel || 'pdyhung.github.io') + '">← ' + (CFG.homeLabel || 'pdyhung.github.io') + '</a>') +
       '<input type="search" id="search" placeholder="Tìm bài học…" aria-label="Tìm bài học">' +
       '<button class="icon-btn" id="theme-btn" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">◐</button>' +
       '<div class="search-results" id="search-results"></div>';
@@ -69,7 +72,7 @@
     var html = '<a class="home-link" href="' + root + 'index.html">🏠 Trang chủ</a>';
     TOC.forEach(function (ch) {
       var open = ch.lessons.some(function (l) { return isCurrent(l[1]); });
-      html += '<details' + (open ? ' open' : '') + '><summary>Chương ' + ch.n + '. ' + ch.t + '</summary><ol>';
+      html += '<details' + (open ? ' open' : '') + '><summary>' + UNIT + ' ' + ch.n + '. ' + ch.t + '</summary><ol>';
       ch.lessons.forEach(function (l) {
         html += '<li>' + (l[1] ? '<a href="' + root + l[1] + '"' + (isCurrent(l[1]) ? ' class="current" aria-current="page"' : '') + '>' + l[0] + '</a>'
                               : '<span class="soon">' + l[0] + '</span>') + '</li>';
@@ -77,7 +80,7 @@
       html += '</ol></details>';
     });
     var exOpen = EXTRA.some(function (l) { return isCurrent(l[1]); });
-    html += '<details' + (exOpen ? ' open' : '') + '><summary>Phụ lục</summary><ol>' + EXTRA.map(function (l) { return '<li>' + (l[1] ? '<a href="' + root + l[1] + '"' + (isCurrent(l[1]) ? ' class="current" aria-current="page"' : '') + '>' + l[0] + '</a>' : '<span class="soon">' + l[0] + '</span>') + '</li>'; }).join('') + '</ol></details>';
+    html += '<details' + (exOpen ? ' open' : '') + '><summary>' + EXTRA_LABEL + '</summary><ol>' + EXTRA.map(function (l) { return '<li>' + (l[1] ? '<a href="' + root + l[1] + '"' + (isCurrent(l[1]) ? ' class="current" aria-current="page"' : '') + '>' + l[0] + '</a>' : '<span class="soon">' + l[0] + '</span>') + '</li>'; }).join('') + '</ol></details>';
     side.innerHTML = html;
     var main = document.querySelector('main');
     var layout = el('div', { class: 'layout' });
@@ -95,7 +98,7 @@
   function setupSearch() {
     var input = document.getElementById('search'), box = document.getElementById('search-results');
     var items = [];
-    TOC.forEach(function (ch) { ch.lessons.forEach(function (l) { items.push({ t: l[0], ch: 'Chương ' + ch.n + '. ' + ch.t, href: l[1] }); }); });
+    TOC.forEach(function (ch) { ch.lessons.forEach(function (l) { items.push({ t: l[0], ch: UNIT + ' ' + ch.n + '. ' + ch.t, href: l[1] }); }); });
     input.addEventListener('input', function () {
       var q = plain(input.value.trim());
       if (!q) { box.style.display = 'none'; return; }
@@ -125,7 +128,7 @@
   function buildHomeCards() {
     var holder = document.getElementById('toc-cards'); if (!holder) return;
     holder.innerHTML = TOC.map(function (ch) {
-      return '<div class="card"><div class="num">CHƯƠNG ' + ch.n + '</div><h3>' + ch.t + '</h3><div class="en" style="font-size:13px;margin-bottom:6px">' + ch.en + '</div><ol>' +
+      return '<div class="card"><div class="num">' + UNIT.toUpperCase() + ' ' + ch.n + '</div><h3>' + ch.t + '</h3><div class="en" style="font-size:13px;margin-bottom:6px">' + ch.en + '</div><ol>' +
         ch.lessons.map(function (l) { return '<li>' + (l[1] ? '<a href="' + root + l[1] + '">' + l[0] + '</a>' : '<span class="soon">' + l[0] + '</span>') + '</li>'; }).join('') +
         '</ol></div>';
     }).join('');

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vật liệu và gán vật liệu · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch03_model.js"></script>
+<script defer src="../assets/widgets/ch03_vat_lieu.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Hiệu chỉnh và quản lý mô hình · Bài 3</div>
+<h1>Bài 3. Vật liệu và gán vật liệu <span class="en">(Materials and material assignment)</span></h1>
+<p class="lead">Một cột chỉ là hình hộp cho đến khi gán vật liệu: vật liệu quyết định màu, mẫu hatch trên bản vẽ, đặc trưng cơ học và cả bảng thống kê. Bài này tạo vật liệu bê tông B20 và gán cho cột, dầm, sàn, móng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo vật liệu mới bằng Create New hoặc Duplicate trong Material Browser.</li><li>Hiểu các thẻ Identity, Graphics, Appearance, Physical, Thermal.</li><li>Gán vật liệu: Structural Material (cột, dầm, móng) và Edit Type (sàn, tường).</li><li>Tính thể tích và trọng lượng bản thân theo từng vật liệu.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bản vẽ mặt cắt cần vẽ hatch bê tông, bảng thống kê cần tách khối lượng bê tông B20 và B25, phần mềm phân tích cần cường độ và mô đun đàn hồi. Cả ba đều lấy từ cùng một nơi: vật liệu gán cho cấu kiện. Vậy gán vật liệu ở đâu, và gán một lần có cho cả dự án không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Vật liệu trong Revit</div>
+<p><b>Vật liệu</b> <span class="en">(Material)</span> là tập thông tin gắn vào cấu kiện: tên, mẫu hiển thị, đặc trưng vật lý. Mở bằng <b class="menu">Manage ▸ Materials</b> (Material Browser). Cách tạo: nhấp chuột phải vào một vật liệu có sẵn (ví dụ trong nhóm <i>Concrete</i>) ▸ <b>Duplicate</b> rồi đổi tên, hoặc nút <b>Create New Material</b>. Duplicate tiện hơn vì giữ lại các thiết lập có sẵn.</p>
+</div>
+<table>
+<tr><th>Thẻ trong Material Browser</th><th>Nội dung</th><th>Dùng để</th></tr>
+<tr><td><b>Nhận dạng</b> <span class="en">(Identity)</span></td><td>Tên, mô tả, nhà sản xuất, mã hiệu, giá</td><td>Thống kê, phân loại vật liệu</td></tr>
+<tr><td><b>Đồ họa</b> <span class="en">(Graphics)</span></td><td>Màu, mẫu hatch ở dạng thấy (Surface Pattern) và dạng cắt (Cut Pattern)</td><td>Thể hiện trên bản vẽ; chọn <b>No pattern</b> để bỏ hatch</td></tr>
+<tr><td><b>Hiển thị thực</b> <span class="en">(Appearance)</span></td><td>Hình ảnh khi dựng ảnh (render)</td><td>Phối cảnh</td></tr>
+<tr><td><b>Vật lý</b> <span class="en">(Physical)</span></td><td>Khối lượng riêng, cường độ, mô đun đàn hồi</td><td>Chuyển sang phần mềm tính toán</td></tr>
+<tr><td><b>Nhiệt</b> <span class="en">(Thermal)</span></td><td>Dẫn nhiệt, nhiệt dung riêng</td><td>Phân tích năng lượng</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Nơi gán vật liệu</div>
+<ul>
+<li><b>Cột, dầm, móng</b> (family nạp được): chọn đối tượng ▸ bảng <b>Properties</b> ▸ <b>Structural Material</b>. Dùng Filter để chọn nhanh cả nhóm (Bài 1).</li>
+<li><b>Sàn, tường</b> (family hệ thống): chọn đối tượng ▸ <b>Edit Type</b> ▸ <b>Structure ▸ Edit</b> ▸ ô <b>Material</b> của lớp kết cấu. Vật liệu gắn với <em>Type</em>, nên đổi một Type là đổi mọi sàn cùng Type.</li>
+<li>Family tự tạo: vật liệu thường là tham số Material (Bài tập ở Chương 5).</li>
+</ul>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Bê tông theo TCVN 5574:2018</div>
+<p>Cường độ bê tông ký hiệu theo cấp độ bền <b>B</b> (đơn vị MPa). Một số giá trị tính toán khi chuyển vào bảng Physical hoặc phần mềm phân tích:</p>
+</div>
+<table>
+<tr><th>Cấp</th><th>R<sub>b</sub> (MPa)</th><th>R<sub>bt</sub> (MPa)</th><th>E<sub>b</sub> (MPa)</th></tr>
+<tr><td>B15</td><td>8,5</td><td>0,75</td><td>24000</td></tr>
+<tr><td>B20</td><td>11,5</td><td>0,90</td><td>27500</td></tr>
+<tr><td>B25</td><td>14,5</td><td>1,05</td><td>30000</td></tr>
+<tr><td>B30</td><td>17,0</td><td>1,15</td><td>32500</td></tr>
+</table>
+<p>Trọng lượng riêng bê tông cốt thép lấy $25$ kN/m³ khi tính tải bản thân. Cấp độ bền khác nhau không làm đổi con số này, nên đổi B20 sang B25 chỉ đổi cường độ và mô đun, không đổi tải bản thân.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b3_material_identity.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b3_material_identity.jpg" width="1280" height="723" loading="lazy" alt="Material Browser: thẻ Identity của vật liệu Bê tông B20 (Description, Class, Product Information)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Material Browser: thẻ Identity của vật liệu Bê tông B20 (Description, Class, Product Information) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 5, 9:13)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b3_fill_pattern.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b3_fill_pattern.jpg" width="1280" height="723" loading="lazy" alt="Thẻ Graphics của vật liệu: chọn Fill Pattern cho Surface Pattern và Cut Pattern" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Thẻ Graphics của vật liệu: chọn Fill Pattern cho Surface Pattern và Cut Pattern <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 5, 13:46)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b3_physical.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch03/b3_physical.jpg" width="1280" height="723" loading="lazy" alt="Thẻ Physical của vật liệu bê tông: mô đun đàn hồi, khối lượng riêng, cường độ chịu nén (Concrete Compression)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Thẻ Physical của vật liệu bê tông: mô đun đàn hồi, khối lượng riêng, cường độ chịu nén (Concrete Compression) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 5, 20:43)</span></figcaption></figure>
+
+<h2>3. Khám phá: gán vật liệu cho từng Category</h2>
+<div data-widget="ch03_vat_lieu"  data-title="Gán B20, B25, B30 và đọc khối lượng" data-try="đổi vật liệu của Sàn sang B25 và xem hàng &quot;Theo từng vật liệu&quot;; đổi h dầm sang 500 và t sàn sang 150; chọn vật liệu cần xem để đọc R_b, R_bt, E_b."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tạo vật liệu Bê tông B20</div>
+<p>Nêu các bước tạo vật liệu "Bê tông B20" dùng cho cột, dầm, sàn, móng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li><b class="menu">Manage ▸ Materials</b>.</li><li>Trong danh sách, tìm vật liệu bê tông có sẵn ▸ chuột phải ▸ <b>Duplicate</b> ▸ đặt tên "BT B20".</li><li>Thẻ <b>Identity</b>: nhập mô tả, mã hiệu. Thẻ <b>Graphics</b>: chọn Cut Pattern là hatch bê tông, Surface Pattern đặt <b>No pattern</b> nếu không muốn hatch ở dạng thấy.</li><li>Thẻ <b>Physical</b> (nếu cần): nhập cường độ, mô đun theo B20 ($R_b = 11{,}5$ MPa, $E_b = 27500$ MPa).</li><li>OK để lưu vào dự án.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Gán vật liệu cho khung nhà</div>
+<p>Gán "BT B20" cho toàn bộ khung (cột, dầm, sàn, móng). Tính thể tích từng loại và trọng lượng bản thân. Mô hình dùng dầm 220×400, sàn dày 120, hai tầng như bài trước.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cột, dầm, móng: chọn bằng Filter ▸ Properties ▸ Structural Material = BT B20. Sàn: Edit Type ▸ Structure ▸ Material = BT B20.</p><p>Thể tích: cột 4{,}493 m³; dầm 7{,}409 m³; sàn 21{,}53 m³; móng 6{,}912 m³. Tổng $40{,}344$ m³.</p><p>Trọng lượng: $40{,}344\cdot 25 \approx 1008{,}6$ kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đổi sàn sang B25</div>
+<p>Đổi vật liệu của Type sàn S120 sang B25. Trọng lượng bản thân của sàn là bao nhiêu? Có thay đổi so với B20 không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thể tích sàn không đổi: 21{,}53 m³. Trọng lượng: $21{,}53\cdot 25 \approx 538{,}3$ kN, bằng khi dùng B20 vì cùng trọng lượng riêng 25 kN/m³. Thay đổi là cường độ: $R_b$ tăng từ 11,5 lên 14,5 MPa và $E_b$ từ 27500 lên 30000 MPa.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tăng chiều cao dầm và chiều dày sàn</div>
+<p>Đổi dầm thành 220×500 và sàn dày 150 (các kích thước khác giữ nguyên). Thể tích dầm (phần dưới sàn) và sàn mới?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dầm: $0{,}22\cdot(0{,}5-0{,}15)\cdot L$ cộng theo mọi nhịp, được 9{,}262 m³. Sàn: $11{,}62\cdot 7{,}72\cdot 0{,}15\cdot 2 \approx 26{,}912$ m³. Dầm tăng lên dù chỉ tăng 100 mm chiều cao vì phần chìm dưới sàn là $h-t$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quên gán vật liệu thì cấu kiện mang vật liệu mặc định (thường là Default hoặc chung), bảng thống kê theo vật liệu sẽ sai.</li><li>Sàn, tường gán ở <b>Edit Type</b>: đừng tìm trong Properties của đối tượng.</li><li>Trong tài liệu cũ, bê tông hay gọi theo mác (ví dụ 250); sách này dùng cấp độ bền B theo TCVN 5574:2018. Tên vật liệu nên ghi rõ cấp (BT B20).</li><li>Bản Revit khác nhau chia sẵn thư viện vật liệu khác nhau; tên nhóm Concrete có thể khác một chút.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mở bảng quản lý vật liệu bằng:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Manage ▸ Materials</label>
+<label><input type="radio" name="q1" value="b"> Structure ▸ Material</label>
+<label><input type="radio" name="q1" value="c"> View ▸ Materials</label>
+<label><input type="radio" name="q1" value="d"> Insert ▸ Material</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Manage ▸ Materials.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Muốn bỏ hatch của vật liệu ở dạng thấy, ta chọn Surface Pattern là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> No pattern</label>
+<label><input type="radio" name="q2" value="b"> Solid fill</label>
+<label><input type="radio" name="q2" value="c"> Crosshatch</label>
+<label><input type="radio" name="q2" value="d"> Cut Pattern</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>No pattern ở thẻ Graphics.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vật liệu của sàn được gán ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Edit Type ▸ Structure ▸ Edit ▸ Material</label>
+<label><input type="radio" name="q3" value="b"> Structural Material trong Properties</label>
+<label><input type="radio" name="q3" value="c"> Project Information</label>
+<label><input type="radio" name="q3" value="d"> Object Styles</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sàn là system family, vật liệu thuộc cấu trúc lớp của Type.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đổi sàn từ B20 sang B25 thì tải bản thân (25 kN/m³) thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Không đổi</label>
+<label><input type="radio" name="q4" value="b"> Tăng theo cấp bền</label>
+<label><input type="radio" name="q4" value="c"> Giảm</label>
+<label><input type="radio" name="q4" value="d"> Chỉ đổi khi thay độ dày</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trọng lượng riêng vẫn 25 kN/m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30000" data-tol="0">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mô đun đàn hồi E_b của B25 theo bảng (MPa) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>B25: 30000 MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="40.344" data-tol="0.005">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Tổng thể tích bê tông của khung nhà (cột, dầm, sàn, móng; sàn 120, dầm 400) là bao nhiêu m³? (3 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>4{,}493 + 7{,}409 + 21{,}53 + 6{,}912 ≈ 40{,}344 m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1008.6" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Trọng lượng bản thân của toàn bộ khung (kN, làm tròn 1 chữ số, γ = 25 kN/m³)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$40{,}344\cdot 25 \approx 1008{,}6$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.18" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tỉ số E_b của B30 so với B20 (làm tròn 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$32500/27500 \approx 1{,}18$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tạo vật liệu: Manage ▸ Materials, Duplicate vật liệu có sẵn rồi đổi tên và thiết lập Graphics, Physical.</li><li>Cột, dầm, móng gán qua Structural Material; sàn, tường gán qua Edit Type ▸ Structure.</li><li>B15–B30 có Rb, Rbt, Eb khác nhau theo TCVN 5574:2018, nhưng tải bản thân bê tông cốt thép vẫn lấy 25 kN/m³.</li><li>Thể tích từng vật liệu là cơ sở thống kê khối lượng và tải trọng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

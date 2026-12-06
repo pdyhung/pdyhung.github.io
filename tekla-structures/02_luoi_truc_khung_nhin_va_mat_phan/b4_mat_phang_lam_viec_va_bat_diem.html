@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mặt phẳng làm việc và bắt điểm · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch02_mat_phang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Lưới trục, khung nhìn và mặt phẳng làm việc · Bài 4</div>
+<h1>Bài 4. Mặt phẳng làm việc và bắt điểm <span class="en">(Work plane and snapping)</span></h1>
+<p class="lead">Mặt phẳng làm việc (work plane) quyết định "đâu là phía trên" khi bạn dựng cấu kiện, đo, đối xứng hay đặt xà gồ trên mái nghiêng. Gần như mọi lỗi "liên kết không hiện", "cột bị xoay lệch", "mirror bị lật" đều xuất phát từ work plane sai. Bài này giải thích nguyên lý, các lệnh đổi work plane và bộ chế độ bắt điểm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích work plane là hệ trục cục bộ (gốc, hướng x, y, z) và vì sao Z phải là phương cao khi dựng cột, kèo, liên kết.</li><li>Đổi work plane về mặt bằng XY, song song với khung nhìn, hoặc song song với mặt nghiêng của kèo.</li><li>Chọn đúng chế độ bắt điểm (snap) và nhập tọa độ bằng số khi đặt cấu kiện.</li><li>Tính tọa độ cục bộ của một điểm và các đại lượng của mặt phẳng nghiêng (độ dốc, bước xà gồ chiếu ngang).</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn mở mặt đứng trục 1 của BT-02, bấm lệnh dựng cột vài lần và thấy cột nằm ngang như cây gỗ đổ. Hoặc bạn Copy special ▸ Mirror khung kèo sang nửa còn lại, rồi cả hai kèo quay ngược. Hoặc liên kết nách khung không hiện ra dù đã chọn đúng hai cấu kiện. Cả ba tình huống có cùng nguyên nhân: <i>mặt phẳng làm việc không còn là mặt phẳng XY với Z hướng lên</i>.</p>
+<p>Câu hỏi gợi mở: <i>nếu đổi work plane sang mặt phẳng nghiêng theo mái, một xà gồ đặt cách nhau 1200 theo mái sẽ cách nhau bao nhiêu theo phương ngang?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Mặt phẳng làm việc</div>
+<p><b>Mặt phẳng làm việc</b> <span class="en">(work plane)</span> là một hệ trục tọa độ cục bộ do người dùng chọn (gốc O, trục x', y', z'). Mọi tọa độ bạn gõ, mọi thao tác phụ thuộc hướng (Rotate, Mirror, tạo cột đứng, tạo liên kết) đều tính trong work plane hiện hành, không phải trong hệ toàn cục. Hệ toàn cục (<b>hệ tọa độ toàn cục</b> <span class="en">(global coordinate system)</span>) luôn có Z hướng lên.</p>
+</div>
+<p>Theo ghi chú lớp, đây là <b>thao tác quan trọng nhất</b> của giai đoạn dựng hình: chỉ cần work plane đúng thì các lệnh còn lại dễ. Cột, kèo, liên kết chỉ đúng khi Z là phương cao.</p>
+<h3>Các cách đổi work plane</h3>
+<table>
+<tr><th>Mục đích</th><th>Lệnh (ribbon View ▸ Work plane)</th><th>Phím theo bảng lệnh tắt của khóa</th></tr>
+<tr><td>Quay về mặt bằng XY, Z hướng lên</td><td>Set work plane to XY plane (về mặt phẳng toàn cục); hoặc <b class="menu">View ▸ Work plane ▸ Parallel to view plane</b> khi đang ở mặt bằng</td><td><kbd>X</kbd></td></tr>
+<tr><td>Đặt work plane song song với khung nhìn đang xem (mặt đứng, mặt bằng)</td><td>Parallel to view plane, rồi bấm một điểm làm gốc</td><td>—</td></tr>
+<tr><td>Đặt work plane theo mặt trên của một cấu kiện (ví dụ cánh trên kèo nghiêng)</td><td>Set work plane to part top plane</td><td><kbd>T</kbd></td></tr>
+<tr><td>Đặt work plane song song với một mặt phẳng chọn</td><td>Set work plane parallel to a plane (chọn mặt hoặc ba điểm)</td><td><kbd>S</kbd></td></tr>
+</table>
+<p>Trong khung nhìn, hình tam hướng (hai mũi tên x, y) nằm ở gốc work plane. Đưa chuột lên ribbon hoặc dùng bảng lệnh tắt để đổi nhanh. Phím T, S, X là <b>phím tự đặt của khóa</b>; nếu máy bạn chưa đặt, dùng menu.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b4_menu_work_plane.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b4_menu_work_plane.jpg" alt="Ribbon View, nút Work plane xổ menu: Work plane tool, Parallel to XY(Z) plane, Using one point, Using two points, Using three points, Parallel to view plane. Tooltip đang mô tả Set work plane using work plane tool." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Ribbon View, nút Work plane xổ menu: Work plane tool, Parallel to XY(Z) plane, Using one point, Using two points, Using three points, Parallel to view plane. Tooltip đang mô tả Set work plane using work plane tool. <span style="opacity:.75">(Ảnh: video buổi 9, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b4_work_plane_mot_diem.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b4_work_plane_mot_diem.jpg" alt="Rê chuột vào Using one point: Tekla giải thích lệnh giữ nguyên hướng work plane hiện tại và chỉ dời gốc về điểm bấm. Nền là kèo nghiêng của BT-02 với các cao độ +5.30 và +6.24." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Rê chuột vào Using one point: Tekla giải thích lệnh giữ nguyên hướng work plane hiện tại và chỉ dời gốc về điểm bấm. Nền là kèo nghiêng của BT-02 với các cao độ +5.30 và +6.24. <span style="opacity:.75">(Ảnh: video buổi 9, khóa RDS04)</span></figcaption></figure>
+<h3>Vì sao Mirror và Rotate cần work plane XY</h3>
+<p>Lệnh <b>Copy special ▸ Mirror</b> lấy hai điểm làm trục đối xứng trong work plane hiện hành; nếu work plane đang ở mặt đứng thì trục nằm ngang/đứng khác hẳn. Sau Mirror, phần tử vừa copy thường bị quay ngược (nửa trái vẽ từ trái sang phải với góc xoay +90°, nửa phải thành −90°); khi đó dùng <b>Move special ▸ Rotate</b> (chọn chế độ đường/line, bấm hai điểm trên trục xoay, nhập 90°) để xoay lại. Làm theo trình tự: đổi work plane về XY, chọn đối tượng, Mirror, rồi Rotate.</p>
+<h3>Tọa độ cục bộ</h3>
+<p>Nếu work plane có gốc $O$ và ba trục đơn vị $\vec e_x, \vec e_y, \vec e_z$, một điểm $P$ trong hệ toàn cục có tọa độ cục bộ</p>
+<p>$$x' = (P - O)\cdot \vec e_x, \qquad y' = (P - O)\cdot \vec e_y, \qquad z' = (P - O)\cdot \vec e_z .$$</p>
+<p>Khi work plane chỉ dời gốc (không xoay), ba trục vẫn song song trục toàn cục nên cộng/trừ tọa độ gốc là đủ. Khi work plane nghiêng một góc $\beta$ (mái kèo), trục $x'$ chạy dọc mái: $\vec e_x = (\cos\beta, 0, \sin\beta)$.</p>
+<div class="box dinh-ly">
+<div class="box-title">Mái nghiêng BT-02</div>
+<p>Mái BT-02 cao thêm 940 mm trên nửa nhịp 5900 mm, nên $\tan\beta = 940/5900$, $\beta \approx 9,05^\circ$ (độ dốc 15,93 %). Chiều dài một nửa kèo theo mái $= \sqrt{5900^2 + 940^2} \approx 5974,41$ mm. Một bước xà gồ 1200 theo mái ứng với $1200\cos\beta \approx 1185,05$ mm theo phương ngang và độ chênh cao $1200\sin\beta \approx 188,81$ mm.</p>
+</div>
+<h3>Bắt điểm (snap)</h3>
+<p>Trước khi chọn điểm, bật các chế độ bắt điểm (thanh Snap) thích hợp và nhìn xuyên mô hình bằng <kbd>Ctrl</kbd>+<kbd>2</kbd>:</p>
+<table>
+<tr><th>Chế độ</th><th>Bắt vào</th></tr>
+<tr><td>Reference point and grid intersection</td><td>Điểm tham chiếu của cấu kiện và giao điểm lưới</td></tr>
+<tr><td>End point</td><td>Đầu mút của đoạn, cạnh</td></tr>
+<tr><td>Center point</td><td>Tâm đường tròn/lỗ</td></tr>
+<tr><td>Middle point</td><td>Trung điểm đoạn (hiện ô vuông nhỏ), dùng dựng dầm vuông góc giữa nhịp</td></tr>
+<tr><td>Intersection point</td><td>Giao điểm hai đường</td></tr>
+<tr><td>Any position (free)</td><td>Vị trí tự do (không chính xác, ít dùng)</td></tr>
+<tr><td>Nearest point</td><td>Điểm gần nhất trên cạnh, đường</td></tr>
+</table>
+<p>Quy tắc của lớp: <b>chọn chế độ bắt điểm trước khi khai báo cấu kiện</b>. Với mặt nghiêng của kèo có thể bật True point (điểm chính xác) để bắt đúng điểm trên mặt thay vì điểm chiếu.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b4_snap_thanh_cong_cu.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b4_snap_thanh_cong_cu.jpg" alt="Thanh Snap ở đáy cửa sổ: tooltip của nút Snap to points and grid intersections (bấm một lần để bật, bấm lại để tắt). Chọn chế độ bắt điểm trước khi khai báo cấu kiện." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Thanh Snap ở đáy cửa sổ: tooltip của nút Snap to points and grid intersections (bấm một lần để bật, bấm lại để tắt). Chọn chế độ bắt điểm trước khi khai báo cấu kiện. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<h3>Nhập tọa độ bằng số</h3>
+<p>Khi đặt cấu kiện bằng hai điểm, sau điểm đầu có thể gõ một số rồi Enter: hộp "Enter a Numeric Location" xuất hiện, bạn nhập khoảng cách (ví dụ 10000) theo hướng con trỏ. Rất tiện khi đặt xà gồ dài đúng 10000 mm. Nếu điểm nằm ngoài độ sâu nhìn, Tekla báo "Objects outside the view depth" (Bài 3).</p>
+<h3>Xà gồ trên mặt nghiêng</h3>
+<p>Dựng xà gồ trên kèo vát: (1) đặt work plane theo mặt trên cánh kèo; (2) mở Beam properties đã lưu @Z200 (Part prefix <code>Z200-</code>, Assembly <code>Z-</code>, Name <code>Z200*68*62*20*2</code>, Profile <code>ZZ200-2-20-62-20-68</code>, Material SS400, Finish Z200, Class 5) rồi bấm Modify; (3) bấm hai điểm theo hướng dọc nhà, hoặc gõ chiều dài; (4) Copy theo bước 1200 dọc mái. Tương tự xà gồ chữ C dùng @C200 với <code>CC200-2-20-65</code>. Phần tính số xà gồ và liên kết sẽ gặp lại ở Chương 6.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b4_xa_go_tren_keo.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b4_xa_go_tren_keo.jpg" alt="Hộp thoại Beam Properties của xà gồ đặt trên mặt kèo nghiêng: prefix Z200, profile ZZ200-2-20-62-20-68; nền là kèo màu vàng nghiêng với các cao độ +5.30 và +6.24." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Beam Properties của xà gồ đặt trên mặt kèo nghiêng: prefix Z200, profile ZZ200-2-20-62-20-68; nền là kèo màu vàng nghiêng với các cao độ +5.30 và +6.24. <span style="opacity:.75">(Ảnh: video buổi 9, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b4_mat_dung_y1_y3.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b4_mat_dung_y1_y3.jpg" alt="Khung nhìn mặt đứng với các trục Y1, Y2, Y3 và cao độ ±0, +2.695, +5.700, +6.700 (bài mẫu của buổi 2, khác các cao độ BT-02 trong sách). Tab View trên ribbon có Work plane, Work area, View list để đổi mặt phẳng làm việc trước khi chèn nền CAD." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khung nhìn mặt đứng với các trục Y1, Y2, Y3 và cao độ ±0, +2.695, +5.700, +6.700 (bài mẫu của buổi 2, khác các cao độ BT-02 trong sách). Tab View trên ribbon có Work plane, Work area, View list để đổi mặt phẳng làm việc trước khi chèn nền CAD. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+
+<h2>3. Khám phá: tọa độ cục bộ</h2>
+<div data-widget="ch02_mat_phang"  data-title="Work plane: gốc, xoay, nghiêng và tọa độ cục bộ" data-try="bấm &quot;Mặt kèo BT-02&quot; để đặt work plane theo mái dốc 940/5900 và xem điểm P có tọa độ cục bộ (5974,6; 0; 0); đổi góc xoay quanh Z thành 90 và 180 độ; đổi gốc Z thành 3000 rồi nhập điểm P khác để kiểm tra phép trừ gốc."></div>
+<p>Quan sát: khi β ≠ 0, trục z' không còn thẳng đứng; mọi tọa độ gõ trong lúc đó tính theo mặt nghiêng, nên cột đặt trong mặt phẳng này sẽ nghiêng theo.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đặt work plane về mặt phẳng XY trước khi Mirror</div>
+<p>Bạn đang ở mặt đứng trục 1 và muốn đối xứng nửa khung kèo sang phải. Nêu trình tự.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chuyển sang khung nhìn mặt bằng bằng <kbd>Ctrl</kbd>+<kbd>P</kbd> hoặc chọn khung nhìn Plan ở View list.</li>
+<li>Đặt work plane về XY (phím <kbd>X</kbd> theo khóa, hoặc Set work plane to XY plane). Kiểm tra Z hướng lên.</li>
+<li>Chọn đối tượng, chuột phải ▸ Copy special ▸ Mirror, bấm hai điểm trên trục đối xứng (chọn đường dễ bắt điểm), bấm Copy.</li>
+<li>Nếu nửa mới bị lật, chọn nó, Move special ▸ Rotate (chế độ line), bấm hai điểm trên trục xoay, nhập 90° (hoặc −90°) rồi Move.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tọa độ cục bộ khi chỉ dời gốc</div>
+<p>Work plane có gốc tại (0; 0; 3000), không xoay. Điểm P toàn cục (3000; 6000; 4500). Tìm tọa độ cục bộ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trừ gốc: $x' = 3000 - 0 = 3000$, $y' = 6000 - 0 = 6000$, $z' = 4500 - 3000 = 1500$. Vậy P có tọa độ cục bộ (3000; 6000; 1500): P nằm cao hơn mặt +3.00 là 1500 mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Điểm trên mặt kèo nghiêng</div>
+<p>Work plane đặt theo mặt nghiêng BT-02: gốc tại nách khung (0; 0; 5300), nghiêng $\beta = \arctan(940/5900)$. Điểm đỉnh mái P (5900; 0; 6240). Tìm tọa độ cục bộ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>$P - O = (5900, 0, 940)$.</li>
+<li>$\vec e_x = (\cos\beta, 0, \sin\beta)$ với $\cos\beta = 5900/5974,41$, $\sin\beta = 940/5974,41$.</li>
+<li>$x' = 5900\cos\beta + 940\sin\beta = 5974,41$ mm (đúng bằng chiều dài mái); $z' = -5900\sin\beta + 940\cos\beta = 0$.</li>
+</ol><p>Kết quả: P có tọa độ cục bộ (5974,4; 0; 0): P nằm ngay trên trục x' dọc mái, cách gốc 5974,6 mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Bước xà gồ theo mái</div>
+<p>Xà gồ Z200 đặt cách nhau 1200 mm theo mặt mái BT-02. Khoảng cách theo phương ngang và độ chênh cao giữa hai xà gồ liên tiếp là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với $\beta = \arctan(940/5900) \approx 9,05^\circ$: ngang $1200\cos\beta \approx 1185,05$ mm; chênh cao $1200\sin\beta \approx 188,81$ mm. Kiểm tra: $\sqrt{1185,05^2 + 188,81^2} \approx 1200$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Khi xoay work plane quanh Z</div>
+<p>Work plane gốc (0; 0; 0), xoay 180° quanh trục Z (đảo chiều x và y). Điểm P (1500; 2000; 0) có tọa độ cục bộ nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khi xoay 180°, $\vec e_x = (-1, 0, 0)$ và $\vec e_y = (0, -1, 0)$. Do đó $x' = -1500$, $y' = -2000$, $z' = 0$: tọa độ cục bộ (-1500; -2000; 0). Đây là lý do khi work plane bị xoay, gõ tọa độ dương nhưng cấu kiện lại đi sang phía ngược.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Cột, kèo, liên kết chỉ đúng khi Z của work plane là phương cao; nếu liên kết không hiện, trước hết kiểm tra work plane rồi mới nghi ngờ thao tác khác.</li>
+<li>Luôn đưa work plane về XY (Plan) trước khi Mirror; sau Mirror nhớ xoay lại phần tử bị lật.</li>
+<li>Chọn chế độ bắt điểm trước khi khai báo cấu kiện; dùng <kbd>Ctrl</kbd>+<kbd>2</kbd> để nhìn xuyên và bắt điểm đúng.</li>
+<li>Phím T, S, X là phím tự đặt của khóa, không phải mặc định của Tekla.</li>
+<li>Khi cột/kèo "hơi nghiêng" lúc dựng, thường là work plane lệch; dựng lại trên đúng mặt phẳng thay vì sửa bằng tay.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mặt phẳng làm việc (work plane) là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Một bản vẽ chế tạo</label>
+<label><input type="radio" name="q1" value="b"> Hệ trục tọa độ cục bộ mà các thao tác dựng hình dựa vào</label>
+<label><input type="radio" name="q1" value="c"> Một loại liên kết</label>
+<label><input type="radio" name="q1" value="d"> Một kiểu hiển thị</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Work plane là hệ trục cục bộ (gốc và hướng x, y, z).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Theo bảng lệnh tắt của khóa, phím X dùng để:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Đặt work plane về mặt phẳng XY</label>
+<label><input type="radio" name="q2" value="b"> Đo khoảng cách</label>
+<label><input type="radio" name="q2" value="c"> Copy tới đối tượng khác</label>
+<label><input type="radio" name="q2" value="d"> Vẽ lại khung nhìn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>T: mặt trên cấu kiện; S: song song mặt phẳng; X: về mặt phẳng XY.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Chế độ bắt điểm nào dùng để bắt trung điểm của dầm?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> End point</label>
+<label><input type="radio" name="q3" value="b"> Middle point</label>
+<label><input type="radio" name="q3" value="c"> Nearest point</label>
+<label><input type="radio" name="q3" value="d"> Any position</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Middle point bắt trung điểm đoạn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao nên đặt work plane về XY trước khi dùng Copy special ▸ Mirror?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Để lệnh chạy nhanh hơn</label>
+<label><input type="radio" name="q4" value="b"> Vì trục đối xứng được xác định trong work plane hiện hành</label>
+<label><input type="radio" name="q4" value="c"> Vì Mirror chỉ chạy ở 3D</label>
+<label><input type="radio" name="q4" value="d"> Vì Tekla bắt buộc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trục đối xứng nằm trong work plane hiện hành; đặt sai thì kết quả lệch và phần tử bị lật.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3000" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Work plane có gốc (2000; 1000; 0), không xoay. Điểm P toàn cục (5000; 4000; 2500). Tọa độ x' (mm) của P là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$x' = 5000 - 2000 = 3000$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1500" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Work plane có gốc (0; 0; 3000), không xoay. Điểm P toàn cục (3000; 6000; 4500). Tọa độ z' (mm) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$z' = 4500 - 3000 = 1500$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.05" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mái BT-02 cao thêm 940 trên nửa nhịp 5900. Góc nghiêng β của mái là bao nhiêu độ? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\beta = \arctan(940/5900) \approx 9,05^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1185.05" data-tol="0.2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Xà gồ Z200 cách nhau 1200 mm theo mái dốc 940/5900. Khoảng cách theo phương ngang giữa hai xà gồ liên tiếp là bao nhiêu mm? (làm tròn 1 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1200\cos\beta = 1200 \cdot 5900/5974,41 \approx 1185,05$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Work plane là hệ trục cục bộ; mọi tọa độ gõ và thao tác theo hướng đều tính trong work plane hiện hành, nên phải đặt đúng trước khi dựng.</li><li>Đổi work plane: về XY (X), song song khung nhìn (Parallel to view plane), theo mặt trên cấu kiện (T), song song một mặt phẳng (S).</li><li>Mirror cần work plane XY; sau Mirror thường phải Rotate lại phần tử bị lật.</li><li>Chọn chế độ snap trước khi khai báo; mái BT-02 dốc 940/5900 ≈ 9,05° nên bước xà gồ 1200 theo mái ứng với ≈ 1185 mm ngang.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

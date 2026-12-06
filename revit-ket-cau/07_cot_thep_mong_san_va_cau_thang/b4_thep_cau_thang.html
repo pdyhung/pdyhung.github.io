@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thép cầu thang · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch07_thang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Cốt thép móng, sàn và cầu thang · Bài 4</div>
+<h1>Bài 4. Thép cầu thang <span class="en">(Stair rebar)</span></h1>
+<p class="lead">Bản thang là một bản nghiêng. Thép chủ chạy dọc theo độ dốc, thép phân bố nằm ngang vuông góc. Từ chiều cao vế và số bậc ta tính được độ dốc, chiều dài bản và khối lượng thép.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính chiều cao bậc, độ dốc, chiều dài bản nghiêng từ chiều cao vế và số bậc.</li><li>Mô tả cách đặt thép chủ và thép phân bố cho bản thang trong Revit.</li><li>Tính số thanh, chiều dài thanh và khối lượng thép của một vế thang.</li><li>Kiểm tra bậc thang êm chân bằng công thức 2r + t.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Nhìn từ bên cạnh, một vế thang trông như đường dốc. Thép chủ không nằm ngang như thép sàn mà nghiêng theo bản. Nếu tính chiều dài thanh theo hình chiếu bằng, bạn sẽ thiếu thép. Thiếu bao nhiêu?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-ly">
+<div class="box-title">Hình học vế thang</div>
+<p>Vế cao $H$, có $n$ chiều cao bậc (gồm $n-1$ mặt bậc), bề rộng mặt bậc $t$:</p>
+<p>$$r = \dfrac{H}{n},\qquad L_m = (n-1)\,t,\qquad \tan\alpha = \dfrac{r}{t},\qquad L_n = \sqrt{L_m^2 + H^2}$$</p>
+<p>$L_n$ là chiều dài bản nghiêng (đo dọc đường nghiêng), $L_m$ là hình chiếu bằng, $\alpha$ là góc dốc.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Thép bản thang</div>
+<p><b>Thép chủ</b> <span class="en">(main bar)</span> chạy dọc theo chiều dài bản nghiêng, đặt ở lớp dưới và neo vào dầm chiếu nghỉ, dầm sàn ở hai đầu. <b>Thép phân bố</b> <span class="en">(distribution bar)</span> nằm ngang, vuông góc thép chủ, giữ vị trí cho thép chủ và chịu co ngót.</p>
+</div>
+<p>Số thanh và chiều dài (bước cố định, đoạn neo $L_a$ mỗi đầu, bề rộng vế $w$, lớp bảo vệ $c$):</p>
+<p>$$n_{\text{chủ}} = \left\lfloor \dfrac{w - 2c}{s_1}\right\rfloor + 1,\quad L_b = L_n + 2L_a,\quad n_{\text{pb}} = \left\lfloor \dfrac{L_n}{s_2}\right\rfloor + 1,\quad \ell_{\text{pb}} = w - 2c$$</p>
+<p>Điều kiện êm chân thường dùng trong thực hành: $600 \le 2r + t \le 630$ mm.</p>
+<p>Trong Revit: tạo mặt cắt dọc theo vế thang (<b class="menu">View ▸ Section</b>), vào mặt cắt đó, chạy <b class="menu">Structure ▸ Rebar</b>, chọn Rebar Shape phù hợp hoặc vẽ phác đường đi của thanh chủ dọc bản, rồi dùng Rebar Set để nhân theo bề rộng vế. Thép phân bố đặt trong mặt cắt ngang qua vế thang.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b4_shape_thep_cau_thang.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b4_shape_thep_cau_thang.jpg" width="1280" height="684" loading="lazy" alt="Mặt cắt dọc thang: chọn Rebar Shape từ Rebar Shape Browser để đặt thép chủ cho bản thang." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt cắt dọc thang: chọn Rebar Shape từ Rebar Shape Browser để đặt thép chủ cho bản thang. <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=GiK4u9glvXY&amp;t=349s" target="_blank" rel="noopener">Balkan Architect</a>, 5:49)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b4_thep_chu_ban_thang.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b4_thep_chu_ban_thang.jpg" width="1280" height="684" loading="lazy" alt="Thanh thép chủ bám theo bản thang nghiêng trong mặt cắt, thanh đã chọn hiển thị màu xanh." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Thanh thép chủ bám theo bản thang nghiêng trong mặt cắt, thanh đã chọn hiển thị màu xanh. <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=GiK4u9glvXY&amp;t=436s" target="_blank" rel="noopener">Balkan Architect</a>, 7:16)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b4_thep_cau_thang_3d.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b4_thep_cau_thang_3d.jpg" width="1280" height="684" loading="lazy" alt="Mô hình 3D thép bản thang: thép chủ và thép phân bố trong các bậc." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mô hình 3D thép bản thang: thép chủ và thép phân bố trong các bậc. <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=GiK4u9glvXY&amp;t=785s" target="_blank" rel="noopener">Balkan Architect</a>, 13:05)</span></figcaption></figure>
+
+<h2>3. Khám phá: vế thang và thép</h2>
+<div data-widget="ch07_thang"  data-title="Bản thang và thép chủ" data-try="giữ H = 1800, n = 11, t = 280 rồi đối chiếu Ví dụ 1 và 2; tăng n lên 12 để thấy bậc thấp hơn, độ dốc giảm; đổi Ø thép chủ thành 14 và xem khối lượng; tăng đoạn neo."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Độ dốc vế thang</div>
+<p>Vế thang cao $H = 1800$ mm, $n = 11$ bậc, $t = 280$ mm. Tính $r$, góc dốc, chiều dài bản nghiêng và kiểm tra $2r + t$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$r = 1800/11 \approx 163{,}64$ mm. $L_m = 10\cdot 280 = 2800$ mm. $\tan\alpha = 163{,}64/280 \approx 0{,}584$, nên $\alpha \approx 30{,}3^\circ$.</p><p>$L_n = \sqrt{2800^2 + 1800^2} \approx 3328{,}7$ mm. $2r + t \approx 607{,}3$ mm: vượt 630 một chút, nên bậc hơi cao so với quy ước thực hành.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thép chủ</div>
+<p>Vế rộng 1200, $c = 20$, thép chủ Ø12 bước 150, neo 300 mỗi đầu. Tính số thanh, chiều dài một thanh và khối lượng thép chủ ($0{,}00617\cdot 12^2 = 0{,}888$ kg/m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n = \lfloor 1160/150\rfloor + 1 = 8$ thanh. $L_b = 3328{,}7 + 600 = 3928{,}7$ mm.</p><p>$m = 8\cdot 3{,}929\cdot 0{,}888 \approx 27{,}9$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thép phân bố và tổng</div>
+<p>Thép phân bố Ø8 bước 200 trải suốt chiều dài bản. Tính số thanh, khối lượng thép phân bố, tổng thép của vế và kg/m² bản nghiêng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n = \lfloor 3328{,}7/200\rfloor + 1 = 17$ thanh, mỗi thanh dài $1200 - 40 = 1160$ mm. $m = 17\cdot 1{,}16\cdot 0{,}395 \approx 7{,}8$ kg.</p><p>Tổng $= 27{,}9 + 7{,}8 \approx 35{,}7$ kg. Diện tích bản nghiêng $3{,}99$ m², nên $\approx 8{,}94$ kg/m².</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tầng cao 3300</div>
+<p>Tầng cao 3300 mm chia thành hai vế bằng nhau, mỗi vế 10 chiều cao bậc, t = 280 mm. Tính r, góc dốc, chiều dài bản nghiêng và kiểm tra êm chân.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi vế cao $H = 3300/2 = 1650$ mm, nên $r = 1650/10 = 165$ mm. $\alpha = \arctan(165/280) \approx 30{,}5^\circ$. $L_n = \sqrt{(9\cdot 280)^2 + 1650^2} \approx 3012{,}1$ mm.</p><p>$2r + t = 610$ mm, nằm trong khoảng 600 đến 630: bậc êm chân.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+Lỗi thường gặp
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Thép chủ của bản thang chạy theo hướng nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Nằm ngang vuông góc bản</label>
+<label><input type="radio" name="q1" value="b"> Dọc theo chiều dài bản nghiêng</label>
+<label><input type="radio" name="q1" value="c"> Thẳng đứng</label>
+<label><input type="radio" name="q1" value="d"> Theo mép bậc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thép chủ chịu uốn theo nhịp bản nghiêng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Vế thang có n chiều cao bậc thì có bao nhiêu mặt bậc (tính trong vế)?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> n</label>
+<label><input type="radio" name="q2" value="b"> n + 1</label>
+<label><input type="radio" name="q2" value="c"> n − 1</label>
+<label><input type="radio" name="q2" value="d"> 2n</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt bậc cuối trùng với chiếu nghỉ hoặc sàn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi tăng số bậc n và giữ H, t không đổi, độ dốc:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> giảm</label>
+<label><input type="radio" name="q3" value="b"> tăng</label>
+<label><input type="radio" name="q3" value="c"> không đổi</label>
+<label><input type="radio" name="q3" value="d"> bằng 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>r = H/n giảm nên tan α = r/t giảm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="163.6" data-tol="0.1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vế cao 1800, 11 bậc. Chiều cao bậc r (mm, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1800/11 \approx 163{,}6$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều dài thép chủ phải tính theo:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> hình chiếu bằng</label>
+<label><input type="radio" name="q5" value="b"> chiều cao vế</label>
+<label><input type="radio" name="q5" value="c"> bề rộng vế</label>
+<label><input type="radio" name="q5" value="d"> chiều dài bản nghiêng cộng đoạn neo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thanh chạy dọc bản, dài hơn hình chiếu bằng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3328.7" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Vế cao 1800, n = 11, t = 280. Chiều dài bản nghiêng Ln (mm, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sqrt{2800^2 + 1800^2} \approx 3328{,}6$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cùng vế thang, thép chủ Ø12 bước 150, neo 300 mỗi đầu, vế rộng 1200, c = 20. Số thanh chủ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lfloor 1160/150\rfloor + 1 = 8$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="35.7" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tổng khối lượng thép (chủ Ø12a150 và phân bố Ø8a200) của vế (kg, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$27{,}9 + 7{,}8 \approx 35{,}7$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>r = H/n, mặt bậc n − 1, tan α = r/t, Ln = √(Lm² + H²).</li><li>Thép chủ chạy dọc bản nghiêng, thép phân bố nằm ngang vuông góc.</li><li>Chiều dài thanh chủ = Ln + hai đoạn neo.</li><li>Đặt thép trong mặt cắt dọc vế thang; kiểm tra bậc êm chân bằng 600 ≤ 2r + t ≤ 630.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

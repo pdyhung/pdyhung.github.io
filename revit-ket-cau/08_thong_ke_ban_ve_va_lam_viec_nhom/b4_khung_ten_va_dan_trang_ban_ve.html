@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khung tên và dàn trang bản vẽ · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch08_dan_trang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thống kê, bản vẽ và làm việc nhóm · Bài 4</div>
+<h1>Bài 4. Khung tên và dàn trang bản vẽ <span class="en">(Title blocks and sheet layout)</span></h1>
+<p class="lead">Bản vẽ nộp ra ngoài là các sheet: khung bản vẽ, khung tên và một số view đặt lên với tỷ lệ phù hợp. Bài này giúp bạn chọn khổ giấy, tỷ lệ và dàn trang cho vừa.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Sheet, Title Block, View và Viewport.</li><li>Tạo sheet, chọn khung tên, đặt tên và số hiệu bản vẽ.</li><li>Tính kích thước view trên giấy theo tỷ lệ và kiểm tra view có vừa khổ giấy không.</li><li>Chọn tỷ lệ chuẩn nhỏ nhất để một view vừa vào sheet.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mặt bằng tầng 2 rộng 11,4 m × 7,5 m. Đặt lên khổ A3 ở tỷ lệ 1:100 thì có vừa không? Nếu muốn thêm một mặt cắt cạnh bên thì phải đổi tỷ lệ hay đổi khổ giấy? Đây là phép tính bạn sẽ làm hằng ngày khi dàn trang.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<table>
+<tr><th>Khái niệm</th><th>Ý nghĩa</th></tr>
+<tr><td><b>Sheet</b> <span class="en">(Sheet)</span></td><td>Một tờ bản vẽ; tạo bằng <b class="menu">View ▸ Sheet Composition ▸ Sheet</b></td></tr>
+<tr><td><b>Khung tên</b> <span class="en">(Title Block)</span></td><td>Family đuôi .rfa thuộc hạng mục Title Blocks: khung bản vẽ, ô tên dự án, người vẽ, số hiệu, ngày; nạp bằng <b class="menu">Insert ▸ Load Family</b></td></tr>
+<tr><td><b>Viewport</b> <span class="en">(Viewport)</span></td><td>Khung của một view khi kéo vào sheet; có tiêu đề view (View Title)</td></tr>
+<tr><td>Tỷ lệ view (View Scale)</td><td>Đặt ở thanh View Control Bar hoặc Properties của view, không đặt ở viewport</td></tr>
+<tr><td><b>Số hiệu và tên sheet</b> <span class="en">(Sheet Number, Sheet Name)</span></td><td>Tham số của sheet, đổi ở bảng Properties</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Kích thước view trên giấy</div>
+<p>View có kích thước thật $W\times H$ (m) ở tỷ lệ $1:S$ chiếm trên giấy $\dfrac{1000W}{S}\times\dfrac{1000H}{S}$ mm. View vừa sheet khi hai kích thước này nhỏ hơn vùng đặt view (khổ giấy trừ lề, trừ khung tên và khoảng cách giữa các view).</p>
+</div>
+<table>
+<tr><th>Khổ</th><th>Rộng × cao (mm)</th></tr>
+<tr><td>A4</td><td>297 × 210</td></tr>
+<tr><td>A3</td><td>420 × 297</td></tr>
+<tr><td>A2</td><td>594 × 420</td></tr>
+<tr><td>A1</td><td>841 × 594</td></tr>
+<tr><td>A0</td><td>1189 × 841</td></tr>
+</table>
+<p>Khung bản vẽ thường chừa lề trái rộng hơn (để đóng tập, ví dụ 20 mm) và lề các cạnh còn lại hẹp (ví dụ 5 mm); khung tên đặt góc dưới bên phải. Các số này tùy mẫu khung tên của bạn, nên widget cho phép nhập.</p>
+<p>Mỗi view (mặt bằng, mặt cắt, 3D) chỉ đặt được lên <b>một</b> sheet. Muốn xuất hiện ở sheet khác, nhân đôi view (Duplicate View). Bảng thống kê và Legend thì đặt được nhiều nơi.</p>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b4_khung_ten_rdsic.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b4_khung_ten_rdsic.jpg" width="1280" height="659" loading="lazy" alt="Khung tên (Title Block) của sheet: logo, tên dự án, tên bản vẽ, ký hiệu bản vẽ" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Khung tên (Title Block) của sheet: logo, tên dự án, tên bản vẽ, ký hiệu bản vẽ <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 107:27)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b4_sheet_mat_bang.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b4_sheet_mat_bang.jpg" width="1280" height="712" loading="lazy" alt="Mặt bằng kết cấu đã được kéo lên sheet thành Viewport, thuộc tính Viewport hiện bên trái" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt bằng kết cấu đã được kéo lên sheet thành Viewport, thuộc tính Viewport hiện bên trái <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 114:46)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b4_viewports_rdsic.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b4_viewports_rdsic.jpg" width="1280" height="659" loading="lazy" alt="Sheet đã đặt các view thành Viewport: mặt cắt dầm, chi tiết tiết diện và bảng thống kê thép dàn trên cùng một bản vẽ" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Sheet đã đặt các view thành Viewport: mặt cắt dầm, chi tiết tiết diện và bảng thống kê thép dàn trên cùng một bản vẽ <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 107:19)</span></figcaption></figure>
+
+<h2>3. Khám phá: dàn trang</h2>
+<div data-widget="ch08_dan_trang"  data-title="Hai view trên một sheet" data-try="đổi tỷ lệ của view A từ 100 sang 50 và xem nó có còn vừa A3 không; đổi khổ giấy sang A4; tăng tỷ lệ của B xuống 25; quan sát dòng &quot;Tỷ lệ chuẩn nhỏ nhất cho A vừa vùng&quot; khi đổi khổ."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tạo sheet A3 và đặt view</div>
+<p>Tạo sheet A3 tên "Mặt bằng kết cấu tầng 2" và đặt mặt bằng tầng 2 lên.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Nạp khung tên A3 nếu chưa có: <b class="menu">Insert ▸ Load Family</b>, thư mục Title Blocks.</li><li><b class="menu">View ▸ Sheet Composition ▸ Sheet</b>, chọn khung tên A3, OK.</li><li>Ở Properties đổi <i>Sheet Number</i> (ví dụ KC-02) và <i>Sheet Name</i>.</li><li>Từ Project Browser kéo mặt bằng tầng 2 vào sheet; click để đặt viewport.</li><li>Chỉnh tỷ lệ ở view, kéo viewport và tiêu đề view cho cân đối.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vùng đặt view trên A3</div>
+<p>Sheet A3 có lề trái 20 mm, các cạnh còn lại 5 mm, dải khung tên cao 40 mm ở đáy. Tính vùng đặt view.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Rộng: $420 - 20 - 5 = 395$ mm. Cao: $297 - 2\cdot 5 - 40 = 247$ mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mặt bằng 11,4 × 7,5 m ở tỷ lệ 1:100</div>
+<p>Mặt bằng tầng 2 có kích thước thật 11,4 × 7,5 m. Ở 1:100 chiếm bao nhiêu mm trên giấy? Có vừa vùng đặt view (cách mép 5 mm mỗi bên) không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$11400/100 = 114$ mm; $7500/100 = 75$ mm. Cần $114+10 = 124 \le 395$ và $75+10 \le 247$: vừa. Muốn to hơn, thử 1:50 (228 × 150 mm): cũng vừa, vì $228+10 \le 395$ và $150+10 \le 247$. Tỷ lệ chuẩn to nhất vừa là 1:50; ở 1:25 bề rộng là 456 mm, quá khổ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chọn tỷ lệ cho tòa nhà dài 18 m</div>
+<p>Mặt bằng tòa nhà 18 × 9 m cần đặt vào sheet A3 (cùng vùng đặt view như Ví dụ 2). Tỷ lệ chuẩn nào là to nhất mà vẫn vừa?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cần $18000/S + 10 \le 395$, tức $S \ge 46{,}8$. Trong các tỷ lệ chuẩn, nhỏ nhất thỏa mãn là $S = 50$: rộng $360$ mm, cao $180$ mm (cũng vừa $247$ mm). Kết quả: 1:50.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tỷ lệ đặt ở view, không ở sheet: đổi tỷ lệ view thì ghi chú, nét, hatch đổi theo.</li><li>Một view không đặt được lên hai sheet; hãy Duplicate View nếu cần.</li><li>Đừng nén view sát khung tên: chừa khoảng cách, tính cả kích thước ghi chú, trục, tiêu đề view.</li><li>Số hiệu sheet không được trùng nhau; đặt quy tắc (KC-01, KC-02…) từ đầu.</li><li>Khung tên có tham số (tên dự án…) nhập một lần ở Project Information thì mọi sheet cập nhật.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh tạo sheet mới?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Insert ▸ Import CAD</label>
+<label><input type="radio" name="q1" value="b"> View ▸ Sheet Composition ▸ Sheet</label>
+<label><input type="radio" name="q1" value="c"> Annotate ▸ Detail Line</label>
+<label><input type="radio" name="q1" value="d"> Manage ▸ Phases</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sheet nằm ở panel Sheet Composition của tab View.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khung tên của bản vẽ trong Revit là family thuộc hạng mục nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Annotation Symbols</label>
+<label><input type="radio" name="q2" value="b"> Generic Models</label>
+<label><input type="radio" name="q2" value="c"> Title Blocks</label>
+<label><input type="radio" name="q2" value="d"> Detail Items</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Title Block là family riêng, tệp .rfa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tỷ lệ của một view trên sheet được đặt ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chỉ ở khung tên</label>
+<label><input type="radio" name="q3" value="b"> Ở tên sheet</label>
+<label><input type="radio" name="q3" value="c"> Ở Project Information</label>
+<label><input type="radio" name="q3" value="d"> Ở chính view đó (View Control Bar hoặc Properties của view)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Viewport lấy tỷ lệ từ view.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn mặt bằng tầng 2 xuất hiện ở hai sheet, nên làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Duplicate View rồi đặt bản sao lên sheet thứ hai</label>
+<label><input type="radio" name="q4" value="b"> Kéo cùng view vào hai sheet</label>
+<label><input type="radio" name="q4" value="c"> Đổi tên view</label>
+<label><input type="radio" name="q4" value="d"> Xóa khung tên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Một view chỉ thuộc một sheet.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="114" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều rộng trên giấy (mm) của đoạn công trình thật dài 11,4 m ở tỷ lệ 1:100?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$11400/100 = 114$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="395" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Sheet A3 (420 mm) có lề trái 20 mm, lề phải 5 mm. Chiều rộng vùng đặt view (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$420 - 20 - 5 = 395$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="50" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mặt bằng 18 m rộng, vùng đặt view 395 mm, cách mép 5 mm mỗi bên. Mẫu số tỷ lệ chuẩn nhỏ nhất (trong 20, 25, 50, 75, 100, 200) mà vẫn vừa?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$18000/S \le 385 \Rightarrow S \ge 46{,}8$ nên chọn 50.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>View 18 × 9 m không vừa A3 ở 1:25. Cách xử lý đúng?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Kéo giãn viewport bằng chuột để vừa</label>
+<label><input type="radio" name="q8" value="b"> Đổi sang tỷ lệ nhỏ hơn như 1:50, hoặc dùng khổ A2</label>
+<label><input type="radio" name="q8" value="c"> Đổi tên sheet</label>
+<label><input type="radio" name="q8" value="d"> Xóa lưới trục</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kích thước trên giấy phụ thuộc tỷ lệ, không kéo giãn được.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sheet gồm khung tên và các viewport; mỗi view chỉ đặt lên một sheet.</li><li>Kích thước trên giấy = kích thước thật (mm) chia cho mẫu số tỷ lệ.</li><li>Vùng đặt view = khổ giấy trừ lề và khung tên; kiểm tra thêm khoảng cách giữa các view.</li><li>Tỷ lệ đặt ở view; số hiệu, tên sheet đặt ở Properties của sheet.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

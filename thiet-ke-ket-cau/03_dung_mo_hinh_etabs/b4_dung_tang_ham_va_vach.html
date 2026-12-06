@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dựng tầng hầm và vách · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch03_luoi_tang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Dựng mô hình ETABS · Bài 4</div>
+<h1>Bài 4. Dựng tầng hầm và vách <span class="en">(Building the basement and walls)</span></h1>
+<p class="lead">Tầng hầm nhà phố được tính như một sàn treo trên cột, có thêm vách bao và dầm đỡ tường. Bài này dựng đúng như vậy và học các thao tác Replicate, gán tiết diện, gán ngàm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao sàn tầng hầm tính như sàn treo, không tựa trên đất.</li><li>Chọn bề dày sàn hầm 150 mm, vách hầm 150 mm (tối thiểu 120 mm) và hiểu lý do.</li><li>Dựng cột, sàn, dầm bao, tường hầm bằng Draw, Assign, Replicate trong ETABS.</li><li>Gán liên kết ngàm tại tầng Base cho nhà phố.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Sàn tầng hầm thi công nằm ngay trên đất. Vậy trong mô hình ta có nên cho nó "tựa" lên nền đất không? Câu trả lời của giảng viên: không ai tính như vậy. Hãy xem ta mô hình ra sao.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Nguyên lý sàn treo</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Sàn tầng hầm = sàn treo</div>
+<p>Sàn tầng hầm được tính như sàn tầng 1, 2, 3: <b>treo trên hệ dầm – cột</b>, không tựa trên đất. Tải <b>hướng xuống</b> là tải xe (garage); tải <b>hướng lên</b> là áp lực đẩy nổi của nước ngầm. Không xét đất (coi như không có đất): thiên về an toàn (conservative). Tải xe truyền xuống móng qua dầm – cột, không "tựa lên đất". Cách tính chi tiết giá trị tải nằm ở chương tải trọng.</p>
+</div>
+<ul>
+<li>Nhà cao tầng (khoảng 7–8x tầng) có thể xử lý khác: sàn làm việc chung với móng dày 2–3 m, sàn dày ~1 m. Nhà phố không như vậy nên cứ tính sàn treo.</li>
+<li>Sàn hầm <b>150 mm</b>, vách hầm cũng 150 mm, tối thiểu 120 mm, không nên thấp hơn. Tính toán có thể ra nhỏ hơn, vẫn lấy 150 cho chắc ăn vì còn phải chống thấm tường hầm.</li>
+<li>Hầm được mô hình chung với nhà; hố ga, hố pít được bỏ qua (coi như đập bỏ).</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c03_36m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c03_36m20s.jpg" loading="lazy" alt="Plan View tầng hầm: dầm B20X40 (xem ô Properties of Object) nối các cột trên lưới 1–4 và A–C; ô sàn phủ toàn bộ khung dầm." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Plan View tầng hầm: dầm B20X40 (xem ô Properties of Object) nối các cột trên lưới 1–4 và A–C; ô sàn phủ toàn bộ khung dầm. <i>(Ảnh chụp từ video c03, phút 36:20)</i></figcaption></figure>
+
+<h3>2.2. Trình tự dựng tầng hầm</h3>
+<ol>
+<li><b>Cột.</b> Vào Plan ▸ Tang Ham. Dựng bằng <b class="menu">Draw ▸ Draw Beam/Column/Brace…</b> hoặc nút <b>Quick Draw Columns</b> (vẽ nhanh tại giao điểm lưới); có thể vẽ 3D nhưng vẽ trên mặt bằng đơn giản hơn. Hầm có <b>12 cột</b>.</li>
+<li><b>Đổi tiết diện:</b> chọn cột biên ▸ <b class="menu">Assign ▸ Frame ▸ Frame Section</b> ▸ chọn C20X30 (nhớ chọn Column, đừng chọn nhầm Beam). Cột giữa C25X50.</li>
+<li><b>Xoay cột theo kiến trúc:</b> <b class="menu">Assign ▸ Frame ▸ Local Axes</b> ▸ Angle = 90 cho các cột cần xoay (ví dụ 3 cột ngoài).</li>
+<li><b>Sàn hầm:</b> <b class="menu">Draw ▸ Draw Floor/Wall Objects ▸ Draw Floors</b>: vẽ một sàn lớn bao cả mặt bằng, bỏ hố ga/hố thang máy.</li>
+<li><b>Dầm bao:</b> vẽ dầm B20X40 xung quanh làm <b>dầm đỡ tường hầm</b>. Tường hầm phải có dầm đỡ, không đứng chơi vơi; dầm này đóng vai trò như móng của tường. Công trình đi thẩm tra có thể bị lỗi vì tính tường hầm không chính xác.</li>
+<li><b>Tường hầm:</b> lên T1, <b class="menu">Draw ▸ Draw Floor/Wall Objects ▸ Draw Walls</b> với W20 có sẵn; muốn tường 150 mm vào <b class="menu">Define ▸ Section Properties ▸ Wall Sections</b> tạo "Tuong 150mm" (vật liệu B20); nếu quét chọn nhầm W20 thì <b class="menu">Assign ▸ Shell ▸ Wall Section</b> chọn lại. Vẽ theo kiến trúc, chừa lối xuống hầm.</li>
+<li><b>Kéo tường xuống hầm 1 m</b> bằng Replicate (mục 2.3).</li>
+<li><b>Gán ngàm tại Base</b> (mục 2.4).</li>
+</ol>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c03_42m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c03_42m20s.jpg" loading="lazy" alt="Mô hình 3D tầng hầm: sàn hầm màu xám bao quanh bởi các vách màu đỏ dọc theo chu vi." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mô hình 3D tầng hầm: sàn hầm màu xám bao quanh bởi các vách màu đỏ dọc theo chu vi. <i>(Ảnh chụp từ video c03, phút 42:20)</i></figcaption></figure>
+
+<h3>2.3. Replicate (Ctrl+R)</h3>
+<p><b class="menu">Edit ▸ Replicate</b> (Ctrl+R) có các tab:</p>
+<table>
+<tr><th>Tab / tùy chọn</th><th>Dùng để</th><th>Lưu ý</th></tr>
+<tr><td>Linear</td><td>Sao chép theo phương: dx, dy (hoặc dz), <b>Number</b> số bản sao</td><td>Dịch tường 1 m: dx = 0, dy = 1 m, Number = 1; ngược chiều dùng dấu âm (ví dụ dy = −1,5 m)</td></tr>
+<tr><td>Story</td><td>Sao chép sang tầng khác (copy cột lên T1, copy tầng 2 lên tầng 3)</td><td>Chọn tầng đích rồi Apply</td></tr>
+<tr><td>Pick Two Points</td><td>Chỉ định vectơ dịch bằng hai điểm</td><td>Dùng khi copy từ điểm này sang điểm kia</td></tr>
+<tr><td>Delete Original Objects</td><td>Xóa bản gốc sau khi sao chép (tức là di chuyển)</td><td>Muốn copy phải <b>bỏ dấu tích</b>; bấm nhầm sẽ mất cấu kiện (phải chọn lại)</td></tr>
+</table>
+<p>Hộp <em>Modify/Show Replicate Options for Assigns</em> cho biết các gán được sao chép theo. <b>ETABS chỉ chọn cấu kiện trên tầng đang xem</b> (không chọn tầng dưới), nên muốn chọn gì phải mở đúng tầng trước khi quét.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c04_p1_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c04_p1_04m20s.jpg" loading="lazy" alt="Hộp thoại Replicate, thẻ Story: chọn các tầng đích trong danh sách rồi Apply để sao chép cột, dầm, sàn lên tầng khác." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Replicate, thẻ Story: chọn các tầng đích trong danh sách rồi Apply để sao chép cột, dầm, sàn lên tầng khác. <i>(Ảnh chụp từ video c04_p1, phút 4:20)</i></figcaption></figure>
+
+<h3>2.4. Liên kết chân cột</h3>
+<p>Plan ▸ Base ▸ chọn tất cả joint ▸ <b class="menu">Assign ▸ Joint ▸ Restraints (Supports)</b> ▸ gán <b>ngàm</b> (fixed). Ghi nhớ: ngàm ngăn xoay, khớp cho phép xoay. Nhà cao tầng có thể gán khớp, còn <b>nhà phố cứ gán ngàm hết</b>, không suy nghĩ nhiều.</p>
+
+<h2>3. Khám phá: đoạn hầm ảo</h2>
+<div data-widget="ch03_luoi_tang"  data-title="Base, hầm ảo 1 m và cao độ sàn hầm" data-try="đặt Tang Ham = 1 m rồi đổi thành 0,3 m: cao độ sàn hầm thay đổi và đoạn cột chừa trên Base ngắn lại. Quan sát H trên mặt đất không đổi."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dựng 12 cột tầng hầm</div>
+<p>Lưới có 4 trục X × 4 trục Y; hầm chỉ có 12 cột. Nêu các bước dựng và đổi tiết diện.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giao điểm lưới: 4 × 4 = 16; cột hầm 12 nên có 4 giao điểm không đặt cột (theo kiến trúc). Bước: (1) Plan ▸ Tang Ham; (2) Quick Draw Columns quét các giao điểm; (3) chọn nhóm cột biên (12 joints/12 frames đang chọn) ▸ Assign ▸ Frame ▸ Frame Section ▸ C20X30; (4) cột cần xoay ▸ Assign ▸ Frame ▸ Local Axes ▸ Angle 90.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tự trọng và áp lực đẩy nổi sàn hầm (giả định)</div>
+<p>Sàn hầm 150 mm, B30 (24,525 kN/m³), hoàn thiện 3,33 kN/m², tải xe 5 kN/m². Giả sử nước ngầm cao 2 m trên đáy sàn. So sánh tải xuống và áp lực đẩy nổi.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tự trọng $0{,}15\times24{,}525 = 3,68$ kN/m². Tải xuống (tiêu chuẩn) $= 3,68 + 3{,}33 + 5 = 12,01$ kN/m². Đẩy nổi $p = 10\times2 = 20$ kN/m². Hiệu 7,99 kN/m² hướng lên: sàn làm việc ngược chiều; đó là lý do phải xét cả hai hướng khi tổ hợp, và vì sao không dựa vào đất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chọn bề dày vách hầm</div>
+<p>Tính vách hầm ra 100 mm. Chọn bề dày thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không dùng 100 mm. Vách hầm tối thiểu 120 mm, thông thường lấy <b>150 mm</b> vì còn phải chống thấm; bản vẽ KC công trình mẫu còn dùng vách 200 mm, thép Ø10a150 hai lớp. Chọn 150 mm khi mô hình, chi tiết thép đối chiếu bản vẽ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Copy cột lên tầng 1</div>
+<p>Hãy copy 12 cột hầm lên tầng 1 không bị mất cột gốc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Plan ▸ Tang Ham, chọn 12 cột (C20X30 và C25X50).</li><li>Ctrl+R ▸ tab <b>Story</b> ▸ chọn T1.</li><li><b>Bỏ dấu tích Delete Original Objects</b> ▸ Apply.</li><li>Mở 3D View để kiểm tra; nếu lỡ xóa thì chọn lại và copy.</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tầng hầm có tường bao: đừng quên dầm đỡ tường, tường không được "đứng chơi vơi".</li><li>Nhớ Delete Original Objects: lỗi này xảy ra rất thường.</li><li>Gán đúng nhóm Column/Beam khi đổi Frame Section.</li><li>Cách tính tường hầm thiếu chính xác từng làm công trình bị thẩm tra trả về.</li><li>Cách "nhẹ nhàng": bỏ qua đất, ngàm hết, sàn 150, rồi tăng thép nếu cần.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Sàn tầng hầm nhà phố trong mô hình được tính như?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Sàn treo trên dầm – cột, không tựa trên đất</label>
+<label><input type="radio" name="q1" value="b"> Sàn tựa trên nền đất đàn hồi</label>
+<label><input type="radio" name="q1" value="c"> Sàn công xôn</label>
+<label><input type="radio" name="q1" value="d"> Sàn không có tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải xe và đẩy nổi của nước là hai tải chính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Bề dày sàn hầm nhà phố một hầm thường dùng?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 80 mm</label>
+<label><input type="radio" name="q2" value="b"> 150 mm</label>
+<label><input type="radio" name="q2" value="c"> 300 mm</label>
+<label><input type="radio" name="q2" value="d"> 500 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hơn 150 là dư.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Vách hầm nên có bề dày tối thiểu bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 40 mm</label>
+<label><input type="radio" name="q3" value="b"> 60 mm</label>
+<label><input type="radio" name="q3" value="c"> 120 mm (thường lấy 150 mm)</label>
+<label><input type="radio" name="q3" value="d"> 90 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Để còn chống thấm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Nhận biết</span></div>
+<p>Với nhà phố, liên kết chân cột tại Base thường gán?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Khớp cho tất cả</label>
+<label><input type="radio" name="q4" value="b"> Không gán gì</label>
+<label><input type="radio" name="q4" value="c"> Ngàm trượt theo X</label>
+<label><input type="radio" name="q4" value="d"> Ngàm cho tất cả</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhà cao tầng mới có thể gán khớp.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.68" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn hầm 150 mm, γ = 24,525 kN/m³. Tính tự trọng (kN/m²), 2 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}15\times24{,}525 = 3,68$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Lỗi hay gặp khi copy cột lên tầng bằng Replicate?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Quên bỏ Delete Original Objects nên mất cột gốc</label>
+<label><input type="radio" name="q6" value="b"> Quên bật 3D View</label>
+<label><input type="radio" name="q6" value="c"> Quên đổi đơn vị</label>
+<label><input type="radio" name="q6" value="d"> Quên lưu file</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ctrl+R ▸ Story, bỏ dấu tích Delete.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn quay cột 90° quanh trục của nó dùng lệnh nào?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Assign ▸ Joint ▸ Restraints</label>
+<label><input type="radio" name="q7" value="b"> Assign ▸ Frame ▸ Local Axes, Angle = 90</label>
+<label><input type="radio" name="q7" value="c"> Edit ▸ Replicate</label>
+<label><input type="radio" name="q7" value="d"> Define ▸ Materials</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Local Axes xoay tiết diện.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nước ngầm cao 2 m trên đáy sàn; γw = 10 kN/m³. Áp lực đẩy nổi (kN/m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\times2 = 20$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Lưới 4×4 giao điểm, hầm có 12 cột. Có bao nhiêu giao điểm không đặt cột?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$16-12 = 4$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>ETABS đang ở Plan T1. Có chọn được cột ở Tang Ham bằng quét chuột không?</p>
+<div class="options">
+<label><input type="radio" name="q10" value="a"> Có, chọn mọi tầng</label>
+<label><input type="radio" name="q10" value="b"> Chỉ chọn được tường</label>
+<label><input type="radio" name="q10" value="c"> Không, chỉ chọn được cấu kiện trên tầng đang xem</label>
+<label><input type="radio" name="q10" value="d"> Chỉ chọn được cột góc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải mở đúng tầng trước khi chọn.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sàn hầm là sàn treo: tải xe xuống, đẩy nổi nước lên, không xét đất; sàn 150 mm, vách 150 mm (tối thiểu 120 mm).</li><li>Dựng: cột (Quick Draw, Frame Section, Local Axes 90) → sàn lớn bỏ hố pít → dầm bao B20X40 → tường W20/Tuong 150mm.</li><li>Replicate: Linear, Story, Pick Two Points; nhớ bỏ Delete Original Objects; ETABS chỉ chọn cấu kiện của tầng đang xem.</li><li>Nhà phố gán ngàm hết tại Base; thêm hầm ảo 1 m để lực truyền xuống cột.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

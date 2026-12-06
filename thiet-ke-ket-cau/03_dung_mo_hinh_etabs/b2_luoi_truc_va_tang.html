@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lưới trục và tầng · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch03_luoi_tang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Dựng mô hình ETABS · Bài 2</div>
+<h1>Bài 2. Lưới trục và tầng <span class="en">(Grid lines and stories)</span></h1>
+<p class="lead">Lưới trục và danh sách tầng là bộ xương của mô hình. Sai một cao độ là sai cả bản vẽ, nên ta làm chậm và kiểm tra theo bản vẽ kiến trúc.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nhập được lưới trục X, Y bằng Edit Grid Data theo mặt bằng kiến trúc.</li><li>Khai báo Story Data: chiều cao, cao độ, tầng Base và đoạn hầm ảo 1 m.</li><li>Đối chiếu cao độ mô hình với mặt cắt kiến trúc và tính chiều cao nhà tính từ mặt đất.</li><li>Biết dùng Select Plan View và xem Elevation để kiểm tra.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn mở bản vẽ KT và thấy cao độ tầng hầm −2,500; tầng 1 −0,100; tầng 2 +2,780. Trong ETABS, tầng thấp nhất là <b>Base</b> có cao độ 0. Vậy ta đặt các tầng ở cao độ nào, và "tầng hầm" phải đặt ra sao để lực xuống móng chính xác?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Lưới trục (Grid)</h3>
+<p>Muốn vẽ cột, dầm ta cần lưới trước. Nhấn chuột phải trên mặt bằng ▸ <b class="menu">Edit Grid Data</b> (hoặc <b class="menu">Edit ▸ Edit Story and Grid System Data</b>) ▸ <b>Modify/Show Grid System</b>. Hộp thoại <em>Grid System Data</em> (hệ tên G1) gồm: <b>System Origin</b> (Global X = 0, Global Y = 0, Rotation = 0°), <b>Story Range Option</b> (Default – All Stories), <b>Bubble Size</b>, bảng <b>X Grid Data</b> và <b>Y Grid Data</b> (hiển thị dạng Ordinates, tức tọa độ từng trục).</p>
+<table>
+<tr><th>Phương</th><th>Trục</th><th>Tọa độ (m)</th><th>Cách nhập</th></tr>
+<tr><td>X</td><td>1, 2, 3, 4</td><td>0; 4; 8; 12</td><td>Trục 0 luôn tồn tại; đặt 1 tại 0, 2 tại 4, 3 tại 8, 4 tại 12; xóa trục 5, 6 thừa</td></tr>
+<tr><td>Y</td><td>A, B, C, D</td><td>0; 5,5; 11; 14</td><td>A 0; B +5,5; C +5,5; D +3</td></tr>
+</table>
+<p>Sau khi bấm OK, lưới tự cập nhật. File mẫu thường mang lưới của công trình cũ (ví dụ X: 0; 2,8; 7,9; 11,9; 16,5; 18) — phải thay hết bằng lưới của công trình mình. Tổng chiều dài theo X là 12 m, theo Y là 14 m.</p>
+<p>Bản vẽ kiến trúc đầy đủ có thêm trục phụ 1′ và A′ (cách 2100 mm) và nhịp cuối 4840 mm; mô hình khóa học chỉ dựng phần khung chính 12 × 14 m. Nhịp C–D ghi 3000 mm trong KT (một số bản KC ghi 3500); khóa dùng 3 m.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c03_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c03_08m20s.jpg" loading="lazy" alt="Hộp thoại Define Grid System Data: bảng X Grid Data và Y Grid Data (Grid ID, Ordinate) nhập theo khoảng cách trục trên bản vẽ kiến trúc." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Define Grid System Data: bảng X Grid Data và Y Grid Data (Grid ID, Ordinate) nhập theo khoảng cách trục trên bản vẽ kiến trúc. <i>(Ảnh chụp từ video c03, phút 8:20)</i></figcaption></figure>
+
+<h3>2.2. Story Data và tầng Base</h3>
+<p>Mở <b class="menu">Edit ▸ Edit Story and Grid System Data ▸ Edit Story Data</b>. Mỗi tầng có các cột: Story, Height (m), Elevation (m), Master Story, Similar To, Splice Story, Splice Height, Story Color. Ta chỉ nhập <b>Height</b>; Elevation là cao độ <em>đỉnh tầng</em> do phần mềm cộng dồn.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Tầng Base và hầm ảo 1 m</div>
+<p>Nhà không hầm: Base là mặt đất, đào móng xuống từ đó. Nhà có hầm: <b>Base nằm ở đáy hầm</b>; phía trên Base ta dựng một tầng "Tang Ham" cao <b>1 m</b> (đoạn cột ảo). Sàn hầm đặt ở cao độ 1 m này. Lực của sàn hầm truyền xuống <b>cột</b>, cột chuyển xuống móng để tính móng. Nếu ngàm ngay tại cao độ sàn hầm thì quá cứng, không chính xác, nên chừa thêm đoạn cột 1 m.</p>
+</div>
+<table>
+<tr><th>Tầng</th><th>Tên</th><th>Chiều cao (m)</th><th>Cao độ đỉnh (m)</th></tr>
+<tr><td>Hầm (hầm ảo 1 m)</td><td>Tang Ham</td><td>1,0</td><td>1,0</td></tr>
+<tr><td>T1</td><td>T1</td><td>2,5</td><td>3,5</td></tr>
+<tr><td>T2</td><td>T2</td><td>2,8</td><td>6,3</td></tr>
+<tr><td>T3</td><td>T3</td><td>2,9</td><td>9,2</td></tr>
+<tr><td>HB</td><td>HB</td><td>2,5</td><td>11,7</td></tr>
+<tr><td>ST</td><td>ST</td><td>1,7</td><td>13,4</td></tr>
+<tr><td>Mai 1</td><td>Mai 1</td><td>2,8</td><td>16,2</td></tr>
+<tr><td>Mai 2</td><td>Mai 2</td><td>2,1</td><td>18,3</td></tr>
+</table>
+<p>Ghi chú: chiều cao Mai 1 = 3 m và Mai 2 xuất hiện trong bản đầu (Mai 1 cao độ 16,4); bản chốt ở video chuyển vị là Mai 1 = 2,8 m (16,2) và Mai 2 = 2,1 m (18,3). Tên tầng: Tang Ham, T1, T2, T3, <b>HB</b> (hồ bơi), <b>ST</b> (sân thượng), Mai 1, Mai 2 (tầng máy/mái). Đặt tên ngắn, không dấu để dễ gõ.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c03_14m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c03_14m20s.jpg" loading="lazy" alt="Mặt cắt kiến trúc trong video với các nhãn cao độ sàn bên phải – nguồn để điền cột Height và Elevation." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mặt cắt kiến trúc trong video với các nhãn cao độ sàn bên phải – nguồn để điền cột Height và Elevation. <i>(Ảnh chụp từ video c03, phút 14:20)</i></figcaption></figure>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c03_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c03_16m20s.jpg" loading="lazy" alt="Bảng Story Data đã nhập: tên tầng (Tang Ham, T1, T2, HB, ST, Mai…), chiều cao từng tầng và cao độ; hàng BASE ở cuối cùng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng Story Data đã nhập: tên tầng (Tang Ham, T1, T2, HB, ST, Mai…), chiều cao từng tầng và cao độ; hàng BASE ở cuối cùng. <i>(Ảnh chụp từ video c03, phút 16:20)</i></figcaption></figure>
+
+<h3>2.3. Xem tầng và kiểm tra</h3>
+<ul>
+<li>Nút <b>Plan</b> trên thanh công cụ (<em>Select Plan View</em>) liệt kê Mai 2, Mai 1, ST, HB, T3, T2, T1, Tang Ham, BASE và các mặt phẳng tham chiếu; chọn tầng để xem mặt bằng.</li>
+<li>Xem <b>Elevation</b> theo trục (chọn trục trong hộp thoại Elevation View) để kiểm tra chiều cao các tầng.</li>
+<li>Đối chiếu cao độ với mặt cắt kiến trúc (KT-40…), đúng kiểu "verify" của khóa.</li>
+</ul>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c03_18m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c03_18m20s.jpg" loading="lazy" alt="Plan View của một tầng sau khi nhập lưới trục: các đường lưới và kích thước hiện ra để kiểm tra trước khi vẽ cột." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Plan View của một tầng sau khi nhập lưới trục: các đường lưới và kích thước hiện ra để kiểm tra trước khi vẽ cột. <i>(Ảnh chụp từ video c03, phút 18:20)</i></figcaption></figure>
+
+<h2>3. Khám phá: bảng tầng</h2>
+<div data-widget="ch03_luoi_tang"  data-title="Story Data: chiều cao, cao độ và chiều cao nhà" data-try="đổi chiều cao Tang Ham, T1… và xem cao độ cộng dồn, chiều cao nhà tính từ T1 và giới hạn H/500. Thử đặt hầm ảo 1 m thành 0,5 m."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Nhập lưới trục</div>
+<p>Hãy mô tả thao tác nhập lưới cho công trình có trục X: 1, 2, 3, 4 cách nhau 4 m và trục Y: A, B, C, D với nhịp 5,5; 5,5; 3 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Chuột phải mặt bằng ▸ <b>Edit Grid Data</b> ▸ Modify/Show Grid System, tên G1, Origin (0; 0), Rotation 0°.</li><li>X Grid Data: nhập 1 → 0; 2 → 4; 3 → 8; 4 → 12 m; xóa các trục 5, 6.</li><li>Y Grid Data: A → 0; B → 5,5; C → 5,5 + 5,5 = <b>11,0</b>; D → 11 + 3 = <b>14</b> m.</li><li>Bấm OK; lưới 12 × 14 m xuất hiện trên mọi mặt bằng.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tính cao độ các tầng</div>
+<p>Từ chiều cao 1; 2,5; 2,8; 2,9; 2,5; 1,7; 2,8; 2,1 m (Tang Ham → Mai 2), tính cao độ T3 và Mai 2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cộng dồn từ Base = 0: Tang Ham 1,0; T1 3,5; T2 6,3; <b>T3 9,2</b>; HB 11,7; ST 13,4; Mai 1 16,2; <b>Mai 2 18,3</b> m. Tổng chiều cao kể cả 1 m hầm ảo là 18,3 m; không tính 1 m ảo là 17,3 m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đối chiếu với cao độ kiến trúc</div>
+<p>Mốc ±0,000 của kiến trúc đặt tại cao độ 3,5 m của mô hình (đỉnh Tang Ham 1 m + hầm 2,5 m). Kiểm tra các tầng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cao độ mô hình = cao độ KT + 3,5:</p><table>
+<tr><th>Tầng</th><th>KT (m)</th><th>KT + 3,5</th><th>Mô hình</th><th>Lệch (m)</th></tr>
+<tr><td>Tầng hầm</td><td>-2,500</td><td>1,00</td><td>1,00</td><td>0,00</td></tr>
+<tr><td>Tầng 1</td><td>-0,100</td><td>3,40</td><td>3,50</td><td>0,10</td></tr>
+<tr><td>Tầng 2</td><td>2,780</td><td>6,28</td><td>6,30</td><td>0,02</td></tr>
+<tr><td>Tầng 3</td><td>5,680</td><td>9,18</td><td>9,20</td><td>0,02</td></tr>
+<tr><td>Sân thượng</td><td>9,880</td><td>13,38</td><td>13,40</td><td>0,02</td></tr>
+<tr><td>Mái (kho)</td><td>12,680</td><td>16,18</td><td>16,20</td><td>0,02</td></tr>
+<tr><td>Đỉnh mái</td><td>14,800</td><td>18,30</td><td>18,30</td><td>0,00</td></tr>
+</table><p>Mọi tầng lệch không quá 0,1 m (do làm tròn chiều cao tầng); chiều cao mái +14,8 khớp 18,3 − 3,5. Chênh lệch nhỏ chấp nhận được ở bước dựng sơ bộ nhưng nên ghi lại.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chiều cao nhà và chuyển vị đỉnh cho phép</div>
+<p>Tính chiều cao nhà tính từ mặt đất (T1) đến Mai 2 và giới hạn chuyển vị đỉnh H/500.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$H = 18,3 - 3,5 = 14,8$ m (không tính tầng hầm). $\Delta_{\max}\le H/500 = 14800/500 = 29,6$ mm.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chỉ nhập <b>Height</b>; đừng tự gõ Elevation.</li><li>Nhập nhầm 29 thay vì 2,9 là lỗi hay gặp khi nghe đọc số; kiểm lại bằng cột Elevation.</li><li>Số liệu kiến trúc và mô hình có thể lệch vài centimet vì làm tròn; ghi chú và thống nhất với kiến trúc.</li><li>Không đo chiều cao nhà xuống đáy hầm khi kiểm tra chuyển vị đỉnh: chỉ lấy từ mặt đất lên.</li><li>Master Story và Similar To để các tầng giống nhau chỉnh một lần; với nhà phố mỗi tầng thường khác nên có thể bỏ qua.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong ETABS, tầng nằm thấp nhất có tên và cao độ là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> BASE, cao độ 0</label>
+<label><input type="radio" name="q1" value="b"> T1, cao độ 3,5 m</label>
+<label><input type="radio" name="q1" value="c"> Tang Ham, cao độ 1 m</label>
+<label><input type="radio" name="q1" value="d"> Mai 2, cao độ 18,3 m</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mọi cao độ tính từ Base.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao đặt thêm "hầm ảo" cao 1 m giữa Base và sàn hầm?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Để tăng chiều cao nhà</label>
+<label><input type="radio" name="q2" value="b"> Để lực sàn hầm xuống cột rồi xuống móng, tránh ngàm quá cứng ngay tại sàn hầm</label>
+<label><input type="radio" name="q2" value="c"> Để tính gió cho tầng hầm</label>
+<label><input type="radio" name="q2" value="d"> Chỉ để đẹp bản vẽ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giảng viên chừa 1 m cột để ngàm tại Base chính xác hơn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Cột Elevation trong Story Data là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Bề dày sàn</label>
+<label><input type="radio" name="q3" value="b"> Chiều cao dầm</label>
+<label><input type="radio" name="q3" value="c"> Cao độ đỉnh của tầng, ETABS cộng dồn</label>
+<label><input type="radio" name="q3" value="d"> Khoảng cách giữa hai trục</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ta chỉ nhập Height.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.2" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều cao Tang Ham, T1, T2, T3 lần lượt 1; 2,5; 2,8; 2,9 m. Cao độ đỉnh T3 (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1+2{,}5+2{,}8+2{,}9 = 9,2$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="14" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Trục Y: A tại 0, B cách A 5,5 m, C cách B 5,5 m, D cách C 3 m. Tọa độ trục D (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5{,}5+5{,}5+3 = 14$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Tầng HB và ST trong mô hình đại diện cho gì?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> HB: hầm bê tông; ST: sàn thang</label>
+<label><input type="radio" name="q6" value="b"> HB: hố bơm; ST: sàn tầng</label>
+<label><input type="radio" name="q6" value="c"> HB: hành bộ; ST: sàn trệt</label>
+<label><input type="radio" name="q6" value="d"> HB: tầng hồ bơi; ST: sân thượng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>HB cao 2,5 m, ST cao 1,7 m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="14.8" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tính chiều cao nhà H (m) từ mặt đất T1 đến Mai 2 (cao độ 18,3 và 3,5).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$18{,}3-3{,}5=14,8$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="29.6" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Với H = 14,8 m, chuyển vị đỉnh giới hạn H/500 bằng bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$14800/500 = 29,6$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Cao độ KT tầng 2 là +2,780 và mốc ±0,000 KT đặt tại 3,5 m của mô hình. Cao độ T2 trong ETABS xấp xỉ?</p>
+<div class="options">
+<label><input type="radio" name="q9" value="a"> 2,78 m</label>
+<label><input type="radio" name="q9" value="b"> 6,3 m</label>
+<label><input type="radio" name="q9" value="c"> 3,5 m</label>
+<label><input type="radio" name="q9" value="d"> 9,2 m</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>2,78 + 3,5 = 6,28 ≈ 6,3 m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Lưới: X = 0; 4; 8; 12 m, Y: A 0, B 5,5, C 11, D 14 m; trục 0 luôn có, xóa trục thừa.</li><li>Story Data chỉ nhập Height; Base ở đáy hầm, thêm hầm ảo 1 m; các tầng Tang Ham 1, T1 2,5, T2 2,8, T3 2,9, HB 2,5, ST 1,7, Mai 1 2,8, Mai 2 2,1 m.</li><li>Đối chiếu cao độ với mặt cắt kiến trúc; H từ mặt đất = 14,8 m, H/500 = 29,6 mm.</li><li>Dùng Select Plan View và Elevation để kiểm tra.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

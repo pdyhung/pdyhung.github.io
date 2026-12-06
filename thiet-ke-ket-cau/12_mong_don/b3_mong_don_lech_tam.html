@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Móng đơn lệch tâm · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch12_ung_suat_day_mong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Móng đơn · Bài 3</div>
+<h1>Bài 3. Móng đơn lệch tâm <span class="en">(Eccentric isolated footings)</span></h1>
+<p class="lead">Nhà phố xây sát ranh thường có cột biên nằm lệch khỏi tâm móng. Bài này xem móng đơn lệch tâm làm việc ra sao: áp lực hình thang rồi tam giác, mô hình ETABS/SAFE với đà kiềng và cột chống, các nội lực "vô lý" xuất hiện (mô men lớp trên, cột chịu kéo) và giới hạn số tầng được dùng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân loại móng đơn (đúng tâm, lệch tâm một phương và hai phương, phối hợp) và phân biệt đà kiềng, đà giằng, cột chống.</li><li>Tính áp lực đáy móng lệch tâm $q_{max,min} = \dfrac{Q}{BL}\left(1 \pm \dfrac{6e}{B}\right)$ khi $e \le B/6$ và $q_{max} = \dfrac{4Q}{3L(B-2e)}$ khi $e > B/6$.</li><li>Đọc kết quả mô hình móng lệch tâm: áp lực đất, mô men dầm móng và lớp thép trên, lực kéo trong cột chống; kiểm tra thép cột chịu kéo.</li><li>Nhớ giới hạn thực hành: dưới 3 tầng dùng được, đến 5 tầng thận trọng, từ 5 tầng trở lên nên dùng móng băng; nhập gió 30–50% cho nhà phố liền kề.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai ngôi nhà phố liền kề: cột biên của nhà bạn không thể đặt giữa móng, vì mép móng không được vượt sang đất hàng xóm. Cột đứng ở rìa móng, tải đứng không còn đi qua trọng tâm đế móng, và đất dưới đáy bị ép lệch về phía cột. Giảng viên nói thẳng: loại móng này "hơi phi lý" và ở nước ngoài sẽ không cho phép, nhà cao tầng thì dùng cọc; nhưng với nhà phố vẫn được làm vì tiết kiệm, đơn giản, thợ ai cũng thi công được. Vấn đề là ta phải hiểu nó làm việc thế nào để không bị bất ngờ.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Các loại móng đơn của nhà phố</h3>
+<p><b>Móng đơn</b> <span class="en">(isolated footing)</span> dùng cho công trình tải nhỏ, địa chất tốt. Theo giáo trình có ba nhóm: (1) đúng tâm, có hoặc không có đà kiềng; (2) lệch tâm một phương và hai phương; (3) móng phối hợp, có sườn hoặc không. Với nhà phố hay gặp:</p>
+<table>
+<tr><th>Dạng</th><th>Mô tả</th><th>Khi dùng</th></tr>
+<tr><td>a) Móng đơn + cột chống</td><td>Đà kiềng nối hai móng, cột chống đỡ đà kiềng ở giữa nhịp</td><td>Dùng nhiều vì không phải đào hố cho giằng, tận dụng đà giằng đỡ tường</td></tr>
+<tr><td>b) Móng đơn + giằng</td><td>Đà giằng đặt sát đáy dưới đà kiềng nối hai móng</td><td>Phải đào hố riêng cho giằng</td></tr>
+<tr><td>c) Móng phối hợp</td><td>Móng chữ nhật chung hai cột, hoặc móng hình thang (một đầu rộng hơn khi tải hai cột khác nhau)</td><td>Hai cột gần nhau hoặc móng tính ra gần chạm nhau</td></tr>
+</table>
+<p><b>Đà kiềng</b> <span class="en">(ground beam)</span> nối các móng ở cao độ nền, chức năng chính là đỡ tường; dù độ cứng nhỏ nó vẫn góp phần chống lún lệch, nhưng trong mô hình kết cấu thường không đưa vào mà tính tay với tải tường và sàn tầng nền. <b>Đà giằng</b> <span class="en">(tie beam)</span> có tác dụng tương tự nhưng chủ yếu để liên kết chống lún lệch, nên kích thước lớn hơn để đủ cứng. Khi đưa dầm vào mô hình để cân bằng tải lệch tâm, nó không còn là đà kiềng nữa mà thành <b>dầm móng</b> và phải được thiết kế như dầm chịu mô men.</p>
+
+<h3>2.2 Áp lực đáy móng lệch tâm một phương</h3>
+<p>Móng $B\times L$ chịu tải đứng $Q$ (gồm cả trọng lượng móng và đất) và mô men $M$ theo phương cạnh $B$. Độ lệch tâm $e = M/Q$. Áp lực đáy:
+$$q_{max}=\dfrac{Q}{BL}+\dfrac{6M}{B^2L}=\dfrac{Q}{BL}\left(1+\dfrac{6e}{B}\right),\qquad q_{min}=\dfrac{Q}{BL}\left(1-\dfrac{6e}{B}\right)$$
+Khi $e \le B/6$ (tải nằm trong lõi của đáy móng) biểu đồ là hình thang hoặc tam giác vừa chạm 0. Khi $e > B/6$ một phần đáy móng tách khỏi đất; đất không chịu kéo nên biểu đồ là tam giác với chiều dài vùng tiếp xúc $3(B/2 - e)$ và
+$$q_{max}=\dfrac{4Q}{3L(B-2e)}$$
+Với lệch tâm hai phương, thay bằng hai độ lệch $e_B = M_y/Q$ và $e_L = M_x/Q$; áp lực tại bốn góc là $\dfrac{Q}{BL}\left(1 \pm \dfrac{6e_B}{B} \pm \dfrac{6e_L}{L}\right)$. Giáo trình lưu ý: để tính tay thuận tiện nên thiết kế móng cứng; cũng có thể xác định bằng tính máy (SAFE).</p>
+<p>Hình bên dưới là mô hình ETABS của một khung nhà phố trên bốn móng đơn (các bản xám); ta quan sát áp lực đất và nội lực của chúng.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f08_00m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f08_00m20s.jpg" loading="lazy" alt="Mô hình ETABS dùng trong video f08: khung hai nhịp trên bốn móng đơn (các bản màu xám ở chân cột); giảng viên gọi đây là &quot;mô hình tổng thể&quot;, chỉ để kiểm soát nội lực chứ không bao giờ đúng hoàn toàn với thực tế." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mô hình ETABS dùng trong video f08: khung hai nhịp trên bốn móng đơn (các bản màu xám ở chân cột); giảng viên gọi đây là "mô hình tổng thể", chỉ để kiểm soát nội lực chứ không bao giờ đúng hoàn toàn với thực tế. <i>(Ảnh chụp từ video f08, phút 0:20)</i></figcaption></figure>
+
+<h3>2.3 Đọc mô hình móng lệch tâm</h3>
+<ul>
+<li><b>Tải:</b> nhập tải đứng thật và <b>gió 30–50%</b> (không nhập đủ 100%), tùy chủ nhà có định nâng tầng hay không; nếu sau này nâng tầng thì tính luôn khối lượng nâng tầng vào. Lý do: nhà bên cạnh ép sát thực tế có tác dụng giữ, nhưng ta chưa kiểm soát được.</li>
+<li><b>Áp lực đất:</b> trong biểu đồ Soil Pressures của tải Dead, màu thay đổi theo bề rộng mỗi bản móng, nghĩa là áp lực lệch rõ về phía cột. Dòng trạng thái của video ghi giá trị khoảng −11,6 đến −266,4 kN/m² (âm là nén).</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f08_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f08_06m20s.jpg" loading="lazy" alt="Màn hình SAFE xem 3D Soil Pressures cho tải Dead: bốn bản móng tô màu cầu vồng với dải màu thay đổi theo một phương, cho thấy áp lực đất lệch về phía cột; thang màu dưới đáy cho giá trị âm (nén) đến khoảng −266 kN/m²." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Màn hình SAFE xem 3D Soil Pressures cho tải Dead: bốn bản móng tô màu cầu vồng với dải màu thay đổi theo một phương, cho thấy áp lực đất lệch về phía cột; thang màu dưới đáy cho giá trị âm (nén) đến khoảng −266 kN/m². <i>(Ảnh chụp từ video f08, phút 6:20)</i></figcaption></figure>
+<ul>
+<li><b>Nếu bỏ cột chống ở giữa</b> thì móng biên lập tức có áp lực dương (đất bị kéo, móng bị nhổ). Mô hình chỉ có đà và cột biên "hầu như không quốc"; muốn ổn thì bản móng phải dài ra theo phương cột chống, gọi là <b>móng chân vịt</b>: đoạn dài tạo cặp đối trọng, tải cột đạp xuống một đầu và đoạn kia bị nhấc lên cân bằng nhau. Dạng này hợp với sân hoạt động hơn là nhà phố, nhưng khi làm được thì nội lực hợp lý.</li>
+<li><b>Đà thành dầm móng:</b> do cột chống và móng lệch tâm, dầm có mô men âm nên phải <b>bố trí thêm thép lớp trên</b>; tải tường áp riêng, không cộng chung khi tính lớp thép trên (tường đè xuống có lợi cho lớp trên, nên tính tải này riêng cho thép lớp dưới). Cột chống cũng xuất hiện lực dọc và mô men phải tính như cột.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f08_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f08_08m20s.jpg" loading="lazy" alt="Biểu đồ mô men Moment 3-3 (tải Dead, kN·m) của khung trên các móng: mô men tô đỏ và vàng ở đầu cột và dọc dầm móng; đây là chỗ cần đối chiếu để bố trí thép lớp trên và lớp dưới của dầm móng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Biểu đồ mô men Moment 3-3 (tải Dead, kN·m) của khung trên các móng: mô men tô đỏ và vàng ở đầu cột và dọc dầm móng; đây là chỗ cần đối chiếu để bố trí thép lớp trên và lớp dưới của dầm móng. <i>(Ảnh chụp từ video f08, phút 8:20)</i></figcaption></figure>
+<ul>
+<li><b>Cột chịu kéo:</b> bật các cột chống lên xem lực dọc: màu đỏ là nén, màu xanh là kéo. Giảng viên đọc lực kéo khoảng 70 kN và so với khả năng của số thép đã bố trí; đừng nói là lực nhỏ, cột bê tông cốt thép không thể chịu kéo nếu không đủ thép dọc.</li>
+<li><b>Bản móng:</b> dùng dải (Strip) với bề rộng khác nhau (ví dụ 1 m hay 0,5 m ở hai phương) sẽ cho nội lực khác nhau; nội lực trong bản móng lệch tâm phụ thuộc cách chia dải, nên nhớ giữ nguyên quy ước.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f08_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f08_16m20s.jpg" loading="lazy" alt="Mặt bằng đáy (Plan View – Base) hiển thị Strip Moment (Dead): bốn bản móng có các dải thiết kế, mô men dải tô hai màu đỏ và vàng ứng với hai dấu ngược nhau; dùng để so với quy ước dải và quyết định lớp thép trên hay dưới." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mặt bằng đáy (Plan View – Base) hiển thị Strip Moment (Dead): bốn bản móng có các dải thiết kế, mô men dải tô hai màu đỏ và vàng ứng với hai dấu ngược nhau; dùng để so với quy ước dải và quyết định lớp thép trên hay dưới. <i>(Ảnh chụp từ video f08, phút 16:20)</i></figcaption></figure>
+
+<h3>2.4 Giới hạn sử dụng và kinh nghiệm</h3>
+<p>Giảng viên đề cập hai mức: nhà <b>dưới 3 tầng</b> thì dùng móng đơn lệch tâm là ổn; trên 3 tầng thì chưa chắc; <b>từ khoảng 5 tầng trở lên</b> nên dùng móng băng để phân phối đều, tránh lật. Điểm yếu cố hữu: mô men lớp trên mà bản móng "không có" (ở Việt Nam móng đơn hầu như không đặt thép lớp trên, nước ngoài có vì chống co ngót, tải tuyết, tải nhiệt); khi bị hỏi thẩm tra ta phải trả lời được vì sao. Thực tế phần đất đắp đè lên giúp móng an toàn hơn mô hình; dự án nhỏ ít khi bị thẩm tra, nhưng nếu bị thì ta phải trả lời được.</p>
+<p>Từ giáo trình, với nhà phố từ 6 tầng trở xuống khi <b>không có hồ sơ địa chất</b>, "trên giấy tính kiểu gì cũng sai", nên: (1) chú ý phương diện thi công; (2) cấu tạo móng không nên tiết kiệm quá mức vì tính toán chỉ là ước chừng; (3) luôn đưa bài toán về phương pháp mà ta kiểm soát tốt nhất. Chọn kích thước móng vì an toàn của người ở, không phải để thử phương án rẻ nhất.</p>
+
+<h2>3. Khám phá: lệch tâm và vùng tiếp xúc</h2>
+<div data-widget="ch12_ung_suat_day_mong"  data-title="Móng lệch tâm một phương: hình thang, tam giác và vùng tách" data-try="đặt Lx = 1,6, Ly = 1,2, N = 300 và đưa Mx về 0; kéo My (lệch tâm theo x) tăng dần và để ý ex so với Lx/6 = 0,267. Khi ex vượt Lx/6 biểu đồ dọc theo x chuyển sang tam giác và dòng &quot;áp lực thực&quot; hiện q_max = 4P/(3B(L−2e)). Chú ý widget tự cộng trọng lượng móng và đất G = A·h·γtb vào N, nên hạ độ sâu h xuống 0,8 m để G nhỏ."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lệch tâm trong lõi</div>
+<p>Móng $B\times L = 1{,}6\times1{,}2$ m, $Q = 300$ kN (gồm trọng lượng móng), mô men $M = 45$ kN·m theo phương $B$. Tính $q_{max}$, $q_{min}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$e = 45/300 = 0{,}15$ m $< B/6 = 0{,}267$ m: trong lõi. $Q/(BL) = 300/1{,}92 = 156{,}3$ kPa.</p><p>$q_{max} = 156{,}3\,(1 + 6\cdot0{,}15/1{,}6) = 244{,}1$ kPa; $q_{min} = 156{,}3\,(1 - 0{,}5625) = 68{,}4$ kPa.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lệch tâm ngoài lõi</div>
+<p>Cùng móng, $M = 100$ kN·m. Tính $e$, so với $B/6$, tính $q_{max}$ và chiều dài vùng tiếp xúc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$e = 100/300 = 0{,}333$ m $> B/6 = 0{,}267$ m: đáy móng tách khỏi đất.</p><p>$q_{max} = 4\cdot300/(3\cdot1{,}2\,(1{,}6 - 2\cdot0{,}333)) = 357{,}1$ kPa; vùng tiếp xúc $3(0{,}8 - 0{,}333) = 1{,}40$ m, ngắn hơn 1,6 m. Nếu dùng công thức hình thang sẽ ra $q_{min}$ âm: sai.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nhập bao nhiêu phần trăm gió?</div>
+<p>Với $Q = 300$ kN, $B = 1{,}6$ m, mô men do gió đầy đủ ở chân móng là 80 kN·m. Tính $e$ và $q_{min}$ khi nhập 30%, 50%, 100% gió.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>30%: $M = 24$, $e = 0{,}080$ m, $q_{max} = 203{,}1$, $q_{min} = 109{,}4$ kPa.</p><p>50%: $M = 40$, $e = 0{,}133$ m, $q_{min} = 78{,}1$ kPa.</p><p>100%: $M = 80$, $e = 0{,}267 = B/6$, $q_{min} = 0$: vừa chạm giới hạn. Nhập đủ 100% gió cho móng lệch tâm này làm móng suýt tách khỏi đất, nên khi mô hình tổng thể nhập 30–50% gió phải kèm biện pháp cấu tạo.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Ứng suất âm trong bảng Mathcad</div>
+<p>Móng $800\times800$ mm chịu $F_{dz} = 62{,}51$ kN, độ lệch tâm $e_{dx} = 257$ mm và $e_{dy} = 306{,}6$ mm so với tâm. Áp lực bốn góc (đã chia hệ số tải 1,15) ra sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F_{dz}/A = 62{,}51/0{,}64 = 97{,}7$ kPa. $6e_x/L_x = 1{,}928$; $6e_y/L_y = 2{,}299$.</p><p>Bốn góc: $q_1 = -274{,}1$; $q_2 = 53{,}3$; $q_3 = 443{,}9$; $q_4 = 116{,}5$ kPa. Có góc âm (đất chịu kéo) và $q_{max} \gg 1{,}2R_{tc}$ nên bảng báo "FAIL": móng quá nhỏ so với độ lệch tâm. Giải pháp là tăng kích thước móng, không dùng công thức hình thang ngoài lõi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Cột chống chịu kéo</div>
+<p>Cột chống có lực kéo 70 kN (đọc từ ETABS) và bố trí 6Ø16, thép CT300 có $R_s = 260$ MPa. Thép dọc có đủ chịu kéo không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Một thanh Ø16 có $A = \pi\cdot16^2/4 = 201{,}1$ mm². 6 thanh: $1206{,}4$ mm². Khả năng chịu kéo $= 1206{,}4\cdot260/1000 = 313{,}7$ kN $\gg 70$ kN: đạt (dự trữ $4{,}5$ lần).</p><p>Lưu ý: trong video, diện tích một thanh Ø16 được đọc khoảng 401 mm² và tổng lực kéo ra 626 kN; đó là nhầm ($\pi\cdot16^2/4 = 201$ mm²). Kết luận đạt vẫn đúng, nhưng phải tự tính lại số.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Ngoài lõi ($e > B/6$) không dùng công thức hình thang: áp lực âm là không có thật; dùng tam giác $4Q/(3L(B-2e))$ hoặc tăng móng.</li><li>Mô hình tổng thể của móng lệch tâm "không bao giờ đúng", chỉ để kiểm soát nội lực; kiểm tra bằng phán đoán kỹ sư, thử nhiều phương án.</li><li>Thép lớp trên của dầm móng, thép cột chống chịu kéo và nhổ móng biên là những chỗ dễ bị thẩm tra hỏi; chuẩn bị tính tay.</li><li>Nhập gió 30–50%, thêm khối lượng nâng tầng nếu chủ nhà có kế hoạch.</li><li>Dưới 3 tầng dùng được; từ 5 tầng trở lên dùng móng băng.</li><li>Không có hồ sơ địa chất: đừng tin tuyệt đối vào con số, cấu tạo dư thì tốt hơn tiết kiệm.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Móng đơn lệch tâm một phương có biểu đồ áp lực là hình thang khi:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $e \le B/6$</label>
+<label><input type="radio" name="q1" value="b"> $e > B/6$</label>
+<label><input type="radio" name="q1" value="c"> $e = B$</label>
+<label><input type="radio" name="q1" value="d"> $e = 0$ mới đúng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trong lõi đáy móng thì q_min ≥ 0.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi bỏ cột chống ở giữa của móng đơn biên, hiện tượng xuất hiện ở móng là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> áp lực đều</label>
+<label><input type="radio" name="q2" value="b"> áp lực dương (đất bị kéo, móng bị nhổ)</label>
+<label><input type="radio" name="q2" value="c"> tăng khả năng chịu tải</label>
+<label><input type="radio" name="q2" value="d"> giảm mô men dầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mất cặp đối trọng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đà kiềng, khi bị đưa vào mô hình để cân bằng tải lệch tâm, phải được thiết kế như:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> tường gạch</label>
+<label><input type="radio" name="q3" value="b"> bản sàn</label>
+<label><input type="radio" name="q3" value="c"> dầm móng chịu mô men, có thép lớp trên</label>
+<label><input type="radio" name="q3" value="d"> cột ngắn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nó không còn chỉ đỡ tường nữa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Giới hạn thực hành cho móng đơn lệch tâm nhà phố là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> dùng cho nhà trên 10 tầng</label>
+<label><input type="radio" name="q4" value="b"> không bao giờ dùng</label>
+<label><input type="radio" name="q4" value="c"> chỉ dùng cho nhà thép</label>
+<label><input type="radio" name="q4" value="d"> dưới 3 tầng dùng được, từ 5 tầng nên dùng móng băng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Theo kinh nghiệm giảng viên.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.15" data-tol="0.005">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Độ lệch tâm $e$ (m) khi $Q = 300$ kN, $M = 45$ kN·m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e = 45/300 = 0{,}15$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.267" data-tol="0.002">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Móng $B = 1{,}6$ m. Giới hạn lõi $B/6$ (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}6/6 = 0{,}267$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="244.1" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Móng $1{,}6\times1{,}2$ m, $Q = 300$ kN, $M = 45$ kN·m. Áp lực lớn nhất $q_{max}$ (kPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q_{max} = 244{,}1$ kPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="357.1" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Móng $1{,}6\times1{,}2$ m, $Q = 300$ kN, $M = 100$ kN·m ($e > B/6$). Áp lực lớn nhất $q_{max} = 4Q/(3L(B-2e))$ (kPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q_{max} = 357{,}1$ kPa.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Lệch tâm $e = M/Q$; trong lõi ($e \le B/6$) áp lực hình thang $\dfrac{Q}{BL}(1 \pm 6e/B)$, ngoài lõi là tam giác $q_{max} = 4Q/(3L(B-2e))$.</li><li>Móng đơn lệch tâm phụ thuộc đà kiềng/dầm móng và cột chống: có mô men lớp trên và lực kéo ở cột chống cần kiểm tra thép.</li><li>Nhập 30–50% gió, thêm khối lượng nâng tầng nếu cần; đủ 100% gió làm móng suýt tách đất.</li><li>Dưới 3 tầng dùng được; từ 5 tầng trở lên nên dùng móng băng; không có hồ sơ địa chất thì cấu tạo dư cho an toàn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

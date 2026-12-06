@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thống kê khối lượng bê tông · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch08_thong_ke_bt.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thống kê, bản vẽ và làm việc nhóm · Bài 1</div>
+<h1>Bài 1. Thống kê khối lượng bê tông <span class="en">(Concrete quantity schedules)</span></h1>
+<p class="lead">Sau khi dựng xong cột, dầm, sàn, Revit tự cộng khối lượng bê tông cho bạn. Bài này hướng dẫn lập bảng thống kê (Schedule) và cách đọc, kiểm tra con số.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Schedule/Quantities, Material Takeoff và Sheet List.</li><li>Lập bảng thống kê cấu kiện với các thẻ Fields, Filter, Sorting/Grouping, Formatting, Appearance.</li><li>Tính và kiểm tra tay khối lượng bê tông cột, dầm, sàn.</li><li>Đọc Count, Volume và Grand totals của bảng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Chủ đầu tư hỏi: "Tầng 1 cần bao nhiêu mét khối bê tông để đặt hàng?" Nếu đo bằng tay trên bản vẽ, bạn phải đếm từng cột, nhân từng dầm. Trong mô hình Revit, mỗi cấu kiện đã mang sẵn tham số <i>Volume</i>; việc còn lại là gom chúng vào một bảng. Bảng này đọc thẳng từ mô hình, nên khi sửa dầm thì khối lượng tự cập nhật.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Schedule</div>
+<p><b>Bảng thống kê</b> <span class="en">(Schedule)</span> là một loại view dạng bảng, lấy dữ liệu từ các tham số của cấu kiện trong mô hình. Mở bằng <b class="menu">View ▸ Create ▸ Schedules ▸ Schedule/Quantities</b>; chọn một <b>hạng mục</b> <span class="en">(Category)</span> như Structural Columns, Structural Framing, Floors, Structural Foundations.</p>
+</div>
+<table>
+<tr><th>Loại bảng (View ▸ Schedules)</th><th>Dùng để</th><th>Ví dụ</th></tr>
+<tr><td>Schedule/Quantities</td><td>Thống kê cấu kiện, thống kê cốt thép</td><td>Số cột, thể tích dầm theo Type</td></tr>
+<tr><td>Material Takeoff</td><td>Thống kê theo vật liệu (kể cả các lớp của cấu kiện nhiều lớp)</td><td>Thể tích bê tông B20, thể tích lớp vữa</td></tr>
+<tr><td>Sheet List</td><td>Danh mục bản vẽ</td><td>Số hiệu và tên các sheet</td></tr>
+</table>
+<p>Hộp thoại <b>Schedule Properties</b> có các thẻ:</p>
+<table>
+<tr><th>Thẻ</th><th>Việc làm</th></tr>
+<tr><td>Fields</td><td>Chọn các trường đưa vào bảng (Family and Type, Count, Volume, Reference Level…); thêm trường tính toán bằng nút <i>fx</i></td></tr>
+<tr><td>Filter</td><td>Lọc đối tượng, ví dụ chỉ lấy dầm của một tầng</td></tr>
+<tr><td>Sorting/Grouping</td><td>Sắp xếp, nhóm; bật <i>Grand totals</i> để có hàng tổng; bỏ <i>Itemize every instance</i> để gộp các đối tượng cùng Type thành một dòng</td></tr>
+<tr><td>Formatting</td><td>Đổi tên cột (Heading), căn lề, ẩn trường (Hidden field), chọn <i>Calculate totals</i> cho cột Count, Volume</td></tr>
+<tr><td>Appearance</td><td>Viền ngoài, lưới, kiểu chữ tiêu đề và nội dung</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Công thức kiểm tra tay</div>
+<p>Cột, dầm: $V = b\cdot h\cdot L\cdot n$ (đổi $b, h$ sang mét). Sàn: $V = A\cdot t$ (diện tích nhân chiều dày). Tổng bê tông: $V = V_{\text{cột}} + V_{\text{dầm}} + V_{\text{sàn}}$.</p>
+</div>
+<p>Chiều dài dầm dùng để kiểm tra tay thường là chiều dài thông thủy giữa hai mặt cột, vì phần dầm nằm trong cột thuộc về cột (khi hai cấu kiện được nối hình học). Hãy thêm trường <i>Volume</i> vào bảng để đối chiếu thay vì suy đoán.</p>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b1_bang_dam.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b1_bang_dam.jpg" width="883" height="734" loading="lazy" alt="Bảng thống kê dầm tầng 2: mỗi dòng một dầm, có tiết diện, chiều dài, số lượng và thể tích (m³)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Bảng thống kê dầm tầng 2: mỗi dòng một dầm, có tiết diện, chiều dài, số lượng và thể tích (m³) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 3:55)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b1_appearance.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b1_appearance.jpg" width="1152" height="594" loading="lazy" alt="Hộp thoại Schedule Properties, thẻ Appearance: lưới, viền ngoài, hàng sọc và kiểu chữ tiêu đề, nội dung của bảng thống kê dầm" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Schedule Properties, thẻ Appearance: lưới, viền ngoài, hàng sọc và kiểu chữ tiêu đề, nội dung của bảng thống kê dầm <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 4:44)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b1_new_material_takeoff.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b1_new_material_takeoff.jpg" width="768" height="540" loading="lazy" alt="Hộp thoại New Material Takeoff: chọn Category cần thống kê (ví dụ Structural Columns, Structural Framing)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại New Material Takeoff: chọn Category cần thống kê (ví dụ Structural Columns, Structural Framing) <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=cry1FE67rjs&amp;t=71s" target="_blank" rel="noopener">Balkan Architect</a>, 1:11)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b1_fields_material_takeoff.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b1_fields_material_takeoff.jpg" width="1152" height="755" loading="lazy" alt="Hộp thoại Material Takeoff Properties: chọn các trường (Material: Volume, Area...) đưa sang danh sách Scheduled fields" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Material Takeoff Properties: chọn các trường (Material: Volume, Area...) đưa sang danh sách Scheduled fields <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=cry1FE67rjs&amp;t=112s" target="_blank" rel="noopener">Balkan Architect</a>, 1:52)</span></figcaption></figure>
+
+<h2>3. Khám phá: bảng thống kê mô phỏng</h2>
+<div data-widget="ch08_thong_ke_bt"  data-title="Bảng Structural Columns, Framing, Floors" data-try="chọn dòng C1, đổi số lượng n từ 8 sang 10 và xem Count, Volume cập nhật; đổi Sorting/Grouping sang &quot;Nhóm theo Category&quot; để thấy tổng phụ; tắt Grand totals; nhập hàm lượng thép 110 kg/m³ rồi so với Ví dụ 4."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lập bảng cột tầng 1</div>
+<p>Lập bảng thống kê cột của tầng 1 gồm: loại cột, số lượng, thể tích, có hàng tổng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li><b class="menu">View ▸ Create ▸ Schedules ▸ Schedule/Quantities</b>, chọn <b>Structural Columns</b>, đặt tên bảng, OK.</li><li>Thẻ <b>Fields</b>: thêm <i>Family and Type</i>, <i>Base Level</i>, <i>Count</i>, <i>Volume</i>.</li><li>Thẻ <b>Filter</b>: Base Level, equals, Tầng 1.</li><li>Thẻ <b>Sorting/Grouping</b>: sắp theo Family and Type; chọn <i>Grand totals</i>; bỏ <i>Itemize every instance</i>.</li><li>Thẻ <b>Formatting</b>: chọn cột Volume, bật <i>Calculate totals</i>; làm tương tự cho Count.</li><li>OK. Bảng hiện mỗi Type một dòng.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khối lượng bê tông cột</div>
+<p>Tầng 1 có 8 cột C1 220×220 và 4 cột C2 220×300, cao 3,6 m. Tính thể tích bê tông cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>C1: $8\cdot 0{,}22\cdot 0{,}22\cdot 3{,}6 = 1{,}394$ m³.</p><p>C2: $4\cdot 0{,}22\cdot 0{,}3\cdot 3{,}6 = 0{,}95$ m³.</p><p>Tổng cột: $\approx 2{,}34$ m³ (đúng hàng tổng của widget).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khối lượng bê tông dầm</div>
+<p>Dầm D1 220×400 gồm 6 dầm thông thủy 3,38 m, 3 dầm 3,98 m, 4 dầm 4,28 m và 4 dầm 2,78 m. Tính thể tích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng chiều dài: $6\cdot 3{,}38 + 3\cdot 3{,}98 + 4\cdot 4{,}28 + 4\cdot 2{,}78 = 60{,}46$ m (17 dầm).</p><p>$V = 0{,}22\cdot 0{,}4\cdot 60{,}46 \approx 5{,}32$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tổng bê tông và thép ước tính</div>
+<p>Sàn dày 120 mm phủ hình chữ nhật 11,4 × 7,5 m. Tính tổng bê tông của tầng (cột + dầm + sàn) và lượng thép ước tính nếu hàm lượng 120 kg/m³.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Sàn: $11{,}4\cdot 7{,}5\cdot 0{,}12 = 10{,}26$ m³.</p><p>Tổng: $2{,}34 + 5{,}32 + 10{,}26 \approx 17{,}92$ m³.</p><p>Thép ước tính: $17{,}92\cdot 120 \approx 2151$ kg. Đây chỉ là ước tính sơ bộ; khối lượng thép thật lấy từ bảng thống kê cốt thép (Bài 2).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dầm đặt tim-tim nhưng đã nối hình học với cột thì Volume nhỏ hơn b·h·(chiều dài tim); đừng nhân tay theo chiều dài tim rồi cho rằng Revit sai.</li><li>Quên bỏ <i>Itemize every instance</i> thì bảng liệt kê từng cấu kiện, mỗi dòng Count = 1.</li><li>Quên bật <i>Calculate totals</i> cho cột thì hàng Grand total để trống.</li><li>Lọc theo tầng phải đúng tên tham số: cột dùng Base Level, dầm dùng Reference Level.</li><li>Cấu kiện nằm ở phase hay workset khác vẫn có thể lọt vào bảng: luôn kiểm tra tổng bằng một phép tính tay.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào mở hộp thoại lập bảng thống kê cấu kiện?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> View ▸ Create ▸ Schedules ▸ Schedule/Quantities</label>
+<label><input type="radio" name="q1" value="b"> Annotate ▸ Tag ▸ Tag All</label>
+<label><input type="radio" name="q1" value="c"> Manage ▸ Project Parameters</label>
+<label><input type="radio" name="q1" value="d"> Insert ▸ Link Revit</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bảng thống kê là một loại view, nên lệnh nằm ở tab View.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thẻ nào của Schedule Properties dùng để chỉ lấy dầm của tầng 2?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Fields</label>
+<label><input type="radio" name="q2" value="b"> Filter</label>
+<label><input type="radio" name="q2" value="c"> Appearance</label>
+<label><input type="radio" name="q2" value="d"> Formatting</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Filter lọc đối tượng theo điều kiện, ví dụ Reference Level equals Tầng 2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn có hàng tổng ở cuối bảng, ta làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Bật Hidden field ở thẻ Formatting</label>
+<label><input type="radio" name="q3" value="b"> Bật Outline ở thẻ Appearance</label>
+<label><input type="radio" name="q3" value="c"> Bật Grand totals ở thẻ Sorting/Grouping và Calculate totals cho cột cần cộng</label>
+<label><input type="radio" name="q3" value="d"> Dùng Add Calculated Parameter ở thẻ Fields</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Grand totals tạo hàng tổng; Calculate totals chỉ định cột nào được cộng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Material Takeoff khác Schedule/Quantities ở điểm nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Chỉ thống kê được bản vẽ</label>
+<label><input type="radio" name="q4" value="b"> Chỉ dùng cho cốt thép</label>
+<label><input type="radio" name="q4" value="c"> Không có trường Volume</label>
+<label><input type="radio" name="q4" value="d"> Thống kê được theo vật liệu, kể cả từng lớp vật liệu của cấu kiện nhiều lớp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Material Takeoff làm việc ở mức vật liệu (Material).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.394" data-tol="0.002">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Thể tích bê tông của 8 cột C1 220×220 cao 3,6 m (m³, làm tròn 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8\cdot 0{,}22\cdot 0{,}22\cdot 3{,}6 \approx 1{,}394$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10.26" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn dày 120 mm, kích thước 11,4 × 7,5 m. Thể tích bê tông sàn (m³, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$11{,}4\cdot 7{,}5\cdot 0{,}12 = 10{,}26$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.32" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm D1 220×400 có tổng chiều dài thông thủy 60,46 m. Thể tích bê tông dầm (m³, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}22\cdot 0{,}4\cdot 60{,}46 \approx 5{,}32$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2151" data-tol="5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cả tầng có tổng bê tông 17,92 m³, hàm lượng thép ước tính 120 kg/m³. Khối lượng thép ước tính (kg, làm tròn đến hàng đơn vị)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$17{,}92\cdot 120 \approx 2151$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Schedule là view dạng bảng, lấy dữ liệu từ tham số cấu kiện nên tự cập nhật theo mô hình.</li><li>Năm thẻ: Fields, Filter, Sorting/Grouping, Formatting, Appearance; bật Grand totals và Calculate totals để có hàng tổng.</li><li>Kiểm tra bảng bằng phép tính tay: cột, dầm b·h·L·n; sàn A·t.</li><li>Material Takeoff dùng khi cần thống kê theo vật liệu; Sheet List là danh mục bản vẽ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

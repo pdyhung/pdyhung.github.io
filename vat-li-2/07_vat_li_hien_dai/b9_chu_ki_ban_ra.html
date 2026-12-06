@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chu kì bán rã · Vật lí 2 (đại số)</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch07_ban_ra.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Vật lí hiện đại · Bài 9</div>
+<h1>Bài 9. Chu kì bán rã <span class="en">(Half-life)</span></h1>
+<p class="lead">Không ai biết khi nào một hạt nhân cụ thể sẽ phân rã, nhưng với hàng triệu tỉ hạt nhân thì ta tiên đoán rất chính xác lúc nào còn một nửa. Quy luật thống kê đó cho phép đo tuổi của xương cổ, của đá, của nền văn minh cách ta hàng nghìn năm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích tính ngẫu nhiên của phân rã và ý nghĩa của chu kì bán rã $T_{1/2}$.</li><li>Dùng $N = N_0(1/2)^{t/T}$, $\lambda = \ln 2/T$ và $N = N_0e^{-\lambda t}$ để tính số hạt nhân còn lại.</li><li>Tính độ phóng xạ $H = \lambda N$ (đơn vị Bq) và đọc đồ thị $N$–$t$.</li><li>Áp dụng chu kì bán rã của cacbon-14 để xác định niên đại mẫu vật.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Gieo $200$ đồng xu rồi bỏ những đồng xu ngửa; gieo tiếp số còn lại, lặp lại. Mỗi lượt khoảng một nửa số đồng xu bị loại, dù bạn không thể đoán đồng xu cụ thể nào sẽ bị loại. Phân rã phóng xạ có cùng bản chất thống kê. Hãy dự đoán còn bao nhiêu đồng xu sau $3$ lượt.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Phân rã là quá trình ngẫu nhiên</h3>
+<p>Một hạt nhân phóng xạ không "già đi": xác suất nó phân rã trong một giây tới là như nhau dù nó mới hình thành hay đã tồn tại hàng tỉ năm. Ta không thể biết khi nào một hạt nhân cụ thể phân rã, nhưng với số rất lớn hạt nhân, tỉ lệ phân rã tuân theo quy luật thống kê chính xác. Số hạt nhân càng ít thì sai lệch ngẫu nhiên (so với lí thuyết) càng lớn, cỡ $\sqrt N$.</p>
+
+<h3>2.2. Chu kì bán rã</h3>
+<p><b>Chu kì bán rã</b> <span class="en">(half-life)</span> $T$ (hay $T_{1/2}$) là khoảng thời gian để một nửa số hạt nhân của một mẫu phóng xạ phân rã. Sau mỗi khoảng $T$, số hạt nhân chưa phân rã giảm một nửa: $N_0 \to N_0/2 \to N_0/4 \to N_0/8 \to \dots$. $T$ khác nhau rất lớn tùy hạt nhân (từ phần triệu giây đến hàng tỉ năm) nhưng không đổi với mỗi hạt nhân.</p>
+<div class="box dinh-ly">
+<div class="box-title">Định luật phân rã phóng xạ</div>
+<p>$$N = N_0\left(\dfrac{1}{2}\right)^{t/T}$$</p><p>$N_0$ là số hạt nhân ban đầu, $N$ là số hạt nhân còn lại sau thời gian $t$. Khối lượng chất phóng xạ còn lại và độ phóng xạ cũng giảm theo cùng quy luật.</p>
+</div>
+<table>
+<tr><th>$t/T$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$10$</th></tr>
+<tr><td>$N/N_0$</td><td>$1$</td><td>$1/2$</td><td>$1/4$</td><td>$1/8$</td><td>$1/16$</td><td>$1/32$</td><td>$1/1024 \approx 0{,}1\%$</td></tr>
+</table>
+
+<h3>2.3. Hằng số phóng xạ và dạng mũ</h3>
+<p>Có thể viết cùng quy luật bằng hàm mũ cơ số $e$:</p>
+<div class="box dinh-nghia">
+<div class="box-title">Hằng số phóng xạ</div>
+<p>$$N = N_0e^{-\lambda t},\qquad \lambda = \dfrac{\ln 2}{T} \approx \dfrac{0{,}693}{T}$$</p><p><b>Hằng số phóng xạ</b> <span class="en">(decay constant)</span> $\lambda$ (đơn vị $\text{s}^{-1}$) là xác suất phân rã của một hạt nhân trong một đơn vị thời gian. Chu kì càng dài thì $\lambda$ càng nhỏ. Hai biểu thức tương đương vì $(1/2)^{t/T} = e^{-t\ln 2/T}$.</p>
+</div>
+
+<h3>2.4. Độ phóng xạ</h3>
+<p><b>Độ phóng xạ</b> <span class="en">(activity)</span> $H$ là số phân rã mỗi giây của mẫu; đơn vị <b>becơren</b> <span class="en">(becquerel)</span> (Bq): $1$ Bq $= 1$ phân rã/s. Đơn vị cũ curie: $1\ \text{Ci} = 3{,}7\cdot 10^{10}$ Bq.</p>
+<div class="box dinh-ly">
+<div class="box-title">Độ phóng xạ</div>
+<p>$$H = \lambda N = H_0e^{-\lambda t} = H_0\left(\dfrac{1}{2}\right)^{t/T},\qquad H_0 = \lambda N_0$$</p>
+</div>
+<p>Độ phóng xạ giảm theo cùng quy luật và cùng chu kì như số hạt nhân.</p>
+
+<h3>2.5. Đồ thị N–t</h3>
+<p>Đồ thị $N(t)$ là đường cong giảm dần (hàm mũ giảm): bắt đầu từ $N_0$ tại $t = 0$, cắt $N_0/2$ tại $t = T$, $N_0/4$ tại $t = 2T$…; độ dốc (tức độ phóng xạ) nhỏ dần và đồ thị tiến tiệm cận trục hoành, không bao giờ chạm $0$ ở thời gian hữu hạn. Đồ thị mô phỏng ngẫu nhiên dao động quanh đường lí thuyết.</p>
+
+<h3>2.6. Xác định niên đại bằng cacbon-14</h3>
+<p>Tia vũ trụ tạo ra $^{14}\text{C}$ (phóng xạ $\beta^-$, $T = 5730$ năm) trong khí quyển nên tỉ lệ $^{14}\text{C}/^{12}\text{C}$ trong $\text{CO}_2$ gần như không đổi. Thực vật và động vật còn sống hấp thụ cacbon nên giữ tỉ lệ đó. Khi sinh vật chết, $^{14}\text{C}$ không được bổ sung nên giảm theo định luật phân rã. Đo tỉ lệ $N/N_0$ còn lại, tìm tuổi:
+$$t = T\log_2\dfrac{N_0}{N} = \dfrac{1}{\lambda}\ln\dfrac{N_0}{N}$$
+Phương pháp dùng được cho mẫu từ vài trăm đến khoảng $50\,000$ năm; xa hơn thì lượng $^{14}\text{C}$ còn lại quá nhỏ, phải dùng đồng vị chu kì dài hơn (urani – chì…).</p>
+
+<h2>3. Khám phá: mẫu hạt nhân phân rã</h2>
+<div data-widget="ch07_ban_ra"  data-title="Mẫu $N_0$ hạt nhân và đồ thị $N(t)$" data-try="giữ $T = 5{,}0$ s, $N_0 = 200$, $t = 10$ s (khớp Ví dụ 1) và đọc $N$ lí thuyết, $H$; bấm ▶ xem các chấm xám dần. Bấm &quot;Mẫu ngẫu nhiên mới&quot; và so $N$ mô phỏng với $N$ lí thuyết. Giảm $N_0$ xuống $40$: sai lệch tương đối lớn hơn."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Số hạt nhân còn lại và độ phóng xạ</div>
+<p>Mẫu có $N_0 = 200$ hạt nhân, $T = 5{,}0$ s. Tính hằng số phóng xạ, số hạt nhân còn lại sau $10$ s và độ phóng xạ lúc đó.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\lambda = \ln 2/T = 0{,}693/5{,}0 = 0{,}1386\ \text{s}^{-1}$.</p>
+<p>$t/T = 10/5{,}0 = 2$ nên $N = 200\cdot(1/2)^2 = 50$ hạt nhân.</p>
+<p>$H = \lambda N = 0{,}1386\cdot 50 = 6{,}93$ Bq. Đây là các số đo lí thuyết ban đầu của minh họa; số đếm mô phỏng dao động quanh $50$ (cỡ $\sqrt{50} \approx 7$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thời gian không là bội của chu kì</div>
+<p>Với mẫu ở Ví dụ 1, còn bao nhiêu hạt nhân sau $12$ s? Chiếm bao nhiêu phần trăm?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$t/T = 12/5{,}0 = 2{,}4$, $N = 200\cdot(1/2)^{2{,}4} = 37{,}9$ hạt nhân, tức $18{,}9\%$ số ban đầu (giữa $25\%$ ở $2T$ và $12{,}5\%$ ở $3T$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Độ phóng xạ của iốt-131</div>
+<p>Một mẫu chứa $1{,}0\ \mu\text{g}$ $^{131}\text{I}$ ($T = 8{,}02$ ngày, khối lượng mol $131$ g/mol). Tính độ phóng xạ ban đầu và sau $24{,}06$ ngày.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N_0 = \dfrac{1{,}0\cdot 10^{-6}}{131}\cdot 6{,}02\cdot 10^{23} = 4{,}6\cdot 10^{15}$.</p>
+<p>$\lambda = 0{,}693/(8{,}02\cdot 86400\ \text{s}) = 1\cdot 10^{-6}\ \text{s}^{-1}$, nên $H_0 = \lambda N_0 = 4{,}6\cdot 10^{9}$ Bq $= 4{,}6$ GBq.</p>
+<p>$24{,}06$ ngày $= 3T$ nên $H = H_0/8 = 0{,}57$ GBq.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Xác định niên đại bằng cacbon-14</div>
+<p>Một mẫu gỗ cổ còn $25\%$ lượng $^{14}\text{C}$ so với gỗ sống. (a) Tuổi mẫu? (b) Nếu còn $30\%$ thì tuổi bao nhiêu? ($T = 5730$ năm)</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $N/N_0 = 1/4 = (1/2)^2$ nên $t = 2T = 11460$ năm.</p>
+<p>(b) $t = T\log_2(N_0/N) = 5730\cdot\log_2(1/0{,}30) = 5730\cdot 1{,}737 = 9953$ năm. Tương đương $t = \dfrac{1}{\lambda}\ln\dfrac{1}{0{,}30}$ với $\lambda = 0{,}693/5730 = 1{,}21\cdot 10^{-4}\ \text{năm}^{-1}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Dùng dạng mũ cho đồng vị y tế</div>
+<p>Technetium-99m ($T = 6{,}01$ h) có độ phóng xạ ban đầu $740$ MBq. Còn bao nhiêu phần trăm và độ phóng xạ là bao nhiêu sau $24$ h?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\lambda = 0{,}693/6{,}01 = 0{,}1153\ \text{h}^{-1}$, $\lambda t = 2{,}768$.</p>
+<p>$N/N_0 = e^{-\lambda t} = 0{,}0628 = 6{,}28\%$ và $H = 740\cdot 0{,}0628 = 46{,}5$ MBq. Chỉ sau một ngày, hầu như toàn bộ lượng đồng vị đã phân rã, nên bệnh nhân chịu bức xạ trong thời gian ngắn.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Sau hai chu kì còn $\dfrac{1}{4}$ chứ <b>không</b> phải $0$: $N$ giảm theo cấp số nhân, không tuyến tính.</li><li>$t$ và $T$ phải cùng đơn vị (giây, giờ, năm). $\lambda = \ln 2/T$ cũng phải đổi đơn vị theo đó khi tính $H$ bằng Bq ($T$ ra giây).</li><li>Chu kì bán rã không phụ thuộc lượng chất, nhiệt độ, áp suất hay hóa trị; nó là hằng số của hạt nhân.</li><li>Tính chất ngẫu nhiên: với mẫu nhỏ, số liệu thực sai khác lí thuyết là bình thường; quy luật $N_0(1/2)^{t/T}$ chỉ đúng chính xác cho số hạt rất lớn.</li><li>Độ phóng xạ $H$ không phải số hạt nhân: Bq là số phân rã trên giây.</li><li>Cacbon-14 chỉ dùng cho vật liệu từng sống (gỗ, xương, vải), không dùng được cho đá.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phát biểu đúng về sự phân rã của một hạt nhân phóng xạ cụ thể là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> biết chắc nó phân rã sau đúng một chu kì</label>
+<label><input type="radio" name="q1" value="b"> xác suất phân rã trong mỗi đơn vị thời gian là cố định, không đoán được lúc nào</label>
+<label><input type="radio" name="q1" value="c"> phân rã nhanh hơn khi nhiệt độ tăng</label>
+<label><input type="radio" name="q1" value="d"> chỉ phân rã khi bị chiếu bức xạ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phân rã ngẫu nhiên, mỗi hạt nhân có xác suất phân rã $\lambda$ trên giây.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Sau ba chu kì bán rã, phần hạt nhân còn lại là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $1/3$</label>
+<label><input type="radio" name="q2" value="b"> $1/6$</label>
+<label><input type="radio" name="q2" value="c"> $1/8$</label>
+<label><input type="radio" name="q2" value="d"> $0$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$(1/2)^3 = 1/8$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.015">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Iốt-131 có $T = 8{,}02$ ngày. Tính hằng số phóng xạ theo đơn vị $10^{-6}\ \text{s}^{-1}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lambda = 0{,}693/(8{,}02\cdot 86400) = 1\cdot 10^{-6}\ \text{s}^{-1}$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="100" data-tol="1.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mẫu có $800$ hạt nhân phóng xạ với $T = 4$ ngày. Sau $12$ ngày còn bao nhiêu hạt nhân chưa phân rã?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$t/T = 3$, $N = 800/2^3 = 100$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>$1$ becơren (Bq) là</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> một phân rã trong một phút</label>
+<label><input type="radio" name="q5" value="b"> một phân rã trong một giây</label>
+<label><input type="radio" name="q5" value="c"> một gam chất phóng xạ</label>
+<label><input type="radio" name="q5" value="d"> một hạt nhân</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$1\ \text{Bq} = 1$ phân rã/s.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7575" data-tol="110">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Một mẫu gỗ còn $40\%$ lượng cacbon-14 so với gỗ sống ($T = 5730$ năm). Tuổi của nó bằng bao nhiêu năm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$t = T\log_2(1/0{,}40) = 5730\cdot 1{,}322 = 7575$ năm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="385.1" data-tol="5.8">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mẫu có $2{,}0\cdot 10^{12}$ hạt nhân phóng xạ với $T = 1{,}0$ h. Tính độ phóng xạ ban đầu theo MBq.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lambda = 0{,}693/3600 = 1{,}925\cdot 10^{-4}\ \text{s}^{-1}$, $H = \lambda N = 385{,}1\cdot 10^{6}$ Bq $= 385{,}1$ MBq.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Trên đồ thị $N$ theo $t$ của một mẫu phóng xạ, điều nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $N$ giảm tuyến tính và bằng $0$ tại $t = 2T$</label>
+<label><input type="radio" name="q8" value="b"> $N$ bằng $N_0/2$ tại $t = T$ và đường cong thoải dần về trục hoành</label>
+<label><input type="radio" name="q8" value="c"> $N$ tăng nếu mẫu lớn</label>
+<label><input type="radio" name="q8" value="d"> đường cong cắt trục hoành tại $t = T$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đồ thị hàm mũ giảm: $N(T) = N_0/2$, $N(2T) = N_0/4$…, tiến tới $0$ nhưng không bằng $0$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Phân rã là ngẫu nhiên; với số hạt rất lớn, số hạt còn lại tuân theo $N = N_0(1/2)^{t/T} = N_0e^{-\lambda t}$, $\lambda = \ln 2/T$.</li><li>Chu kì bán rã $T$ là thời gian để một nửa số hạt nhân phân rã; sau $n$ chu kì còn $1/2^n$.</li><li>Độ phóng xạ $H = \lambda N$ đo bằng Bq (phân rã/s), cũng giảm theo chu kì $T$; đồ thị $N$–$t$ là hàm mũ giảm.</li><li>Cacbon-14 ($T = 5730$ năm) cho phép tính tuổi vật liệu hữu cơ: $t = T\log_2(N_0/N)$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

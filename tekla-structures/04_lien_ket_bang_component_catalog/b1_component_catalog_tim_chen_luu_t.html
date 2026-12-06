@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component catalog: tìm, chèn, lưu thuộc tính · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch04_catalog.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Liên kết bằng Component catalog · Bài 1</div>
+<h1>Bài 1. Component catalog: tìm, chèn, lưu thuộc tính <span class="en">(The component catalog: find, insert, save)</span></h1>
+<p class="lead">Bản vẽ BT-01 có bốn chi tiết liên kết: chân cột H300, chân cột H350, dầm vào cánh cột, dầm vào bụng cột. Vẽ tay từng bản mã, từng lỗ bu lông cho hàng chục nút thì rất lâu; Tekla có sẵn hàng trăm liên kết tự động trong Component catalog. Bài này dạy cách tìm đúng liên kết, chèn, chỉnh và lưu thuộc tính.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mở Component catalog bằng <kbd>Ctrl</kbd>+<kbd>F</kbd>, dùng ô Search và chọn liên kết giống bản vẽ nhất.</li><li>Chèn liên kết đúng thứ tự chọn phần tử chính (main part) rồi phần tử phụ (secondary part); mở lại để chỉnh; lưu bằng Save as theo quy ước "số hiệu-tiết diện".</li><li>Phân biệt hai chế độ chọn Select components và Select objects in components; dùng phím D đo khoảng cách bu lông.</li><li>Tính đường kính lỗ từ bu lông + tolerance và hai khoảng cách tối thiểu 1,5d, 2,5d.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Chi tiết "BEAM TO COLUMN (FLANGE)" trong BT-01 gồm một bản mã PL-140X260X10, 6 lỗ Ø22 và dầm H-250 cắt đúng đầu. Nếu vẽ tay: dựng tấm, đặt lỗ, hàn, cắt đầu dầm, rồi làm lại y hệt ở mọi nút của khung. Nhưng chi tiết này cũng là một liên kết rất phổ biến, và Tekla đã có sẵn nó dưới dạng một <i>thành phần tự động</i> nhận vài con số rồi tự dựng mọi thứ.</p>
+<p>Câu hỏi gợi mở: <i>trong hàng trăm liên kết của catalog, làm sao biết liên kết nào dùng cho chi tiết bản vẽ của mình, và sửa nó ra sao cho khớp từng milimét?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Component catalog</div>
+<p><b>Danh mục liên kết</b> <span class="en">(Component catalog)</span> (tên hộp thoại: <b>Applications &amp; components</b> <span class="en">(Applications &amp; components)</span>) là nơi chứa mọi liên kết, chi tiết và plug-in của Tekla. Mở bằng <kbd>Ctrl</kbd>+<kbd>F</kbd>. Bấm biểu tượng ở góc bảng để hiện danh sách dạng cây, mở nhánh <b>Steel</b> sẽ thấy rất nhiều loại liên kết thép. Phía trên có ô <b>Search</b>: gõ "base plate" ra các liên kết chân cột, gõ "beam to column" ra các liên kết dầm vào cột.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Component (liên kết)</div>
+<p><b>Liên kết</b> <span class="en">(component / connection)</span> là một nhóm đối tượng (bản mã, bu lông, đường hàn, các mặt cắt ở đầu dầm…) do Tekla tạo ra theo tham số và được <b>giữ liên hệ</b> với các phần tử mà nó nối. Dời cột hoặc đổi tiết diện dầm thì liên kết tự dựng lại; mở hộp thoại, đổi số, bấm Modify thì cả liên kết đổi theo. Trên mô hình, mỗi liên kết có một biểu tượng <b>hình nón màu xanh</b> <span class="en">(component symbol)</span>.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Quy trình dùng liên kết thư viện (5 bước)</div>
+<ol>
+<li><b>Tìm</b> liên kết giống nhất với chi tiết bản vẽ (Ctrl+F, ô Search, xem hình trong hộp thoại).</li>
+<li><b>Chèn</b>: bấm vào liên kết trong catalog, rồi bấm chọn phần tử chính, sau đó phần tử phụ.</li>
+<li><b>Chỉnh</b> các tab (Picture, Plate, Parts, Bolts…) cho đúng từng số trên bản vẽ; Modify.</li>
+<li><b>Lưu</b> bằng Save as với tên "số hiệu-tiết diện" (ví dụ <code>1042-H300</code>) để dùng lại cho dự án khác.</li>
+<li><b>Sao chép</b> nhanh sang các nút còn lại (lệnh O, Apply — Bài 5).</li>
+</ol>
+<p>Không có liên kết nào giống 100%: chọn liên kết gần nhất rồi sửa thông số. Chỉ khi thư viện không có chi tiết nào hợp mới làm thủ công (Chương 5).</p>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b1_catalog_cay.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/b1_catalog_cay.jpg" alt="Bảng Applications &amp; components (Ctrl+F) với danh sách liên kết dạng cây: Steel, Steel-Specialized, Applications... Khung bên trái là model BT-01 đang mở." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bảng Applications &amp; components (Ctrl+F) với danh sách liên kết dạng cây: Steel, Steel-Specialized, Applications... Khung bên trái là model BT-01 đang mở. <span style="opacity:.75">(Ảnh: video buổi 3, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b1_catalog_tim.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/b1_catalog_tim.jpg" alt="Gõ base vào ô Search: catalog liệt kê Base plate (1004), Base plate (1042), Base plate (1053)... Chân cột H300 ở giữa khung đang chờ chèn liên kết." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Gõ base vào ô Search: catalog liệt kê Base plate (1004), Base plate (1042), Base plate (1053)... Chân cột H300 ở giữa khung đang chờ chèn liên kết. <span style="opacity:.75">(Ảnh: video buổi 3, khóa RDS04)</span></figcaption></figure>
+<h3>Thứ tự chọn phần tử: main part, secondary part</h3>
+<p>Liên kết nối ít nhất hai phần tử. Phần tử đầu tiên bấm vào là <b>phần tử chính</b> <span class="en">(main part / primary)</span> — phần tử <b>đỡ</b> (cột; dầm chính đi liền qua). Phần tử bấm sau là <b>phần tử phụ</b> <span class="en">(secondary part)</span> — phần tử <b>được đỡ</b> (dầm bắt vào cột, dầm phụ bắt vào dầm chính). Bấm ngược thứ tự thì liên kết lệch chiều hoặc không tạo được. Riêng chân cột 1042 chỉ cần chọn cột.</p>
+<h3>Các tab trong hộp thoại liên kết</h3>
+<table>
+<tr><th>Tab</th><th>Nội dung</th><th>Ví dụ trong BT-01</th></tr>
+<tr><td>Picture</td><td>Hình minh họa; các ô số nằm cạnh mũi tên kích thước (như dim trong AutoCAD) — vị trí đặt bản mã</td><td>Mép cột → mép bản đế: 30</td></tr>
+<tr><td>Plate / Parts</td><td>Bề dày, bề rộng, chiều cao bản mã; Name; Material; vát góc</td><td>Dày 16, Name P16-1, SS400</td></tr>
+<tr><td>Parameters</td><td>Tùy chọn riêng của từng liên kết (vát tròn / vát nhọn, kiểu bản mã…)</td><td>Chamfer 10</td></tr>
+<tr><td>Stiffener</td><td>Sườn tăng cứng (trên, dưới; mặt gần, mặt xa)</td><td>Sườn của liên kết 187</td></tr>
+<tr><td>Bolts</td><td>Cấp bền, đường kính, tolerance, số lượng, khoảng cách, khoảng cách tới mép</td><td>M20, 8.8XOX, tolerance 2</td></tr>
+<tr><td>Anchor rod</td><td>Bu lông neo (chỉ có ở chân cột)</td><td>Chiều dài 400, uốn móc</td></tr>
+</table>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b1_hop_thoai_1042.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/b1_hop_thoai_1042.jpg" alt="Hộp thoại Base plate (1042) ở tab Picture: các tab Picture, Parts, Parameters, General, Anchor rods, Extra plates, Bolts, Analysis. Giảng viên đang gõ tên 1042-H300 vào ô Save as; các ô kích thước ở tab Picture lúc này còn trống." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Base plate (1042) ở tab Picture: các tab Picture, Parts, Parameters, General, Anchor rods, Extra plates, Bolts, Analysis. Giảng viên đang gõ tên 1042-H300 vào ô Save as; các ô kích thước ở tab Picture lúc này còn trống. <span style="opacity:.75">(Ảnh: video buổi 3, khóa RDS04)</span></figcaption></figure>
+<h3>Các nút ở đầu và cuối hộp thoại</h3>
+<table>
+<tr><th>Nút</th><th>Tác dụng</th></tr>
+<tr><td>Save as + Save</td><td>Gõ tên vào ô cạnh Save as, bấm Save: ghi bộ thuộc tính thành tệp để Load lại về sau</td></tr>
+<tr><td>Modify</td><td>Áp dụng giá trị hiện tại lên liên kết <b>đang chọn</b> trong mô hình</td></tr>
+<tr><td>Apply</td><td>Giữ các giá trị làm thuộc tính của lần chèn kế tiếp</td></tr>
+<tr><td>OK</td><td>Đóng hộp thoại, giữ giá trị</td></tr>
+<tr><td>Alt+M, Alt+A, Alt+O</td><td>Chọn Modify, Apply, OK bằng bàn phím khi màn hình nhỏ làm hộp thoại bị che mất hàng nút dưới (chữ cái gạch chân)</td></tr>
+</table>
+<p>Trình tự thường dùng sau khi nhập số: <b>Modify → Save → Apply → OK</b>. Những giá trị đã Apply/OK được nhớ làm mặc định: lần sau chèn cùng loại liên kết, thuộc tính tự lấy lại (cách sao chép liên kết thứ nhất, nhưng dễ quên đã đổi gì).</p>
+<h3>Hai chế độ chọn: Select components và Select objects in components</h3>
+<p>Hai nút nằm cạnh nhau trên thanh Selection switches. <b>Chọn liên kết</b> <span class="en">(Select components)</span> (biểu tượng tam giác trắng nền xanh): bấm vào là chọn <b>cả liên kết</b> (bản mã, bu lông, hàn, bu lông neo…), nhấp đúp mở thuộc tính liên kết. <b>Chọn đối tượng trong liên kết</b> <span class="en">(Select objects in components)</span>: chọn được <b>từng bản mã, từng nhóm lỗ bu lông, từng mối hàn</b> riêng lẻ. Theo bảng lệnh tắt của khóa: <kbd>Q</kbd> = Select components, <kbd>E</kbd> = Select objects in components. Chọn xong việc cần chế độ nào, trả về Select components để lần sau bấm vào liên kết là chọn đủ.</p>
+<h3>Cấu hình hiển thị và phím nhìn</h3>
+<p><kbd>Ctrl</kbd>+<kbd>2</kbd> chuyển sang nhìn xuyên (shaded wireframe) để bắt điểm dễ. <kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>Ctrl</kbd>+<kbd>4</kbd> đổi cách thể hiện các <b>part</b> vẽ trực tiếp bằng lệnh Tekla; <kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>Shift</kbd>+<kbd>4</kbd> đổi cách thể hiện các thành phần <b>nằm trong component</b>. Khi bản mã hoặc bu lông "biến mất", thử cả hai nhóm phím.</p>
+<h3>Bu lông: lỗ và khoảng cách tối thiểu</h3>
+<p>Xưởng chế tạo chỉ cần biết <b>đường kính lỗ</b>. Đường kính lỗ = đường kính bu lông + <b>độ rơ</b> <span class="en">(tolerance)</span>: bu lông M24 với tolerance 2 cho lỗ Ø26; M20 cho lỗ Ø22. Lỗ phải rộng hơn bu lông thì mới lắp được; lỗ 24 mà bu lông 24 thì khít, phải mài mới lắp. Theo TCVN 5575:2012, khoảng cách từ tim bu lông đến mép bản mã tối thiểu <b>1,5d</b> và giữa hai tim bu lông tối thiểu <b>2,5d</b> ($d$ là đường kính bu lông). Nên đặt sát mức tối thiểu để bu lông làm việc hết khả năng; thực tế người thiết kế thường cho giá trị lớn hơn.</p>
+<div class="box dinh-ly">
+<div class="box-title">Hai ngưỡng tối thiểu</div>
+<p>$$e_{\min} = 1{,}5\,d \qquad s_{\min} = 2{,}5\,d \qquad \varnothing_{\text{lỗ}} = d + \text{tolerance}$$</p>
+</div>
+<p>Cấp bền: bu lông chân cột chủ yếu chịu kéo (nhổ), thường dùng cấp thấp 5.6 hoặc 6.6; bu lông liên kết dầm chịu cắt lớn nên dùng bu lông cường độ cao 8.8. Tên trong danh mục bu lông của khóa viết là <code>8.8XOX</code>; chọn đúng như vậy. Vật liệu bản mã luôn viết đúng <code>SS400</code> (chữ in hoa, không có "SS100"); nhập sai thì phải sửa từng chi tiết.</p>
+
+<h2>3. Khám phá: tìm và chọn liên kết trong catalog</h2>
+<div data-widget="ch04_catalog"  data-title="Component catalog thu nhỏ" data-try="đổi từ khóa trong ô Search (base plate, beam to column, beam to beam), bấm một liên kết trong danh sách để xem thứ tự click và tên Save as; gõ đường kính bu lông d và tolerance để xem đường kính lỗ, khoảng cách tối thiểu 1,5d và 2,5d."></div>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tìm và chèn liên kết chân cột cho cột H300</div>
+<p>Chân cột H300 của BT-01 có bản đế PL-180X360X16 và 4 lỗ. Tìm liên kết phù hợp trong catalog và chèn vào cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Bấm <kbd>Ctrl</kbd>+<kbd>F</kbd> mở <b>Applications &amp; components</b>; mở nhánh <b>Steel</b> (hoặc bấm biểu tượng danh sách ở góc bảng).</li>
+<li>Gõ <code>base plate</code> vào ô Search: hiện các liên kết chân cột. So hình trong từng liên kết với chi tiết "DETAIL BASE PLATE H-300": bản đế chữ nhật, 4 bu lông ở bốn góc. Liên kết <b>1042</b> khớp nhất.</li>
+<li>Bấm <kbd>Ctrl</kbd>+<kbd>2</kbd> để nhìn xuyên cho dễ bắt điểm.</li>
+<li>Bấm vào <b>1042</b>, bấm vào cột H300 cần làm chân. Lần đầu có thể chưa thấy bu lông; các tab Bolts và Anchor rod sẽ chỉnh ở Bài 2.</li>
+<li>Ở chân cột xuất hiện biểu tượng nón xanh: liên kết đã được tạo.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mở liên kết để chỉnh và lưu thuộc tính</div>
+<p>Mở liên kết vừa chèn, lưu thành bộ thuộc tính dùng lại được.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Bấm vào nón xanh, hoặc nhấp đúp trực tiếp vào liên kết để mở hộp thoại thuộc tính.</li>
+<li>Chỉnh các tab theo bản vẽ (Bài 2). Với chân cột H300, bản mã Name = <code>P16-1</code>, Material = <code>SS400</code>.</li>
+<li>Gõ <code>1042-H300</code> vào ô cạnh <b>Save as</b> (quy ước "tên component – tên tiết diện"), bấm <b>Save</b>.</li>
+<li>Bấm <b>Modify → Apply → OK</b>. Nếu bị che mất hàng nút: <kbd>Alt</kbd>+<kbd>M</kbd>, <kbd>Alt</kbd>+<kbd>A</kbd>, <kbd>Alt</kbd>+<kbd>O</kbd>.</li>
+<li>Lần sau gặp cột H300, mở 1042, Load <code>1042-H300</code> là có lại toàn bộ số liệu.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Gán phím D cho lệnh Measure bolt spacing và kiểm tra khoảng cách bu lông</div>
+<p>Đo lại bu lông vừa nhập để đối chiếu bản vẽ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Vào <b class="menu">File ▸ Settings ▸ Keyboard shortcuts</b>. Ở ô tìm gõ <code>bolt</code> hoặc <code>measure bolt spacing</code>, chọn lệnh <b>Measure bolt spacing</b>.</li>
+<li>Xóa phím cũ (nếu có), bấm vào ô Shortcut, nhấn <kbd>D</kbd>. (Phím D là theo bảng lệnh tắt của khóa; không phải mặc định của Tekla.)</li>
+<li>Chuyển sang chế độ <b>Select objects in components</b> (<kbd>E</kbd>).</li>
+<li>Nhấn <kbd>D</kbd>, bấm nhóm lỗ bu lông, rồi bấm bản mã (hoặc tiết diện cột): hiện khoảng cách tim–tim và tim–mép. Đối chiếu bản vẽ.</li>
+<li>Đúng thì trả về <b>Select components</b> (<kbd>Q</kbd>).</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Lỗ và khoảng cách tối thiểu</div>
+<p>Tính đường kính lỗ, khoảng cách tim–mép tối thiểu và tim–tim tối thiểu cho bu lông M24 (tolerance 2) của chân cột và M20 (tolerance 2) của liên kết dầm. Bản mã chứa 2 bu lông M24 theo một phương cần dài ít nhất bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>M24: lỗ $24 + 2 = 26$ mm; $e_{\min} = 1{,}5 \cdot 24 = 36$ mm; $s_{\min} = 2{,}5 \cdot 24 = 60$ mm.</p>
+<p>M20: lỗ $20 + 2 = 22$ mm; $e_{\min} = 30$ mm; $s_{\min} = 50$ mm.</p>
+<p>Bản mã có 2 bu lông M24 theo một phương: $2 \cdot 36 + 60 = 132$ mm (hai mép và một khoảng giữa). Bản mã BT-01 dài 360 mm nên còn dư rất nhiều.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Chọn liên kết cho chi tiết "BEAM TO COLUMN (WEB)"</div>
+<p>Bản vẽ BT-01 có chi tiết dầm H-250 bắt vào bụng cột bằng bản mã PL-10, 3 lỗ Ø22 và sườn PL-8 hai bên bụng cột. Gõ từ khóa nào và nên chọn liên kết nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Gõ <code>beam to column</code>: hiện nhiều liên kết, trong đó 144 (end plate, bản mã hàn vào đầu dầm, bắt vào <i>cánh</i> cột) và 187 (bản mã hàn vào cột, dầm bắt vào <i>bụng</i> cột, có sườn tăng cứng). Chi tiết có sườn ở hai phía bụng cột và bắt vào bụng nên chọn <b>187</b>. Bấm 187, bấm cột rồi bấm dầm. Số liệu chi tiết ở Bài 4.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Chọn <b>sai thứ tự</b> (dầm trước, cột sau) → liên kết lệch hoặc không tạo ra. Nhớ: phần tử đỡ trước, phần tử được đỡ sau.</li>
+<li>Nhập sai tên vật liệu (SS100, ss400) → sửa rất lâu vì phải sửa từng chi tiết. Gõ đúng <code>SS400</code>.</li>
+<li>Không thấy bu lông/bản mã: thử <kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>Shift</kbd>+<kbd>4</kbd> và <kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>Ctrl</kbd>+<kbd>4</kbd>; kiểm tra tab Bolts đã chọn "có bu lông"; xem Modify đã bấm chưa.</li>
+<li>Nhấn D mà không đo được: đang ở Select components; chuyển sang Select objects in components.</li>
+<li>Màn hình nhỏ che hàng nút Modify/Apply/OK → dùng Alt+M/A/O.</li>
+<li>Bấm chuột vào mô hình mà không chọn được gì: có thể đang ở chế độ chọn sai hoặc bộ lọc chọn bị khóa (Chương 5); trả về Select components và filter Standard.</li>
+<li>Tên Save as nên theo "số hiệu-tiết diện" để sau này nhìn tên là biết dùng cho cột nào.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phím mở Component catalog (Applications &amp; components) là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <kbd>Ctrl</kbd>+<kbd>F</kbd></label>
+<label><input type="radio" name="q1" value="b"> <kbd>Ctrl</kbd>+<kbd>B</kbd></label>
+<label><input type="radio" name="q1" value="c"> <kbd>Shift</kbd>+<kbd>I</kbd></label>
+<label><input type="radio" name="q1" value="d"> <kbd>Alt</kbd>+<kbd>M</kbd></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ctrl+F; Shift+I là Inquire object.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Chế độ chọn nào chọn được cả liên kết (bản mã, bu lông, hàn…) chỉ bằng một lần bấm?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Select objects in components</label>
+<label><input type="radio" name="q2" value="b"> Select components</label>
+<label><input type="radio" name="q2" value="c"> Select assembly</label>
+<label><input type="radio" name="q2" value="d"> Select parts only</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Select components chọn cả liên kết; Select objects in components chọn từng đối tượng bên trong.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Theo quy ước đặt tên Save as của khóa, bộ thuộc tính chân cột 1042 cho cột H300 đặt tên là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> H300</label>
+<label><input type="radio" name="q3" value="b"> 1042-H300</label>
+<label><input type="radio" name="q3" value="c"> P16-1</label>
+<label><input type="radio" name="q3" value="d"> 1042</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tên component – tên tiết diện.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khi bản vẽ không có chi tiết nào trùng 100% với liên kết trong catalog, nên:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Bỏ qua liên kết</label>
+<label><input type="radio" name="q4" value="b"> Chọn liên kết giống nhất rồi chỉnh thông số cho khớp</label>
+<label><input type="radio" name="q4" value="c"> Vẽ lại toàn bộ bằng tay</label>
+<label><input type="radio" name="q4" value="d"> Chờ Tekla cập nhật</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dùng liên kết gần nhất rồi sửa các tab.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao đường kính lỗ phải lớn hơn đường kính bu lông (tolerance)?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Để tiết kiệm thép</label>
+<label><input type="radio" name="q5" value="b"> Để lắp bu lông được; lỗ bằng bu lông thì khít, phải mài</label>
+<label><input type="radio" name="q5" value="c"> Để bu lông không chịu lực</label>
+<label><input type="radio" name="q5" value="d"> Do Tekla bắt buộc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lỗ 24 với bu lông 24 rất khó lắp.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Bu lông M20, tolerance 2. Đường kính lỗ là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20 + 2 = 22$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="132" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bản mã chứa 2 bu lông M24 theo một phương (không kể phần thừa). Theo 1,5d ở hai mép và 2,5d ở giữa, bản mã dài tối thiểu bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2 \cdot 1{,}5 \cdot 24 + 2{,}5 \cdot 24 = 72 + 60 = 132$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bạn nhấn D để đo khoảng cách bu lông nhưng không đo được. Nguyên nhân thường gặp nhất:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Chưa lưu thuộc tính</label>
+<label><input type="radio" name="q8" value="b"> Đang ở Select components, phải chuyển sang Select objects in components</label>
+<label><input type="radio" name="q8" value="c"> Bu lông là M24</label>
+<label><input type="radio" name="q8" value="d"> Chưa bấm Apply</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lệnh đo cần chọn được từng bu lông và bản mã.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ctrl+F mở Component catalog; chọn liên kết giống bản vẽ nhất, bấm phần tử chính rồi phần tử phụ.</li><li>Sửa thông số ở các tab (Picture, Plate, Bolts…), Modify → Save → Apply → OK; Save as theo "số hiệu-tiết diện" (1042-H300).</li><li>Select components (Q) chọn cả liên kết; Select objects in components (E) chọn từng đối tượng; D đo khoảng cách bu lông.</li><li>Lỗ = d + tolerance; mép ≥ 1,5d; giữa hai bu lông ≥ 2,5d; vật liệu gõ đúng SS400.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghi chú thép và Multi-Rebar Annotation · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch06_tag.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Cốt thép dầm và cột · Bài 4</div>
+<h1>Bài 4. Ghi chú thép và Multi-Rebar Annotation <span class="en">(Rebar tags and Multi-Rebar Annotation)</span></h1>
+<p class="lead">Bản vẽ thép phải ghi rõ "bao nhiêu thanh, đường kính nào, bước bao nhiêu". Bài này dùng Tag để ghi chú thép chủ và đai, Multi-Rebar Annotation cho mặt cắt ngang, và quản lý số hiệu, bộ lọc hiển thị.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Ghi chú thép chủ (Quantity & Type) và cốt đai (Type & Spacing) bằng Tag by Category và Tag All.</li><li>Dùng Multi-Rebar Annotation với Tag family và Dimension Style trên mặt cắt ngang.</li><li>Tạo bộ lọc thép chủ, thép đai theo Style và quản lý số hiệu thép.</li><li>Tính hàm lượng cốt thép và dòng thống kê từ nhóm thép đã tag.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trên bản vẽ dầm, đọc "3Ø20" là biết ngay có 3 thanh đường kính 20 mm; đọc "Ø8a150" là đai Ø8 cách nhau 150 mm. Hai chuỗi ký tự ấy không do người vẽ gõ tay mà Revit tự sinh từ mô hình. Nếu sửa số thanh trong mô hình thì ghi chú có tự đổi không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Tag thép</div>
+<p><b>Thẻ ghi chú</b> <span class="en">(Tag)</span> là ký hiệu đọc thông tin của đối tượng và hiện trên view. Với thép, hai kiểu thường dùng: <b>Quantity & Type</b> cho thép chủ (ví dụ 3Ø20) và <b>Type & Spacing</b> cho cốt đai (ví dụ Ø8a150). Vì tag lấy dữ liệu từ mô hình, sửa số thanh hoặc bước thì tag tự cập nhật.</p>
+</div>
+<ol>
+<li><b>Tag thép chủ</b>: <b class="menu">Annotate ▸ Tag ▸ Tag by Category</b> (<kbd>TG</kbd>). Lần đầu cần <b class="menu">Load Tag</b> để nạp family "Ghi chú thép trái/phải". Chọn có Leader, hướng Horizontal; bấm vào nhóm thép, kéo leader, bấm vị trí đặt tag (để chế độ Free End cho dễ chỉnh).</li>
+<li><b>Tag cốt đai</b>: chọn toàn bộ nhóm đai rồi <b class="menu">Annotate ▸ Tag ▸ Tag All</b>, chọn Structural Rebar Tag và family "Ghi chú thép đai"; không dùng leader. Trên mặt cắt dọc dầm hướng Horizontal, trên mặt cắt cột hướng Vertical.</li>
+<li><b>Multi-Rebar Annotation</b> (mặt cắt ngang): gồm hai phần là <b>Tag family</b> (kiểu ghi chú trái/phải) và <b>Dimension Style</b> (kiểu kích thước vẽ đường dim qua các thanh). Bấm vào nhóm thép, kéo ra, bấm xác định đường dim rồi bấm vị trí đặt tag; nên để chế độ Attach.</li>
+</ol>
+<div class="box dinh-nghia">
+<div class="box-title">Bộ lọc thép chủ và đai</div>
+<p>Dùng <b class="menu">View ▸ Filters</b>: thêm bộ lọc "thép chủ" áp dụng cho Category Structural Rebar, điều kiện <b>Style equals Standard</b>; bộ lọc "thép đai" với <b>Style equals Stirrup/Tie</b>. Sau đó vào <kbd>VV</kbd> ▸ tab Filters để thêm và đặt màu, độ dày nét cho từng bộ lọc trong mỗi view. Có thể lọc theo Bar Diameter hoặc Comments thay cho Style.</p>
+</div>
+<p><b>Số hiệu thép</b> (Rebar Number) phụ thuộc thứ tự vẽ, chiều dài, đường kính, hình dạng và vật liệu. Sau khi xóa hoặc sửa, dùng <b class="menu">Structure ▸ Reinforcement ▸ Reinforcement Numbers</b> để đánh số lại cho liên tục (bỏ khoảng trống). Để phục vụ thống kê, thêm Project Parameter "So CK" (kiểu Number, áp dụng cho Structural Rebar) rồi nhập số cấu kiện cho thép của từng cấu kiện.</p>
+<div class="box dinh-ly">
+<div class="box-title">Hàm lượng và dòng thống kê</div>
+<p>Diện tích thép $A_s = n\cdot \dfrac{\pi d^2}{4}$. Hàm lượng cốt thép $\mu = \dfrac{A_s}{b\,h_0}\cdot 100\%$ với $h_0 = h - c - d_{\text{đ}} - d/2$ là chiều cao làm việc của lớp dưới.</p>
+<p>Một dòng thống kê của nhóm thép: Quantity (số thanh/cấu kiện) $\times$ So CK = tổng số thanh; Tổng chiều dài TD = tổng số thanh × chiều dài một thanh; Tổng khối lượng TKL = TD × $0{,}00617\,d^2$.</p>
+</div>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b4_load_tag.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b4_load_tag.jpg" width="1280" height="651" loading="lazy" alt="Hộp thoại Loaded Tags And Symbols: chọn Structural Rebar và family tag tương ứng." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Loaded Tags And Symbols: chọn Structural Rebar và family tag tương ứng. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 12, 8:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b4_rebar_tag.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b4_rebar_tag.jpg" width="1280" height="723" loading="lazy" alt="Tag thép đọc số thanh, đường kính và số hiệu, ví dụ &quot;2 - H12 - 01&quot;." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Tag thép đọc số thanh, đường kính và số hiệu, ví dụ "2 - H12 - 01". <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 12, 21:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b4_mra_type.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b4_mra_type.jpg" width="1280" height="723" loading="lazy" alt="Chọn kiểu Multi-Rebar Annotation (Structural Rebar Section); kết quả là ghi chú nhóm thép &quot;9xH12 - 04&quot; trên mặt cắt." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Chọn kiểu Multi-Rebar Annotation (Structural Rebar Section); kết quả là ghi chú nhóm thép "9xH12 - 04" trên mặt cắt. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 12, 107:45)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b4_mra_result.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b4_mra_result.jpg" width="1280" height="723" loading="lazy" alt="Mặt cắt dầm có đủ Tag thép chủ và Multi-Rebar Annotation &quot;29 -H12 @200 mm - 05&quot;." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt cắt dầm có đủ Tag thép chủ và Multi-Rebar Annotation "29 -H12 @200 mm - 05". <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 12, 119:08)</span></figcaption></figure>
+<h2>3. Khám phá: tag và Multi-Rebar</h2>
+<div data-widget="ch06_tag"  data-title="Mặt cắt ngang D1 có tag thép" data-try="xem chuỗi tag 3Ø20, 2Ø16, Ø8a150; đổi lớp dưới thành 4 thanh Ø22 và quan sát tag và hàm lượng; đổi ký hiệu sang &quot;d&quot; và so với ghi chú trong ghi chép buổi học; nhập So CK = 4, chiều dài 4,5 m rồi đọc TD và TKL."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tag thép lớp dưới trên mặt cắt ngang</div>
+<p>Ghi chú nhóm 3Ø20 lớp dưới của mặt cắt ngang D1 bằng Multi-Rebar Annotation.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở view mặt cắt ngang "D1-15 (1-1)" (đã tắt hatch, ẩn lưới trục, đặt breakline).</li>
+<li>Bấm <b class="menu">Annotate ▸ Tag ▸ Multi-Rebar</b>. Trong Options Bar chọn Tag family "Ghi chú thép phải: Quantity & Type" và Dimension Style đã tạo cho tag này.</li>
+<li>Bấm vào nhóm thép (1), kéo ra, bấm nhanh hai lần để xác định đường dim (2, 3), rồi bấm lần cuối (4) đặt tag. Kết quả "3Ø20".</li>
+<li>Tạo View Template "MC Ngang Dầm" từ view này để dùng lại cho dầm khác.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Diện tích thép và hàm lượng</div>
+<p>D1 220×400, c = 25, đai Ø8, lớp dưới 3Ø20. Tính $A_s$ và hàm lượng $mu$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_s = 3\cdot \pi\cdot 20^2/4 \approx 942{,}5$ mm².</p><p>$h_0 = 400 - 25 - 8 - 10 = 357$ mm; $\mu = \dfrac{942{,}5}{220\cdot 357}\cdot 100\% \approx 1{,}2\%$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dòng thống kê của nhóm 3Ø20</div>
+<p>Có 4 dầm D1 giống nhau (So CK = 4); mỗi thanh Ø20 dài 4,5 m, mỗi dầm 3 thanh. Tính tổng số thanh, tổng chiều dài và khối lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng số thanh $= 3\cdot 4 = 12$.</p><p>$TD = 12\cdot 4{,}5 = 54$ m.</p><p>$TKL = 54\cdot 0{,}00617\cdot 20^2 = 133{,}27$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chiều dài thanh nối</div>
+<p>Công thức trong bảng thống kê: Bar Length lớn hơn 11 700 mm thì cộng thêm đoạn nối chồng 30 lần Ø cho mỗi thanh nối thêm. Một thanh Ø20 dài 13 000 mm sẽ tính thành bao nhiêu mm?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số mối nối thêm $= \lfloor 13000/11700 \rfloor = 1$. Chiều dài tính $= 13000 + 1\cdot 30\cdot 20 = 13600$ mm.</p><p>Công thức dạng If trong bảng thống kê của khóa học: <code>If(Bar Length &gt; 11700 mm, Bar Length + Rounddown(Bar Length/11700 mm)*30*Bar Diameter, Bar Length)</code>.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tag lấy dữ liệu từ mô hình: sửa chữ trên bản vẽ không thay được thép trong mô hình. Nếu số trong tag sai, hãy sửa thanh, không sửa tag.</li><li>Nên Load tag đúng family trước khi Tag All, nếu không Revit hỏi nạp tag và dùng tag mặc định.</li><li>Tag đai trên mặt cắt cột phải đặt hướng Vertical, tag đai trên dầm đặt Horizontal.</li><li>Quên nhập So CK thì bảng thống kê tính thiếu tổng chiều dài và khối lượng.</li><li>Dùng Purge Unused hoặc xóa trong Project Browser ▸ Annotation để bỏ các family ghi chú không dùng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Kiểu tag thường dùng cho thép chủ là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Quantity & Type</label>
+<label><input type="radio" name="q1" value="b"> Type & Spacing</label>
+<label><input type="radio" name="q1" value="c"> Level & Offset</label>
+<label><input type="radio" name="q1" value="d"> Mark & Comments</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thép chủ: Quantity & Type (3Ø20).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Kiểu tag thường dùng cho cốt đai là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Quantity & Type</label>
+<label><input type="radio" name="q2" value="b"> Type & Spacing</label>
+<label><input type="radio" name="q2" value="c"> Area & Volume</label>
+<label><input type="radio" name="q2" value="d"> Phase & Name</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đai: Type & Spacing (Ø8a150).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Phím tắt khóa học dùng cho Tag by Category là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> TG</label>
+<label><input type="radio" name="q3" value="b"> DI</label>
+<label><input type="radio" name="q3" value="c"> VV</label>
+<label><input type="radio" name="q3" value="d"> ZF</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>TG = Tag by Category.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Multi-Rebar Annotation gồm hai thành phần:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tag family và Dimension Style</label>
+<label><input type="radio" name="q4" value="b"> Filter và View Template</label>
+<label><input type="radio" name="q4" value="c"> Schedule và Sheet</label>
+<label><input type="radio" name="q4" value="d"> Family và Type</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tag family và kiểu kích thước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Bộ lọc thép đai dùng điều kiện nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Style equals Stirrup/Tie</label>
+<label><input type="radio" name="q5" value="b"> Style equals Standard</label>
+<label><input type="radio" name="q5" value="c"> Comments equals 0</label>
+<label><input type="radio" name="q5" value="d"> Level equals Tầng 2</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thép đai có Style Stirrup/Tie.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36.64" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>4 dầm, mỗi dầm 2Ø16 lớp trên, mỗi thanh dài 4,58 m. Tổng chiều dài (m, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8\cdot 4{,}58 = 36{,}64$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.2" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lớp dưới 3Ø20, b = 220, h = 400, c = 25, đai Ø8. Hàm lượng μ lớp dưới (%, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\mu = 942{,}5/(220\cdot 357) = 1{,}20\%$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="133.3" data-tol="0.2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>4 dầm, mỗi dầm 3Ø20, mỗi thanh dài 4,5 m. Tổng khối lượng (kg, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$54\cdot 2{,}468 \approx 133{,}3$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Thép chủ tag Quantity & Type, cốt đai tag Type & Spacing; tag lấy dữ liệu từ mô hình.</li><li>Multi-Rebar Annotation = Tag family + Dimension Style, dùng cho mặt cắt ngang.</li><li>Bộ lọc theo Style tách thép chủ và đai để đặt màu, nét; Reinforcement Numbers đánh số lại thép.</li><li>Tham số So CK cùng chiều dài và Ø cho ra tổng số thanh, TD, TKL trong bảng thống kê.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

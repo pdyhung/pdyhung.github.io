@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Các kiểu Family và tệp mẫu · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch05_family_types.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Family trong Revit · Bài 1</div>
+<h1>Bài 1. Các kiểu Family và tệp mẫu <span class="en">(Family kinds and templates)</span></h1>
+<p class="lead">Mọi thứ bạn đặt vào mô hình Revit đều thuộc một family. Bài này phân biệt ba loại family, cách chọn tệp mẫu để tạo family mới và vai trò của tham số, công thức trong hộp thoại Family Types.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt System Family, Loadable Family và In-Place Family.</li><li>Chọn đúng tệp mẫu .rft và Category khi tạo family kết cấu.</li><li>Phân biệt tham số Type và tham số Instance; dùng công thức để ràng buộc kích thước.</li><li>Nêu được quy trình tạo một family có tham số và kiểm tra bằng Flex.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dự án của bạn cần cột 220×220, 220×300, rồi thêm 250×350. Mỗi kích thước có phải vẽ lại một cột hay không? Nếu cần móng đơn kích thước thay đổi theo từng trục thì sao? Câu trả lời nằm ở <em>family có tham số</em>: vẽ hình một lần, đổi số là đổi hình.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ba loại family</div>
+<ul>
+<li><b>Family hệ thống</b> <span class="en">(System Family)</span>: có sẵn trong Revit, <b>không</b> tải từ tệp ngoài (sàn, tường, mái, cao độ, lưới trục). Chỉ nhân đôi Type và chỉnh thuộc tính.</li>
+<li><b>Family tải được</b> <span class="en">(Loadable Family)</span>: tệp <code>.rfa</code> nằm ngoài dự án, nạp bằng <b class="menu">Insert ▸ Load Family</b> (cột, dầm, móng, đài cọc, ký hiệu…). Đây là loại bạn tự tạo trong chương này.</li>
+<li><b>Family tại chỗ</b> <span class="en">(In-Place Family)</span>: tạo ngay trong dự án bằng <b class="menu">Structure ▸ Component ▸ Model In-Place</b>; chỉ dùng cho hình dạng đơn lẻ, khó tái sử dụng.</li>
+</ul>
+</div>
+<p>Family mới được tạo từ một <b>tệp mẫu family</b> <span class="en">(Family Template)</span> có đuôi <code>.rft</code>. Tệp mẫu quyết định <b>Category</b> <span class="en">(Category)</span> (cột, dầm, móng…), các mặt phẳng tham chiếu có sẵn và cách family đặt vào dự án.</p>
+<table>
+<tr><th>Cần tạo</th><th>Tệp mẫu thường dùng</th><th>Category</th></tr>
+<tr><td>Cột bê tông</td><td>Metric Structural Column.rft</td><td>Structural Columns</td></tr>
+<tr><td>Dầm, giằng</td><td>Metric Structural Framing - Beams and Braces.rft</td><td>Structural Framing</td></tr>
+<tr><td>Móng đơn, đài cọc</td><td>Metric Structural Foundation.rft</td><td>Structural Foundations</td></tr>
+<tr><td>Khối bất kỳ, cầu thang tự tạo</td><td>Metric Generic Model.rft</td><td>Generic Models</td></tr>
+<tr><td>Ký hiệu 2D theo kích thước thực</td><td>Metric Detail Item.rft</td><td>Detail Items</td></tr>
+<tr><td>Ký hiệu, chú thích theo kích thước giấy</td><td>Metric Generic Annotation.rft</td><td>Generic Annotations</td></tr>
+</table>
+<p>Các tệp mẫu nằm trong thư mục <code>Family Templates</code> của máy (đường dẫn đã khai báo ở Bài 3 Chương 1; hộp thoại <b class="menu">File ▸ New ▸ Family</b> sẽ mở đúng thư mục này). Tên tệp mẫu có thể khác đôi chút giữa các phiên bản Revit.</p>
+<div class="box dinh-ly">
+<div class="box-title">Tham số Type và tham số Instance</div>
+<p><b>Tham số Type</b> <span class="en">(Type Parameter)</span> (như $b$, $h$): đổi một lần, mọi Instance cùng Type đổi theo. <b>Tham số Instance</b> <span class="en">(Instance Parameter)</span> (như chiều dài $L$, cao độ đặt): mỗi đối tượng đặt vào dự án có giá trị riêng. Hộp thoại <b class="menu">Create ▸ Family Types</b> liệt kê tham số, ô Formula (công thức) và các Type.</p>
+</div>
+<p><b>Mặt phẳng tham chiếu</b> <span class="en">(Reference Plane)</span> (phím tắt <kbd>RP</kbd>) là các mặt "xương sống" của family. Quy trình chuẩn: vẽ mặt phẳng tham chiếu, đặt kích thước <kbd>DI</kbd>, chọn kích thước và gán <b>Label</b> là một tham số, vẽ khối rồi dùng <kbd>AL</kbd> (Align) để khóa vào mặt phẳng, thử bằng <b class="menu">Create ▸ Flex</b> (nhập các giá trị trong Family Types xem khối có co giãn đúng không), lưu <code>.rfa</code> và nạp bằng <b class="menu">Create ▸ Load into Project</b>.</p>
+<p>Công thức tham số viết trong cột Formula, ví dụ <code>h = b * 1.5</code>. Khi ô có công thức, bạn chỉ nhập $b$; $h$ tự tính.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b1_new_family_template.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b1_new_family_template.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại New Family: chọn tệp mẫu .rft (Metric Structural Foundation) để bắt đầu family mới" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại New Family: chọn tệp mẫu .rft (Metric Structural Foundation) để bắt đầu family mới <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 9, 103:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b1_family_types.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b1_family_types.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Family Types: tham số Lm, Bm và giá trị kích thước của family" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Family Types: tham số Lm, Bm và giá trị kích thước của family <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 49:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b1_parameter_properties.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b1_parameter_properties.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Parameter Properties khi gán Label: chọn Type hay Instance, đặt tên tham số" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Parameter Properties khi gán Label: chọn Type hay Instance, đặt tên tham số <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 7:05)</span></figcaption></figure>
+
+<h2>3. Khám phá: hộp thoại Family Types</h2>
+<div data-widget="ch05_family_types"  data-title="Type, Instance và công thức" data-try="đổi b, h của Type hiện hành; bấm Duplicate Type để thêm kiểu mới; tích ô công thức rồi đổi b và quan sát h; đổi L và thấy thể tích Instance thay đổi mà Type không đổi."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn tệp mẫu</div>
+<p>Cần tạo family đài cọc 4 cọc để chọn trong Structure ▸ Foundation ▸ Isolated. Chọn tệp mẫu nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đài cọc thuộc Category <b>móng kết cấu</b> <span class="en">(Structural Foundations)</span>: dùng <code>Metric Structural Foundation.rft</code> để family xuất hiện trong <b class="menu">Structure ▸ Foundation ▸ Isolated</b>. Nếu chọn Generic Model, đài sẽ không vào bảng thống kê móng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Các bước tạo cột có tham số</div>
+<p>Liệt kê thao tác tạo family cột chữ nhật b × h.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li><b class="menu">File ▸ New ▸ Family</b>, chọn <code>Metric Structural Column.rft</code>.</li>
+<li>Mở mặt bằng, vẽ mặt phẳng tham chiếu (<kbd>RP</kbd>) mỗi phương, đặt kích thước <kbd>DI</kbd>, chọn kích thước và gán Label <b>b</b>, <b>h</b> (tham số Type).</li>
+<li><b class="menu">Create ▸ Extrusion</b>, vẽ hình chữ nhật, <kbd>AL</kbd> từng cạnh vào mặt phẳng tham chiếu và khóa; đặt đỉnh, đáy vào các cao độ chuẩn của cột.</li>
+<li>Mở Family Types, thêm các Type 220x220, 220x300; thử đổi giá trị xem khối có co giãn. Lưu và nạp vào dự án.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Diện tích và thể tích Instance</div>
+<p>Type 220x300, một Instance dài 3,6 m. Tính diện tích tiết diện và thể tích bê tông.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = b\cdot h = 0{,}22\cdot 0{,}3 = 0{,}066$ m².</p><p>$V = A\cdot L = 0{,}066\cdot 3{,}6 \approx 0{,}238$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Công thức tham số</div>
+<p>Cột có công thức h = 1,5·b. Nhập b = 240 mm thì h bằng bao nhiêu? Đổi công thức thành h = b thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$h = 1{,}5\cdot 240 = 360$ mm, cột 240×360.</p><p>Đổi thành $h = b$ thì $h = 240$ mm: cột vuông 240×240. Chỉ cần sửa một ô công thức, mọi Type dùng công thức đổi theo.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chọn sai tệp mẫu (Category) khiến family không vào đúng bảng thống kê và khó đổi sau này; chọn đúng từ đầu.</li><li>Quên khóa khối vào mặt phẳng tham chiếu: đổi tham số khối không co giãn. Luôn thử Flex trước khi nạp.</li><li>Tên tham số phân biệt chữ hoa, chữ thường; đặt tên ngắn, rõ nghĩa (b, h, B, L, H1).</li><li>Mỗi Type nên đặt tên có kích thước (220x300) để dễ chọn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Loại family nào có sẵn trong Revit và không tải từ tệp ngoài?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Loadable Family (.rfa)</label>
+<label><input type="radio" name="q1" value="b"> System Family (sàn, tường, trục)</label>
+<label><input type="radio" name="q1" value="c"> Family cột tự tạo</label>
+<label><input type="radio" name="q1" value="d"> Family đài cọc nạp từ thư viện</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sàn, tường, trục, cao độ là System Family.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đuôi tệp mẫu để tạo family mới là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> .rft</label>
+<label><input type="radio" name="q2" value="b"> .rfa</label>
+<label><input type="radio" name="q2" value="c"> .rvt</label>
+<label><input type="radio" name="q2" value="d"> .rte</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>.rft = Family Template; .rfa là family; .rte là mẫu dự án.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều dài L của từng cột đặt vào dự án nên là tham số nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Type</label>
+<label><input type="radio" name="q3" value="b"> Category</label>
+<label><input type="radio" name="q3" value="c"> Instance</label>
+<label><input type="radio" name="q3" value="d"> Family Name</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi Instance có chiều dài riêng nên L là tham số Instance.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Thao tác nào giúp khối trong family co giãn theo kích thước?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Chỉ vẽ khối thật chính xác</label>
+<label><input type="radio" name="q4" value="b"> Đặt tên Type thật dài</label>
+<label><input type="radio" name="q4" value="c"> Đổi Category sang Generic Models</label>
+<label><input type="radio" name="q4" value="d"> Align (AL) và khóa khối vào mặt phẳng tham chiếu có Label</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khối phải được ràng buộc vào mặt phẳng tham chiếu mang tham số.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.066" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cột Type 220x300, tính diện tích tiết diện bằng m² (3 chữ số thập phân).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}22\cdot 0{,}3 = 0{,}066$ m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.238" data-tol="0.002">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Một Instance cột 220×300 dài 3,6 m. Thể tích bê tông (m³, 3 chữ số thập phân) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}066\cdot 3{,}6 \approx 0{,}238$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="360" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Công thức h = 1,5·b. Với b = 240 mm, h bằng bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}5\cdot 240 = 360$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Family cột có 3 giá trị b và 4 giá trị h khác nhau, mỗi tổ hợp là một Type. Có bao nhiêu Type?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3 × 4 = 12 Type.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ba loại family: System, Loadable (.rfa), In-Place; family mới tạo từ tệp mẫu .rft.</li><li>Tệp mẫu quyết định Category, nên chọn đúng ngay từ đầu.</li><li>Tham số Type dùng chung mọi Instance; tham số Instance riêng từng đối tượng; Formula để ràng buộc tham số.</li><li>Quy trình: mặt phẳng tham chiếu, kích thước + Label, khối, Align/khóa, Flex, lưu, nạp.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

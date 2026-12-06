@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dựng các tầng trên: sàn, dầm, thang, sàn vệ sinh · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch03_so_bo_tiet_dien.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Dựng mô hình ETABS · Bài 5</div>
+<h1>Bài 5. Dựng các tầng trên: sàn, dầm, thang, sàn vệ sinh <span class="en">(Upper stories: slabs, beams, stairs, bathroom floors)</span></h1>
+<p class="lead">Dựng nhanh nhưng đúng: copy tầng dưới lên, rồi chỉnh theo kiến trúc từng tầng. Nguyên tắc: dựng sơ bộ trước, chạy ra kết quả rồi tối ưu sau.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dựng tầng 1 với ram dốc, dầm đồng nhất 200×400 và sàn thụt vào 1,5 m.</li><li>Xử lý sàn vệ sinh (ô sàn riêng, dầm bao) và hiểu cách thi công liên quan.</li><li>Mô hình thang máy, tải tường bằng dầm null, dầm đỡ cầu thang; không dựng cầu thang.</li><li>Dựng tầng 2 (thông tầng, canopy, ban công), tầng 3, sân thượng và tầng máy bằng Replicate, Move, Reshape.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bản vẽ tầng 1 có ram dốc xuống hầm; tầng 2 thông tầng nhìn xuống phòng khách; sàn vệ sinh thấp hơn sàn phòng. Nếu dựng từng sàn một thì mất cả ngày. Cách làm nhanh: dựng tầng 1 chuẩn, <b>copy lên các tầng</b>, rồi sửa phần khác biệt.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Tầng 1: cột, dầm, sàn, ram dốc</h3>
+<ul>
+<li><b>Cột:</b> Plan ▸ Tang Ham, chọn cột, Ctrl+R ▸ Story ▸ T1 (không tích Delete Original). Xem 3D để kiểm tra.</li>
+<li><b>Dầm:</b> chọn theo mặt bằng kiến trúc và công thức L/12 (bài 3), thống nhất <b>200×400</b>. Dầm giống nhau vẽ một lần rồi copy.</li>
+<li><b>Ram dốc xuống hầm:</b> sàn tầng 1 phải <b>thụt vào 1,5 m</b> từ mép (đụng đầu xe). Dùng Replicate dịch ngược chiều (ví dụ dy = −1,5 m) rồi xóa bản gốc, hoặc <b>Edit Shape</b> (Reshape) kéo điểm của sàn; đoạn sàn thừa xóa và vẽ lại.</li>
+<li>Vẽ thêm sàn S100 bằng <b class="menu">Draw ▸ Draw Floor/Wall Objects</b>; chia hai đường bằng lệnh ngắt (divide) trước khi sửa hình.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c04_p1_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c04_p1_08m20s.jpg" loading="lazy" alt="Plan View tầng 1 (T1, Z = 3,5 m) sau khi sao chép: một dầm được chọn, đối chiếu với mặt bằng kiến trúc ở video." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Plan View tầng 1 (T1, Z = 3,5 m) sau khi sao chép: một dầm được chọn, đối chiếu với mặt bằng kiến trúc ở video. <i>(Ảnh chụp từ video c04_p1, phút 8:20)</i></figcaption></figure>
+
+<h3>2.2. Sàn vệ sinh</h3>
+<ul>
+<li>Hoạt tải sàn nhà ở <b>2 kN/m²</b> (TCVN 2737) — phòng khách lớn hay nhỏ như nhau. Sàn vệ sinh hoạt tải cũng 2 kN/m² nhưng <b>tĩnh tải hoàn thiện khác</b> (nhiều lớp, chống thấm, tạo dốc) nên phải làm <b>ô sàn riêng</b> để nhập tải riêng.</li>
+<li>Thi công: ngày xưa hạ cốt sàn vệ sinh; nay đổ sàn thấp xuống (âm) khoảng 20–30 mm hoặc làm dốc nhẹ về phễu thu, sau đó đắp bù <b>bê tông non</b> 20–30 mm để nâng cốt, không cần nhấn thép. Phần kết cấu cứ làm ô sàn riêng.</li>
+<li>Ô vệ sinh cần <b>dầm bao</b> phía dưới chỗ âm (vẽ màu vàng cho dễ nhìn); nơi khác chỉ cần 2Ø16. Nứt do rỉ nước nên khuyên làm dầm. Chỗ âm toàn bộ thì không cần dầm đáy nhưng xung quanh phải có dầm.</li>
+<li>Dầm ngoài ô vệ sinh: 100×100 ẩn trong sàn (thép tạm 4Ø14) hoặc 200×200; nhà đóng la phông thì dầm không nhìn thấy nên làm thoải mái. Giảng viên thường làm luôn <b>200×300</b>: chủ nhà giàu, đừng tiết kiệm quá, làm dư để sửa dễ vì thi công hay phát sinh.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c04_p1_14m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c04_p1_14m20s.jpg" loading="lazy" alt="Mặt bằng kiến trúc: giảng viên tô vàng ranh WC để vẽ ô sàn vệ sinh riêng; bên cạnh là lõi thang máy tô cam." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mặt bằng kiến trúc: giảng viên tô vàng ranh WC để vẽ ô sàn vệ sinh riêng; bên cạnh là lõi thang máy tô cam. <i>(Ảnh chụp từ video c04_p1, phút 14:20)</i></figcaption></figure>
+
+<h3>2.3. Thang máy, tải tường, cầu thang</h3>
+<ul>
+<li><b>Thang máy:</b> copy 4 cột thang máy bằng Ctrl+R ▸ Linear (x = 1 m, y = 1 m) hoặc Pick Two Points; hố thang khoảng 2 m × 2 m; vẽ <b>4 dầm thang máy</b> để gác thang. Vách thang máy sẽ nói ở chương sau; ở đây chỉ vẽ cấu kiện cho thang gác vào.</li>
+<li><b>Tải tường:</b> nhập như tải trên dầm bằng <b>dầm "ảo"</b> (Property = None) vẽ dọc tường. Chính xác nhất là copy lên/xuống để vẽ đúng chiều dài. Tường nhỏ có thể bỏ qua.</li>
+<li><b>Cầu thang:</b> <b>không dựng</b> trong mô hình (rất cực); tính bằng sơ đồ riêng. Chỉ vẽ <b>dầm đỡ chiếu nghỉ</b> B20×30 (20×30), dầm xiên xoay Local Axes.</li>
+<li><b>Chia sàn:</b> <b class="menu">Edit ▸ Edit Floors ▸ Divide Areas</b> (chia theo dầm / mesh theo hình dạng); ô sàn cầu thang đặt riêng thành "sàn cầu thang", chiếu nghỉ tách khỏi sàn thường.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c04_p2_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c04_p2_16m20s.jpg" loading="lazy" alt="Plan View mái: lỗ thang máy hình chữ nhật có đường chéo gạch X, bốn cột lõi ở các góc và các dầm bao quanh." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Plan View mái: lỗ thang máy hình chữ nhật có đường chéo gạch X, bốn cột lõi ở các góc và các dầm bao quanh. <i>(Ảnh chụp từ video c04_p2, phút 16:20)</i></figcaption></figure>
+
+<h3>2.4. Tầng 2, 3, sân thượng, tầng máy</h3>
+<ul>
+<li><b>Tầng 2 thông tầng:</b> kiến trúc muốn nhìn xuống đẹp nên không có sàn vùng thông tầng; có WC, phòng làm việc, canopy (mái hiên). Xem mặt cắt (KT-40): <b>cột chỉ bắt đầu từ tầng 2</b> ở chỗ không có cột dưới (cột chống lên dầm console).</li>
+<li>Copy: chọn hết, Ctrl+R ▸ Story ▸ T2 ▸ Apply; kiểm tra thiếu cột biên. Sửa: <b>Move</b> (Ctrl+R, chọn từ điểm đến điểm), <b>Reshape</b> kéo vuông góc, vẽ dầm bo 20×40; tường bao vẫn có; mở rộng sàn 0,8–2 m (dịch 1 m rồi thêm 1,2 m).</li>
+<li><b>Ban công / console:</b> copy dầm ra 1 m theo Y rồi X; dầm console phải có chỗ đỡ; ban công đặt 1,3 m dù thực tế 1,2 m (sai khác không đáng kể). Ban công dài không cần lam trang trí.</li>
+<li><b>Tầng 3:</b> copy tầng 2 lên, sửa ô vệ sinh, thêm dầm, cột; ban công 1,3 m.</li>
+<li><b>Sân thượng:</b> xử lý trước các tầng ST rồi mới quay lại HB; bỏ sàn tại vùng hồ bơi; xóa nút sàn thừa và vẽ lại; có thể thêm dầm tiết diện 35×35.</li>
+<li><b>Tầng máy (Mai 1):</b> chỉ có một cột thang máy; vẽ bản sàn thang máy (lấy cao độ bằng) để chịu tải khi tính thang máy.</li>
+</ul>
+<p>Nguyên tắc: <b>dựng sơ bộ, chạy ra kết quả rồi chỉnh nhanh</b>. Phòng vệ sinh các tầng cho học viên tự chỉnh.</p>
+
+<h2>3. Khám phá: dầm và cột sơ bộ</h2>
+<div data-widget="ch03_so_bo_tiet_dien"  data-title="Dầm L/12 và cột theo diện tích truyền tải" data-try="đổi nhịp bên trái thành 3 m để thấy cột biên nhỏ đi; xem chiều cao dầm L/12 cho nhịp X và Y để hiểu vì sao chọn chung 200×400."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Làm sàn thụt 1,5 m</div>
+<p>Mép sàn tầng 1 phải lùi 1,5 m vì ram dốc. Nêu cách làm bằng Replicate.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Plan T1, chọn dầm/sàn biên cần lùi.</li><li>Ctrl+R ▸ Linear: dx = 0, dy = <b>−1,5</b> m (ngược chiều thì dấu trừ), Number = 1.</li><li>Tùy ý bật hoặc tắt Delete Original để giữ/xóa bản gốc.</li><li>Dùng Edit Shape kéo điểm sàn nếu cần chỉnh hình.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dầm vệ sinh: so sánh thép</div>
+<p>So sánh diện tích 2Ø16 và 4Ø14 (thép tạm cho dầm 100×100) và tự trọng dầm 200×300, 200×400 (24,525 kN/m³).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_s(2\varnothing16) = 2\times\pi\times16^2/4 = 402,1$ mm²; $A_s(4\varnothing14) = 615,8$ mm². Tự trọng 200×300: $0{,}2\times0{,}3\times24{,}525 = 1,47$ kN/m; 200×400: 1,96 kN/m. Dầm 200×300 chỉ tăng ít tải mà bền hơn, nên giảng viên thường chọn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bù cốt sàn vệ sinh</div>
+<p>Sàn vệ sinh đổ âm 20–30 mm so với sàn phòng rồi đắp bê tông non. Lớp đắp trung bình là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trung bình $(20+30)/2 = 25$ mm bê tông non để nâng cốt; không cần nhấn thép. Lớp đắp tính vào tĩnh tải hoàn thiện của ô vệ sinh (bộ tải riêng).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thang máy</div>
+<p>Hố thang 2 m × 2 m. Diện tích hố? Nêu cách dựng 4 cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Diện tích hố $= 2\times2 = 4$ m². Copy cột thang máy: chọn 2 cột, Ctrl+R ▸ Linear dx = 1 m, dy = 1 m (cột chéo), hoặc Pick Two Points. Vẽ thêm 4 dầm thang máy nối các cột.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Ban công 1,3 m</div>
+<p>Ban công thực tế 1,2 m nhưng mô hình đặt 1,3 m. Chênh lệch bao nhiêu và có ảnh hưởng không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chênh $1{,}3 - 1{,}2 = 0,1$ m. Sai khác nhỏ, thiên về an toàn; chấp nhận khi dựng sơ bộ, chỉnh khi tối ưu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Sàn vệ sinh luôn làm ô riêng: tải hoàn thiện khác dù hoạt tải bằng nhau.</li><li>Không dựng cầu thang: chỉ dầm đỡ chiếu nghỉ.</li><li>Cột chống lên dầm console phải có kiểm tra ở tầng dưới (không có cột bên dưới).</li><li>Sau khi copy tầng, kiểm tra thiếu cột biên và sàn thừa.</li><li>Tường nhỏ có thể bỏ qua; tường lớn dùng dầm null.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao sàn vệ sinh nên làm ô sàn riêng?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tĩnh tải hoàn thiện khác sàn thường (nhiều lớp, chống thấm)</label>
+<label><input type="radio" name="q1" value="b"> Vì hoạt tải khác 10 lần</label>
+<label><input type="radio" name="q1" value="c"> Vì ETABS không cho gán chung</label>
+<label><input type="radio" name="q1" value="d"> Vì không có dầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hoạt tải vẫn 2 kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hoạt tải sàn nhà ở thông thường?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 0,2 kN/m²</label>
+<label><input type="radio" name="q2" value="b"> 2 kN/m²</label>
+<label><input type="radio" name="q2" value="c"> 5 kN/m²</label>
+<label><input type="radio" name="q2" value="d"> 20 kN/m²</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>TCVN 2737.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Cầu thang trong mô hình khóa này được xử lý thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Dựng chi tiết từng bậc</label>
+<label><input type="radio" name="q3" value="b"> Bỏ hết cả dầm</label>
+<label><input type="radio" name="q3" value="c"> Không dựng, tính sơ đồ riêng; chỉ vẽ dầm đỡ chiếu nghỉ</label>
+<label><input type="radio" name="q3" value="d"> Thay bằng cột tròn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dựng cầu thang rất cực.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Nhận biết</span></div>
+<p>Muốn nhập tải tường lên dầm ở chỗ không có dầm thì?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Vẽ cột nhỏ</label>
+<label><input type="radio" name="q4" value="b"> Tăng bề dày sàn</label>
+<label><input type="radio" name="q4" value="c"> Bỏ tải tường</label>
+<label><input type="radio" name="q4" value="d"> Vẽ dầm null (Property = None) dọc tường</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm ảo chỉ để gán tải.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="402.1" data-tol="0.2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Diện tích thép 2Ø16 (mm²), 1 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\pi16^2/4 = 402,1$ mm².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="615.8" data-tol="0.2">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Diện tích thép 4Ø14 (mm²), 1 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4\pi14^2/4 = 615,8$ mm².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.5" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn tầng 1 thụt vào 1,5 m, dùng Replicate theo Y ngược chiều. độ lớn |dy| = ? (m)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Độ lớn 1,5 m; ngược chiều nên nhập dấu trừ trong hộp Replicate.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ở tầng 2 có cột chống lên chỗ không có cột dưới. Cần làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Đỡ bằng dầm console / dầm chuyển và kiểm tra lại</label>
+<label><input type="radio" name="q8" value="b"> Bỏ cột đi</label>
+<label><input type="radio" name="q8" value="c"> Không cần gì</label>
+<label><input type="radio" name="q8" value="d"> Gán khớp cho cột</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem mặt cắt KT-40.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.96" data-tol="0.02">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Tự trọng dầm 200×400 (kN/m), γ = 24,525 kN/m³, 2 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}2\times0{,}4\times24{,}525 = 1,96$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Thứ tự xử lý sân thượng và hồ bơi trong video?</p>
+<div class="options">
+<label><input type="radio" name="q10" value="a"> Làm hồ bơi trước tiên</label>
+<label><input type="radio" name="q10" value="b"> Xử lý sân thượng trước rồi quay lại tầng hồ bơi</label>
+<label><input type="radio" name="q10" value="c"> Bỏ sân thượng</label>
+<label><input type="radio" name="q10" value="d"> Không dựng tầng máy</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Làm một lượt các tầng trước, hồ bơi để riêng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tầng 1: copy cột, dầm 200×400, sàn thụt 1,5 m do ram dốc; sàn vệ sinh làm ô riêng, dầm bao quanh, đổ âm rồi đắp bê tông non 20–30 mm.</li><li>Thang máy: copy cột (x = 1, y = 1 m), hố 2×2 m, 4 dầm; cầu thang không dựng, chỉ dầm chiếu nghỉ 20×30.</li><li>Tải tường dùng dầm null (Property None).</li><li>Tầng 2 thông tầng, cột chỉ bắt đầu từ T2 chỗ có dầm console; copy bằng Story, chỉnh bằng Move và Reshape; dựng sơ bộ rồi tối ưu sau.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

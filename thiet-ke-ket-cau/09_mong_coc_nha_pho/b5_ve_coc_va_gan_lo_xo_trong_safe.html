@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vẽ cọc và gán lò xo trong SAFE · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch09_phan_luc_coc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Móng cọc nhà phố · Bài 5</div>
+<h1>Bài 5. Vẽ cọc và gán lò xo trong SAFE <span class="en">(Modelling piles and springs in SAFE)</span></h1>
+<p class="lead">Từ số cọc đã chọn, ta vẽ vị trí cọc theo khoảng cách quy định, gán lò xo đứng cho từng cọc trong SAFE rồi đọc phản lực đầu cọc. Chỗ nào vượt $P_{tk}$ thì thêm cọc hoặc tăng đường kính.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Xác định khoảng cách tim cọc $3D$, khoảng từ tim cọc đến mép đài và kích thước đài 2, 3, 4 cọc.</li><li>Vẽ điểm cọc bằng toạ độ, copy, move và kiểm tra bằng Dimension Lines trong SAFE 2016.</li><li>Tính độ cứng lò xo cọc $k=P/\delta$ và gán Point Spring.</li><li>Đọc phản lực đầu cọc theo ULS1 và xử lý khi vượt sức chịu tải: thêm cọc, cọc dưới tường, tăng đường kính.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn đã chọn số cọc cho từng cột. Giờ phải đặt chúng lên mặt bằng sao cho cọc vẫn ép được, đài không quá to và mô hình SAFE hiểu cọc là gì. SAFE không có phần tử "cọc" đơn giản: cọc là một lò xo đứng có độ cứng đúng bằng cách cọc làm việc.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Khoảng cách cọc và kích thước đài</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c14_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c14_06m20s.jpg" loading="lazy" alt="Hình vẽ tay giảng viên: đài cọc có kích thước cột, khoảng cách 500 và 1250 mm; dùng để đối chiếu với quy định khoảng cách giữa các cọc." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hình vẽ tay giảng viên: đài cọc có kích thước cột, khoảng cách 500 và 1250 mm; dùng để đối chiếu với quy định khoảng cách giữa các cọc. <i>(Ảnh chụp từ video c14, phút 6:20)</i></figcaption></figure>
+<table>
+<tr><th>Quy ước</th><th>Giá trị (cọc 250, D = 250 mm)</th><th>Ghi chú</th></tr>
+<tr><td>Khoảng cách tim đến tim cọc</td><td>$3D=750$ mm</td><td>giảng viên lấy tròn 3D</td></tr>
+<tr><td>Tim cọc đến mép đài</td><td>$1D=250$ mm</td><td></td></tr>
+<tr><td>Tim cột (đài) đến tim cọc biên</td><td>khoảng 700 mm là tối đa</td><td>xa hơn thì lực ép giảm, khó ép đạt sức chịu tải</td></tr>
+<tr><td>Đài 2 cọc</td><td>$250+750+250=1250$ mm dài, $250+250=500$ mm rộng</td><td></td></tr>
+<tr><td>Đài 3 cọc thẳng hàng</td><td>$250+750+750+250=2000$ mm</td><td></td></tr>
+<tr><td>Đài 4 cọc</td><td>$250+750+250=1250$ mm mỗi phương</td><td></td></tr>
+</table>
+<p>Theo giáo trình nền móng (TCVN 10304:2014): khoảng cách giữa các cọc thẳng đứng ≥ $3d$ với cọc ma sát, ≥ $2d$ với cọc chống, ≥ 1,5 lần đường kính mở rộng đáy $D$ (hoặc $D+1$ m) với cọc mở rộng đáy; cọc xiên: ≥ $1{,}5d$ tại đáy đài và ≥ $3d$ tại mũi cọc. Điều kiện hình học các sơ đồ 1 đến 12 cọc: $a,b\ge3d$; $c\ge0{,}7d$; $2m\ge3d$; $n^2\ge(3d)^2-m^2$.</p>
+<p>Tại sao tối đa 700 mm từ tim cột đến cọc biên: giàn ép phải đặt cạnh cột; cọc xa hơn thì phản lực ép không phát triển đủ tương ứng sức chịu tải của cọc nên máy ép không ép đạt.</p>
+
+<h3>2.2. Cọc là lò xo đứng</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c15_12m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c15_12m20s.jpg" loading="lazy" alt="Trong SAFE chọn Assign > Support Data > Point Springs để gán lò xo đứng cho điểm đặt cọc; các ký hiệu lò xo xanh hiện ở đầu mỗi cọc." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Trong SAFE chọn Assign > Support Data > Point Springs để gán lò xo đứng cho điểm đặt cọc; các ký hiệu lò xo xanh hiện ở đầu mỗi cọc. <i>(Ảnh chụp từ video c15, phút 12:20)</i></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Độ cứng lò xo cọc</div>
+<p>$$k=\dfrac{P_{tt}}{\delta}$$ $P_{tt}$ là sức chịu tải của cọc (kN), $\delta$ là độ lún chọn (m). Với cọc 250: $P_{tt}=350$ kN, $\delta=0{,}01$ m cho $k=35000$ kN/m.</p>
+</div>
+<p>Lò xo chỉ gán theo phương đứng (Z). Độ lún chọn khoảng 10 mm (1 cm): bài giảng nói không có quy định cứng cho độ lún chọn; có thể hiểu là độ lún làm việc của cọc xấp xỉ 1 cm. Khi ghi trong báo cáo hãy nêu rõ giá trị đã chọn.</p>
+
+<h3>2.3. Thao tác vẽ trong SAFE 2016 (đơn vị m, kN)</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c14_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c14_08m20s.jpg" loading="lazy" alt="Hộp thoại Replicate (Linear) của SAFE: nhập khoảng dịch dx, dy và số lần sao chép để nhân bản nhóm cọc COC 250 sang các cột khác." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Replicate (Linear) của SAFE: nhập khoảng dịch dx, dy và số lần sao chép để nhân bản nhóm cọc COC 250 sang các cột khác. <i>(Ảnh chụp từ video c14, phút 8:20)</i></figcaption></figure>
+<ol>
+<li>Vẽ điểm theo toạ độ: <b class="menu">Draw ▸ Draw Point</b> (hộp Draw Points: Type of Object = Point; Plan Offset X, Plan Offset Y). Tham chiếu là tim cột: kích vào điểm cột để bắt điểm rồi nhập offset.</li>
+<li>Vẽ bản móng: <b class="menu">Draw ▸ Draw Rectangular Area</b>, kéo từ góc này qua góc kia. Chiều dày đài chọn tạm 500 mm ở <b class="menu">Define ▸ Slab Properties</b> rồi chỉnh sau.</li>
+<li>Toạ độ tim cọc của đài 2 cọc: offset X = 0, offset Y = $\pm(625-250)=\pm375$ mm = $\pm0{,}375$ m (nhập 0,375; coi chừng gõ nhầm kiểu ".375" hay "chấm 375").</li>
+<li>Nhân bản đài: <b class="menu">Edit ▸ Replicate/Copy</b>, nhớ copy cả điểm cọc; ví dụ copy xuống hàng dưới Y = −5,5 m.</li>
+<li>Khai báo lò xo: <b class="menu">Define ▸ Property Definitions ▸ Point Spring Properties</b> tạo "COC 250" với độ cứng theo Z là $k$; gán bằng <b class="menu">Assign ▸ Support Data ▸ Point Springs</b> cho các điểm cọc.</li>
+<li>Đài 3 cọc: copy từ đài 2 cọc rồi sửa; đài dài 2000 mm nên mở rộng; <b class="menu">Edit ▸ Move</b> (Move Points/Lines/Areas với Delta X, Delta Y, Delta Z) để dời nhóm cọc về giữa; tính trung điểm $1{,}25/2=0{,}625$ m, từ tim cột tới tâm 1 m nên dời $1-0{,}625=0{,}375$ m (tức dời cọc/cụm 375 mm). Chọn đúng điểm kẻo dời nhầm điểm cột.</li>
+<li>Kiểm tra: <b class="menu">Draw ▸ Draw Dimension Lines</b> (Type of Object: Dimension Line; Orientation: Parallel) để đo lại 0,5 m, 0,75 m, 1 m.</li>
+</ol>
+
+<h3>2.4. Chạy phân tích và xử lý phản lực vượt</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c15_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c15_16m20s.jpg" loading="lazy" alt="Sơ đồ Joint Reaction Diagram (ULS1) 3D: mỗi mũi tên là phản lực đầu cọc; so từng giá trị với P_tk để tìm cọc quá tải." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Sơ đồ Joint Reaction Diagram (ULS1) 3D: mỗi mũi tên là phản lực đầu cọc; so từng giá trị với P_tk để tìm cọc quá tải. <i>(Ảnh chụp từ video c15, phút 16:20)</i></figcaption></figure>
+<p>Chạy <b>Run Analysis</b>, rồi <b class="menu">Display ▸ Show Reactions</b> (Load Combination = ULS1, Type of Reactions = Point Reactions, Plot Type = Arrows, chọn Fz). Với nhà ví dụ phản lực nhiều điểm rất lớn (719,386; 696,326; 425,602 kN; một điểm Fz = 719,386 kN; các giá trị khác 281,804; 695,722; 719,802; 306,861; 426,154 kN) vì:</p>
+<ul>
+<li>phản lực chân cột/vách xuất từ ETABS là lực tập trung; nếu không có cọc đúng ở điểm đó thì lực dồn về các điểm cọc lân cận;</li>
+<li>tải tường tầng hầm chưa được chia ra (giả thiết trong ví dụ: tường tầng hầm chịu hết tải);</li>
+<li>cọc biên làm cọc cho hàng rào/tường, tải thang máy có dầm đè xuống, tải hồ bơi (một chỗ còn 395 kN vì hồ bơi).</li>
+</ul>
+<p>Cách xử lý, từ nhẹ đến nặng:</p>
+<ol>
+<li>Thêm cọc dưới điểm có lực lớn (gán thêm Point Spring "COC 250" vào điểm đó) để cọc gánh luôn tải tường tầng 1.</li>
+<li>Gắn 1 đến 2 cọc dưới tường hoặc bỏ bớt cọc ở chỗ phản lực nhỏ (đã dư) rồi dồn sang chỗ thiếu; coi tường hàng rào không chịu lực để giảm tải.</li>
+<li>Tăng đường kính cọc (hợp lý hơn thêm cọc, vì đóng ít hơn), nhất là với nhà không lệch tâm. Cọc 300×300, 4Ø20 có $P_{VL}=1039{,}12$ kN nên $P_{tk}=519{,}6$ kN; cọc 4Ø16 cho $P_{VL}=963{,}11$ kN. Với tải 1039 kN, phần lớn móng có thể giảm 1 cọc, một số chỉ còn 2 cọc.</li>
+</ol>
+<p>Thử 4 cọc cho đài đang là 2 cọc: đài tăng từ 500 mm lên 1250 mm, cọc dời $(1250-500)/2=375$ mm mỗi bên; xoá cọc cũ rồi thêm 4 cọc. Làm từ từ, sau mỗi lần sửa xem lại reaction; cẩn thận copy lộn và xoá nhầm điểm.</p>
+<p>Lưu ý bố trí: tăng cọc ở phía lực nén dồn về lớn (phía thang máy), giảm lực nén ở đó, nhưng coi chừng vướng pit thang máy; chỗ không vướng thì cứ tăng cọc. Sàn tầng hầm vẫn nên mô hình để tải có chỗ truyền (SAFE tự hiểu tường xuất từ ETABS).</p>
+
+<h2>3. Khám phá: tọa độ cọc và lò xo</h2>
+<div data-widget="ch09_phan_luc_coc"  data-title="Tọa độ cọc, kích thước đài và độ cứng lò xo" data-try="chọn 2 cọc, D = 250: đài ra 1250×500 và cọc tại ±0,375 m; đổi sang 3 cọc thẳng hàng, 4 cọc; nhập độ lún để lấy k = P/δ."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đài 2 cọc 250</div>
+<p>Tính kích thước đài và toạ độ tim cọc (so với tim cột) cho cọc 250, khoảng cách $3D$, mép đài cách tim cọc $1D$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dài $=250+750+250=1250$ mm; rộng $=250+250=500$ mm. Nửa dài $=625$ mm, cọc cách mép 250 mm nên cách tim $625-250=375$ mm: cọc tại $Y=\pm0{,}375$ m, $X=0$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đài 3 cọc và 4 cọc</div>
+<p>Tính chiều dài đài 3 cọc thẳng hàng và kích thước đài 4 cọc vuông (cọc 250, $3D=750$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>3 cọc thẳng hàng: $2\cdot250+2\cdot750=2000$ mm. 4 cọc (2×2): $250+750+250=1250$ mm mỗi phương, tức 1250×1250 mm; từ đài 2 cọc (rộng 500 mm) phải mở thêm $1250-500=750$ mm, dời cọc $750/2=375$ mm mỗi bên.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Độ cứng lò xo cọc</div>
+<p>Tính $k$ cho cọc 250 ($P_{tt}=350$ kN) khi chọn $\delta=10$ mm và khi chọn $\delta=25$ mm (10% cạnh cọc).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\delta=0{,}01$ m: $k=350/0{,}01=35000$ kN/m. $\delta=0{,}025$ m: $k=350/0{,}025=14000$ kN/m. Độ cứng lớn thì cọc "cứng" hơn, phản lực dồn vào cọc gần cột hơn; bài giảng chọn 1 cm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Xử lý một đầu cọc có Fz = 719,386 kN</div>
+<p>Điểm có phản lực $F_z=719{,}386$ kN do dồn tải. Cần bao nhiêu cọc 250 ($P_{tk}=350$ kN) hoặc cọc 300 (4Ø20) để gánh riêng lực đó?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cọc 250: $719{,}386/350=2{,}06$, cần 3 cọc. Cọc 300: $P_{tk}=519{,}6$ kN, $719{,}386/519{,}6=1{,}38$, cần 2 cọc. Chọn cọc lớn hơn thì giảm 1 cọc nhưng lực ép thử $2P_{tk}$ cũng lớn hơn (ví dụ 1039 kN), cần máy ép phù hợp.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quy tắc 700 mm: đừng đặt cọc biên quá xa tim cột chỉ để giảm lực.</li><li>Khi dời điểm bằng Move, kiểm tra kỹ danh sách điểm đã chọn; dời nhầm điểm cột là lỗi hay gặp (giảng viên cũng mắc).</li><li>Đọc dấu khi nhập offset: −0,375 khác 0,375.</li><li>Kiểm tra lại bằng Dimension Lines sau khi copy nhanh.</li><li>Không đổ lỗi cho mô hình khi cọc vượt tải: xem tải tường, thang máy, hồ bơi trước.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khoảng cách tim đến tim cọc thường lấy</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $D$</label>
+<label><input type="radio" name="q1" value="b"> $2D$</label>
+<label><input type="radio" name="q1" value="c"> $3D$</label>
+<label><input type="radio" name="q1" value="d"> $5D$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khoảng $3D$ (cọc 250: 750 mm).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong SAFE, cọc được mô hình bằng</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> phần tử khối</label>
+<label><input type="radio" name="q2" value="b"> lò xo đứng (Point Spring)</label>
+<label><input type="radio" name="q2" value="c"> dầm</label>
+<label><input type="radio" name="q2" value="d"> vách</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gán Point Spring theo phương Z.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Phản lực đầu cọc nhiều điểm rất lớn vì</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> lực tập trung từ ETABS dồn vào cọc lân cận</label>
+<label><input type="radio" name="q3" value="b"> cọc quá dài</label>
+<label><input type="radio" name="q3" value="c"> đất quá cứng</label>
+<label><input type="radio" name="q3" value="d"> đài quá dày</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phản lực chân cột/vách là lực tập trung; không có cọc đúng điểm thì lực dồn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cách nào không thuộc các cách xử lý phản lực vượt?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Thêm cọc</label>
+<label><input type="radio" name="q4" value="b"> Tăng đường kính cọc</label>
+<label><input type="radio" name="q4" value="c"> Tăng giá trị $P_{tk}$ lên cho đạt</label>
+<label><input type="radio" name="q4" value="d"> Gắn cọc dưới tường</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không được sửa $P_{tk}$ để cho đạt.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2000" data-tol="1">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Tính chiều dài đài (mm) cho 3 cọc thẳng hàng, cọc 250, khoảng cách $3D$, mép $1D$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot250+2\cdot750=2000$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="35000" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Độ cứng lò xo (kN/m) của cọc có $P_{tt}=350$ kN, $\delta=0{,}01$ m là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$350/0{,}01=35000$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="519.6" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cọc 300×300 4Ø20, $P_{VL}=1039{,}12$ kN: $P_{tk}$ bằng bao nhiêu kN?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P_{tk}=1039{,}12/2=519{,}6$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tải tập trung 719,386 kN, cọc 250 ($P_{tk}=350$ kN): số cọc tối thiểu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2{,}06$, làm tròn lên 3.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tim–tim $3D$ (750 mm với cọc 250), mép đài $1D$; tim cột đến cọc biên tối đa khoảng 700 mm.</li><li>Đài 2 cọc 1250×500; 3 cọc thẳng hàng dài 2000; 4 cọc 1250×1250.</li><li>Cọc là Point Spring theo Z, $k=P_{tt}/\delta$ (35000 kN/m với 350 kN và 10 mm).</li><li>Phản lực vượt do lực tập trung, tường, thang máy, hồ bơi: thêm cọc, cọc dưới tường hoặc tăng đường kính (cọc 300 4Ø20 có $P_{VL}=1039$ kN).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

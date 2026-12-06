@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbering: thiết lập, thực hiện và sửa lỗi · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch07_danh_so.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Đánh số và báo cáo khối lượng · Bài 2</div>
+<h1>Bài 2. Numbering: thiết lập, thực hiện và sửa lỗi <span class="en">(Numbering: settings, performing and fixing errors)</span></h1>
+<p class="lead">Numbering là bước gán số hiệu cho mọi part và assembly. Thiết lập sai thì hai cột giống nhau bị cấp hai số, hoặc hai dầm khác nhau lại chung một số. Bài này hướng dẫn thiết lập @DANH SO CK, chạy đánh số, đọc SC-1/SB-3 và sửa lỗi thường gặp.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Thiết lập Numbering settings: Use old numbers, Compare to old, thứ tự X → Y → Z, so sánh lỗ, dung sai 2 mm, rồi lưu thành @DANH SO CK.</li><li>Chạy Perform numbering đúng chế độ chọn và kiểm tra kết quả bằng Inquire (Shift+I) cùng tệp numberingresults.</li><li>Giải thích khi nào hai part hoặc hai assembly được cùng một số và vì sao thứ tự ưu tiên X, Y, Z quyết định SC-1, SC-2…</li><li>Sửa các lỗi hay gặp: start number khác 1, mark SC0, cột không nhận số, đánh lại toàn bộ làm nhảy số.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Xưởng nhận mười dầm H250 cùng đặt tên "dầm sàn", chiều dài từ 2998 đến 3005 mm. Nếu mỗi dầm một số hiệu, bộ bản vẽ có mười tờ gần như giống hệt và thợ cắt phải đọc từng tờ. Nếu cả mười dầm cùng một số hiệu nhưng thực ra có dầm khoan thừa hai lỗ, thợ sẽ lắp nhầm ngoài công trường. Numbering phải trả lời chính xác câu hỏi: <i>hai cấu kiện nào được coi là giống nhau?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Numbering duyệt các part rồi các assembly theo một thứ tự cố định, so sánh từng cấu kiện với các cấu kiện đã có số trong cùng chuỗi (prefix + start number): nếu giống thì lấy lại số đó, nếu khác thì cấp số mới. Mọi tiêu chí của phép so sánh nằm trong hộp thoại <b>Thiết lập đánh số</b> <span class="en">(Numbering settings)</span>, mở bằng <b class="menu">Drawings &amp; reports ▸ Numbering ▸ Numbering settings</b>.</p>
+<table>
+<tr><th>Mục trong hộp thoại</th><th>Ý nghĩa</th><th>Thiết lập của khóa</th></tr>
+<tr><td>Options</td><td>Cách đánh: Renumber all (đánh lại hoàn toàn) hay Use old numbers (dùng lại số cũ); Compare to old</td><td><b>Use old numbers</b>, <b>Compare to Old</b></td></tr>
+<tr><td>Automatic</td><td>Chạy không hiện bảng kết quả; mô hình nặng thì bảng kết quả làm chậm</td><td>Chọn Automatic</td></tr>
+<tr><td>Assembly position sort order</td><td>Thứ tự ưu tiên khi cấp số cho các assembly</td><td>X nhỏ trước, rồi Y, rồi Z</td></tr>
+<tr><td>Compare</td><td>Chỉ tiêu so sánh hai cấu kiện (lỗ, đường hàn, cắt…)</td><td>Bật <b>Holes</b>, các mục khác mặc định</td></tr>
+<tr><td>Tolerances</td><td>Dung sai chấp nhận khi so sánh kích thước</td><td><b>2 mm</b></td></tr>
+</table>
+<p>Thiết lập xong, gõ tên (ví dụ <code>@DANH SO CK</code>) ở ô cạnh nút <b>Save as</b>, rồi bấm <b>Save</b>, <b>Apply</b>, <b>OK</b>. Tên "@DANH SO CK.num" là tệp thuộc tính của mô hình mẫu BT-01. Tùy chọn "Synchronize with master model" chỉ dùng khi nhiều người cùng làm một mô hình tổng và được bỏ qua trong khóa này.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Hai cấu kiện "giống nhau"</div>
+<p>Hai assembly nhận cùng một số khi: cùng chuỗi (prefix + start number), các part tương ứng cùng profile, vật liệu, chiều dài (lệch không quá dung sai), cùng bộ lỗ, cùng chi tiết hàn và cắt, và <b>xoay hay bê cấu kiện này sang vị trí cấu kiện kia vẫn lắp khớp</b> mà không phải khoan thêm hay cắt thêm.</p>
+</div>
+<p><b>Dung sai.</b> Với dung sai 2 mm, dầm 6000 và 6002 được coi là một loại; dầm 6003 so với 6000 thì không. Tekla so sánh mỗi cấu kiện với cấu kiện đầu tiên của nhóm, nên dung sai không "cộng dồn" theo dây chuyền: 6000, 6002, 6004 sẽ cho hai nhóm chứ không phải một.</p>
+<p><b>Thứ tự ưu tiên.</b> Với assembly position sort order X → Y → Z, Tekla duyệt các cấu kiện theo tọa độ X nhỏ nhất; khi X bằng nhau mới xét Y; X, Y bằng nhau mới xét Z. Cột có (X, Y, Z) nhỏ nhất đứng đầu chuỗi nên là SC-1. Hai dầm trùng X và Y chỉ khác cao độ thì dầm thấp hơn nhận số nhỏ hơn.</p>
+<p><b>Chạy đánh số.</b> Bật chế độ chọn <b>Select assembly</b> (phím <kbd>A</kbd> theo bảng lệnh tắt của khóa), quét chọn các cấu kiện cần đánh số, rồi mở danh sách thả xuống của nút <b>Perform numbering</b>. Ba chế độ chính (tên hiển thị có thể hơi khác theo phiên bản, thứ tự trong danh sách cũng không giống nhau ở mọi máy):</p>
+<table>
+<tr><th>Chế độ</th><th>Phạm vi</th><th>Khi nào dùng</th></tr>
+<tr><td>Number series of selected objects</td><td>Chuỗi của các đối tượng đang chọn</td><td>Quét chọn cấu kiện rồi đánh</td></tr>
+<tr><td>Number modified objects</td><td>Chỉ phần đã thay đổi từ lần đánh trước</td><td>Dùng thường xuyên khi sửa mô hình</td></tr>
+<tr><td>Number all (Renumber all)</td><td>Toàn bộ mô hình, không cần chọn</td><td>Lần đầu hoặc khi cần đánh lại từ đầu</td></tr>
+</table>
+<p>Sau khi đánh số, bấm <kbd>Shift</kbd>+<kbd>I</kbd> (Inquire object, đường dẫn menu: <b>Tools ▸ Inquire</b>) rồi nhấp vào cấu kiện để xem Assembly position và Part position. Mô hình mẫu BT-01 sau khi đánh số cho kết quả <b>180 part</b> và <b>43 assembly</b>, ghi trong tệp <code>numberingresults.txt</code> của thư mục mô hình.</p>
+
+<h2>3. Khám phá: mô phỏng Numbering</h2>
+<div data-widget="ch07_danh_so"  data-title="Mười dầm H250 được đánh số như thế nào" data-try="đổi dung sai từ 2 sang 0 rồi 5 và xem số mark; đặt &quot;Số dầm cuối có lỗ khác&quot; là 2 và bật/tắt Compare Holes; sửa dầm số 1 thành 3010 mm rồi so hai chế độ Use old numbers và Renumber all."></div>
+<p>Quan sát: với dung sai 2 mm và không có lỗ khác, mười dầm chỉ còn 2 mark. Khi sửa dầm 1 thành 3010, chế độ Use old numbers chỉ đổi mark của dầm đó, còn Renumber all làm đổi 8 trong 10 dầm.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lập thiết lập @DANH SO CK</div>
+<p>Tạo bộ thiết lập đánh số dùng chung cho BT-01.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở <b class="menu">Drawings &amp; reports ▸ Numbering ▸ Numbering settings</b>. Gõ tên <code>@DANH SO CK</code> ở ô cạnh nút <b>Save as</b> rồi bấm <b>Save as</b>.</li>
+<li>Mục <b>Options</b>: chọn <b>Use old numbers</b> (không chọn Renumber all); <b>Compare to: Old</b>; chọn <b>Automatic</b>.</li>
+<li>Mục <b>Assembly position sort order</b>: ưu tiên 1 là X, 2 là Y, 3 là Z, cùng chiều tăng dần.</li>
+<li>Mục <b>Compare</b>: chỉ bật <b>Holes</b>, còn lại để mặc định.</li>
+<li>Mục <b>Tolerances</b>: dung sai lỗ và kích thước đặt <b>2</b> (mm).</li>
+<li>Bấm <b>Save</b>, <b>Apply</b>, <b>OK</b>.</li>
+</ol><p>Kết quả: bộ thiết lập @DANH SO CK.num xuất hiện trong thư mục attributes và dùng lại được ở mô hình khác (copy tệp).</p>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_numbering_options.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b2_numbering_options.jpg" alt="Hộp thoại Numbering Setup với bộ thiết lập @DANH SO CK lúc mới mở: Re-use old numbers đã tích, New/Modified đều là Compare to old, Tolerance còn 1.00 và Assembly position sort order còn trống, chưa chỉnh." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Numbering Setup với bộ thiết lập @DANH SO CK lúc mới mở: Re-use old numbers đã tích, New/Modified đều là Compare to old, Tolerance còn 1.00 và Assembly position sort order còn trống, chưa chỉnh. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_numbering_sort_tol.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b2_numbering_sort_tol.jpg" alt="Cũng hộp thoại đó sau khi chỉnh: chỉ tích Compare Holes, Tolerance 2.00, sắp xếp Sort by X rồi Then by Y, Z đều Ascending. Trong video ô Check for standard parts đang được tích." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Cũng hộp thoại đó sau khi chỉnh: chỉ tích Compare Holes, Tolerance 2.00, sắp xếp Sort by X rồi Then by Y, Z đều Ascending. Trong video ô Check for standard parts đang được tích. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đánh số toàn bộ BT-01 và kiểm tra</div>
+<p>Đánh số mô hình BT-01 đã xong liên kết và va chạm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Bật <b>Select assembly</b> (<kbd>A</kbd>), chọn filter <b>Standard</b> ở hộp Select filter, quét chọn toàn bộ mô hình.</li>
+<li>Mở lại thiết lập @DANH SO CK, bấm <b>Apply</b> rồi <b>OK</b> để chắc chắn đang dùng đúng thiết lập.</li>
+<li>Mở menu thả xuống của <b>Perform numbering</b>, chọn chế độ đánh số các đối tượng đang chọn (hoặc số hóa toàn mô hình).</li>
+<li>Bấm <kbd>Shift</kbd>+<kbd>I</kbd>, nhấp một cột: thấy Assembly position <code>SC-…</code>, Part position <code>H300-…</code>.</li>
+<li>Mở <code>numberingresults.txt</code> trong thư mục mô hình: kết quả mẫu là <b>180 part, 43 assembly</b> (SC-1…SC-9, SB-1…SB-13).</li>
+</ol><p>Sau đó chạy lại Report: cột mark không còn dấu "?" nữa (xem bài 3).</p>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_perform_numbering.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b2_perform_numbering.jpg" alt="Ribbon Drawings &amp; reports, nút Perform numbering mở rộng: Number series of selected objects (chú giải: đánh số các part/assembly cùng prefix và start number của phần đã chọn), Number welds, Number modified objects." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Ribbon Drawings &amp; reports, nút Perform numbering mở rộng: Number series of selected objects (chú giải: đánh số các part/assembly cùng prefix và start number của phần đã chọn), Number welds, Number modified objects. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_inquire_assembly.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b2_inquire_assembly.jpg" alt="Hộp thoại Inquire Object sau khi đánh số: Assembly position SB-1, main part H-250X125X6X9, Painting Area 2,73 m², Weight 83,3 kg, kích thước W 125, H 250, L 2818." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Inquire Object sau khi đánh số: Assembly position SB-1, main part H-250X125X6X9, Painting Area 2,73 m², Weight 83,3 kg, kích thước W 125, H 250, L 2818. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dung sai 2 mm gom nhóm thế nào</div>
+<p>Sáu dầm được duyệt theo thứ tự có chiều dài 6000, 6003, 6001, 6006, 5999, 6004 (mm), cùng bộ lỗ. Dung sai 2 mm. Có mấy mark và dầm nào cùng mark?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Dầm 1 (6000) mở nhóm A, đối chiếu lấy 6000.</li>
+<li>Dầm 2 (6003): lệch $3 > 2$ so với A nên mở nhóm B, đối chiếu 6003.</li>
+<li>Dầm 3 (6001): lệch 1 so với A, vào A. Dầm 4 (6006): lệch 6 so với A và 3 so với B, mở nhóm C.</li>
+<li>Dầm 5 (5999): lệch 1 so với A, vào A. Dầm 6 (6004): lệch 4 so với A nhưng chỉ 1 so với B, vào B.</li>
+</ol><p>Kết quả: <b>3 mark</b>: A = {1, 3, 5}, B = {2, 6}, C = {4}. Dầm 6004 không vào A dù chỉ lệch 4 mm vì Tekla so với dầm đầu nhóm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Vì sao SC-1 đứng đầu và hai cột giống nhau lại khác số?</div>
+<p>BT-01 lưới 3 × 3 (A–C theo X, 1–3 theo Y, bước 3000). Giả sử cả chín cột đều khác nhau. Cột B2 là SC-mấy? Và vì sao hai cột trông giống nhau có thể khác số?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Sắp theo X nhỏ trước, rồi Y: A1, A2, A3 (X = 0), B1, B2, B3 (X = 3000), C1, C2, C3. Cột B2 đứng thứ $3 + 2 = 5$ nên là <b>SC-5</b>, cột A1 là SC-1.</p>
+<p>Hai cột cùng profile và cùng chiều dài vẫn khác số nếu <b>chi tiết khác</b>: cột ở rìa có bản mã dầm một phía, cột giữa có ở hai phía; hoặc một cột có thêm lỗ hay sườn. Khi so sánh, Tekla thấy bộ lỗ khác nhau nên cấp số mới. Quy tắc nhớ: bê cột này sang vị trí kia (có thể xoay), nếu phải khoan thêm hoặc hàn thêm thì hai cột khác số.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Sửa lỗi cột có mark SC0 hoặc bắt đầu từ SC-4</div>
+<p>Sau khi đánh số, một số cột hiện SC0, số khác bắt đầu từ 4, vài cột không có số. Sửa thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Tắt Reference model (nếu đang bật) và chọn filter hiển thị chỉ các cột SC để dễ quét chọn; nếu không nhấp chọn được thì chọn lại filter <b>Standard</b>.</li>
+<li>Quét chọn các cột lỗi (chế độ Select assembly hoặc Select components tùy vị trí), nhấp đúp mở thuộc tính.</li>
+<li>Nhóm <b>Numbering ▸ Assembly number</b>: Prefix = <code>SC-</code>, <b>Start number = 1</b>. Làm tương tự cho <b>Part number</b>. Ô <b>Name</b> điền đúng profile, ví dụ <code>H250*200*6*8</code> cho cột tổ hợp.</li>
+<li>Bấm <b>Modify</b>, <b>Apply</b>, <b>OK</b>. Kiểm tra bằng <kbd>Shift</kbd>+<kbd>I</kbd> xem prefix và start number đã đúng chưa.</li>
+<li>Vì còn mark cũ sai, mở @DANH SO CK, tạm chọn <b>Renumber all</b>, đánh số toàn mô hình một lần, rồi <b>đặt lại Use old numbers</b>.</li>
+</ol><p>Nguyên nhân thường là start number khác 1 (0 cho SC0, 4 cho "bắt đầu từ 4"), prefix gõ sai hoặc bản sao thuộc tính sai. Nếu nhiều cấu kiện quá, chọn từng nhóm rồi sửa, đánh số lại và kiểm tra bằng Inquire.</p>
+</details>
+</div>
+
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_sua_prefix_start.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b2_sua_prefix_start.jpg" alt="Sửa lỗi mark: hộp thoại Steel Assembly với Prefix = SC-, Start number = 1, Assembly name đang gõ theo profile (H250*200...)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Sửa lỗi mark: hộp thoại Steel Assembly với Prefix = SC-, Start number = 1, Assembly name đang gõ theo profile (H250*200...). <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Luôn dùng <b>Use old numbers</b>. Renumber all làm đổi toàn bộ số hiệu: chỉ dùng cho lần đầu hoặc khi chưa phát hành bản vẽ. Mô hình BT-02 của khóa có hai bộ thiết lập: @SBC_DANH SO MOI (đánh lại hoàn toàn) và @SBC_DANH SO KHI DA SHOP (dùng khi bản vẽ chế tạo đã ra).</li>
+<li>Dung sai quá lớn gộp nhầm cấu kiện khác nhau (dầm 6000 và 6010 thành một mark); dung sai bằng 0 làm số mark phình ra. Khóa dùng 2 mm.</li>
+<li>Phải bật <b>Compare Holes</b>. Thiếu mục này, hai dầm khoan khác nhau vẫn cùng số.</li>
+<li>Sau khi Split/Combine, sửa chiều dài hay đổi liên kết, cấu kiện bị đánh dấu là đã thay đổi; chạy lại Numbering rồi mới xuất báo cáo, nếu không mark hiện "?".</li>
+<li>Đừng đánh số khi mô hình còn va chạm (Clash) hoặc liên kết chưa xong, vì mỗi lần sửa liên kết là mỗi lần số có thể nhảy.</li>
+<li>Bật Automatic để khỏi hiện bảng kết quả với mô hình lớn; xem kết quả trong numberingresults.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tùy chọn Use old numbers trong Numbering settings có nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Giữ lại số cũ nếu cấu kiện vẫn còn giống nhóm cũ, chỉ cấp số mới cho nhóm mới</label>
+<label><input type="radio" name="q1" value="b"> Xóa số cũ và đánh lại từ 1</label>
+<label><input type="radio" name="q1" value="c"> Chỉ đánh số cho bu lông</label>
+<label><input type="radio" name="q1" value="d"> Không cho phép đổi dung sai</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giữ số cũ khi còn hợp lệ; số mới nối tiếp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thứ tự ưu tiên khi cấp số assembly theo thiết lập của khóa là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Z, rồi Y, rồi X</label>
+<label><input type="radio" name="q2" value="b"> Khối lượng nhỏ trước</label>
+<label><input type="radio" name="q2" value="c"> Ngẫu nhiên theo thời điểm dựng</label>
+<label><input type="radio" name="q2" value="d"> X nhỏ trước, rồi Y, rồi Z</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>X → Y → Z, giá trị nhỏ trước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Theo bảng lệnh tắt của khóa, phím nào bật Select assembly?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <kbd>Q</kbd></label>
+<label><input type="radio" name="q3" value="b"> <kbd>E</kbd></label>
+<label><input type="radio" name="q3" value="c"> <kbd>A</kbd></label>
+<label><input type="radio" name="q3" value="d"> <kbd>D</kbd></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>A = Select assembly; Q = Select component; E = Select object in component; D = Measure bolt spacing.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Sáu dầm duyệt theo thứ tự có chiều dài 6000, 6003, 6001, 6006, 5999, 6004 (mm), cùng bộ lỗ, dung sai 2 mm, mỗi dầm so với dầm đầu nhóm. Có bao nhiêu mark khác nhau?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Nhóm A (6000): dầm 1, 3, 5; nhóm B (6003): dầm 2, 6; nhóm C (6006): dầm 4. Tổng 3 mark.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Hai cột H300 cùng chiều dài nhưng một cột có thêm bản mã dầm và các lỗ bu lông. Kết quả đánh số là:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Cùng một số vì cùng profile</label>
+<label><input type="radio" name="q5" value="b"> Hai số khác nhau vì bộ lỗ khác nhau (Compare Holes)</label>
+<label><input type="radio" name="q5" value="c"> Lỗi, Tekla không đánh được</label>
+<label><input type="radio" name="q5" value="d"> Cột có bản mã bị bỏ qua</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khi bật so sánh lỗ, lỗ khác nhau thì khác mark.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Công cụ nào dùng để xem nhanh Assembly position của một cấu kiện sau khi đánh số?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Inquire object (Shift+I)</label>
+<label><input type="radio" name="q6" value="b"> Perform numbering</label>
+<label><input type="radio" name="q6" value="c"> Clash check</label>
+<label><input type="radio" name="q6" value="d"> Create view</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Inquire object hiện số hiệu và nhiều thuộc tính khác.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 1 trong widget bị sửa thành 3010 mm. Nếu đánh số lại bằng Renumber all thì có bao nhiêu trong 10 dầm bị đổi mark so với lần đầu (dung sai 2 mm, không có lỗ khác)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Lần đầu: 7 dầm vào nhóm đầu, 3 dầm vào nhóm sau. Đánh lại hoàn toàn: các nhóm bị xáo trộn, 8 dầm đổi mark. Với Use old numbers chỉ 1 dầm đổi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>BT-01 lưới 3 × 3, sắp theo X rồi Y, chín cột đều khác nhau (SC-1…SC-9). Cột B2 (X = 3000, Y = 3000) có số hiệu SC-?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Thứ tự: A1, A2, A3, B1, B2… nên B2 là số $3 + 2 = 5$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Numbering gom các cấu kiện giống nhau (cùng chuỗi, cùng profile, vật liệu, chiều dài trong dung sai, cùng lỗ) vào một số hiệu.</li><li>Thiết lập của khóa: Use old numbers, Compare to Old, Automatic, sort X → Y → Z, Compare Holes, dung sai 2 mm; lưu thành @DANH SO CK.</li><li>Chạy Perform numbering với Select assembly, kiểm tra bằng Shift+I và numberingresults (BT-01: 180 part, 43 assembly).</li><li>Mark lạ (SC0, bắt đầu từ 4) hầu như do start number khác 1 hoặc prefix sai: sửa thuộc tính, đánh lại một lần rồi trở về Use old numbers.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

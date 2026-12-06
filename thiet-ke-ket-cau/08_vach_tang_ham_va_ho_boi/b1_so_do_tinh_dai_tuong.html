@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ tính dải tường · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch08_dai_tuong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Vách tầng hầm và hồ bơi · Bài 1</div>
+<h1>Bài 1. Sơ đồ tính dải tường <span class="en">(Wall strip model)</span></h1>
+<p class="lead">Tường tầng hầm và tường hồ bơi được tính theo cùng một nguyên tắc: cắt một dải rộng 1 m, coi như một dầm đứng chịu áp lực ngang, rồi lấy moment đi tính thép. Bài này nói cách chọn sơ đồ liên kết và dựng dải tường trong ETABS.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu vì sao tường tầng hầm và tường hồ bơi tính chung một nguyên tắc: dải 1 m, dày 200 mm, bê tông B20.</li><li>Chọn đúng sơ đồ: tầng hầm ngàm chân và khớp đỉnh (có sàn nắp), hồ bơi ngàm chân và đỉnh tự do (công xôn).</li><li>Dựng dải tường trong ETABS: hai story, tiết diện 200 x 1000, gán liên kết, chạy và đọc biểu đồ moment 3-3.</li><li>Giải tay được moment chân tường để đối chiếu với ETABS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Nhà phố có tầng hầm cao 2,5 m và một hồ bơi trên sân thượng. Hai bức tường này đều chịu áp lực ngang (đất bên ngoài hầm, nước bên trong hồ), và nếu thiết kế sai sẽ nứt, thấm, rất khó sửa. Câu hỏi: ta tính chúng bằng cách nào mà không cần dựng cả mô hình tấm vỏ phức tạp?</p>
+<p>Trả lời của khóa: tường nhà phố dài, áp lực thay đổi theo độ sâu chứ ít thay đổi theo chiều ngang, nên chỉ cần <b>cắt một dải 1 m</b> chiều rộng và tính như một dầm. Cách làm giống hệt tính dải sàn ở chương 5.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Dải tường 1 m</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Dải tường</div>
+<p><b>Dải tường</b> <span class="en">(wall strip)</span> là một dải đứng rộng $b = 1$ m cắt từ tường, có chiều dày $t = 200$ mm. Trong ETABS ta vẽ nó thành một <b>thanh</b> <span class="en">(frame)</span> có tiết diện chữ nhật $200 \times 1000$ mm, vật liệu bê tông B20 ($R_b = 11{,}5$ MPa). Mọi tải và nội lực tính "trên 1 m bề rộng", nên kết quả đọc ra là kN/m và kN·m/m.</p>
+</div>
+<p>Vì sao đủ: vách tầng hầm nhà phố có bề dài lớn và áp lực đất đều theo phương ngang, nên làm việc chủ yếu theo phương đứng (từ dầm móng lên sàn nắp). Chỉ ở góc tường, chỗ có lỗ cửa lớn hoặc chỗ đổi nhịp mới cần xét thêm.</p>
+
+<h3>2.2 Hai sơ đồ liên kết</h3>
+<table>
+<tr><th>Cấu kiện</th><th>Chân tường</th><th>Đỉnh tường</th><th>Lý do</th></tr>
+<tr><td>Tường tầng hầm</td><td>Ngàm (Fixed) vào dầm móng / sàn đáy</td><td>Khớp: ngăn chuyển vị ngang, cho phép xoay</td><td>Sàn nắp hầm (sàn tầng 1) ngăn chuyển vị ngang của đỉnh tường</td></tr>
+<tr><td>Tường hồ bơi</td><td>Ngàm ở đáy hồ</td><td>Tự do (không gán liên kết)</td><td>Hồ không có nắp nên đỉnh tường chuyển vị tự do, tường là công xôn</td></tr>
+</table>
+<p>Trong ETABS: chọn nút ở đáy rồi <b class="menu">Assign ▸ Joint ▸ Restraints</b>, chọn ngàm. Nút ở đỉnh tường hầm: chặn chuyển vị phương ngang, <b>để mở xoay</b> (khớp). Tường hồ bơi không gán gì ở đỉnh.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c10_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c10_04m20s.jpg" loading="lazy" alt="Mô hình ETABS của dải tường: tại chân và đỉnh dải gán liên kết (Joint Restraints), mũi tên trục Z cho thấy hướng tải." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mô hình ETABS của dải tường: tại chân và đỉnh dải gán liên kết (Joint Restraints), mũi tên trục Z cho thấy hướng tải. <i>(Ảnh chụp từ video c10, phút 4:20)</i></figcaption></figure>
+<h3>2.3 Giải tay để đối chiếu</h3>
+<div class="box dinh-ly">
+<div class="box-title">Tải tam giác lên dải cao h (áp lực lớn nhất ở chân là p, kN/m)</div>
+<p><b>Công xôn (hồ bơi):</b> $W = \dfrac{ph}{2}$, $V_{\text{chân}} = \dfrac{ph}{2}$, $M_{\text{chân}} = \dfrac{ph^2}{6}$.</p>
+<p><b>Ngàm chân, khớp đỉnh (tầng hầm):</b> phản lực đỉnh $R = \dfrac{ph}{10}$, lực cắt chân $V = \dfrac{2ph}{5}$, moment chân $M_g = \dfrac{ph^2}{15}$ (căng mặt phía tải), moment nhịp lớn nhất $M_n \approx 0{,}0298\,ph^2$ tại $z \approx 0{,}447h$ kể từ đỉnh (căng mặt đối diện).</p>
+</div>
+<p>Điểm quan trọng: tường hầm có sàn nắp chịu moment chân nhỏ hơn hẳn công xôn cùng chiều cao: $ph^2/15$ so với $ph^2/6$, nhỏ hơn 2,5 lần.</p>
+
+<h3>2.4 Dựng mô hình trong ETABS (thực hành từng bước)</h3>
+<ol>
+<li>Tạo file mới (Untitled). <b class="menu">Define ▸ Story Data ▸ Edit Story and Grid System Data</b> (<b>hệ lưới và tầng</b> <span class="en">(story and grid system)</span>): lưới 8 m x 8 m; tạo <b>hai story</b>: một story cao bằng tầng hồ bơi, một story cao bằng đỉnh tầng hầm, dùng chung một mô hình (ví dụ Story2 có Z = 2,5 m).</li>
+<li><b class="menu">Define ▸ Material Properties</b>: bê tông B20. <b class="menu">Define ▸ Section Properties ▸ Frame Sections</b>: tiết diện chữ nhật 200 x 1000 (chiều dày tường 200 theo phương uốn, bề rộng dải 1 m).</li>
+<li>Vẽ một thanh đứng cho tường hầm (cao 2,5 m) và một thanh đứng cho tường hồ bơi; gán tiết diện vừa tạo.</li>
+<li><b class="menu">Assign ▸ Joint ▸ Restraints</b>: ngàm chân; tường hầm thêm khớp đỉnh (chặn phương ngang, cho xoay); tường hồ bơi để trống đỉnh.</li>
+<li>Gán tải (xem bài 2), rồi chạy phân tích (Run Analysis).</li>
+<li><b class="menu">Display ▸ Show Forces/Stresses ▸ Frames/Piers/Spandrels/Links</b>: chọn Case (ALD hoặc ALN), Component <i>Moment 3-3</i>, bật <i>Fill Diagram</i> và <i>Show Values at Controlling Stations</i>. Moment lớn nhất nằm ở chân tường (ngàm).</li>
+</ol>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c10_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c10_08m20s.jpg" loading="lazy" alt="Gán tải phân bố lên dải tường 1 m: hộp thoại &quot;Frame Load Assignment - Distributed&quot; bên cạnh dải tường tô màu xanh." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Gán tải phân bố lên dải tường 1 m: hộp thoại "Frame Load Assignment - Distributed" bên cạnh dải tường tô màu xanh. <i>(Ảnh chụp từ video c10, phút 8:20)</i></figcaption></figure>
+<h2>3. Khám phá: tường hầm và hồ bơi</h2>
+<div data-widget="ch08_dai_tuong"  data-title="Dải tường 1 m: moment và lực cắt" data-try="đổi sơ đồ giữa tầng hầm (khớp đỉnh) và hồ bơi (công xôn); nhập h, γ, K, tải mặt đất và nước ngầm. Với h = 2,5 m, γ = 18 kN/m³, K = 1 bạn sẽ thấy moment chân tường hầm 18,75 kN·m/m so với 46,88 ở sơ đồ công xôn."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tường tầng hầm cao 2,5 m, áp lực đất</div>
+<p>Đất có $\gamma = 1{,}8$ T/m³, cao 2,5 m, dải rộng 1 m. Đổi đơn vị, tìm áp lực ở chân, hợp lực, phản lực ở đỉnh, lực cắt và moment chân của tường (ngàm chân, khớp đỉnh), lấy $K = 1$ như trong khóa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\gamma = 1{,}8$ T/m³ = 18 kN/m³. $p = \gamma h b = 18 \cdot 2{,}5 \cdot 1 = 45{,}0$ kN/m (tương đương 4,5 T/m).</p>
+<p>$W = ph/2 = 56{,}25$ kN/m, đặt cách chân $h/3 = 0{,}833$ m.</p>
+<p>$R = ph/10 = 11{,}25$ kN/m; $V = 0{,}4ph = 45{,}00$ kN/m; $M_g = ph^2/15 = 18{,}75$ kN·m/m; $M_n \approx 8{,}39$ kN·m/m tại $z = 1{,}12$ m kể từ đỉnh.</p>
+<p>ETABS trong video cho khoảng $18{,}66$ kN·m/m ở chân, chênh dưới 1 % so với lý thuyết vì tải tam giác được nhập bằng thang (trapezoidal) chia đoạn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tường hồ bơi (công xôn) chứa nước</div>
+<p>Hồ sâu 1,5 m chứa đầy nước ($\gamma_n = 10$ kN/m³). Tìm áp lực ở đáy, lực cắt và moment ở chân tường (công xôn, đỉnh tự do).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$p = \gamma_n h = 10 \cdot 1{,}5 = 15{,}0$ kN/m. $V = ph/2 = 11{,}25$ kN/m; $M = ph^2/6 = 5{,}625$ kN·m/m (căng mặt trong, phía nước).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cùng chiều cao 2,5 m nhưng hai sơ đồ</div>
+<p>So sánh moment chân của tường cao 2,5 m chịu áp lực đất $p = 45$ kN/m khi (a) có sàn nắp (khớp đỉnh) và (b) đỉnh tự do.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $M_g = 18{,}75$ kN·m/m; (b) $M = ph^2/6 = 46{,}88$ kN·m/m. Tỉ số 2{,}5 lần. Vì thế tường hầm cần sàn nắp được thi công trước khi lấp đất (hoặc có chống tạm); nếu không, tường phải làm việc như công xôn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tầng hầm sâu hơn hoặc có tải mặt đất</div>
+<p>Tính moment chân (ngàm chân, khớp đỉnh) khi (a) hầm sâu 4 m, $\gamma = 18$; (b) hầm 2,5 m có tải mặt đất $q = 20$ kN/m² (xe cộ, đống vật liệu), $K = 1$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $p = 72$ kN/m, $M_g = ph^2/15 = 76{,}80$ kN·m/m, gấp 4{,}10 lần so với 2,5 m (moment tỉ lệ với $h^3$).</p>
+<p>(b) Áp lực $p(z) = q + \gamma z$ (hình thang): $M_g = 34{,}38$ kN·m/m, $R = 30{,}00$ kN/m. Tải mặt đất làm moment gần gấp đôi nên không được bỏ qua.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kết quả ETABS đọc theo "kN·m" trên dải rộng 1 m, tức đã là kN·m/m. Đừng nhân lại bề rộng.</li><li><b>Kiểm tra đầu I và đầu J của thanh</b> khi nhập tải tam giác: nếu nhầm, tải lớn sẽ nằm ở đỉnh. Dùng <b class="menu">Display ▸ Show Load Assigns</b> để xem hình tải trước khi chạy.</li><li>Mặt căng: ở chân tường căng phía có tải (tường hầm: mặt đất ngoài; hồ bơi: mặt nước); ở nhịp tường hầm căng mặt đối diện. Nhớ khi bố trí thép (bài 3).</li><li>Hai tường (hầm, hồ) tính chung nguyên tắc nhưng tải khác nhau, nên đặt thành hai load pattern riêng.</li><li>Chỉ quan tâm moment để tính thép; lực cắt của tường nhỏ (kiểm ở bài 3).</li><li>Chênh nhau vài phần trăm giữa tay và ETABS là bình thường do cách chia nhỏ tải.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Sơ đồ đúng cho tường tầng hầm có sàn nắp (sàn tầng 1) là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Ngàm chân, khớp đỉnh</label>
+<label><input type="radio" name="q1" value="b"> Ngàm cả hai đầu</label>
+<label><input type="radio" name="q1" value="c"> Công xôn đỉnh tự do</label>
+<label><input type="radio" name="q1" value="d"> Khớp cả hai đầu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sàn nắp ngăn chuyển vị ngang ở đỉnh nhưng không chống xoay.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dải tường trong ETABS có tiết diện 200 x 1000 nghĩa là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Dải rộng 200 mm, dày 1 m</label>
+<label><input type="radio" name="q2" value="b"> Dải rộng 1 m, dày 200 mm</label>
+<label><input type="radio" name="q2" value="c"> Tường cao 1 m dày 200</label>
+<label><input type="radio" name="q2" value="d"> Cột 200 x 1000</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chiều dày tường là 200, bề rộng dải lấy 1 m để quy về kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Tường hồ bơi (không có nắp) có đỉnh tường được xem là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Khớp</label>
+<label><input type="radio" name="q3" value="b"> Ngàm</label>
+<label><input type="radio" name="q3" value="c"> Tự do, tường làm việc như công xôn</label>
+<label><input type="radio" name="q3" value="d"> Gối trượt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hồ bơi không có sàn nắp.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="45" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đất $\gamma = 18$ kN/m³, tường cao 2,5 m, $K = 1$. Áp lực ở chân tường trên dải 1 m (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$p = 18 \cdot 2{,}5 \cdot 1 = 45{,}0$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="56.24999999999996" data-tol="0.05">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Hợp lực của áp lực tam giác ở câu trên (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W = ph/2 = 45 \cdot 2{,}5/2 = 56{,}25$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Với tường hầm ngàm chân, khớp đỉnh chịu áp lực đất tam giác, moment lớn nhất (giá trị tuyệt đối) nằm ở:</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Đỉnh tường</label>
+<label><input type="radio" name="q6" value="b"> Giữa tường</label>
+<label><input type="radio" name="q6" value="c"> Ở 1/4 chiều cao kể từ đỉnh</label>
+<label><input type="radio" name="q6" value="d"> Chân tường (ngàm)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Moment chân $ph^2/15$ lớn hơn moment nhịp $0{,}0298ph^2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="18.750002929687234" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Moment chân tường hầm (ngàm chân, khớp đỉnh) $h = 2{,}5$ m, $p = 45$ kN/m, tính theo $ph^2/15$ (kN·m/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$45 \cdot 2{,}5^2/15 = 18{,}75$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.6250007031250036" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Moment chân của tường hồ bơi sâu 1,5 m đầy nước (công xôn, $\gamma_n = 10$): kN·m/m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M = \gamma_n h^3/6 = 10 \cdot 1{,}5^3/6 = 5{,}625$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="76.8000119999987" data-tol="0.1">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Tường hầm sâu 4 m, $\gamma = 18$, $K = 1$, ngàm chân khớp đỉnh: moment chân (kN·m/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$p = 72$; $M = 72 \cdot 16/15 = 76{,}8$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tường hầm và tường hồ bơi: dải 1 m, dày 200, B20, tính như dầm đứng.</li><li>Hầm: ngàm chân, khớp đỉnh (sàn nắp). Hồ bơi: ngàm chân, đỉnh tự do (công xôn).</li><li>Áp lực tam giác: hầm $M_g = ph^2/15$, công xôn $ph^2/6$; moment lớn nhất ở chân.</li><li>ETABS: hai story, frame 200 x 1000, Assign ▸ Joint ▸ Restraints, Display ▸ Show Forces/Stresses (Moment 3-3).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

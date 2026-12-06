@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thiết kế cột trong ETABS · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch07_bieu_do_tuong_tac.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Thiết kế cột · Bài 1</div>
+<h1>Bài 1. Thiết kế cột trong ETABS <span class="en">(Column design in ETABS)</span></h1>
+<p class="lead">Cột là cấu kiện "sợ" moment nhất: một chút moment làm thép cột tăng vọt. Bài này đi từ đặc điểm làm việc của cột nhà phố, đến quy trình chạy Concrete Frame Design trong ETABS, cách đọc hộp thoại Design Details và hệ số PMM.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao cột nhà phố chịu moment lớn hơn cột nhà cao tầng có vách, và vì sao tiết diện cột bị tường 200 mm "bóp".</li><li>Thực hiện đúng quy trình ETABS: chọn tổ hợp ULS, đặt Preferences, chạy Start Design/Check, xem Display Design Info và Design Details.</li><li>Đọc được các số liệu N, M2, M3, Mmin, As, μ trong Design Details và đổi sang dữ liệu nhập bảng tính Excel TCVN 5574:2018.</li><li>Hiểu mặt tương tác N–Mx–My, hệ số PMM = OA/OB và biết ETABS chỉ để kiểm tra nhanh, kết quả cuối lấy theo bảng tính.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cùng một cột chịu lực nén 1100 kN: nếu đặt đúng tâm thì thép tính toán rất ít; chỉ cần lệch tâm vài centimet là thép tăng gấp nhiều lần. Người thiết kế vì vậy "sợ" moment trong cột. Trong nhà cao tầng, vách cứng hút phần lớn lực ngang nên moment cột giảm; nhà phố không có vách, khung phải tự chịu gió và tải lệch, nên cột chịu moment lớn hơn. Thêm nữa, nhà phố xây tường 200 mm, nên cột thường chỉ rộng 200 mm để lọt trong tường chứ không "thò" ra ngoài. Hỏi: với các ràng buộc đó, ta chọn tiết diện cột thế nào, và dùng phần mềm nào để kiểm tra?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Cột làm việc thế nào</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Hai trạng thái của cột</div>
+<p>Cột chịu tải đứng và tải ngang, có hai trạng thái điển hình:</p>
+<ul><li><b>Nén lớn</b> — <b>lệch tâm bé</b> <span class="en">(small eccentricity)</span>: lực dọc N lớn, moment nhỏ; bê tông ở vùng nén quyết định.</li>
+<li><b>Moment lớn</b> — <b>lệch tâm lớn</b> <span class="en">(large eccentricity)</span>: moment lớn so với lực dọc; thép vùng kéo chảy trước và thép tăng rất nhanh theo moment.</li></ul>
+<p>Cột nhà phố tầng dưới thường ở trạng thái nén lớn (ví dụ N = 1105 kN, moment chỉ khoảng 12–19 kN·m); cột tầng mái và cột biên có thể gần lệch tâm lớn.</p>
+</div>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Vách</b> hút lực ngang nên nhà cao tầng có moment cột nhỏ; <b>nhà phố không có vách</b> nên moment cột lớn hơn và phải kiểm tra kỹ.</li>
+<li><b>Tường 200 mm</b>: cột hay phải làm 200 × (350–500) cho lọt trong tường. Tiết diện cột phải được chọn cùng với kiến trúc, không chọn một mình.</li></ul>
+</div>
+
+<h3>2.2. Phân vai ETABS và bảng tính Excel</h3>
+<p><b>ETABS</b> <span class="en">(Extended Three-dimensional Analysis of Building Systems)</span> dùng cho mô hình tổng thể (nội lực, chuyển vị). Với cột, ETABS chỉ dùng để <b>kiểm tra nhanh</b> vì chưa cập nhật TCVN 5574:2018: bản ETABS 18 chỉ có tiêu chuẩn "Vietnam" tương ứng TCVN 5574:2012. Vì thế kết quả cột phải kiểm lại bằng bảng tính Excel <i>Thiet ke cot chu nhat 5574-2018.xlsm</i> (bài 2), và khi hai kết quả khác nhau thì <b>lấy theo Excel</b>.</p>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<p>ETABS còn <b>không xét thép tối thiểu</b> (minimum reinforcement), nên diện tích thép ETABS có thể rất nhỏ và không an toàn. Có lúc ETABS lại cho tiết diện hoặc thép lớn hơn Excel. Dùng ETABS để tham khảo/đối chiếu, đừng dùng làm kết quả cuối.</p>
+</div>
+
+<h3>2.3. Chọn sơ bộ tiết diện cột</h3>
+<p>Bảng tính Mathcad <i>so bo cot</i>: lấy diện tích sàn truyền tải $A_d$, số tầng $n$, tải phân bố quy đổi $q$ (kN/m²) rồi chia cho cường độ nén của bê tông:</p>
+$$N = A_d\,n\,q,\qquad A_c = \dfrac{N}{R_b},\qquad h = \dfrac{A_c}{b}.$$
+<p>Hệ số tăng $k = 1{,}1$–$1{,}5$ nhân vào $A_c$ khi cột có moment đáng kể. Tiết diện sơ bộ chỉ là điểm xuất phát: <b>chuyển vị của nhà</b> mới quyết định tiết diện cuối cùng (xem mục 4 bài 3).</p>
+
+<h3>2.4. Quy trình trong ETABS</h3>
+<table>
+<tr><th>Bước</th><th>Lệnh (menu)</th><th>Ý nghĩa</th></tr>
+<tr><td>1</td><td><b class="menu">Design ▸ Concrete Frame Design ▸ Select Design Combinations</b></td><td>Chọn <b>tất cả tổ hợp ULS</b> (tổ hợp tính thép), bỏ SLS ▸ OK</td></tr>
+<tr><td>2</td><td><b class="menu">Design ▸ Concrete Frame Design ▸ View/Revise Preferences</b></td><td>Chọn tiêu chuẩn <b>Vietnam</b> (TCVN 5574:2012 trong ETABS 18) ▸ OK</td></tr>
+<tr><td>3</td><td><b class="menu">Design ▸ Concrete Frame Design ▸ Start Design/Check of Structure</b></td><td>Chạy tính toán cột và dầm theo các combo đã chọn</td></tr>
+<tr><td>4</td><td><b class="menu">Design ▸ Concrete Frame Design ▸ Display Design Info ▸ Longitudinal Reinforcing</b></td><td>Hiện diện tích thép dọc (mm²) trên từng cột; tắt rồi muốn xem lại thì mở lại mục này</td></tr>
+<tr><td>5</td><td>Chọn cột nguy hiểm (<b>Show Only</b> tầng cần xem), nhấp phải vào cột ▸ <b>Design Details</b></td><td>Thẻ Summary, Flexural Details, Shear Details, Envelope</td></tr>
+<tr><td>6</td><td>Chép N, M2, M3 và As vào bảng tính Excel</td><td>Kiểm tra theo TCVN 5574:2018 (bài 2)</td></tr>
+</table>
+<p><b>Tổ hợp.</b> Dầm dùng <b>biểu đồ bao</b> <span class="en">(envelope)</span> của moment; <b>cột thì không</b>: mỗi tổ hợp cho một cặp (N, M2, M3) khác nhau, cặp nguy hiểm nhất có thể thuộc tổ hợp bất kỳ. Vì vậy phải chạy <b>tất cả</b> các tổ hợp ULS rồi chọn tổ hợp bất lợi nhất (ví dụ ULS9). Thuyết minh mẫu lập ULS1–ULS9 và các tổ hợp bao ENV.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c09_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c09_08m20s.jpg" loading="lazy" alt="ETABS đang chạy Design Concrete Frame Check: hộp thoại &quot;Cancel Concrete Design/Check&quot; hiện trên mặt bằng tầng, các cột được tô màu khi kiểm tra xong." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 ETABS đang chạy Design Concrete Frame Check: hộp thoại "Cancel Concrete Design/Check" hiện trên mặt bằng tầng, các cột được tô màu khi kiểm tra xong. <i>(Ảnh chụp từ video c09, phút 8:20)</i></figcaption></figure>
+<h3>2.5. Đọc hộp thoại Design Details</h3>
+<p>Ví dụ trong video (cột giữa gần hồ bơi, tầng 2, phần tử C3):</p>
+<table>
+<tr><th>Nhóm</th><th>Thông số</th><th>Giá trị</th></tr>
+<tr><td>Phần tử</td><td>Level / Element / Unique Name / Section</td><td>T2 / C3 / 77 / C25X50</td></tr>
+<tr><td>Tổ hợp và vị trí</td><td>Combo / Station / Length / LLRF / Type</td><td>ULS9 / 2400 mm / 2800 mm / 0,627 / SWAY</td></tr>
+<tr><td>Tiết diện</td><td>b / h / a</td><td>250 / 500 / 30 mm</td></tr>
+<tr><td>Bê tông</td><td>$E_b$, $R_{b,n}$, $R_b$, $R_{bt}$</td><td>26500 / 25,75 / 19,8 / 1,3 MPa; $\gamma_b = 1{,}3$, $\gamma_{bt} = 1{,}5$</td></tr>
+<tr><td>Thép</td><td>$E_s$, $R_{s,n}$, $R_s$, $R_{sw}$</td><td>200000 / 383,25 / 333,26 / 164,35 MPa; $\gamma_s = 1{,}15$</td></tr>
+<tr><td>Nội lực</td><td>N / M2 / M3</td><td>1105,2813 kN / −12,24 / 18,88 kN·m</td></tr>
+<tr><td>Moment tối thiểu</td><td>Minimum M2 / M3</td><td>11,0528 / 18,4214 kN·m</td></tr>
+<tr><td>Kết quả</td><td>Diện tích thép / μ</td><td>337 mm² / 0,27 %</td></tr>
+</table>
+<p>Đừng quan tâm số thanh ETABS tự bố trí; chỉ lấy <b>diện tích thép tính toán $A_s$</b> và <b>nội lực (N, M2, M3)</b> để đưa vào Excel. Dấu của moment không cần quan tâm vì moment cột đổi dấu và thép bố trí đối xứng.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Quy ước trục</div>
+<p>M2 là moment quay quanh trục 2 (làm việc theo phương cạnh ngắn); M3 quay quanh trục 3 (theo phương cạnh dài). Hai moment này tương ứng $M_y$, $M_x$ của bảng tính — nhưng <b>gán M2/M3 cho Mx/My phải đúng theo chiều sâu tiết diện</b>. Cách kiểm tra chắc chắn: <i>moment tối thiểu</i> $N\cdot e_a$ với $e_a = \max(l/600,\,h/30,\,10\ \text{mm})$ chỉ ra cạnh nào là chiều sâu. Ở ví dụ: Minimum M3 = $N\cdot 500/30$ = 18,42 kN·m (chiều sâu 500), Minimum M2 = $N\cdot 10$ mm = 11,05 kN·m (cạnh 250 cho $h/30 = 8{,}3 < 10$).</p>
+</div>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c09_12m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c09_12m20s.jpg" loading="lazy" alt="Hộp thoại Design Details của một cột C25x50 trong ETABS: tab Summary liệt kê kích thước b, h, vật liệu và các cường độ tính toán, đối chiếu với mục 2.5." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Design Details của một cột C25x50 trong ETABS: tab Summary liệt kê kích thước b, h, vật liệu và các cường độ tính toán, đối chiếu với mục 2.5. <i>(Ảnh chụp từ video c09, phút 12:20)</i></figcaption></figure>
+<h3>2.6. Mặt tương tác và hệ số PMM</h3>
+<p>Khả năng chịu lực của cột nén lệch tâm xiên là một <b>mặt tương tác</b> ba trục: trục đứng $N$ và hai trục ngang $M_x^*$, $M_y^*$. Mặt phẳng kiểm tra chứa trục Oz và lập với Ox góc $\varphi_o$:</p>
+$$\tan\varphi_o = \dfrac{\eta_y e_{oy}}{\eta_x e_{ox}},\qquad M = \sqrt{M_x^{*2} + M_y^{*2}}.$$
+<p>Cắt mặt tương tác bằng mặt phẳng đó cho biểu đồ phẳng $(M, N)$. Để vẽ biểu đồ, ta cho trục trung hòa (hợp với Ox góc $\varphi_o$) chạy từ trục U–U qua thanh thép chịu kéo nhất đến mép V–V; mỗi vị trí $x$ cho một cặp $(M, N)$ từ hai phương trình cân bằng:</p>
+$$N = R_b A_b - \sum \sigma_{si}A_{si},\qquad M = R_b S_b + \sum \sigma_{si}S_i,$$
+<p>với $\sigma_{si}>0$ là kéo, $<0$ là nén; $A_b$, $S_b$ là diện tích và moment tĩnh vùng bê tông nén. ETABS báo <b>hệ số PMM</b> = OA/OB: A là điểm nội lực, B là giao của tia OA với mặt tương tác. <b>Cột an toàn khi PMM &lt; 1.</b></p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c09_18m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c09_18m20s.jpg" loading="lazy" alt="Phần dưới của Design Details: bảng &quot;Axial Force and Biaxial Moment Design&quot; cho N, M2, M3, moment tối thiểu, diện tích thép yêu cầu và tỷ lệ cốt thép (%)." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Phần dưới của Design Details: bảng "Axial Force and Biaxial Moment Design" cho N, M2, M3, moment tối thiểu, diện tích thép yêu cầu và tỷ lệ cốt thép (%). <i>(Ảnh chụp từ video c09, phút 18:20)</i></figcaption></figure>
+<h3>2.7. Kết quả PMM của thuyết minh mẫu</h3>
+<p>Bảng "Concrete Column PMM Envelope" của thuyết minh gồm 148 dòng (14 cột, hai đầu mỗi phần tử, từ tầng G đến Top parapet). Trong đó:</p>
+<table>
+<tr><th>Chỉ tiêu</th><th>Giá trị</th></tr>
+<tr><td>PMM lớn nhất</td><td>0,964 — cột C19, tầng Top parapet, tiết diện C20x20 4Ø16, chân cột (ULS9, P = 52 kN)</td></tr>
+<tr><td>Các cột chính lớn nhất</td><td>0,917 (C7, tầng 4, ULS8) và 0,903 (C8, tầng 2, ULS9)</td></tr>
+<tr><td>Số dòng có PMM ≥ 0,9</td><td>3 dòng</td></tr>
+<tr><td>Số dòng có PMM ≥ 1</td><td>0 (mọi cột đạt)</td></tr>
+<tr><td>Tổ hợp chi phối</td><td>ULS8 và ULS9 (tổ hợp có gió), hiếm khi ULS1</td></tr>
+</table>
+
+<h2>3. Khám phá: biểu đồ tương tác N–M</h2>
+<div data-widget="ch07_bieu_do_tuong_tac"  data-title="Biểu đồ tương tác của cột theo một phương" data-try="đổi N và M, rồi thử tăng số thanh mỗi mặt; quan sát điểm A, điểm B và hệ số PMM = OA/OB. Thử cho M tăng đến khi A ra khỏi vùng xanh."></div>
+<p>Điểm A là $(N\eta e_0,\,N)$ — moment đã nhân hệ số uốn dọc. Đường cong xanh cho khả năng chịu lực; D/C "kiểu bảng tính" so moment ở cùng N, còn PMM kiểu ETABS so theo tia từ gốc. Hai cách cho giá trị hơi khác nhưng cùng kết luận đạt/không đạt khi cột không sát giới hạn.</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn sơ bộ tiết diện cột</div>
+<p>Cột có diện tích sàn truyền tải $5{,}5 \times 4 = 22\ \text{m}^2$, nhà 7 tầng, $q = 10$ kN/m², bê tông $R_b = 11{,}5$ MPa. Chọn $b = 200$ mm (lọt trong tường 200). Tìm $N$, $A_c$, $h$; nếu nhân hệ số $k = 1{,}2$ thì $h$ bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N = A_d n q = 22\cdot 7\cdot 10 = 1540$ kN.</p>
+<p>$A_c = N/R_b = 1540\,000 / 11{,}5 = 133913\ \text{mm}^2$, nên $h = A_c/b = 670$ mm (cột 200 × 670).</p>
+<p>Với $k = 1{,}2$: $A_c = 160696\ \text{mm}^2$ và $h = 803$ mm — quá lớn cho cột lọt tường; nên mở rộng $b$ (ví dụ $b = 300$ cho $h = 536$ mm) hoặc dùng bê tông B25–B30. Đây là lý do cần bàn với kiến trúc và kiểm tra chuyển vị.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra hàm lượng và moment tối thiểu từ Design Details</div>
+<p>Cột C25X50, $N = 1105{,}2813$ kN, $A_s^{ETABS} = 337\ \text{mm}^2$, $l = 2800$ mm. (a) Tính $\mu$ ETABS. (b) Tính moment tối thiểu theo hai phương và so với số của ETABS.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $\mu = 337/(250\cdot 500) = 0{,}27\ \%$ — khớp 0,27 % của ETABS. Hàm lượng này thấp bất thường: ETABS không xét thép tối thiểu (xem bài 3).</p>
+<p>(b) $e_{a2} = \max(2800/600,\ 250/30,\ 10) = 10{,}0$ mm nên $M_{2,\min} = 1105{,}2813 \cdot 0{,}010 = 11{,}05$ kN·m. $e_{a3} = \max(4{,}67;\ 500/30 = 16{,}67;\ 10) = 16{,}67$ mm nên $M_{3,\min} = 18{,}42$ kN·m. Hai số này đúng bằng 11,0528 và 18,4214 của ETABS. Vì $|M_2| = 12{,}24 > 11{,}05$ và $M_3 = 18{,}88 > 18{,}42$ nên moment tính toán lớn hơn moment tối thiểu một chút.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thống kê bảng PMM</div>
+<p>Từ bảng PMM của thuyết minh: cột nào có PMM lớn nhất, giá trị bao nhiêu, và đó có phải cột chịu lực dọc lớn nhất không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>PMM lớn nhất là 0{,}964 ở cột C19 (C20×20, 4Ø16, tầng Top parapet, chân cột, ULS9), trong khi lực dọc chỉ $P = 52$ kN. Cột chịu lực dọc lớn nhất là C9 tầng G với $P = 1228$ kN nhưng PMM chỉ 0{,}629. Bài học: cột nhỏ ở tầng trên cùng, tiết diện bé và moment tương đối lớn, mới là cột "sát giới hạn"; cột nén lớn ở tầng dưới thường còn dự trữ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đổi dữ liệu ETABS sang bảng tính</div>
+<p>ETABS cho (cột 250 × 500): M2 = −12,24 kN·m, M3 = 18,88 kN·m, N = 1105 kN. Hãy điền vào bảng tính (có $C_x = 250$, $C_y = 500$) giá trị $M_x$, $M_y$ và tính độ lệch tâm tĩnh học $e_1 = M/N$ cho mỗi phương.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Moment M3 làm việc theo chiều sâu 500 mm (cạnh $C_y$) nên là $M_x = 18{,}88$ kN·m (chiều sâu $C_y$); moment M2 làm việc theo chiều sâu 250 mm nên $M_y = 12{,}24$ kN·m. Dấu bỏ qua.</p>
+<p>$e_1$ phương chiều sâu 500: $18{,}88/1105 = 17{,}1$ mm; phương chiều sâu 250: $12{,}24/1105 = 11{,}1$ mm. Cả hai đều nhỏ; cột làm việc gần như nén đúng tâm và độ lệch tâm ngẫu nhiên $e_a$ sẽ chi phối ở phương 250.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quên chạy <b>tất cả</b> tổ hợp ULS, hoặc chỉ chạy envelope như dầm: bỏ sót cặp (N, M) nguy hiểm.</li>
+<li>Lấy số thanh thép do ETABS bố trí làm kết quả; chỉ nên lấy diện tích thép và nội lực.</li>
+<li>Tin ETABS vì "chạy ra số": ETABS chưa có TCVN 5574:2018 và không xét thép tối thiểu — kết quả cuối lấy theo Excel.</li>
+<li>Gán nhầm M2/M3 cho Mx/My (kiểm bằng moment tối thiểu $N\,h/30$).</li>
+<li>Hạ tiết diện cột từng cây rồi chạy lại từng lần: tiết diện ảnh hưởng độ cứng và chuyển vị toàn nhà, nên chốt tiết diện rồi chạy lại cho cả hàng cột một lần.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao moment trong cột nhà phố thường lớn hơn nhà cao tầng có vách?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Nhà phố không có vách nên khung tự chịu lực ngang</label>
+<label><input type="radio" name="q1" value="b"> Nhà phố dùng bê tông yếu hơn</label>
+<label><input type="radio" name="q1" value="c"> Nhà phố có tải đứng lớn hơn</label>
+<label><input type="radio" name="q1" value="d"> Cột nhà phố luôn đặt lệch tâm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vách hút phần lớn lực ngang trong nhà cao tầng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Với cột, ETABS cần chọn các tổ hợp nào để thiết kế?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Chỉ tổ hợp SLS</label>
+<label><input type="radio" name="q2" value="b"> Chỉ tổ hợp có gió lớn nhất</label>
+<label><input type="radio" name="q2" value="c"> Tất cả các tổ hợp ULS</label>
+<label><input type="radio" name="q2" value="d"> Chỉ biểu đồ bao ENV như dầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cột không dùng biểu đồ bao, phải xét từng tổ hợp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Thao tác nào mở hộp thoại chi tiết một cột sau khi chạy thiết kế?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> File ▸ Export ▸ Excel</label>
+<label><input type="radio" name="q3" value="b"> Nhấp phải vào cột ▸ Design Details</label>
+<label><input type="radio" name="q3" value="c"> Define ▸ Section Properties</label>
+<label><input type="radio" name="q3" value="d"> Assign ▸ Frame ▸ Releases</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Design Details có các thẻ Summary, Flexural, Shear, Envelope.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khi ETABS và bảng tính Excel TCVN 5574:2018 cho kết quả khác nhau, ta lấy kết quả nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> ETABS vì có mô hình 3D</label>
+<label><input type="radio" name="q4" value="b"> Giá trị nhỏ hơn cho tiết kiệm</label>
+<label><input type="radio" name="q4" value="c"> Trung bình hai kết quả</label>
+<label><input type="radio" name="q4" value="d"> Bảng tính Excel TCVN 5574:2018</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ETABS chưa cập nhật TCVN 5574:2018.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.27" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cột C25X50 có $A_s = 337$ mm². Hàm lượng cốt thép μ (%) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\mu = 337/(250\cdot 500) = 0{,}27\ \%$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="18.42" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột 250 × 500, $l = 2800$ mm, $N = 1105{,}28$ kN. Moment tối thiểu theo phương chiều sâu 500 mm (kN·m) bằng bao nhiêu? (dùng $e_a = \max(l/600,\ h/30,\ 10)$)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e_a = 500/30 = 16{,}67$ mm; $M = N e_a = 18{,}42$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="670" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Diện tích sàn truyền tải 22 m², 7 tầng, $q = 10$ kN/m², $R_b = 11{,}5$ MPa, $b = 200$ mm. Chiều cao $h$ sơ bộ (mm) của cột bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$N = 1540$ kN; $A_c = N/R_b$; $h = A_c/b = 670$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Một dòng PMM cho 0,964 ở cột C19 tầng trên cùng. Kết luận đúng là:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Không đạt vì PMM gần 1</label>
+<label><input type="radio" name="q8" value="b"> Đạt (PMM < 1) nhưng sát giới hạn, nên xem xét tăng tiết diện hoặc thép</label>
+<label><input type="radio" name="q8" value="c"> Rất dư, có thể giảm tiết diện mạnh</label>
+<label><input type="radio" name="q8" value="d"> Phải bỏ cột này khỏi mô hình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>PMM < 1 là an toàn; càng gần 1 càng ít dự trữ.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cột nhà phố chịu moment lớn hơn cột nhà cao tầng vì không có vách; tiết diện hay bị tường 200 mm quyết định bề rộng.</li><li>Quy trình ETABS: chọn tất cả tổ hợp ULS ▸ Preferences (Vietnam) ▸ Start Design ▸ Display Design Info ▸ Design Details; lấy N, M2, M3 và As.</li><li>Cột không dùng biểu đồ bao; ETABS chưa có TCVN 5574:2018 và không xét thép tối thiểu nên kết quả cuối lấy theo bảng tính Excel.</li><li>PMM = OA/OB so với mặt tương tác; PMM < 1 là đạt, tổ hợp chi phối thường là ULS8–ULS9, cột nhỏ tầng trên cùng mới sát giới hạn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

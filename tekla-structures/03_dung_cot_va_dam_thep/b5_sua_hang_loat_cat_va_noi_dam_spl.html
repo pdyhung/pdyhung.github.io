@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sửa hàng loạt, cắt và nối dầm (Split, Combine) · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch03_dam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Dựng cột và dầm thép · Bài 5</div>
+<h1>Bài 5. Sửa hàng loạt, cắt và nối dầm (Split, Combine) <span class="en">(Bulk modification, Split and Combine)</span></h1>
+<p class="lead">Sau khi dựng xong, bản vẽ luôn có chỗ phải sửa: đổi tiết diện của vài cột, hạ cao độ cả dãy, cắt dầm đôi để làm liên kết giữa nhịp. Bài này dạy sửa hàng loạt bằng ô tích chọn và hai lệnh Split, Combine.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn nhiều cấu kiện, dùng một cấu kiện đúng làm mẫu và sửa hàng loạt bằng Modify.</li><li>Dùng ô tích chọn đầu mỗi thuộc tính để chỉ sửa đúng thông số cần (ví dụ chỉ Top của cột).</li><li>Cắt dầm tại trung điểm bằng Split và nối lại bằng Combine; tính số part, chiều dài, khối lượng sau khi cắt.</li><li>Nhận ra hệ quả của Split lên số liên kết cần làm.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dãy cột trục C của BT-01 đang cao 6 m, trong khi bản vẽ chỉ yêu cầu 3 m. Sửa từng cột là chậm; tệ hơn, nếu bấm Modify mà không để ý, bạn có thể ghi đè cả tiết diện, Class, Finish của các cột đó bằng giá trị của hộp thoại.</p>
+<p>Câu hỏi: <i>làm sao đổi duy nhất cao độ đỉnh của cả dãy cột mà không động đến bất cứ thuộc tính nào khác?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Sửa hàng loạt thuộc tính</div>
+<p>Khi đang chọn nhiều cấu kiện cùng loại, bấm <b>Modify</b> trong hộp thoại thuộc tính sẽ áp thuộc tính cho tất cả. Hai cách lấy giá trị mẫu:</p>
+<ol>
+<li><b>Từ cấu kiện đúng làm mẫu</b>: quét chọn (giữ <kbd>Ctrl</kbd> khi cần chọn thêm) các cấu kiện sai, rồi giữ <kbd>Shift</kbd> và nhấp một cấu kiện đúng; các cấu kiện còn lại lấy thuộc tính theo cấu kiện mẫu khi Modify. Tương đương: mở hộp thoại, bấm Get để lấy thuộc tính từ cấu kiện mẫu.</li>
+<li><b>Nhập tay vào hộp thoại</b> rồi Modify.</li>
+</ol>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Ô tích chọn từng thông số</div>
+<p>Mỗi dòng trong hộp thoại có một ô tích ở đầu. <b>Chỉ thông số nào được tích</b> mới được Modify áp dụng; ô tích chung ở trên cùng bật hoặc tắt tất cả. Để sửa riêng cao độ đỉnh: tắt hết, sang thẻ Position, tích riêng ô <b>Top</b>, nhập giá trị rồi Modify.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Split và Combine</div>
+<p><b class="menu">Edit ▸ Split</b> cắt một dầm thành hai tại điểm bạn nhấp (thường là trung điểm, Snap Middle point): nhấp dầm, nhấp điểm cắt. <b class="menu">Edit ▸ Combine</b> làm ngược lại: nhấp lần lượt hai nửa để nối thành một. Sau Split, mỗi nửa là một cấu kiện độc lập, có thể gắn liên kết và đánh số riêng; Combine chỉ nối được hai dầm cùng profile, thẳng hàng và liền kề.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Bảo toàn khi Split</div>
+<p>Cắt một dầm dài $L$ thành $k$ đoạn: tổng chiều dài và tổng khối lượng không đổi, còn số cấu kiện tăng $k-1$, số đầu liên kết tăng $2(k-1)$.</p>
+</div>
+<p>Trong BT-01, dầm song song với các trục A, B, C (chạy theo phương Y) được cắt đôi tại trung điểm để có liên kết giữa nhịp. Làm theo từng dầm: nhấp dầm rồi nhấp trung điểm; làm xong mới chuyển sang làm các liên kết 144 và 185 (Chương 4).</p>
+
+<h2>3. Khám phá: cắt dầm và hệ quả</h2>
+<div data-widget="ch03_dam" data-mode="split" data-title="Split dầm theo phương Y và đếm lại" data-try="đặt k = 2 (Split tại trung điểm) và so với k = 1; đổi k lên 3; đọc số part, số đầu liên kết và chiều dài mỗi đoạn; thử đổi nhịp Y về 6000 để thấy đoạn dầm dài 3000."></div>
+<p>Quan sát: chấm đỏ là điểm Split. Tổng chiều dài và khối lượng dầm không đổi, nhưng số part và số đầu liên kết tăng; mỗi đầu liên kết mới là một chỗ phải làm bản mã và bu lông.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đổi tiết diện hàng loạt</div>
+<p>Ba cột trục 2 lỡ vẽ H300 trong khi cần H350. Sửa cùng lúc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Dùng cột H350 đã vẽ đúng ở nơi khác làm mẫu (hoặc Load bộ <code>@H350</code>).</li>
+<li>Quét chọn ba cột sai, giữ <kbd>Shift</kbd> rồi nhấp cột mẫu.</li>
+<li>Mở hộp thoại, kiểm tra Profile và Finish, bấm <b>Modify</b>.</li>
+</ol><p>Kiểm tra: nhấp đúp một cột đã sửa, Profile phải là <code>H-350X175X7X11</code>.</p>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b5_sua_hang_loat_attributes.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/b5_sua_hang_loat_attributes.jpg" alt="Chọn ba cột rồi mở Column properties: mọi ô tích đầu dòng đều bỏ trống, chỉ thông số nào được tích mới bị Modify ghi đè lên cả ba cột." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Chọn ba cột rồi mở Column properties: mọi ô tích đầu dòng đều bỏ trống, chỉ thông số nào được tích mới bị Modify ghi đè lên cả ba cột. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hạ cao độ cả dãy cột trục C</div>
+<p>Dãy cột trục C đang cao 6 m, cần Top = 3000. Chỉ sửa cao độ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Quét chọn ba cột trục C; giữ <kbd>Shift</kbd>, nhấp một cột bất kỳ trong ba cột để lấy hộp thoại.</li>
+<li>Bỏ hết dấu tích (ô tích chung ở trên cùng).</li>
+<li>Thẻ <b>Position</b>: tích riêng ô <b>Top</b>, nhập <code>3000</code>.</li>
+<li>Bấm <b>Modify</b> (không bấm Apply).</li>
+</ol><p>Profile, Class, Finish, Rotation giữ nguyên. Chiều dài mỗi cột còn 3 m, nhẹ đi $3 \times 35,58 \approx 106,74$ kg so với cột 6 m (với H300).</p>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b5_sua_hang_loat_position.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/b5_sua_hang_loat_position.jpg" alt="Thẻ Position ở chế độ sửa hàng loạt: các ô Vertical, Rotation, Horizontal, Top, Bottom đều chưa tích. Muốn hạ cột, chỉ tích riêng ô Top, nhập giá trị (trong video đang để 3000) rồi bấm Modify." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Thẻ Position ở chế độ sửa hàng loạt: các ô Vertical, Rotation, Horizontal, Top, Bottom đều chưa tích. Muốn hạ cột, chỉ tích riêng ô Top, nhập giá trị (trong video đang để 3000) rồi bấm Modify. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cắt một dầm tại trung điểm</div>
+<p>Dầm H250 dài 6000 giữa hai cột. Split tại trung điểm; cho biết chiều dài và khối lượng mỗi nửa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Bật Snap Middle point và <kbd>Ctrl</kbd>+<kbd>2</kbd>.</li>
+<li><b class="menu">Edit ▸ Split</b>, nhấp dầm, nhấp trung điểm.</li>
+</ol><p>Mỗi nửa dài $6000/2 = 3000$ mm nặng $3 \times 28,59 \approx 85,77$ kg; tổng hai nửa $\approx 171,54$ kg bằng khối lượng dầm trước khi cắt. Số cấu kiện tăng từ 1 lên 2.</p>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b5_split_ribbon.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/b5_split_ribbon.jpg" alt="Tab Edit trên ribbon: nhóm lệnh có Split (đang sáng, đang được chọn) và Combine ngay bên dưới, cạnh Line cut, Part cut. Khung nhìn là hệ dầm của BT-01 ở chế độ trong suốt." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Tab Edit trên ribbon: nhóm lệnh có Split (đang sáng, đang được chọn) và Combine ngay bên dưới, cạnh Line cut, Part cut. Khung nhìn là hệ dầm của BT-01 ở chế độ trong suốt. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/b5_split_4m50.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/b5_split_4m50.jpg" alt="Sau khi cắt, đoạn dầm vừa tách (viền vàng) trở thành cấu kiện riêng, có thể chọn, gắn liên kết hoặc đánh số độc lập với đoạn còn lại." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Sau khi cắt, đoạn dầm vừa tách (viền vàng) trở thành cấu kiện riêng, có thể chọn, gắn liên kết hoặc đánh số độc lập với đoạn còn lại. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Hệ quả của Split lên sàn 2 × 2 ô</div>
+<p>Sàn ở Bài 3 (16 dầm). Split mọi dầm chính theo Y tại trung điểm. Đếm lại số part và số đầu liên kết.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Dầm chính theo Y: $6$ dầm → $6 \times 2 = 12$ đoạn.</li>
+<li>Tổng số dầm: $6 + 12 + 4 = 22$ (trước: 16).</li>
+<li>Số đầu liên kết: $2 \times 22 = 44$, tăng $12$ đầu so với trước Split.</li>
+<li>Khối lượng không đổi: $1372,31$ kg.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Chia dầm thành 3 đoạn và nối lại</div>
+<p>Dầm 6000 chia 3 đoạn bằng nhau rồi Combine hai đoạn đầu. Cho biết số đoạn và chiều dài mỗi đoạn sau từng bước.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Split tại hai điểm cách đầu 2000 và 4000 (bắt điểm chính xác hoặc nhập số): ra 3 đoạn, mỗi đoạn $6000/3 = 2000$ mm nặng $2 \times 28,59 \approx 57,18$ kg.</li>
+<li><b class="menu">Edit ▸ Combine</b>, nhấp hai đoạn đầu: còn 2 đoạn, dài 4000 và 2000 mm.</li>
+</ol><p>Tổng chiều dài vẫn là 6000 mm. Combine không nối được nếu hai dầm khác profile hoặc không thẳng hàng.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li><b>Luôn kiểm tra ô tích</b> trước khi Modify hàng loạt; để nguyên dấu tích sẽ ghi đè cả tiết diện, Class, Finish của các cấu kiện được chọn.</li>
+<li>Dùng <b>Modify</b>, không dùng Apply, khi muốn sửa cấu kiện đã dựng.</li>
+<li>Chọn nhầm cấu kiện mẫu sẽ nhân lỗi lên toàn nhóm; xem lại thuộc tính của cấu kiện mẫu trước.</li>
+<li>Split tại điểm nhấp bất kỳ; nếu cần đúng trung điểm hãy bật Snap Middle point.</li>
+<li>Split rồi mới làm liên kết. Nếu làm liên kết trước, sau khi cắt liên kết cũ có thể sai hoặc phải làm lại.</li>
+<li>Để chọn riêng một tấm bên trong liên kết (khi cần xóa, sửa), bật chế độ chọn <b>Select objects in components</b> (phím <kbd>E</kbd> theo bảng khóa); <kbd>Q</kbd> chọn cả liên kết, <kbd>A</kbd> chọn cả assembly.</li>
+<li>Liên kết giữa nhịp (hai dầm cùng một đường) không bao giờ "tự đúng": phải kiểm tra bản mã, bu lông, sườn (Chương 4 và 5).</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh cắt một dầm tại điểm nhấp nằm ở:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Edit ▸ Split</label>
+<label><input type="radio" name="q1" value="b"> View ▸ Split</label>
+<label><input type="radio" name="q1" value="c"> File ▸ Cut</label>
+<label><input type="radio" name="q1" value="d"> Steel ▸ Combine</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Edit ▸ Split cắt, Edit ▸ Combine nối.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Combine dùng để:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Cắt dầm làm đôi</label>
+<label><input type="radio" name="q2" value="b"> Nối hai nửa dầm thẳng hàng cùng profile</label>
+<label><input type="radio" name="q2" value="c"> Đổi tên dầm</label>
+<label><input type="radio" name="q2" value="d"> Xóa liên kết</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Combine nối hai dầm thành một.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn sửa chỉ cao độ đỉnh của cả dãy cột, cần:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Tích tất cả các ô rồi Modify</label>
+<label><input type="radio" name="q3" value="b"> Bỏ hết dấu tích, tích riêng Top, nhập số, Modify</label>
+<label><input type="radio" name="q3" value="c"> Bấm Apply</label>
+<label><input type="radio" name="q3" value="d"> Xóa cột và vẽ lại</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ ô được tích mới được áp dụng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Điều gì xảy ra với tổng khối lượng thép khi Split một dầm?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tăng gấp đôi</label>
+<label><input type="radio" name="q4" value="b"> Không đổi</label>
+<label><input type="radio" name="q4" value="c"> Giảm một nửa</label>
+<label><input type="radio" name="q4" value="d"> Bằng 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cắt chỉ tách dầm thành các đoạn; thép không đổi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="85.77" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm H250 dài 6000 Split tại trung điểm. Mỗi nửa nặng bao nhiêu kg? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3 \times 28,59 \approx 85,77$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Sàn 2 × 2 ô ở Bài 3, Split mọi dầm chính theo Y tại trung điểm. Tổng số dầm sau khi Split là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6 + 12 + 4 = 22$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cũng sàn đó, số đầu liên kết tăng thêm sau Split là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2 \times (22 - 16) = 12$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Trường hợp nào Combine không thực hiện được?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Hai dầm cùng profile, thẳng hàng, liền nhau</label>
+<label><input type="radio" name="q8" value="b"> Hai dầm khác profile hoặc không thẳng hàng</label>
+<label><input type="radio" name="q8" value="c"> Hai nửa của một dầm vừa Split</label>
+<label><input type="radio" name="q8" value="d"> Hai dầm cùng vật liệu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Combine yêu cầu hai dầm cùng profile, thẳng hàng và liền kề.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sửa hàng loạt: quét chọn, giữ Shift nhấp cấu kiện mẫu (hoặc Get), chỉ tích thông số cần sửa, rồi Modify.</li><li>Edit ▸ Split cắt dầm tại điểm nhấp (dùng Snap Middle point); Edit ▸ Combine nối hai dầm cùng profile, thẳng hàng.</li><li>Split bảo toàn chiều dài và khối lượng nhưng tăng $k-1$ cấu kiện và $2(k-1)$ đầu liên kết.</li><li>Cắt dầm trước, làm liên kết sau; liên kết giữa nhịp luôn phải kiểm tra thủ công.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

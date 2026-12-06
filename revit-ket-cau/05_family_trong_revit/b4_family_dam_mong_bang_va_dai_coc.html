@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family dầm móng băng và đài cọc · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch05_lib.js"></script>
+<script defer src="../assets/widgets/ch05_dam_bang.js"></script>
+<script defer src="../assets/widgets/ch05_dai_coc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Family trong Revit · Bài 4</div>
+<h1>Bài 4. Family dầm móng băng và đài cọc <span class="en">(Strip footing beam and pile cap families)</span></h1>
+<p class="lead">Dầm móng băng có tiết diện chữ T ngược; đài cọc có số cọc, khoảng cách tim cọc và mép đài thay đổi theo tải. Hai family này cho thấy cách dùng tham số để mô hình hóa móng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mô hình hóa dầm móng băng chữ T ngược bằng hai Extrusion và các tham số B, b, h1, h2.</li><li>Xác định kích thước đài cọc từ số cọc, khoảng cách tim cọc k·d và mép đài c.</li><li>Nạp family cọc vào dự án và dùng family lồng trong đài cọc.</li><li>Tính thể tích bê tông băng, đài và cọc.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dưới tường và hàng cột liền nhau, người ta không dùng móng đơn mà làm một dải móng chạy dọc; ở nơi đất yếu, đáy móng được đặt trên các cọc, cọc nối vào một khối bê tông gọi là đài. Hai kiểu móng này khác nhau ở hình học nhưng đều là "một khối có tham số".</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Dầm móng băng chữ T ngược</div>
+<p>Tiết diện gồm <b>bản đế</b> rộng $B$ dày $h_1$ và <b>sườn</b> rộng $b$ cao $h_2$ đặt giữa bản đế. Diện tích $A = B\,h_1 + b\,h_2$, thể tích $V = A\cdot L$. Trong family: hai Extrusion kéo dọc chiều dài $L$ (tham số Instance, vì mỗi đoạn băng dài khác nhau).</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Đài cọc</div>
+<p><b>Đài cọc</b> <span class="en">(pile cap)</span> là khối bê tông nối đầu các cọc. Với $n$ cọc vuông cạnh $d$, khoảng cách tim cọc $s = k\cdot d$ (thường lấy $k \ge 3$), mép đài cách mép cọc ngoài cùng $c$, kích thước đài bao các cọc: $B_x = (x_{max} - x_{min}) + d + 2c$, $B_y = (y_{max} - y_{min}) + d + 2c$. Thể tích đài $V = B_x B_y H$.</p>
+</div>
+<table>
+<tr><th>Số cọc</th><th>Bố trí tim cọc</th><th>Bx</th><th>By</th></tr>
+<tr><td>1</td><td>Một cọc ở tâm</td><td>d + 2c</td><td>d + 2c</td></tr>
+<tr><td>2</td><td>Hai cọc cách s</td><td>s + d + 2c</td><td>d + 2c</td></tr>
+<tr><td>3</td><td>Tam giác đều cạnh s</td><td>s + d + 2c</td><td>s·√3/2 + d + 2c</td></tr>
+<tr><td>4</td><td>Hình vuông cạnh s</td><td>s + d + 2c</td><td>s + d + 2c</td></tr>
+<tr><td>6</td><td>Lưới 3 × 2</td><td>2s + d + 2c</td><td>s + d + 2c</td></tr>
+</table>
+<p>Quy trình trong Family Editor: tạo đài từ <code>Metric Structural Foundation.rft</code>; nạp family cọc vuông bằng <b class="menu">Insert ▸ Load Family</b> rồi đặt cọc vào family đài bằng <b class="menu">Create ▸ Component</b>: family nhúng như vậy gọi là <b>family lồng</b> <span class="en">(Nested Family)</span>. Đánh dấu cọc là <b>Shared</b> trong thuộc tính để thống kê riêng số lượng cọc. Với số cọc thay đổi (2, 3, 4…), thường tạo mỗi kiểu bố trí thành một Type hoặc một family riêng.</p>
+<p>Mặc định Revit không có family cọc; nạp từ thư viện ngoài bằng <b class="menu">Insert ▸ Load Family</b> (ví dụ tệp cọc vuông theo TCVN trong thư mục family của khóa học) rồi đặt dưới đài.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b4_tham_chieu_dam_mong.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b4_tham_chieu_dam_mong.jpg" width="1280" height="723" loading="lazy" alt="Family dầm móng băng: mặt phẳng tham chiếu, kích thước EQ và Bm = 1200" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Family dầm móng băng: mặt phẳng tham chiếu, kích thước EQ và Bm = 1200 <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 89:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b4_profile_mong_bang.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b4_profile_mong_bang.jpg" width="1280" height="723" loading="lazy" alt="Profile tiết diện dầm móng băng dùng cho Sweep" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Profile tiết diện dầm móng băng dùng cho Sweep <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 86:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b4_mong_bang_3d.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b4_mong_bang_3d.jpg" width="1280" height="723" loading="lazy" alt="Dầm móng băng sau khi Sweep, hộp thoại Family Types chứa các tham số Bm, H1, H2" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Dầm móng băng sau khi Sweep, hộp thoại Family Types chứa các tham số Bm, H1, H2 <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 94:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b4_mong_bang_trong_du_an.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b4_mong_bang_trong_du_an.jpg" width="1280" height="723" loading="lazy" alt="Các dầm móng băng đã nạp vào dự án, giao nhau trong 3D" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Các dầm móng băng đã nạp vào dự án, giao nhau trong 3D <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 10, 97:05)</span></figcaption></figure>
+
+<h2>3. Khám phá: dầm móng băng và đài cọc</h2>
+<div data-widget="ch05_dam_bang"  data-title="Dầm móng băng chữ T ngược" data-try="đổi B, h1, b, h2 và L; xem tiết diện A và thể tích V = A·L; nhập b lớn hơn B để xem cảnh báo."></div>
+<div data-widget="ch05_dai_coc"  data-title="Đài cọc: số cọc, khoảng cách k·d, mép đài" data-try="chọn 1, 2, 3, 4, 6 cọc; đặt k = 3 rồi giảm xuống 2,5 để thấy cảnh báo; đổi mép đài c và quan sát Bx, By, thể tích đài."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Móng băng dọc trục A</div>
+<p>Băng dọc trục A qua ba nhịp 3,6 + 4,2 + 3,6 = 11,4 m, bản đế 1000×300, sườn 300×500. Tính thể tích bê tông.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = 1\cdot 0{,}3 + 0{,}3\cdot 0{,}5 = 0{,}45$ m². $V = 0{,}45\cdot 11{,}4 = 5{,}13$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đài 4 cọc</div>
+<p>Đài 4 cọc vuông d = 300 mm, khoảng cách tim cọc 3d, mép đài c = 200 mm, cao 800 mm. Tính Bx, By và thể tích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$s = 3\cdot 300 = 900$ mm. $B_x = B_y = 900 + 300 + 2\cdot 200 = 1600$ mm.</p><p>$V = 1{,}6\cdot 1{,}6\cdot 0{,}8 = 2{,}048$ m³. Cọc dài 12 m: $4\cdot 0{,}3^2\cdot 12 = 4{,}32$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đài 3 cọc</div>
+<p>Cùng d = 300, s = 900, c = 200, H = 800 mm, ba cọc ở đỉnh tam giác đều. Tính bao hình chữ nhật của đài và thể tích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$B_x = 900 + 300 + 400 = 1600$ mm. Chiều cao tam giác $= 900\cdot\dfrac{\sqrt3}{2} \approx 779{,}4$ mm nên $B_y \approx 779{,}4 + 300 + 400 = 1479{,}42$ mm.</p><p>$V \approx 1{,}6\cdot 1{,}479\cdot 0{,}8 = 1{,}894$ m³ (đài chữ nhật bao ba cọc; đài tam giác hoặc có vát sẽ nhỏ hơn).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thể tích đài 2 cọc</div>
+<p>Đài 2 cọc cùng thông số (d = 300, s = 900, c = 200, H = 800). Tính thể tích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$B_x = 900 + 300 + 400 = 1600$ mm, $B_y = 300 + 400 = 700$ mm. $V = 1{,}6\cdot 0{,}7\cdot 0{,}8 = 0{,}896$ m³.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Khoảng cách tim cọc thường chọn không nhỏ hơn 3d; trị số cụ thể và khoảng cách mép đài lấy theo tiêu chuẩn và hồ sơ thiết kế, widget chỉ minh họa.</li><li>Mặc định Revit không có family cọc: phải tự tạo hoặc nạp từ thư viện ngoài.</li><li>Widget dùng hình chữ nhật bao các cọc để dễ tính; đài 3 cọc thực tế có thể có dạng khác, thể tích thật có thể nhỏ hơn.</li><li>Đài chung nhiều cột thường tạo bằng Extrusion có profile đa giác, không phải family theo số cọc.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tiết diện dầm móng băng thường gặp là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tròn</label>
+<label><input type="radio" name="q1" value="b"> Chữ L đứng</label>
+<label><input type="radio" name="q1" value="c"> Chữ T ngược</label>
+<label><input type="radio" name="q1" value="d"> Hình thang rỗng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bản đế rộng, sườn nhỏ phía trên.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Family cọc được dùng bên trong family đài gọi là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Nested Family (family lồng)</label>
+<label><input type="radio" name="q2" value="b"> System Family</label>
+<label><input type="radio" name="q2" value="c"> In-Place Family</label>
+<label><input type="radio" name="q2" value="d"> Detail Component</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Family nhúng trong family khác là family lồng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi k tăng (cọc xa nhau hơn) và các thông số khác giữ nguyên, kích thước đài 4 cọc:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Giảm</label>
+<label><input type="radio" name="q3" value="b"> Tăng</label>
+<label><input type="radio" name="q3" value="c"> Không đổi</label>
+<label><input type="radio" name="q3" value="d"> Luôn bằng d</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bx = k·d + d + 2c.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều dài L của một đoạn dầm móng băng nên là tham số:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Type</label>
+<label><input type="radio" name="q4" value="b"> Category</label>
+<label><input type="radio" name="q4" value="c"> Material</label>
+<label><input type="radio" name="q4" value="d"> Instance</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi đoạn có chiều dài riêng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.13" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Băng bản đế 1000×300, sườn 300×500, dài 11,4 m. Thể tích bê tông (m³, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}45\cdot 11{,}4 = 5{,}13$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1600" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đài 4 cọc d = 300, s = 3d, c = 200 mm. Cạnh đài Bx (mm) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>900 + 300 + 400 = 1600 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.048" data-tol="0.002">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đài trên cao 800 mm, thể tích đài 4 cọc (m³, 3 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}6\cdot 1{,}6\cdot 0{,}8 = 2{,}048$ m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đài 6 cọc lưới 3×2, d = 300, s = 900, c = 200, cao 1000 mm. Thể tích đài (m³, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$B_x = 2\cdot 900 + 300 + 400 = 2500$; $B_y = 900 + 300 + 400 = 1600$; $V = 2{,}5\cdot 1{,}6\cdot 1 = 4$ m³.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Dầm móng băng chữ T ngược: A = B·h1 + b·h2, V = A·L.</li><li>Đài cọc: Bx, By = khoảng cách tim cọc ngoài cùng + d + 2c; V = Bx·By·H.</li><li>Khoảng cách tim cọc chọn theo thiết kế (thường k ≥ 3); cọc nạp vào family đài như family lồng.</li><li>Số cọc khác nhau thường tạo thành các Type hoặc family riêng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

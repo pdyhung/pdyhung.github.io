@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hàm lượng thép, thép đai, neo và nối cột · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch07_thep_cot.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Thiết kế cột · Bài 3</div>
+<h1>Bài 3. Hàm lượng thép, thép đai, neo và nối cột <span class="en">(Reinforcement ratio, ties, anchorage and splices in columns)</span></h1>
+<p class="lead">Tính xong thép chịu lực mới là một nửa việc: còn phải kiểm tra hàm lượng tối thiểu và tối đa, bố trí thép đai, quyết định nối thép và thể hiện lên bản vẽ. Bài này gom các quy tắc đó và chốt quy trình kiểm tra cột.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính $A_{s,\min}$ của cột bằng bảng tính Mathcad "Minimum reinforcement" và áp giới hạn $\mu_{\max} = 4\ \%$.</li><li>Chọn và thay đổi thép, tiết diện theo tầng cho nhà phố 5–6 tầng (Φ16/Φ20, tránh Φ18).</li><li>Tính lực cắt cột, chọn thép đai Φ6 a100/a150/a200, đai phụ và biết nhánh đai xiên chỉ là cấu tạo.</li><li>Nêu quy tắc neo, nối 35–40d so le ≤ 50 %, chi tiết gia cường dầm tại cột cây, và quy trình kiểm tra cột trọn vẹn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>ETABS báo thép cột C25X50 chỉ 337 mm² (0,27 %), nhưng ra công trường không ai bố trí cột 250 × 500 với 2Φ16. Bao nhiêu thép là "tối thiểu"? Nhiều đến mức nào thì "càng nhiều thép càng tốt" trở thành sai? Đai Φ6 hay Φ8, bao nhiêu mm một đai, và mối nối thép dọc đặt ở đâu? Bài này trả lời những câu hỏi đó.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hàm lượng thép tối thiểu $A_{s,\min}$</h3>
+<p>Bảng tính Mathcad <i>Minimum reinforcement</i> tính $A_{s,\min}$ cho cột (tổng thép), dầm/sàn (một lớp trên hoặc dưới) và móng. Cách dùng: chọn cấp độ bền bê tông (B20/B25/B30), nhóm thép (CB240-T, CB300-T, CB300-V, CB400-V), chọn <b>Cột</b> hoặc <b>Dầm sàn</b>, nhập $b$, $h$. Công thức:</p>
+$$f_{ctm} = 0{,}3 f_{ck}^{2/3},\qquad A_{s,\min,10} = 0{,}26\dfrac{f_{ctm}}{f_{yk}}\,b h,\qquad A_{s,\min 1} = \max(A_{s,\min,10};\ 0{,}0018\,bh)\ \text{(dầm, móng)}.$$
+<p>Với cột, bản V2 của tệp dùng $A_{s,\min 2} = 0{,}009\,bh$ (0,9 % tổng thép); trong video bảng cho cột 250 × 500 giá trị 12,5 cm², tức 1,0 % $bh$. Hai bản chênh nhau 0,1 %; sách này lấy giá trị video (1,0 %) làm cơ sở thực hành và cho chọn cả hai trong widget. Lưu ý: hai công thức đầu theo EN 1992-1-1 (9.2.1.1), không phải điều khoản trực tiếp của TCVN; TCVN 5574:2018 quy định hàm lượng tối thiểu rất nhỏ (cỡ vài phần nghìn, tùy độ mảnh) — nên dùng bảng Mathcad làm điều kiện cấu tạo thực tế, và đối chiếu điều khoản khi trích dẫn.</p>
+<table>
+<tr><th>Tiết diện</th><th>$A_{s,\min}$ (1,0 % bh)</th><th>Bố trí tối thiểu</th></tr>
+<tr><td>250 × 500</td><td>12,5 cm² (0,9 %: 11,25 cm²)</td><td>≥ 7Φ16, thực tế 8Φ16 (16,08 cm²)</td></tr>
+<tr><td>200 × 450</td><td>9,0 cm²</td><td>≥ 8Φ16 theo cách bố trí đối xứng</td></tr>
+<tr><td>200 × 400</td><td>8,0 cm²</td><td>6Φ16 là đủ (mỗi bên 3 thanh)</td></tr>
+</table>
+<p>$A_{s,\min}$ chỉ là <b>điều kiện cấu tạo</b>; thép bố trí còn phải thỏa nội lực (D/C &lt; 1). Chẳng hạn hệ số sử dụng 0,909 thì bố trí 10Φ16; muốn an toàn hơn đổi sang 10Φ20.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c09_24m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c09_24m20s.jpg" loading="lazy" alt="Bảng Mathcad &quot;Tính diện tích thép nhỏ nhất cho cấu kiện bê tông cốt thép&quot;: chọn Cột hay Dầm, nhập b, h và đọc A_s,min." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng Mathcad "Tính diện tích thép nhỏ nhất cho cấu kiện bê tông cốt thép": chọn Cột hay Dầm, nhập b, h và đọc A_s,min. <i>(Ảnh chụp từ video c09, phút 24:20)</i></figcaption></figure>
+<h3>2.2. Hàm lượng tối đa $\mu_{\max} = 4\ \%$</h3>
+$$\mu = \dfrac{A_s}{A_b}\le 4\ \%.$$
+<p>Hàm lượng quá lớn gây co ngót và từ biến lớn, bê tông rỗ, khó đổ và đầm vì thép dày. "Càng nhiều thép càng tốt" là sai. Ví dụ cột 200 × 450 ($A_b = 90000\ \text{mm}^2$): 10Φ16 có $\mu = 2{,}23\ \%$; 10Φ20 có $A_s = 31{,}42$ cm², $\mu = 3{,}49\ \% < 4\ \%$: đạt; 10Φ25 có $A_s = 49{,}09$ cm², $\mu = 5{,}45\ \% > 4\ \%$: <b>không đạt</b>.</p>
+
+<h3>2.3. Thay đổi thép và tiết diện theo tầng</h3>
+<ul><li>Nhà phố 5–6 tầng: chỉ nên đổi <b>tiết diện</b> 1–2 lần (cứ 2 tầng đổi một lần).</li>
+<li>Nếu không muốn đổi tiết diện thì đổi <b>đường kính</b> thép, giữ nguyên số thanh (ví dụ tầng 2 hạ xuống Φ16).</li>
+<li><b>Đừng dùng Φ18</b>: Φ18 và Φ20 dễ nhầm ngoài công trường. Cột tầng dưới nhà 5–6 tầng thường chọn Φ20 hết để nội lực không bị thép hạn chế, chỉ cần kiểm tra chuyển vị.</li>
+<li>Thuyết minh mẫu: C20×40 là 8Ø18 ở các tầng trên và 8Ø20 ở tầng 3, 2, G; C20×50 là 10Ø18 từ Top parapet đến tầng 3 rồi 10Ø20 ở tầng 2 và G; C20×20 chỉ 4Ø16 ở tầng trên cùng.</li></ul>
+<p><b>Thứ tự ưu tiên:</b> kiểm tra chuyển vị trước. Nếu chuyển vị thỏa thì tăng thép không đáng sợ (lực/moment không đáng sợ vì tăng thép được); nếu chuyển vị không thỏa phải tăng tiết diện. Khi chốt tiết diện thì nhập lại ETABS và chạy lại cho cả hàng cột một lần.</p>
+
+<h3>2.4. Lực cắt cột và thép đai</h3>
+<p>Lực cắt cột nhỏ và đổi dấu như dầm (lớn nhất ở hai đầu), nên tính như dầm: so $Q$ với $Q_{b,\min} = 0{,}5R_{bt}bh_0$, rồi nếu cần $Q \le Q_b + Q_{sw}$ với $q_{sw} = R_{sw}A_{sw}/s$. Trong Design Details ▸ <b>Shear Details</b> (ví dụ video): Major $Q_2 = 28{,}679$ kN (lấy 28,6); Minor $Q_3 = 10{,}5527$ kN; khả năng $Q_b' + Q_{sw1}' = 51{,}5526$ kN; $A_{sw}/s$ = 889,88 mm²/m (Major), 0 (Minor). Nhập $b$ là cạnh vuông góc phương lực cắt: $Q_{22}$ theo phương 2 dùng bề rộng của cạnh còn lại; nếu $V_{33}$ lớn hơn thì nhập lại $b$, $h$ tương ứng (ví dụ $b = 200$, $h = 450$, $h_0 = 450 - 35 = 415$).</p>
+<ul><li><b>Bước đai:</b> Φ6 a100 ở vùng gần dầm (chân và đầu cột), Φ6 a150, rồi Φ6 a200 ở giữa cột. Lực cắt cột nhỏ nên Φ6 a150 cũng đạt. Φ6 là nhẹ nhàng nhất, chỉ dùng Φ8 khi cần; đai dày quá thì thi công khó.</li>
+<li><b>Đai phụ/đai cấu tạo:</b> bố trí thêm một nhánh đai (khoảng 300–400 mm) để giữ vị trí thép khi đổ bê tông, chống phình, chống sút nối buộc; cột 450 thì một đai giữa hoặc lệch, số nhánh có thể là 3 (3 nhánh Φ6).</li>
+<li><b>Nhánh đai xiên</b> chỉ để cấu tạo, không tính làm việc; chỉ nhánh đai đứng mới được tính vào $A_{sw}$.</li>
+<li>Dầm lớn hơn 700 mới có thép cấu tạo giữa thân. Công trình có động đất thì bố trí đai dày hơn.</li></ul>
+
+<h3>2.5. Neo và nối thép dọc cột</h3>
+<ul><li><b>Chiều dài đoạn nối</b> khoảng 35d–40d (30–40d tùy tổ hợp). Ví dụ Φ20: 40d = 800 mm; Φ16 với 35d: 560 mm.</li>
+<li><b>Chỉ nối so le</b>, không nối quá <b>50 %</b> số thép trong một mặt cắt: 10 thanh chỉ nối 5 thanh.</li>
+<li>Nếu nối quá 50 % thì xem như tiết diện bất lợi: (1) <b>nhấn thép</b> (bẻ thép cho cột trên) hoặc (2) không nhấn thì kiểm lại với $a = 50$ mm (chiều cao hữu hiệu giảm) và tăng chiều dài nối. Trường hợp tư vấn bắt nối hết: nối <b>hàn hoặc măng sông</b> (nối cơ khí) mới được nối trên 50 % vì xem là một khối; nối buộc thì chỉ được 50 %.</li></ul>
+
+<h3>2.6. Thể hiện cột trong bản vẽ</h3>
+<p>Vẽ <b>mặt cắt cột</b> (không vẽ mặt đứng), ghi theo tầng và cao độ — có thể vẽ riêng tầng 1, 2, 3; ghi số thanh và đường kính, đai và bước đai theo vùng, đoạn nối và vị trí nối. Mọi bản vẽ thiết kế đều có phần cấu tạo; dùng file "Cấu tạo" (mở bằng Revu) để chọn chi tiết.</p>
+
+<h3>2.7. Chi tiết gia cường dầm tại cột cây</h3>
+<p>Khi dầm gối lên <b>cột cây</b> (cột đặt trên dầm, hoặc dầm đỡ cột), vùng đầu dầm nhận lực tập trung nên cần thép gia cường $F_x$ đặt thêm, kèm đai gia cường $F_{\text{đa}}$ bước 50; chiều dài đặt/neo 30D mỗi bên. Bảng trên bản vẽ:</p>
+<table>
+<tr><th>Chiều cao dầm H (mm)</th><th>Thép gia cường $F_x$</th><th>Diện tích (cm²)</th><th>Chiều dài 30D (mm)</th></tr>
+<tr><td>900</td><td>4Φ28</td><td>24,63</td><td>840</td></tr>
+<tr><td>800</td><td>4Φ25</td><td>19,63</td><td>750</td></tr>
+<tr><td>700</td><td>4Φ22</td><td>15,21</td><td>660</td></tr>
+<tr><td>600</td><td>3Φ20</td><td>9,42</td><td>600</td></tr>
+<tr><td>500</td><td>3Φ18</td><td>7,63</td><td>540</td></tr>
+<tr><td>≤ 400</td><td>3Φ16</td><td>6,03</td><td>480</td></tr>
+</table>
+<p>$F_{\text{đ}}$ là thép đai dầm, $F_{\text{đa}50}$ là đai gia cường a50. Giảng viên thường <b>không làm vai bò</b> mà đặt thêm thép tăng cường (ví dụ 3Φ16) tại vị trí gối — thiên về an toàn; có điều kiện thì vẽ vai bò cũng được. Ở dầm tại cột cuối cùng (tầng trên cùng nhà 5–6 tầng) lực dồn về lớn; các cột trên dầm nhỏ hơn thì giảm còn 2Φ16; dầm 400 thì rải đai Φ6a50 trong phạm vi 400.</p>
+<p><b>Dầm phụ giao dầm chính:</b> đai gia cường Φ6a50 rải trên chiều dài $l = 3b + 2h$ ($b$, $h$ là bề rộng và chiều cao dầm phụ). Dầm phụ tải nhỏ có thể chỉ cần 2Φ16.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c09_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c09_02m20s.jpg" loading="lazy" alt="Bản vẽ &quot;Chi tiết gia cường dầm - cột&quot; (cột cây): thép gia cường Fx, Fd tại vị trí dầm gác lên cột và bảng số thanh theo chiều cao H." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bản vẽ "Chi tiết gia cường dầm - cột" (cột cây): thép gia cường Fx, Fd tại vị trí dầm gác lên cột và bảng số thanh theo chiều cao H. <i>(Ảnh chụp từ video c09, phút 2:20)</i></figcaption></figure>
+<h3>2.8. Quy trình kiểm tra cột</h3>
+<table>
+<tr><th>Bước</th><th>Việc cần làm</th></tr>
+<tr><td>1</td><td>Kiểm tra tiết diện và độ ổn định chung: chuyển vị của nhà (nếu không thỏa thì tăng tiết diện)</td></tr>
+<tr><td>2</td><td>Chạy ETABS với tất cả combo ULS, lấy N, M2, M3, As; nhập bảng tính Excel TCVN 5574:2018</td></tr>
+<tr><td>3</td><td>Xem D/C: nếu quá nhỏ thì giảm tiết diện (vào ETABS chạy lại); nếu moment lớn thì tăng thép nhưng $mu le 4 %$</td></tr>
+<tr><td>4</td><td>Kiểm tra $A_{s,min}$ (Mathcad), lực cắt và bố trí đai, đoạn nối; thể hiện bản vẽ</td></tr>
+</table>
+<p>Cột chỉ cần kiểm moment nguy hiểm. ETABS tốt nhất dùng cho tổng thể; kiểm cột bằng ETABS có thể cho tiết diện quá bự hoặc quá nhỏ, không an toàn kể cả nhà cao tầng. Khi tiết diện đã bị chuyển vị "chốt" thì nhớ lấy $A_{s,\min}$, đừng lấy thép ETABS nhỏ.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c09_46m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c09_46m20s.jpg" loading="lazy" alt="ETABS hiển thị Longitudinal Reinforcement (TCVN 5574:2012) trên mô hình 3D: số trên mỗi cột là diện tích thép dọc yêu cầu, dùng để chọn thép." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 ETABS hiển thị Longitudinal Reinforcement (TCVN 5574:2012) trên mô hình 3D: số trên mỗi cột là diện tích thép dọc yêu cầu, dùng để chọn thép. <i>(Ảnh chụp từ video c09, phút 46:20)</i></figcaption></figure>
+<h2>3. Khám phá: thép dọc, đai và nối</h2>
+<div data-widget="ch07_thep_cot"  data-title="Hàm lượng thép, đai và nối của một cột" data-try="đổi tiết diện, đường kính và số thanh để xem μ so với μmin, 4 %; đổi bước đai s1, s2, s3 và lực cắt V; đặt tỉ lệ nối 70 % để thấy cảnh báo."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thép tối thiểu theo Mathcad</div>
+<p>Tính $A_{s,\min}$ cho cột 250 × 500 (B20, CB300-T). Mathcad cho 12,5 cm². Chọn số thanh Φ16, rồi kiểm tra lại bằng công thức Mathcad cho dầm 300 × 500 (B25, CB300: $f_{ck} = 20$, $f_{yk} = 260$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cột 250 × 500: $A_{s,\min} = 1{,}0\ \%\cdot 250\cdot 500 = 12{,}5$ cm². Một thanh Φ16 có 2,011 cm² nên cần ít nhất $7$ thanh; vì bố trí đối xứng nên chọn 8Φ16 ($A_{sp} = 8\cdot 3{,}14\cdot 16^2/4 = 16{,}077$ cm² theo bảng Mathcad).</p>
+<p>Dầm 300 × 500: $f_{ctm} = 0{,}3\cdot 20^{2/3} = 2{,}210$ MPa; $A_{s,\min,10} = 0{,}26\cdot 2{,}210/260\cdot 300\cdot 500 = 331{,}6$ mm²; $0{,}0018bh = 270$ mm². Vậy $A_{s,\min 1} = 331{,}6$ mm² ≈ 3,32 cm² cho lớp trên hoặc lớp dưới.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra μmax khi tăng đường kính</div>
+<p>Cột 200 × 450 có 10 thanh. Hãy kiểm tra μ khi dùng Φ16, Φ20, Φ25 và cho biết phương án nào vi phạm $\mu_{\max} = 4\ \%$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>Phương án</th><th>$A_s$ (cm²)</th><th>μ (%)</th><th>Kết luận</th></tr>
+<tr><td>10Φ16</td><td>20,11</td><td>2,23</td><td>Đạt, nhưng cần D/C ≈ 0,90</td></tr>
+<tr><td>10Φ20</td><td>31,42</td><td>3,49</td><td>Đạt (< 4 %)</td></tr>
+<tr><td>10Φ25</td><td>49,09</td><td>5,45</td><td>Không đạt (> 4 %)</td></tr>
+</table>
+<p>Φ25 phải bỏ: chuyển sang tiết diện lớn hơn thay vì nhồi thép. Cột tầng dưới thường chọn 10Φ20 ($\mu = 3{,}49\ \%$) để nội lực không bị thép hạn chế.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thép đai cột 200 × 450</div>
+<p>Cột 200 × 450, $a = 35$ mm, B20 ($R_{bt} = 0{,}9$), đai Φ6 hai nhánh ($R_{sw} = 210$), $Q_{\max} = 28{,}679$ kN, cột cao 2,8 m. Cần tính đai không? Chọn bước đai và đếm số đai nếu vùng gần dầm 450 mm bước 100, giữa cột bước 200.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$h_0 = 450 - 35 = 415$ mm. $Q_{b,\min} = 0{,}5\cdot 0{,}9\cdot 200\cdot 415 = 37{,}35$ kN $> Q = 28{,}68$ kN: <b>bê tông tự chịu được lực cắt</b>, đai chỉ cần theo cấu tạo.</p>
+<p>Khả năng ứng với bước đai (hai nhánh Φ6, $A_{sw} = 56{,}5$ mm²): s = 100 → [Q] = 128{,}7 kN ($A_{sw}/s = 565$ mm²/m); s = 150 → 105{,}1 kN; s = 200 → 91{,}0 kN. Mọi bước đều lớn hơn 28,68 kN nên chọn Φ6a100 ở 450 mm hai đầu, Φ6a200 giữa cột (hoặc a150 nếu muốn gọn).</p>
+<p>Số đai: hai đầu $2\cdot 450/100 = 9$ đai, giữa $(2800 - 900)/200 = 9{,}5$ nên 10 đai, cộng 1: tổng khoảng 20 đai; nếu rải a150 cả cột: 20 đai.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nối thép dọc</div>
+<p>Cột 10Φ20 cần nối ở chân tầng. Tính chiều dài đoạn nối 40d, số thanh được nối tại một mặt cắt, và xử lý nếu thiết kế yêu cầu nối cả 10 thanh một chỗ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chiều dài nối $40d = 40\cdot 20 = 800$ mm (với 35d: 700 mm). Số thanh nối tối đa tại một mặt cắt là 50 % của 10 = 5 thanh; 5 thanh còn lại nối ở mặt cắt khác cách đủ xa (so le).</p>
+<p>Nếu buộc nối cả 10 thanh một chỗ: dùng <b>măng sông</b> hoặc nối hàn (xem như một khối), hoặc nhấn thép cho cột trên. Nếu vẫn nối buộc quá 50 % thì kiểm lại D/C với $a = 50$ mm và tăng chiều dài nối.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Gia cường dầm phụ giao dầm chính</div>
+<p>Dầm phụ 200 × 400 gác lên dầm chính. Tính chiều dài rải đai gia cường $l = 3b + 2h$ và số đai Φ6a50. Nếu dầm đỡ cột có H = 400, thép gia cường theo bảng là gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$l = 3\cdot 200 + 2\cdot 400 = 1400$ mm; với bước 50 mm cần $1400/50 = 28$ đai. Dầm phụ 200 × 300: $l = 1200$ mm, 24 đai.</p>
+<p>Dầm đỡ cột có H ≤ 400: thép gia cường 3Φ16 ($A = 6{,}03$ cm²), chiều dài đặt/neo 30D = 480 mm mỗi bên; đai gia cường Φ6a50 trong phạm vi 400.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Lấy thép của ETABS (337 mm²) mà bỏ qua $A_{s,\min}$: không an toàn.</li>
+<li>Nghĩ "càng nhiều thép càng tốt": vượt 4 % là không đạt, và thi công kém chất lượng.</li>
+<li>Dùng Φ18 xen Φ20 trong cùng cây cột/công trình: dễ nhầm khi thi công.</li>
+<li>Đai quá dày làm khó đổ bê tông; Φ6 đủ cho đa số cột nhà phố.</li>
+<li>Tính nhánh đai xiên vào khả năng chịu cắt: nhánh xiên chỉ cấu tạo.</li>
+<li>Nối buộc quá 50 % thép trong một mặt cắt mà không nhấn thép, không kiểm lại $a = 50$ mm, không dùng măng sông.</li>
+<li>Vẽ mặt đứng cột thay vì mặt cắt và bảng tầng: bản vẽ khó đọc.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hàm lượng thép tối đa của cột theo bài học là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 1 %</label>
+<label><input type="radio" name="q1" value="b"> 4 %</label>
+<label><input type="radio" name="q1" value="c"> 2,5 %</label>
+<label><input type="radio" name="q1" value="d"> 8 %</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>μ = As/Ab ≤ 4 %.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Nối thép dọc cột chỉ được nối bao nhiêu phần trăm số thanh tại một mặt cắt (nối buộc)?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Không quá 50 %</label>
+<label><input type="radio" name="q2" value="b"> Tối đa 100 %</label>
+<label><input type="radio" name="q2" value="c"> Không quá 25 %</label>
+<label><input type="radio" name="q2" value="d"> Không giới hạn nếu dùng Φ6</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nối so le, 10 thanh nối 5 thanh.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Đường kính thép dọc nào nên tránh vì dễ nhầm với Φ20 ngoài công trường?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Φ16</label>
+<label><input type="radio" name="q3" value="b"> Φ25</label>
+<label><input type="radio" name="q3" value="c"> Φ18</label>
+<label><input type="radio" name="q3" value="d"> Φ22</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tầng dưới thường chọn Φ20, giảm xuống Φ16.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Nhánh đai xiên trong cột có vai trò gì?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Chịu hết lực cắt</label>
+<label><input type="radio" name="q4" value="b"> Thay thế thép dọc</label>
+<label><input type="radio" name="q4" value="c"> Tăng $A_{s,\min}$</label>
+<label><input type="radio" name="q4" value="d"> Chỉ cấu tạo, không tính làm việc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ nhánh đai đứng mới tính vào $A_{sw}$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.49" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cột 200 × 450 có 10Φ20. Hàm lượng μ (%) bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A_s = 31{,}42$ cm²; $\mu = A_s/(200\cdot 450) = 3{,}49\ \%$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12.5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột 250 × 500: $A_{s,\min}$ (cm²) theo bảng Mathcad 1,0 % bh là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}01\cdot 250\cdot 500 = 125\ 000\ \text{mm}^2$ → 12,5 cm².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1200" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm phụ 200 × 300 gác lên dầm chính. Chiều dài rải đai gia cường $l = 3b + 2h$ (mm) bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\cdot 200 + 2\cdot 300 = 1200$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="800" data-tol="1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cột 10Φ20 nối ở chân. Chiều dài đoạn nối 40d (mm) và số thanh nối tối đa tại một mặt cắt lần lượt là? Nhập chiều dài nối.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$40\cdot 20 = 800$ mm; nối tối đa 5 thanh.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Tư vấn yêu cầu nối cả 10 thanh một mặt cắt. Phương án phù hợp nhất là:</p>
+<div class="options">
+<label><input type="radio" name="q9" value="a"> Nối buộc tất cả vì thép nhỏ</label>
+<label><input type="radio" name="q9" value="b"> Dùng măng sông hoặc nối hàn (nối cơ khí)</label>
+<label><input type="radio" name="q9" value="c"> Giảm đai xuống Φ6a300</label>
+<label><input type="radio" name="q9" value="d"> Tăng μ lên trên 4 %</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nối cơ khí xem như một khối nên được nối trên 50 %.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$A_{s,\min}$ tính bằng Mathcad (cột 250 × 500 ≈ 12,5 cm²) là điều kiện cấu tạo; ETABS không xét nên phải kiểm lại; $\mu_{\max} = 4\ \%$.</li><li>Thép đổi theo tầng: đổi tiết diện 1–2 lần hoặc giữ số thanh đổi đường kính; tránh Φ18; tầng dưới thường Φ20.</li><li>Đai cột Φ6 a100/a150/a200, đai phụ một nhánh 300–400, nhánh xiên chỉ cấu tạo; lực cắt cột nhỏ nên tính như dầm.</li><li>Nối thép 35–40d, so le ≤ 50 %, nối hơn 50 % phải nhấn thép/kiểm a = 50/măng sông; gia cường dầm tại cột cây theo bảng $F_x$ và $l = 3b + 2h$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

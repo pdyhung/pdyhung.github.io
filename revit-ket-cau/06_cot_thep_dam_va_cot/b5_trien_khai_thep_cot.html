@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triển khai thép cột · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch06_long.js"></script>
+<script defer src="../assets/widgets/ch06_cover.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Cốt thép dầm và cột · Bài 5</div>
+<h1>Bài 5. Triển khai thép cột <span class="en">(Column reinforcement)</span></h1>
+<p class="lead">Thép cột triển khai gần giống thép dầm nhưng thanh dọc đứng, có đoạn nối chồng lên tầng trên và cốt đai tag theo phương đứng. Bài này đặt thép cột C2 và tính số đai, khối lượng, hàm lượng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Trình bày các bước triển khai thép cột: mặt cắt, lớp bảo vệ, thanh dọc, cốt đai, tag.</li><li>Tính số thanh dọc theo số thanh trên hai cạnh và kiểm tra hở thông thủy.</li><li>Tính số đai, chiều dài thanh dọc có đoạn nối chồng, khối lượng thép cột.</li><li>Tính hàm lượng cốt thép dọc μ của cột.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cột C2 220×300 cao 3,6 m, thép dọc 6Ø16. Thép phải nhô lên tầng trên một đoạn để nối với thép cột tầng sau. Khối lượng thép cột đặt hàng phải tính cả đoạn nhô này. Đoạn đó dài bao nhiêu và ảnh hưởng thế nào đến tổng khối lượng?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Các bước triển khai thép cột (theo trình tự của khóa học, tương tự thép dầm):</p>
+<ol>
+<li>Về mặt bằng, tạo <b>mặt cắt qua cột</b>; đổi tên, gán Bộ môn và Hạng mục; chỉnh tỉ lệ, tắt hatch cột, dầm, sàn; tắt Crop Region, đặt nét cắt bằng Detail Component.</li>
+<li><b>Lớp bảo vệ</b> cho cột: 30 mm (Bài 1).</li>
+<li><b>Thanh dọc</b>: Rebar Shape M_00 (thẳng) hoặc shape có đầu uốn, Fixed Number, đặt theo mặt cắt ngang và mặt cắt dọc. <b>Cốt đai</b>: M_T1, Maximum Spacing, đai dày ở hai đầu cột và thưa ở giữa.</li>
+<li><b>Mặt cắt ngang cột</b> dùng Section kiểu Detail; kích thước, tag thép dọc (Multi-Rebar), tag đai theo phương <b>Vertical</b>, quản lý nét bằng Filter.</li>
+</ol>
+<div class="box dinh-ly">
+<div class="box-title">Số thanh dọc của cột chữ nhật</div>
+<p>Đặt $n_b$ thanh trên mỗi cạnh $b$ và $n_h$ thanh trên mỗi cạnh $h$ (đếm cả thanh góc). Hai thanh góc trên mỗi cạnh bị đếm hai lần nên</p>
+$$N = 2\,(n_b + n_h) - 4$$
+<p>Hở thông thủy theo mỗi phương tính như Bài 1: $a_b = \dfrac{b - 2(c + d_{\text{đ}}) - n_b d}{n_b - 1}$, $a_h = \dfrac{h - 2(c + d_{\text{đ}}) - n_h d}{n_h - 1}$.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Chiều dài thanh dọc và hàm lượng</div>
+<p>Thanh dọc dài $L_b = H + L_{\text{nối}}$ ($H$ là chiều cao tầng, $L_{\text{nối}}$ là đoạn nhô lên để nối chồng với thép tầng trên). Khối lượng thép dọc $= 0{,}00617\,d^2\cdot N\cdot L_b$. Hàm lượng thép dọc:</p>
+$$\mu = \dfrac{N\cdot \pi d^2/4}{b\,h}\cdot 100\%$$
+<p>Vùng đai dày ở đầu cột thường lấy theo thiết kế (thường không nhỏ hơn cạnh lớn của tiết diện, 1/6 chiều cao thông thủy và 450 mm); luôn theo bản vẽ của công trình.</p>
+</div>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b5_place_stirrup.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b5_place_stirrup.jpg" width="1280" height="723" loading="lazy" alt="Đặt cốt đai cột trên mặt cắt: phím Space xoay/lật móc, Rebar Shape chọn trong Rebar Shape Browser." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Đặt cốt đai cột trên mặt cắt: phím Space xoay/lật móc, Rebar Shape chọn trong Rebar Shape Browser. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 13, 17:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b5_col_elev.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b5_col_elev.jpg" width="1280" height="723" loading="lazy" alt="Mặt cắt đứng cột: cốt đai đặt thành Rebar Set theo Layout Rule, thép dọc chạy suốt chiều cao." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt cắt đứng cột: cốt đai đặt thành Rebar Set theo Layout Rule, thép dọc chạy suốt chiều cao. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 13, 27:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b5_col_section.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b5_col_section.jpg" width="1280" height="723" loading="lazy" alt="Mặt cắt cột: đai bao quanh và các thanh dọc đã đặt." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt cắt cột: đai bao quanh và các thanh dọc đã đặt. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 13, 46:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b5_col_3d.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b5_col_3d.jpg" width="1280" height="723" loading="lazy" alt="Mô hình 3D cột có lồng thép gồm thanh dọc và cốt đai." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mô hình 3D cột có lồng thép gồm thanh dọc và cốt đai. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 13, 79:05)</span></figcaption></figure>
+<h2>3. Khám phá: lồng thép cột</h2>
+<div data-widget="ch06_long" data-type="cot" data-title="Lồng thép cột C2 3D" data-try="giữ 2 × 3 thanh Ø16, H = 3600, nối chồng 600, đai Ø8, a = 600, s1 = 100, s2 = 200; ghi số đai và tổng kg. Sau đó tăng nb = 3, nh = 3 (8 thanh) và Ø18 xem hàm lượng μ."></div>
+<div data-widget="ch06_cover" data-type="cot" data-title="Hở thông thủy của thép cột" data-try="đổi số thanh mỗi cạnh và đường kính; khi nào hở theo cạnh h nhỏ hơn 50 mm thì chữ chuyển đỏ."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Các bước đặt thép cột C2</div>
+<p>Liệt kê thao tác đặt thép dọc và đai cho cột C2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Tạo mặt cắt dọc qua cột C2, vào view, chỉnh tỉ lệ, tắt hatch, đặt nét cắt.</li>
+<li>Gán lớp bảo vệ "Cột 30" bằng <b class="menu">Structure ▸ Reinforcement ▸ Cover</b>.</li>
+<li><b class="menu">Structure ▸ Reinforcement ▸ Rebar</b>: kiểu "d16", shape thanh thẳng, Fixed Number; bấm vào cột. Chỉnh chiều dài thanh để nhô khỏi cột đoạn nối.</li>
+<li>Đặt đai d8, shape M_T1, Maximum Spacing; làm dày hai đầu bằng cách đặt hai mảng đai bước nhỏ và một mảng giữa bước lớn.</li>
+<li>Tag thép dọc, tag đai (Tag All, hướng Vertical); lọc nét bằng Filter Style.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Số thanh và hở thông thủy</div>
+<p>Cột C2 220×300, c = 30, đai Ø8, thép Ø16. Đặt 2 thanh trên cạnh b và 3 thanh trên cạnh h. Tìm N và kiểm tra hở.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N = 2(2 + 3) - 4 = 6$ thanh.</p><p>$a_b = 220 - 76 - 32 = 112$ mm; $a_h = (300 - 76 - 48)/2 = 88$ mm. Cả hai lớn hơn 50 mm: đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Số đai của cột</div>
+<p>Cột cao H = 3600 mm. Hai đầu mỗi bên có vùng đai dày dài 600 mm bước 100 (đai đầu cách mặt dầm/móng 50), đoạn giữa bước tối đa 200 mm. Tổng số đai?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n_{\text{đầu}} = \lfloor (600 - 50)/100 \rfloor + 1 = 6$.</p><p>Đoạn giữa dài $3600 - 1200 = 2400$ mm: $\lceil 2400/200 \rceil = 12$ khoảng, $n_{\text{giữa}} = 11$.</p><p>$n = 2\cdot 6 + 11 = 23$ đai.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Khối lượng thép cột C2</div>
+<p>Cột C2 ở Ví dụ 2 và 3, đoạn nối chồng 600 mm, đai dài 883,7 mm. Tính khối lượng thép, hàm lượng theo thể tích bê tông ($V = 0{,}22cdot 0{,}3cdot 3{,}6$) và hàm lượng μ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thanh dọc dài $3600 + 600 = 4200$ mm; thép dọc $= 0{,}00617\cdot 256\cdot 6\cdot 4{,}2 \approx 39{,}8$ kg.</p><p>Đai: $23\cdot 0{,}00617\cdot 64\cdot 0{,}8837 \approx 8{,}03$ kg.</p><p>Tổng $\approx 47{,}83$ kg; $V = 0{,}2376$ m³ nên $\approx 201{,}3$ kg/m³.</p><p>$\mu = \dfrac{6\cdot 201{,}06}{220\cdot 300}\cdot 100\% \approx 1{,}83\%$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chiều dài thanh dọc phải gồm đoạn nhô nối chồng, nếu không khối lượng thống kê thiếu.</li><li>Thanh góc được đếm hai lần nếu cộng thẳng $n_b$ và $n_h$ cho bốn cạnh; luôn trừ 4.</li><li>Cột có 3 thanh trên một cạnh thường cần thêm đai phụ (tie) giữ thanh giữa; mô hình trong bài chỉ có đai chính.</li><li>Tag đai trên mặt cắt cột đặt Vertical, nhưng trên mặt cắt dầm đặt Horizontal; nhầm hướng thì chữ chồng lên nhau.</li><li>Các giá trị vùng đai dày, đoạn nối chồng ở đây là số liệu minh họa; lấy theo thiết kế.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tag cốt đai trên mặt cắt cột đặt theo hướng:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Vertical</label>
+<label><input type="radio" name="q1" value="b"> Horizontal</label>
+<label><input type="radio" name="q1" value="c"> Diagonal</label>
+<label><input type="radio" name="q1" value="d"> Không cần tag</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cột: đai tag Vertical.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Công thức tổng số thanh dọc của cột chữ nhật, nb và nh đếm cả thanh góc:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 2(nb + nh) − 4</label>
+<label><input type="radio" name="q2" value="b"> 2(nb + nh)</label>
+<label><input type="radio" name="q2" value="c"> nb·nh</label>
+<label><input type="radio" name="q2" value="d"> 2nb + nh</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trừ 4 thanh góc đếm hai lần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Lớp bảo vệ cột của công trình mẫu là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 20 mm</label>
+<label><input type="radio" name="q3" value="b"> 25 mm</label>
+<label><input type="radio" name="q3" value="c"> 30 mm</label>
+<label><input type="radio" name="q3" value="d"> 50 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cột 30 mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao thanh dọc cột dài hơn chiều cao tầng?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Còn phần nhô lên để nối chồng với thép tầng trên</label>
+<label><input type="radio" name="q4" value="b"> Để tăng lớp bảo vệ</label>
+<label><input type="radio" name="q4" value="c"> Do hook 180° ở hai đầu</label>
+<label><input type="radio" name="q4" value="d"> Do Revit làm tròn lên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đoạn nối chồng nhô khỏi sàn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cột 3 thanh trên cạnh h: nên làm gì ngoài đai chính?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Thêm đai phụ giữ thanh giữa</label>
+<label><input type="radio" name="q5" value="b"> Bỏ thanh giữa</label>
+<label><input type="radio" name="q5" value="c"> Tăng lớp bảo vệ</label>
+<label><input type="radio" name="q5" value="d"> Đổi sang Fixed Number</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đai phụ (tie) giữ thanh giữa khỏi cong.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột có 3 thanh trên mỗi cạnh (đếm cả góc, 2 cạnh b và 2 cạnh h). Tổng số thanh dọc?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2(3 + 3) - 4 = 8$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="19" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cột C2 H = 3600, nối chồng 600, đai Ø8 dày a = 600 bước 150, đoạn giữa tối đa 200. Tổng số đai?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n_{\text{đầu}} = \lfloor 550/150 \rfloor + 1 = 4$; giữa $\lceil 2400/200 \rceil - 1 = 11$; tổng $8 + 11 = 19$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="39.8" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Khối lượng thép dọc 6Ø16 của cột C2 với thanh dài 4,2 m (kg, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}00617\cdot 256\cdot 6\cdot 4{,}2 \approx 39{,}80$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Thép cột triển khai như thép dầm: mặt cắt, lớp bảo vệ 30 mm, thanh dọc Fixed Number, đai Maximum Spacing.</li><li>N = 2(nb + nh) − 4; hở thông thủy tính theo từng cạnh.</li><li>Thanh dọc dài = H + đoạn nối chồng; đai dày ở hai đầu, thưa ở giữa.</li><li>Tag đai cột theo phương Vertical; hàm lượng μ = As/(b·h).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

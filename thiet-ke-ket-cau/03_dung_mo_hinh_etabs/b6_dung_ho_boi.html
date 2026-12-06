@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dựng hồ bơi · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch03_ho_boi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Dựng mô hình ETABS · Bài 6</div>
+<h1>Bài 6. Dựng hồ bơi <span class="en">(Building the swimming pool)</span></h1>
+<p class="lead">Hồ bơi trên sân thượng là phần đặc biệt nhất của công trình: nặng, cứng và dễ làm sai lệch cả sơ đồ chịu lực. Bài này dựng hồ bơi, gán sàn cứng cho gió và giảm độ cứng vách hồ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mô hình đúng kết cấu hồ bơi: tường bao, sàn đáy, dầm khung; không dựng sàn ở khoảng trống phía dưới.</li><li>Gán Diaphragm từ tầng 2 trở lên để tính gió tự động và hiểu ý nghĩa sàn tuyệt đối cứng.</li><li>Giảm độ cứng vách hồ bơi bằng Stiffness Modifiers (hệ số 0,1) và giải thích lý do.</li><li>Tính áp lực nước p = γw·h và so với hoạt tải người.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Nếu chủ nhà một ngày nào đó đập bỏ hồ bơi, nhà có còn an toàn không? Nếu trong mô hình vách hồ bơi cứng gấp nhiều lần cột thì gió sẽ "chạy" vào vách, cột trông nhỏ và an toàn một cách giả tạo. Đó là lý do ta phải xử lý hồ bơi cẩn thận.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hình học kết cấu hồ bơi</h3>
+<ul>
+<li>Hồ bơi nằm giữa tầng 3 và sân thượng. Trong Story Data có tầng <b>HB</b> (cao 2,5 m, cao độ 11,7 m) và <b>ST</b> (1,7 m, cao độ 13,4 m). Kích thước hồ theo kiến trúc khoảng 8,0 × 5,4 m giữa trục 2–4 và B–C.</li>
+<li>Chiều cao hồ: xem section kiến trúc; khoảng <b>1,1 m</b> (từ sân thượng thụt xuống); mặt nhà 9,9 m, đáy hồ 8,7 m theo cao độ KT (chênh khoảng 1,2 m). Có lời giảng lấy 1,7 m cho tầng HB; số liệu nguồn không hoàn toàn thống nhất nên khi làm thật lấy theo bản vẽ.</li>
+<li>Tầng HB chỉ có <b>tường bao xung quanh hồ + sàn đáy + dầm khung hồ</b>. Khoảng trống phía dưới hồ không có sàn; vùng ngoài hồ vẫn có sàn lối đi. Tầng này bỏ sàn và bỏ dầm trong vùng hồ vì hồ đi xuống, người ta xây tường cao lên.</li>
+<li>Tường hồ bơi: lên ST ▸ <b class="menu">Draw ▸ Draw Floor/Wall Objects ▸ Draw Walls</b> ▸ tên "tường hồ bơi", dày <b>150 mm</b>, vẽ vòng quanh; tắt nút lưới ở 3D View cho dễ nhìn. Bản chất đây là tường chắn nước, không phải tường nhà.</li>
+</ul>
+<table>
+<tr><th>Cấu kiện hồ bơi</th><th>Tiết diện</th></tr>
+<tr><td>Dầm khung hồ bơi (không chịu tải lớn)</td><td>20×30 (đôi chỗ 10×30)</td></tr>
+<tr><td>Dầm chịu thêm tải thang máy</td><td>20×40</td></tr>
+<tr><td>Dầm tầng 1 liên quan</td><td>20×40</td></tr>
+<tr><td>Cột phụ (ngoài, nếu có)</td><td>200×200 hoặc 20×30</td></tr>
+<tr><td>Tường hồ bơi</td><td>150 mm</td></tr>
+</table>
+<p>Cột bổ sung: tầng 2 không có cột, tầng 3 có; dùng <b>Copy Assigns / Paste Assigns</b> (hoặc Edit ▸ Copy, Paste) chọn "từ điểm này sang điểm kia" (hai điểm) rồi Apply.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c04_p4_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c04_p4_04m20s.jpg" loading="lazy" alt="Phối cảnh sân thượng trong bộ bản vẽ kiến trúc: hồ bơi hình chữ nhật nằm trên sân thượng cạnh khu cây xanh." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Phối cảnh sân thượng trong bộ bản vẽ kiến trúc: hồ bơi hình chữ nhật nằm trên sân thượng cạnh khu cây xanh. <i>(Ảnh chụp từ video c04_p4, phút 4:20)</i></figcaption></figure>
+
+<h3>2.2. Áp lực nước và hoạt tải</h3>
+<div class="box dinh-ly">
+<div class="box-title">Áp lực nước hồ bơi</div>
+<p>$$p=\gamma_w\,h,\qquad \gamma_w = 10\ \text{kN/m}^3$$ Ví dụ h = 1,1 m: $p = 10\times1{,}1 = 11$ kN/m² (không phải kN/m). Người đứng trong hồ chỉ ~ 2 kN/m² nên <b>tải nước lớn hơn</b> và được lấy làm hoạt tải (đặt pattern tên "áp lực nước"). Lên vách: tam giác, hợp lực $R=\gamma_w h^2/2$ đặt cách đáy $h/3$.</p>
+</div>
+<h3>2.3. Sàn tuyệt đối cứng (Diaphragm) và gió</h3>
+<ul>
+<li>Chọn tất cả sàn tầng 2, 3, sàn hồ bơi, sân thượng ▸ <b class="menu">Assign ▸ Shell ▸ Diaphragms</b> ▸ gán sàn cứng <b>D1</b>. <b>Chỉ gán từ tầng 2 trở lên</b>; tầng 1 và tầng hầm không gán (không tính gió ở dưới).</li>
+<li>Ý nghĩa: <b>Diaphragm</b> = sàn tuyệt đối cứng trong mặt phẳng. ETABS đặt gió tự động tại điểm <b>khối tâm</b> (master point) của tầng; khi lực ngang đặt vào điểm này thì mọi điểm khác trong sàn chuyển động theo. Sàn vẫn là sàn bình thường, vẫn có nội lực. Hình ở Z = 9,2 m thể hiện các đường nối từ các joint tới điểm tâm (Diaphragm Extent).</li>
+<li>Nên luôn gán gió <b>tự động (Auto Wind)</b>; gán tay nhà phức tạp rất mệt. ETABS tự tính điểm đặt gió.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c04_p4_18m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c04_p4_18m20s.jpg" loading="lazy" alt="Plan View với Diaphragm: các đường tỏa ra từ một nút tâm tới mọi nút của sàn thể hiện liên kết sàn tuyệt đối cứng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Plan View với Diaphragm: các đường tỏa ra từ một nút tâm tới mọi nút của sàn thể hiện liên kết sàn tuyệt đối cứng. <i>(Ảnh chụp từ video c04_p4, phút 18:20)</i></figcaption></figure>
+
+<h3>2.4. Giảm độ cứng vách hồ bơi</h3>
+<p>Chọn tất cả vách hồ bơi ▸ <b class="menu">Assign ▸ Shell ▸ Stiffness Modifiers</b> (Property Modifiers) ▸ nhân hệ số <b>0,1</b> cho Membrane f11, f22, f12 (f22 là độ cứng theo phương chính trong mặt phẳng). Mục đích: không coi vách hồ bơi là cấu kiện chịu lực chính; nếu chủ nhà đục bỏ hồ thì nhà vẫn an toàn.</p>
+<ul>
+<li>Nếu không giảm: gió vào làm vách rất cứng, lực ngang dồn về vách, cột thấy nhỏ — <b>không đúng</b>. Vách hồ bơi không phải vách chính; <b>cột mới là cấu kiện chịu lực chính</b>.</li>
+<li>Vách tầng hầm <b>không cần chỉnh</b>: hầm nằm dưới, không gán gió ở dưới (có cách hiệu chỉnh để gió không gán xuống) nên gió không ảnh hưởng vách hầm.</li>
+<li>Giảng viên thường bỏ hẳn vách này khi mô hình; nếu dựng để tính khối lượng và tải thì phải giảm độ cứng.</li>
+</ul>
+<p>Vì thế mô hình hồ bơi xong. Phần nước và tải thiết kế chi tiết nằm ở chương tải trọng; khóa luôn nhắc <b>tính thông minh, nhẹ nhàng</b> và cảnh báo thẩm tra: tính sai hồ bơi hay vách hầm có thể làm cả công trình bị trả hồ sơ.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c04_p4_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c04_p4_16m20s.jpg" loading="lazy" alt="Chế độ xem Property Modifiers: các phần tử có hệ số hiệu chỉnh độ cứng được ghi nhãn (PM*) trên mô hình 3D." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Chế độ xem Property Modifiers: các phần tử có hệ số hiệu chỉnh độ cứng được ghi nhãn (PM*) trên mô hình 3D. <i>(Ảnh chụp từ video c04_p4, phút 16:20)</i></figcaption></figure>
+
+<h2>3. Khám phá: nước và vách</h2>
+<div data-widget="ch03_ho_boi"  data-title="Áp lực nước hồ bơi và hệ số Stiffness Modifier" data-try="để h = 1,1 m và đọc p = 11 kN/m²; kéo h lên 1,7 m để xem p, hợp lực và điểm đặt h/3. Chỉnh hệ số modifier về 0,1."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Áp lực nước</div>
+<p>Hồ sâu 1,1 m: tính p, hợp lực lên 1 m dài vách và điểm đặt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$p = 10\times1{,}1 = 11$ kN/m². $R = 10\times1{,}1^2/2 = 6,05$ kN/m đặt cách đáy $1{,}1/3 = 0,367$ m. So với người 2 kN/m²: nước lớn hơn, dùng nước.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khối lượng nước toàn hồ</div>
+<p>Hồ 8,0 × 5,4 m, sâu 1,1 m. Tính thể tích, trọng lượng nước.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V = 8\times5{,}4\times1{,}1 = 47,52$ m³; trọng lượng $= 10\times47,52 = 475,2$ kN (≈ 48 tấn). Tải này đủ lớn để phải quy đổi thêm tầng khi sơ bộ cột (n = 7).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Vì sao phải giảm độ cứng vách</div>
+<p>Tường hồ dài 5,4 m dày 150 mm so với cột 250×500 về diện tích chịu lực dọc. Nếu nhân 0,1 thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_w = 0{,}15\times5{,}4 = 0,81$ m²; $A_c = 0{,}25\times0{,}5 = 0,125$ m². Tỉ số $A_w/A_c = 6,48$: một đoạn tường cứng gấp khoảng 6,5 lần cột. Nhân 0,1 còn $0,65$ lần, tức không còn lấn át cột; lực ngang trở lại cột.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Trình tự gán Diaphragm</div>
+<p>Mô tả cách gán sàn cứng cho gió.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Mở các tầng T2, T3, HB, ST (và mái nếu cần), chọn tất cả sàn.</li><li><b class="menu">Assign ▸ Shell ▸ Diaphragms…</b> ▸ chọn D1 (Rigid).</li><li>Không gán cho T1 và Tang Ham.</li><li>Kiểm tra bằng 3D: các đường nối joint tới khối tâm cho thấy Diaphragm Extent.</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Vách hồ bơi: hệ số 0,1, không phải 1,0.</li><li>Đơn vị áp lực nước là kN/m², không phải kN/m.</li><li>Diaphragm chỉ từ T2 trở lên; gán nhầm tầng dưới sẽ gán sai gió.</li><li>Nhà phố luôn dùng Auto Wind.</li><li>Cẩn thận khi thẩm tra: vách hồ bơi và vách hầm là hai chỗ dễ bị hỏi.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Vách hồ bơi trong mô hình được xem là?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Cấu kiện phụ, không phải vách chịu lực chính</label>
+<label><input type="radio" name="q1" value="b"> Vách chịu lực chính</label>
+<label><input type="radio" name="q1" value="c"> Cột</label>
+<label><input type="radio" name="q1" value="d"> Sàn mái</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cột mới là cấu kiện chính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số Stiffness Modifier gán cho vách hồ bơi là?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 1,0</label>
+<label><input type="radio" name="q2" value="b"> 0,1</label>
+<label><input type="radio" name="q2" value="c"> 5</label>
+<label><input type="radio" name="q2" value="d"> 100</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giảm độ cứng xuống rất nhỏ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Diaphragm gán từ tầng nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chỉ tầng hầm</label>
+<label><input type="radio" name="q3" value="b"> Chỉ tầng 1</label>
+<label><input type="radio" name="q3" value="c"> Từ tầng 2 trở lên</label>
+<label><input type="radio" name="q3" value="d"> Mọi tầng kể cả hầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tầng 1 và hầm không gán.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Nhận biết</span></div>
+<p>Vách tầng hầm có cần giảm độ cứng như vách hồ bơi không?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Có, giảm 0,01</label>
+<label><input type="radio" name="q4" value="b"> Có, tăng 10</label>
+<label><input type="radio" name="q4" value="c"> Không biết</label>
+<label><input type="radio" name="q4" value="d"> Không, vì không gán gió ở dưới</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hầm nằm dưới, gió không ảnh hưởng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Áp lực nước đáy hồ sâu 1,1 m (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\times1{,}1=11$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="17" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Áp lực nước đáy khi sâu 1,7 m (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\times1{,}7=17$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.05" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Hợp lực nước lên 1 m vách khi h = 1,1 m (kN/m), 2 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\times1{,}1^2/2 = 6,05$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tải nước 11 kN/m² so với người 2 kN/m²: ta chọn?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Tải nước làm hoạt tải vì lớn hơn</label>
+<label><input type="radio" name="q8" value="b"> Tải người</label>
+<label><input type="radio" name="q8" value="c"> Lấy trung bình</label>
+<label><input type="radio" name="q8" value="d"> Cộng cả hai không cần so</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chọn trường hợp lớn hơn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="47.52" data-tol="0.02">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Thể tích nước hồ 8,0 × 5,4 × 1,1 m (m³), 2 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8\times5{,}4\times1{,}1 = 47,52$ m³.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Điểm đặt hợp lực áp lực nước tam giác trên vách?</p>
+<div class="options">
+<label><input type="radio" name="q10" value="a"> Cách đáy h/2</label>
+<label><input type="radio" name="q10" value="b"> Cách đáy h/3</label>
+<label><input type="radio" name="q10" value="c"> Tại mặt nước</label>
+<label><input type="radio" name="q10" value="d"> Tại đáy</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tam giác: trọng tâm cách đáy h/3.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tầng HB chỉ có tường bao 150 mm, sàn đáy và dầm khung 20×30, 20×40; cột phụ 200×200.</li><li>Diaphragm D1 từ tầng 2 trở lên; gió dùng Auto Wind đặt tại khối tâm.</li><li>Stiffness Modifiers ×0,1 cho vách hồ bơi; vách hầm không cần chỉnh; cột là cấu kiện chính.</li><li>p = γw·h = 11 kN/m² khi h = 1,1 m, lớn hơn tải người nên lấy làm hoạt tải.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

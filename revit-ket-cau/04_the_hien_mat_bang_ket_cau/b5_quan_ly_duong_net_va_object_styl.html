@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý đường nét và Object Styles · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch04_duong_net.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Thể hiện mặt bằng kết cấu · Bài 5</div>
+<h1>Bài 5. Quản lý đường nét và Object Styles <span class="en">(Line styles and Object Styles)</span></h1>
+<p class="lead">Đường cắt đậm, đường hình chiếu mảnh, dầm khuất nét đứt, trục nét chấm gạch: bản vẽ kết cấu đọc được nhờ đường nét. Bài này cho biết Revit lưu độ dày, mẫu nét ở đâu và thứ tự ưu tiên khi nhiều thiết lập chồng nhau.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Line Weight, Line Pattern và Line Style.</li><li>Tạo mẫu nét (nét đứt, nét trục) và gán cho Hidden Line của dầm, lưới trục.</li><li>Giải thích thứ tự ưu tiên: Object Styles, thiết lập VV của khung nhìn, Filter.</li><li>Tính số đoạn nét đứt trên một đoạn dầm theo tỉ lệ in.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm tầng 2 nằm dưới sàn nên trên mặt bằng tầng 3 chúng bị che và phải vẽ bằng nét đứt. Còn trục thì vẽ nét chấm gạch. Bạn không vẽ từng nét như CAD; trong Revit bạn khai báo mẫu nét một lần rồi gán cho cả một loại đối tượng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Tại <b class="menu">Manage ▸ Additional Settings</b> có ba thiết lập về đường nét:</p>
+<table>
+<tr><th>Mục</th><th>Quản lý</th><th>Ví dụ</th></tr>
+<tr><td><b>Độ dày nét</b> <span class="en">(Line Weight)</span></td><td>Bề dày nét theo số 1 đến 16 và theo tỉ lệ khung nhìn</td><td>Nét cắt dày hơn nét hình chiếu</td></tr>
+<tr><td><b>Mẫu nét</b> <span class="en">(Line Pattern)</span></td><td>Dãy đoạn nét (Dash), khoảng hở (Space), chấm (Dot)</td><td>Nét đứt = Dash 3 mm, Space 1,5 mm</td></tr>
+<tr><td><b>Kiểu nét</b> <span class="en">(Line Style)</span></td><td>Tổ hợp tên, độ dày, màu, mẫu nét dùng cho Detail Line</td><td>"Nét thép", "Nét ký hiệu lỗ mở"</td></tr>
+</table>
+<p>Độ dài đoạn nét (Dash, Space, Dot) khai báo bằng milimét, tính theo kích thước trên giấy. Chu kỳ lặp của nét đứt là tổng Dash + Space; nét trục (chấm gạch) có chu kỳ $\text{Dash} + \text{Space} + \text{Dot} + \text{Space}$.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Object Styles</div>
+<p><b class="menu">Manage ▸ Object Styles</b> lưu độ dày nét (Cut, Projection), màu, mẫu nét và vật liệu cho từng loại đối tượng. Ví dụ ở thẻ Model Objects ▸ <i>Structural Framing</i> có dòng <b>Hidden Line</b>: chọn "Nét đứt" trong cột Line Pattern thì mọi dầm bị che đều hiện nét đứt. Với lưới trục, chọn Grid ▸ Edit Type rồi đổi mẫu nét của đầu trục.
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Thứ tự ưu tiên hiển thị</div>
+<ol><li><b>Object Styles</b>: thiết lập chung cho cả dự án.</li><li><b>VV (Visibility/Graphics) của từng khung nhìn</b> ghi đè Object Styles chỉ trong khung nhìn đó.</li><li><b>Filter</b> trong VV ghi đè tiếp cho các đối tượng thỏa quy tắc.</li></ol><p>Muốn đổi cho toàn dự án thì sửa Object Styles; muốn đổi riêng một mặt bằng thì sửa VV.</p>
+</div>
+<p>Công thức dùng cho bài tập: chiều dài đoạn dầm trên giấy $\ell = L/n$ ($L$ tính bằng mm, tỉ lệ 1:$n$), số chu kỳ nét đứt đầy đủ là $\lfloor \ell/(\text{Dash}+\text{Space}) \rfloor$.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b5_object_styles.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b5_object_styles.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Object Styles: độ dày nét (Line Weight), màu và kiểu nét theo từng loại đối tượng" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Object Styles: độ dày nét (Line Weight), màu và kiểu nét theo từng loại đối tượng <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 7, 86:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b5_line_weights.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b5_line_weights.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Line Weights: độ dày nét theo từng tỉ lệ khung nhìn" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Line Weights: độ dày nét theo từng tỉ lệ khung nhìn <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 7, 88:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b5_line_patterns.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b5_line_patterns.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Line Patterns và Line Pattern Properties: khai báo Dash, Space cho mẫu nét mới" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Line Patterns và Line Pattern Properties: khai báo Dash, Space cho mẫu nét mới <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 7, 95:05)</span></figcaption></figure>
+<h2>3. Khám phá: nét đứt, nét trục và độ dày</h2>
+<div data-widget="ch04_duong_net"  data-title="Mẫu nét của dầm khuất và lưới trục" data-try="đặt Dash 3, Space 1,5 và đổi tỉ lệ từ 100 sang 50 để xem số nét đứt đủ chu kỳ tăng gấp đôi; đổi Line Weight nét cắt từ 0,50 lên 0,70 và đọc tỉ số với nét hình chiếu."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chu kỳ nét đứt</div>
+<p>Nét đứt "Dash 3 mm, Space 1,5 mm". Chu kỳ lặp? Nét trục "Dash 3, Space 1,5, Dot 0,5, Space 1,5"?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nét đứt: 3 + 1,5 = <b>4,5 mm</b>. Nét trục: 3 + 1,5 + 0,5 + 1,5 = <b>6,5 mm</b>.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Số nét đứt trên dầm 4,2 m</div>
+<p>In tỉ lệ 1:100. Dầm dài 4,2 m, nét đứt chu kỳ 4,5 mm. Có bao nhiêu chu kỳ đầy đủ?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dầm trên giấy: 4200/100 = 42 mm. Số chu kỳ: $\lfloor 42/4{,}5 \rfloor = 9$ (còn dư 1,5 mm).
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cùng dầm ở tỉ lệ 1:50</div>
+<p>Dầm 4,2 m, nét đứt chu kỳ 4,5 mm, tỉ lệ 1:50. Bao nhiêu chu kỳ?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trên giấy: 4200/50 = 84 mm. $\lfloor 84/4{,}5 \rfloor = 18$ chu kỳ. Tỉ lệ lớn hơn thì dầm dài hơn trên giấy nên nhiều nét hơn, trong khi từng nét giữ nguyên độ dài.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chọn nơi chỉnh</div>
+<p>Muốn mọi dầm khuất trong dự án hiện nét đứt, còn riêng mặt bằng móng hiện nét liền. Làm thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Vào Manage ▸ Object Styles ▸ Structural Framing ▸ Hidden Line, chọn mẫu "Nét đứt" cho cả dự án. Rồi mở VV của mặt bằng móng, ở Structural Framing đặt Projection/Lines của đối tượng về nét liền. Ghi đè trong VV thắng Object Styles nhưng chỉ ở khung nhìn đó.
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Muốn nhìn thấy nét đứt của dầm bị che thì kiểu hiển thị của khung nhìn nên là Hidden Line.</li><li>Độ dày "số 1 đến 16" trong Line Weights có giá trị mm khác nhau theo tỉ lệ; cùng số có thể in khác nhau khi đổi tỉ lệ khung nhìn. Giá trị mm trong widget là minh họa.</li><li>Sửa Object Styles làm đổi toàn dự án; trước khi sửa hãy nghĩ có cần ghi đè riêng một khung nhìn hơn không.</li><li>Đặt tên Line Style có nghĩa ("Nét thép") để cả nhóm dùng thống nhất.</li><li>Nét trục quá thưa hoặc quá dày chữ sẽ khó đọc khi in nhỏ; thử in trước ở tỉ lệ thật.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Bảng nào lưu độ dày nét và mẫu nét cho từng loại đối tượng (dầm, cột, sàn…) của cả dự án?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Project Units</label>
+<label><input type="radio" name="q1" value="b"> Object Styles</label>
+<label><input type="radio" name="q1" value="c"> Browser Organization</label>
+<label><input type="radio" name="q1" value="d"> Family Types</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Manage ▸ Object Styles.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mẫu nét nào gồm Dash, Space và Dot?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Nét liền</label>
+<label><input type="radio" name="q2" value="b"> Nét đứt</label>
+<label><input type="radio" name="q2" value="c"> Nét trục (chấm gạch)</label>
+<label><input type="radio" name="q2" value="d"> Nét đậm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nét trục có đoạn gạch, khoảng hở, chấm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi cùng một đối tượng có nét khác nhau ở Object Styles và VV của khung nhìn, nét hiển thị trong khung nhìn đó là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Theo Object Styles</label>
+<label><input type="radio" name="q3" value="b"> Theo VV của khung nhìn</label>
+<label><input type="radio" name="q3" value="c"> Luôn là nét liền</label>
+<label><input type="radio" name="q3" value="d"> Do Revit chọn ngẫu nhiên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>VV ghi đè Object Styles ở khung nhìn đó.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn dầm khuất hiện nét đứt trong toàn dự án, bạn chỉnh dòng nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Structural Framing ▸ Hidden Line</label>
+<label><input type="radio" name="q4" value="b"> Floors ▸ Cut</label>
+<label><input type="radio" name="q4" value="c"> Grids ▸ Projection</label>
+<label><input type="radio" name="q4" value="d"> Dimension ▸ Tick Mark</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hidden Line của Structural Framing.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.5" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Nét đứt Dash 3 mm, Space 1,5 mm. Chu kỳ lặp (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3 + 1,5 = 4,5 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Nét cắt dày 0,50 mm, nét hình chiếu dày 0,25 mm. Nét cắt dày gấp bao nhiêu lần?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>0,50 / 0,25 = 2.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm dài 4,2 m ở tỉ lệ 1:100, nét đứt chu kỳ 4,5 mm. Số chu kỳ đầy đủ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>42 / 4,5 = 9,33; lấy phần nguyên 9.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm dài 6 m ở tỉ lệ 1:200; nét đứt Dash 2 mm, Space 1 mm. Số chu kỳ đầy đủ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Trên giấy 30 mm; chu kỳ 3 mm; 30 / 3 = 10.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Line Weight, Line Pattern, Line Style cấu hình ở Manage ▸ Additional Settings.</li><li>Object Styles gán độ dày, mẫu nét cho từng loại đối tượng của toàn dự án (ví dụ Hidden Line của dầm).</li><li>Ưu tiên: Object Styles, rồi VV của khung nhìn, rồi Filter.</li><li>Số chu kỳ nét đứt trên đoạn dầm = phần nguyên của (L/n) chia (Dash + Space).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân loại tải trọng và hệ số tin cậy · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch02_tai_dung.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Tiêu chuẩn, vật liệu và tổ hợp tải trọng · Bài 2</div>
+<h1>Bài 2. Phân loại tải trọng và hệ số tin cậy <span class="en">(Load classification and reliability factors)</span></h1>
+<p class="lead">Trước khi tổ hợp, phải biết mỗi loại tải là gì, lấy số liệu ở đâu và nhân hệ số nào. Bài này lập "kho số liệu" tải đứng cho nhà phố: tĩnh tải, tải tường, hoạt tải và cách khai báo vào ETABS.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân loại tải thành thường xuyên (DEAD, SDL, WALL) và tạm thời (LIVE, gió); đặt tên Load Pattern cho khớp ETABS.</li><li>Phân biệt tải tiêu chuẩn và tải tính toán, biết hệ số tin cậy n (γ<sub>f</sub>) của TCVN 2737:1995 và bản mới.</li><li>Tính tĩnh tải hoàn thiện q = t·γ và tải tường (kG/m, kN/m); tra hoạt tải theo công năng.</li><li>Khai báo Uniform Load Set cho sàn trong ETABS, xử lý hồ bơi, tầng hầm, lam nhôm, thang máy.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai căn nhà phố giống hệt nhau, nhưng một nhà lát gạch ceramic dày 10 mm còn nhà kia lát đá granite kèm lớp bê tông gạch vỡ dày 50 mm. Chênh lệch tĩnh tải có thể lên tới 1 kN/m² trên toàn bộ sàn — bằng 30 % trọng lượng bản sàn. Vậy tải phải được <b>tính từng lớp</b> chứ không ước chừng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Phân loại tải</h3>
+<table>
+<tr><th>Load Pattern</th><th>Loại (TCVN 2737)</th><th>Nội dung</th><th>Ghi chú ETABS</th></tr>
+<tr><td>DEAD (DL)</td><td>Thường xuyên</td><td>Trọng lượng bản thân cột, dầm, sàn, vách</td><td>Self Weight Multiplier = 1</td></tr>
+<tr><td>SDL (TTHT)</td><td>Thường xuyên</td><td>Tĩnh tải hoàn thiện: gạch, vữa, trần, thiết bị</td><td>Self Weight Multiplier = 0</td></tr>
+<tr><td>WALL</td><td>Thường xuyên</td><td>Tải tường xây</td><td>Gán lên dầm hoặc sàn</td></tr>
+<tr><td>LIVE (HOAT TAI)</td><td>Tạm thời dài hạn / ngắn hạn</td><td>Người, đồ đạc, xe</td><td>Có thể chia nhiều loại</td></tr>
+<tr><td>WX, WY</td><td>Tạm thời ngắn hạn</td><td>Gió theo phương X, Y</td><td>Mỗi phương có hai chiều ±</td></tr>
+</table>
+<p>Theo TCVN 2737:1995 tải <b>thường xuyên</b> (dead load + super dead load) và <b>tạm thời</b> (live load) chưa tách rõ; bản 2737 mới quy định rõ tải thường xuyên G và tạm thời Q (bài 4). Thuyết minh mẫu dùng ba trường hợp tải DL, SDL, LL.</p>
+
+<h3>2.2. Tải tiêu chuẩn, tải tính toán, hệ số tin cậy</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Hệ số tin cậy</div>
+<p>Tải <b>tiêu chuẩn</b> q<sub>tc</sub> là giá trị thường gặp khi sử dụng. Tải <b>tính toán</b> q<sub>tt</sub> = n·q<sub>tc</sub> với <b>hệ số tin cậy về tải</b> <span class="en">(load factor)</span> n ≥ 1 (còn gọi hệ số vượt tải γ<sub>f</sub>) kể đến khả năng tải thực lớn hơn dự kiến. Tính toán ULS dùng q<sub>tt</sub>, kiểm tra SLS dùng q<sub>tc</sub> (n = 1).</p>
+</div>
+<table>
+<tr><th>Loại tải</th><th>TCVN 2737:1995 (khóa học)</th><th>TCVN 2737 mới</th></tr>
+<tr><td>Trọng lượng bản thân, hoàn thiện, tường</td><td>1,1</td><td>1,35 (γ<sub>G</sub>)</td></tr>
+<tr><td>Hoạt tải sàn</td><td>1,2 (bản gốc 1995 lấy 1,3 khi p &lt; 200 daN/m²; khóa học lấy chung 1,2)</td><td>1,5 (γ<sub>Q</sub>), nhân ψ<sub>0</sub> khi có nhiều hoạt tải</td></tr>
+<tr><td>Gió</td><td>1,2</td><td>1,5 (γ<sub>W</sub>)</td></tr>
+<tr><td>Tổ hợp phụ (từ hai tải ngắn hạn)</td><td>0,9 → 1,08 = 0,9×1,2</td><td>0,6γ<sub>W</sub> = 0,9; ψ<sub>0</sub></td></tr>
+</table>
+<p>Công trình bài giảng đặt <b>tải thiết kế nhỏ nhất</b> để linh hoạt công năng về sau: tuổi thọ thiết kế 50 năm (giáo trình), nhà dưới khoảng 10 tầng, bảo hành kết cấu 20 năm.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p2_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p2_08m20s.jpg" loading="lazy" alt="Trang 12 TCVN 2737 bản mới: hệ số vượt tải của tải thường xuyên γ_G = 1,35, tải tạm thời và tải gió γ_Q = γ_W = 1,5 và hệ số tổ hợp ψ." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Trang 12 TCVN 2737 bản mới: hệ số vượt tải của tải thường xuyên γ_G = 1,35, tải tạm thời và tải gió γ_Q = γ_W = 1,5 và hệ số tổ hợp ψ. <i>(Ảnh chụp từ video c02_p2, phút 8:20)</i></figcaption></figure>
+
+<h3>2.3. Trọng lượng riêng và tĩnh tải hoàn thiện</h3>
+<p>Trọng lượng riêng thường dùng: <b>BTCT 25 kN/m³</b> (2,5 T/m³), thép 78,5 kN/m³, đất 18 kN/m³; BT thường 22, vữa tam hợp 18, khối xây gạch đặc 18, gạch lỗ 15, cát vừa 14, đá hộc xây 24, BT gạch vỡ 16, BT nhẹ xỉ hạt 11,5 (kN/m³ ≈ T/m³ × 10). Công thức cho một lớp:</p>
+<div class="box dinh-ly">
+<div class="box-title">Tải tiêu chuẩn của một lớp</div>
+<p>$$q_{tc} = \gamma\cdot t$$</p><p>γ [kN/m³ hoặc kG/m³] là trọng lượng riêng, t [m] là chiều dày; kết quả là kN/m² hoặc kG/m². Với t (mm) và γ (kg/m³): q (kG/m²) = t·γ·0,001. Đây là tải <b>tiêu chuẩn</b>, chưa nhân hệ số.</p>
+</div>
+<p>Cấu tạo sàn (bảng "Tải trọng sàn" của bản tính Loading TCVN), kG/m²:</p>
+<table>
+<tr><th>Khu vực</th><th>Cấu tạo</th><th>Tổng (kG/m²)</th><th>kN/m²</th></tr>
+<tr><td>Sàn lầu 1, 2, 3</td><td>granite 10 mm × 2000 = 20; vữa 35 × 1800 = 63; trần giả + thiết bị 50</td><td>133</td><td>1,3</td></tr>
+<tr><td>Sàn vệ sinh lầu / hồ bơi</td><td>20 + 63 + BT đôn nền 50 × 1600 = 80 + trần 50</td><td>213</td><td>2,09</td></tr>
+<tr><td>Sàn tầng hầm</td><td>ceramic 20 + vữa 63 + BT đá 80 + cát 50 × 1400 = 70</td><td>233</td><td>2,29</td></tr>
+<tr><td>Sân thượng</td><td>gạch lá nem chống nóng 100 × 1500 = 150 + vữa 55 × 1800 = 99 + trần 50</td><td>299</td><td>2,93</td></tr>
+<tr><td>Mái BT - sê nô</td><td>vữa 55 × 2000</td><td>110</td><td>1,08</td></tr>
+<tr><td>Cầu thang</td><td>đá mài 30 + bậc gạch 150 × 1800 = 270 + vữa 72</td><td>372</td><td>3,65</td></tr>
+</table>
+<p>Lớp hoàn thiện điển hình khác (bảng nguồn): gạch ceramic 10 mm = 20 kG/m²; vữa lót 30 mm = 48; vữa trát 15 mm = 24; hồ dầu 5 mm = 8; trần giả + thiết bị = 50; tường ngăn quy đổi = 30; tổng tải phân bố đều thường dùng <b>180 kG/m²</b>. Khu trồng cây 300 mm × 1,8 = 540 kG/m². Thuyết minh mẫu dùng tĩnh tải hoàn thiện: phòng ở 1,2; vệ sinh, hành lang 1,5; sân thượng, mái 2,5; cầu thang 3; thang máy 1 (kN/m²). Bài giảng đặt tải sàn tầng hầm 333 kG/m² (làm tròn thiên về an toàn so với cấu tạo 233 kG/m²), hồ bơi 350 kG/m², cầu thang khoảng 300 kG/m².</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p2_22m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p2_22m20s.jpg" loading="lazy" alt="Bảng 1 – trọng lượng thể tích của vật liệu chính: thép 7850, nhôm 2700, bê tông 2400, bê tông cốt thép 2500, kính 2500 daN/m³." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng 1 – trọng lượng thể tích của vật liệu chính: thép 7850, nhôm 2700, bê tông 2400, bê tông cốt thép 2500, kính 2500 daN/m³. <i>(Ảnh chụp từ video c02_p2, phút 22:20)</i></figcaption></figure>
+
+<h3>2.4. Tải tường</h3>
+<table>
+<tr><th>Loại tường</th><th>q (kG/m² mặt tường)</th><th>H (m)</th><th>kG/m dài</th></tr>
+<tr><td>10 gạch thẻ</td><td>200</td><td>3,3</td><td>660</td></tr>
+<tr><td>10 gạch ống</td><td>180</td><td>3,1</td><td>558</td></tr>
+<tr><td>20 gạch thẻ</td><td>400</td><td>6,5</td><td>2600</td></tr>
+<tr><td>20 gạch ống</td><td>330</td><td>3,0</td><td>990</td></tr>
+<tr><td>30 gạch ống</td><td>480</td><td>3,3</td><td>1584</td></tr>
+<tr><td>BT 100 / BT 200</td><td>250 / 500</td><td>3,3 / 4,2</td><td>825 / 2100</td></tr>
+</table>
+<p>Gạch 4 lỗ 80×80×190 nặng 1,2 kg/viên × 65 viên/m² (tường 100) = 78 kG/m², × 130 viên (tường 200) = 156; gạch 6 lỗ nặng 2 kg: 100 và 140 kG/m². Tải tường lên mét dài = (kG/m² của tường) × (chiều cao tường); chiều cao tường = <b>chiều cao tầng trừ chiều cao dầm trên</b> (3,3 − 0,4 = 2,9 m), thực hành lấy chung 3 m. Hệ số kể cửa 0,75 nếu tường có cửa 25 %.</p>
+<p>Thực hành nhà phố: <b>tường 200 → 10 kN/m</b> (330 × 3 = 990 kG/m ≈ 9,9 kN/m), <b>tường 100 → 5 kN/m</b>; vách thang máy cũng 10 kN/m. Không cần chính xác đến phần lẻ (10,9 → 11 kN/m). Hai cách gán: (1) tải phân bố đều lên sàn; (2) tải phân bố đều trên dầm dọc đường tường — nơi không có dầm thì vẽ <b>dầm ảo</b> (tiết diện nhỏ, không tải tự trọng) chỉ để chịu tải tường. Đoạn tường ngắn vẫn gán vào dầm gần nhất; có thể bỏ các tường rất nhỏ.</p>
+
+<h3>2.5. Hoạt tải (Bảng 3 TCVN 2737:1995)</h3>
+<table>
+<tr><th>Công năng</th><th>kG/m²</th><th>kN/m²</th><th>Dài hạn / ngắn hạn (kG/m²)</th></tr>
+<tr><td>Dịch vụ công cộng, hội trường, cửa hàng, phòng họp lớn, sảnh chờ</td><td>400</td><td>4,0</td><td>140 / 260</td></tr>
+<tr><td>Nhà hàng, hành lang, ban công, cầu thang, sảnh</td><td>300</td><td>3,0</td><td>100 / 200</td></tr>
+<tr><td>Văn phòng, WC, phòng ngủ khách sạn / villa</td><td>200</td><td>2,0</td><td>100 / 100</td></tr>
+<tr><td>Căn hộ (phòng ở 150; WC 200)</td><td>150 - 200</td><td>1,5 - 2,0</td><td>130 / 70</td></tr>
+<tr><td>Mái BT có sử dụng / không người / mái tôn</td><td>150 / 75 / 30</td><td>1,5 / 0,75 / 0,3</td><td>50 / 100</td></tr>
+<tr><td>Gara, ram dốc, bãi xe, kho, phòng kỹ thuật</td><td>500</td><td>5,0</td><td>180 / 320 (gara)</td></tr>
+<tr><td>Phòng máy phát, lò hơi, cơ khí</td><td>750</td><td>7,5</td><td>-</td></tr>
+</table>
+<p>Thuyết minh mẫu: văn phòng (nhà ở) 2; hành lang, sảnh, cầu thang, ban công 3; sân thượng, kỹ thuật 1; mái 0,75; thang máy 5 (kN/m²). Tải để xe lấy 500 kG/m² (5 kN/m²) và <b>không nhân hệ số ở bước nhập tải</b> — hệ số vượt tải nằm ở tổ hợp. Nhà phố hầu hết rơi vào 200 kG/m².</p>
+<p><b>Trường hợp đặc biệt:</b></p>
+<ul>
+<li><b>Hồ bơi:</b> hoạt tải = người (200 kG/m² = 2 kN/m²) <i>hoặc</i> nước, lấy số lớn hơn. Nước sâu 1,1 m: p = γ<sub>w</sub>h = 10 × 1,1 = <b>11 kN/m²</b> &gt; 2 nên lấy tải nước (đặt tên pattern "áp lực nước").</li>
+<li><b>Sàn lam nhôm:</b> tạo Slab Section riêng, <b>weight per unit volume = 0</b> (nếu không ETABS cộng tự trọng bê tông, sai); tải lam nhôm khoảng 100 kG/m² (≈ 1 kN/m²) nhập vào TTHT, không có hoạt tải.</li>
+<li><b>Thang máy:</b> sàn máy kéo lấy 500 kG/m² (5 kN/m²) hoặc theo catalog nhà sản xuất; nhà phố 5 - 6 tầng thường dùng 500 là đủ.</li>
+<li><b>Tầng hầm:</b> bộ tải riêng "TANG HAM" (SDL 333, xe 500 kG/m²); sàn vệ sinh và hồ bơi nặng hơn sàn thường vì có đệm gạch vỡ, lớp tạo dốc, chống thấm.</li>
+</ul>
+
+<h3>2.6. Khai báo bộ tải sàn trong ETABS</h3>
+<ol>
+<li>Xác định các loại sàn: phòng chung, cầu thang, ban công, sân thượng, sàn mái, vệ sinh, tầng hầm, hồ bơi... và gom thành các <b>bộ tải dùng chung</b>, không làm riêng từng tầng.</li>
+<li><b class="menu">Define ▸ Load Patterns</b>: DEAD (multiplier 1), TTHT/SDL, WALL, HOAT TAI/LIVE, WX, WY.</li>
+<li><b class="menu">Assign ▸ Shell Loads ▸ Uniform Load Sets</b> ▸ <i>Modify/Show Definitions</i>: nút <b>Add New Load Set</b> (hoặc <i>Add Copy of Load Set</i>, <i>Modify/Show Load Set</i>, <i>Delete Load Set</i>). Hộp <i>Shell Uniform Load Set Data</i>: đặt tên, <b>Add</b> từng Load Pattern với giá trị tải. "Loads are in the gravity direction" — <b>nhập số dương, không thêm dấu trừ</b>.</li>
+<li>Chọn sàn ▸ Assign ▸ Shell Loads ▸ Uniform Load Sets ▸ chọn tên ▸ Apply. Đổi đơn vị ở ô Units góc dưới phải: kG/m² chia xấp xỉ 100 ra kN/m² (đúng là × 9,81/1000).</li>
+</ol>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đừng trộn kgf/m² và kN/m²: kiểm tra ô Units trước khi gõ số.</li>
+<li>Giá trị sàn tính theo bảng là tải <b>tiêu chuẩn</b>; hệ số 1,1 / 1,2 chỉ xuất hiện trong tổ hợp.</li>
+<li>Tải tường: dùng chiều cao thực trừ dầm, không nhân đôi bề rộng khi bảng đã nhân diện tích.</li></ul>
+</div>
+
+<h2>3. Khám phá: máy tính tĩnh tải sàn và tải tường</h2>
+<div data-widget="ch02_tai_dung" data-mode="san" data-title="Tĩnh tải hoàn thiện q = t·γ và tải tường" data-try="chọn &quot;Sàn lầu 1, 2, 3&quot; rồi &quot;Sàn vệ sinh / hồ bơi&quot; và so tổng kG/m²; tăng chiều dày vữa lót lên 50 mm; đổi loại tường 200 và chiều cao dầm 0,4 m, đọc tải tường kN/m."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tĩnh tải sàn lầu</div>
+<p>Sàn lầu: granite 10 mm (γ = 2000 kg/m³), vữa lót 35 mm (1800 kg/m³), trần giả + thiết bị 50 kG/m². Tính tải tiêu chuẩn (kG/m² và kN/m²) và tải tính toán với n = 1,1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>q = 10×2000×0,001 + 35×1800×0,001 + 50 = 20 + 63 + 50 = <b>133 kG/m²</b> = 1,305 kN/m². Tải tính toán = 1,1 × 1,305 = <b>1,435 kN/m²</b>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tải tường lên dầm</div>
+<p>Tường 200 gạch ống (330 kG/m²), chiều cao tầng 3,3 m, dầm cao 0,4 m. Tính tải tường (kG/m, kN/m) theo cách chính xác và theo cách làm tròn của bài giảng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chiều cao tường 3,3 − 0,4 = 2,9 m → 330 × 2,9 = <b>957 kG/m</b> = 9,39 kN/m. Cách bài giảng: H ≈ 3 m → 990 kG/m ≈ 9,9 kN/m → lấy <b>10 kN/m</b> (thiên về an toàn). Tường 100 (180 kG/m², H = 3,1 m): 558 kG/m = 5,47 kN/m → <b>5 kN/m</b>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hoạt tải hồ bơi</div>
+<p>Hồ bơi sâu 1,1 m. So sánh tải người (200 kG/m²) và tải nước, chọn hoạt tải nhập vào bộ tải "HO BOI".</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Người: 200 kG/m² ≈ 2 kN/m². Nước: p = γ<sub>w</sub>·h = 10 × 1,1 = <b>11 kN/m²</b>. Lấy trường hợp lớn hơn: 11 kN/m² (ghi vào Load Pattern "áp lực nước"); tĩnh tải hoàn thiện 350 kG/m².</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tải bản sàn BTCT</div>
+<p>Sàn dày 120 mm. Tính trọng lượng bản thân tiêu chuẩn và tính toán (n = 1,1).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>25 × 0,12 = <b>3 kN/m²</b>; tính toán 1,1 × 3 = <b>3,3 kN/m²</b>. ETABS tính tự động qua DEAD (multiplier 1) với γ = 24,525 kN/m³ (hơi nhỏ hơn 25).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Đổi đơn vị</div>
+<p>Đổi hoạt tải bãi xe 500 kG/m² sang kN/m².</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>500 × 9,81/1000 = <b>4,905 kN/m²</b>; thực hành lấy 5 kN/m².</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chiều cao tường nhập tương đối (3,3 m cho mọi tầng) là đủ; không tốn thời gian cho phần lẻ.</li>
+<li>Nhớ dùng <b>dầm ảo</b> ở tầng không có dầm dưới tường, nhất là tường tầng 1 đặt trên sàn.</li>
+<li>Gán đúng công năng: một sàn vệ sinh gán nhầm bộ tải "Phòng chung" sẽ thiếu tải đệm gạch vỡ.</li>
+<li>Lam nhôm, sàn kỹ thuật: kiểm tra weight = 0 trước khi chạy.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong nhà phố, "tĩnh tải hoàn thiện" (SDL) thuộc loại tải nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Thường xuyên</label>
+<label><input type="radio" name="q1" value="b"> Tạm thời ngắn hạn</label>
+<label><input type="radio" name="q1" value="c"> Đặc biệt</label>
+<label><input type="radio" name="q1" value="d"> Tải gió</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gạch, vữa, trần là tải tồn tại lâu dài: tải thường xuyên.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi nhập Uniform Load Set cho sàn trong ETABS, giá trị tải được nhập:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Số dương, theo hướng trọng lực mặc định</label>
+<label><input type="radio" name="q2" value="b"> Số âm</label>
+<label><input type="radio" name="q2" value="c"> Nhân sẵn hệ số 1,1</label>
+<label><input type="radio" name="q2" value="d"> Chia cho 2</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hộp thoại ghi "Loads are in the gravity direction" nên không thêm dấu trừ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Sàn lam nhôm cần đặt weight per unit volume bằng:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 0</label>
+<label><input type="radio" name="q3" value="b"> 25</label>
+<label><input type="radio" name="q3" value="c"> 78,5</label>
+<label><input type="radio" name="q3" value="d"> 1</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nếu không ETABS cộng thêm tự trọng bê tông.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Lớp gạch ceramic dày 10 mm, γ = 2000 kg/m³. Tính q (kG/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>10 × 2000 × 0,001 = 20 kG/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="133" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn lầu: granite 10 mm × 2000, vữa 35 mm × 1800, trần giả 50 kG/m². Tính tổng tĩnh tải (kG/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>20 + 63 + 50 = 133.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Hồ bơi sâu 1,1 m, γ<sub>w</sub> = 10 kN/m³. Tính áp lực nước lên sàn đáy (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>10 × 1,1 = 11 kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.905" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Đổi 500 kG/m² sang kN/m² (g = 9,81), làm tròn 3 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>500 × 9,81/1000 = 4,905.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.39" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tường 200 gạch ống 330 kG/m², cao tầng 3,3 m, dầm 0,4 m. Tính tải tường (kN/m), g = 9,81.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>330 × 2,9 = 957 kG/m → 9,39 kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.3" data-tol="0.01">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Sàn BTCT dày 120 mm (γ = 25 kN/m³), n = 1,1. Tính tải tính toán bản thân (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>1,1 × 25 × 0,12 = 3,3.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Hồ bơi: tải người 2 kN/m², tải nước sâu 1,1 m là 11 kN/m². Hoạt tải nhập vào bộ tải là:</p>
+<div class="options">
+<label><input type="radio" name="q10" value="a"> 11 kN/m² (lấy số lớn hơn)</label>
+<label><input type="radio" name="q10" value="b"> 2 kN/m²</label>
+<label><input type="radio" name="q10" value="c"> 13 kN/m² (cộng cả hai)</label>
+<label><input type="radio" name="q10" value="d"> 5,5 kN/m²</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Người đứng hoặc nước: lấy trường hợp bất lợi hơn, không cộng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 11 <span class="q-level">Vận dụng</span></div>
+<p>Tầng không có dầm dưới đường tường xây, cách tốt nhất để đưa tải tường vào mô hình là:</p>
+<div class="options">
+<label><input type="radio" name="q11" value="a"> Vẽ dầm ảo (không tự trọng) và gán tải tường</label>
+<label><input type="radio" name="q11" value="b"> Bỏ qua tải tường</label>
+<label><input type="radio" name="q11" value="c"> Nhân đôi tải sàn</label>
+<label><input type="radio" name="q11" value="d"> Gán tải vào cột</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm ảo chỉ để chịu tải tường, tiết diện nhỏ, không tải tự trọng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Phân loại: DEAD, SDL, WALL là thường xuyên; LIVE và gió là tạm thời. Hệ số tin cậy chỉ nhân ở bước tổ hợp (1,1 / 1,2 hoặc 1,35 / 1,5).</li><li>Tĩnh tải hoàn thiện q = t·γ cộng theo từng lớp; tải tường = kG/m² × chiều cao tường (trừ dầm); nhà phố thực hành 10 kN/m (tường 200), 5 kN/m (tường 100).</li><li>Hoạt tải tra Bảng 3: 500, 400, 300, 200, 150, 75, 30 kG/m²; hồ bơi lấy max(người, nước), lam nhôm weight = 0.</li><li>ETABS: Assign ▸ Shell Loads ▸ Uniform Load Sets với các pattern TTHT, HOAT TAI; không thêm dấu trừ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

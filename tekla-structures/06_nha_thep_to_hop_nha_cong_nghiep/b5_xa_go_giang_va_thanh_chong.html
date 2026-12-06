@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xà gồ, giằng và thanh chống · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch06_xa_go.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Nhà thép tổ hợp nhà công nghiệp · Bài 5</div>
+<h1>Bài 5. Xà gồ, giằng và thanh chống <span class="en">(Purlins, bracing and sag rods)</span></h1>
+<p class="lead">Trên kèo vát, xà gồ Z200 nằm nghiêng theo mái, cách nhau 1 200 mm; giữa các khung có giằng và thanh chống giữ cho xà gồ không xoay. Bài này dựng xà gồ trên mặt nghiêng, đếm số xà gồ, tính khối lượng và làm giằng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo profile và thuộc tính xà gồ Z200, C200, xà gồ tường C150 trong Beam properties.</li><li>Dựng xà gồ trên mặt kèo nghiêng bằng Work plane hoặc bắt điểm; copy theo bước dọc mái bằng dY, dZ.</li><li>Đếm số xà gồ mỗi mái, số thanh chống (sag rod) và tính khối lượng.</li><li>Nhận biết các loại giằng của BT-02 và các component liên quan (Purlin, Bolted gusset 11…).</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Xà gồ là chi tiết xuất hiện nhiều nhất trong nhà tiền chế: mỗi mái có hàng chục thanh dài 10 m. Nếu mỗi thanh phải vẽ bằng tay trên mặt dốc, bạn sẽ mất cả ngày. Cách làm đúng: tạo một thanh chuẩn, rồi copy theo khoảng cách có tính sẵn, đếm bằng số học trước khi dựng để biết có đủ thanh không.</p>
+<p>Câu hỏi gợi mở: <i>mái dài 5 974 mm dọc dốc, xà gồ cách nhau 1 200 mm: có đúng 5 xà gồ không, hay phải thêm xà gồ ở đỉnh?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Xà gồ Z và C</div>
+<p><b>Xà gồ</b> <span class="en">(purlin)</span> là thanh đỡ tấm lợp mái, gác lên các kèo; trên tường là xà gồ tường (girt). BT-02 dùng xà gồ thép mỏng tạo hình nguội: <b>Z200</b> (Z-200×62×68×20×2, bước 1 200 trên mái), <b>C200</b> ở biên mái, <b>C150</b> (C-150×65×20×2, bước 1 000) trên tường. Thanh chống <b>giằng xà gồ</b> <span class="en">(sag rod)</span> Ø12 giữ xà gồ khỏi xoay và võng theo phương dốc.</p>
+</div>
+<h3>Tạo thuộc tính xà gồ</h3>
+<p>Nhấp đúp biểu tượng Beam để mở <b>Beam properties</b>; đặt tên rồi Save as để dùng lại (khóa dùng <code>@Z200</code>, <code>@C200</code>). Chọn profile bằng nút Select ▸ nhóm <b>ZZ profiles</b> hoặc <b>CC profiles</b> (profile tham số cho thép tạo hình nguội).</p>
+<table>
+<tr><th>Ô</th><th>Z200</th><th>C200</th></tr>
+<tr><td>Part prefix / start</td><td>Z200- / 1</td><td>C200- / 1</td></tr>
+<tr><td>Assembly prefix / start</td><td>Z- / 1</td><td>C- / 1</td></tr>
+<tr><td>Name</td><td>Z200*68*62*20*2</td><td>C200*65*20*2</td></tr>
+<tr><td>Profile (nhóm trong Select Profile)</td><td>ZZ200-2-20-68-20-62 (ZZ: h-t-e1-b1-e2-b2)</td><td>CC200-2-20-65 (CC: h-t-e-b)</td></tr>
+<tr><td>Kích thước</td><td>h 200, dày 2, mép gấp 20, cánh 68 và 62; A = 7,24 cm²</td><td>h 200, dày 2, mép gấp 20, cánh 65</td></tr>
+<tr><td>Material</td><td>SS400 (mặc định có thể là S275: nhớ đổi)</td><td>SS400</td></tr>
+<tr><td>Finish / Class</td><td>Z200 / 5</td><td>Z200 hoặc C200 / 5</td></tr>
+<tr><td>Position</td><td>On plane theo mặt kèo (khóa dùng position_plane 2)</td><td>Giống Z200</td></tr>
+</table>
+<p>Trong buổi học xuất hiện cả hai tên ZZ200-2-20-68-20-62 và ZZ200-2-20-62-20-68 (đảo thứ tự hai cánh 68 và 62); hai profile có cùng diện tích, khác nhau ở chiều đặt cánh. Chọn theo chiều đặt trong bản vẽ và kiểm tra bằng nhìn mặt cắt.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/xa_go_z200_thuoc_tinh.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/xa_go_z200_thuoc_tinh.jpg" alt="Hộp thoại Beam Properties với bộ thuộc tính @Z200: Part prefix Z200-, Assembly prefix Z-, start number 1, Name Z200*68*62*20*2, khớp với bảng ở trên." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Beam Properties với bộ thuộc tính @Z200: Part prefix Z200-, Assembly prefix Z-, start number 1, Name Z200*68*62*20*2, khớp với bảng ở trên. <span style="opacity:.75">(Ảnh: video buổi 9, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/xa_go_select_profile.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/xa_go_select_profile.jpg" alt="Hộp thoại Select Profile: nhóm ZZ profiles đang chọn, Profile name ZZ200-2-20-68-20-62, diện tích 7.24 cm², Height 200, Plate thickness 2.00." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Select Profile: nhóm ZZ profiles đang chọn, Profile name ZZ200-2-20-68-20-62, diện tích 7.24 cm², Height 200, Plate thickness 2.00. <span style="opacity:.75">(Ảnh: video buổi 9, khóa RDS04)</span></figcaption></figure>
+
+<div class="box dinh-ly">
+<div class="box-title">Diện tích và đơn trọng xà gồ tạo hình nguội</div>
+<p>Z200: $A = t\,(h + b_1 + b_2 + e_1 + e_2 - 4t) = 2\,(200+68+62+20+20-8) = 724$ mm², đơn trọng $\approx 5,68$ kg/m. C150: $A = 2\,(150 + 2\cdot65 + 2\cdot20 - 8) = 624$ mm², $\approx 4,9$ kg/m.</p>
+</div>
+<h3>Dựng xà gồ trên mặt kèo nghiêng</h3>
+<ol>
+<li><b>Xác định mặt phẳng nghiêng</b> bằng một trong hai cách: (a) bắt hai điểm chính xác bằng Snap True point (điểm đỉnh cánh kèo ở hai khung); (b) đặt Work plane theo mặt cánh trên kèo: phím <b>T</b> (Work plane to part top plane) hoặc <b>S</b> (Work plane to parallel plane) theo bảng lệnh tắt của khóa.</li>
+<li>Chọn lệnh Beam với thuộc tính <code>@Z200</code>, nhấp điểm đầu (<i>Pick first position</i>), điểm sau (<i>Pick second position</i>). Có thể nhập chiều dài bằng số: hộp <i>Enter a Numeric Location</i>, ví dụ 10000 cho một nhịp rồi Enter.</li>
+<li>Nếu Tekla báo <i>Objects outside the view depth</i> chọn Expand để mở rộng độ sâu view, hoặc tăng View depth trước khi vẽ.</li>
+<li>Copy các xà gồ còn lại bằng <b>Copy linear</b> (phím B) theo bước dọc mái, nhập dY và dZ (xem Ví dụ 2), số lần lặp.</li>
+<li>Đặt xà gồ đỉnh và xà gồ biên (C200) riêng, vì bước 1 200 thường còn dư.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/xa_go_3d_mat_phang.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/xa_go_3d_mat_phang.jpg" alt="Các xà gồ (màu xanh lơ, vừa đặt) chạy dọc trên kèo vát trong view 3D (View 1 – Grid 1); nhãn cao độ +6.24, +5.30 và +0.40." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Các xà gồ (màu xanh lơ, vừa đặt) chạy dọc trên kèo vát trong view 3D (View 1 – Grid 1); nhãn cao độ +6.24, +5.30 và +0.40. <span style="opacity:.75">(Ảnh: video buổi 9, khóa RDS04)</span></figcaption></figure>
+
+<p><b>Dùng component xà gồ</b>: trong catalog (<kbd>Ctrl</kbd>+<kbd>F</kbd>) có Purlin 1 (61), Cold rolled overlap (xà gồ nối chồng), Purlin connections (11); các lệnh dạng "picking one/picking two" yêu cầu chọn lần lượt (một rồi hai) các cấu kiện. Sau khi vẽ xong một xà gồ mà lệnh tự nhảy sang khung kế tiếp (chế độ lặp), nhấn Esc để thoát.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/xa_go_3d_toan_khung.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/xa_go_3d_toan_khung.jpg" alt="Khung nhìn 3D sau khi dựng: các xà gồ màu xanh song song trên kèo vát và một xà gồ màu đỏ (đang chọn) ở đầu kèo; nhãn ZZ200-2-20-62-20-68, EC200-5-30-100-3.8. Bên phải, ô tìm catalog gõ 1 hiện Purlin 1 (61), Cold rolled overlap…" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khung nhìn 3D sau khi dựng: các xà gồ màu xanh song song trên kèo vát và một xà gồ màu đỏ (đang chọn) ở đầu kèo; nhãn ZZ200-2-20-62-20-68, EC200-5-30-100-3.8. Bên phải, ô tìm catalog gõ 1 hiện Purlin 1 (61), Cold rolled overlap… <span style="opacity:.75">(Ảnh: video buổi 9, khóa RDS04)</span></figcaption></figure>
+
+<h3>Giằng và thanh chống của BT-02</h3>
+<table>
+<tr><th>Loại</th><th>Chi tiết trong BT-02</th><th>Ghi chú khi dựng</th></tr>
+<tr><td>Giằng mái, giằng cột</td><td>Thanh tròn RB16 chéo chữ X (bản vẽ dùng ký hiệu RB16)</td><td>Beam với profile thanh tròn của môi trường (tên có thể là D16/ROD16)</td></tr>
+<tr><td>Thanh chống xà gồ (sag rod)</td><td>Ø12, mỗi nhịp một hay nhiều hàng</td><td>PEB có component AntiSag cho mái và tường (@SR, @SR2)</td></tr>
+<tr><td>Xà gồ biên</td><td>C200</td><td>Tương tự Z200 nhưng profile CC200-2-20-65</td></tr>
+<tr><td>Xà gồ tường</td><td>C150@1000</td><td>Copy theo phương đứng, bước 1 000</td></tr>
+<tr><td>Dầm WH150</td><td>H-150×150×4×6 tổ hợp</td><td>Đặt ở đầu cột theo bản vẽ</td></tr>
+<tr><td>Giàn L75×75×6</td><td>Khoang 2–3, trục B</td><td>Beam với profile L</td></tr>
+<tr><td>Bản thép đầu kèo</td><td>Beam profile PLT6X150 (prefix P6-, class 10)</td><td>Contour plate nhỏ cho nút</td></tr>
+</table>
+<p>Liên kết xà gồ vào kèo hoặc dầm phụ vào dầm chính dùng component số 11 (có vài biến thể trùng số: <i>Purlin connections (11)</i>, <i>Bolted gusset (11)</i>); đọc kỹ tên trước khi chọn. Với cấu kiện tổ hợp, phải bật <b>Select objects in components</b> và chọn bụng rời của kèo/dầm; thường chỉ chỉnh khoảng cách bu lông. Khi thanh trạng thái báo <i>Bolt edge distance … is too small — Pick main part</i>, hãy chọn lại cấu kiện chính hoặc tăng mép bu lông.</p>
+
+<h2>3. Khám phá: số xà gồ và khối lượng</h2>
+<div data-widget="ch06_xa_go"  data-title="Bố trí xà gồ mái BT-02" data-try="đổi bước xà gồ 1200 → 1500 hoặc 1000 rồi Enter để xem số xà gồ mỗi mái; tăng nhịp B lên 14000; đổi số hàng sag rod; đặt xà gồ đầu cách nách 100 để thấy xà gồ đỉnh (đỏ) xuất hiện hay mất."></div>
+<p>Quan sát: khi phần dư cuối nhỏ hơn bước, vẫn có thêm xà gồ đỉnh (màu đỏ); bước nằm ngang luôn nhỏ hơn bước dọc mái.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đếm xà gồ mỗi mái</div>
+<p>Mái dài 5 974,4 mm dọc dốc, xà gồ Z200 cách nhau 1 200, xà gồ đầu tiên ở nách. Có mấy xà gồ mỗi mái?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Các vị trí: 0; 1200; 2400; 3600; 4800 (5 xà gồ); vị trí kế tiếp 6000 vượt quá 5974,4.</li>
+<li>Phần dư $5974{,}4 - 4800 = 1174,4$ mm nên cần thêm một xà gồ ở đỉnh.</li>
+<li>Vậy 6 xà gồ mỗi mái, 12 hàng cho hai mái, đúng với mô hình mẫu (5 xà gồ xanh và 1 xà gồ đỉnh khác màu trên mỗi mái).</li>
+</ol><p>Nếu bước 1 500 thì được 5 xà gồ, bước 1 000 thì 7 xà gồ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khoảng copy theo bước dọc mái</div>
+<p>Bước xà gồ 1 200 đo dọc mái, mái nghiêng 9,05°. Lệnh Copy linear cần nhập dY, dZ bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$dY = 1200\cos 9{,}05^\circ \approx 1185,05$ mm, $dZ = 1200\sin 9{,}05^\circ \approx 188,81$ mm (hoặc $dZ = 1200\cdot 940/5974{,}4$). Bước nằm ngang chỉ 1185,05 mm, nên nếu dùng 1 200 làm dY thì xà gồ bị lệch dần khỏi mặt kèo.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khối lượng xà gồ mái</div>
+<p>Nhà dài 36 m, hai mái, 12 hàng xà gồ Z200 (6 hàng mỗi mái). Tính khối lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đơn trọng Z200 $\approx 5,68$ kg/m. Một hàng dài 36 m: $36\cdot5,68 \approx 204,6$ kg. Cả mái: $12\cdot204,6 \approx 2455,2$ kg. Mỗi hàng chia theo nhịp nên có 48 thanh dài khoảng 9 m (nhịp trung bình 36/4).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thực hành: tạo @Z200 và dựng một xà gồ</div>
+<p>Tạo thuộc tính Z200 và dựng xà gồ đầu tiên trên mái trái.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Nhấp đúp biểu tượng Beam để mở Beam properties.</li>
+<li>Part prefix <code>Z200-</code>, start 1; Assembly prefix <code>Z-</code>, start 1; Name <code>Z200*68*62*20*2</code>.</li>
+<li>Nút Select profile ▸ ZZ profiles: h 200, t 2, e1 20, b1 68, e2 20, b2 62 (A = 7,24 cm²) ▸ OK.</li>
+<li>Material SS400, Finish Z200, Class 5; Save as <code>@Z200</code>; Modify.</li>
+<li>Đặt Work plane theo mặt trên cánh kèo (phím T); chọn lệnh Beam; nhấp điểm đầu, rồi nhập 10000 và Enter (hoặc nhấp điểm sau).</li>
+<li>Copy linear (B): dY 1185,05, dZ 188,81, số lần 4; thêm xà gồ đỉnh; xà gồ biên bằng <code>@C200</code>.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thực hành: thanh chống xà gồ và xà gồ tường</div>
+<p>Mỗi nhịp có 1 hàng sag rod. Đếm số thanh chống Ø12 cho cả nhà và số hàng xà gồ tường C150 trên tường cao 4 900.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mỗi nhịp, mỗi mái có $6 - 1 = 5$ thanh nối các xà gồ liền kề; hai mái: 10 thanh mỗi hàng. Bốn nhịp (5 khung): $10\cdot4 = 40$ thanh. Mỗi thanh dài khoảng 1 200 mm nặng $1{,}2\cdot0,89 \approx 1{,}07$ kg; tổng $\approx 42,6$ kg.</li>
+<li>Xà gồ tường bước 1 000, tường cao 4 900: $\lfloor 4900/1000 \rfloor = 4$ hàng mỗi tường; hai tường dài 36 m: $2\cdot4\cdot36\cdot4,9 \approx 1410,7$ kg.</li>
+<li>Trong Tekla: thanh chống dựng bằng Beam với profile thanh tròn hoặc dùng PEB AntiSag (@SR), xà gồ tường copy bước 1 000 theo phương đứng.</li>
+</ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Bước xà gồ <b>đo dọc mái</b>, không phải theo phương ngang: quên đổi bằng dY = bước·cos α là sai bố trí dần theo mái.</li>
+<li>Material mặc định có thể là S275 trong thuộc tính lưu sẵn; luôn đổi sang SS400 rồi Save as.</li>
+<li>Không đặt được xà gồ lên mặt nghiêng vì Work plane còn nằm ngang: đặt lại Work plane theo mặt cánh kèo hoặc bắt hai điểm True point.</li>
+<li>Thông báo <i>Objects outside the view depth</i>: tăng độ sâu view (Expand) rồi vẽ lại.</li>
+<li>Lệnh tự nhảy sang khung kế tiếp khi dùng component: nhấn Esc để ngắt lệnh.</li>
+<li>Xà gồ đỉnh dễ bị quên vì bước 1 200 không chia hết chiều dài mái; luôn tính phần dư trước.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Profile nào dùng cho xà gồ Z200 trong Tekla (nhóm tham số)?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> CC200-2-20-65</label>
+<label><input type="radio" name="q1" value="b"> ZZ200-2-20-68-20-62</label>
+<label><input type="radio" name="q1" value="c"> HT200-300*150*6*8</label>
+<label><input type="radio" name="q1" value="d"> PLT6X150</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xà gồ Z dùng nhóm ZZ profiles; CC là xà gồ C.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phím T trong bảng lệnh tắt của khóa là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Copy linear</label>
+<label><input type="radio" name="q2" value="b"> Work plane to part top plane</label>
+<label><input type="radio" name="q2" value="c"> Measure bolt spacing</label>
+<label><input type="radio" name="q2" value="d"> Redraw view</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>T đặt Work plane theo mặt trên của part, hữu ích với mặt cánh kèo.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao dY khi copy xà gồ không bằng 1 200 mà nhỏ hơn?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Do Tekla làm tròn</label>
+<label><input type="radio" name="q3" value="b"> Vì 1 200 đo dọc mái, còn dY là hình chiếu ngang = 1200·cos α</label>
+<label><input type="radio" name="q3" value="c"> Vì xà gồ co lại</label>
+<label><input type="radio" name="q3" value="d"> Vì Work plane sai</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>dY = bước·cos α, dZ = bước·sin α.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Prefix assembly của xà gồ Z200 theo bảng của khóa là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> SC-</label>
+<label><input type="radio" name="q4" value="b"> RF-</label>
+<label><input type="radio" name="q4" value="c"> Z-</label>
+<label><input type="radio" name="q4" value="d"> C-</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Part Z200-, assembly Z-.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.68" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đơn trọng xà gồ Z200 (A = 724 mm²) tính ra bao nhiêu kg/m? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$724\cdot7850\cdot10^{-6} \approx 5,68$ kg/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="204.6" data-tol="0.2">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Một hàng xà gồ Z200 dài 36 m nặng bao nhiêu kg? (làm tròn 1 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$36\cdot5,68 \approx 204,6$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Số xà gồ trên mỗi mái nếu bước 1 500 (đầu tiên ở nách, thêm xà gồ đỉnh nếu còn dư)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Vị trí 0; 1500; 3000; 4500; phần dư $5974{,}4 - 4500 > 0$ nên thêm đỉnh: 5 xà gồ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="188.81" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>dZ (mm) khi copy xà gồ theo bước 1 200 dọc mái trên mái dốc 940/5900. Làm tròn 2 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$dZ = 1200\cdot940/5974{,}4 \approx 188,81$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Xà gồ Z200: Part Z200-, Assembly Z-, Name Z200*68*62*20*2, profile nhóm ZZ (A = 7,24 cm²), SS400, Class 5; xà gồ C200 dùng nhóm CC.</li><li>Mặt nghiêng xác định bằng True point hoặc Work plane (phím T, S); copy dọc mái với dY = bước·cos α, dZ = bước·sin α.</li><li>Mái 5 974,4 dọc dốc, bước 1 200 → 5 xà gồ + 1 xà gồ đỉnh = 6 xà gồ mỗi mái, 12 hàng; một hàng 36 m nặng ≈ 204,6 kg.</li><li>Giằng chữ X thanh tròn RB16, sag rod Ø12, xà gồ tường C150@1000; liên kết bằng component 11 (chọn đúng biến thể), bật Select objects in components.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

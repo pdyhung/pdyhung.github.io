@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family cầu thang và Family 2D · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch05_cau_thang.js"></script>
+<script defer src="../assets/widgets/ch05_family_2d.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Family trong Revit · Bài 6</div>
+<h1>Bài 6. Family cầu thang và Family 2D <span class="en">(Stair family and 2D families)</span></h1>
+<p class="lead">Cầu thang bê tông có thể tạo thành family với số bậc và kích thước bậc làm tham số. Ngoài khối 3D còn có family 2D (ký hiệu, chú thích) hiển thị trên bản vẽ; hai loại này khác nhau về cách tính kích thước theo tỉ lệ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Xác định các tham số cầu thang: chiều cao vế H, số bậc n, bề rộng mặt bậc t, bề rộng vế, chiều dày bản.</li><li>Kiểm tra bậc thang bằng công thức 2r + t và tính thể tích bê tông vế thang.</li><li>Phân biệt Detail Component (kích thước theo mô hình) và Annotation (kích thước theo giấy).</li><li>Nêu các bước tạo và nạp family 2D như ký hiệu lỗ mở.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Tầng cao 3,6 m, hai vế thang, mỗi vế vượt 1,8 m. Cần bao nhiêu bậc, mỗi bậc cao và rộng bao nhiêu để đi êm chân? Trên mặt bằng, ký hiệu lỗ mở sàn cao 5 mm trên giấy phải thế nào khi đổi tỉ lệ bản vẽ?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Tham số vế thang</div>
+<p>Vế thang vượt chiều cao $H$ bằng $n$ chiều cao bậc: $r = H/n$. Có $n - 1$ mặt bậc rộng $t$ (mặt bậc cuối là sàn chiếu tới). Chiều dài mặt bằng $L_m = (n-1)t$; góc dốc $\tan\alpha = r/t$; chiều dài bản nghiêng xấp xỉ $\sqrt{L_m^2 + H^2}$.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Kiểm tra bậc thang</div>
+<p>Công thức thường dùng để chọn bậc êm chân: $600 \le 2r + t \le 630$ (mm). Ví dụ $r = 165$, $t = 280$ cho $2r + t = 610$ mm.</p>
+</div>
+<p>Hướng làm family cầu thang bê tông (Revit có công cụ Stair riêng ở Architecture, nhưng với family tự tạo để tính khối lượng kết cấu thì làm theo cách sau):</p>
+<ol>
+<li><b class="menu">File ▸ New ▸ Family</b>, chọn <code>Metric Generic Model.rft</code> (hoặc tệp mẫu của Category phù hợp với quy ước dự án).</li>
+<li>Mở mặt đứng Left hoặc Right; vẽ đường biên bậc thang bằng các đoạn thẳng, đặt kích thước r, t; <b class="menu">Create ▸ Extrusion</b> theo bề rộng vế $w$.</li>
+<li>Để số bậc thay đổi được, tạo một bậc rồi nhân bản bằng <b class="menu">Modify ▸ Array</b> có đặt nhãn số lượng (Label) thành tham số Instance $n$.</li>
+<li>Kiểm tra Flex; nạp vào dự án; kết hợp dầm chiếu nghỉ, sàn chiếu tới ở Chương 4.</li>
+</ol>
+<div class="box dinh-nghia">
+<div class="box-title">Family 2D</div>
+<ul><li><b>Detail Component</b> <span class="en">(Detail Component)</span> (tệp mẫu Detail Item): chỉ hiện trong view, kích thước vẽ theo <b>kích thước thực</b> của mô hình; đổi tỉ lệ view thì kích thước trên giấy đổi theo.</li><li><b>Annotation</b> <span class="en">(Generic Annotation)</span> (tệp mẫu Generic Annotation): kích thước tính theo <b>giấy</b>, đổi tỉ lệ view không làm đổi kích thước trên giấy. Ký hiệu cao độ, ký hiệu trục, ghi chú thép thuộc loại này.</li></ul>
+</div>
+<p>Ví dụ trong khóa học: ký hiệu lỗ mở sàn dùng family 2D nạp bằng <b class="menu">Annotate ▸ Component ▸ Detail Component</b> (<b class="menu">Insert ▸ Load Family</b> trước), sau đó mở family để thêm tham số như mã lỗ, kích thước.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b6_load_family_2d.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b6_load_family_2d.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Load Family: chọn family ký hiệu 2D M_Shaft opening Symbol" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Load Family: chọn family ký hiệu 2D M_Shaft opening Symbol <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 6, 21:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b6_symbol_tham_so.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b6_symbol_tham_so.jpg" width="1280" height="723" loading="lazy" alt="Family ký hiệu lỗ mở: kích thước gán tham số A = 250 để thay đổi hình" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Family ký hiệu lỗ mở: kích thước gán tham số A = 250 để thay đổi hình <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 6, 33:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b6_annotation_label.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b6_annotation_label.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Edit Label của family Annotation: chọn tham số hiển thị trong nhãn" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Edit Label của family Annotation: chọn tham số hiển thị trong nhãn <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 6, 42:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/b6_tren_ban_ve.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch05/b6_tren_ban_ve.jpg" width="1280" height="723" loading="lazy" alt="Ký hiệu lỗ mở và tag đã nạp, đặt trên mặt bằng kết cấu" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Ký hiệu lỗ mở và tag đã nạp, đặt trên mặt bằng kết cấu <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 6, 49:05)</span></figcaption></figure>
+
+<h2>3. Khám phá: cầu thang và family 2D</h2>
+<div data-widget="ch05_cau_thang"  data-title="Vế thang bê tông" data-try="đổi n, t, H; xem r = H/n, kiểm tra 2r + t, góc dốc và thể tích; thử n = 10 và n = 14 để thấy khi nào không đạt khoảng 600–630."></div>
+<div data-widget="ch05_family_2d"  data-title="Detail Component và Annotation theo tỉ lệ bản vẽ" data-try="chọn Detail Component rồi đổi tỉ lệ 1:N; chuyển sang Annotation và so kích thước trên giấy; đổi cạnh ký hiệu."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Vế thang 11 bậc</div>
+<p>Vế thang vượt 1800 mm bằng 11 bậc, mặt bậc 280 mm. Tính r, 2r + t, số mặt bậc, góc dốc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$r = 1800/11 = 163{,}64$ mm. $2r + t = 607{,}27$ mm: nằm trong 600–630, êm chân.</p><p>Số mặt bậc $= 10$; chiều dài mặt bằng $= 2800$ mm; $\alpha = \arctan(163{,}64/280) \approx 30{,}3^\circ$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thể tích bê tông vế thang</div>
+<p>Bề rộng vế 1200, bản dày 120 mm, các bậc xây tam giác. Tính thể tích bản và bậc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bản nghiêng dài $\sqrt{2800^2 + 1800^2} \approx 3329$ mm: $V_b = 1{,}2\cdot 0{,}12\cdot 3{,}329 \approx 0{,}479$ m³.</p><p>Bậc tam giác: $10\cdot\tfrac12\cdot 0{,}16364\cdot 0{,}28\cdot 1{,}2 \approx 0{,}275$ m³.</p><p>Tổng $\approx 0{,}754$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chọn số bậc cho tầng cao 3300</div>
+<p>Tầng cao 3300 mm, một vế thẳng, muốn r gần 165 mm. Chọn n bằng bao nhiêu và r bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n = 3300/165 = 20$ bậc, $r = 165$ mm. Với $2r + t$ nằm 600–630 thì $t$ từ $270$ đến $300$ mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kích thước family 2D</div>
+<p>Ký hiệu Detail Component rộng 600 mm. Tính kích thước trên giấy ở 1:50. Ký hiệu Annotation 3 mm trên giấy tương ứng bao nhiêu mm ngoài thực tế ở 1:200?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Detail: $600/50 = 12$ mm trên giấy.</p><p>Annotation: $3\cdot 200 = 600$ mm thực tế tương đương (nhưng ký hiệu vẫn 3 mm trên giấy ở mọi tỉ lệ).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Bậc cuối của vế ăn vào sàn chiếu tới: số mặt bậc là n − 1.</li><li>Chiều cao bậc phải bằng nhau trong cùng một vế; tính r = H/n rồi mới chọn t.</li><li>Dùng Annotation cho ký hiệu cần kích thước cố định trên giấy; dùng Detail Component khi ký hiệu phải bằng kích thước thật của vật.</li><li>Công thức 2r + t là quy ước thực hành; kích thước bậc cụ thể theo tiêu chuẩn và hồ sơ thiết kế.</li><li>Cầu thang family tự tạo không tự có bản vẽ và thống kê như công cụ Stair của Revit; kiểm tra Category và bảng thống kê.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Family 2D có kích thước không đổi trên giấy khi đổi tỉ lệ view thuộc loại:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Detail Component</label>
+<label><input type="radio" name="q1" value="b"> System Family</label>
+<label><input type="radio" name="q1" value="c"> Annotation (Generic Annotation)</label>
+<label><input type="radio" name="q1" value="d"> Structural Column</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Annotation tính theo giấy.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Một vế thang có n bậc thì số mặt bậc trong vế (bậc cuối vào sàn chiếu tới) là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> n − 1</label>
+<label><input type="radio" name="q2" value="b"> n</label>
+<label><input type="radio" name="q2" value="c"> n + 1</label>
+<label><input type="radio" name="q2" value="d"> 2n</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt trên cùng thuộc sàn chiếu tới.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi tăng số bậc n, giữ nguyên H, chiều cao bậc r:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Tăng</label>
+<label><input type="radio" name="q3" value="b"> Giảm</label>
+<label><input type="radio" name="q3" value="c"> Không đổi</label>
+<label><input type="radio" name="q3" value="d"> Bằng t</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>r = H/n.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ký hiệu cần luôn 5 mm trên giấy ở mọi tỉ lệ nên dùng:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Detail Component</label>
+<label><input type="radio" name="q4" value="b"> Void Extrusion</label>
+<label><input type="radio" name="q4" value="c"> Family cột</label>
+<label><input type="radio" name="q4" value="d"> Generic Annotation</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kích thước theo giấy.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="165" data-tol="0">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tầng cao 3300 mm, một vế 20 bậc. Chiều cao bậc r (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3300/20 = 165 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="607.27" data-tol="0.2">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Vế 11 bậc, H = 1800 mm, t = 280 mm. Giá trị 2r + t (mm, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot 163{,}64 + 280 \approx 607{,}3$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30.3" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cùng vế thang, góc dốc α (độ, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\arctan(163{,}64/280) \approx 30{,}3^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ký hiệu Detail Component 600 mm ở tỉ lệ 1:100 có kích thước trên giấy là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>600/100 = 6 mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Vế thang: r = H/n, n − 1 mặt bậc, kiểm tra 600 ≤ 2r + t ≤ 630 (quy ước thực hành).</li><li>Thể tích vế thang = bản nghiêng + các bậc tam giác.</li><li>Detail Component theo kích thước thực; Annotation theo kích thước giấy.</li><li>Family 2D nạp bằng Insert ▸ Load Family rồi đặt bằng Annotate ▸ Component hoặc Annotate ▸ Symbol tùy loại.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

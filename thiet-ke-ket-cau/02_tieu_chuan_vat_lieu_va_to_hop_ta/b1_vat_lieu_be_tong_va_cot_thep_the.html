@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vật liệu bê tông và cốt thép theo TCVN 5574:2018 · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch02_vat_lieu.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Tiêu chuẩn, vật liệu và tổ hợp tải trọng · Bài 1</div>
+<h1>Bài 1. Vật liệu bê tông và cốt thép theo TCVN 5574:2018 <span class="en">(Concrete and reinforcement per TCVN 5574:2018)</span></h1>
+<p class="lead">Mọi con số trong bản tính và trong ETABS đều xuất phát từ vài dòng khai báo vật liệu. Khai báo sai cường độ hay mô đun thì cả mô hình sai theo — nên bài này đi chậm và đối chiếu từng con số.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc được cấp độ bền B, tra R<sub>b</sub>, R<sub>bt</sub>, E<sub>b</sub> và các cường độ SLS R<sub>b,ser</sub>, R<sub>bt,ser</sub> của TCVN 5574:2018.</li><li>Phân biệt trạng thái giới hạn thứ nhất (ULS) và thứ hai (SLS), biết ETABS nhận giá trị nào và tự thêm hệ số an toàn ra sao.</li><li>Khai báo đúng vật liệu B20, B30 trong ETABS (weight, mass, E, ν, α, G) và quy đổi đơn vị kN, m ↔ kgf, m.</li><li>Chọn thép, lớp bảo vệ, bê tông lót cho nhà phố và biết xử lý lỗi hay gặp khi mở file template.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn mở ETABS, tạo mô hình mới và hộp thoại <b class="menu">Model Initialization</b> hỏi <i>Concrete Design Code</i>. Danh sách cuối cùng chỉ có <b>TCVN 5574:2012</b>, trong khi hồ sơ thiết kế của bạn phải theo <b>TCVN 5574:2018</b>. Chọn thế nào, rồi cường độ bê tông nhập ở đâu để ETABS không tính thép sai? Đó là câu hỏi của bài này.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Cấp độ bền của bê tông</h3>
+<p>TCVN 5574:2018 phân bê tông theo <b>cấp độ bền chịu nén</b> <span class="en">(compressive strength class)</span> <b>B</b> (MPa, xác suất đảm bảo 95 %). Mác cũ M (kG/cm²) chỉ còn gặp trong bản vẽ cũ: M250 ≈ B20, M300 ≈ B22,5, M350 ≈ B25, M400 ≈ B30. Nhà phố hay dùng <b>B20, B22,5, B25</b>; bài mẫu dùng <b>B20</b> (cột, dầm, sàn) và <b>B7,5</b> cho bê tông lót.</p>
+<table>
+<tr><th>Cấp B</th><th>Mác cũ</th><th>R<sub>b</sub> (MPa)</th><th>R<sub>bt</sub> (MPa)</th><th>E<sub>b</sub> (MPa)</th><th>R<sub>b,ser</sub> (MPa)</th><th>R<sub>bt,ser</sub> (MPa)</th></tr>
+<tr><td>B15</td><td>M200</td><td>8,5</td><td>0,75</td><td>24000</td><td>11</td><td>1,1</td></tr>
+<tr><td>B20</td><td>M250</td><td>11,5</td><td>0,9</td><td>27500</td><td>15</td><td>1,35</td></tr>
+<tr><td>B22,5</td><td>M300</td><td>13</td><td>1</td><td>28500</td><td>16,75</td><td>1,45</td></tr>
+<tr><td>B25</td><td>M350</td><td>14,5</td><td>1,05</td><td>30000</td><td>18,5</td><td>1,55</td></tr>
+<tr><td>B30</td><td>M400</td><td>17</td><td>1,15</td><td>32500</td><td>22</td><td>1,75</td></tr>
+<tr><td>B35</td><td>M450</td><td>19,5</td><td>1,3</td><td>34500</td><td>25,5</td><td>1,95</td></tr>
+<tr><td>B40</td><td>M500</td><td>22</td><td>1,4</td><td>36000</td><td>29</td><td>2,1</td></tr>
+<tr><td>B45</td><td>-</td><td>25</td><td>1,5</td><td>37500</td><td>32</td><td>2,2</td></tr>
+<tr><td>B50</td><td>-</td><td>27,5</td><td>1,6</td><td>38000</td><td>36</td><td>2,3</td></tr>
+<tr><td>B55</td><td>-</td><td>30</td><td>1,7</td><td>39000</td><td>39,5</td><td>2,4</td></tr>
+<tr><td>B60</td><td>-</td><td>33</td><td>1,8</td><td>39500</td><td>43</td><td>2,5</td></tr>
+</table>
+<p class="cap">Nguồn: Bảng 6, 7 TCVN 5574:2018, đối chiếu các bảng tính của khóa (sheet "du lieu"). Một số bảng Excel cũ ghi E<sub>b</sub>(B20) = 27000 MPa (theo 5574:2012); sách dùng <b>27500 MPa</b> theo bản 2018. R<sub>bt,ser</sub> nên đối chiếu lại với bảng gốc khi lập hồ sơ.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p1_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p1_06m20s.jpg" loading="lazy" alt="Bảng 7 TCVN 5574:2018 mở trong video: hàng bê tông nặng, cột các cấp độ bền B15…B100 cho cường độ tính toán R_b, R_bt." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng 7 TCVN 5574:2018 mở trong video: hàng bê tông nặng, cột các cấp độ bền B15…B100 cho cường độ tính toán R_b, R_bt. <i>(Ảnh chụp từ video c02_p1, phút 6:20)</i></figcaption></figure>
+
+<h3>2.2. Hai trạng thái giới hạn</h3>
+<div class="box dinh-nghia">
+<div class="box-title">ULS và SLS</div>
+<ul><li><b>Trạng thái giới hạn thứ nhất</b> <span class="en">(Ultimate Limit State, ULS)</span>: khả năng chịu lực. Dùng cường độ <b>tính toán</b> R<sub>b</sub>, R<sub>bt</sub>, R<sub>s</sub> (đã chia hệ số an toàn γ<sub>b</sub> ≈ 1,3; γ<sub>bt</sub> = 1,5; γ<sub>s</sub> = 1,15) và tải đã nhân hệ số vượt tải. <b>Dùng để tính thép.</b></li>
+<li><b>Trạng thái giới hạn thứ hai</b> <span class="en">(Serviceability Limit State, SLS)</span>: sử dụng. Dùng cường độ <b>tiêu chuẩn</b> R<sub>b,ser</sub> = R<sub>b,n</sub>, R<sub>bt,ser</sub>, <b>chưa có hệ số an toàn</b>, tải không nhân hệ số. <b>Dùng để kiểm tra võng, nứt, chuyển vị.</b></li></ul>
+</div>
+<p>Kiểm tra nhanh: B20 có R<sub>b,ser</sub> = 15 MPa còn R<sub>b</sub> = 11,5 MPa, tỉ số 1,304 ≈ γ<sub>b</sub>; với kéo R<sub>bt,ser</sub>/R<sub>bt</sub> = 1,35/0,9 = 1,5 = γ<sub>bt</sub>. Vì vậy hai cột trong bảng không được lẫn: <b>cường độ nhập vào ETABS theo cột SLS</b>; khi tự tính thép ETABS chia cho hệ số an toàn của riêng nó để ra cường độ ULS. Hệ số này chỉnh trong phần thiết kế (xem các chương thiết kế).</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p1_12m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p1_12m20s.jpg" loading="lazy" alt="Bảng 6 TCVN 5574:2018 (cường độ tiêu chuẩn, dùng cho trạng thái giới hạn thứ hai) với ô B20 được khoanh đỏ; giảng viên viết “SLS” cạnh tiêu đề để phân biệt với ULS." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng 6 TCVN 5574:2018 (cường độ tiêu chuẩn, dùng cho trạng thái giới hạn thứ hai) với ô B20 được khoanh đỏ; giảng viên viết “SLS” cạnh tiêu đề để phân biệt với ULS. <i>(Ảnh chụp từ video c02_p1, phút 12:20)</i></figcaption></figure>
+
+<h3>2.3. Cốt thép</h3>
+<table>
+<tr><th>Nhóm</th><th>R<sub>sn</sub> (MPa)</th><th>R<sub>s</sub> (kéo)</th><th>R<sub>sc</sub> (nén)</th><th>R<sub>sw</sub> (đai)</th><th>Ghi chú</th></tr>
+<tr><td>CB240-T</td><td>240</td><td>210</td><td>210</td><td>170</td><td>thép trơn, thay CI cũ</td></tr>
+<tr><td>CB300-T / CB300-V</td><td>300</td><td>260</td><td>260</td><td>210</td><td>thép gai, thay CII</td></tr>
+<tr><td>CB400-V</td><td>400</td><td>350</td><td>350</td><td>280</td><td>dùng cho cột, dầm lớn</td></tr>
+<tr><td>CB500-V</td><td>500</td><td>435</td><td>400</td><td>300</td><td>R<sub>sc</sub> bị hạn chế bởi biến dạng 0,002</td></tr>
+</table>
+<p>Mô đun đàn hồi cốt thép E<sub>s</sub> = 200000 MPa; γ<sub>s</sub> = R<sub>sn</sub>/R<sub>s</sub> = 1,15 (ví dụ 500/1,15 = 434,8 ≈ 435 MPa). Hồ sơ cũ và thuyết minh mẫu còn dùng tên nhóm theo TCVN 1651:1985: thép tròn trơn <b>CI (AI)</b> R<sub>s</sub> = 225 MPa và thép gai <b>CII (AII)</b> R<sub>s</sub> = 280 MPa (thuyết minh mẫu ghi AII, Ø ≥ 10: 290 MPa). Trọng lượng riêng thép 78,5 kN/m³ (7850 kg/m³).</p>
+
+<h3>2.4. Lớp bê tông bảo vệ và bê tông lót</h3>
+<table>
+<tr><th>Vị trí</th><th>Hồ sơ giáo trình</th><th>Thuyết minh mẫu</th></tr>
+<tr><td>Tiếp xúc đất / móng</td><td>50 mm</td><td>70 mm (đúc trực tiếp trên đất); 50 mm (trên bê tông lót, cốp pha)</td></tr>
+<tr><td>Mặt ngoài nhà</td><td>30 mm</td><td>-</td></tr>
+<tr><td>Cột, vách, dầm trong nhà</td><td>25 mm</td><td>30 mm</td></tr>
+<tr><td>Sàn</td><td>25 mm</td><td>20 mm</td></tr>
+</table>
+<p>Hai hồ sơ khác nhau vì mỗi công trình chọn theo môi trường và cấp bền; khi thiết kế phải <b>ghi một giá trị duy nhất</b> lên bản vẽ và dùng đúng giá trị đó để tính h<sub>0</sub>. Bê tông lót móng: <b>B7,5</b> (khoảng 10 MPa theo cách ghi của hồ sơ cũ), dày 100 mm.</p>
+
+<h3>2.5. Tiêu chuẩn tham chiếu</h3>
+<p>Hồ sơ nhà phố của khóa viện dẫn: <b>TCVN 2737:1995</b> (tải trọng và tác động, bản mới 2737:2023), <b>TCXD 229:1999</b> (thành phần động của tải gió), <b>TCVN 5574:2018</b> (kết cấu BTCT, thay TCVN 5574:2012 / TCXDVN 356:2005 trong thuyết minh cũ), <b>TCVN 9362:2012</b> (nền nhà và công trình), <b>TCVN 10304:2014</b> (móng cọc, thay TCXD 205:1998), <b>TCVN 9386:2012</b> (động đất), <b>TCVN 1651</b> (thép cốt bê tông), <b>TCVN 4453:1995</b> (thi công toàn khối) và Quy chuẩn xây dựng Việt Nam. Thuyết minh phải ghi đúng số hiệu và năm của từng tiêu chuẩn đã dùng.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p1_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p1_02m20s.jpg" loading="lazy" alt="Hộp thoại Model Initialization của ETABS: danh sách Concrete Design Code đang mở, chọn mã TCVN 5574 ở cuối danh sách." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Model Initialization của ETABS: danh sách Concrete Design Code đang mở, chọn mã TCVN 5574 ở cuối danh sách. <i>(Ảnh chụp từ video c02_p1, phút 2:20)</i></figcaption></figure>
+
+<h3>2.6. Khai báo vật liệu trong ETABS</h3>
+<ol>
+<li>Dùng <b>file template nhà phố</b> do giảng viên cung cấp: đã có sẵn combo tải, tiết diện, vật liệu — chỉ cần dựng mô hình. Nếu không có, tạo mới: <b class="menu">File ▸ New Model ▸ Model Initialization ▸ Use Built-in Settings With</b>: Display Units <b>Metric SI</b> (kN, m hoặc kgf, m), Steel Section Database AISC14, Steel Design Code AISC 360-10, <b>Concrete Design Code TCVN 5574:2012</b> (có ở cuối danh sách; ETABS chưa có 2018).</li>
+<li><b class="menu">Define ▸ Materials ▸ Add New Material</b>: Region <b>Vietnam</b>, Material Type Concrete, Standard TCVN 5574:2012, Grade <b>B20</b> (hoặc B30...). Nếu sau này ETABS cập nhật 2018 thì chọn 2018.</li>
+<li>Hộp <i>Material Property Data</i>: Weight per Unit Volume, Mass per Unit Volume, <b>Modulus of Elasticity E</b>, <b>Poisson's Ratio U = 0,2</b>, Coefficient of Thermal Expansion A = 1×10<sup>-5</sup> 1/°C, Shear Modulus G = E/(2(1+ν)).</li>
+<li><b>Modify/Show Material Property Design Data</b>: ô cường độ chịu nén (f'c) là giá trị ETABS dùng khi tự tính thép — nhập <b>theo SLS</b> (R<sub>b,ser</sub>), ETABS tự thêm hệ số an toàn.</li>
+<li>Nhập <b>đúng, không làm tròn</b> mô đun E và chú ý đơn vị đang hiển thị (kgf/mm² hay MPa). Mặc định ETABS cho B20 hiện G = 1147,18 kgf/mm²; nhân 2,4 được E = 2753,2 kgf/mm² ≈ 27000 MPa (theo 5574:2012), hơi khác 27500 MPa của bản 2018 — cần sửa lại cho khớp bảng.</li>
+</ol>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Lỗi đường dẫn tiếng Việt:</b> mở file template (hoặc chạy phân tích) báo lỗi khi đường dẫn có chữ có dấu. Xử lý: copy file ra thư mục không dấu (ví dụ <code>D:\ETABS\NhaPho\</code>) rồi mở.</li>
+<li>Tính trực tiếp bằng phần mềm dễ sai: luôn <b>kiểm lại bằng bản tính tay</b> (Excel, Mathcad).</li></ul>
+</div>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p1_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p1_08m20s.jpg" loading="lazy" alt="Hộp thoại Material Property Data của vật liệu B20: khối lượng riêng, mô đun đàn hồi E, hệ số Poisson ν, hệ số giãn nở nhiệt α và mô đun cắt G được nhập tại đây." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Material Property Data của vật liệu B20: khối lượng riêng, mô đun đàn hồi E, hệ số Poisson ν, hệ số giãn nở nhiệt α và mô đun cắt G được nhập tại đây. <i>(Ảnh chụp từ video c02_p1, phút 8:20)</i></figcaption></figure>
+
+<h2>3. Khám phá: bảng cường độ và khai báo ETABS</h2>
+<div data-widget="ch02_vat_lieu"  data-title="Tra vật liệu và quy đổi đơn vị" data-try="chọn B20 rồi B30; so sánh R_b và R_b,ser; đổi g để thấy kgf/cm² thay đổi; đổi khối lượng riêng 2500 kg/m³ rồi đọc Weight per Unit Volume và G."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khai báo B20 trong ETABS</div>
+<p>Bê tông B20, khối lượng riêng 2500 kg/m³, ν = 0,2, E = 27500 MPa. Tính Weight per Unit Volume (kN/m³, g = 9,81), G và E theo kgf/mm².</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Weight = 2500 × 9,81 / 1000 = <b>24,525 kN/m³</b> (thực hành lấy 25 kN/m³ cho BTCT khi tính tải).</p><p>G = E/(2(1+ν)) = 27500/(2 × 1,2) = <b>11458,33 MPa</b>.</p><p>E = 27500 MPa = 27500/9,81 = <b>2803,3 kgf/mm²</b> (không phải 2750: đừng chia nhẩm cho 10).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vật liệu B30 (video khai báo vật liệu)</div>
+<p>B30: E = 32500 MPa, ν = 0,2, khối lượng riêng 2500 kg/m³. Kiểm tra các số ETABS hiển thị: 24,525 kN/m³ và G = 13541,67 MPa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Weight = 2500 × 9,81/1000 = <b>24,525</b> kN/m³ ✔. G = 32500/(2 × 1,2) = <b>13541,67</b> MPa ✔. Hệ số giãn nở nhiệt A = 0,00001 /°C; ν = 0,2. Các nút còn lại của hộp thoại (Nonlinear Material Data, Material Damping, Time Dependent) để mặc định với nhà phố.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đổi đơn vị cường độ SLS</div>
+<p>Đổi R<sub>b,ser</sub> của B20 = 15 MPa sang kgf/cm² và kN/cm².</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>1 MPa = 1 N/mm² = 100/9,81 kgf/cm². Vậy 15 MPa = 15 × 100/9,81 = <b>152,9 kgf/cm²</b> (≈ 153), và 15 MPa = 1,5 kN/cm². Số "1,53" trong ghi chú bài giảng chính là 153 kgf/cm² tính theo đơn vị kgf/mm² nhân 10.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chiều cao có ích h<sub>0</sub></div>
+<p>Dầm 300×500 mm, lớp bảo vệ 30 mm, đai Ø8, thép dọc Ø20; sàn dày 120 mm, bảo vệ 20 mm, thép Ø10. Tính h<sub>0</sub> (tâm thép lớp một).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dầm: a = 30 + 8 + 20/2 = 48 mm → h<sub>0</sub> = 500 − 48 = <b>452 mm</b>. Sàn: a = 20 + 10/2 = 25 mm → h<sub>0</sub> = 120 − 25 = <b>95 mm</b>. Thực hành thường làm tròn a = 50 mm (dầm) và 25 mm (sàn).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Hệ số an toàn của thép và bê tông</div>
+<p>Tính γ<sub>s</sub> của CB400-V (R<sub>sn</sub> = 400, R<sub>s</sub> = 350) và biến dạng chảy ε<sub>s,el</sub>.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>γ<sub>s</sub> = 400/350 = 1,143 (bảng làm tròn R<sub>s</sub> từ 400/1,15 = 347,8). ε<sub>s,el</sub> = R<sub>s</sub>/E<sub>s</sub> = 350/200000 = <b>1,75 ‰</b>. Với bê tông: γ<sub>b</sub> ≈ R<sub>b,n</sub>/R<sub>b</sub> = 15/11,5 = 1,304 (B20) và 22/17 = 1,294 (B30).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>ETABS chưa có TCVN 5574:2018: chọn 5574:2012 rồi <b>hiệu chỉnh cường độ</b> theo bảng 2018 (vật liệu hai bản khác nhau không nhiều). Mở song song file PDF 5574:2018 để tra.</li>
+<li>Mọi giá trị nhập vào ô cường độ của ETABS là <b>SLS, chưa nhân hệ số</b>. Lấy R<sub>b</sub> (ULS) nhập vào sẽ bị chia hệ số lần nữa — cường độ thấp hơn thực.</li>
+<li>Chọn mác B nào thì mô đun E đã gần đúng, nhưng phần cường độ và hệ số an toàn trong thiết kế vẫn phải kiểm tra lại.</li>
+<li>Đơn vị: thống nhất <b>kN, m</b> toàn bộ mô hình; nếu làm quen kgf thì đổi hẳn một lần, đừng trộn.</li>
+<li>Trọng lượng riêng BTCT lấy 25 kN/m³ khi tính tải thủ công; ETABS dùng 24,525 do khối lượng riêng 2500 kg/m³ × 9,81.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cường độ chịu nén tính toán R<sub>b</sub> của bê tông B20 theo bảng trong bài là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 11,5 MPa</label>
+<label><input type="radio" name="q1" value="b"> 15 MPa</label>
+<label><input type="radio" name="q1" value="c"> 0,9 MPa</label>
+<label><input type="radio" name="q1" value="d"> 27,5 MPa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>R<sub>b</sub> = 11,5 MPa; 15 MPa là R<sub>b,ser</sub>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tổ hợp và cường độ dùng để <b>tính thép</b> thuộc trạng thái giới hạn nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Thứ nhất (ULS), có hệ số an toàn</label>
+<label><input type="radio" name="q2" value="b"> Thứ hai (SLS), không có hệ số</label>
+<label><input type="radio" name="q2" value="c"> Cả hai như nhau</label>
+<label><input type="radio" name="q2" value="d"> Không phụ thuộc trạng thái</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ULS dùng tính khả năng chịu lực (thép); SLS dùng kiểm tra võng, nứt, chuyển vị.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Giá trị R<sub>b,ser</sub> = 15 MPa của B20 là cường độ ở trạng thái:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Giới hạn thứ hai (SLS)</label>
+<label><input type="radio" name="q3" value="b"> Giới hạn thứ nhất (ULS)</label>
+<label><input type="radio" name="q3" value="c"> Cường độ lúc 7 ngày</label>
+<label><input type="radio" name="q3" value="d"> Cường độ bê tông lót</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bảng 6 TCVN 5574:2018: cường độ tiêu chuẩn và cường độ tính toán cho trạng thái giới hạn thứ hai.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24.525" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng riêng bê tông 2500 kg/m³, g = 9,81 m/s². Tính Weight per Unit Volume (kN/m³).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>2500 × 9,81/1000 = 24,525 kN/m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12500" data-tol="1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Bê tông B25 có E = 30000 MPa, ν = 0,2. Tính mô đun cắt G (MPa).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>G = 30000/(2 × 1,2) = 12500 MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.304" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Tính tỉ số R<sub>b,ser</sub>/R<sub>b</sub> của B20 (R<sub>b,ser</sub> = 15; R<sub>b</sub> = 11,5), làm tròn 3 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>15/11,5 = 1,304 ≈ γ<sub>b</sub>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>File template mở báo lỗi vì thư mục có tên tiếng Việt có dấu. Cách xử lý đúng là:</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Copy file ra thư mục có đường dẫn không dấu rồi mở</label>
+<label><input type="radio" name="q7" value="b"> Cài lại Windows</label>
+<label><input type="radio" name="q7" value="c"> Đổi đơn vị sang kgf</label>
+<label><input type="radio" name="q7" value="d"> Chọn lại Design Code</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đường dẫn tiếng Việt làm ETABS không mở hoặc không chạy phân tích được.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="434.8" data-tol="1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Thép có R<sub>sn</sub> = 500 MPa, γ<sub>s</sub> = 1,15. Tính R<sub>s</sub> (MPa), làm tròn đến 1 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>500/1,15 = 434,8 MPa; bảng lấy 435 MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2803.3" data-tol="2">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Đổi E = 27500 MPa sang kgf/mm² (g = 9,81).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>27500/9,81 = 2803,3 kgf/mm².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="95" data-tol="0.5">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Sàn dày 120 mm, lớp bảo vệ 20 mm, thép Ø10. Tính h<sub>0</sub> (mm).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>a = 20 + 5 = 25 mm; h<sub>0</sub> = 120 − 25 = 95 mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 11 <span class="q-level">Vận dụng</span></div>
+<p>ETABS chưa có TCVN 5574:2018. Phương án đúng khi khởi tạo mô hình nhà phố là:</p>
+<div class="options">
+<label><input type="radio" name="q11" value="a"> Chọn TCVN 5574:2012 rồi hiệu chỉnh cường độ theo bảng 2018</label>
+<label><input type="radio" name="q11" value="b"> Chọn mã AISC và nhân hệ số 1,2</label>
+<label><input type="radio" name="q11" value="c"> Không khai báo mã thiết kế</label>
+<label><input type="radio" name="q11" value="d"> Nhập R<sub>b</sub> ULS vào ô fc' và nhân thêm 1,3</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vật liệu 2012 và 2018 không khác nhiều; chỉ hiệu chỉnh cường độ cho khớp bảng 2018.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>B20, B22,5, B25 là các cấp bền thường dùng cho nhà phố; tra R<sub>b</sub>, R<sub>bt</sub>, E<sub>b</sub> và R<sub>b,ser</sub> từ Bảng 6, 7 TCVN 5574:2018.</li><li>ULS (hệ số an toàn) dùng tính thép; SLS (hệ số bằng 1) dùng kiểm tra võng, nứt, chuyển vị; ETABS nhận cường độ SLS và tự thêm hệ số an toàn.</li><li>ETABS: Define ▸ Materials, Region Vietnam, TCVN 5574:2012, weight 24,525 kN/m³, E theo bảng 2018, ν = 0,2, α = 10<sup>-5</sup>, G = E/2(1+ν).</li><li>Lớp bảo vệ, bê tông lót B7,5 và thép CB/CI-CII phải thống nhất trong hồ sơ; tránh đường dẫn tiếng Việt khi mở template.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

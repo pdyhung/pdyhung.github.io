@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo khung nhìn, View Range và Crop · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch04_view_range.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Thể hiện mặt bằng kết cấu · Bài 1</div>
+<h1>Bài 1. Tạo khung nhìn, View Range và Crop <span class="en">(Views, View Range and Crop)</span></h1>
+<p class="lead">Một mô hình có nhiều mặt bằng. Muốn mặt bằng tầng 2 hiện đúng dầm, sàn, cột mà không lẫn đồ của tầng khác, bạn cần biết nhân bản khung nhìn, chỉnh phạm vi nhìn (View Range) và cắt vùng hiển thị (Crop).</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nhân bản mặt bằng làm việc thành mặt bằng thể hiện bằng ba kiểu Duplicate.</li><li>Giải thích bốn mặt phẳng Top, Cut plane, Bottom, View Depth và nói được đối tượng nào bị cắt, thấy hay ẩn.</li><li>Chỉnh tỉ lệ (Scale) và vùng cắt (Crop Region) cho vừa khung tên.</li><li>Tính kích thước mặt bằng trên giấy theo tỉ lệ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn nhân bản mặt bằng Tầng 2 để lập bản vẽ. Trên màn hình, dầm sàn tầng 3 không hiện, nhưng cột tầng 1 phía dưới vẫn hiện nét mờ. Ai quyết định đối tượng nào được vẽ, đối tượng nào bị cắt thành ký hiệu mặt cắt, đối tượng nào bị giấu? Đó là <em>phạm vi nhìn</em> của khung nhìn, không phải do bạn "ẩn" từng cấu kiện.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">View Range</div>
+<p><b>Phạm vi nhìn</b> <span class="en">(View Range)</span> của một mặt bằng gồm các mặt phẳng nằm ngang, đo bằng khoảng cách (offset) so với Level của khung nhìn: <b>Top</b> (mặt trên), <b>Cut plane</b> (mặt cắt), <b>Bottom</b> (mặt dưới) và <b>View Depth</b> (độ sâu nhìn). Mở bằng Properties ▸ View Range ▸ <i>Edit</i>.</p>
+</div>
+<table>
+<tr><th>Mặt phẳng</th><th>Vai trò</th><th>Hệ quả cho đối tượng</th></tr>
+<tr><td>Top</td><td>Giới hạn trên của vùng nhìn</td><td>Đối tượng nằm hoàn toàn phía trên Top bị ẩn</td></tr>
+<tr><td>Cut plane</td><td>Mặt phẳng cắt ngang qua khung nhìn</td><td>Đối tượng giao với mặt này bị <b>cắt</b>: vẽ nét cắt đậm, hatch mặt cắt</td></tr>
+<tr><td>Bottom</td><td>Giới hạn dưới của vùng chính</td><td>Đối tượng dưới Cut plane nhưng còn trong vùng chính được <b>thấy</b> dạng hình chiếu</td></tr>
+<tr><td>View Depth</td><td>Giới hạn nhìn xuống sâu hơn Bottom</td><td>Đối tượng nằm giữa Bottom và View Depth thấy mờ (nét "Beyond"); sâu hơn nữa bị ẩn</td></tr>
+</table>
+<p>Thứ tự bắt buộc: Top ≥ Cut plane ≥ Bottom ≥ View Depth. Revit không cho đặt ngược; các giá trị là offset so với Level, nên Cut plane +1200 trên Level 2 (+3,600) nằm ở cao độ +4,800.</p>
+<div class="box dinh-ly">
+<div class="box-title">Quy tắc rút gọn dùng trong sách</div>
+<p>Gọi một đối tượng có đáy $z_0$, đỉnh $z_1$ (cao độ). Với các mặt phẳng $T \ge C \ge B \ge D$:</p>
+<ul><li>$z_0 > T$: <b>ẩn</b>.</li><li>$z_0 \le C \le z_1$: <b>bị cắt</b>.</li><li>Nằm trên $C$ (và $z_0 \le T$): <b>thấy</b>.</li><li>Nằm dưới $C$: $z_1 \ge B$ thì <b>thấy</b>; $D \le z_1 < B$ thì <b>thấy mờ</b>; $z_1 < D$ thì <b>ẩn</b>.</li></ul>
+<p>Đây là mô hình rút gọn để tính nhanh; Revit còn có các tùy chọn hiển thị riêng (ví dụ thiết lập Underlay), nên khi cần chắc chắn hãy kiểm tra trên khung nhìn.</p>
+</div>
+<h3>Nhân bản và tỉ lệ</h3>
+<p>Chuột phải vào mặt bằng trong Project Browser ▸ <b class="menu">Duplicate View</b> có ba kiểu:</p>
+<table>
+<tr><th>Kiểu</th><th>Sao chép gì</th><th>Dùng khi</th></tr>
+<tr><td>Duplicate</td><td>Chỉ mô hình; không mang theo ghi chú, chi tiết</td><td>Cần mặt bằng "sạch" để ghi chú từ đầu</td></tr>
+<tr><td>Duplicate with Detailing</td><td>Mô hình + ghi chú, kích thước, chi tiết 2D</td><td>Tạo bản thứ hai giữ nguyên phần đã ghi chú</td></tr>
+<tr><td>Duplicate as Dependent</td><td>Khung nhìn con phụ thuộc khung nhìn gốc</td><td>Chia một mặt bằng lớn thành nhiều phần (bằng Crop), sửa gốc thì các phần đều đổi</td></tr>
+</table>
+<p>Sau khi nhân bản, đổi tên (chọn view rồi nhấn <kbd>F2</kbd>), đặt kiểu hiển thị <i>Hidden Line</i> và chọn tỉ lệ ở View Control Bar. Vùng hiển thị chỉnh bằng <b>Crop Region</b>: bật <i>Crop View</i> và <i>Show Crop Region</i>, rồi kéo các chấm xanh ở viền sao cho mặt bằng vừa khung bản vẽ.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b1_view_range_so_do.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b1_view_range_so_do.jpg" width="1280" height="612" loading="lazy" alt="Sơ đồ View Range: Top, Cut plane, Bottom và View Depth so với mô hình" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Sơ đồ View Range: Top, Cut plane, Bottom và View Depth so với mô hình <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=gdDnZCreKJ4&amp;t=0s" target="_blank" rel="noopener">BIMandbeam</a>, 0:00)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b1_view_range_dialog.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b1_view_range_dialog.jpg" width="1280" height="720" loading="lazy" alt="Hộp thoại View Range ▸ Primary Range: Top, Cut plane, Bottom với offset" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại View Range ▸ Primary Range: Top, Cut plane, Bottom với offset <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=z8XVlYhTG3I&amp;t=31s" target="_blank" rel="noopener">The BIM Monk</a>, 0:31)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b1_crop_view_rd.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b1_crop_view_rd.jpg" width="1280" height="723" loading="lazy" alt="Mặt bằng Tầng 2 vừa nhân bản (Duplicate) từ mặt bằng làm việc, chuẩn bị chỉnh Crop Region" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt bằng Tầng 2 vừa nhân bản (Duplicate) từ mặt bằng làm việc, chuẩn bị chỉnh Crop Region <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 6, 4:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b1_crop_view_rd2.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b1_crop_view_rd2.jpg" width="1280" height="723" loading="lazy" alt="Mặt bằng sau khi kéo Crop Region để giới hạn vùng hiển thị; menu Visual Style chọn Hidden Line" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt bằng sau khi kéo Crop Region để giới hạn vùng hiển thị; menu Visual Style chọn Hidden Line <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 6, 8:05)</span></figcaption></figure>
+<h2>3. Khám phá: View Range của mặt bằng Tầng 2</h2>
+<div data-widget="ch04_view_range"  data-title="Phạm vi nhìn của mặt bằng Tầng 2 (+3,600)" data-try="đặt Top 2300, Cut 1200, Bottom 0, Depth 0 rồi nâng Bottom và Depth lên 100: cột tầng 1 chuyển sang ẩn; sau đó nâng Cut lên 3100 (Top 3500) để thấy dầm tầng 3 bị cắt; nhập tỉ lệ 1:50 và đọc kích thước mặt bằng trên giấy."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mặt bằng tầng 2 với thiết lập thông dụng</div>
+<p>Tầng 2 ở +3,600; Top +2300, Cut plane +1200, Bottom 0, View Depth 0 (xem 7 nhóm đối tượng của widget). Nhóm nào bị cắt, thấy, ẩn?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Các mặt phẳng ở cao độ: Top +5,900; Cut +4,800; Bottom và Depth +3,600.</p><ul><li>Cột tầng 2 (+3,6 đến +6,9) giao mặt +4,8: <b>bị cắt</b>.</li><li>Dầm sàn tầng 2, sàn tầng 2 và cột tầng 1 có đỉnh +3,6 ≥ Bottom: <b>thấy</b> (3 nhóm).</li><li>Dầm, sàn tầng 3 có đáy ≥ +6,5 > Top +5,9, và móng có đỉnh −0,4 < Depth: <b>ẩn</b> (3 nhóm).</li></ul>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mặt bằng cột tầng 2 không lẫn cột tầng 1</div>
+<p>Cần mặt bằng chỉ có cột tầng 2 bị cắt. Chỉnh Bottom và View Depth thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cột tầng 1 có đỉnh +3,6. Chỉ cần Bottom và View Depth cao hơn +3,6, ví dụ +100 (cao độ +3,7). Khi đó đỉnh +3,6 < Depth, cột tầng 1, dầm và sàn tầng 2 đều ẩn. Kết quả: chỉ còn 1 nhóm hiển thị là cột tầng 2, bị cắt. Đây là cách làm trong bài về mặt bằng định vị cột.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nhìn xuống móng</div>
+<p>Muốn thấy mờ móng đơn (đỉnh −0,4) trên mặt bằng tầng 2, đặt View Depth bao nhiêu nếu Bottom là −500?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bottom −500 là cao độ +3,1; để thấy móng ta cần Depth ≤ −0,4, nghĩa là offset ≤ −4000. Chọn −4500 (cao độ −0,9): móng thấy mờ (1 nhóm "thấy mờ"). Nếu Depth chỉ −2000 (cao độ +1,6) thì móng vẫn bị ẩn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mặt bằng trên giấy</div>
+<p>Tim trục 1–4 dài 11,4 m, trục A–C dài 7,5 m. In tỉ lệ 1:100 và 1:50 thì kích thước trên giấy là bao nhiêu? Có vừa khổ A3 nằm ngang (420 × 297 mm) không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tỉ lệ 1:100: 11400/100 = 114 mm và 7500/100 = 75 mm. Tỉ lệ 1:50: 11400/50 = 228 mm và 150 mm. Cả hai nhỏ hơn 420 × 297, nhưng còn phải trừ lề, khung tên, kích thước và ghi chú, nên 1:50 vừa nhưng sát. Nếu quá khổ, dùng Crop hoặc dependent view để chia phần.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đừng ẩn từng cấu kiện bằng tay để "chữa" lỗi hiển thị; hãy chỉnh View Range trước.</li><li>Cut plane quá thấp làm cột và vách không bị cắt, nên không có hatch mặt cắt.</li><li>Sửa View Range thuộc khung nhìn đang chọn; dependent view thừa hưởng từ khung nhìn gốc.</li><li>Crop Region chỉ cắt phần hiển thị, không xóa đối tượng; Annotation Crop còn cắt cả ghi chú nên đừng kéo sát quá.</li><li>Tên menu và mặc định có thể khác đôi chút giữa các bản Revit; hãy đối chiếu hộp thoại trên máy bạn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mặt phẳng nào quyết định đối tượng bị CẮT trên mặt bằng?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Top</label>
+<label><input type="radio" name="q1" value="b"> Bottom</label>
+<label><input type="radio" name="q1" value="c"> Cut plane</label>
+<label><input type="radio" name="q1" value="d"> View Depth</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đối tượng giao với Cut plane bị cắt và vẽ nét cắt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Kiểu nhân bản khung nhìn nào tạo khung nhìn con luôn đồng bộ với gốc?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Duplicate</label>
+<label><input type="radio" name="q2" value="b"> Duplicate with Detailing</label>
+<label><input type="radio" name="q2" value="c"> Duplicate as Dependent</label>
+<label><input type="radio" name="q2" value="d"> Copy to Clipboard</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Duplicate as Dependent: sửa gốc thì khung nhìn con đổi theo.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm sàn tầng 3 không hiện trên mặt bằng tầng 2 vì:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Dầm nằm hoàn toàn phía trên Top</label>
+<label><input type="radio" name="q3" value="b"> Dầm nằm dưới View Depth</label>
+<label><input type="radio" name="q3" value="c"> Dầm bị ẩn bởi Crop</label>
+<label><input type="radio" name="q3" value="d"> Dầm thuộc category khác</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đáy dầm +6,5 cao hơn Top +5,9 nên bị ẩn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Để mặt bằng cột tầng 2 không lẫn cột tầng 1, bạn nên:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Hạ Top xuống Level 2</label>
+<label><input type="radio" name="q4" value="b"> Nâng Bottom và View Depth cao hơn đỉnh cột tầng 1</label>
+<label><input type="radio" name="q4" value="c"> Hạ Cut plane xuống 0</label>
+<label><input type="radio" name="q4" value="d"> Tắt Crop View</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khi Bottom và Depth cao hơn +3,6 thì cột tầng 1 ở ngoài vùng nhìn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.8" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Level 2 ở +3,600 m; Cut plane đặt +1200 mm. Cao độ mặt phẳng cắt (m) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3,6 + 1,2 = 4,8 m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đặt Top +3500, Cut +3100, Bottom 0, Depth 0 trên Level 2 (+3,6). Theo mô hình rút gọn trong bài, có bao nhiêu nhóm đối tượng bị cắt?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cut ở +6,7: cắt cột tầng 2 (+3,6 đến +6,9) và dầm tầng 3 (+6,5 đến +6,9): 2 nhóm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đặt Top 2300, Cut 1200, Bottom +500, Depth 0. Bao nhiêu nhóm đối tượng "thấy mờ" (vùng View Depth)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bottom +4,1, Depth +3,6: cột tầng 1, dầm và sàn tầng 2 có đỉnh +3,6 nằm giữa Depth và Bottom: 3 nhóm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="228" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Mặt bằng dài 11,4 m (tim trục). In tỉ lệ 1:50, chiều dài trên giấy là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>11400 / 50 = 228 mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>View Range gồm Top, Cut plane, Bottom, View Depth, đo theo offset từ Level của khung nhìn.</li><li>Đối tượng giao Cut plane bị cắt; nằm ngoài vùng nhìn thì ẩn; nằm giữa Bottom và View Depth thấy mờ.</li><li>Duplicate, Duplicate with Detailing và Duplicate as Dependent khác nhau ở việc mang theo ghi chú hay đồng bộ với gốc.</li><li>Kích thước trên giấy = kích thước thật / mẫu số tỉ lệ; dùng Crop để vừa khung bản vẽ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

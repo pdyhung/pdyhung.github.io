@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lớp bê tông bảo vệ · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch06_cover.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Cốt thép dầm và cột · Bài 1</div>
+<h1>Bài 1. Lớp bê tông bảo vệ <span class="en">(Concrete cover)</span></h1>
+<p class="lead">Thép nằm trong bê tông phải được bao bọc một lớp bê tông đủ dày để chống gỉ, chống cháy và truyền lực bám. Bài này nói lớp bảo vệ là gì, khai báo ở đâu trong Revit và kiểm tra khoảng hở giữa các thanh thép.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phát biểu được lớp bê tông bảo vệ và cách Revit đo lớp này.</li><li>Khai báo Rebar Cover Settings (cột 30, dầm 25, sàn 20, móng 50 mm) và gán cho cấu kiện.</li><li>Tính khoảng hở thông thủy giữa các thanh thép trong một lớp và so với yêu cầu.</li><li>Xác định số thanh tối đa đặt vừa trong một lớp của tiết diện.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm D1 220×400 cần đặt 4 thanh Ø20 ở lớp dưới. Vẽ lên mặt cắt thì thấy "hình như vừa", nhưng khi đổ bê tông, vữa không chui lọt giữa các thanh. Làm sao biết trước, ngay trên mô hình, các thanh có đủ chỗ hay không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Lớp bê tông bảo vệ</div>
+<p><b>Lớp bê tông bảo vệ</b> <span class="en">(concrete cover)</span> là khoảng cách từ mặt ngoài của cấu kiện đến mặt thép gần nhất. Trong Revit, lớp này được đo đến <b>mặt ngoài của thanh gần mặt cấu kiện nhất</b>, thường là cốt đai chứ không phải thép dọc. Vì vậy lớp bảo vệ của thép dọc bằng $c + d_{\text{đ}}$ (lớp bảo vệ cộng đường kính đai).</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Rebar Cover Settings</div>
+<p><b>Thiết lập lớp bảo vệ</b> <span class="en">(Rebar Cover Settings)</span> là bảng khai báo danh sách các lớp bảo vệ (tên và khoảng cách) dùng chung cho cả dự án. Mở bằng <b class="menu">Structure ▸ Reinforcement ▸ Rebar Cover Settings</b>. Sách dùng bốn giá trị của công trình mẫu: cột 30, dầm 25, sàn 20, móng 50 mm.</p>
+</div>
+<table>
+<tr><th>Cấu kiện</th><th>Lớp bảo vệ c (mm)</th><th>Ghi chú</th></tr>
+<tr><td>Cột (C1, C2)</td><td>30</td><td>Đặt tên ví dụ "Cột 30"</td></tr>
+<tr><td>Dầm (D1)</td><td>25</td><td>Chỉ gán cho dầm có triển khai thép</td></tr>
+<tr><td>Sàn</td><td>20</td><td>Mặt trên và mặt dưới có thể khai báo riêng</td></tr>
+<tr><td>Móng</td><td>50</td><td>Bê tông tiếp xúc đất nên dày hơn</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Khoảng hở thông thủy trong một lớp</div>
+<p>Tiết diện rộng $b$, lớp bảo vệ $c$, đai Ø$d_{\text{đ}}$, $n$ thanh dọc Ø$d$ trong một lớp. Khoảng hở thông thủy giữa hai thanh kề nhau:</p>
+$$a = \dfrac{b - 2(c + d_{\text{đ}}) - n\,d}{n - 1}$$
+<p>Điều kiện thường dùng để kiểm tra khi đặt thép (theo TCVN 5574): $a \ge \max(d;\ 25)$ mm cho lớp dưới của dầm, $a \ge \max(d;\ 30)$ mm cho lớp trên; thép dọc của cột đổ theo phương đứng thường lấy $a \ge \max(d;\ 50)$ mm. Khi làm đồ án, hãy đối chiếu với tiêu chuẩn và thuyết minh của công trình.</p>
+</div>
+<p>Số thanh tối đa trong một lớp với hở tối thiểu $a_{min}$: $n_{max} = \left\lfloor \dfrac{b - 2(c + d_{\text{đ}}) + a_{min}}{d + a_{min}} \right\rfloor$.</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b1_cover_settings.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b1_cover_settings.jpg" width="768" height="486" loading="lazy" alt="Hộp thoại Rebar Cover Settings: mỗi dòng là một giá trị lớp bảo vệ (Description, Setting) để gán cho cấu kiện." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Rebar Cover Settings: mỗi dòng là một giá trị lớp bảo vệ (Description, Setting) để gán cho cấu kiện. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 56:49)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b1_cover_prop.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b1_cover_prop.jpg" width="1280" height="723" loading="lazy" alt="Trong Properties của tường/dầm/cột, các tham số Rebar Cover (Exterior Face, Interior Face, Other Faces) chọn kiểu lớp bảo vệ đã khai báo." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Trong Properties của tường/dầm/cột, các tham số Rebar Cover (Exterior Face, Interior Face, Other Faces) chọn kiểu lớp bảo vệ đã khai báo. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 59:25)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b1_cover_section.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch06/b1_cover_section.jpg" width="1280" height="723" loading="lazy" alt="Mặt cắt: cốt thép nằm cách mặt bê tông đúng khoảng lớp bảo vệ." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt cắt: cốt thép nằm cách mặt bê tông đúng khoảng lớp bảo vệ. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 11, 122:02)</span></figcaption></figure>
+<h2>3. Khám phá: mặt cắt dầm và cột</h2>
+<div data-widget="ch06_cover"  data-title="Lớp bảo vệ và khoảng hở thông thủy" data-try="với dầm 220×400, c = 25, đai Ø8, lớp dưới Ø20: thử 2, 3, 4 thanh và xem số &quot;hở&quot; đổi màu; rồi tăng b lên 250 để 4 thanh vừa. Đổi c từ 25 lên 40 và quan sát lõi trong đai thu nhỏ."></div>
+<div data-widget="ch06_cover" data-type="cot" data-title="Mặt cắt cột" data-try="cột 220×300, c = 30, Ø16: chọn 2 thanh trên cạnh b và 3 thanh trên cạnh h, đọc tổng số thanh; thử tăng lên 4 thanh mỗi cạnh."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thiết lập và gán lớp bảo vệ</div>
+<p>Làm thế nào để dầm D1 có lớp bảo vệ 25 mm trong Revit?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở <b class="menu">Structure ▸ Reinforcement ▸ Rebar Cover Settings</b>, thêm một dòng mới, đặt tên "Dầm 25", khoảng cách 25 mm (làm tương tự "Cột 30", "Sàn 20", "Móng 50").</li>
+<li>Với dầm cần triển khai thép: dùng <b class="menu">Modify ▸ Join</b> nối dầm với sàn (bấm dầm rồi bấm sàn) trước khi gán lớp bảo vệ, theo trình tự của khóa học.</li>
+<li>Chọn dầm, dùng lệnh <b class="menu">Structure ▸ Reinforcement ▸ Cover</b> rồi chọn "Dầm 25" cho các mặt cần gán.</li></ol>
+<p>Chỉ gán cho những cấu kiện sẽ đặt thép, không cần cho toàn bộ mô hình.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hở thông thủy của lớp dưới D1</div>
+<p>Dầm D1 220×400, c = 25, đai Ø8. Lớp dưới đặt 3Ø20. Tính khoảng hở thông thủy và kết luận.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bề rộng lõi trong đai: $220 - 2(25 + 8) = 154$ mm. Ba thanh Ø20 chiếm $3\cdot 20 = 60$ mm.</p><p>$a = \dfrac{154 - 60}{2} = 47$ mm $\ge \max(20; 25) = 25$ mm: <b>đạt</b>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thử đặt 4Ø20</div>
+<p>Cũng dầm ở Ví dụ 2 nhưng đặt 4Ø20 một lớp. Có đạt không? Tối đa đặt được mấy thanh Ø20 một lớp?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$a = \dfrac{154 - 80}{3} \approx 24{,}67$ mm $< 25$ mm: <b>không đạt</b>.</p><p>$n_{max} = \left\lfloor \dfrac{154 + 25}{20 + 25} \right\rfloor = \lfloor 3{,}98 \rfloor = 3$. Muốn 4Ø20 cần xếp hai lớp, hoặc tăng $b$: bề rộng tối thiểu $b = 2\cdot 33 + 4\cdot 20 + 3\cdot 25 = 221$ mm, tức là dầm 250 mới thoải mái.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cột C2 220×300</div>
+<p>Cột C2 có c = 30, đai Ø8, thép dọc Ø16, đặt 2 thanh trên cạnh b và 3 thanh trên cạnh h (cả hai thanh góc). Tính hở thông thủy hai phương.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phương b: $a_b = 220 - 2\cdot 38 - 2\cdot 16 = 112$ mm (chỉ có một khoảng hở).</p><p>Phương h: $a_h = \dfrac{300 - 76 - 3\cdot 16}{2} = 88$ mm. Cả hai đều $\ge \max(16; 50) = 50$ mm: <b>đạt</b>. Tổng số thanh: $2(2 + 3) - 4 = 6$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Lớp bảo vệ trong Revit tính đến <b>mặt đai</b>, nên thép dọc thực tế cách mặt bê tông c + Ø đai. Đừng cộng thiếu đường kính đai khi kiểm tra bằng tay.</li><li>Không đặt tên lớp bảo vệ chung chung: ghi kèm khoảng cách ("Dầm 25") để chọn đúng trong danh sách.</li><li>Chỉ Join và gán lớp bảo vệ cho cấu kiện có thép; gán cả mô hình làm nặng tệp.</li><li>Các giá trị 25/30/50 mm ở trên là quy ước của công trình mẫu; công trình khác phải theo thuyết minh thiết kế.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lớp bê tông bảo vệ trong Revit được đo từ mặt cấu kiện đến:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mặt ngoài của thanh thép gần nhất</label>
+<label><input type="radio" name="q1" value="b"> Tim thanh thép dọc</label>
+<label><input type="radio" name="q1" value="c"> Tim cốt đai</label>
+<label><input type="radio" name="q1" value="d"> Mặt trong của cốt đai</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Revit đo đến mặt ngoài thanh gần nhất, thường là cốt đai.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Công trình mẫu dùng lớp bảo vệ nào cho móng?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 20 mm</label>
+<label><input type="radio" name="q2" value="b"> 25 mm</label>
+<label><input type="radio" name="q2" value="c"> 30 mm</label>
+<label><input type="radio" name="q2" value="d"> 50 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cột 30, dầm 25, sàn 20, móng 50 mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Bảng khai báo các lớp bảo vệ được mở bằng lệnh:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Structure ▸ Reinforcement ▸ Rebar Cover Settings</label>
+<label><input type="radio" name="q3" value="b"> Manage ▸ Project Units</label>
+<label><input type="radio" name="q3" value="c"> Insert ▸ Load Family</label>
+<label><input type="radio" name="q3" value="d"> View ▸ Visibility/Graphics</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Rebar Cover Settings thuộc nhóm Reinforcement của thẻ Structure.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với c = 25 mm và đai Ø8, lớp bảo vệ của thép dọc (tính đến mặt thanh dọc) là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> 25 mm</label>
+<label><input type="radio" name="q4" value="b"> 29 mm</label>
+<label><input type="radio" name="q4" value="c"> 33 mm</label>
+<label><input type="radio" name="q4" value="d"> 41 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>25 + 8 = 33 mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao nên Join dầm với sàn trước khi gán lớp bảo vệ?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Để phần tiếp giáp dầm và sàn không bị coi là mặt ngoài cần bảo vệ</label>
+<label><input type="radio" name="q5" value="b"> Để dầm đổi sang màu khác</label>
+<label><input type="radio" name="q5" value="c"> Để tăng chiều dài dầm</label>
+<label><input type="radio" name="q5" value="d"> Để đặt tên Type tự động</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Theo trình tự khóa học: Join để phần tiếp giáp không bị xử lý như mặt ngoài.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="47" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm 220 rộng, c = 25, đai Ø8, lớp dưới 3Ø20. Hở thông thủy giữa hai thanh kề nhau (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$a = (220 - 66 - 60)/2 = 47$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 220 rộng, c = 25, đai Ø8, thép Ø20, hở tối thiểu 25 mm. Tối đa đặt được bao nhiêu thanh trong một lớp?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lfloor (154 + 25)/(20 + 25) \rfloor = 3$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="88" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cột 220×300, c = 30, đai Ø8, thép dọc Ø16. Đặt 3 thanh trên cạnh h (cạnh 300). Hở thông thủy giữa hai thanh kề nhau (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(300 - 76 - 48)/2 = 88$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Lớp bảo vệ trong Revit đo đến mặt ngoài thanh gần mặt cấu kiện nhất (thường là đai).</li><li>Khai báo trong Rebar Cover Settings: cột 30, dầm 25, sàn 20, móng 50 mm, rồi gán bằng lệnh Cover.</li><li>Hở thông thủy $a = (b - 2(c + d_{	ext{\text{đ}}}) - nd)/(n - 1)$ phải đạt yêu cầu tối thiểu.</li><li>Kiểm tra hở ngay trên mặt cắt giúp phát hiện thép quá dày trước khi ra bản vẽ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

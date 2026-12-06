@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thép đài móng và Callout View · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/rvt3d.js"></script>
+<script defer src="../assets/widgets/ch07_dai_mong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Cốt thép móng, sàn và cầu thang · Bài 1</div>
+<h1>Bài 1. Thép đài móng và Callout View <span class="en">(Footing rebar and Callout View)</span></h1>
+<p class="lead">Đài móng nằm dưới đất và rất dày thép. Để thể hiện rõ, ta trích riêng một vùng của mặt bằng móng bằng Callout View, rồi cắt mặt cắt qua đài để đặt và ghi chú cốt thép.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo được Callout View từ mặt bằng móng và đổi tỉ lệ cho phù hợp.</li><li>Mô tả quy trình đặt thép lớp dưới đài móng bằng mặt cắt và Rebar Set.</li><li>Tính số thanh, chiều dài thanh và khối lượng thép lớp dưới của đài.</li><li>Đọc hàm lượng thép (kg/m³ và kg/m²) để kiểm tra sơ bộ kết quả.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mặt bằng móng của nhà 3 tầng vẽ ở tỉ lệ 1:100 để vừa tờ giấy. Ở tỉ lệ ấy một đài 1,6 × 2,0 m chỉ nhỏ cỡ 16 × 20 mm: không thể ghi nổi hàng chục thanh thép và các kích thước. Cách làm của người thiết kế là <em>phóng to một vùng</em> của bản vẽ sang tờ riêng. Revit làm việc này thế nào, và thép đài được đặt ra sao?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Callout View</div>
+<p><b>Khung trích chi tiết</b> <span class="en">(Callout View)</span> là một view con tạo từ view cha (mặt bằng, mặt cắt, mặt đứng). View con lấy một vùng chữ nhật của view cha, có <b>tỉ lệ (Scale) riêng</b>, tên riêng và có thể đặt lên sheet độc lập. Khung callout trên view cha tự cập nhật theo mô hình.</p>
+</div>
+<p>Trình tự thể hiện thép đài móng gồm bốn bước:</p>
+<ol>
+<li>Về mặt bằng móng, chạy <b class="menu">View ▸ Callout</b> (nhóm Create), chọn kiểu view <b>mặt bằng kết cấu</b> <span class="en">(Structural Plan)</span>, rồi kéo khung chữ nhật quanh đài cần thể hiện.</li>
+<li>Mở view vừa tạo, đặt tên theo quy ước (ví dụ "Đài M1 - chi tiết"), chọn tỉ lệ 1:20 hoặc 1:25, chỉnh hatch, thêm Detail Component như các bài trước.</li>
+<li>Tạo mặt cắt đi qua đài móng bằng <b class="menu">View ▸ Section</b> để đặt thép.</li>
+<li>Vào mặt cắt, chạy <b class="menu">Structure ▸ Rebar</b>, chọn kiểu thép (Rebar Type) và hình dạng (Rebar Shape), đặt thanh đầu tiên, sau đó dùng <b>Rebar Set</b> để nhân thành nhiều thanh.</li>
+</ol>
+<div class="box dinh-nghia">
+<div class="box-title">Lớp bảo vệ</div>
+<p><b>Lớp bê tông bảo vệ</b> <span class="en">(Rebar Cover)</span> là khoảng từ mặt ngoài bê tông đến mặt ngoài của thanh thép gần nhất. Với đài móng tiếp xúc đất, sách này dùng <b>c = 50 mm</b>. Thiết lập ở <b class="menu">Structure ▸ Rebar Cover</b> (nhóm Reinforcement) rồi gán cho đài trước khi đặt thép.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Lưới thép lớp dưới của đài hình chữ nhật</div>
+<p>Đài có cạnh $B_x \times B_y$, lớp bảo vệ $c$, bước tối đa $s$. Thanh song song trục X trải dọc cạnh $B_y$:</p>
+<p>$$n_x = \left\lceil \dfrac{B_y - 2c}{s} \right\rceil + 1,\qquad L_x = B_x - 2c + 2h_k$$</p>
+<p>trong đó $h_k$ là đoạn bẻ lên ở mỗi đầu (bỏ qua bán kính uốn). Tương tự với thanh song song trục Y. Khối lượng: $m = n \cdot L \cdot 0{,}00617\,d^2$ (L tính bằng m, d bằng mm).</p>
+</div>
+<p>Cách tính này ứng với kiểu bố trí <b>Bước tối đa</b> <span class="en">(Maximum Spacing)</span> của Rebar Set: số thanh làm tròn lên rồi chia đều, nên bước thực luôn <b>nhỏ hơn hoặc bằng</b> bước nhập.</p>
+<table>
+<tr><th>Đại lượng</th><th>Ý nghĩa</th><th>Dùng để</th></tr>
+<tr><td>Hàm lượng kg/m³</td><td>Khối lượng thép chia thể tích bê tông</td><td>So sánh với kinh nghiệm thiết kế</td></tr>
+<tr><td>Thép trên 1 m² đáy</td><td>Khối lượng thép chia diện tích đáy đài</td><td>Kiểm tra nhanh khi đổi Ø, bước</td></tr>
+<tr><td>Bước thực</td><td>Khoảng cách tim hai thanh sau khi chia đều</td><td>Phải không lớn hơn bước thiết kế</td></tr>
+</table>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b1_callout_view.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b1_callout_view.jpg" width="1280" height="723" loading="lazy" alt="Callout View (Section 1 - Callout 1) tạo từ view cha bằng nút Callout ở View ▸ Create; view con có tỉ lệ riêng 1:25." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Callout View (Section 1 - Callout 1) tạo từ view cha bằng nút Callout ở View ▸ Create; view con có tỉ lệ riêng 1:25. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 13, 106:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b1_rebar_shape_browser.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b1_rebar_shape_browser.jpg" width="1280" height="723" loading="lazy" alt="Rebar Shape Browser: chọn hình dạng thép (Rebar Shape) rồi đặt thanh đầu tiên trong view." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Rebar Shape Browser: chọn hình dạng thép (Rebar Shape) rồi đặt thanh đầu tiên trong view. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 14, 4:30)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b1_luoi_thep_dai_3d.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b1_luoi_thep_dai_3d.jpg" width="1280" height="723" loading="lazy" alt="Kết quả trong 3D: lưới thép lớp dưới của đài móng sau khi nhân thanh bằng Rebar Set." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Kết quả trong 3D: lưới thép lớp dưới của đài móng sau khi nhân thanh bằng Rebar Set. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 14, 21:00)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b1_thep_dai_mat_bang.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b1_thep_dai_mat_bang.jpg" width="1280" height="723" loading="lazy" alt="Mặt bằng đài móng sau khi đặt thép: tag thép hai phương (Ø16a150, Ø14a150) và kích thước." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Mặt bằng đài móng sau khi đặt thép: tag thép hai phương (Ø16a150, Ø14a150) và kích thước. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 14, 24:24)</span></figcaption></figure>
+
+<h2>3. Khám phá: lưới thép lớp dưới của đài</h2>
+<div data-widget="ch07_dai_mong"  data-title="Thép lớp dưới đài móng 3D" data-try="giữ Bx = 1600, By = 2000, Ø16, bước 200 rồi đối chiếu với Ví dụ 2; đổi bước thành 150 và xem số thanh, khối lượng thay đổi; tắt &quot;Hiện khối bê tông&quot; để nhìn rõ hai lớp thép; thử đoạn bẻ hk = 0."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tạo Callout cho đài M1</div>
+<p>Từ mặt bằng móng tỉ lệ 1:100 hãy tạo view chi tiết riêng cho đài M1 ở tỉ lệ 1:20.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Mở mặt bằng móng, chạy <b class="menu">View ▸ Callout</b>.</li><li>Trên thanh tùy chọn chọn Rectangle (khung chữ nhật); trong bảng thuộc tính chọn kiểu view Structural Plan.</li><li>Kéo khung bao quanh đài M1 và chừa lề để ghi kích thước.</li><li>Nhấp đúp vào đầu khung để mở view mới, đặt Name là "Đài M1 - chi tiết", đặt View Scale = 1:20.</li><li>Bật hatch bê tông, ẩn các đài khác nằm trong khung nếu cần bằng Hide in View.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Số thanh và chiều dài thanh</div>
+<p>Đài $1600\times 2000\times 800$, $c = 50$, lưới dưới Ø16 bước 200 mỗi phương, đoạn bẻ $h_k = 300$. Tính số thanh và chiều dài mỗi thanh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thanh song song X trải trên cạnh $B_y$: $n_x = \lceil 1900/200 \rceil + 1 = 11$ thanh, dài $L_x = 1600 - 100 + 600 = 2100$ mm.</p><p>Thanh song song Y trải trên cạnh $B_x$: $n_y = \lceil 1500/200 \rceil + 1 = 9$ thanh, dài $L_y = 2000 - 100 + 600 = 2500$ mm.</p><p>Bước thực: $1900/10 = 190$ mm và $1500/8 = 187{,}5$ mm, đều nhỏ hơn 200.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khối lượng thép</div>
+<p>Với đài ở Ví dụ 2, tính khối lượng thép lớp dưới. Biết $0{,}00617\cdot 16^2 = 1{,}58$ kg/m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng chiều dài: $11\cdot 2{,}1 + 9\cdot 2{,}5 = 45{,}6$ m.</p><p>Khối lượng: $45{,}6\cdot 1{,}58 \approx 72$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Hàm lượng và tỉ lệ in</div>
+<p>Cũng với đài đó: (a) thể tích bê tông và hàm lượng thép lớp dưới (kg/m³); (b) khung callout rộng 2400 mm trên mô hình sẽ rộng bao nhiêu mm trên giấy ở tỉ lệ 1:20, và ở 1:100?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $V = 1{,}6\cdot 2{,}0\cdot 0{,}8 = 2{,}56$ m³; hàm lượng $= 72/2{,}56 \approx 28{,}1$ kg/m³ (chỉ tính lớp dưới).</p><p>(b) Ở 1:20: $2400/20 = 120$ mm. Ở 1:100 chỉ còn $2400/100 = 24$ mm. Vì vậy cần Callout để thể hiện chi tiết.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+Lỗi thường gặp
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào tạo khung trích chi tiết từ mặt bằng móng?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Insert ▸ Link Revit</label>
+<label><input type="radio" name="q1" value="b"> Annotate ▸ Tag by Category</label>
+<label><input type="radio" name="q1" value="c"> View ▸ Callout</label>
+<label><input type="radio" name="q1" value="d"> Structure ▸ Foundation</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Callout nằm trong nhóm Create của thẻ View.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lớp bảo vệ của đài móng theo quy ước của sách là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 20 mm</label>
+<label><input type="radio" name="q2" value="b"> 25 mm</label>
+<label><input type="radio" name="q2" value="c"> 30 mm</label>
+<label><input type="radio" name="q2" value="d"> 50 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sàn 20, dầm 25, cột 30, móng 50.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Với kiểu bố trí Maximum Spacing và bước nhập 200, bước thực của các thanh:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> luôn đúng bằng 200</label>
+<label><input type="radio" name="q3" value="b"> nhỏ hơn hoặc bằng 200</label>
+<label><input type="radio" name="q3" value="c"> luôn lớn hơn 200</label>
+<label><input type="radio" name="q3" value="d"> không liên quan bước nhập</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Số thanh làm tròn lên rồi chia đều nên bước thực không vượt bước nhập.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11" data-tol="0">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đài có By = 2000, c = 50, bước tối đa 200. Số thanh song song trục X là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lceil 1900/200\rceil + 1 = 11$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn xem đài ở tỉ lệ 1:20 trong khi mặt bằng móng là 1:100, ta nên:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> tạo Callout và đặt View Scale của view con là 1:20</label>
+<label><input type="radio" name="q5" value="b"> đổi scale của view cha sang 1:20</label>
+<label><input type="radio" name="q5" value="c"> phóng to màn hình</label>
+<label><input type="radio" name="q5" value="d"> copy mặt bằng sang sheet mới và nhân kích thước 5 lần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Callout có scale riêng, không ảnh hưởng view cha.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2100" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đài 1600×2000, c = 50, đoạn bẻ mỗi đầu 300. Chiều dài một thanh song song trục X (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1600 - 100 + 2\cdot 300 = 2100$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="72" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tính khối lượng thép lớp dưới của đài ở Ví dụ 2 (kg, 1 chữ số thập phân).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(11\cdot 2{,}1 + 9\cdot 2{,}5)\cdot 1{,}5795 \approx 72{,}0$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="120" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Khung callout rộng 2400 mm trên mô hình, tỉ lệ 1:20. Chiều rộng trên giấy (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>2400/20 = 120 mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Callout View trích một vùng của view cha, có tỉ lệ và tên riêng.</li><li>Thép đài đặt trong mặt cắt qua đài, sau khi gán lớp bảo vệ 50 mm.</li><li>Số thanh = ⌈(cạnh − 2c)/s⌉ + 1; chiều dài thanh = cạnh − 2c + hai đoạn bẻ.</li><li>Khối lượng = n·L·0,00617·d²; kiểm tra bằng hàm lượng kg/m³.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

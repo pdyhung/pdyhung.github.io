@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn số lượng cọc · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch09_phan_luc_coc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Móng cọc nhà phố · Bài 4</div>
+<h1>Bài 4. Chọn số lượng cọc <span class="en">(Choosing the number of piles)</span></h1>
+<p class="lead">Có $P_{tk}$ của cọc và phản lực chân cột từ ETABS, ta chọn số cọc bằng phép chia đơn giản rồi kiểm tra lại. Bài này cũng làm quen cách xuất tầng móng từ ETABS sang SAFE và nhập áp lực nước.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn số cọc $n=N/P_{tk}$ cho cột có tải 408, 650, 1150 và 2676 kN.</li><li>Đọc phản lực chân cột trong ETABS (Display ▸ Reaction, tổ hợp ULS1, Fz).</li><li>Xuất tầng móng từ ETABS sang SAFE, import và kiểm tra tải; nhập áp lực nước 25 kN/m².</li><li>Hiểu vì sao không nên làm dư cọc và khi nào dùng 4 cọc chữ nhật cho gọn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cột A mang 408 kN, cột B 650 kN, cột C 1150 kN, cột D 2676 kN, mỗi cọc 250×250 gánh 350 kN. Mỗi cột cần mấy cọc? Và một cọc ép 250×250 dài 25 m tốn bao nhiêu tiền nếu bạn đặt dư một cọc ở mỗi móng của cả căn nhà?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Công thức chọn số cọc</h3>
+<div class="box dinh-ly">
+<div class="box-title">Số cọc sơ bộ</div>
+<p>$$n\ge\dfrac{N}{P_{tk}}$$ với $N$ là lực dọc chân cột (tổ hợp tải tính toán, ví dụ ULS1) và $P_{tk}=P_{VL}/2$. Có thể nhân thêm hệ số kể đến moment (khoảng 1,1 đến 1,2) khi đài chịu moment đáng kể; sau đó <b>bố trí cọc thực tế rồi kiểm tra</b> phản lực từng cọc $P_i\le P_{tk}$.</p>
+</div>
+<p>Ví dụ với cọc 250: $P_{VL}=710$ kN theo bảng Mathcad của bài giảng nên $P_{tk}=355\approx350$ kN. Tải lớn hơn 350 nhưng nhỏ hơn 700 kN thì 2 cọc; 700 đến 1050 kN thì 3 cọc, v.v.</p>
+<table>
+<tr><th>Cột</th><th>$N$ (kN)</th><th>$N/P_{tk}$</th><th>Số cọc theo làm tròn lên</th><th>Ghi chú</th></tr>
+<tr><td>A</td><td>408</td><td>1,17</td><td>2</td><td>bài giảng: 2 cọc</td></tr>
+<tr><td>B</td><td>650,65</td><td>1,86</td><td>2</td><td>bài giảng: 2 cọc</td></tr>
+<tr><td>C</td><td>1150</td><td>3,29</td><td>4</td><td>lấy 3 hoặc 4; 3 cọc phải kiểm tra lại</td></tr>
+<tr><td>D</td><td>2676</td><td>7,65</td><td>8</td><td>bài giảng thử 7 (hoặc 6), nếu không đủ thì tăng</td></tr>
+</table>
+<h3>2.2. Chọn hình dạng đài</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c13_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c13_04m20s.jpg" loading="lazy" alt="Mặt bằng móng thật của một công trình nhà phố: mỗi cụm cọc dưới cột có hình dạng đài khác nhau (1, 2, 3, 4 cọc) tùy tải cột và vị trí sát ranh." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mặt bằng móng thật của một công trình nhà phố: mỗi cụm cọc dưới cột có hình dạng đài khác nhau (1, 2, 3, 4 cọc) tùy tải cột và vị trí sát ranh. <i>(Ảnh chụp từ video c13, phút 4:20)</i></figcaption></figure>
+<ul>
+<li>Bố trí 4 cọc khi cần chỉ 2 đến 3 cọc là hơi dư; nhưng móng 3 cọc xéo thì thép bố trí khó. Nhiều khi thi công thực tế làm "2 cọc cộng 1 cọc" thành 4 cọc chữ nhật cho đơn giản nếu không quá tốn tiền.</li>
+<li>Đừng làm dư cọc: tiền cọc rất lớn.</li>
+<li>Móng 3 cọc dưới thang máy: tải thang máy truyền vào dầm rồi sang đài; chọn 3 cọc cho đài thang máy là hợp lý.</li>
+<li>Cách làm: bố trí theo thực tế rồi kiểm tra cho đủ.</li>
+</ul>
+<h3>2.3. Lấy phản lực chân cột trong ETABS</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c13_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c13_02m20s.jpg" loading="lazy" alt="Màn hình ETABS, hộp thoại Joint Reactions chọn tổ hợp ULS1 và thành phần Fz; các số trên mặt bằng (650,65; 615,4; 465,51; 415,71 kN) là phản lực chân cột dùng để chọn số cọc." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Màn hình ETABS, hộp thoại Joint Reactions chọn tổ hợp ULS1 và thành phần Fz; các số trên mặt bằng (650,65; 615,4; 465,51; 415,71 kN) là phản lực chân cột dùng để chọn số cọc. <i>(Ảnh chụp từ video c13, phút 2:20)</i></figcaption></figure>
+<p>Trong ETABS: <b class="menu">Display ▸ Reaction</b> (hoặc Support/Restraint Reactions), chọn tổ hợp <b>ULS1</b>, Plot Type: Arrows, chọn <b>Fz</b>, nhấn Apply/OK. Ảnh bài giảng cho phản lực tại BASE: 650,65; 815,4; 465,31; 415,71 kN. Đọc từng giá trị rồi chia cho $P_{tk}$.</p>
+<h3>2.4. Xuất tầng móng từ ETABS sang SAFE (thao tác)</h3>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c13_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c13_06m20s.jpg" loading="lazy" alt="Hộp thoại Save as khi xuất mô hình tầng móng sang tệp SAFE (*.F2K) để mở tiếp trong SAFE." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Save as khi xuất mô hình tầng móng sang tệp SAFE (*.F2K) để mở tiếp trong SAFE. <i>(Ảnh chụp từ video c13, phút 6:20)</i></figcaption></figure>
+<ol>
+<li>ETABS: <b class="menu">File ▸ Export ▸ SAFE (Export Story to SAFE)</b>; chọn tầng móng (tầng hầm, <b>không chọn Base</b>).</li>
+<li>Chọn tùy chọn chỉ xuất mặt bằng tầng đó cùng tải từ cột/vách/dầm đè xuống; tùy chọn xuất cả tầng bên dưới thì không dùng. Chọn hết các loại tải (với móng chọn hết tất cả). Đặt tên tệp, ví dụ "thiết kế móng cọc ép".</li>
+<li>SAFE 2016: <b class="menu">File ▸ Import ▸ SAFE .f2k</b>, chọn tệp vừa xuất.</li>
+<li>Kiểm tra: lực của tường xuống móng và xem đã đủ tải chưa.</li>
+<li>Nếu thiếu áp lực nước (chưa nhập ở ETABS) thì nhập ở SAFE: <b class="menu">Define ▸ Load Patterns</b> tạo pattern "ApLucNuoc" (Type: Other, Self Weight Multiplier = 0); chọn toàn bộ bản móng/sàn rồi <b class="menu">Assign ▸ Load Data ▸ Surface Loads</b>, gán $2{,}5\times10=25$ kN/m² theo chiều đẩy lên (ngược chiều trọng lực, giá trị nhập có dấu âm theo quy ước Gravity). Nhập ở ETABS thì hợp lý hơn nhưng ở SAFE vẫn được.</li>
+</ol>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<p>Tải sàn đã truyền về cột và dầm ở ETABS nên <b>không gán lại trong SAFE</b>; sàn móng chỉ chịu áp lực nước (và trọng lượng bản thân nếu tính).</p>
+</div>
+
+<h2>3. Khám phá: số cọc và phản lực</h2>
+<div data-widget="ch09_phan_luc_coc"  data-title="Chọn số cọc và kiểm tra phản lực" data-try="nhập N = 650 kN rồi đổi số cọc 1, 2, 3, 4, 6; xem số cọc tối thiểu và phản lực lớn nhất."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cột 408 kN và 650,65 kN</div>
+<p>Cọc 250 có $P_{tk}=350$ kN. Chọn số cọc cho hai cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$408/350=1{,}17$, nên 2 cọc. $650{,}65/350=1{,}86$, nên 2 cọc, mỗi cọc gánh khoảng $650{,}65/2=325{,}32$ kN, chưa kể trọng lượng đài và moment.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Các phản lực đọc từ ETABS</div>
+<p>Bốn cột có Fz (ULS1) là 650,65; 815,4; 465,31; 415,71 kN. Số cọc mỗi cột (cọc 350 kN)?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>650,65 kN: 1,86 nên 2 cọc; 815,40 kN: 2,33 nên 3 cọc; 465,31 kN: 1,33 nên 2 cọc; 415,71 kN: 1,19 nên 2 cọc. Tổng $2347{,}07$ kN cần ít nhất $7$ cọc nếu chia đều tuyệt đối, nhưng từng móng phải đủ riêng nên tổng thật là 9 cọc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cột 1150 kN và 2676 kN</div>
+<p>Chọn số cọc 250 ($P_{tk}=350$ kN) và kiểm tra phản lực trung bình.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cột 1150 kN: $1150/350=3{,}29$, chọn 4 cọc. Nếu thử 3 cọc: $1150/3=383{,}3$ kN, vượt 350 kN nên chưa đạt (bài giảng nói "3 hoặc 4 cọc", rồi kiểm tra lại).</p>
+<p>Cột 2676 kN: $2676/350=7{,}65$. Thử 7 cọc: $2676/7=382{,}3$ kN, vượt 350: chưa đạt. 8 cọc: $2676/8=334{,}5$ kN, đạt (chưa kể trọng lượng đài và moment).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Áp lực nước đẩy</div>
+<p>Tầng hầm sâu đến mực nước 2,5 m so với đáy móng. Tính áp lực đẩy nổi lên bản móng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$q=\gamma_w h=10\cdot2{,}5=25$ kN/m², hướng lên. Trong SAFE gán Surface Load pattern "ApLucNuoc" với giá trị $-25$ (theo quy ước Gravity) để ra lực đẩy lên.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chọn số cọc bằng phép chia chỉ là sơ bộ; sau khi bố trí phải kiểm tra từng đầu cọc trong SAFE ($P_i\le P_{tk}$).</li><li>Không chọn Base khi xuất sang SAFE; chọn tầng hầm hay tầng móng.</li><li>Phản lực chân cột là lực tập trung; nếu cọc không nằm đúng điểm đó, lực dồn về các điểm khác (xem bài 5).</li><li>Làm dư cọc là lãng phí lớn; làm thiếu thì phải xử lý lại rất tốn kém.</li><li>Đừng quên áp lực nước khi có tầng hầm: nhập một lần, kiểm tra tên Load Pattern.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Số cọc sơ bộ tính theo công thức</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $n=N\cdot P_{tk}$</label>
+<label><input type="radio" name="q1" value="b"> $n=N/P_{tk}$</label>
+<label><input type="radio" name="q1" value="c"> $n=P_{tk}/N$</label>
+<label><input type="radio" name="q1" value="d"> $n=N+P_{tk}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chia lực dọc cho tải thiết kế của một cọc rồi làm tròn lên.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi xuất từ ETABS sang SAFE, tầng được chọn là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> tầng hầm/tầng móng, không chọn Base</label>
+<label><input type="radio" name="q2" value="b"> tầng mái</label>
+<label><input type="radio" name="q2" value="c"> mọi tầng</label>
+<label><input type="radio" name="q2" value="d"> chỉ Base</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không chọn Base; xuất tầng hầm/tầng móng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao không gán lại tải sàn trong SAFE sau khi import?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> SAFE không có tải sàn</label>
+<label><input type="radio" name="q3" value="b"> Tải sàn đã truyền về cột/dầm ở ETABS</label>
+<label><input type="radio" name="q3" value="c"> Tải sàn không ảnh hưởng móng</label>
+<label><input type="radio" name="q3" value="d"> Vì cọc đủ chịu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sàn móng chỉ chịu áp lực nước; tải sàn đã nằm trong phản lực chân cột.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Móng 2 cọc chịu 650 kN, cọc 350 kN. Kết luận hợp lý là</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> đạt sơ bộ, cần kiểm tra thêm đài và moment</label>
+<label><input type="radio" name="q4" value="b"> chắc chắn đạt mọi điều kiện</label>
+<label><input type="radio" name="q4" value="c"> phải tăng lên 6 cọc</label>
+<label><input type="radio" name="q4" value="d"> bỏ đài</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi cọc khoảng 325 kN, đạt sơ bộ nhưng còn trọng lượng đài, moment.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Tính số cọc tối thiểu (làm tròn lên) cho cột $N=815{,}4$ kN, $P_{tk}=350$ kN.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$815{,}4/350=2{,}33$, làm tròn lên 3 cọc.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tính số cọc tối thiểu cho cột $N=2676$ kN, $P_{tk}=350$ kN.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$7{,}65$, làm tròn lên $8$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="25" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tầng hầm mực nước cao 2,5 m: áp lực nước (kN/m²) lên bản móng bằng bao nhiêu? ($\gamma_w=10$ kN/m³)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\cdot2{,}5=25$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="334.5" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nếu dùng 8 cọc cho cột 2676 kN thì lực trung bình mỗi cọc (kN) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2676/8=334{,}5$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$n\ge N/P_{tk}$; cọc 250 với $P_{tk}\approx350$ kN: 408 kN và 650 kN dùng 2 cọc, 1150 kN dùng 4 cọc, 2676 kN dùng 8 cọc.</li><li>Phản lực chân cột lấy trong ETABS (Display ▸ Reaction, ULS1, Fz).</li><li>File ▸ Export ▸ SAFE (tầng móng, không chọn Base), import f2k, kiểm tra tải tường; nhập áp lực nước 25 kN/m² bằng Load Pattern mới.</li><li>Bố trí thực tế rồi kiểm tra; tránh dư cọc vì chi phí.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

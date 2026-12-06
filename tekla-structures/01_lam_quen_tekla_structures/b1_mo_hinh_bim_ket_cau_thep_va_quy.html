@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình BIM kết cấu thép và quy trình làm việc · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch01_khung_bt01.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Làm quen Tekla Structures · Bài 1</div>
+<h1>Bài 1. Mô hình BIM kết cấu thép và quy trình làm việc <span class="en">(Steel BIM models and the Tekla workflow)</span></h1>
+<p class="lead">Một mô hình Tekla không chỉ là hình 3D đẹp mắt: từ cùng một mô hình, xưởng nhận được bản vẽ chế tạo, bảng khối lượng và mã số của từng cấu kiện. Bài này giới thiệu mô hình BIM kết cấu thép, quy trình làm việc trong Tekla Structures và bài tập xuyên suốt BT-01.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu mô hình BIM kết cấu thép chứa những thông tin gì và vì sao bản vẽ, báo cáo được "sinh" từ mô hình.</li><li>Phân biệt part (phần tử rời), assembly (cấu kiện hàn tại xưởng) và component (liên kết tự động).</li><li>Nắm quy trình: mô hình → lưới → cột dầm → liên kết → kiểm tra va chạm → đánh số → báo cáo → bản vẽ.</li><li>Đọc số liệu bài tập BT-01 và ước tính khối lượng thép từ tiết diện.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một xưởng kết cấu thép nhận hồ sơ khung nhà hai tầng. Họ cần biết: có bao nhiêu cột, mỗi cột dài bao nhiêu, gồm những bản mã nào, khoan lỗ ở đâu, tổng cộng bao nhiêu tấn thép. Nếu vẽ bằng CAD, mỗi lần dời một trục, người triển khai phải sửa hàng chục bản vẽ và đếm lại khối lượng. Với Tekla Structures, ta sửa <i>một</i> mô hình; bản vẽ và bảng khối lượng cập nhật theo.</p>
+<p>Câu hỏi gợi mở: <i>nếu bản vẽ và bảng khối lượng đều lấy từ mô hình, thì một sai sót trong mô hình (ví dụ cột cao sai 3 m) sẽ ảnh hưởng tới những đâu?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Mô hình BIM kết cấu thép</div>
+<p><b>Mô hình thông tin công trình</b> <span class="en">(Building Information Modeling, BIM)</span> là mô hình 3D mà mỗi đối tượng mang thông tin: tiết diện (profile), vật liệu, cao độ, tên, mã số, liên kết, bu lông, đường hàn… <b>Tekla Structures</b> <span class="en">(Tekla Structures)</span> (của Trimble) là phần mềm BIM chuyên cho triển khai chi tiết kết cấu (<b>chi tiết hóa</b> <span class="en">(detailing)</span>): dựng mô hình chính xác tới từng bản mã, lỗ bu lông, rồi xuất bản vẽ chế tạo (shop drawing) và báo cáo.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Part, Assembly, Component</div>
+<ul>
+<li><b>Part</b> <span class="en">(part)</span> (phần tử rời): một thanh hoặc một tấm — thân cột H300, một bản mã, một sườn.</li>
+<li><b>Assembly</b> <span class="en">(assembly)</span> (cấu kiện tổ hợp): các part <b>hàn với nhau tại xưởng</b> thành một khối vận chuyển ra công trường, ví dụ cột = thân H300 + bản đế + sườn. Xưởng và đội lắp dựng làm việc theo mã assembly (SC-1, SB-2…). Với bê tông đúc sẵn, khái niệm tương ứng là <b>cast unit</b> <span class="en">(cast unit)</span>.</li>
+<li><b>Component</b> <span class="en">(component)</span> (thành phần tự động): liên kết hoặc chi tiết do Tekla tạo theo tham số — chân cột 1042, liên kết dầm–cột 144… — lấy trong <b>Component catalog</b> <span class="en">(Applications & components)</span> (<kbd>Ctrl</kbd>+<kbd>F</kbd>). Sửa thông số là liên kết tự dựng lại.</li>
+</ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Nguyên tắc "một mô hình, nhiều sản phẩm"</div>
+<p>Bản vẽ, báo cáo, mã số đều <b>lấy từ mô hình</b> và liên kết với mô hình. Muốn đổi bản vẽ thì sửa mô hình rồi cập nhật bản vẽ, không vẽ đè bằng tay. Vì vậy mô hình phải đúng trước khi làm bản vẽ.</p>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b1_khung3d_bt01.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch01/b1_khung3d_bt01.jpg" alt="Mô hình khung thép BT-01 trong Tekla: cột (tím và đỏ theo Class) và dầm (xanh lá) dựng trên lưới A–B–C × 1–2–3, hai tầng cao độ ±0.00, +3.00, +6.00. Một dầm đang được chọn (viền vàng). Đây là hình 3D mà từ đó bản vẽ và báo cáo được sinh ra." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mô hình khung thép BT-01 trong Tekla: cột (tím và đỏ theo Class) và dầm (xanh lá) dựng trên lưới A–B–C × 1–2–3, hai tầng cao độ ±0.00, +3.00, +6.00. Một dầm đang được chọn (viền vàng). Đây là hình 3D mà từ đó bản vẽ và báo cáo được sinh ra. <span style="opacity:.75">(Ảnh: video buổi 2, khóa RDS04)</span></figcaption></figure>
+
+<h3>Quy trình làm việc với một công trình thép</h3>
+<p>Theo trình tự của khóa học, mô hình được hoàn thiện theo các bước dưới đây. Dựng <b>kết cấu thép trước, kết cấu bê tông sau</b>; phần bản vẽ được mong đợi nhất nhưng làm cuối cùng, và rất nhanh nếu mô hình đã chuẩn.</p>
+<table>
+<tr><th>Bước</th><th>Việc làm</th><th>Lệnh chính trong Tekla</th><th>Chương</th></tr>
+<tr><td>1</td><td>Tạo mô hình, chọn môi trường se_asia</td><td><b class="menu">File ▸ New</b></td><td>1</td></tr>
+<tr><td>2</td><td>Lưới trục, cao độ, khung nhìn</td><td>Grid, <b class="menu">View ▸ New view</b></td><td>2</td></tr>
+<tr><td>3</td><td>Dựng cột, dầm, kèo, xà gồ</td><td><b class="menu">Steel ▸ Column</b>, <b class="menu">Steel ▸ Beam</b></td><td>3, 6</td></tr>
+<tr><td>4</td><td>Liên kết (chân cột, dầm–cột, dầm–dầm)</td><td>Component catalog <kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>4, 5</td></tr>
+<tr><td>5</td><td>Kiểm tra va chạm, lọc chọn</td><td>Clash check manager, Select filter</td><td>5</td></tr>
+<tr><td>6</td><td>Đánh số cấu kiện</td><td><b class="menu">Drawings &amp; reports ▸ Numbering</b></td><td>7</td></tr>
+<tr><td>7</td><td>Báo cáo khối lượng</td><td><b class="menu">Drawings &amp; reports ▸ Create report</b></td><td>7</td></tr>
+<tr><td>8</td><td>Bản vẽ GA, assembly, single part; in PDF, xuất DWG</td><td><b class="menu">Drawings &amp; reports ▸ Create drawing</b></td><td>8, 9</td></tr>
+</table>
+<p>Bước 6 phải làm trước bước 7 và 8: chưa đánh số thì cột "Assembly position" trong báo cáo hiện dấu <b>?</b> và bản vẽ không có mã cấu kiện.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b1_lien_ket_cot_dam.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch01/b1_lien_ket_cot_dam.jpg" alt="Liên kết dầm–cột tạo bằng component: bản mã, bu lông (màu cam) và các đường &quot;nón&quot; xanh báo vị trí gắn liên kết; bên phải là bảng Applications & components để chọn component (trong video giảng viên đang tìm component số 185)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Liên kết dầm–cột tạo bằng component: bản mã, bu lông (màu cam) và các đường "nón" xanh báo vị trí gắn liên kết; bên phải là bảng Applications & components để chọn component (trong video giảng viên đang tìm component số 185). <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b1_clash_manager.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch01/b1_clash_manager.jpg" alt="Hộp thoại Clash Check Manager sau khi chạy kiểm tra va chạm: danh sách 4 va chạm (cột Flag, Number, Type = Clash, Object ID, Assembly ID, Object Name = PLATE). Bấm vào một dòng thì Tekla phóng to tới chỗ va chạm trong mô hình." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Clash Check Manager sau khi chạy kiểm tra va chạm: danh sách 4 va chạm (cột Flag, Number, Type = Clash, Object ID, Assembly ID, Object Name = PLATE). Bấm vào một dòng thì Tekla phóng to tới chỗ va chạm trong mô hình. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+
+<h3>Bài tập xuyên suốt BT-01</h3>
+<p>Khung thép định hình 2 tầng (mô hình mẫu "NHA THEP DINH HINH", môi trường se_asia). Số liệu chính:</p>
+<table>
+<tr><th>Hạng mục</th><th>Số liệu</th></tr>
+<tr><td>Lưới trục</td><td>X: A, B, C cách nhau 3000 · Y: 1, 2, 3 cách nhau 3000 · Z: ±0.00, +3.00, +6.00</td></tr>
+<tr><td>Phần cao 6 m</td><td>Chỉ nửa A–B có sàn +6.00; nửa B–C cao 3 m</td></tr>
+<tr><td>Cột trục 1 và 3</td><td>H-300X150X6.5X9, SS400 (prefix part H300-, assembly SC-)</td></tr>
+<tr><td>Cột trục 2</td><td>H-350X175X7X11, SS400 (H350-, SC-)</td></tr>
+<tr><td>Dầm</td><td>H-250X125X6X9, SS400 (H250-, SB-); dầm chính theo trục, dầm phụ chia ô 1500</td></tr>
+<tr><td>Chân cột</td><td>Bản đế PL-180X360X16 (H300), PL-255X410X16 (H350), 4 lỗ Ø26</td></tr>
+<tr><td>Móng (bê tông C40)</td><td>F-1 1000×1000 cao 400, đáy −1.000; cổ cột C-1 250×400, C-2 300×450; dầm móng B-1 250×400</td></tr>
+<tr><td>Kết quả đánh số mẫu</td><td>180 part, 43 assembly (SC-1…9, SB-1…13)</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Đơn trọng thép hình H</div>
+<p>Với tiết diện H cao $h$, rộng cánh $b$, dày bụng $t_w$, dày cánh $t_f$ (mm):</p>
+<p>$$A = 2\,b\,t_f + (h - 2t_f)\,t_w \quad(\text{mm}^2), \qquad g = A \cdot 7850 \cdot 10^{-6} \quad(\text{kg/m}).$$</p>
+<p>Khối lượng một thanh $= g \times L$ ($L$ tính bằng m). Tekla dùng chính dữ liệu tiết diện này khi lập báo cáo.</p>
+</div>
+
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b1_nha_cn_3d.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch01/b1_nha_cn_3d.jpg" alt="Cùng quy trình áp dụng cho công trình lớn: mô hình nhà công nghiệp nhịp lớn (nhiều khung X1–X12) trong video giảng viên, cho thấy một mô hình Tekla có thể gồm hàng nghìn part." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Cùng quy trình áp dụng cho công trình lớn: mô hình nhà công nghiệp nhịp lớn (nhiều khung X1–X12) trong video giảng viên, cho thấy một mô hình Tekla có thể gồm hàng nghìn part. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+
+<h2>3. Khám phá: dựng BT-01 theo từng giai đoạn</h2>
+<div data-widget="ch01_khung_bt01"  data-title="Khung BT-01 qua 4 giai đoạn của quy trình" data-try="kéo thanh &quot;Giai đoạn&quot; hoặc bấm 1 Lưới → 2 Cột dầm → 3 Liên kết → 4 Đánh số và xem bảng số đo thay đổi; gõ bước lưới 4000 hoặc cao độ tầng 2 là 7000 rồi Enter để thấy khối lượng tăng; xoay mô hình kiểm tra cột đứng, bụng cột H nằm theo phương X."></div>
+<p>Quan sát: ở giai đoạn 4, cột cùng tiết diện, cùng chiều dài, cùng chi tiết nhận <b>cùng một mark</b> (ví dụ bốn cột H300 cao 6 m đều là SC-1). Widget so sánh đơn giản theo tiết diện + chiều dài + kiểu liên kết; trong mô hình thật, các cột còn khác nhau ở bản mã đầu cột, lỗ bu lông nên Tekla cho ra SC-1…SC-9 (Chương 7).</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đọc bản vẽ BT-01 và đếm cột</div>
+<p>Từ mặt bằng BT-01, cho biết số cột mỗi loại và chiều cao từng cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Lưới 3 × 3 nên có $3 \times 3 = 9$ vị trí cột.</li>
+<li>Trục 1 và trục 3: cột H300 → $2 \times 3 = 6$ cột. Trục 2: cột H350 → 3 cột.</li>
+<li>Sàn +6.00 chỉ có ở nửa A–B, nên cột trục A và B cao 6000 (6 cột), cột trục C cao 3000 (3 cột).</li>
+</ol><p>Kết quả: 6 cột H300 (4 cột cao 6 m, 2 cột cao 3 m), 3 cột H350 (2 cột 6 m, 1 cột 3 m). Ở giai đoạn 2 của widget, dòng "Số cột" hiện đúng 9 (H300: 6, H350: 3).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tính đơn trọng cột H-300X150X6.5X9</div>
+<p>Tính diện tích tiết diện và khối lượng 1 m dài.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = 2 \cdot 150 \cdot 9 + (300 - 2\cdot 9)\cdot 6{,}5 = 2700 + 1833 = 4533$ mm².</p>
+<p>$g = 4533 \cdot 7850 \cdot 10^{-6} \approx 35,58$ kg/m. Một cột cao 6 m nặng khoảng $213,5$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Ước tính khối lượng thép khung BT-01</div>
+<p>Dùng chiều dài tim trục, tính khối lượng cột, dầm và tổng (chưa kể liên kết).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Cột H300: $4 \times 6 + 2 \times 3 = 30$ m → $30 \times 35,58 \approx 1067{,}5$ kg.</li>
+<li>Cột H350: $2 \times 6 + 1 \times 3 = 15$ m → $15 \times 48,25 \approx 723{,}7$ kg. Tổng cột ≈ $1791,2$ kg.</li>
+<li>Dầm H250 (mô hình đơn giản hóa của widget: 24 đoạn, mỗi đoạn 3 m) = 72 m → $72 \times 28,59 \approx 2058,5$ kg.</li>
+</ol><p>Cột và dầm ≈ $3849,7$ kg. Ở giai đoạn 3, widget cộng thêm 9 bản đế và 18 bản mã ≈ $139,7$ kg, tổng ≈ $3989,3$ kg ≈ 3,99 tấn. Báo cáo Tekla thật cho số nhỏ hơn một chút vì dầm đã được cắt ngắn tại nút liên kết.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Sắp xếp quy trình cho BT-01</div>
+<p>Một bạn định làm bản vẽ GA ngay sau khi dựng xong cột dầm. Hãy chỉ ra thứ tự đúng và giải thích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thứ tự đúng: lưới → cột dầm → <b>liên kết</b> (chân cột 1042, dầm–cột 144/187, dầm–dầm 185) → <b>kiểm tra va chạm</b> → <b>đánh số</b> → báo cáo → bản vẽ. Nếu làm bản vẽ trước: chưa có liên kết nên bản vẽ thiếu bản mã, lỗ bu lông; chưa đánh số nên không có mark SC-, SB-; mỗi lần thêm liên kết lại phải cập nhật bản vẽ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Part hay assembly?</div>
+<p>Cột trục A1 gồm thân H300, bản đế PL-180X360X16 và 2 sườn hàn tại xưởng. Có bao nhiêu part, bao nhiêu assembly?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thân cột, bản đế và 2 sườn là $1 + 1 + 2 = 4$ part. Chúng hàn với nhau tại xưởng thành <b>1 assembly</b>; thân cột là <b>cấu kiện chính</b> <span class="en">(main part)</span> của assembly. Bu lông neo không thuộc assembly vì lắp ở công trường. Sau khi đánh số, assembly mang mark SC-…, còn từng part mang mark riêng (H300-…, P…, S…).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Làm bản vẽ khi mô hình chưa xong là lỗi phổ biến: mọi thay đổi sau đó đều phải cập nhật bản vẽ. Hoàn thiện mô hình → kiểm tra va chạm → đánh số rồi mới ra bản vẽ.</li>
+<li>Báo cáo khối lượng có dấu "?" ở cột mark là do <b>chưa đánh số</b>.</li>
+<li>Va chạm (hai bản mã đè nhau) thì ngoài công trường <b>không lắp được</b>; luôn chạy Clash check trước khi đánh số.</li>
+<li>Không dựng thiếu: dầm phụ, dốc, cầu thang… phải có trong mô hình thì mới có trong báo cáo và bản vẽ.</li>
+<li>Phần mềm 3D có nhiều dữ liệu, không thực hành sẽ nhanh quên: học đến đâu làm bài tập đến đó, 1–2 giờ mỗi ngày; sau khoảng 7–8 buổi có thể dựng trọn một công trình như mô hình mẫu.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong Tekla, "assembly" là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Một tấm thép rời</label>
+<label><input type="radio" name="q1" value="b"> Nhóm các part hàn với nhau tại xưởng thành một cấu kiện</label>
+<label><input type="radio" name="q1" value="c"> Một liên kết lấy từ Component catalog</label>
+<label><input type="radio" name="q1" value="d"> Một bản vẽ chế tạo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Assembly = các part hàn tại xưởng, vận chuyển như một khối (ví dụ cột + bản đế + sườn).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phím tắt mở Component catalog (Applications &amp; components) là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <kbd>Ctrl</kbd>+<kbd>F</kbd></label>
+<label><input type="radio" name="q2" value="b"> <kbd>Ctrl</kbd>+<kbd>P</kbd></label>
+<label><input type="radio" name="q2" value="c"> <kbd>Ctrl</kbd>+<kbd>S</kbd></label>
+<label><input type="radio" name="q2" value="d"> <kbd>Ctrl</kbd>+<kbd>L</kbd></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ctrl+F mở thư viện liên kết, cũng dùng để tìm công cụ PEB.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao phải đánh số trước khi xuất báo cáo khối lượng?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Vì Tekla không cho mở hộp thoại Report</label>
+<label><input type="radio" name="q3" value="b"> Vì chưa đánh số thì cột mark hiện "?" và không gom được cấu kiện giống nhau</label>
+<label><input type="radio" name="q3" value="c"> Vì đánh số làm giảm khối lượng</label>
+<label><input type="radio" name="q3" value="d"> Vì báo cáo chỉ xuất được khi đã có bản vẽ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mark (SC-1, SB-2…) sinh ra khi đánh số; trước đó cột position để "?".</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Thứ tự nào đúng với quy trình của khóa học?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Bản vẽ → liên kết → đánh số</label>
+<label><input type="radio" name="q4" value="b"> Cột dầm → liên kết → kiểm tra va chạm → đánh số → báo cáo, bản vẽ</label>
+<label><input type="radio" name="q4" value="c"> Đánh số → cột dầm → liên kết</label>
+<label><input type="radio" name="q4" value="d"> Liên kết → lưới → cột dầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mô hình phải hoàn chỉnh và sạch va chạm trước khi đánh số và ra bản vẽ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="28.59" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tính đơn trọng (kg/m) của dầm H-250X125X6X9. Làm tròn 2 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A = 2\cdot125\cdot9 + (250-18)\cdot6 = 2250 + 1392 = 3642$ mm²; $g = 3642\cdot7850\cdot10^{-6} \approx 28,59$ kg/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="289.48" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Một cột H-350X175X7X11 cao 6 m nặng bao nhiêu kg? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A = 2\cdot175\cdot11 + (350-22)\cdot7 = 3850 + 2296 = 6146$ mm², $g \approx 48,25$ kg/m; $6 \times 48,25 \approx 289,48$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2058.46" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Theo mô hình đơn giản của widget, BT-01 có 24 đoạn dầm H250 dài 3 m. Tổng khối lượng dầm là bao nhiêu kg? (làm tròn đến 0,1 kg)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tổng chiều dài $24 \times 3 = 72$ m; $72 \times 28,5897 \approx 2058,5$ kg.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cột SC-1 gồm thân cột, bản đế và 4 sườn hàn tại xưởng; chân cột bắt 4 bu lông neo ở công trường. Số part thuộc assembly SC-1 là:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> 5</label>
+<label><input type="radio" name="q8" value="b"> 6</label>
+<label><input type="radio" name="q8" value="c"> 9</label>
+<label><input type="radio" name="q8" value="d"> 10</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thân + bản đế + 4 sườn = 6 part; bu lông neo không thuộc assembly hàn xưởng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mô hình Tekla là mô hình BIM: mỗi đối tượng mang tiết diện, vật liệu, tên, mã số; bản vẽ và báo cáo được sinh từ mô hình.</li><li>Part là phần tử rời; assembly là các part hàn tại xưởng; component là liên kết tham số lấy từ Component catalog (Ctrl+F).</li><li>Quy trình: mô hình → lưới → cột dầm → liên kết → kiểm tra va chạm → đánh số → báo cáo → bản vẽ.</li><li>Đơn trọng thép H: $A = 2bt_f + (h-2t_f)t_w$, $g = Acdot7850cdot10^{-6}$ kg/m; H300 ≈ 35,58 kg/m, H350 ≈ 48,25 kg/m, H250 ≈ 28,59 kg/m.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

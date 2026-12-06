@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải trọng và áp lực nước đẩy nổi · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch10_ap_luc_nuoc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Sàn tầng hầm · Bài 1</div>
+<h1>Bài 1. Tải trọng và áp lực nước đẩy nổi <span class="en">(Loads and uplift water pressure)</span></h1>
+<p class="lead">Sàn tầng hầm nằm dưới đất: cách tính giống sàn thường, nhưng mực nước ngầm đẩy ngược từ dưới lên và có thể làm sàn "nổi" như một chiếc thuyền. Bài này xác định tải trọng và hai trường hợp tính.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu hai nhóm dữ liệu đầu vào của sàn hầm (tải trọng và bố trí thép) và giá trị tải SDL, hoạt tải xe của khóa.</li><li>Tính áp lực nước đẩy nổi $p = \gamma_w h$ và gán dấu âm (hướng lên).</li><li>Phân biệt hai trường hợp: không có nước (tải đứng) và có nước (moment đảo chiều), rồi chỉ ra trường hợp nguy hiểm.</li><li>Viết tổ hợp $1{,}2DL+1{,}2LL$ và $0{,}9DL+1{,}2P_{nuoc}$, giải thích vì sao giảm tĩnh tải và bỏ xe.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một bể bơi hay một bể nước ngầm được đổ xong nhưng chưa đổ nước vào. Gặp một trận mưa dài, mực nước ngầm dâng lên và cả cái bể bị đẩy trồi khỏi mặt đất. Không có gì đè lên nó, nên nước thắng. Sàn tầng hầm của nhà phố nằm dưới mực nước ngầm cũng có nguy cơ tương tự, nhất là lúc công trình mới xây từ hầm lên, tải đứng còn rất nhỏ.</p>
+<p>Câu hỏi: khi nào sàn hầm chịu bất lợi nhất, và ta phải tính cho trường hợp nào?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Sàn hầm khác sàn thường ở đâu</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Sàn tầng hầm</div>
+<p><b>Sàn tầng hầm</b> <span class="en">(basement slab)</span> là sàn nằm sát hoặc dưới mặt đất, tựa lên các cột. Sàn thường "treo" lơ lửng trên cao, chỉ chịu tải hướng xuống. Sàn hầm tính <b>như sàn treo</b> (cột là gối, dải sàn là dầm) nhưng <b>phải kể thêm áp lực nước ngầm đẩy ngược lên</b>.</p>
+</div>
+<p>Ở sơ đồ tính, tải đứng (trọng lượng bản thân, hoàn thiện, hoạt tải xe) hướng xuống; áp lực nước hướng lên. Phía dưới sàn không có cột, nước đẩy thẳng vào đáy sàn; cột đóng vai trò gối tựa và chuyển lực xuống móng. Vì thế mọi phần mềm, bảng tính của sàn thường đều dùng lại được.</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c16_00m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c16_00m20s.jpg" loading="lazy" alt="Giảng viên liệt kê nhóm tải tác dụng lên móng bè tầng hầm: tải trọng sàn (SDL) và xe." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Giảng viên liệt kê nhóm tải tác dụng lên móng bè tầng hầm: tải trọng sàn (SDL) và xe. <i>(Ảnh chụp từ video c16, phút 0:20)</i></figcaption></figure>
+<h3>2.2 Hai nhóm dữ liệu đầu vào</h3>
+<p>Muốn tính sàn hầm cần đủ hai nhóm: (1) <b>tải trọng</b> (tĩnh tải hoàn thiện SDL, hoạt tải xe LL, đã tính ở các chương trước) và (2) <b>bố trí thép</b> (kết quả cuối của bài 3). Giá trị dùng trong khóa:</p>
+<table>
+<tr><th>Tải</th><th>Giá trị</th><th>Nguồn / ghi chú</th></tr>
+<tr><td>Bản thân sàn dày 150 mm</td><td>$3{,}75$ kN/m²</td><td>$25\times0{,}15$ (BTCT $25$ kN/m³)</td></tr>
+<tr><td>Hoàn thiện SDL</td><td>$2$ kN/m²</td><td>Khóa lấy tròn 2; bảng tính cấu tạo sàn hầm cho 233 kG/m² = 2,33 kN/m²</td></tr>
+<tr><td>Hoạt tải xe LL</td><td>$5$ kN/m²</td><td>Gara: 500 kG/m² (dài hạn 180 + ngắn hạn 320)</td></tr>
+<tr><td>Áp lực nước $P_{nuoc}$</td><td>$-25$ kN/m²</td><td>$\gamma_w h = 10\times2{,}5$, dấu âm vì hướng lên</td></tr>
+</table>
+<p>Cấu tạo lớp hoàn thiện sàn hầm (kG/m² = chiều dày mm × $\gamma$ kG/m³ × 0,001): gạch ceramic $10\times2000 = 20$; vữa $35\times1800 = 63$; bê tông đá $50\times1600 = 80$; cát $50\times1400 = 70$; tổng 233 kG/m² (khoảng 2,3 kN/m², đổi 1 kG ≈ 0,01 kN). Chiều dày sàn hầm dùng 150 mm (140 mm cũng được).</p>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c16_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c16_02m20s.jpg" loading="lazy" alt="Sơ đồ tải: lực đứng từ cột và tường đi xuống, áp lực nước đẩy lên và phản lực nền đi lên dưới tấm móng." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Sơ đồ tải: lực đứng từ cột và tường đi xuống, áp lực nước đẩy lên và phản lực nền đi lên dưới tấm móng. <i>(Ảnh chụp từ video c16, phút 2:20)</i></figcaption></figure>
+<h3>2.3 Áp lực nước đẩy nổi</h3>
+<div class="box dinh-ly">
+<div class="box-title">Áp lực thủy tĩnh lên đáy sàn</div>
+<p>$$p = \gamma_w \cdot h_w,\qquad \gamma_w = 10\ \text{kN/m}^3$$</p><p>$h_w$ là chiều cao cột nước từ đáy sàn lên mực nước ngầm thiết kế. Với $h_w = 2{,}5$ m: $p = 10\times2{,}5 = 25$ kN/m². Khi nhập phần mềm, vì áp lực hướng lên (ngược chiều trọng lực) nên nhập <b>giá trị âm</b>: $-25$ kN/m².</p>
+</div>
+<p>Áp lực này đều trên toàn đáy sàn và lớn hơn nhiều so với tải đứng thông thường: trọng lượng sàn chỉ 3,75 kN/m², bằng khoảng 15 % áp lực nước.</p>
+
+<h3>2.4 Hai trường hợp tải (hai "case")</h3>
+<table>
+<tr><th></th><th>Trường hợp 1: không có nước</th><th>Trường hợp 2: có áp lực nước</th></tr>
+<tr><td>Tải</td><td>Chỉ tải đứng: DL, SDL, LL xe</td><td>Bản thân sàn + áp lực nước đẩy lên</td></tr>
+<tr><td>Tổ hợp</td><td>$1{,}2\,DL + 1{,}2\,LL$</td><td>$0{,}9\,DL + 1{,}2\,P_{nuoc}$ (DL chỉ lấy bản thân bê tông)</td></tr>
+<tr><td>Thớ căng</td><td>Thớ trên tại gối cột, thớ dưới giữa nhịp (như sàn thường)</td><td>Đảo chiều: thớ dưới tại gối, thớ trên giữa nhịp</td></tr>
+<tr><td>Hệ quả thép</td><td>Thép trên ở gối, thép dưới ở nhịp</td><td>Cần thép cả hai lớp trên và dưới</td></tr>
+</table>
+<p>Vì hai trường hợp cho moment ngược dấu nên <b>sàn hầm luôn bố trí hai lớp thép (trên và dưới)</b>; chi tiết ở bài 3.</p>
+
+<h3>2.5 Trường hợp nguy hiểm</h3>
+<p>Nguy hiểm đúng nghĩa là lúc nước đẩy lên mạnh nhất mà tải đè xuống yếu nhất:</p>
+<ul>
+<li><b>Không có xe đậu</b>: hoạt tải xe đè xuống làm bớt áp lực nước; khi xe không có (hoặc chưa có) thì sàn dễ bị đẩy nổi, nên coi hoạt tải xe bằng 0.</li>
+<li><b>Chỉ còn bê tông và (có thể) SDL</b>: giảm bớt tĩnh tải. Khóa bỏ luôn SDL vì giai đoạn thi công mặt sàn chưa hoàn thiện, chỉ giữ trọng lượng bản thân bê tông.</li>
+<li><b>Giai đoạn thi công</b>: công trình mới xây từ hầm lên mặt đất, tải đứng của các tầng trên còn nhỏ trong khi áp lực nước đã đầy đủ.</li>
+<li><b>Áp lực nước coi như hoạt tải</b> với hệ số $1{,}2$.</li>
+</ul>
+<p>Hệ số của tĩnh tải trong trường hợp này <b>tiêu chuẩn không quy định, kỹ sư tự quyết định</b>. Giảng viên chọn $0{,}9$ (tổ hợp $0{,}9\,DL + 1{,}2\,P_{nuoc}$, thiên về nguy hiểm vì giảm tải đè). Có thể lấy $1{,}1\,DL$ nếu muốn sát thực tế hơn, nhưng như vậy không còn kể trường hợp công trình chưa xây xong, nên kém an toàn hơn. Cần ghi nhớ điểm này.</p>
+<div class="box luu-y">
+<div class="box-title">💡 Kinh nghiệm</div>
+<p>Chọn $0{,}9\,DL$ và bỏ SDL cho moment lớn nhất và là cách thiết kế của khóa. Phiên bản "1,1 DL" chỉ nên dùng nếu chắc chắn đã xét giai đoạn thi công ở chỗ khác.</p>
+</div>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c16_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c16_06m20s.jpg" loading="lazy" alt="Hình vẽ tay các tổ hợp tải của móng bè (hệ số tổ hợp viết bên dưới các biểu đồ moment)." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hình vẽ tay các tổ hợp tải của móng bè (hệ số tổ hợp viết bên dưới các biểu đồ moment). <i>(Ảnh chụp từ video c16, phút 6:20)</i></figcaption></figure>
+<h3>2.6 Hiện tượng bể nổi và kiểm tra chống nổi</h3>
+<p><b>Đẩy nổi</b> <span class="en">(uplift / flotation)</span> là hiện tượng kết cấu chìm trong nước ngầm bị nâng lên khi lực đẩy lớn hơn tải đè. Ví dụ điển hình: hồ bơi, bể nước ngầm, bể chứa chưa đổ nước. Hệ số chống nổi tổng thể:</p>
+$$K = \dfrac{\sum G}{\gamma_w h_w A}$$
+<p>trong đó $\sum G$ là tải thường xuyên đè lên (bản thân kết cấu, hoàn thiện, công trình phía trên); thường yêu cầu $K \ge 1{,}05\text{–}1{,}1$ (con số tham khảo, theo yêu cầu thiết kế). Khi $K < 1$ phải tăng tải đè (tăng chiều dày, đổ bê tông đối trọng) hoặc neo sàn vào cột và móng chịu kéo.</p>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch10_ap_luc_nuoc"  data-title="Nước đẩy nổi và hai tổ hợp" data-try="đặt cột nước 2,5 m rồi bật/tắt &quot;Có xe đậu&quot; và &quot;Đã hoàn thiện&quot;; tăng tải thường xuyên của công trình phía trên đến khi K vượt 1,05; đổi hệ số tĩnh tải 0,9 sang 1,1 và so tổ hợp 2."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Áp lực nước</div>
+<p>Mực nước ngầm cao hơn đáy sàn hầm $2{,}5$ m. Tính $p$ và so với trường hợp nước dâng $3{,}2$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$p = 10\times2{,}5 = 25{,}0$ kN/m²; khi $h_w = 3{,}2$ m: $p = 10\times3{,}2 = 32{,}0$ kN/m². Nhập vào SAFE: $-25$ (hướng lên).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tổ hợp 1 (không nước)</div>
+<p>Sàn hầm dày 150 mm; $SDL = 2$ kN/m², $LL = 5$ kN/m². Tính tải tổ hợp $1{,}2DL+1{,}2LL$. Nếu dùng SDL theo cấu tạo 233 kG/m² thì kết quả là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$DL$ gồm bản thân $25\times0{,}15 = 3{,}75$ và SDL $2$: $1{,}2(3{,}75+2)+1{,}2\times5 = 12{,}900$ kN/m² (hướng xuống).</p><p>Dùng $SDL = 2{,}33$: $1{,}2(3{,}75+2{,}33)+6 = 13{,}296$ kN/m². Chênh lệch nhỏ, nên khóa làm tròn SDL = 2.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tổ hợp 2 (có nước)</div>
+<p>Cùng sàn, $h_w = 2{,}5$ m. Tính tải ròng của tổ hợp $0{,}9DL + 1{,}2P_{nuoc}$ (DL chỉ gồm bản thân), và so với $1{,}1DL$ và với trường hợp giữ cả SDL.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$0{,}9\times3{,}75 - 1{,}2\times25 = -26{,}625$ kN/m², tức 26,625 kN/m² hướng lên.</p><p>Với $1{,}1DL$: $1{,}1\times3{,}75 - 30 = -25{,}875$ (đẩy lên 25,875); nếu giữ SDL: $0{,}9(3{,}75+2) - 30 = -24{,}825$ (đẩy lên 24,825). Cách của khóa cho tải đẩy lên lớn nhất, nghĩa là nguy hiểm nhất.</p><p>So sánh độ lớn: tổ hợp 2 đẩy lên 26,6 kN/m² gấp 2,1 lần tổ hợp 1 đè xuống 12,9 kN/m². Nước mới là tải quyết định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chống nổi tổng thể</div>
+<p>Cột nước $2{,}5$ m. (a) Chỉ có bản thân sàn 150 mm: $K$? Bê tông phải dày bao nhiêu để tự cân nước? (b) Sàn đã hoàn thiện, cộng tải thường xuyên của công trình phía trên $35$ kN/m²: $K$?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $K = 3{,}75/25 = 0{,}15 \ll 1$: nổi. Muốn $K=1$ cần $h = 25/25 = 1{,}0$ m, và với $K = 1{,}1$ cần 1100 mm. Vì vậy sàn không thể tự chống nổi: phải neo vào cột/móng.</p><p>(b) $K = (3{,}75+2+35)/25 = 1{,}63$: đạt sau khi công trình xây xong; nhưng ở giai đoạn thi công (chưa có phần trên) $K = 0{,}23$ vẫn nhỏ hơn 1, nên phải hạ nước ngầm (bơm) cho đến khi tải đủ.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quên nhập dấu âm cho áp lực nước, làm nước ép sàn xuống thay vì đẩy lên.</li><li>Dùng hoạt tải xe trong tổ hợp có nước: xe có thể vắng, nên tổ hợp nguy hiểm không kể xe.</li><li>Giữ lại SDL trong tổ hợp 2: làm moment nhỏ hơn thực tế khi thi công.</li><li>Nhập hệ số lạ (như $1{,}08$) thay vì đúng $1{,}2$ cho tổ hợp 1.</li><li>Cho rằng hồ bơi, bể ngầm chỉ nổi khi đầy nước: thực tế chúng nổi khi <b>chưa có nước bên trong</b>.</li></ul>
+</div>
+<div class="box luu-y">
+<div class="box-title">💡 Kinh nghiệm</div>
+<p>Mực nước ngầm lấy theo báo cáo khảo sát địa chất (mực cao nhất trong năm). Sàn hầm nhà phố đã có tải xe và công trình phía trên thì ổn; nguy hiểm nhất là thi công.</p>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Sàn tầng hầm khác sàn thường chủ yếu ở điểm nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Chịu thêm áp lực nước đẩy ngược lên</label>
+<label><input type="radio" name="q1" value="b"> Không có cột làm gối</label>
+<label><input type="radio" name="q1" value="c"> Không có tải trọng bản thân</label>
+<label><input type="radio" name="q1" value="d"> Chỉ chịu tải ngang</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cách tính như sàn treo nhưng kể thêm áp lực nước ngầm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hai nhóm dữ liệu đầu vào để tính sàn hầm là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Gió và động đất</label>
+<label><input type="radio" name="q2" value="b"> Địa chất và cọc</label>
+<label><input type="radio" name="q2" value="c"> Tải trọng và bố trí thép</label>
+<label><input type="radio" name="q2" value="d"> Cột và dầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải (SDL, LL xe) và thép.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="25" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Áp lực nước đẩy nổi khi $\gamma_w = 10$ kN/m³ và $h_w = 2{,}5$ m (kN/m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$p = 10\times2{,}5 = 25$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Trường hợp nào nguy hiểm nhất đối với sàn hầm?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Có xe đậu đầy</label>
+<label><input type="radio" name="q4" value="b"> Không xe đậu, chỉ còn bê tông và áp lực nước</label>
+<label><input type="radio" name="q4" value="c"> Nước ngầm thấp</label>
+<label><input type="radio" name="q4" value="d"> Đã xây xong tầng mái</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xe làm giảm lực đẩy nổi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12.899999999999999" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tải tổ hợp $1{,}2DL+1{,}2LL$ ($DL = 5{,}75$, $LL=5$) (kN/m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}2\times5{,}75+6 = 12{,}900$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26.625" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tải ròng hướng lên của tổ hợp $0{,}9DL+1{,}2P_{nuoc}$ (bản thân $3{,}75$, nước $25$) (kN/m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$30 - 0{,}9\times3{,}75 = 26{,}625$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.15" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hệ số chống nổi K của sàn chỉ có bản thân bê tông 150 mm với cột nước 2,5 m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3{,}75/25 = 0{,}15$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Vì sao khóa chọn hệ số 0,9 cho tĩnh tải trong tổ hợp có nước?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Tiêu chuẩn bắt buộc 0,9</label>
+<label><input type="radio" name="q8" value="b"> Vì bê tông nhẹ hơn dự tính</label>
+<label><input type="radio" name="q8" value="c"> Để cộng thêm SDL</label>
+<label><input type="radio" name="q8" value="d"> Giảm tải đè để thiên về nguy hiểm, kể giai đoạn thi công</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tiêu chuẩn không quy định, kỹ sư tự chọn.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sàn hầm tính như sàn treo nhưng phải kể áp lực nước $p=\gamma_w h_w$ hướng lên (nhập dấu âm), ví dụ $10\times2{,}5 = 25$ kN/m².</li><li>Hai trường hợp: tổ hợp 1 $1{,}2DL+1{,}2LL$ (không nước) và tổ hợp 2 $0{,}9DL+1{,}2P_{nuoc}$ (có nước, không xe, bỏ SDL), moment hai trường hợp ngược dấu.</li><li>Nguy hiểm nhất khi không có xe và công trình chưa xây xong: sàn dễ bị đẩy nổi như hồ bơi chưa có nước.</li><li>Hệ số tĩnh tải $0{,}9$ hay $1{,}1$ do kỹ sư chọn; kiểm tra chống nổi bằng $K = \sum G/(\gamma_w h_w A)$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra trượt và lật · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch12_truot_lat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Móng đơn · Bài 2</div>
+<h1>Bài 2. Kiểm tra trượt và lật <span class="en">(Sliding and overturning checks)</span></h1>
+<p class="lead">Áp lực đất đạt chưa đủ: móng còn có thể bị đẩy trượt ngang hoặc bị lật khi gió thổi. Bài này tính lực chống trượt $F = G\tan(n\varphi)$ và mô men chống lật $M_R = G\,B/2$, dùng tổ hợp bất lợi nhất là chỉ có tĩnh tải, rồi so với lực ngang và mô men lớn nhất ở đáy móng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích trượt là hiện tượng móng trượt song song mặt đất, lật là xoay quanh mép móng; móng đơn, móng bè đều phải tính, móng băng dài thì thường bỏ qua.</li><li>Tạo tổ hợp tải chỉ gồm tĩnh tải (DL + SDL), đọc $G = F_z$ chân cột và tính $F = G\tan(n\varphi)$ với $n = 0{,}8$–$0{,}9$.</li><li>Tính mô men chống lật $M_R = G\cdot B/2$, so với mô men gây lật lớn nhất trong các tổ hợp tải tiêu chuẩn.</li><li>Biết khi nào hay không đạt (móng bè, kết cấu thép, tải nhẹ) và cách xử lý: tăng độ sâu, tăng bề rộng, cộng thêm trọng lượng đất đắp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hình dung một cột nhà khung chịu gió từ phía bên: gió tạo lực ngang $H$ và mô men $M$ ở chân cột. Nếu đất dưới móng "trơn" thì móng bị đẩy đi; nếu mô men lớn hơn khả năng giữ của trọng lượng thì móng nhấc một cạnh lên và quay quanh cạnh còn lại. Với nhà dân dụng bê tông nặng, hai hiện tượng này hiếm khi nguy hiểm, nhưng với móng bè, nhà khung thép nhẹ hoặc móng có nhổ thì nó thường quyết định kích thước móng. Việc kiểm tra gồm hai bước rất ngắn, nhưng phải chọn đúng tổ hợp.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Trượt: móng đơn và móng bè đều phải tính</h3>
+<p><b>Trượt</b> <span class="en">(sliding)</span> là móng trượt song song với mặt tiếp xúc, giống như bị cắt. Lực giữ chống lại là ma sát giữa đáy móng và đất, tính theo góc ma sát trong của đất (khóa chỉ tính theo góc ma sát $\varphi$, bỏ qua lực dính). Móng băng dài thì khỏi tính; móng đơn và móng bè đều phải tính.</p>
+$$F = G\cdot\tan(n\,\varphi)$$
+<p>$G$ là tải đứng chống trượt; $\varphi$ là góc ma sát trong của đất đáy móng (31,51° trong hồ sơ của khóa); $n$ là <b>hệ số an toàn</b> <span class="en">(factor of safety)</span> đặt ngay trong góc ma sát, vì đất bị đào đi rồi lấp lại và những yếu tố ta không kiểm soát được. Giảng viên chọn $n = 0{,}8$ theo địa chất, có thể tăng lên 0,9 khi thấy kết quả nhỏ hơn yêu cầu (hệ số $n$ được phép điều chỉnh, nhưng nên nghiêng về giá trị thấp). Với $n = 0{,}8$: $\tan(0{,}8\cdot31{,}51^\circ) = 0{,}4707$; với $n = 0{,}9$: $0{,}5398$.</p>
+<p>Chọn tải $G$ theo hướng <b>bất lợi nhất</b>: móng càng nặng càng khó trượt, nên chỉ lấy <b>tĩnh tải + tĩnh tải hoàn thiện</b> (DL + SDL), không cộng hoạt tải. Cách làm trong ETABS/SAFE: tạo một tổ hợp mới chỉ có DL và SDL, chạy lại, rồi xem phản lực $F_z$ của từng chân cột (<b class="menu">Display ▸ Reactions</b>). Kiểm tra trượt chỉ cần <b>tải tiêu chuẩn</b>. Ví dụ của khóa: $F_z = 522$ kN, nên $F = 0{,}4707\cdot522 = 245{,}7$ kN.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f06_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f06_02m20s.jpg" loading="lazy" alt="Giảng viên viết tay trên giáo trình công thức lực chống trượt F = tg(n·φ)·G: n là hệ số an toàn (0,8), φ là góc ma sát trong của đất, G là trọng lượng bản thân móng và tải chống trượt; hình nền là sơ đồ nêm phá hoại của móng nông." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Giảng viên viết tay trên giáo trình công thức lực chống trượt F = tg(n·φ)·G: n là hệ số an toàn (0,8), φ là góc ma sát trong của đất, G là trọng lượng bản thân móng và tải chống trượt; hình nền là sơ đồ nêm phá hoại của móng nông. <i>(Ảnh chụp từ video f06, phút 2:20)</i></figcaption></figure>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f06_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f06_06m20s.jpg" loading="lazy" alt="Hộp thoại Reactions của ETABS với tổ hợp DL+SDL được chọn và ô Fz được đánh dấu: các mũi tên màu tím ở chân cột là phản lực đứng dùng làm G (ví dụ 522 kN) cho kiểm tra trượt và lật." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Reactions của ETABS với tổ hợp DL+SDL được chọn và ô Fz được đánh dấu: các mũi tên màu tím ở chân cột là phản lực đứng dùng làm G (ví dụ 522 kN) cho kiểm tra trượt và lật. <i>(Ảnh chụp từ video f06, phút 6:20)</i></figcaption></figure>
+<p>Lực ngang cần so sánh là <b>tất cả</b> lực ngang tại đáy móng của các tổ hợp SLS có gió, theo cả hai phương $F_x$ và $F_y$ (trong ví dụ các giá trị cỡ 200, 201, 202 kN). Nếu lực chống trượt $F$ lớn hơn mọi giá trị đó thì đạt. Nếu không đạt, <b>trước hết cộng thêm trọng lượng móng và lớp đất đắp phía trên</b> (bước đầu chưa cộng, tính như vậy là thiên về an toàn); sau đó mới tăng độ sâu đáy móng và bề rộng móng để $G$ tăng. Cách khác là nối các móng bằng giằng để chia lực ngang cho nhiều móng.</p>
+
+<h3>2.2 Lật: so sánh hai mô men quanh mép móng</h3>
+<p><b>Lật</b> <span class="en">(overturning)</span> xảy ra khi mô men gây lật vượt mô men giữ quanh mép móng. Quanh mép (điểm lật), tải đứng $G$ đặt ở tâm cách mép $B/2$ nên:
+$$M_R = G\cdot\dfrac{B}{2}$$
+($B$ là cạnh móng theo phương đang xét). Vẫn lấy $G$ = DL + SDL, bỏ qua hoạt tải, như vậy là tính rất an toàn. Mô men gây lật $M_{OT}$ là mô men tại chân cột của tổ hợp bất lợi nhất theo phương đó, cộng thêm $V\cdot h$ nếu lực cắt đặt cao hơn đáy móng một đoạn $h$ (khi mô hình cột kéo thẳng xuống tới đáy móng như trong video thì mô men tại chân cột đã bao gồm thành phần này, không cộng lại). Với $B = 1{,}5$ m và $G = 522$ kN: $M_R = 0{,}75\cdot522 = 391{,}5$ kN·m so với mô men lớn nhất đọc được khoảng 121 kN·m, tỉ số $3{,}24 > 1$: đạt.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f06_12m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f06_12m20s.jpg" loading="lazy" alt="Hình vẽ tay của giảng viên: móng vuông nhìn từ trên xuống với mũi tên chỉ phương xoay, và công thức mô men chống lật M = (B/2)·N trong khung đỏ; bên trên là bảng tra hệ số trong giáo trình." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hình vẽ tay của giảng viên: móng vuông nhìn từ trên xuống với mũi tên chỉ phương xoay, và công thức mô men chống lật M = (B/2)·N trong khung đỏ; bên trên là bảng tra hệ số trong giáo trình. <i>(Ảnh chụp từ video f06, phút 12:20)</i></figcaption></figure>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f06_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f06_16m20s.jpg" loading="lazy" alt="Phần ghi tay cuối buổi: M = (B/2)·N = 1,5/2 × 522 ≈ 391 kN·m được khoanh ô, ngay dưới là công thức mô men tại đáy móng khi cột có lực cắt V ở độ cao h so với đáy." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Phần ghi tay cuối buổi: M = (B/2)·N = 1,5/2 × 522 ≈ 391 kN·m được khoanh ô, ngay dưới là công thức mô men tại đáy móng khi cột có lực cắt V ở độ cao h so với đáy. <i>(Ảnh chụp từ video f06, phút 16:20)</i></figcaption></figure>
+<p>Điều kiện: $M_R \ge M_{OT}$ (bảng tính khóa dùng tỉ số $\ge 1{,}0$ vì $G$ đã là trường hợp bất lợi). Một số nơi, tư vấn hoặc đơn vị thẩm tra yêu cầu hệ số lật cao hơn (thường 1,5); cần hỏi lại yêu cầu của dự án. Với nhà bê tông bình thường hai phép tính này rất dễ đạt, nhưng <b>móng bè cần tính lật rất kỹ vì tải nhiều</b>, và <b>kết cấu thép phải tính</b> vì cột thép nhẹ, dễ nhổ.</p>
+<p>Trong bảng Mathcad "Tính móng đơn" cũng có hai kiểm tra Lật_X, Lật_Y với $M_R = A(F_{swt}+F_{soil})L/2$ ($F_{swt}$ trọng lượng bản thân móng trên 1 m², $F_{soil}$ đất trên móng) so với $M_{OT}$ = mô men tại chân cột + mô men do lực cắt; bảng chưa cộng lực dọc $F_z$ vào $M_R$, nên thiên về an toàn.</p>
+
+<h2>3. Khám phá: trượt và lật</h2>
+<div data-widget="ch12_truot_lat"  data-title="Lực chống trượt, mô men chống lật và điều kiện đạt" data-try="giữ G = 522 kN, B = 1,5 m, φ = 31,51°, n = 0,8: F = 245,7 kN so với H = 200 kN, đạt. Tăng H lên 300 kN để thấy trượt không đạt và dòng G tối thiểu; bật ô cộng trọng lượng móng và đất rồi xem F tăng ra sao. Tăng mô men M lên 400 kN·m để thấy lật không đạt, sau đó tăng B."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lực chống trượt</div>
+<p>Chân cột có $F_z = 522$ kN (DL + SDL), $\varphi = 31{,}51^\circ$, $n = 0{,}8$. Lực ngang lớn nhất ở đáy móng là 200 kN. Kiểm tra trượt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\tan(0{,}8\cdot31{,}51^\circ) = 0{,}4707$; $F = 0{,}4707\cdot522 = 245{,}7$ kN $> 200$ kN: đạt, hệ số dự trữ $1{,}23$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Điều chỉnh hệ số n</div>
+<p>Cùng số liệu nhưng lực ngang lớn nhất là 270 kN. Với $n = 0{,}8$ có đạt không? Nếu nâng $n$ lên 0,9 thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n = 0{,}8$: $F = 245{,}7$ kN $< 270$ kN: không đạt.</p><p>$n = 0{,}9$: $\tan(0{,}9\cdot31{,}51^\circ) = 0{,}5398$; $F = 281{,}8$ kN $> 270$ kN: đạt. Hệ số $n$ được điều chỉnh theo địa chất, nhưng nâng $n$ chỉ để "qua" thì phải có lý do (ví dụ đất đã được đầm chặt); trước hết nên cộng trọng lượng móng và đất trên móng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mô men chống lật</div>
+<p>Móng cạnh $B = 1{,}5$ m theo phương lật, $G = 522$ kN, mô men gây lật lớn nhất 121 kN·m. Tính $M_R$ và hệ số lật.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_R = 522\cdot1{,}5/2 = 391{,}5$ kN·m. Hệ số $= 391{,}5/121 = 3{,}24$ $\ge 1$: đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Khi trượt không đạt, cần thêm bao nhiêu tải?</div>
+<p>Chân cột $G = 522$ kN, $n = 0{,}8$, $\varphi = 31{,}51^\circ$, lực ngang 300 kN. Tải đứng tối thiểu để đạt là bao nhiêu? Nếu bù bằng đất đắp phía trên móng $1{,}5\times1{,}5$ m với $\gamma = 20$ kN/m³ thì phải đắp cao thêm bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$G_{min} = 300/0{,}4707 = 637{,}3$ kN, thiếu $115{,}3$ kN. Một mét cao đất đắp thêm nặng $2{,}25\cdot20 = 45$ kN nên cần cao thêm $2{,}56$ m, không thực tế. Kết luận: tăng bề rộng và độ sâu móng cùng lúc, hoặc nối giằng sang móng khác để chia lực ngang.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Kết quả của bảng Mathcad</div>
+<p>Móng $0{,}8\times0{,}8$ m, $A = 0{,}64$ m², $F_{swt} = 0{,}5\cdot24 = 12$ kN/m², $F_{soil} = 1{,}5\cdot19 = 28{,}5$ kN/m². Mô men gây lật quanh trục x là $0{,}1$ kN·m, quanh trục y là 10 kN·m. Tính hệ số lật hai phương theo bảng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F_{swt} + F_{soil} = 40{,}5$ kN/m²; $A(F_{swt} + F_{soil}) = 25{,}92$ kN; $M_R = 25{,}92\cdot0{,}8/2 = 10{,}37$ kN·m.</p><p>Theo x: $10{,}37/0{,}1 = 103{,}7$; theo y: $10{,}37/10 = 1{,}037$ $\ge 1$: đạt, nhưng chỉ vừa đủ.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Trượt và lật dùng <b>tải tiêu chuẩn</b> với tổ hợp bất lợi nhất là <b>chỉ tĩnh tải</b>; cộng hoạt tải vào $G$ là đánh giá lực chống quá cao.</li><li>Nhà bê tông có nhiều tầng thì trượt và lật rất dễ đạt; nhưng móng bè, kết cấu thép và móng có nhổ cần tính kỹ.</li><li>Chưa cộng trọng lượng móng và đất trên móng thì kết quả thiên về an toàn; nếu không đạt mới cộng thêm (nhân với độ sâu và bề rộng thực tế).</li><li>Nếu không đạt: tăng độ sâu đáy móng và bề rộng móng để $G$ và $B$ cùng lớn, nối giằng móng, không tự ý tăng $n$ hoặc $\varphi$.</li><li>Lực ngang cần so sánh gồm cả $F_x$ và $F_y$ của <b>mọi</b> tổ hợp SLS có gió; đừng chỉ nhìn một tổ hợp.</li><li>Trượt và lật là hai điều kiện độc lập với điều kiện ứng suất đáy móng ở bài 1; cả ba phải cùng đạt.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Loại móng nào thường được miễn kiểm tra trượt vì dài?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> móng băng</label>
+<label><input type="radio" name="q1" value="b"> móng đơn</label>
+<label><input type="radio" name="q1" value="c"> móng bè</label>
+<label><input type="radio" name="q1" value="d"> móng cọc đài thấp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Móng đơn và móng bè phải tính trượt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tải đứng G dùng cho kiểm tra trượt và lật là tổ hợp nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> DL + LL</label>
+<label><input type="radio" name="q2" value="b"> chỉ DL + SDL (không hoạt tải)</label>
+<label><input type="radio" name="q2" value="c"> tổ hợp bao ULS</label>
+<label><input type="radio" name="q2" value="d"> chỉ hoạt tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Móng càng nặng càng khó trượt, nên lấy trường hợp bất lợi nhất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men chống lật của móng cạnh B dưới tải G đặt ở tâm là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $G\cdot B$</label>
+<label><input type="radio" name="q3" value="b"> $G/B$</label>
+<label><input type="radio" name="q3" value="c"> $G\cdot B/2$</label>
+<label><input type="radio" name="q3" value="d"> $G\cdot B^2/6$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cánh tay đòn từ tâm tới mép lật là B/2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khi trượt không đạt, việc nên làm trước tiên là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> tăng hệ số n lên 1,5</label>
+<label><input type="radio" name="q4" value="b"> bỏ qua kiểm tra này</label>
+<label><input type="radio" name="q4" value="c"> giảm hoạt tải</label>
+<label><input type="radio" name="q4" value="d"> cộng trọng lượng móng và đất đắp, rồi tăng độ sâu và bề rộng móng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tăng G một cách có cơ sở; hạn chế sửa hệ số an toàn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.471" data-tol="0.002">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Hệ số ma sát $\tan(n\varphi)$ với $n = 0{,}8$ và $\varphi = 31{,}51^\circ$ (lấy 3 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tan(25{,}208^\circ) = 0{,}471$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="281.8" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Lực chống trượt $F$ (kN) khi $G = 522$ kN, $n = 0{,}9$, $\varphi = 31{,}51^\circ$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$F = 0{,}5398\cdot522 = 281{,}8$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="800" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Móng $B = 2{,}0$ m, $G = 800$ kN (DL + SDL). Mô men chống lật $M_R$ (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M_R = 800\cdot2/2 = 800$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.63" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Móng $B = 1{,}5$ m, $G = 522$ kN, mô men gây lật lớn nhất 240 kN·m. Hệ số lật $M_R/M_{OT}$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M_R = 391{,}5$ kN·m; tỉ số $= 1{,}63$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Trượt: $F = G\tan(n\varphi)$ với $n = 0{,}8$–$0{,}9$, $G$ = DL + SDL tiêu chuẩn, so với mọi lực ngang $F_x$, $F_y$ của các tổ hợp SLS có gió.</li><li>Lật: $M_R = G\cdot B/2 \ge M_{OT}$; móng bè và kết cấu thép là nơi hay không đạt.</li><li>Không đạt thì tăng $G$ (độ sâu, bề rộng, đất đắp), nối giằng móng; không tự ý tăng $n$.</li><li>Trượt, lật và điều kiện áp lực đáy móng là ba kiểm tra độc lập.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

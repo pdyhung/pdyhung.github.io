@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính lún và kiểm tra đẩy nổi · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch12_lun.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Móng đơn · Bài 4</div>
+<h1>Bài 4. Tính lún và kiểm tra đẩy nổi <span class="en">(Settlement and buoyancy checks)</span></h1>
+<p class="lead">Áp lực đạt, trượt và lật đạt vẫn chưa xong: móng còn phải lún đủ nhỏ và không bị nước ngầm đẩy nổi. Bài này đi qua quy trình 9 bước tính móng nông, rồi làm hai việc cuối: tính lún bằng cách cộng lún các lớp phân tố (TCVN 9362:2012) và xét mực nước ngầm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nhớ quy trình 9 bước tính móng nông và phân biệt tải ULS (tính toán, dùng cho kết cấu) với tải SLS (tiêu chuẩn, dùng cho áp lực, trượt, lật, lún).</li><li>Tính lún móng đơn bằng phương pháp cộng lún các lớp phân tố: $\sigma_{bt}$, $\sigma_{gl} = K_0(p-\sigma_{bt0})$, điều kiện dừng $\sigma_{gl} \le 0{,}2\sigma_{bt}$, $S = \beta\sum \sigma_{gl,i}h_i/E_i$ và so với $S_{gh} = 8$ cm.</li><li>Xét ba vị trí mực nước ngầm so với đáy móng: dùng $\gamma' = \gamma_{sat}-\gamma_w$ khi tính $R$ và $\sigma_{bt}$, và kiểm tra đẩy nổi $F = \gamma_w h_wA$.</li><li>Nhớ các lưu ý chọn độ sâu chôn móng: lớp đất tốt, không để lớp yếu mỏng dưới đáy, chênh cao độ hai móng kề nhau $\Delta h \le a\tan\varphi$.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một móng đơn được chọn bề rộng 1,5 m, áp lực đáy 259 kPa so với sức chịu tải của nền, mọi kiểm tra ứng suất đều đạt. Nhưng nền dưới nó có lớp đất yếu hơn ở độ sâu 3 m; sau khi nhà dùng vài năm cột này lún thêm vài cm so với cột bên cạnh, tường nứt, sàn nghiêng. Sức chịu tải đạt <b>không</b> có nghĩa lún nhỏ. Phần cuối của quy trình tính móng là kiểm tra độ lún tuyệt đối và độ lún lệch, kèm nước ngầm.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Quy trình tính móng nông (9 bước)</h3>
+<table>
+<tr><th>Bước</th><th>Việc cần làm</th><th>Ở bài</th></tr>
+<tr><td>1</td><td>Giả thiết bề rộng móng $b$ và độ sâu chôn móng</td><td>bài 1, 4</td></tr>
+<tr><td>2</td><td>Xác định sức chịu tải $R$ của nền</td><td>bài 1</td></tr>
+<tr><td>3</td><td>Xác định diện tích móng</td><td>bài 5</td></tr>
+<tr><td>4</td><td>Chuẩn bị tải ULS và SLS</td><td>bài 4</td></tr>
+<tr><td>5</td><td>Kiểm tra áp lực tiêu chuẩn tại đáy móng</td><td>bài 1, 3</td></tr>
+<tr><td>6</td><td>Kiểm tra chọc thủng</td><td>bài 5</td></tr>
+<tr><td>7</td><td>Tính thép</td><td>bài 1, 5</td></tr>
+<tr><td>8</td><td>Tính trượt, tính lật</td><td>bài 2</td></tr>
+<tr><td>9</td><td>Tính lún</td><td>bài này</td></tr>
+</table>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f09_00m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f09_00m20s.jpg" loading="lazy" alt="Trang &quot;Các bước tính toán móng nông&quot; ghi tay trong giáo trình (mục 5.2): danh sách các bước từ giả thiết b và độ sâu đến tính lún; giảng viên tô vàng một số dòng khi đi qua từng bước." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Trang "Các bước tính toán móng nông" ghi tay trong giáo trình (mục 5.2): danh sách các bước từ giả thiết b và độ sâu đến tính lún; giảng viên tô vàng một số dòng khi đi qua từng bước. <i>(Ảnh chụp từ video f09, phút 0:20)</i></figcaption></figure>
+<p>Về tải: <b>tải tính toán (ULS, trạng thái giới hạn nhóm 1)</b> dùng để tính nội lực cột, thép, chọc thủng. <b>Tải tiêu chuẩn (SLS, nhóm 2)</b> dùng cho áp lực đáy móng, trượt, lật và <b>lún</b>. Hai bộ tải này phải chuẩn bị riêng trước khi bước vào các bài kiểm tra.</p>
+
+<h3>2.2 Tính lún bằng cộng lún các lớp phân tố</h3>
+<p>Khóa dùng bảng Excel "Tính lún" theo phương pháp <b>cộng lún các lớp phân tố</b> <span class="en">(layer-wise summation method)</span> của TCVN 9362:2012. Với móng chữ nhật $B\times L$ chịu tải tiêu chuẩn $P$ tại đáy:</p>
+<ol>
+<li>Ứng suất trung bình dưới đáy: $p = P/(BL)$. Ứng suất bản thân tại đáy: $\sigma_{bt0} = \gamma D_f$. Ứng suất gây lún: $p_{gl} = p - \sigma_{bt0}$.</li>
+<li>Chia đất dưới đáy thành các lớp dày $h_i$ (khóa dùng 1 m). Tại độ sâu $z$ kể từ đáy móng: $\sigma_{gl}(z) = K_0\,p_{gl}$, với $K_0$ tra theo $2z/B$ và $L/B$ (bảng phụ lục TCVN 9362:2012, hoặc tính từ công thức Newmark cho tâm hình chữ nhật). $\sigma_{bt}(z) = \sigma_{bt0} + \sum\gamma_ih_i$, dùng $\gamma'$ dưới nước ngầm.</li>
+<li><b>Điều kiện dừng:</b> vùng nén chịu lún kết thúc ở độ sâu có $\sigma_{gl} \le 0{,}2\,\sigma_{bt}$ (bảng khóa ghi "CONT" cho lớp còn tính và "STOP" khi đã dừng).</li>
+<li>Độ lún: $$S = \beta\sum_i \dfrac{\sigma_{gl,i}\,h_i}{E_i}$$ với $\beta = 0{,}8$ và $E_i$ là mô đun biến dạng của lớp $i$.</li>
+<li>So sánh với độ lún giới hạn: nhà khung bê tông cốt thép $S_{gh} = 8$ cm; ngoài ra còn kiểm tra độ lún lệch tương đối giữa các móng (giới hạn cỡ 0,002 cho khung BTCT, tra bảng của tiêu chuẩn).</li>
+</ol>
+<p>Với móng vuông, $K_0$ theo $2z/B$ (tính từ công thức Newmark, khớp bảng tra của tiêu chuẩn):</p>
+<table>
+<tr><th>$2z/B$</th><th>0,4</th><th>0,8</th><th>1,2</th><th>1,6</th><th>2,0</th><th>2,4</th><th>2,8</th><th>3,2</th><th>3,6</th><th>4,0</th></tr>
+<tr><td>$K_0$</td><td>0,960</td><td>0,800</td><td>0,606</td><td>0,449</td><td>0,336</td><td>0,257</td><td>0,201</td><td>0,160</td><td>0,131</td><td>0,108</td></tr>
+</table>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f09_12m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f09_12m20s.jpg" loading="lazy" alt="Hình vẽ tay của giảng viên: móng và cột phía trên, bên dưới là biểu đồ ứng suất gây lún giảm dần theo độ sâu cùng đường ứng suất bản thân; điểm hai đường gặp nhau (σgl = 0,2σbt) là chiều sâu vùng nén Hc." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hình vẽ tay của giảng viên: móng và cột phía trên, bên dưới là biểu đồ ứng suất gây lún giảm dần theo độ sâu cùng đường ứng suất bản thân; điểm hai đường gặp nhau (σgl = 0,2σbt) là chiều sâu vùng nén Hc. <i>(Ảnh chụp từ video f09, phút 12:20)</i></figcaption></figure>
+
+<h3>2.3 Ví dụ trong bảng Excel của khóa</h3>
+<p>Số liệu: móng $1{,}5\times1{,}5$ m, $D_f = 1{,}8$ m, $\gamma = 2$ T/m³ (20 kN/m³), tải $P = 58{,}2$ T $= 582$ kN, nên $p = 582/2{,}25 = 258{,}67$ kPa $= 25{,}87$ T/m². Nền gồm các lớp dày 1 m với $E$ từ 1978 đến 2243 T/m². Kết quả của khóa: bốn lớp đầu có lún $0{,}97;\ 0{,}21;\ 0{,}10;\ 0{,}06$ cm, tổng $1{,}34$ cm $< 8$ cm: đạt; từ lớp 5 trở đi bảng báo STOP. Bảng Excel là bản đơn giản hóa: lớp đầu lấy $\sigma_{gl}$ bằng $p$ (chưa trừ $\sigma_{bt0}$) và công thức $\sigma_{bt}$ ở các lớp sau chưa tăng đúng theo độ sâu (số liệu 3,60; 4,43; 5,06 T/m²), nên khi áp dụng thật hãy tự kiểm lại các cột này. Phần dưới đây tính lại cùng số liệu theo cách chuẩn: $p_{gl} = p - \sigma_{bt0}$, ứng suất giữa lớp.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f09_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f09_16m20s.jpg" loading="lazy" alt="Bảng Excel &quot;Tính lún&quot; của khóa: phần trên là dữ liệu móng (B = 1,5 m, Df = 1,8 m, ứng suất trung bình 25,87 T/m²), bảng lớp có các cột Z, 2Z/b, K0, σgl, E, S, γ, σbt và cột Kiểm tra CONT/STOP; dòng cuối ghi 1,34 < 8 cm — OK." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bảng Excel "Tính lún" của khóa: phần trên là dữ liệu móng (B = 1,5 m, Df = 1,8 m, ứng suất trung bình 25,87 T/m²), bảng lớp có các cột Z, 2Z/b, K0, σgl, E, S, γ, σbt và cột Kiểm tra CONT/STOP; dòng cuối ghi 1,34 < 8 cm — OK. <i>(Ảnh chụp từ video f09, phút 16:20)</i></figcaption></figure>
+
+<h3>2.4 Nước ngầm và đẩy nổi</h3>
+<p>Mực nước ngầm (MNN) có ba vị trí so với đáy móng: (a) <b>cao hơn đáy móng</b>, một phần chiều sâu $D$ của móng chìm trong nước; (b) <b>trùng đáy móng</b>; (c) <b>thấp hơn đáy móng</b> một đoạn $d$, còn trong vùng ảnh hưởng (cỡ $B$). Hậu quả:</p>
+<ul>
+<li>Dưới MNN dùng $\gamma' = \gamma_{sat} - \gamma_w$ (với $\gamma_w = 10$ kN/m³; ví dụ $19{,}04 - 10 = 9{,}04$ kN/m³) khi tính $R$ và $\sigma_{bt}$. Bảng Mathcad tính $q$ theo hai cách: MNN không có hoặc ở dưới đáy thì $q = D_f\gamma_t$; MNN trên đáy một đoạn $D_1$ thì $q = (D_f - D_1)\gamma_t + D_1(\gamma_{sat} - \gamma_w)$. Với $\gamma_2$: nếu $d/B = 0$ thì $\gamma_{sat} - \gamma_w$; nếu $0 < d/B \le 1$ thì $\dfrac{1}{B}\left[\gamma_d d + (\gamma_{sat}-\gamma_w)(B-d)\right]$; còn lại $\gamma_d$.</li>
+<li>Nước đẩy nổi móng: lực đẩy $F_{\text{nổi}} = \gamma_w h_w A$ ($h_w$ cột nước trên đáy móng, $A$ diện tích đáy). Điều kiện: tải thường xuyên bất lợi nhất (trọng lượng móng + tĩnh tải tối thiểu, khoảng $0{,}9\,DL$) phải lớn hơn $F_{\text{nổi}}$ với hệ số dự trữ (thường lấy từ 1,1 trở lên theo yêu cầu của đơn vị thẩm tra; con số này không có trong nguồn khóa, hãy kiểm tra yêu cầu dự án).</li>
+<li>Với nhà bê tông nhiều tầng, đẩy nổi hầu như không nguy hiểm cho móng đơn; nó quyết định với tầng hầm, bể ngầm, kết cấu thép nhẹ hoặc đang thi công hố móng.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f09_24m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f09_24m20s.jpg" loading="lazy" alt="Trang giáo trình mục &quot;Liên hệ giữa móng và mực nước ngầm&quot;: ba hình móng chữ T (a, b, c) với mực nước ngầm (MNN) vẽ cao hơn đáy móng, trùng đáy móng và thấp hơn đáy móng một đoạn; các ký hiệu B, Df, γ và γsat ghi bên cạnh từng hình." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Trang giáo trình mục "Liên hệ giữa móng và mực nước ngầm": ba hình móng chữ T (a, b, c) với mực nước ngầm (MNN) vẽ cao hơn đáy móng, trùng đáy móng và thấp hơn đáy móng một đoạn; các ký hiệu B, Df, γ và γsat ghi bên cạnh từng hình. <i>(Ảnh chụp từ video f09, phút 24:20)</i></figcaption></figure>
+
+<h3>2.5 Chọn độ sâu chôn móng</h3>
+<ul>
+<li>Chọn lớp đất tốt để đặt móng; không để lại dưới đáy móng một lớp đất yếu mỏng.</li>
+<li>Chôn ngập vào lớp đất tốt một đoạn cỡ 500 mm (ghi chú tay của giáo trình, chữ khó đọc).</li>
+<li>Xét trường hợp mực nước ngầm cao hơn đáy móng và có thể bị hạ khi hút nước khi thi công.</li>
+<li>Móng nông thông thường không chôn sâu quá khoảng 3 m trừ khi có tầng hầm.</li>
+<li>Khi hai móng kề nhau có độ sâu khác nhau, chênh cao độ $\Delta h \le a\tan\varphi$ ($a$ khoảng cách giữa hai mép móng, $\varphi$ góc ma sát trong của đất). Có thể bỏ qua kiểm tra ổn định nếu $e_0/l = M/(Nl) < 1/30$.</li>
+</ul>
+
+<h2>3. Khám phá: lún theo kích thước móng và mực nước</h2>
+<div data-widget="ch12_lun"  data-title="Tính lún cộng lớp phân tố và vùng nén Hc" data-try="giữ B = L = 1,5 m, P = 582 kN, Df = 1,8 m: S ≈ 1,18 cm với bốn lớp. Giảm bề rộng B xuống 1,0 m để thấy p_gl tăng, vùng nén Hc và độ lún tăng; đưa mực nước ngầm lên 1,8 m (ngang đáy móng) và xem σbt giảm làm đường 0,2σbt dịch trái; đổi E (kPa) của lớp 2 để mô phỏng đất yếu hơn."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ứng suất gây lún</div>
+<p>Móng $1{,}5\times1{,}5$ m, $P = 582$ kN, $D_f = 1{,}8$ m, $\gamma = 20$ kN/m³. Tính $p$, $\sigma_{bt0}$, $p_{gl}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$p = 582/2{,}25 = 258{,}67$ kPa; $\sigma_{bt0} = 1{,}8\cdot20 = 36$ kPa; $p_{gl} = 258{,}67 - 36 = 222{,}67$ kPa.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Các lớp phân tố và độ lún</div>
+<p>Với $p_{gl}$ ở trên, các lớp dày 1 m có $\gamma = 19$ kN/m³; $E = 21340;\ 21340;\ 22430;\ 22430$ kPa ở bốn lớp đầu. Tính $\sigma_{gl}$, $\sigma_{bt}$, điều kiện dừng và độ lún.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_0$ tính từ công thức Newmark. Kết quả từng lớp (σ giữa lớp dùng để tính lún; σ tại đáy lớp dùng cho điều kiện dừng):</p><table>
+<tr><th>Lớp</th><th>z đáy (m)</th><th>$K_0$ đáy</th><th>$\sigma_{gl}$ đáy (kPa)</th><th>$\sigma_{gl}$ giữa lớp (kPa)</th><th>$\sigma_{bt}$ đáy (kPa)</th><th>$0{,}2\sigma_{bt}$ (kPa)</th><th>$E$ (kPa)</th><th>$S_i$ (cm)</th></tr>
+<tr><td>1</td><td>1,0</td><td>0,549</td><td>122,2</td><td>192,1</td><td>55</td><td>11,0</td><td>21340</td><td>0,720</td></tr>
+<tr><td>2</td><td>2,0</td><td>0,217</td><td>48,4</td><td>74,8</td><td>74</td><td>14,8</td><td>21340</td><td>0,281</td></tr>
+<tr><td>3</td><td>3,0</td><td>0,108</td><td>24,1</td><td>33,3</td><td>93</td><td>18,6</td><td>22430</td><td>0,119</td></tr>
+<tr><td>4</td><td>4,0</td><td>0,063</td><td>14,1</td><td>18,1</td><td>112</td><td>22,4</td><td>22430</td><td>0,065</td></tr>
+</table><p>Lớp 5 (đỉnh ở $z = 4$ m) có $\sigma_{gl} = 14{,}1 \le 0{,}2\cdot112 = 22{,}4$ kPa nên dừng: $H_c = 4$ m.</p><p>$S = 1{,}18$ cm (tổng các $S_i = 0{,}8\,\sigma_{gl,i}h_i/E_i$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. So với giới hạn và với bảng khóa</div>
+<p>So $S$ ở ví dụ 2 với $S_{gh} = 8$ cm và với kết quả 1,34 cm của bảng Excel khóa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1{,}18$ cm $< 8$ cm: đạt, với hệ số dự trữ $8/1{,}18 = 6{,}8$ lần. Bảng khóa cho $1{,}34$ cm vì dùng $\sigma_{gl}$ lớp đầu bằng $p$ và các lớp theo đáy lớp; cách chuẩn cho kết quả thấp hơn khoảng $12\%$. Hai kết quả cùng bậc, cùng cho thấy móng này lún rất nhỏ nếu đất đúng như giả thiết; điều cần chắc chắn là $E_i$ và hồ sơ địa chất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nước ngầm làm giảm sức chịu tải</div>
+<p>Móng $b = 1{,}5$ m, đáy sâu 1,7 m, $\varphi = 31{,}51^\circ$, $c = 2{,}1$ kPa, $\gamma_d = \gamma_{sat} = 19{,}04$ kN/m³, $q = 32{,}3$ kPa. MNN nằm dưới đáy móng $d = 0{,}6$ m. Tính $\gamma_2$ và $R_{tc}$ so với trường hợp không có nước ($R_{tc} = 427{,}45$ kPa).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$d/B = 0{,}4$ nên $\gamma_2 = \dfrac{1}{1{,}5}[19{,}04\cdot0{,}6 + 9{,}04\cdot(1{,}5 - 0{,}6)] = 13{,}04$ kN/m³.</p><p>$R_{tc} = 1{,}69\,(1{,}2868\cdot1{,}5\cdot13{,}04 + 6{,}1470\cdot32{,}3 + 8{,}3959\cdot2{,}1) = 407{,}9$ kPa, giảm $4{,}6\%$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Kiểm tra đẩy nổi</div>
+<p>Móng $1{,}5\times1{,}5\times0{,}4$ m, đáy sâu 1,8 m, MNN cách mặt đất 0,8 m. Tĩnh tải chân cột 300 kN. Kiểm tra đẩy nổi, bỏ qua trọng lượng đất đắp và ma sát hông.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cột nước trên đáy $h_w = 1{,}8 - 0{,}8 = 1{,}0$ m; $F_{\text{nổi}} = 10\cdot1{,}0\cdot2{,}25 = 22{,}5$ kN.</p><p>Tải giữ: móng $2{,}25\cdot0{,}4\cdot25 = 22{,}5$ kN, cột $0{,}9\cdot300 = 270$ kN; tổng $292{,}5$ kN. Hệ số $292{,}5/22{,}5 = 13$: rất dư; đẩy nổi không phải điều kiện quyết định của móng đơn nhà nhiều tầng.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Lún dùng <b>tải tiêu chuẩn (SLS)</b>, không dùng tải tính toán ULS.</li><li>Kiểm tra cả độ lún tuyệt đối ($S \le S_{gh} = 8$ cm) và độ lún lệch giữa các móng; móng nhỏ hơn thường lún nhiều hơn.</li><li>Dưới MNN phải đổi $\gamma$ sang $\gamma'$ ở cả $R$ và $\sigma_{bt}$; quên bước này làm $R$ lớn hơn thực tế.</li><li>Lấy $\sigma_{gl} = K_0(p - \sigma_{bt0})$: bỏ $\sigma_{bt0}$ làm độ lún ước lượng quá lớn (bảng Excel khóa làm đơn giản như vậy).</li><li>Đừng để lớp đất yếu mỏng nằm dưới đáy móng: lớp đó thường quyết định lún.</li><li>Kiểm tra hồ sơ địa chất: lún nghiêng thường đến từ hiểu sai nền, không phải từ công thức.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Điều kiện dừng khi cộng lún các lớp phân tố là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\sigma_{gl} \le 0{,}2\,\sigma_{bt}$</label>
+<label><input type="radio" name="q1" value="b"> $\sigma_{gl} \ge \sigma_{bt}$</label>
+<label><input type="radio" name="q1" value="c"> $\sigma_{bt} \le 0{,}2\sigma_{gl}$</label>
+<label><input type="radio" name="q1" value="d"> sau đúng 3 lớp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vùng nén kết thúc khi ứng suất gây lún chỉ còn 20% ứng suất bản thân.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tải dùng để tính lún là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> tải tính toán ULS</label>
+<label><input type="radio" name="q2" value="b"> tải tiêu chuẩn (SLS)</label>
+<label><input type="radio" name="q2" value="c"> tải bao ULS</label>
+<label><input type="radio" name="q2" value="d"> chỉ hoạt tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lún là trạng thái giới hạn nhóm 2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Độ lún giới hạn tuyệt đối của nhà khung BTCT trong bảng của khóa là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 2 cm</label>
+<label><input type="radio" name="q3" value="b"> 20 cm</label>
+<label><input type="radio" name="q3" value="c"> 8 cm</label>
+<label><input type="radio" name="q3" value="d"> 0,8 cm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>S_gh = 8 cm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dưới mực nước ngầm, khi tính $R$ và $\sigma_{bt}$ dùng trọng lượng riêng nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> $\gamma_{sat} + \gamma_w$</label>
+<label><input type="radio" name="q4" value="b"> $\gamma_w$</label>
+<label><input type="radio" name="q4" value="c"> $2\gamma_{sat}$</label>
+<label><input type="radio" name="q4" value="d"> $\gamma_{sat} - \gamma_w$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất ngập nước bị đẩy nổi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ứng suất bản thân tại đáy móng $\sigma_{bt0}$ (kPa) với $D_f = 1{,}8$ m và $\gamma = 20$ kN/m³?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}8\cdot20 = 36$ kPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="222.7" data-tol="0.2">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Móng $1{,}5\times1{,}5$ m, $P = 582$ kN, $\sigma_{bt0} = 36$ kPa. Ứng suất gây lún $p_{gl}$ (kPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$582/2{,}25 - 36 = 222{,}7$ kPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.72" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lớp phân tố đầu dày 1 m có $\sigma_{gl}$ giữa lớp $= 192{,}1$ kPa, $E = 21340$ kPa, $\beta = 0{,}8$. Độ lún lớp này (cm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}8\cdot192{,}1\cdot1/21340\cdot100 = 0{,}72$ cm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="33.75" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Móng $1{,}5\times1{,}5$ m, cột nước trên đáy móng $h_w = 1{,}5$ m. Lực đẩy nổi (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\cdot1{,}5\cdot2{,}25 = 33{,}75$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Quy trình 9 bước kết thúc bằng tính lún; ULS cho thép và chọc thủng, SLS cho áp lực, trượt, lật, lún.</li><li>Lún: $p_{gl} = p - \sigma_{bt0}$, $\sigma_{gl} = K_0p_{gl}$, dừng khi $\sigma_{gl} \le 0{,}2\sigma_{bt}$, $S = 0{,}8\sum\sigma_{gl}h/E \le 8$ cm.</li><li>Nước ngầm: dùng $\gamma_{sat} - \gamma_w$ cho $R$ và $\sigma_{bt}$; kiểm tra $F_{\text{nổi}} = \gamma_wh_wA$ với tải giữ bất lợi nhất.</li><li>Chọn đáy móng vào lớp đất tốt, tránh lớp yếu mỏng dưới đáy; chênh cao độ hai móng kề nhau $\Delta h \le a\tan\varphi$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản thép (Contour plate) và bản mã thủ công · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch05_ban_thep.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Chi tiết thủ công và kiểm tra mô hình · Bài 1</div>
+<h1>Bài 1. Bản thép (Contour plate) và bản mã thủ công <span class="en">(Contour plates and manual gusset plates)</span></h1>
+<p class="lead">Component catalog giải quyết phần lớn liên kết, nhưng không phải tất cả. Khi thư viện không có chi tiết phù hợp, ta tự vẽ bản mã bằng Beam hoặc Contour plate rồi gắn bu lông và đường hàn. Bài này dạy vẽ bản thép đúng kích thước, đúng vị trí, đúng tên và tính khối lượng của nó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt hai cách vẽ bản thép: Beam với profile PLT và Contour plate; chọn cách phù hợp với hình dạng bản.</li><li>Khai báo đúng thuộc tính bản thép: Profile, Material SS400, Name, Prefix, Class, Position (On plane, At depth).</li><li>Vẽ bản mã theo bản vẽ bằng bắt điểm và nhập số (Numeric location), vát góc, copy lên cao độ cần.</li><li>Tính diện tích, khối lượng bản thép có lỗ và vát góc; đọc tên PL10*140, PLT6X150.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở BT-01, hầu hết liên kết lấy từ thư viện: chân cột 1042, dầm–cột 144, 187, 185. Nhưng khi làm tới liên kết giữa nhịp của khung lệch tầng, giảng viên nói thẳng: <i>liên kết ở giữa không bao giờ tự động đúng, phải làm thủ công</i>. Cách làm là tận dụng bản mã chân cột có sẵn, vẽ thêm bản mã mới, hàn vào bụng dầm, rồi bắt bu lông.</p>
+<p>Câu hỏi gợi mở: <i>một bản mã dày 6 hoặc 8 mm, rộng 150 mm, phải nhập những thông tin nào để Tekla biết nó là thép SS400, tên PL6, và nằm sát mặt bụng dầm chứ không đâm xuyên qua bụng?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Bản thép trong Tekla</div>
+<p>Trong Tekla, mọi bản thép vẫn là một <b>part</b> (phần tử rời). Có hai cách tạo ra nó:</p>
+<ul>
+<li><b>Bản thép vẽ bằng Beam</b> <span class="en">(plate drawn as beam)</span>: dùng lệnh <b class="menu">Steel ▸ Beam</b>, đặt Profile là tấm, ví dụ <code>PLT6X150</code> (dày 6, rộng 150). Chỉ bấm <b>hai điểm</b>: Tekla kéo bản dài theo đoạn đó. Phù hợp với bản chữ nhật, nhanh, dễ sửa chiều dài.</li>
+<li><b>Bản thép nhiều cạnh</b> <span class="en">(contour plate)</span>: dùng lệnh <b class="menu">Steel ▸ Contour plate</b>, bấm lần lượt <b>các đỉnh đa giác</b>, kết thúc bằng <b>chuột giữa</b>. Phù hợp với bản hình thang, bản vát góc, bản có biên dạng bất kỳ theo bản vẽ.</li>
+</ul>
+</div>
+<table>
+<tr><th></th><th>Beam với profile PLT</th><th>Contour plate</th></tr>
+<tr><td>Số điểm bấm</td><td>2 điểm (đầu, cuối)</td><td>Số đỉnh của đa giác, chuột giữa để kết thúc</td></tr>
+<tr><td>Profile</td><td><code>PLT6X150</code> (dày × rộng)</td><td>Chỉ cần chiều dày, ví dụ <code>PL10</code>; biên dạng do các đỉnh quyết định</td></tr>
+<tr><td>Hình dạng</td><td>Chữ nhật, kéo dài theo trục</td><td>Mọi đa giác phẳng; vát góc từng đỉnh</td></tr>
+<tr><td>Dùng cho</td><td>Bản mã chữ nhật, bản đệm, bản cánh, sườn thẳng</td><td>Bản mã giằng, bản mã hình thang, sườn cắt chéo, bản đế đặc biệt</td></tr>
+</table>
+<h3>Thuộc tính cần khai báo</h3>
+<p>Mở hộp thoại bằng cách nhấp đúp vào lệnh (trước khi vẽ) hoặc nhấp đúp vào bản đã vẽ. Các nhóm thông tin quan trọng:</p>
+<ul>
+<li><b>Profile</b>: tên tiết diện (<code>PLT6X150</code>) hoặc chiều dày (<code>PL10</code>).</li>
+<li><b>Vật liệu</b> <span class="en">(Material)</span>: bắt buộc nhập đúng mác thép <code>SS400</code>. Viết hoa, đúng ký tự; nhập sai (ví dụ "SS100") thì mô hình sai và phải sửa lần lượt từng chi tiết rất lâu. Với mác khác như Q345, chữ cái cũng phải viết hoa đúng như trong bảng vật liệu của môi trường.</li>
+<li><b>Name</b> (tên), <b>Part prefix</b> và <b>Start number</b>, <b>Assembly prefix</b>: theo bảng đặt tên của khóa, ví dụ bản mã bắt bu lông <code>P10-</code>, sườn tăng cứng <code>S8-</code>, bản thép PLT6 có prefix part <code>P6-</code>, assembly <code>P</code>, name <code>PLATE 6</code>.</li>
+<li><b>Class</b>: số hiệu màu hiển thị (bản thép của khóa đặt Class 10 để dễ nhìn).</li>
+<li><b>Position</b>: <i>On plane</i> (Left, Middle, Right), <i>Rotation</i> (Front, Top, Back, Below) và <i>At depth</i> (Behind, Middle, Front) quyết định phần bản dày nằm về phía nào so với đường tim bạn bấm; <i>End offset</i> (Dx, Dy, Dz) dịch hai đầu. Với Contour plate, mục tương ứng là <i>Position in depth</i> (Middle, Front, Behind).</li>
+</ul>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/contour_plate_properties.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/contour_plate_properties.jpg" alt="Hộp thoại Contour Plate Properties: Name PLATE, Profile đang gõ PLT10 (chiều dày 10), Material S275, Class 99, Part prefix F; trong video giảng viên để Material S275 và Class 99, còn sách khuyên SS400 và Class 10." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Contour Plate Properties: Name PLATE, Profile đang gõ PLT10 (chiều dày 10), Material S275, Class 99, Part prefix F; trong video giảng viên để Material S275 và Class 99, còn sách khuyên SS400 và Class 10. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Khối lượng bản thép</div>
+<p>Với bản dày $t$ (mm) và diện tích biên dạng thực $A$ (mm²) (đã trừ lỗ):$$m = A\cdot t\cdot 7850\cdot 10^{-9}\ \text{(kg)}.$$ Với bản vẽ bằng Beam profile PLT, đơn trọng $g = t\cdot w\cdot 7850\cdot 10^{-6}$ kg/m ($w$ là chiều rộng, mm). Ví dụ PLT6X150: $g = 6\cdot150\cdot7850\cdot10^{-6} = 7,065$ kg/m.</p>
+</div>
+<h3>Nhập số khi bấm điểm</h3>
+<p>Bấm điểm thứ nhất, rồi di chuột theo hướng cần và <b>gõ số + Enter</b>: hộp <i>Enter a Numeric Location</i> hiện ra, Tekla đặt điểm tiếp theo cách điểm trước đúng khoảng đó theo hướng chuột (ví dụ gõ <code>100</code> rồi Enter). Cách này chính xác hơn dò bằng mắt. Nếu Tekla báo <i>Objects outside the view depth</i> (đối tượng nằm ngoài độ sâu view) và hỏi <i>Expand / Do not expand</i>, chọn <b>Expand</b> để mở rộng độ sâu view rồi tiếp tục.</p>
+<h3>Mặt phẳng làm việc và bắt điểm</h3>
+<p>Bản mã nghiêng (ví dụ ở đầu kèo) phải vẽ trên mặt phẳng nghiêng đó. Có hai cách xác định mặt phẳng: dùng bắt điểm <b>True point</b> bấm hai điểm chính xác, hoặc đặt <i>Work plane</i> theo một mặt của cấu kiện. Phím <kbd>X</kbd> (đặt Work plane về mặt XY(Z)) là phím tự đặt theo bảng lệnh tắt của khóa. Theo giảng viên, <kbd>Ctrl</kbd>+<kbd>T</kbd> đưa khung nhìn về view <i>Plan</i> theo mặt phẳng hiện hành; nếu bản Tekla của bạn khác, tra trong <b class="menu">File ▸ Settings ▸ Keyboard shortcuts</b>.</p>
+
+<h3>Tận dụng bản có sẵn, copy lên cao độ</h3>
+<p>Cách nhanh để làm liên kết giữa nhịp: tận dụng bản mã chân cột (chọn bằng <b>Select objects in components</b>, nhấp tấm mã trong component), copy ra rồi sửa kích thước, hoặc vẽ mới bằng Beam ở chế độ bản. Sau khi vẽ, dùng lệnh Copy (phím <kbd>C</kbd> theo bảng lệnh tắt) rồi nhìn mặt đứng để đặt bản lên đúng cao độ; nếu cần cộng thêm cao độ hoặc dịch theo một phương, dùng <i>Move special</i> (Move linear, phím <kbd>N</kbd>) và nhập khoảng Dz. Nếu bản thuộc một component bị khóa nên không di chuyển được, chọn nó bằng Move special thay vì kéo tay. Bản dày 6 hoặc 8 mm, vật liệu SS400, tên PL6 hoặc PL8 và vát góc (chamfer) theo đúng bản vẽ kỹ thuật chứ không theo hình minh họa.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/move_special_linear.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/move_special_linear.jpg" alt="Chuột phải vào bản đang chọn: Move special ▸ Linear... (còn có Rotate, Mirror, To another plane, To another object); dùng để dịch bản/bu lông lên cao độ mới theo khoảng cách nhập số." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Chuột phải vào bản đang chọn: Move special ▸ Linear... (còn có Rotate, Mirror, To another plane, To another object); dùng để dịch bản/bu lông lên cao độ mới theo khoảng cách nhập số. <span style="opacity:.75">(Ảnh: video buổi 9, khóa RDS04)</span></figcaption></figure>
+
+<h2>3. Khám phá: kích thước bản thép và khối lượng</h2>
+<div data-widget="ch05_ban_thep"  data-title="Contour plate: đa giác, vát góc, lỗ và khối lượng" data-try="bấm mẫu &quot;End plate 140×260×10&quot; rồi đổi số cột, số hàng lỗ; chuyển hình dạng sang hình thang hoặc chữ L; tăng vát góc c; bấm &quot;PLT6X150 dài 1 m&quot; và so đơn trọng với công thức. Xem diện tích thực và khối lượng thay đổi trong bảng số đo."></div>
+
+<h2>4. Ví dụ minh họa: thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Vẽ bản mã PL10 bằng Contour plate rồi tính khối lượng</div>
+<p>Bản mã bắt bu lông của liên kết 144 trong BT-01 là PL-140×260×10, có 6 lỗ Ø22. Hãy nêu các bước vẽ bằng Contour plate và tính khối lượng bản (chưa trừ lỗ và đã trừ lỗ).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><b>Thực hành:</b></p>
+<ol>
+<li>Chọn mặt bằng hoặc mặt đứng chứa bản (ví dụ view mặt đứng theo trục), bật bắt điểm.</li>
+<li>Nhấp đúp <b class="menu">Steel ▸ Contour plate</b>, đặt Profile <code>PL10</code>, Material <code>SS400</code>, Name <code>PL10</code>, Part prefix <code>P10-</code>, Class tùy chọn; bấm <b>Modify</b> hoặc <b>Apply</b>/<b>OK</b>.</li>
+<li>Bấm bốn đỉnh theo thứ tự (bắt điểm hoặc nhập số: 140, 260), rồi nhấn <b>chuột giữa</b> để kết thúc.</li>
+<li>Kiểm tra Position in depth để bản nằm sát mặt bụng, không xuyên qua bụng.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/ban_thep_3d_moi_ve.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/ban_thep_3d_moi_ve.jpg" alt="Bản thép (khối trong suốt dưới nút) vừa được bấm điểm: đường xanh là cạnh đang vẽ, hiện số đo 194.00; phía trên là bản mã và bu lông của nút kèo–cột." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bản thép (khối trong suốt dưới nút) vừa được bấm điểm: đường xanh là cạnh đang vẽ, hiện số đo 194.00; phía trên là bản mã và bu lông của nút kèo–cột. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<p><b>Tính khối lượng:</b> thể tích $140\cdot260\cdot10 = 364\,000$ mm³, nên $m = 364\,000\cdot7850\cdot10^{-9} \approx 2,86$ kg. Diện tích 6 lỗ Ø22: $6\cdot\pi\cdot11^2 \approx 2280,8$ mm². Diện tích thực $= 36\,400 - 2280,8 = 34119,2$ mm², nên $m \approx 2,68$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tạo bản thép PLT6X150 bằng Beam Properties</div>
+<p>Theo buổi 9, bản thép đầu kèo được khai báo như sau: Part prefix <code>P6-</code>, Assembly prefix <code>P</code>, Name <code>PLATE 6</code>, Profile <code>PLT6X150</code>, Material <code>SS400</code>, Class 10. Hãy vẽ một đoạn dài 1450 mm và tính khối lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><b>Thực hành:</b></p>
+<ol>
+<li>Nhấp đúp lệnh <b class="menu">Steel ▸ Beam</b>, đặt các ô như trên. Ô Profile bấm <b>Select…</b> chọn nhóm bản thép hoặc gõ <code>PLT6X150</code>.</li>
+<li>Mở tab <b>Position</b>: chọn On plane, Rotation, At depth sao cho bản nằm đúng phía mặt cánh; bấm <b>Apply</b> để ghi thuộc tính cho các lần vẽ sau.</li>
+<li>Bấm điểm đầu; với điểm cuối gõ <code>1450</code> rồi Enter.</li>
+<li>Muốn đổi sau khi vẽ: chọn bản, sửa thông số trong hộp thoại, bấm <b>Modify</b>.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/beam_properties_plt6x150.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/beam_properties_plt6x150.jpg" alt="Hộp thoại Beam Properties khi tạo bản thép bằng Beam: Part prefix P6-, Assembly prefix P, Name PLATE 6, Profile PLT6X150, Material SS400, Class 10; ba tab Attributes, Position, Deforming." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Beam Properties khi tạo bản thép bằng Beam: Part prefix P6-, Assembly prefix P, Name PLATE 6, Profile PLT6X150, Material SS400, Class 10; ba tab Attributes, Position, Deforming. <span style="opacity:.75">(Ảnh: video buổi 9, khóa RDS04)</span></figcaption></figure>
+<p><b>Khối lượng:</b> $g = 6\cdot150\cdot7850\cdot10^{-6} = 7,065$ kg/m; $m = 7,065\cdot1{,}45 \approx 10,24$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bản PL10 200×300 vát bốn góc 20 mm</div>
+<p>Một bản mã chữ nhật 200×300 dày 10 vát bốn góc, mỗi góc vát 20×20 mm. Tính diện tích biên dạng và khối lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi góc bị bỏ một tam giác vuông cân cạnh 20: diện tích $\tfrac12\cdot20\cdot20 = 200$ mm². Bốn góc: $800$ mm². Diện tích biên dạng $= 200\cdot300 - 800 = 59200$ mm². Khối lượng $m = 59200\cdot10\cdot7850\cdot10^{-9} \approx 4,65$ kg.</p>
+<p>Vát góc làm số đỉnh của đa giác tăng từ 4 lên 8: bạn có thể thấy điều này trong bảng số đo của widget (cột "Số đỉnh đa giác").</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Bản đế chân cột H300 (PL180×360×16, 4 lỗ Ø26)</div>
+<p>Tính khối lượng bản đế chân cột H300 của BT-01 khi đã khoan 4 lỗ Ø26 cho bu lông neo M24.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Diện tích biên dạng $180\cdot360 = 64\,800$ mm². Bốn lỗ: $4\cdot\pi\cdot13^2 \approx 2123,7$ mm². Diện tích thực $\approx 62676,3$ mm². Với $t = 16$: $m \approx 7,87$ kg (nếu chưa trừ lỗ: $8,14$ kg). Lỗ chỉ làm khối lượng giảm khoảng 3%, nhưng báo cáo Tekla tính theo bản đã khoan lỗ.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li><b>Nhập sai vật liệu</b> (SS100, ss400…) là lỗi tốn công nhất: sửa từng chi tiết. Hãy lưu thuộc tính bản thép (Save as) với vật liệu đúng rồi mới vẽ.</li>
+<li><b>Vẽ đúng bản vẽ kỹ thuật, không vẽ theo hình minh họa</b>: bản mã và đầu dầm để <b>thẳng</b>, không làm nghiêng. Chỗ nghiêng thường là sai sót thiết kế; nếu thật sự cần nghiêng phải vẽ thủ công theo chỉ dẫn.</li>
+<li><b>Bản đè hoặc xuyên bụng</b>: kiểm tra At depth/Position in depth; một bản lệch 10 mm là lỗi dùng sai Position chứ không phải lỗi bấm điểm.</li>
+<li><b>Apply và Modify khác nhau</b>: <b>Apply</b> ghi thuộc tính để lần vẽ sau dùng; <b>Modify</b> sửa các bản đang được chọn. Muốn sửa một bản đã vẽ, phải chọn nó rồi bấm Modify.</li>
+<li><b>Bản đè lên nhau hoặc nhảy vị trí</b> thường do nhập khoảng cách sai dấu: dùng bắt điểm hoặc Numeric location và nhìn hướng mũi tên trước khi Enter.</li>
+<li>Tên bản theo bảng của khóa: bản mã <code>P10-</code>, sườn <code>S8-</code>; số bắt đầu <code>1</code> để Tekla đánh số P10-1, P10-2… khi chạy Numbering.</li>
+<li>Bắt điểm chỉ gióng được một phương (lên/xuống, không sang phải)? Kiểm tra lại cài đặt Snap, Work plane hiện hành và hướng của view; đây là gợi ý kiểm tra thường dùng, không phải một lỗi cố định của phần mềm.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi vẽ bản thép nhiều cạnh bằng Contour plate, thao tác kết thúc danh sách đỉnh là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Nhấn Esc</label>
+<label><input type="radio" name="q1" value="b"> Bấm chuột giữa</label>
+<label><input type="radio" name="q1" value="c"> Nhấn Ctrl+Z</label>
+<label><input type="radio" name="q1" value="d"> Bấm đúp vào đỉnh đầu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bấm các đỉnh lần lượt rồi dùng chuột giữa để kết thúc (Esc sẽ hủy lệnh).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cách viết vật liệu đúng cho thép của khóa học là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> ss400</label>
+<label><input type="radio" name="q2" value="b"> SS-400</label>
+<label><input type="radio" name="q2" value="c"> SS400</label>
+<label><input type="radio" name="q2" value="d"> Ss 400</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ký hiệu phải đúng và viết hoa: SS400. Nhập sai thì sửa từng chi tiết rất lâu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Profile <code>PLT6X150</code> có nghĩa là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Bản dày 6 mm, rộng 150 mm</label>
+<label><input type="radio" name="q3" value="b"> Bản dày 150 mm, rộng 6 mm</label>
+<label><input type="radio" name="q3" value="c"> Thép hình chữ T cao 6</label>
+<label><input type="radio" name="q3" value="d"> Thép tròn Ø150</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>PLT = bản thép; 6 là chiều dày, 150 là chiều rộng (mm).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.0649999999999995" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tính đơn trọng (kg/m) của bản thép PLT6X150. Làm tròn 3 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$g = 6\cdot150\cdot7850\cdot10^{-6} = 7,065$ kg/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sau khi sửa thông số trong hộp thoại của một bản đã vẽ, muốn cập nhật bản đó thì bấm:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Apply</label>
+<label><input type="radio" name="q5" value="b"> Modify</label>
+<label><input type="radio" name="q5" value="c"> Chỉ cần đóng hộp thoại</label>
+<label><input type="radio" name="q5" value="d"> Redraw</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Modify cập nhật các đối tượng đang chọn; Apply chỉ ghi thuộc tính cho lần vẽ sau.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.65" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Bản PL10 200×300 vát bốn góc 20×20 mm có khối lượng bao nhiêu kg? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Diện tích $= 60\,000 - 800 = 59200$ mm²; $m = 59200\cdot10\cdot7850\cdot10^{-9} \approx 4,65$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.87" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bản đế PL180×360×16 có 4 lỗ Ø26. Khối lượng bản sau khi trừ lỗ là bao nhiêu kg? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Diện tích thực $= 64\,800 - 4\cdot\pi\cdot13^2 \approx 62676,3$ mm²; $m = 62676,3\cdot16\cdot7850\cdot10^{-9} \approx 7,87$ kg.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bản mã vẽ xong nhưng đâm xuyên qua bụng dầm một khoảng bằng nửa chiều dày bản. Thông số nên kiểm tra và sửa là:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Class</label>
+<label><input type="radio" name="q8" value="b"> Part prefix</label>
+<label><input type="radio" name="q8" value="c"> Position (At depth / Position in depth)</label>
+<label><input type="radio" name="q8" value="d"> Start number</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vị trí theo chiều dày của bản do mục Position quyết định; sửa rồi bấm Modify.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bản thép là một part: vẽ bằng Beam với profile PLT (2 điểm) hoặc Contour plate (nhiều đỉnh, kết thúc bằng chuột giữa).</li><li>Luôn khai báo đúng Profile, Material SS400, Name, Prefix, Class và Position; ghi thuộc tính bằng Apply, sửa bản đã vẽ bằng Modify.</li><li>Nhập số khi bấm điểm (Numeric location) và bắt điểm giúp bản chính xác; bản mã để thẳng, vẽ theo bản vẽ kỹ thuật.</li><li>Khối lượng bản $m = A\cdot t\cdot7850\cdot10^{-9}$ (kg), A tính bằng mm² sau khi trừ lỗ; PLT6X150 nặng khoảng 7,07 kg/m.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

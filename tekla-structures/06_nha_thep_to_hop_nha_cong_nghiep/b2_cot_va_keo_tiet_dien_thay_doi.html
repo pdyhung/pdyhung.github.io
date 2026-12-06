@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cột và kèo tiết diện thay đổi · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch06_khung_keo.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Nhà thép tổ hợp nhà công nghiệp · Bài 2</div>
+<h1>Bài 2. Cột và kèo tiết diện thay đổi <span class="en">(Columns and rafters with variable section)</span></h1>
+<p class="lead">Cột và kèo của nhà tiền chế to ở chỗ momen lớn (nách khung) và nhỏ ở chỗ momen nhỏ (chân cột, đỉnh kèo). Bài này dựng chúng bằng component 94, xoay và lấy đối xứng để có một khung hoàn chỉnh, đồng thời tính khối lượng thanh vát.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc tên profile tiết diện thay đổi HT150-400*150*8*10 và tính chiều cao bụng ở hai đầu.</li><li>Dựng cột và kèo bằng component 94 (và biết cách dựng thay thế bằng PEB Member).</li><li>Xoay cột/kèo đúng hướng bằng Move special ▸ Rotate và lấy đối xứng bằng Copy special ▸ Mirror.</li><li>Tính khối lượng thanh tổ hợp vát từ kích thước hai đầu.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Nhìn khung nhà tiền chế từ xa, cột như một cái phễu ngược: chân nhỏ, đầu to. Kèo cũng vậy: sâu nhất ở nách, mảnh dần về phía giữa nhịp rồi lại lớn nhẹ khi lên đỉnh. Hình dạng đó tiết kiệm thép vì tiết diện bám theo biểu đồ momen. Nhưng với người dựng mô hình, "vát" nghĩa là hai đầu thanh có hai chiều cao khác nhau, và phải nhập đúng cả hai.</p>
+<p>Câu hỏi gợi mở: <i>một cột cao 4,9 m, chân h = 150 mm, đỉnh h = 400 mm: khối lượng có bằng khối lượng cột h = 400 mm cắt đi một đoạn không?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Tiết diện tổ hợp thay đổi</div>
+<p>Thanh <b>tổ hợp</b> <span class="en">(built-up)</span> hàn từ hai cánh và một bụng. Tên profile kiểu tham số <code>HT150-400*150*8*10</code> đọc là: <b>H</b> thay đổi (<b>T</b> = taper), chiều cao tiết diện đổi từ <b>150</b> ở đầu đầu tiên đến <b>400</b> ở đầu kia; bề rộng cánh <b>150</b>; dày bụng <b>8</b>; dày cánh <b>10</b> (mm). Tương tự kèo <code>HT200-300*150*6*8</code>: cao 200 → 300, cánh 150, bụng 6, cánh dày 8. Trên bản vẽ viết dạng <code>H(400~200)x150x6x8</code>.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Chiều cao bụng thông thủy</div>
+<p>Component 94 hỏi chiều cao <b>bụng</b> ở mỗi đầu, tức chiều cao tiết diện trừ hai lần bề dày cánh: $$h_w = h - 2\,t_f.$$ Cột HT150-400*150*8*10: $t_f = 10$ nên đầu dưới nhập $150 - 20 = 130$, đầu trên $400 - 20 = 380$. Kèo HT200-300*150*6*8: $t_f = 8$ nên đầu 200 nhập $184$, đầu 300 nhập $284$.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Khối lượng thanh vát</div>
+<p>Chiều cao thay đổi tuyến tính nên diện tích cũng thay đổi tuyến tính theo chiều dài; khối lượng bằng diện tích tại <b>chiều cao trung bình</b> nhân chiều dài: $$A_{tb} = 2\,b\,t_f + (h_{tb} - 2t_f)\,t_w,\qquad m = A_{tb}\cdot L\cdot 7850\cdot 10^{-9}\ \text{(kg, với mm và mm}^2\text{)}.$$ Kèo có hai đoạn (400→200 rồi 200→300) thì tính từng đoạn rồi cộng.</p>
+</div>
+<h3>Dựng cột bằng component 94 (S94)</h3>
+<ol>
+<li>Chuẩn bị: Grid, Reference model nền CAD, <b>Work plane đã đúng</b> (xem bài 1), bật Snap bắt điểm. Nên bật nhìn xuyên (<kbd>Ctrl</kbd>+<kbd>2</kbd>) để bắt điểm.</li>
+<li><kbd>Ctrl</kbd>+<kbd>F</kbd>, tìm <b>94</b> trong Component catalog (Applications &amp; components), mở hộp thoại component.</li>
+<li>Nhập tiết diện: chiều cao bụng hai đầu (130 và 380), bề rộng cánh 150, dày bụng 8, dày cánh 10. Để chế độ xoay mặc định đối xứng hai phương nếu tiết diện đối xứng.</li>
+<li>Tên và vật liệu cho từng part: bụng cột prefix <b>WC-</b>, hai cánh <b>FC-</b>, vật liệu <b>SS400</b>; Start number <b>1</b>; Assembly prefix <b>SC-</b>. Chỉnh xong bấm <b>Modify</b> rồi <b>OK</b>.</li>
+<li>Chọn điểm đặt <b>từ đầu nhỏ lên đầu to</b> (từ chân lên đỉnh cột): đầu dưới ở cao độ +0.40, đầu trên ở +5.30.</li>
+<li>Kiểm tra bằng bản CAD nền: cột có thể chỉ lệch ở chân vì liên kết 1068 sẽ làm khớp sau. Cột bị xoay sai hướng thì xoay lại (mục dưới).</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/tapered_594_hop_thoai.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/tapered_594_hop_thoai.jpg" alt="Hộp thoại component dựng cột/kèo tiết diện thay đổi trong video buổi 8: ô tìm catalog gõ 594, hộp thoại mang tên Tekla Structures: PEB Tapered Section (594), tab Picture/Parts, giảng viên đang đặt tên cấu hình H150-400 ở ô Save as. Trong video giảng viên dùng bản PEB (594) của component này, còn bài mô tả theo tên 94; hộp thoại cùng kiểu nhập tiết diện như trong bài." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại component dựng cột/kèo tiết diện thay đổi trong video buổi 8: ô tìm catalog gõ 594, hộp thoại mang tên Tekla Structures: PEB Tapered Section (594), tab Picture/Parts, giảng viên đang đặt tên cấu hình H150-400 ở ô Save as. Trong video giảng viên dùng bản PEB (594) của component này, còn bài mô tả theo tên 94; hộp thoại cùng kiểu nhập tiết diện như trong bài. <span style="opacity:.75">(Ảnh: video buổi 8, khóa RDS04)</span></figcaption></figure>
+
+<h3>Kèo, xoay và đối xứng</h3>
+<p>Kèo dựng theo đúng cách đó, mỗi đoạn một lần gọi component 94: đoạn từ nách về giữa nhịp <code>HT400-200*150*6*8</code> (nhập bụng 384 và 184), đoạn lên đỉnh <code>HT200-300*150*6*8</code> (nhập 184 và 284); prefix part FB- (cánh), WB- (bụng), assembly RF-, vật liệu SS400. Sau khi Modify và OK, kèo mới nằm đúng khi xoay đúng chiều như cột.</p>
+<ul>
+<li><b>Xoay</b>: chọn thanh, chuột phải ▸ <b>Move special ▸ Rotate</b>; chọn chế độ <b>Line</b> (xoay quanh một đường), nhấp hai điểm trên trục xoay, nhập góc <b>90°</b>, bấm Move. Nếu bắt điểm sai thì xoay ngược lại; có khi phải làm hai lần.</li>
+<li><b>Đối xứng</b> để có nửa còn lại của khung: đổi Work plane về mặt phẳng XY (phím <b>X</b> hoặc View ▸ Plan), chọn đối tượng, chuột phải ▸ <b>Copy special ▸ Mirror</b>, nhấp hai điểm trên trục đối xứng, Copy. Bên trái vẽ từ trái sang phải, bên phải lại từ phải sang trái nên sau khi Mirror, kèo hoặc cột bị lật góc xoay; phải dùng Rotate xoay lại. Phím Copy mirror theo bảng của khóa là <b>I</b>.</li>
+<li>Muốn xóa phần bên kia rồi Mirror lại cả cột lẫn liên kết thì xóa bản cũ trước, kẻo trùng hai phần tử.</li>
+</ul>
+<h3>Dựng thay thế bằng PEB Member</h3>
+<p>Với PEB Tool, dùng <b>PEB Member</b> trong Ctrl+F: chọn hai điểm đầu–cuối rồi nhập profile (ví dụ buổi 2 minh họa cột <code>H250x200x6x8</code>: cánh ngoài và cánh trong dày 8, rộng 200; bụng cao thông thủy $250 - 2\cdot8 = 234$, dày 6). Tên part <b>FC-1</b> (cánh) vật liệu SS400, bụng <b>WC-1</b>; ở tab Summary ghi tên profile và prefix assembly <b>SC1</b>. Kèo làm tương tự với prefix RF-. Số liệu trên chỉ minh họa cách điền, tiết diện thật lấy từ bản vẽ.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/peb_member_b08.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/peb_member_b08.jpg" alt="Hộp thoại PEB Member trong bài kiểm tra số 2: ô Save as đang gõ tên cấu hình (@H…), Depth definition đang để D0 = D1 = 600 lúc mới mở hộp thoại (chưa nhập số của khung)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại PEB Member trong bài kiểm tra số 2: ô Save as đang gõ tên cấu hình (@H…), Depth definition đang để D0 = D1 = 600 lúc mới mở hộp thoại (chưa nhập số của khung). <span style="opacity:.75">(Ảnh: video buổi 8, khóa RDS04)</span></figcaption></figure>
+
+<h3>Các thông số nên nhớ khi dựng</h3>
+<table>
+<tr><th>Thông số</th><th>Giá trị / cách làm</th><th>Lưu ý</th></tr>
+<tr><td>Cao độ chân cột</td><td>+0.40 (bản đế); Top +5.30</td><td>Cột dài $5300 - 400 = 4900$ mm</td></tr>
+<tr><td>Chiều dựng</td><td>Từ đầu nhỏ lên đầu to</td><td>Đầu to ở nách khung</td></tr>
+<tr><td>Xoay mặt cắt</td><td>Mặc định đối xứng hai phương</td><td>Sửa bằng Move special ▸ Rotate khi bị xoay 90°</td></tr>
+<tr><td>Prefix part/assembly</td><td>FC-/WC-, SC- (cột); FB-/WB-, RF- (kèo)</td><td>Start number luôn 1</td></tr>
+<tr><td>Vật liệu</td><td>SS400</td><td>Nhập đúng chữ hoa, tránh sai từng chi tiết</td></tr>
+<tr><td>Class (màu)</td><td>Chọn khác nhau cho cột và kèo</td><td>Dễ phân biệt khi nhìn xuyên</td></tr>
+</table>
+
+<h2>3. Khám phá: kích thước tiết diện và khối lượng khung</h2>
+<div data-widget="ch06_khung_keo"  data-title="Cột vát và kèo vát" data-try="đổi h chân cột (150 → 250), h đỉnh cột (400 → 500) hoặc chỗ chuyển tiết diện của kèo rồi Enter; nhập vị trí s trên cột (ví dụ 2450) để xem chiều cao h tại đó; nhìn khối lượng 1 cột, 1 kèo, 1 khung thay đổi."></div>
+<p>Quan sát: khi tăng h chân cột từ 150 lên 250, khối lượng cột tăng bao nhiêu? Tăng chiều cao đầu to có ảnh hưởng nhiều hơn tăng đầu nhỏ không? (Gợi ý: khối lượng chỉ phụ thuộc trung bình hai đầu.)</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải mã profile cột</div>
+<p>Cho cột HT150-400*150*8*10. Tính diện tích tiết diện và đơn trọng ở hai đầu, và chiều cao bụng cần nhập.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Đầu nhỏ ($h = 150$): $A = 2\cdot150\cdot10 + (150-20)\cdot8 = 4040$ mm², $g = 31,71$ kg/m. Chiều cao bụng nhập: $150 - 20 = 130$.</li>
+<li>Đầu to ($h = 400$): $A = 3000 + 380\cdot8 = 6040$ mm², $g = 47,41$ kg/m. Chiều cao bụng nhập: $380$.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khối lượng một cột vát</div>
+<p>Cột dài 4 900 mm (từ +0.40 đến +5.30), h từ 150 đến 400, b = 150, tw = 8, tf = 10. Tính khối lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$h_{tb} = (150 + 400)/2 = 275$ mm; $A_{tb} = 2\cdot150\cdot10 + (275-20)\cdot 8 = 5040$ mm². Khối lượng $= 5040\cdot4900\cdot7850\cdot10^{-9} \approx 193,86$ kg (đơn trọng trung bình 39,56 kg/m). So với cột đặc h = 400 suốt chiều dài: $6040\cdot4900\cdot7850\cdot10^{-9} \approx 232,33$ kg, nặng hơn đáng kể.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khối lượng một kèo hai đoạn</div>
+<p>Kèo từ mặt cột đến đỉnh gồm đoạn 1: h từ 400 xuống 200 và đoạn 2: h từ 200 lên 300, b = 150, tw = 6, tf = 8. Đoạn 1 dài 3495 mm, đoạn 2 dài 2074,4 mm (đo dọc mái; đoạn 1 tính từ mặt trong cột). Tính khối lượng một kèo.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Đoạn 1: $h_{tb} = 300$, $A = 2\cdot150\cdot8 + (300-16)\cdot6 = 4104$ mm²; $m_1 = 4104 \cdot 3495 \cdot 7850\cdot10^{-9} \approx 112,59$ kg.</li>
+<li>Đoạn 2: $h_{tb} = 250$, $A = 2400 + (250-16)\cdot6 = 3804$ mm²; $m_2 \approx 61,94$ kg.</li>
+<li>Một kèo $\approx 174,54$ kg; một khung (2 cột + 2 kèo) $\approx 736,81$ kg; năm khung $\approx 3684$ kg (chưa kể bản mã, sườn, xà gồ; khung giữa còn có cột to hơn nên khối lượng thực lớn hơn).</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thực hành: dựng cột đầu tiên bằng component 94</div>
+<p>Dựng cột trục 1/A của BT-02.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li><b class="menu">View ▸ Work plane</b> về mặt phẳng làm việc đúng; mở view mặt đứng trục 1 có nền CAD.</li>
+<li><kbd>Ctrl</kbd>+<kbd>F</kbd>, nhập 94, chọn component.</li>
+<li>Điền: bụng 130 (dưới) và 380 (trên), cánh 150, dày bụng 8, dày cánh 10; prefix WC-/FC-, SS400, start number 1; Modify ▸ OK.</li>
+<li>Nhấp điểm chân (+0.40) rồi điểm đỉnh (+5.30).</li>
+<li>Nếu cột nằm xoay 90° so với bản vẽ: chọn cột, chuột phải ▸ Move special ▸ Rotate, chế độ Line, hai điểm trên trục cột, góc 90°, Move.</li>
+<li>Lưu thuộc tính (Save as, ví dụ <code>94-C1</code>) để lần sau chỉ chọn lại.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thực hành: lấy đối xứng nửa khung</div>
+<p>Từ cột và kèo bên trái đã dựng, tạo nửa bên phải.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Phím <b>X</b> (hoặc <b class="menu">View ▸ Plan</b>) để đưa Work plane về XY, Z lên.</li>
+<li>Chọn cột và kèo bên trái; chuột phải ▸ Copy special ▸ Mirror.</li>
+<li>Nhấp hai điểm trên đường đối xứng (trục giữa nhịp, nên bắt điểm giữa trục A–B), Copy.</li>
+<li>Kiểm tra: kèo và cột bên phải có thể bị lật; chọn, Move special ▸ Rotate (Line, 180° hoặc 90° tùy trường hợp) cho khớp nền CAD.</li>
+<li>Kết quả là một khung (cung) hoàn chỉnh; ở bài sau ta gắn liên kết.</li>
+</ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Nhập <b>tổng chiều cao tiết diện</b> thay vì chiều cao bụng (thiếu bước trừ $2t_f$) làm thanh cao hơn bản vẽ 20 mm.</li>
+<li>Prefix của ba part (hai cánh và bụng) phải đặt đủ; để trống thì đánh số sau này lẫn lộn. Start number luôn là 1.</li>
+<li>Sau Mirror cột/kèo hay lật 180°: đừng sửa bằng cách vẽ lại, hãy Move special ▸ Rotate.</li>
+<li>Chọn điểm đặt từ đầu to xuống đầu nhỏ làm cột "ngược"; kiểm tra bằng nền CAD hoặc nhìn xuyên (Ctrl+2).</li>
+<li>Nền màn hình đen/Tekla đơ khi vẽ kèo: tắt và mở lại mô hình, lưu thường xuyên (Ctrl+S mỗi 5 phút).</li>
+<li>Vẽ bằng Beam với profile tham số tuy được nhưng không gắn được liên kết chuẩn; ưu tiên component 94 hoặc PEB Member.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong HT150-400*150*8*10, giá trị 8 là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Dày cánh</label>
+<label><input type="radio" name="q1" value="b"> Dày bụng</label>
+<label><input type="radio" name="q1" value="c"> Bề rộng cánh</label>
+<label><input type="radio" name="q1" value="d"> Chiều cao đầu nhỏ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thứ tự: h đầu nhỏ - h đầu to * b * tw * tf.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tổ hợp thao tác để xoay cột 90° quanh một đường là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Copy special ▸ Mirror</label>
+<label><input type="radio" name="q2" value="b"> Move special ▸ Rotate (chế độ Line)</label>
+<label><input type="radio" name="q2" value="c"> Move special ▸ Linear</label>
+<label><input type="radio" name="q2" value="d"> Select components</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Rotate với chế độ đường: chọn hai điểm trên trục rồi nhập góc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Sau khi Mirror nửa khung sang bên kia, kèo thường bị:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Mất vật liệu</label>
+<label><input type="radio" name="q3" value="b"> Lật góc xoay, cần Rotate lại</label>
+<label><input type="radio" name="q3" value="c"> Đổi profile</label>
+<label><input type="radio" name="q3" value="d"> Bị khóa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bên trái vẽ từ trái sang phải, bên phải từ phải sang trái nên góc xoay ngược.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng thanh có chiều cao thay đổi tuyến tính được tính theo:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tiết diện nhỏ nhất</label>
+<label><input type="radio" name="q4" value="b"> Tiết diện lớn nhất</label>
+<label><input type="radio" name="q4" value="c"> Tiết diện tại chiều cao trung bình</label>
+<label><input type="radio" name="q4" value="d"> Tiết diện tại giữa bản vẽ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>A thay đổi tuyến tính nên lấy A tại h trung bình.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="284" data-tol="0">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều cao bụng (mm) cần nhập ở đầu 300 của kèo HT200-300*150*6*8 (tf = 8).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$300 - 2\cdot8 = 284$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="47.41" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tính đơn trọng (kg/m) của cột vát HT150-400*150*8*10 tại đầu to (h = 400). Làm tròn 2 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A = 3000 + 380\cdot8 = 6040$ mm²; $g = 6040\cdot7850\cdot10^{-6} \approx 47,41$ kg/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="193.86" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khối lượng một cột HT150-400*150*8*10 dài 4 900 mm (kg, làm tròn 2 chữ số).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A_{tb} = 5040$ mm²; $m = 5040\cdot4900\cdot7850\cdot10^{-9} \approx 193,86$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="174.5" data-tol="0.3">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Theo mô hình của widget, khối lượng một kèo (2 đoạn) của BT-02 là bao nhiêu kg? (làm tròn 1 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$m_1 + m_2 \approx 112,59 + 61,94 \approx 174,54$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Profile vát HT150-400*150*8*10: h đổi từ 150 đến 400, b = 150, tw = 8, tf = 10; chiều cao bụng nhập vào component 94 là $h - 2t_f$ (130 và 380).</li><li>Dựng cột từ đầu nhỏ lên đầu to; prefix FC-/WC-, SC-; kèo FB-/WB-, RF-; vật liệu SS400, Start number 1.</li><li>Move special ▸ Rotate (Line, nhập 90°) sửa hướng; Copy special ▸ Mirror lấy đối xứng nhưng phải xoay lại phần tử bị lật.</li><li>Khối lượng thanh vát $= A(h_{tb})cdot Lcdot 7850cdot10^{-9}$; cột 4 900 mm của BT-02 ≈ 193,86 kg.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

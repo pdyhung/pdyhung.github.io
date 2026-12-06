@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part, Assembly và tiền tố đánh số · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch07_cau_kien.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Đánh số và báo cáo khối lượng · Bài 1</div>
+<h1>Bài 1. Part, Assembly và tiền tố đánh số <span class="en">(Parts, assemblies and numbering prefixes)</span></h1>
+<p class="lead">Trước khi đánh số, Tekla phải biết đâu là một tấm thép rời, đâu là cấu kiện hàn sẵn ở xưởng, và mỗi loại được gọi bằng tiền tố nào. Bài này giải thích part, assembly và cách khai báo prefix, start number để số hiệu ra đúng như bản vẽ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt part, assembly, main part, cast unit và nêu khi nào Tekla gộp nhiều part thành một assembly.</li><li>Đọc cấu tạo của một số hiệu như SC-1 (prefix + số thứ tự) và phân biệt part mark với assembly mark.</li><li>Khai báo prefix và start number cho cột, dầm, bản mã, sườn, thép tổ hợp theo bảng đặt tên của khóa (H300-/SC-, H250-/SB-, P…/S…, FC-/WC-, FB-/WB-/RF-).</li><li>Giải thích vì sao start number luôn để 1 và hiểu khái niệm chuỗi đánh số (numbering series).</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cột trục A1 của BT-01 đến xưởng dưới dạng một khối: thân H300, bản đế dày 16 và hai sườn đã hàn liền. Thợ kho dán nhãn <b>SC-1</b> lên cả khối, trong khi thợ cắt chỉ nhận danh sách tấm rời: "bản đế P16-1, sườn S8-1". Hai cách gọi này cùng nói về một cây cột, chỉ khác góc nhìn: <i>cấu kiện lắp ráp</i> và <i>tấm thép rời</i>.</p>
+<p>Câu hỏi của bài: Tekla biết một tấm thép thuộc cấu kiện nào bằng cách nào, và ai quyết định chữ "SC" và con số "1" trong nhãn?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Part</div>
+<p><b>Part</b> <span class="en">(part)</span> (phần tử rời) là một chi tiết thép đơn lẻ trong mô hình: một thân cột, một bản đế, một sườn tăng cứng, một bản mã. Mỗi part có profile, vật liệu, chiều dài và cho ra một dòng trong danh sách cắt (Part list).</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Assembly</div>
+<p><b>Assembly</b> <span class="en">(assembly)</span> (cấu kiện lắp ráp) là nhóm các part được <b>hàn với nhau tại xưởng</b> để vận chuyển và lắp dựng như một khối, ví dụ cột + bản đế + sườn. Trong một assembly có một part chính gọi là <b>cấu kiện chính</b> <span class="en">(main part)</span>; các part còn lại là part phụ (secondary). Bu lông lắp ở công trường không làm hai part thành một assembly.</p>
+</div>
+<p>Với bê tông đúc sẵn, khái niệm tương ứng là <b>cast unit</b> <span class="en">(cast unit)</span>. Một part không hàn với part nào vẫn là một assembly có đúng một part (assembly "rời"); lúc này assembly mark trùng với part mark.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Số hiệu (position number / mark)</div>
+<p>Mỗi part có <b>part mark</b> (ví dụ <code>H300-1</code>, <code>P16-1</code>), mỗi assembly có <b>assembly mark</b> (ví dụ <code>SC-1</code>). Mark gồm <i>prefix</i> (tiền tố, gồm chữ và dấu gạch) ghép với <i>số thứ tự</i> do Numbering cấp. Chưa đánh số thì mark chưa có và báo cáo hiện dấu "?".</p>
+</div>
+<p>Tekla gán số theo từng <b>chuỗi</b> (<b>chuỗi đánh số</b> <span class="en">(numbering series)</span>). Một chuỗi được xác định bởi cặp <b>prefix + start number</b>. Hai part cùng prefix và cùng start number nằm cùng một chuỗi; chuỗi đếm 1, 2, 3… theo số lượng nhóm part khác nhau trong chuỗi đó.</p>
+<div class="box dinh-ly">
+<div class="box-title">Ai quyết định mark của assembly?</div>
+<p>Part của assembly lấy <b>Part prefix / Part start number</b> từ chính thuộc tính của nó. Assembly lấy <b>Assembly prefix / Assembly start number</b> từ thuộc tính của <b>main part</b>. Vì vậy chỉ cần khai báo đúng thuộc tính của thân cột (hoặc thân dầm) là mọi assembly cột đều có dạng SC-n.</p>
+</div>
+<p>Trong hộp thoại thuộc tính của cột, dầm, tấm (Column/Beam/Plate properties), các ô này nằm ở nhóm <b>Numbering</b> của tab Attributes:</p>
+<table>
+<tr><th>Ô thuộc tính</th><th>Ý nghĩa</th><th>Ví dụ cột H300</th></tr>
+<tr><td>Part number ▸ Prefix</td><td>Tiền tố của part mark</td><td><code>H300-</code></td></tr>
+<tr><td>Part number ▸ Start number</td><td>Số bắt đầu của chuỗi part</td><td><code>1</code></td></tr>
+<tr><td>Assembly number ▸ Prefix</td><td>Tiền tố của assembly mark (chỉ có tác dụng khi part là main part)</td><td><code>SC-</code></td></tr>
+<tr><td>Assembly number ▸ Start number</td><td>Số bắt đầu của chuỗi assembly</td><td><code>1</code></td></tr>
+<tr><td>Name</td><td>Tên cấu kiện, hiện trong báo cáo (Name khác prefix)</td><td><code>H300*150*6.5*9</code></td></tr>
+</table>
+<p>Bảng đặt tên của khóa (trích bảng "Đặt tên trong Tekla"; đây là quy ước của lớp, không phải mặc định của phần mềm):</p>
+<table>
+<tr><th>Cấu kiện</th><th>Prefix part</th><th>Prefix assembly</th><th>Ghi chú</th></tr>
+<tr><td>Cột H-300X150X6.5X9</td><td>H300-</td><td>SC-</td><td>Thân cột là main part</td></tr>
+<tr><td>Cột H-350X175X7X11</td><td>H350-</td><td>SC-</td><td>Cùng chuỗi SC- với cột H300</td></tr>
+<tr><td>Dầm H-250X125X6X9</td><td>H250-</td><td>SB-</td><td>Dầm chính và dầm phụ</td></tr>
+<tr><td>Bản mã bắt bu lông (end plate)</td><td>P10-</td><td>(theo main part)</td><td>Tên PL-10</td></tr>
+<tr><td>Sườn tăng cứng (stiffener)</td><td>S8-</td><td>(theo main part)</td><td>Tên PL-8</td></tr>
+<tr><td>Cột tổ hợp: cánh ngoài, cánh trong, bụng</td><td>FC-, FC-, WC-</td><td>SC-</td><td>BT-02</td></tr>
+<tr><td>Kèo tổ hợp: cánh, bụng</td><td>FB-, WB-</td><td>RF-</td><td>BT-02</td></tr>
+<tr><td>Xà gồ Z200</td><td>Z200-</td><td>Z-</td><td>BT-02, Z200*68*62*20*2</td></tr>
+</table>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b1_peb_parts_prefix.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b1_peb_parts_prefix.jpg" alt="Hộp thoại PEB Member, tab Parts: thép tổ hợp có Pos No. của cánh ngoài và cánh trong là FC- (start number 1), của bụng là WC- (start number 1), vật liệu SS400. Trong video cánh dày 8, bụng dày 6." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại PEB Member, tab Parts: thép tổ hợp có Pos No. của cánh ngoài và cánh trong là FC- (start number 1), của bụng là WC- (start number 1), vật liệu SS400. Trong video cánh dày 8, bụng dày 6. <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+<p>Quy tắc chữ cái trong tên tấm (theo cách đặt của khóa): tấm <b>có bu lông xuyên qua</b> đặt prefix bắt đầu bằng <b>P</b> (P12-1: bản mã đầu kèo dày 12); tấm <b>không có bu lông</b>, chỉ hàn, đặt prefix bắt đầu bằng <b>S</b> (S8-1: sườn tam giác dày 8; S10-1). Chỉ cần nhìn mark là biết tấm này có khoan lỗ hay không.</p>
+<p><b>Hàn xưởng và hàn công trường.</b> Khi tạo đường hàn (Weld) giữa hai part, tùy chọn <i>Shop</i> (xưởng) làm hai part thành một assembly; tùy chọn <i>Site</i> (công trường) thì không. Lệnh trong nhóm <b>Edit ▸ Assemblies</b> (Add to assembly, Remove from assembly, Explode assembly) dùng để ghép hoặc tách part thủ công; tên lệnh có thể khác chút giữa các phiên bản.</p>
+
+<h2>3. Khám phá: tách một cột thành các part</h2>
+<div data-widget="ch07_cau_kien"  data-title="Cột SC-1 của BT-01: part, assembly và số hiệu" data-try="kéo thanh &quot;Độ nổ&quot; để tách bản đế, sườn khỏi thân cột; gõ chiều dài cột 3000, đổi Assembly prefix sang SB-, đặt số bắt đầu là 5; tích &quot;Sườn hàn tại công trường&quot; để thấy số part trong assembly và số assembly thay đổi."></div>
+<p>Quan sát: khi sườn hàn xưởng, assembly có 4 part (thân, bản đế, 2 sườn) và 1 mark; khi sườn chuyển sang Site, assembly cột chỉ còn 2 part và xuất hiện thêm 2 assembly rời. Bảng số đo cũng cho thấy khối lượng assembly là tổng khối lượng các part đi kèm.</p>
+
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b1_chon_assembly_3d.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b1_chon_assembly_3d.jpg" alt="Chế độ Select assembly: nhấp vào một cột thì cả assembly (thân cột cùng bản đế, sườn) sáng viền vàng như một khối, các cột khác giữ màu riêng." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Chế độ Select assembly: nhấp vào một cột thì cả assembly (thân cột cùng bản đế, sườn) sáng viền vàng như một khối, các cột khác giữ màu riêng. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khai báo prefix và start number cho cột H300</div>
+<p>Trong Tekla, khai báo thuộc tính cột trục 1 và 3 của BT-01 để cột có part mark H300-n và assembly mark SC-n, rồi lưu lại.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Nhấp đúp vào một cột (hoặc mở <b class="menu">Steel ▸ Column</b> rồi nhấp đúp biểu tượng) để mở <i>Column properties</i>.</li>
+<li>Tab <b>Attributes</b>, nhóm <b>Numbering</b>: <b>Part number</b>: Prefix = <code>H300-</code>, Start number = <code>1</code>. <b>Assembly number</b>: Prefix = <code>SC-</code>, Start number = <code>1</code>.</li>
+<li>Ô <b>Name</b> điền theo tên profile (ví dụ <code>H300*150*6.5*9</code>); Material = SS400.</li>
+<li>Đặt tên thiết lập ở ô cạnh nút <b>Save as</b> (ví dụ <code>@H300</code>), bấm <b>Save as</b>; với cột đã có sẵn trong mô hình thì bấm <b>Modify</b> rồi <b>OK</b>.</li>
+</ol><p>Kết quả: mọi cột tạo bằng bộ thuộc tính này sẽ mang mark dạng H300-n (part) và SC-n (assembly) sau khi đánh số. Tệp thuộc tính lưu trong thư mục attributes của mô hình với đuôi <code>.clm</code> (cột), <code>.prt</code> (dầm).</p>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b1_steel_assembly_prefix.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b1_steel_assembly_prefix.jpg" alt="Hộp thoại Steel Assembly, tab Assembly: Prefix, Start number (=1) và Assembly name (điền theo profile). Cấu kiện trong ảnh là thép tổ hợp được đặt prefix GB-, name H250*200*6*8; với cột BT-01 prefix là SC-." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Steel Assembly, tab Assembly: Prefix, Start number (=1) và Assembly name (điền theo profile). Cấu kiện trong ảnh là thép tổ hợp được đặt prefix GB-, name H250*200*6*8; với cột BT-01 prefix là SC-. <span style="opacity:.75">(Ảnh: video buổi 6, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đếm part, assembly và khối lượng cột SC-1</div>
+<p>Cột cao 6000, thân H-300X150X6.5X9, bản đế PL-180X360X16, hai sườn PL8 (282 × 71,75 mm mỗi tấm) hàn xưởng. Có mấy part, mấy assembly, nặng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số part: $1 + 1 + 2 = 4$. Cả bốn hàn xưởng nên chỉ có <b>1 assembly</b> (main part là thân cột).</p>
+<p>Thân: $g = 4533\cdot 7850 \cdot 10^{-6} \approx 35{,}58$ kg/m, nên $6 \times 35{,}58 \approx 213{,}5$ kg.</p>
+<p>Bản đế: $180 \times 360 \times 16 \times 7850 \cdot 10^{-9} \approx 8{,}14$ kg. Mỗi sườn: $8 \times 282 \times 71{,}75 \times 7850 \cdot 10^{-9} \approx 1{,}27$ kg.</p>
+<p>Assembly: $213{,}5 + 8{,}14 + 2 \times 1{,}27 \approx 224{,}18$ kg. Widget ở trên cho đúng số này khi L = 6000.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đổi đường hàn sườn từ Shop sang Site</div>
+<p>Sườn của cột không hàn ở xưởng mà hàn sau khi dựng cột. Assembly và danh sách cắt thay đổi thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở thuộc tính đường hàn (Weld) giữa sườn và thân, bỏ tùy chọn xưởng, chọn <b>Site</b> rồi Modify.</li>
+<li>Hai sườn không còn thuộc assembly của cột: cột chỉ còn 2 part (thân, bản đế), nhẹ hơn $2 \times 1{,}27 = 2{,}54$ kg.</li>
+<li>Mỗi sườn trở thành một assembly rời. Hai sườn giống nhau nên cùng một mark (S8-1) với số lượng 2; trong báo cáo Assembly list sẽ có thêm một dòng cho sườn này.</li>
+</ol><p>Tổng khối lượng thép của mô hình không đổi, chỉ cách chia nhóm vận chuyển thay đổi. Vì vậy hãy quyết định hàn xưởng/công trường đúng với thực tế chế tạo <i>trước</i> khi đánh số.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chọn prefix P hay S</div>
+<p>Cho các tấm: (a) end plate dày 12 có 8 lỗ bu lông M20; (b) sườn tam giác dày 8 chỉ hàn; (c) tấm dày 10 rộng 150 hàn vào cánh, không có lỗ. Đặt prefix.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dùng quy tắc: có bu lông xuyên thì P, không có thì S. (a) <code>P12-</code>, vật liệu SS400 (mark mẫu P12-1). (b) <code>S8-</code> (S8-1). (c) <code>S10-</code> (S10-1). Con số sau dấu gạch do Numbering cấp, nhưng start number vẫn đặt là 1.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Đếm part và mark của một kèo tổ hợp</div>
+<p>Kèo BT-02 gồm 2 cánh (FB-) và 1 bụng (WB-), assembly prefix RF-. Hỏi số part, số part mark khác nhau và số assembly.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số part: $2 + 1 = 3$ (cánh trên, cánh dưới, bụng). Hai cánh giống nhau nên cùng part mark FB-1; bụng là WB-1: <b>2 part mark</b>. Ba part hàn xưởng thành <b>1 assembly</b> RF-1 (main part là một trong ba part, tùy cách tạo kèo).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li><b>Start number luôn để 1.</b> Prefix tự đặt thoải mái (ví dụ FC), nhưng start number lớn hoặc khác nhau giữa các cột cùng loại làm Tekla tách thành nhiều chuỗi riêng; kết quả là mark nhảy lung tung (SC-4, SC-0…) và rất khó sửa. Bài 2 có phần sửa lỗi này.</li>
+<li>Thuộc tính assembly chỉ có tác dụng ở <b>main part</b>. Điền SC- vào bản đế không làm bản đế thành cột.</li>
+<li>Name khác prefix: Name (profile) hiện trong cột "Name" của báo cáo; prefix quyết định mark. Đừng gõ lẫn hai ô.</li>
+<li>Hàn xưởng/công trường quyết định cách chia assembly. Sai ở bước này thì bản vẽ chế tạo và danh sách vận chuyển cũng sai.</li>
+<li>Muốn dùng lại bộ prefix cho dự án khác, hãy lưu bằng Save as (@H300.clm, @H250.prt) và copy tệp thuộc tính sang model mới.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Assembly trong Tekla là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Một bản vẽ chế tạo</label>
+<label><input type="radio" name="q1" value="b"> Nhóm các part hàn với nhau tại xưởng thành một cấu kiện</label>
+<label><input type="radio" name="q1" value="c"> Một liên kết lấy từ Component catalog</label>
+<label><input type="radio" name="q1" value="d"> Một bộ bu lông cùng đường kính</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Assembly gồm main part và các part hàn xưởng vào nó.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Số hiệu SC-1 gồm những phần nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Prefix (SC-) ghép với số thứ tự (1)</label>
+<label><input type="radio" name="q2" value="b"> Tên profile và chiều dài</label>
+<label><input type="radio" name="q2" value="c"> Ngày tạo và tên người dùng</label>
+<label><input type="radio" name="q2" value="d"> Cao độ và tên lưới</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mark = prefix + số thứ tự do Numbering cấp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Theo quy ước của khóa, tấm có bu lông xuyên qua đặt prefix bắt đầu bằng chữ nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> S</label>
+<label><input type="radio" name="q3" value="b"> W</label>
+<label><input type="radio" name="q3" value="c"> F</label>
+<label><input type="radio" name="q3" value="d"> P</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>P (ví dụ P12-1); tấm không có bu lông đặt S (ví dụ S8-1).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Assembly prefix của một assembly được lấy từ thuộc tính của part nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Part nhỏ nhất</label>
+<label><input type="radio" name="q4" value="b"> Bản đế</label>
+<label><input type="radio" name="q4" value="c"> Main part</label>
+<label><input type="radio" name="q4" value="d"> Part có số lớn nhất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Assembly lấy prefix/start number từ main part.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Một cột có 1 thân, 1 bản đế và 4 sườn, tất cả hàn xưởng. Có bao nhiêu part trong assembly?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1 + 1 + 4 = 6$ part, tạo thành 1 assembly.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao khóa dặn start number luôn để 1?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Để tệp mô hình nhẹ hơn</label>
+<label><input type="radio" name="q6" value="b"> Start number khác nhau làm Tekla tách thành nhiều chuỗi, mark nhảy số hoặc bắt đầu sai</label>
+<label><input type="radio" name="q6" value="c"> Vì Tekla không nhận số lớn hơn 1</label>
+<label><input type="radio" name="q6" value="d"> Để bản vẽ không có khung tên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chuỗi = prefix + start number; start lạ cho mark lạ (SC-4, SC-0…).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="224.18" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tính khối lượng (kg) assembly SC-1 gồm thân H-300X150X6.5X9 dài 6 m, bản đế PL-180X360X16 và 2 sườn PL8 mỗi tấm 282 × 71,75 mm. Làm tròn 2 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$213{,}5 + 8{,}14 + 2 \times 1{,}27 \approx 224{,}18$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>BT-01 có 9 cột, mỗi cột nhận một mark khác nhau theo chuỗi SC với Assembly start number = 5. Mark của cột cuối cùng là SC-?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Chuỗi bắt đầu ở 5, cần 9 số liên tiếp: $5, 6, \dots, 13$. Cột cuối là SC-13.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Part là tấm thép rời; assembly là nhóm part hàn xưởng với nhau, có một main part.</li><li>Mark = prefix + số thứ tự; mỗi chuỗi đánh số được xác định bởi prefix cùng start number, và start number luôn để 1.</li><li>Assembly prefix lấy từ thuộc tính main part; part prefix lấy từ chính part. Khóa dùng H300-/SC-, H250-/SB-, P (có bu lông), S (không bu lông), FC-/WC-/FB-/WB-/RF- cho thép tổ hợp.</li><li>Hàn Shop tạo assembly, hàn Site thì không; phải đúng trước khi đánh số.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

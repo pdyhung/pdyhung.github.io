@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải trọng và tác động lên móng · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch11_to_hop_tai.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Tải trọng, đất nền và hệ số nền · Bài 1</div>
+<h1>Bài 1. Tải trọng và tác động lên móng <span class="en">(Loads and actions on foundations)</span></h1>
+<p class="lead">Từ ETABS bạn nhận được hàng chục tổ hợp tải. Tổ hợp nào dùng để kiểm tra áp lực dưới đáy móng và độ lún, tổ hợp nào dùng để tính thép và chọc thủng? Bài này phân biệt giá trị tiêu chuẩn và giá trị tính toán, trạng thái giới hạn SLS và ULS, rồi lập các tổ hợp đúng như khóa học.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt giá trị tiêu chuẩn (hệ số 1) và giá trị tính toán (nhân hệ số độ tin cậy), biết mỗi loại dùng cho việc nào khi thiết kế móng.</li><li>Lập đúng các tổ hợp SLS và ULS gồm tĩnh tải, hoạt tải và bốn phương gió, với hệ số 1,1 – 1,2 – 0,9 và hệ số gió 1,2 hoặc 1,37.</li><li>Biết dùng SLS cho áp lực đáy móng và lún, ULS cho nội lực, thép, chọc thủng; đổi nhanh tải tính toán về tải tiêu chuẩn bằng hệ số khoảng 1,15.</li><li>Đọc được hộp thoại Define Load Combination của ETABS và kiểm tra tổ hợp bằng bảng tính nhỏ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn dựng xong mô hình nhà phố 4 tầng và chạy ETABS. Chân cột biên cho ra: tĩnh tải $DL = 600$ kN, hoạt tải $LL = 150$ kN, gió làm cột lúc kéo lúc nén thêm $\pm 40$ kN. Cần chọn kích thước móng. Hỏi: dùng $600 + 150 = 750$ kN hay $1{,}1\cdot600 + 1{,}2\cdot150 = 840$ kN để chia cho cường độ nền? Dùng sai tổ hợp, móng hoặc dư vài chục phần trăm, hoặc thiếu mà không hay.</p>
+<p>Giảng viên mở bài bằng một sơ đồ tay đơn giản: <b>tải trọng và tác động có hai loại giá trị, tiêu chuẩn và tính toán</b>, rồi chia nhóm tổ hợp theo hai trạng thái giới hạn. Đây là đầu vào cho mọi bài tính móng sau này (móng đơn, móng băng, móng cọc, móng bè).</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f01_00m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f01_00m20s.jpg" loading="lazy" alt="Màn hình bảng giảng đầu video 1: giảng viên viết tiêu đề &quot;3. Tải trọng và tác động&quot; và hai nhánh giá trị tiêu chuẩn (có hệ số bằng 1) và giá trị tính toán (qtt) để chia các tổ hợp." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Màn hình bảng giảng đầu video 1: giảng viên viết tiêu đề "3. Tải trọng và tác động" và hai nhánh giá trị tiêu chuẩn (có hệ số bằng 1) và giá trị tính toán (qtt) để chia các tổ hợp. <i>(Ảnh chụp từ video f01, phút 0:20)</i></figcaption></figure>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Giá trị tiêu chuẩn và giá trị tính toán</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Hai loại giá trị tải</div>
+<p><b>Giá trị tiêu chuẩn</b> <span class="en">(characteristic (service) value)</span> là giá trị đặc trưng của tải, ứng với hệ số độ tin cậy bằng 1. <b>Giá trị tính toán</b> <span class="en">(design (factored) value)</span> là giá trị tiêu chuẩn nhân hệ số độ tin cậy $\gamma_f$ ($\ge 1$) để bao các sai lệch bất lợi của tải.</p>
+</div>
+<p>Khi ETABS xuất tổ hợp, nhóm có hệ số bằng 1 là <b>tải tiêu chuẩn</b>, nhóm có hệ số lớn hơn 1 là <b>tải tính toán</b>. Trong sách này dùng thống nhất: giá trị tiêu chuẩn với trạng thái giới hạn thứ hai, giá trị tính toán với trạng thái giới hạn thứ nhất.</p>
+
+<h3>2.2 Hai trạng thái giới hạn</h3>
+<table>
+<tr><th>Trạng thái giới hạn</th><th>Ký hiệu thường dùng</th><th>Kiểm tra gì</th><th>Tải dùng</th></tr>
+<tr><td>Thứ nhất: khả năng chịu lực (bền)</td><td>ULS (ultimate limit state)</td><td>cột có gãy không, cần bao nhiêu thép, chọc thủng, cắt, uốn</td><td>có hệ số (tính toán)</td></tr>
+<tr><td>Thứ hai: sử dụng, biến dạng</td><td>SLS (serviceability limit state)</td><td>dầm có võng quá không, <b>áp lực đáy móng, độ lún, chuyển vị</b></td><td>hệ số 1 (tiêu chuẩn)</td></tr>
+</table>
+<p>Giảng viên giải thích bằng quan sát thực tế: nhà ít khi sập ngay, mà <b>lún nghiêng dần</b> trong nhiều năm, nên các kiểm tra "lâu dài" (áp lực nền, lún) lấy theo SLS; còn kiểm tra tức thời kiểu "cột có bị gãy không, cần bao nhiêu thép" lấy theo ULS, có nhân hệ số an toàn. Có chỗ lún thì sai do ta tính quá tay chứ ít khi do tải tức thời.</p>
+
+<h3>2.3 Các tổ hợp của khóa học</h3>
+<p>Các thành phần: <b>tĩnh tải</b> <span class="en">(dead load)</span> $DL$ gồm trọng lượng bản thân và tải hoàn thiện $SDL$ (gạch, vữa, tường...); <b>hoạt tải</b> <span class="en">(live load)</span> $LL$ (người, đồ đạc, theo công năng; xem chương 2); <b>gió</b> <span class="en">(wind)</span> $W$ lấy bốn phương: $+X, -X, +Y, -Y$ (dấu trừ nghĩa là gió ngược chiều). Khóa dùng tiêu chuẩn tải trọng hiện hành, ghi rõ khi dự án yêu cầu TCVN 2737:2023 (tiêu chuẩn mới được áp dụng khi chủ đầu tư yêu cầu).</p>
+<table>
+<tr><th>Nhóm</th><th>SLS (tiêu chuẩn)</th><th>ULS (tính toán)</th></tr>
+<tr><td>1. Tĩnh + hoạt</td><td>$DL + LL$</td><td>$1{,}1\,DL + 1{,}2\,LL$</td></tr>
+<tr><td>2. Tĩnh + gió (nhà mới xây xong, chưa có hoạt tải)</td><td>$DL \pm W$</td><td>$1{,}1\,DL \pm 1{,}2\,W$</td></tr>
+<tr><td>3. Tĩnh + hoạt + gió</td><td>$DL + 0{,}9\,LL \pm 0{,}9\,W$</td><td>$1{,}1\,DL + 1{,}08\,LL \pm 1{,}08\,W$</td></tr>
+</table>
+<p>Số $1{,}08 = 0{,}9 \cdot 1{,}2$: khi có từ hai tải ngắn hạn trở lên (hoạt tải và gió), mỗi tải được nhân thêm hệ số tổ hợp $0{,}9$. Mỗi nhóm có bốn tổ hợp theo bốn phương gió; ETABS tạo thêm tổ hợp bao ($SBAO$ cho SLS, $UBAO$ cho ULS) để đọc giá trị lớn nhất, nhỏ nhất.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f01_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f01_02m20s.jpg" loading="lazy" alt="Hộp thoại Define Load Combination Data trong ETABS: Load Combination Name = SLS1, Combination Type = Linear Add, bảng Load Name / Scale Factor gồm DEAD, SDL, LL, LLr đều có hệ số 1 (tổ hợp tiêu chuẩn)." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Define Load Combination Data trong ETABS: Load Combination Name = SLS1, Combination Type = Linear Add, bảng Load Name / Scale Factor gồm DEAD, SDL, LL, LLr đều có hệ số 1 (tổ hợp tiêu chuẩn). <i>(Ảnh chụp từ video f01, phút 2:20)</i></figcaption></figure>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f01_06m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f01_06m20s.jpg" loading="lazy" alt="Sơ đồ tay giảng viên: SLS1 = DL + LL; SLS2 = DL + W (gió trái và gió phải, có dấu trừ là chiều ngược lại); nhóm thứ ba DL + LL + W. Nhìn các ngoặc nhọn để đếm số tổ hợp theo từng nhóm." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Sơ đồ tay giảng viên: SLS1 = DL + LL; SLS2 = DL + W (gió trái và gió phải, có dấu trừ là chiều ngược lại); nhóm thứ ba DL + LL + W. Nhìn các ngoặc nhọn để đếm số tổ hợp theo từng nhóm. <i>(Ảnh chụp từ video f01, phút 6:20)</i></figcaption></figure>
+
+<h3>2.4 Hệ số gió</h3>
+<p>Hệ số độ tin cậy của gió phụ thuộc tuổi thọ công trình. Giảng viên lấy: nhà phố, nhà thép nhịp lớn thiết kế 25 – 50 năm dùng $\gamma_W = 1{,}2$; <b>nhà cao tầng tuổi thọ 100 năm</b> dùng $\gamma_W = 1{,}37$. Khi đó hệ số của tổ hợp gió kèm hoạt tải là $0{,}9\cdot1{,}37 = 1{,}233$. Phải đối chiếu hệ số này với tiêu chuẩn tải trọng và yêu cầu của dự án.</p>
+
+<h3>2.5 Dùng tổ hợp nào cho việc gì</h3>
+<table>
+<tr><th>Việc cần làm</th><th>Tổ hợp</th><th>Lý do</th></tr>
+<tr><td>Áp lực đáy móng so với cường độ nền $R$, kiểm tra lún, chuyển vị, độ cứng</td><td>SLS (hệ số 1)</td><td>trạng thái lâu dài, nền chưa phá hoại</td></tr>
+<tr><td>Tính thép móng, cột, dầm; chọc thủng; cắt</td><td>ULS (có hệ số)</td><td>kiểm tra khả năng chịu lực tức thời</td></tr>
+<tr><td>Phản lực đầu cọc so với sức chịu tải cọc $Q_a$</td><td>ULS (xem chương 14)</td><td>$Q_a$ đã chia các hệ số an toàn $\gamma_0, \gamma_n, \gamma_k$</td></tr>
+<tr><td>Đổi nhanh tải tính toán về tải tiêu chuẩn</td><td>$N^{tc} \approx N^{tt}/1{,}15$</td><td>hệ số tải bình quân của bảng tính móng đơn</td></tr>
+</table>
+
+<h2>3. Khám phá: bảng tổ hợp ở chân cột</h2>
+<div data-widget="ch11_to_hop_tai" data-hw="0" data-mt="60" data-hcc="0" data-title="Tổ hợp tải xuống chân cột và kiểm tra áp lực đáy móng" data-try="nhập DL, LL, lực dọc gió Nw và mô men gió; đổi γW từ 1,2 sang 1,37 và xem N lớn nhất của ULS; chỉnh B, L của móng để áp lực đáy móng (SLS) vượt 1,2R rồi giảm lại."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tải SLS và ULS tại chân cột</div>
+<p>Chân cột có $DL = 600$ kN, $LL = 150$ kN. Tính $N$ của tổ hợp tĩnh + hoạt theo SLS và ULS.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>SLS: $N = 600 + 150 = 750$ kN. ULS: $N = 1{,}1\cdot600 + 1{,}2\cdot150 = 660 + 180 = 840$ kN. Tỉ số $1{,}12$: tải tính toán lớn hơn tải tiêu chuẩn khoảng 12%.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tổ hợp có gió</div>
+<p>Gió làm lực dọc chân cột đổi $\pm 40$ kN và mô men gió tại chân cột $M_b = 60$ kN·m. Tính $N$ lớn nhất, nhỏ nhất của nhóm 3 theo SLS và ULS ($\gamma_W = 1{,}2$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>SLS: $N_{max} = 600 + 0{,}9\cdot150 + 0{,}9\cdot40 = 771$ kN; $N_{min} = 600 + 135 - 36 = 699$ kN; $M = 0{,}9\cdot60 = 54$ kN·m.</p><p>ULS: $N_{max} = 660 + 1{,}08\cdot150 + 1{,}08\cdot40 = 660 + 162 + 43{,}2 = 865{,}2$ kN; $N_{min} = 778{,}8$ kN; $M = 1{,}08\cdot60 = 64{,}8$ kN·m.</p><p>Nhóm 2 (không hoạt tải) cho $N_{min} = 1{,}1\cdot600 - 1{,}2\cdot40 = 612$ kN: tổ hợp này thường quyết định cột bị kéo nhỏ nhất khi cần kiểm tra nhổ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nhà cao tầng 100 năm</div>
+<p>Giữ số liệu ví dụ 2 nhưng tuổi thọ 100 năm nên $\gamma_W = 1{,}37$. Tính hệ số tổ hợp của gió và $N_{max}$, $M$ của ULS nhóm 3.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hệ số của gió: $0{,}9\cdot1{,}37 = 1{,}233$. $N_{max} = 660 + 162 + 1{,}233\cdot40 = 871{,}32$ kN; $M = 1{,}233\cdot60 = 73{,}98$ kN·m. So với $\gamma_W = 1{,}2$, mô men tăng $14{,}2$%.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đổi nhanh về tải tiêu chuẩn</div>
+<p>Bảng tính móng đơn chỉ nhận tải tính toán $N^{tt} = 865{,}2$ kN. Ước lượng $N^{tc}$ để so với cường độ nền $R$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N^{tc} \approx N^{tt}/1{,}15 = 752{,}3$ kN, sát với $N_{max}$ của SLS nhóm 3 là $771$ kN. Đây chỉ là ước lượng nhanh; khi tính chính thức vẫn lấy trực tiếp tổ hợp SLS của ETABS.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Áp lực đáy móng đơn 2 × 2 m, đặt sâu 1,5 m</div>
+<p>Với $N$ và $M$ của các tổ hợp SLS ở trên, cường độ nền $R = 250$ kPa. Trọng lượng móng và đất $W = 20\cdot A\cdot h$. Kiểm tra $p_{tb} \le R$, $p_{max} \le 1{,}2R$, $p_{min} \ge 0$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$W = 20\cdot4\cdot1{,}5 = 120$ kN. Lấy nhóm 3 ($N = 771$, $M = 54$): $p_{tb} = (771 + 120)/4 = 222{,}75$ kPa $\le 250$.</p><p>$p_{max} = p_{tb} + 6M/(B^2L) = 222{,}75 + 6\cdot54/8 = 263{,}25$ kPa $\le 1{,}2\cdot250 = 300$. Tổ hợp $DL - W$ cho $p_{min} = 125$ kPa $> 0$. Đạt cả ba điều kiện.</p>
+</details>
+</div>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f01_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f01_08m20s.jpg" loading="lazy" alt="Sơ đồ tay của giảng viên ghi tổ hợp ULS: &quot;ULS 1,1 DL + 1,2 LL&quot; ở nửa dưới, nửa trên là các nhóm SLS. Chú ý hệ số 1,1 cho tĩnh tải và 1,2 cho hoạt tải khi đổi từ SLS sang ULS." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Sơ đồ tay của giảng viên ghi tổ hợp ULS: "ULS 1,1 DL + 1,2 LL" ở nửa dưới, nửa trên là các nhóm SLS. Chú ý hệ số 1,1 cho tĩnh tải và 1,2 cho hoạt tải khi đổi từ SLS sang ULS. <i>(Ảnh chụp từ video f01, phút 8:20)</i></figcaption></figure>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Không dùng ULS để so với cường độ nền $R$</b> (đã là giá trị tiêu chuẩn) và không dùng SLS để tính thép. Nhầm hai chiều đều sai: một bên thừa 10 – 15%, một bên thiếu.</li><li>Tĩnh tải hệ số $1{,}1$ (hoặc $1{,}05$); giảng viên thường chọn $1{,}1$ cho gọn. Với cột bị kéo (nhổ), cần xét thêm tổ hợp tĩnh tải nhỏ nhất.</li><li>Quên tổ hợp "tĩnh tải + gió" (nhà vừa xây xong chưa có hoạt tải), nơi lực nhổ và lệch tâm lớn nhất.</li><li>Nhập hệ số gió 1,2 cho nhà cao tầng 100 năm: phải là 1,37 theo giảng viên.</li><li>Đà kiềng và tải tường: đưa tải tường lên đà kiềng rồi lấy nội lực truyền xuống móng, hoặc quy tải tường về lực tập trung nhập vào chân cột (xem bài 5).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tổ hợp dùng để kiểm tra áp lực đáy móng và độ lún là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> ULS có hệ số 1,1 và 1,2</label>
+<label><input type="radio" name="q1" value="b"> chỉ hoạt tải</label>
+<label><input type="radio" name="q1" value="c"> SLS: tải tiêu chuẩn, hệ số 1</label>
+<label><input type="radio" name="q1" value="d"> chỉ gió</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kiểm tra lâu dài lấy trạng thái giới hạn thứ hai, hệ số 1.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số tổ hợp phụ khi có cả hoạt tải và gió trong nhóm SLS là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 0,9</label>
+<label><input type="radio" name="q2" value="b"> 0,5</label>
+<label><input type="radio" name="q2" value="c"> 1,2</label>
+<label><input type="radio" name="q2" value="d"> 1,5</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Từ hai tải ngắn hạn trở lên nhân 0,9.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Giảng viên lấy hệ số gió 1,37 cho trường hợp nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> nhà phố 4 tầng</label>
+<label><input type="radio" name="q3" value="b"> nhà xưởng nhẹ 25 năm</label>
+<label><input type="radio" name="q3" value="c"> tường rào</label>
+<label><input type="radio" name="q3" value="d"> nhà cao tầng thiết kế tuổi thọ 100 năm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tuổi thọ lớn hơn 50 năm dùng 1,37; 25 – 50 năm dùng 1,2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao phải xét tổ hợp "tĩnh tải + gió" (không có hoạt tải)?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> vì hoạt tải luôn bằng 0</label>
+<label><input type="radio" name="q4" value="b"> đó là lúc nhà vừa xây xong, lực nhổ và độ lệch tâm có thể lớn nhất</label>
+<label><input type="radio" name="q4" value="c"> vì gió không có hệ số</label>
+<label><input type="radio" name="q4" value="d"> để giảm số tổ hợp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hoạt tải giữ cột nén; bỏ nó đi thì cột dễ bị kéo.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="788" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Chân cột $DL = 520$ kN, $LL = 180$ kN. Tải ULS của tổ hợp $1{,}1DL + 1{,}2LL$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}1\cdot520 + 1{,}2\cdot180 = 788{,}0$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="727" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cùng số liệu, gió $\pm50$ kN. $N_{max}$ của SLS nhóm 3 $DL + 0{,}9LL + 0{,}9W$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$520 + 162 + 45 = 727{,}0$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.233" data-tol="0.005">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Với $\gamma_W = 1{,}37$, hệ số nhân gió trong tổ hợp ULS nhóm 3 ($0{,}9\gamma_W$)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}9\cdot1{,}37 = 1{,}233$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="791.3" data-tol="0.2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tải ULS $N^{tt} = 910$ kN. Tải tiêu chuẩn ước lượng $N^{tt}/1{,}15$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$910/1{,}15 = 791{,}3$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Giá trị tiêu chuẩn có hệ số 1 (SLS: áp lực đáy móng, lún); giá trị tính toán nhân hệ số (ULS: thép, chọc thủng, nội lực).</li><li>Ba nhóm tổ hợp: tĩnh + hoạt; tĩnh + gió; tĩnh + hoạt + gió, với 0,9 cho hoạt tải và gió khi có cả hai; ULS dùng 1,1 – 1,2 – 1,08.</li><li>Hệ số gió 1,2 cho tuổi thọ 25 – 50 năm, 1,37 cho nhà cao tầng 100 năm.</li><li>Đổi nhanh $N^{tc} \approx N^{tt}/1{,}15$; luôn đối chiếu với tổ hợp SLS xuất trực tiếp từ ETABS.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

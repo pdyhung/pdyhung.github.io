@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính nhanh móng đơn · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch12_tinh_nhanh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Móng đơn · Bài 5</div>
+<h1>Bài 5. Tính nhanh móng đơn <span class="en">(Quick design of isolated footings)</span></h1>
+<p class="lead">Sau khi đã hiểu lý thuyết và làm được trên SAFE, ta cần một công cụ nhanh để chọn hoặc kiểm tra kích thước móng đơn và xuất báo cáo. Bài này dùng bảng Mathcad "Tính móng đơn": chọn nội lực, nhập đúng dấu và phương, đọc kết quả lật, sức chịu tải, xuyên thủng, thép và hiệu chỉnh nhanh.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn nội lực tính móng như tính cột: cặp $M_{max}$ với lực dọc và lực cắt tương ứng, hoặc $N_{max}$, $V_{max}$ với nội lực đi kèm, từ một tổ hợp (ví dụ ULS1), không dùng biểu đồ bao.</li><li>Nhập đúng bảng tính: hình dạng móng, đất, cột, tải tính toán, dấu của $F_z$ (nén dương, kéo âm), phương chính, mô men cổ cột $M_{cc} = V\cdot H$.</li><li>Đọc kết quả: áp lực bốn góc $q_1$–$q_4$, $q_{max}/(1{,}2R_{tc})$, hệ số lật hai phương, chiều cao $H_m$ khi khỏi kiểm xuyên thủng, thép hai phương.</li><li>Hiệu chỉnh nhanh kích thước móng đến khi tất cả các mục đều OK, và biết móng nhà bê tông dễ hơn móng nhà thép vì tải bản thân lớn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn có một chân cột và cần biết móng bao nhiêu là đủ trong vài phút, trước khi dựng cả mô hình SAFE. Bảng Mathcad "Tính móng đơn theo TCVN" làm đúng việc này: nhập vài chục con số, đọc một dãy chữ OK hoặc FAIL. Giảng viên nhắc: móng của công trình BTCT dễ hơn vì tải bản thân lớn; <b>kết cấu thép thì móng khó hơn</b> vì hay có uplift (cột chịu kéo, nhổ móng).</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1 Chọn nội lực tính móng</h3>
+<p>Chọn nội lực giống như tính cột: lấy cặp $M_{max}$ kèm lực dọc và lực cắt tương ứng, hoặc $N_{max}$, $V_{max}$ kèm các nội lực đi theo. Trong ETABS: <b class="menu">Display ▸ Member Force/Stress Diagram ▸ Frame/Pier/Spandrel/Link Forces</b>, chọn tổ hợp (ví dụ ULS1), thành phần <b>Moment 3-3</b>, Scaling Automatic, bật Fill Diagram và Show Values at Controlling Stations; hoặc xuất Excel rồi lọc nội lực theo tổ hợp. <b>Không dùng biểu đồ bao (maximum envelope)</b> để thiết kế móng vì quá lãng phí; phải lọc ra tổ hợp nguy hiểm và nội lực đi kèm.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f20_02m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f20_02m20s.jpg" loading="lazy" alt="Hộp thoại Member Force Diagram for Frames/Piers/Spandrels/Links của ETABS: chọn Load Combo là ULS1, thành phần Moment 3-3, Scaling Automatic, bật Fill Diagram và Show Values at Controlling Stations; phía sau là mô hình khung nhà." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Member Force Diagram for Frames/Piers/Spandrels/Links của ETABS: chọn Load Combo là ULS1, thành phần Moment 3-3, Scaling Automatic, bật Fill Diagram và Show Values at Controlling Stations; phía sau là mô hình khung nhà. <i>(Ảnh chụp từ video f20, phút 2:20)</i></figcaption></figure>
+<p>Dùng <b>tải trọng tính toán</b> (không phải tiêu chuẩn) để nhập vào bảng tính; bảng tự chia hệ số tải để về tiêu chuẩn khi so với $R_{tc}$.</p>
+
+<h3>2.2 Nhập bảng tính Mathcad</h3>
+<p>Bảng gồm các nhóm số liệu (kích thước ghi theo mm trên giao diện, ở đây đổi sang m):</p>
+<table>
+<tr><th>Nhóm</th><th>Ký hiệu</th><th>Ý nghĩa và quy ước</th></tr>
+<tr><td>Hình dạng móng</td><td>$L_x, L_y$; $h$; $D$; $h_{soil} = h - D$; $\gamma_{conc}$</td><td>Cạnh móng; độ sâu chôn tính từ mặt đất tự nhiên (đã dùng khi tính $R_{tc}$); chiều cao đài; lớp đất trên móng; 24 kN/m³</td></tr>
+<tr><td>Thông số đất</td><td>$R_{tc}$, $\gamma_{soil}$, $\varphi_b$</td><td>Sức chịu tải tính theo TCVN 9362:2012 ứng với bề rộng móng; trọng lượng riêng đất; góc ma sát</td></tr>
+<tr><td>Cột/cổ cột</td><td>$l_{x1}, l_{y1}$; $x_1, y_1$</td><td>Kích thước cột; tọa độ tâm cột so với gốc (0, 0) ở góc móng. Cột đúng tâm thì $x_1 = L_x/2$, $y_1 = L_y/2$; dịch tâm cột thì bảng tự sinh mô men lệch tâm</td></tr>
+<tr><td>Tải tính toán</td><td>$F_z$</td><td>Lực dọc: <b>nén dương, kéo (uplift) âm</b></td></tr>
+<tr><td></td><td>$F_x, F_y$</td><td>Lực ngang theo hai phương; chọn phương chính là phương có lực cắt lớn</td></tr>
+<tr><td></td><td>$M_x, M_y$</td><td>Mô men tại chân cột; nhập 0 nếu chân cột giả thiết ngàm ngay tại đáy móng/mặt đất</td></tr>
+<tr><td></td><td>$M_{ccx}, M_{ccy}$</td><td>Mô men thêm vào cổ cột; nhập 0 nếu nhà phía trên ngàm tại mặt móng và không có cổ cột</td></tr>
+<tr><td>Tải mặt</td><td>$F_{Dsur}, F_{Lsur}$</td><td>Tĩnh tải và hoạt tải trên mặt đất, kN/m²; bỏ qua thì nhập 0</td></tr>
+<tr><td>Thép</td><td>Loại thép, $\phi_x, @_x, \phi_y, @_y$</td><td>Chọn CB240-T hoặc CB300-T; đường kính và bước hai phương</td></tr>
+</table>
+<p>Khi có cổ cột thì lực cắt $V$ gây thêm mô men tại đáy móng: $M = V\cdot H$, $H$ là chiều cao từ chân cột đến đáy móng. Ví dụ $V = 11$ kN, $H = 2$ m (độ sâu chôn móng): $M = 11\cdot2 = 22$ kN·m, nhập vào $M_{cc}$. Khi đó phải nhập $F_x$ (hoặc $F_y$ tương ứng) bằng 0 để không tính trùng mô men do lực cắt.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f20_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f20_04m20s.jpg" loading="lazy" alt="Giao diện bảng Mathcad &quot;Tính móng đơn theo TCVN&quot;: cột trái là hình dạng móng và kích thước cột, cột phải là thông số lớp đất (Rtc = 200 kPa, γsoil, φb) và khối &quot;Tải trọng tính toán (nội lực tại vị trí tiếp giáp móng và cột)&quot; với Fz, Fx, Fy, Mx, My, Mccx, Mccy; bên dưới chọn thép CB240-T/CB300-T và φ, @ hai phương." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Giao diện bảng Mathcad "Tính móng đơn theo TCVN": cột trái là hình dạng móng và kích thước cột, cột phải là thông số lớp đất (Rtc = 200 kPa, γsoil, φb) và khối "Tải trọng tính toán (nội lực tại vị trí tiếp giáp móng và cột)" với Fz, Fx, Fy, Mx, My, Mccx, Mccy; bên dưới chọn thép CB240-T/CB300-T và φ, @ hai phương. <i>(Ảnh chụp từ video f20, phút 4:20)</i></figcaption></figure>
+
+<h3>2.3 Ví dụ của khóa và cách đọc kết quả</h3>
+<p>Số liệu video: móng $L_x = 1{,}8$ m, $L_y = 1{,}4$ m, độ sâu $h = 2$ m, đài cao $D = 0{,}5$ m, $h_{soil} = 1{,}5$ m, cột $0{,}5\times0{,}4$ m đúng tâm ($x_1 = 900$, $y_1 = 700$ mm), $R_{tc} = 200$ kPa ứng với bề rộng 1,4 m, $\gamma_{soil} = 18$ kN/m³, $\varphi_b = 30^\circ$, tải $F_z = 34$ kN, $F_y = 11$ kN, thép Ø20 a100 hai phương (giá trị mặc định đầu video).</p>
+<ul>
+<li><b>Áp lực đáy:</b> bảng xuất $q_1 = 39{,}067$, $q_2 = 83{,}006$, $q_3 = 61{,}876$, $q_4 = 17{,}937$ kPa; $q_{max} = 83{,}006$, $q_{min} = 17{,}937$ kPa; $q_{max}/R_{tc} = 0{,}415$ (bảng ghi 0,415), và giảng viên nhắc áp lực ứng với tải tính toán nên so thêm $q_{max}/(1{,}2R_{tc}) = 0{,}346$ (nghe là 0,346) đều nhỏ hơn 1.</li>
+<li><b>Lật_X, Lật_Y:</b> OK. Theo $x$ không có mô men lật vì mô men chỉ theo $y$.</li>
+<li><b>Chiều cao khi khỏi kiểm xuyên thủng:</b> $H_m = \max\left(\dfrac{L_x-l_{x1}}{2}, \dfrac{L_y-l_{y1}}{2}\right) = \max(0{,}65;\ 0{,}5) = 650$ mm. Nếu $D \ge H_m$ thì khỏi kiểm xuyên thủng; chọn $D = 500$ phải kiểm lại xuyên thủng. Chiều cao đài thường khoảng 600–650 mm, có thể 500 mm nếu xuyên thủng đạt.</li>
+<li><b>Thép:</b> DT_Thép_X, DT_Thép_Y: OK. Có thể chọn Ø12 a150 hoặc a100; bản vẽ minh họa của khóa dùng Ø14 a150 cho cả hai phương.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f20_20m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f20_20m20s.jpg" loading="lazy" alt="Kết quả của bảng Mathcad: sơ đồ áp lực tính toán với bốn góc q1 = 39,067; q2 = 83,006; q3 = 61,876; q4 = 17,937 kPa (kèm các mũi tên áp lực), ngay dưới là q_min = 17,937 và q_max = 83,006 kPa, tỉ số q_max/R_tc = 0,415 và dòng SCT = &quot;OK&quot;, rồi Hm = 650 mm." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Kết quả của bảng Mathcad: sơ đồ áp lực tính toán với bốn góc q1 = 39,067; q2 = 83,006; q3 = 61,876; q4 = 17,937 kPa (kèm các mũi tên áp lực), ngay dưới là q_min = 17,937 và q_max = 83,006 kPa, tỉ số q_max/R_tc = 0,415 và dòng SCT = "OK", rồi Hm = 650 mm. <i>(Ảnh chụp từ video f20, phút 20:20)</i></figcaption></figure>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/f20_12m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/f20_12m20s.jpg" loading="lazy" alt="Bản vẽ chi tiết móng đơn (đang xem trong phần mềm đọc PDF): mặt bằng móng với cột 500 × 400 mm ở giữa, các kích thước 700, 400, 700 và 500 mm, ký hiệu thép Ø14 a150 (1) và (2) cho hai phương, mũi tên mặt cắt 7-7; dùng để nhận ra phương x/y và vị trí thép." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Bản vẽ chi tiết móng đơn (đang xem trong phần mềm đọc PDF): mặt bằng móng với cột 500 × 400 mm ở giữa, các kích thước 700, 400, 700 và 500 mm, ký hiệu thép Ø14 a150 (1) và (2) cho hai phương, mũi tên mặt cắt 7-7; dùng để nhận ra phương x/y và vị trí thép. <i>(Ảnh chụp từ video f20, phút 12:20)</i></figcaption></figure>
+
+<h3>2.4 Hiệu chỉnh nhanh</h3>
+<p>Điểm hay nhất của bảng tính là chỉ cần đổi số đầu vào là có kết quả ngay, không tính tay từng công thức. Khi không đạt: tăng kích thước hoặc tăng độ sâu (tăng độ sâu lên 2 m vẫn OK trong ví dụ); khi thu một cạnh còn 800 mm thì cả lật lẫn sức chịu tải đều FAIL. Quy trình gợi ý: (1) đạt sức chịu tải và không có ứng suất kéo; (2) đạt lật; (3) chọn $D \ge H_m$ hoặc kiểm tra xuyên thủng; (4) chọn thép Ø14 a150–a200, kiểm $A_{s,min}$.</p>
+
+<h2>3. Khám phá: bảng tính nhanh bằng widget</h2>
+<div data-widget="ch12_tinh_nhanh"  data-title="Tính nhanh móng đơn kiểu Mathcad: áp lực, lật, Hm và thép" data-try="trạng thái đầu là số liệu video (1,8 × 1,4 m, Fz = 34 kN, Fy = 11 kN, H = 2 m): quan sát q_max/(1,2Rtc) ≈ 0,34. Giảm Ly xuống 0,8 m để thấy q_min âm và SCT FAIL; đổi Fz thành −34 để mô phỏng uplift; thử Fz = 1000, Fx = Fy = 30, Mx = My = 50, Lx = Ly = 2,5 m; đổi D thành 0,65 để Hm được đáp ứng."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mô men đưa về đáy móng</div>
+<p>Cột có cổ cột, lực cắt $V = 11$ kN ở cao độ mặt đất, đáy móng sâu 2 m. Mô men thêm vào đáy móng là bao nhiêu và vì sao nhập $F_x = 0$?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M = V\cdot H = 11\cdot2 = 22$ kN·m, nhập vào $M_{cc}$. Nếu vẫn nhập $F_x$ khác 0, bảng sẽ cộng thêm $F_x\cdot D$ lần nữa: mô men bị tính hai lần.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đọc kết quả với số liệu video</div>
+<p>Dùng số liệu ở mục 2.3 với hệ số tải 1,15 và mô men lệch tâm do $F_y\cdot H = 22$ kN·m. Tính áp lực lớn nhất và nhỏ nhất, so với $1{,}2R_{tc}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F_{swt} = 0{,}5\cdot24 = 12$ kN/m²; $F_{soil} = 1{,}5\cdot18 = 27$ kN/m²; $G_k = 2{,}52\cdot39 = 98{,}3$ kN; $F_{dz} = 1{,}1G_k + F_z = 142{,}1$ kN.</p><p>Bốn góc (kPa): 16,5; 16,5; 81,6; 81,6. $q_{max}/(1{,}2R_{tc}) = 0{,}340$, $q_{max}/R_{tc} = 0{,}408$, gần với 0,346 và 0,415 của bảng gốc (khác nhau chút ít vì cách quy ước lực cắt và trọng lượng đất). Đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thu nhỏ móng</div>
+<p>Giữ nguyên mọi số liệu nhưng giảm $L_y$ xuống 0,8 m. Có còn đạt không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$G_k = 56{,}2$ kN; $F_{dz} = 95{,}8$ kN. Bốn góc (kPa): -41,8; -41,8; 157,5; 157,5.</p><p>$q_{min} < 0$: đất chịu kéo, <b>không đạt</b>; mô men chống lật $M_{Rx} = 22{,}5$ kN·m so với $22$ kN·m chỉ còn hệ số $1{,}02$. Khớp với nhận xét của video: thu một cạnh còn 800 mm thì lật và sức chịu tải đều hỏng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chiều cao khỏi kiểm xuyên thủng</div>
+<p>Móng $1{,}8\times1{,}4$ m, cột $0{,}5\times0{,}4$ m đúng tâm. Tính $H_m$ và chọn chiều cao đài.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$(1{,}8 - 0{,}5)/2 = 0{,}65$ m; $(1{,}4 - 0{,}4)/2 = 0{,}5$ m; $H_m = 650$ mm. Chọn $D = 650$ mm thì khỏi kiểm xuyên thủng. Nếu dùng $D = 500$ mm (tiết kiệm bê tông) phải kiểm chọc thủng theo TCVN 5574:2018 và chỉ chọn khi đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Mẫu số liệu mặc định của bảng</div>
+<p>Số liệu mẫu mặc định: móng $2{,}5\times2{,}5$ m, $D = 0{,}5$ m, $h = 2$ m, $F_z = 1000$ kN, $F_x = F_y = 30$ kN, $M_x = M_y = 50$ kN·m, $R_{tc} = 200$ kPa. Tính nhanh áp lực lớn nhất và hệ số lật theo quy ước của widget (cánh tay lực cắt $H = 0{,}5$ m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$G_k = 243{,}8$ kN; $F_{dz} = 1268{,}1$ kN. $M_{OT} = 50 + 30\cdot0{,}5 = 65$ kN·m ở mỗi phương; $M_R = 304{,}7$ kN·m; hệ số lật $4{,}69$.</p><p>$q_{max} = 219{,}8$ kPa; $q_{max}/R_{tc} = 1{,}10 > 1$ nhưng $q_{max}/(1{,}2R_{tc}) = 0{,}92 < 1$: đạt theo điều kiện 1,2R. Đây là số liệu minh họa; kết quả hiển thị trong bảng gốc có thể khác chút ít do quy ước tính khác nhau.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dùng <b>tải tính toán</b> tại đúng vị trí tiếp giáp cột và móng; xác định phương chính để biết thép phương nào lớn hơn. Dấu: nén dương, uplift âm.</li><li>Không dùng biểu đồ bao: chọn tổ hợp nguy hiểm và nội lực đi kèm.</li><li>Có mô men cổ cột thì để lực cắt tương ứng bằng 0 để không tính hai lần.</li><li>Nhập $R_{tc}$ ứng với đúng bề rộng và độ sâu móng đang xét; đổi kích thước phải cập nhật lại $R_{tc}$ nếu cần.</li><li>Thép móng thường Ø12–Ø14, bước 100–200; chiều cao đài khoảng 600–650 mm nếu muốn khỏi kiểm xuyên thủng.</li><li>Nhà BTCT dễ vì tải bản thân lớn; kết cấu thép hay có uplift nên phải đặc biệt kiểm tra nhổ và lật.</li><li>Bảng tính chỉ là công cụ nhanh; công trình phải thẩm tra thì vẫn cần mô hình SAFE và bảng đầy đủ của các bài trước.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dấu của lực dọc $F_z$ trong bảng Mathcad "Tính móng đơn" là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> nén dương, kéo (uplift) âm</label>
+<label><input type="radio" name="q1" value="b"> nén âm, kéo dương</label>
+<label><input type="radio" name="q1" value="c"> luôn dương</label>
+<label><input type="radio" name="q1" value="d"> luôn âm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quy ước của bảng tính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi chọn nội lực tính móng, không nên dùng:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> một tổ hợp ULS cụ thể</label>
+<label><input type="radio" name="q2" value="b"> biểu đồ bao (maximum envelope)</label>
+<label><input type="radio" name="q2" value="c"> cặp M_max với N tương ứng</label>
+<label><input type="radio" name="q2" value="d"> cặp N_max với V tương ứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quá lãng phí vì lấy các giá trị lớn nhất không cùng lúc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi nhập mô men cổ cột $M_{cc} = V\cdot H$ thì lực cắt tương ứng nhập là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> giữ nguyên</label>
+<label><input type="radio" name="q3" value="b"> nhân đôi</label>
+<label><input type="radio" name="q3" value="c"> 0, để không tính trùng</label>
+<label><input type="radio" name="q3" value="d"> −1</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tránh cộng mô men hai lần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều cao đài khỏi kiểm xuyên thủng $H_m$ bằng:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> bề rộng cột</label>
+<label><input type="radio" name="q4" value="b"> độ sâu chôn móng</label>
+<label><input type="radio" name="q4" value="c"> chiều dài thép neo</label>
+<label><input type="radio" name="q4" value="d"> cạnh công xôn lớn nhất từ mép cột tới mép móng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hm = max((Lx − lx1)/2, (Ly − ly1)/2).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men thêm vào đáy móng (kN·m) khi $V = 11$ kN, $H = 2$ m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$11\cdot2 = 22$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="650" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Móng $1{,}8\times1{,}4$ m, cột $0{,}5\times0{,}4$ m đúng tâm. $H_m$ (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\max(650;\ 500) = 650$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.415" data-tol="0.002">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Với $q_{max} = 83{,}006$ kPa và $R_{tc} = 200$ kPa, tỉ số $q_{max}/R_{tc}$ (3 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$83{,}006/200 = 0{,}415$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.346" data-tol="0.002">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cũng số liệu đó, tỉ số $q_{max}/(1{,}2R_{tc})$ (3 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$83{,}006/240 = 0{,}346$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Nội lực móng lấy từ một tổ hợp nguy hiểm (ví dụ ULS1) với các nội lực đi kèm, không dùng biểu đồ bao; nhập tải tính toán.</li><li>Dấu và phương: nén dương, uplift âm; $M_{cc} = V\cdot H$ và để lực cắt tương ứng bằng 0.</li><li>Bảng cho áp lực bốn góc, $q_{max}/(1{,}2R_{tc})$, lật hai phương, $H_m = \max((L-l)/2)$ và thép hai phương; đổi số đầu vào là có kết quả ngay.</li><li>Đài thường 600–650 mm, thép Ø12–Ø14 a100–a200; hiệu chỉnh đến khi tất cả OK.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

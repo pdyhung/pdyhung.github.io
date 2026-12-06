@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổ hợp tải trọng theo TCVN 2737:1995 · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch02_to_hop.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Tiêu chuẩn, vật liệu và tổ hợp tải trọng · Bài 3</div>
+<h1>Bài 3. Tổ hợp tải trọng theo TCVN 2737:1995 <span class="en">(Load combinations per TCVN 2737:1995)</span></h1>
+<p class="lead">Một mô hình có DEAD, SDL, WALL, LIVE, WX, WY — nhưng thép được tính cho <b>tổ hợp</b> chứ không cho từng tải. Bài này dựng bộ tổ hợp ULS1 – ULS9 và SLS1 – SLS5 của template nhà phố.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao phải chia hai nhóm tổ hợp ULS (tính thép) và SLS (võng, nứt, chuyển vị).</li><li>Lập bảng hệ số ULS1 – ULS9, SLS1 – SLS5 và ENV; giải thích các hệ số 1,1; 1,2; 1,08.</li><li>Tạo và kiểm tra tổ hợp trong ETABS (Define ▸ Load Combinations), đọc được giá trị lớn nhất / nhỏ nhất của bao.</li><li>Nhận biết phạm vi áp dụng (nhà dưới 10 tầng) và lỗi dùng một tổ hợp duy nhất.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một công ty chỉ tạo <b>một</b> tổ hợp "1,1 DEAD + 1,2 LIVE" rồi dùng cả để tính thép lẫn kiểm tra võng sàn. Kết quả võng bị phóng đại 10 - 20 %, còn kiểm tra gió thì không có tổ hợp nào chứa gió. Vì sao cách làm đó bị giảng viên gọi là sai?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hai nhóm tổ hợp</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Nguyên tắc</div>
+<ul><li><b>ULS1 - ULS9</b> (<b>tổ hợp bền</b> <span class="en">(ultimate combination)</span>): có hệ số vượt tải; dùng <b>tính thép</b>; bao ENV = Envelope(ULS1…ULS9) để thiết kế.</li>
+<li><b>SLS1 - SLS5</b> (<b>tổ hợp sử dụng</b> <span class="en">(service combination)</span>): mọi hệ số bằng 1; dùng kiểm tra <b>võng, nứt, chuyển vị</b>. Công trình đã đi vào sử dụng lâu dài nên không nhân hệ số vượt tải.</li></ul>
+</div>
+<p>Nước ngoài luôn chia hai nhóm. Nứt sau một năm dùng chủ yếu do thi công (co ngót, tháo cốp pha sớm), nhưng tính toán sơ sài vẫn gây nứt; <b>tính móng không đủ</b> thì lún lệch gây nứt tường, sàn. Nhà phố dưới khoảng <b>10 tầng</b>, bảo hành kết cấu 20 năm dùng cách tổ hợp này; nhà cao tầng có hệ số khác, phức tạp hơn.</p>
+
+<h3>2.2. Bảng hệ số TCVN 2737:1995 (thuyết minh mẫu)</h3>
+<p>Kí hiệu G* = DEAD + SDL + WALL (cùng hệ số). Bảng gốc có cột riêng DEAD, SDL, WALL, LIVE, gió X, gió Y.</p>
+<table>
+<tr><th>Tổ hợp</th><th>D, SDL, WALL</th><th>LIVE</th><th>Gió X</th><th>Gió Y</th></tr>
+<tr><td>ULS1</td><td>1,1</td><td>1,2</td><td></td><td></td></tr>
+<tr><td>ULS2</td><td>1,1</td><td></td><td>1,2</td><td></td></tr>
+<tr><td>ULS3</td><td>1,1</td><td></td><td>-1,2</td><td></td></tr>
+<tr><td>ULS4</td><td>1,1</td><td></td><td></td><td>1,2</td></tr>
+<tr><td>ULS5</td><td>1,1</td><td></td><td></td><td>-1,2</td></tr>
+<tr><td>ULS6</td><td>1,1</td><td>1,08</td><td>1,08</td><td></td></tr>
+<tr><td>ULS7</td><td>1,1</td><td>1,08</td><td>-1,08</td><td></td></tr>
+<tr><td>ULS8</td><td>1,1</td><td>1,08</td><td></td><td>1,08</td></tr>
+<tr><td>ULS9</td><td>1,1</td><td>1,08</td><td></td><td>-1,08</td></tr>
+<tr><td>ENV</td><td>Envelope (ULS1 … ULS9)</td><td></td><td></td><td></td></tr>
+</table>
+<table>
+<tr><th>Tổ hợp</th><th>DEAD</th><th>SDL</th><th>WALL</th><th>LIVE</th><th>WX</th><th>WY</th></tr>
+<tr><td>SLS1</td><td>1</td><td>1</td><td>1</td><td>1</td><td></td><td></td></tr>
+<tr><td>SLS2</td><td>1</td><td></td><td></td><td></td><td>1</td><td></td></tr>
+<tr><td>SLS3</td><td>1</td><td></td><td></td><td></td><td>-1</td><td></td></tr>
+<tr><td>SLS4</td><td>1</td><td></td><td></td><td></td><td></td><td>1</td></tr>
+<tr><td>SLS5</td><td>1</td><td></td><td></td><td></td><td></td><td>-1</td></tr>
+</table>
+<p>Ý nghĩa các hệ số: <b>1,1</b> = hệ số tin cậy của tĩnh tải; <b>1,2</b> = hệ số của hoạt tải và gió; <b>1,08 = 0,9 × 1,2</b>: khi có từ hai tải ngắn hạn trở lên (hoạt tải cùng gió), các tải ngắn hạn nhân thêm 0,9 vì khả năng cùng đạt cực đại là rất thấp. Gió X và Y mỗi phương có <b>hai chiều (+ và −)</b> nên số tổ hợp nhân đôi. Bản tính Excel "Loading TCVN" ghi cùng ý: UCOMB1 = 1,1D + 1,2L; UCOMB2…5 = 1,1D + 1,08L ± 1,08W (X, Y); SCOMB1 = D + L; SCOMB2…5 = D + 0,9L ± 0,9W; UBAO, SBAO là bao.</p>
+<p>SLS2 – SLS5 theo thuyết minh chỉ có Dead và gió vì mục đích là lấy chuyển vị ngang do gió (xem chương chuyển vị); khi cần tính cả hoạt tải thì dùng dạng Excel SCOMB (D + 0,9L ± 0,9W). Trong widget bên dưới, SLS2 – SLS5 lấy DEAD + SDL + WALL ± gió để thấy ảnh hưởng của tĩnh tải.</p>
+
+<p>Hồ sơ giáo trình (Biệt thự Techcon) ghi bảng ULS rút gọn: ULS_01 = 1,1D + 1,2L; ULS_02 = 1,1D + 1,08L + 1,08WX; ULS_03 = 1,1D + 1,08L − 1,08WX; ULS_04, ULS_05 tương tự với WY. Đây là cùng nguyên tắc nhưng <b>thiếu các tổ hợp gió không có hoạt tải</b> (ULS2 – ULS5 của template); bản gốc cũng ghi cột D không nhất quán (1 hay 1,1), nên dùng bảng ULS1 – ULS9 ở trên.</p>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p1_16m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p1_16m20s.jpg" loading="lazy" alt="Trang thuyết minh có bảng tổ hợp ULS1…ULS9 do giảng viên viết tay thêm hệ số 1,35 vào cột D, SDL, WALL – cách chuyển bảng của thuyết minh sang bảng mới." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Trang thuyết minh có bảng tổ hợp ULS1…ULS9 do giảng viên viết tay thêm hệ số 1,35 vào cột D, SDL, WALL – cách chuyển bảng của thuyết minh sang bảng mới. <i>(Ảnh chụp từ video c02_p1, phút 16:20)</i></figcaption></figure>
+
+<h3>2.3. Thao tác trong ETABS</h3>
+<ol>
+<li>Template nhà phố đã có sẵn tổ hợp: <b class="menu">Define ▸ Load Combinations</b> thấy danh sách <i>BAO, SLS1 - SLS5, ULS1 - ULS9</i> với các nút <b>Add New Combo, Add Copy of Combo, Modify/Show Combo, Delete Combo, Add Default Design Combos, Convert Combos to Nonlinear Cases</b>.</li>
+<li>Tự tạo: <b>Add New Combo</b> ▸ Combination Type <i>Linear Add</i> ▸ chọn từng Load Case/Pattern ▸ nhập Scale Factor (ví dụ DEAD 1,1; SDL 1,1; WALL 1,1; LIVE 1,2).</li>
+<li>Bao: <b>Add New Combo</b> với Combination Type <i>Envelope</i>, chọn ULS1…ULS9; thiết kế (tính thép) gán cho bao này, kiểm tra võng gán cho SLS.</li>
+</ol>
+
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p1_04m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p1_04m20s.jpg" loading="lazy" alt="Hộp thoại Define Load Combinations của ETABS: danh sách ULS1…ULS9, SLS1…SLS5 bên trái, các nút Add New Combo, Modify/Show Combo bên phải." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại Define Load Combinations của ETABS: danh sách ULS1…ULS9, SLS1…SLS5 bên trái, các nút Add New Combo, Modify/Show Combo bên phải. <i>(Ảnh chụp từ video c02_p1, phút 4:20)</i></figcaption></figure>
+
+<h2>3. Khám phá: bảng tổ hợp tương tác</h2>
+<div data-widget="ch02_to_hop" data-mode="cu" data-title="Tổ hợp ULS / SLS theo TCVN 2737:1995" data-try="nhập hệ quả tiêu chuẩn của DEAD, SDL, WALL, LIVE, WX, WY tại một mặt cắt; xem giá trị từng tổ hợp, hàng lớn nhất và nhỏ nhất; đổi dấu WX để thấy vai trò của ±."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tính ULS1 và ULS6</div>
+<p>Tại một mặt cắt cột: DEAD = 300, SDL = 100, WALL = 80, LIVE = 60 (kN), WX = 40 kN. Tính ULS1, ULS6, ULS7.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>G* = 300 + 100 + 80 = 480. ULS1 = 1,1 × 480 + 1,2 × 60 = <b>600 kN</b>. ULS6 = 1,1 × 480 + 1,08 × 60 + 1,08 × 40 = 528 + 64,8 + 43,2 = <b>636 kN</b>. ULS7 (gió ngược chiều) = 528 + 64,8 − 43,2 = <b>549,6 kN</b>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bao</div>
+<p>Với số liệu trên và WY = 15 kN, tìm ULS lớn nhất, nhỏ nhất trong 9 tổ hợp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giá trị 9 tổ hợp: 600; 576; 480; 546; 510; 636; 549,6; 609; 576,6. Lớn nhất <b>636</b>, nhỏ nhất <b>480</b> (ULS3: 528 − 1,2 × 40 = 480).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hệ số 1,08</div>
+<p>Vì sao hệ số hoạt tải và gió trong ULS6 – ULS9 là 1,08 chứ không phải 1,2?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hoạt tải và gió đều là tải ngắn hạn. Khi tổ hợp đồng thời hai tải ngắn hạn, mỗi tải nhân thêm 0,9: 0,9 × 1,2 = <b>1,08</b>. Khi chỉ có một tải ngắn hạn (ULS1: hoạt tải; ULS2 - 5: gió) giữ nguyên 1,2.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đếm tổ hợp</div>
+<p>Đếm số tổ hợp ULS và SLS của template khi gió X, Y mỗi phương có cả chiều + và −.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>ULS: 1 tổ hợp không gió (ULS1) + 4 tổ hợp gió (X+, X−, Y+, Y−) không LIVE + 4 tổ hợp gió có LIVE = <b>9</b>. SLS: 1 + 4 = <b>5</b>.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Sai lầm kinh điển:</b> dùng một tổ hợp duy nhất cho cả tính thép lẫn kiểm tra võng. Phải chia ULS/SLS.</li>
+<li>ULS không dùng để đọc chuyển vị; SLS không dùng để tính thép.</li>
+<li>Tên tải (DL, SDL, LL) giữa giáo trình, thuyết minh, Excel khác nhau (DEAD/LIVE, UCOMB/SCOMB): đặt tên thống nhất trong một dự án.</li>
+<li>Phạm vi: nhà phố dưới khoảng 10 tầng, bảo hành 20 năm. Nhà cao tầng cần hệ số và tổ hợp khác (tải động đất, gió động).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Nhóm tổ hợp nào dùng để tính cốt thép?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> ULS1 – ULS9 và bao ENV</label>
+<label><input type="radio" name="q1" value="b"> SLS1 – SLS5</label>
+<label><input type="radio" name="q1" value="c"> Chỉ DEAD</label>
+<label><input type="radio" name="q1" value="d"> Chỉ gió</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ULS là trạng thái giới hạn thứ nhất, có hệ số vượt tải.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong SLS1 – SLS5 của template, mọi hệ số bằng:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 1</label>
+<label><input type="radio" name="q2" value="b"> 1,1</label>
+<label><input type="radio" name="q2" value="c"> 1,2</label>
+<label><input type="radio" name="q2" value="d"> 0,9</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tổ hợp sử dụng không nhân hệ số vượt tải.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>ENV trong ETABS là loại tổ hợp:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Envelope (bao) của ULS1 – ULS9</label>
+<label><input type="radio" name="q3" value="b"> Linear Add của SLS</label>
+<label><input type="radio" name="q3" value="c"> SRSS</label>
+<label><input type="radio" name="q3" value="d"> Tổ hợp động đất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bao lấy giá trị lớn nhất và nhỏ nhất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.08" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tính hệ số 0,9 × 1,2 dùng cho hoạt tải và gió trong ULS6.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>0,9 × 1,2 = 1,08.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Số tổ hợp ULS (ULS1 – ULS9) trong template là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>ULS1; ULS2 - 5 (gió ±, X, Y); ULS6 - 9 (gió ± cùng LIVE).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="600" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>G* = 480 kN, LIVE = 60 kN. Tính ULS1 = 1,1 G* + 1,2 LIVE (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>528 + 72 = 600.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Gió phương X có hai chiều ± nên:</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Số tổ hợp tăng gấp đôi</label>
+<label><input type="radio" name="q7" value="b"> Chỉ cần chiều +</label>
+<label><input type="radio" name="q7" value="c"> Bỏ tổ hợp ULS1</label>
+<label><input type="radio" name="q7" value="d"> Hệ số gió giảm một nửa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi chiều gió tạo hệ quả khác dấu; cả hai đều phải kiểm tra.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="636" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>D + SDL + WALL = 480, LIVE = 60, WX = 40. Tính ULS6 = 1,1 G* + 1,08 LIVE + 1,08 WX (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>528 + 64,8 + 43,2 = 636.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="549.6" data-tol="0.1">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>Cùng số liệu, tính ULS7 (gió ngược chiều, WX = −40 trong tổ hợp).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>528 + 64,8 − 43,2 = 549,6.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 10 <span class="q-level">Vận dụng</span></div>
+<p>Nhận định nào đúng về việc dùng một tổ hợp 1,1D + 1,2L cho cả thiết kế thép lẫn kiểm tra võng?</p>
+<div class="options">
+<label><input type="radio" name="q10" value="a"> Sai: phải dùng ULS tính thép và SLS (hệ số 1) kiểm tra võng</label>
+<label><input type="radio" name="q10" value="b"> Đúng vì an toàn hơn</label>
+<label><input type="radio" name="q10" value="c"> Đúng khi nhà dưới 10 tầng</label>
+<label><input type="radio" name="q10" value="d"> Chỉ sai khi có gió</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Võng và nứt kiểm tra ở trạng thái sử dụng với tải tiêu chuẩn.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>ULS1 – ULS9 (hệ số 1,1; 1,2; 1,08) và ENV dùng tính thép; SLS1 – SLS5 (hệ số 1) dùng kiểm tra võng, nứt, chuyển vị.</li><li>1,08 = 0,9 × 1,2 khi có từ hai tải ngắn hạn; gió ± hai chiều làm nhân đôi tổ hợp.</li><li>Template ETABS đã có sẵn bộ tổ hợp; Define ▸ Load Combinations để xem, sửa, tạo bao.</li><li>Chỉ dùng một tổ hợp duy nhất cho mọi việc là lỗi nghiêm trọng; phạm vi nhà dưới 10 tầng, bảo hành 20 năm.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

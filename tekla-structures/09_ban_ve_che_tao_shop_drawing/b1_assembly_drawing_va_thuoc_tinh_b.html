@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly drawing và thuộc tính bản vẽ · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch09_khung_giay.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Bản vẽ chế tạo (Shop drawing) · Bài 1</div>
+<h1>Bài 1. Assembly drawing và thuộc tính bản vẽ <span class="en">(Assembly drawing and drawing properties)</span></h1>
+<p class="lead">Thợ trong xưởng nhận từng cột, từng dầm và làm theo bản vẽ của chính cấu kiện đó, hiếm khi nhìn bản vẽ tổng thể. Bài này tạo bản vẽ assembly của cột SC-1 trong BT-01 và thiết lập bộ thuộc tính bản vẽ một lần để dùng cho mọi cột.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt bản vẽ GA, assembly và single part; biết bản nào dành cho xưởng.</li><li>Tạo bản vẽ assembly từ cột SC-1 và mở bằng Document manager.</li><li>Thiết lập bộ thuộc tính @AS 1-25: Title, Layout A3, View creation, Attribute (tỷ lệ 1:25, không nét cắt, hệ trục Model).</li><li>Chọn tỷ lệ để cột vừa khung A3 và biết quy trình lưu, áp dụng, tạo lại bản vẽ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở Chương 8 ta đã lập bản vẽ GA: mặt bằng, mặt đứng, mặt cắt toàn nhà ở tỷ lệ 1:75. Bản vẽ ấy đủ cho đội kỹ thuật kiểm tra vị trí cấu kiện, nhưng người thợ hàn cột SC-1 cần biết: cột dài bao nhiêu, bản đế đặt thế nào, các bản mã hàn cách chân cột bao xa, mỗi tấm có mấy lỗ, lỗ đường kính bao nhiêu. Những thông tin đó nằm ở <b>bản vẽ assembly</b>.</p>
+<p>Câu hỏi gợi mở: <i>vì sao Tekla cho ra bản vẽ "mặc định" nhưng xưởng ở Việt Nam vẫn phải chỉnh thuộc tính trước khi dùng?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ba loại bản vẽ</div>
+<ul>
+<li><b>Bản vẽ bố trí chung</b> <span class="en">(General Arrangement drawing, GA)</span>: tổng thể công trình (mặt bằng, mặt đứng, mặt cắt), chủ yếu cho đội kỹ thuật kiểm tra, sửa và cho lắp dựng.</li>
+<li><b>Bản vẽ assembly</b> <span class="en">(assembly drawing)</span>: bản vẽ chế tạo (<b>bản vẽ shop</b> <span class="en">(shop drawing)</span>) của một cấu kiện tổ hợp gồm nhiều part hàn với nhau trong xưởng, ví dụ cột SC-1 = thân H300 + bản đế + bản mã + sườn. Đây là bản vẽ chính cho xưởng.</li>
+<li><b>Bản vẽ part đơn</b> <span class="en">(single part drawing)</span>: bản vẽ riêng của một tấm hay một thanh (bản mã, bản đế) để cắt phôi, đột lỗ (Bài 4).</li>
+</ul>
+</div>
+<p>Bản vẽ xuất mặc định của Tekla theo phong cách châu Âu: dùng được ngay nhưng đường nét, màu sắc, cách ghi kích thước khác thói quen Việt Nam. Vì vậy khóa học chỉnh bộ thuộc tính một lần theo kiểu Việt Nam, lưu lại rồi dùng cho mọi bản vẽ về sau (kể cả copy sang dự án mới).</p>
+<h3>Tạo bản vẽ assembly</h3>
+<ol>
+<li>Đã đánh số (Chương 7): cột phải có mã SC-1…; chưa đánh số thì bản vẽ không có tên cấu kiện.</li>
+<li>Bật công tắc chọn <b>Select assemblies</b> (selection switch). Nếu đang ở chế độ chọn khác thì không tạo được bản vẽ assembly. Click cột SC-1 (giao trục 1 và trục A): cả cột sáng lên, gồm part chính (thân H300) và các part hàn trên nó (các nét xanh là đường hàn). Theo bảng lệnh tắt của khóa, <kbd>A</kbd> là Select assembly.</li>
+<li>Chuột phải vào cột ▸ <b class="menu">Create drawing ▸ Assembly drawing</b> (hoặc tab <b class="menu">Drawings &amp; reports ▸ Create drawing</b>). Bản vẽ không bật ra ngay.</li>
+<li>Mở <b>trình quản lý bản vẽ</b> <span class="en">(Document manager / Drawing list)</span> bằng <kbd>Ctrl</kbd>+<kbd>L</kbd>: bản vẽ assembly có chữ <b>A</b> ở biểu tượng; nhấp đúp để mở.</li>
+</ol>
+<h3>Hộp thoại thuộc tính của bản vẽ</h3>
+<p>Nhấp đúp vào <b>vùng trống</b> của bản vẽ (không trúng đối tượng nào) để mở hộp thoại <b>thuộc tính bản vẽ</b> <span class="en">(drawing properties)</span>. Với assembly drawing của khóa, tên thuộc tính lưu là <b>@AS 1-25</b> (tệp <code>@AS 1-25.ad</code>; GA tương ứng là <code>@GA 1-75.gd</code>). Các mục cần nhớ:</p>
+<table>
+<tr><th>Mục</th><th>Làm gì</th><th>Thiết lập của khóa (assembly)</th></tr>
+<tr><td>Title</td><td>Tên, số bản vẽ, phiên bản</td><td>Đặt tên tự động làm ở phần sau</td></tr>
+<tr><td>Layout</td><td>Khung bản vẽ, khung tên</td><td>Khổ A3, Specific size 420 × 297, tệp <code>KHUNG A3.lay</code>; ô Scale của Layout để Low (tỷ lệ chỉnh ở View properties)</td></tr>
+<tr><td>View creation</td><td>Các view sinh ra khi tạo bản vẽ</td><td>Chỉ giữ Front view và Top view; lưu thành <code>@ASSEMBLY 1-25.vi</code></td></tr>
+<tr><td>View properties ▸ Attribute</td><td>Tỷ lệ, nét cắt, hệ trục view</td><td>Scale 1:25; Cutting (Shorten) None; View coordinate system = Model</td></tr>
+<tr><td>View properties ▸ Dimensioning</td><td>Kích thước tự động</td><td>None (dim thủ công, Bài 3)</td></tr>
+<tr><td>View properties ▸ Part mark, Bolt mark, Object</td><td>Ghi tên part, ghi lỗ, đường nét</td><td>Bài 2</td></tr>
+</table>
+<div class="box dinh-nghia">
+<div class="box-title">Hệ trục view</div>
+<p><b>Hệ trục của view</b> <span class="en">(view coordinate system)</span> quyết định cột nằm theo hướng nào trên giấy. <b>Local</b> (mặc định): part nằm ngang theo trục riêng, nên cột và dầm đều nằm ngang. <b>Model</b>: giữ hướng như ngoài mô hình 3D, nên cột đứng và dầm nằm ngang. Bản shop cột kiểu Việt Nam vẽ cột đứng, vì vậy chọn Model.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Không dùng nét cắt trên cấu kiện dài</div>
+<p>Trong Attribute, mục <b>nét cắt</b> <span class="en">(cutting / shortening)</span> (rút ngắn cấu kiện dài bằng nét lượn sóng) để <b>None</b>. Lý do: máy CNC, laser đọc file xuất từ bản vẽ; một nét cắt giữa cột dễ làm sai chiều dài. Nếu cột quá dài so với khung, <b>giảm tỷ lệ</b> (tăng $n$ trong $1:n$) thay vì cắt bớt. Điều kiện vừa khung theo chiều cao: $\dfrac{L}{n} \le H_{\text{khung}}$.</p>
+</div>
+<h3>Nguyên tắc lưu và tạo lại</h3>
+<ul>
+<li><b>Làm tới đâu bấm Modify, Save (hoặc Save as), Apply, OK tới đó.</b> Chưa lưu thì mất, và Tekla thỉnh thoảng bị sập.</li>
+<li>Thiết lập chỉ hiện ra khi <b>tạo lại bản vẽ</b>: nhấp ra vùng trống, chọn lại thuộc tính <b>@AS 1-25</b>, tích hết các mục (nhấp mục đầu để tích cả cột), chọn <b>Yes</b> khi hỏi tạo lại, rồi Modify ▸ Save ▸ Apply ▸ OK. Thiếu bước này các thay đổi không xuất hiện.</li>
+<li>Hoàn chỉnh <b>một</b> bản vẽ trước, sau đó dùng Clone (Bài 5) cho các bản khác, không làm lại từng cột.</li>
+<li>So với GA (Chương 8), hộp thoại assembly có thêm Bolt mark và Part mark theo từng part; GA chỉ ghi tên assembly.</li>
+</ul>
+<h3>Bộ tệp thuộc tính của BT-01 và BT-02</h3>
+<table>
+<tr><th>Dự án</th><th>Bản vẽ</th><th>Tệp thuộc tính</th></tr>
+<tr><td>BT-01</td><td>GA / Assembly</td><td><code>@GA 1-75.gd</code>, <code>@AS 1-25.ad</code>, <code>@ASSEMBLY 1-25.vi</code></td></tr>
+<tr><td>BT-01</td><td>Mặt cắt / Single part</td><td><code>@MC 1-10.vi</code>, <code>@SG 1-10.vi</code></td></tr>
+<tr><td>BT-01</td><td>Kích thước, đường nét, mark, bolt</td><td><code>@DIM</code>, <code>@DUONG NET</code>, <code>@PM</code>, <code>@BM</code></td></tr>
+<tr><td>BT-01</td><td>Khung tên, in</td><td><code>KHUNG A3.lay</code>, <code>@IN.PdfPrintOptions</code></td></tr>
+<tr><td>BT-02</td><td>GA / Assembly / Single part / Multi</td><td>@SBC_*: GA 1-100, assembly 1-10 và 1-20, single part 1-10, multi (<code>@SBC_MULTI.md</code>, <code>@SEICO_A2_MULTISINGLEPART.mdl</code>)</td></tr>
+<tr><td>BT-02</td><td>Layout và template</td><td>layout <code>SBC_GA</code>, <code>SBC_ASS</code>, <code>SBC_SP</code>, <code>SBC_MULTI</code> (tên có thêm ký hiệu đô la đứng trước); khung tên A2 <code>@SBC-A2.tpl</code></td></tr>
+</table>
+
+<h2>3. Khám phá: cột có vừa khung A3 không?</h2>
+<div data-widget="ch09_khung_giay"  data-title="Cột SC-1 trên khổ A3" data-try="gõ chiều dài cột 7500 rồi Enter; chọn tỷ lệ 1:20, 1:25, 1:30 và xem kết luận vừa hay không vừa; đổi hệ trục view giữa Model và Local; bấm &quot;Tỷ lệ nhỏ nhất vừa khung&quot;."></div>
+<p>Quan sát: cột 6000 ở 1:25 cao 240 mm, vừa chiều cao khung (277 mm). Ở 1:20 cột cao 300 mm nên tràn khung ở chế độ Model. Với Local cột nằm ngang, chiều dài chỉ cần vừa bề rộng 400 mm, nên dùng được tỷ lệ lớn hơn; nhưng bản shop cột kiểu Việt Nam vẫn chọn Model để cột đứng đúng như khi lắp.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tạo bản vẽ assembly cột SC-1</div>
+<p>Từ mô hình BT-01 đã đánh số, tạo bản vẽ assembly của cột SC-1 và mở nó.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Bật selection switch <b>Select assemblies</b>.</li>
+<li>Click cột tại giao trục 1 và A. Kiểm tra cột sáng nguyên khối.</li>
+<li>Chuột phải ▸ <b class="menu">Create drawing ▸ Assembly drawing</b>.</li>
+<li>Nhấn <kbd>Ctrl</kbd>+<kbd>L</kbd> mở Document manager, tìm dòng có biểu tượng chữ A, nhấp đúp để mở.</li>
+</ol><p>Kết quả: bản vẽ mặc định đã có bảng khối lượng (bill of material), đánh dấu part, bu lông/lỗ. Cột nằm ngang vì view coordinate system đang là Local (xử lý ở Ví dụ 3).</p><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l1_menu_assembly.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l1_menu_assembly.jpg" alt="Menu chuột phải trên cột đang chọn: Create Drawings gồm Assembly drawing, Multidrawing, Cast Unit Drawing, Clone Drawing. Đây là lệnh ở bước 3" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Menu chuột phải trên cột đang chọn: Create Drawings gồm Assembly drawing, Multidrawing, Cast Unit Drawing, Clone Drawing. Đây là lệnh ở bước 3 <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l1_ban_ve_assembly.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l1_ban_ve_assembly.jpg" alt="Bản vẽ assembly mặc định của cột sau khi tạo: cột nằm ngang (view coordinate system Local), có bảng khối lượng, mark part và ghi chú lỗ ở khung tên A3" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bản vẽ assembly mặc định của cột sau khi tạo: cột nằm ngang (view coordinate system Local), có bảng khối lượng, mark part và ghi chú lỗ ở khung tên A3 <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đặt Layout A3 và View creation</div>
+<p>Thiết lập khung giấy A3, chỉ giữ hai view Front, Top, rồi lưu tên @AS 1-25.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Nhấp đúp vùng trống để mở drawing properties.</li>
+<li><b>Layout</b>: chọn khung A3, Specific size 420 × 297, Modify ▸ Save; ô Scale của Layout để Low.</li>
+<li><b>View creation</b>: xóa bớt, chỉ giữ Front view và Top view; Save thành @ASSEMBLY 1-25.</li>
+<li><b>View properties ▸ Attribute</b>: Scale = 25; Cutting = None.</li>
+<li>Quay lại mục gốc, đặt tên thuộc tính <b>@AS 1-25</b> bằng Save as; Modify, Apply, OK.</li>
+</ol><p>Kiểm tra: tờ A3 $420 \times 297$ mm có diện tích 0,12 m². Tới đây mới chọn khung và tỷ lệ, chưa có kích thước nào.</p><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l1_layout_a3.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l1_layout_a3.jpg" alt="Hộp thoại Assembly Drawing Properties, mục Layout: khung KHUNG A3, Size definition mode = Specified size, Drawing size 420 × 297. Trong video tên thuộc tính đang là @GA 1-25 (giảng viên gõ nhầm, đúng ra là @AS 1-25)" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Assembly Drawing Properties, mục Layout: khung KHUNG A3, Size definition mode = Specified size, Drawing size 420 × 297. Trong video tên thuộc tính đang là @GA 1-25 (giảng viên gõ nhầm, đúng ra là @AS 1-25) <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l1_view_creation.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l1_view_creation.jpg" alt="Mục View creation: bảng chỉ còn hai dòng Front view và Top view, tạo tự động (Auto)" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mục View creation: bảng chỉ còn hai dòng Front view và Top view, tạo tự động (Auto) <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure><figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/l1_view_properties.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/l1_view_properties.jpg" alt="Hộp thoại View Properties, tab Attributes 1: ô Scale 1/ đang bôi đen để gõ 25 (tỷ lệ 1:25)" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại View Properties, tab Attributes 1: ô Scale 1/ đang bôi đen để gõ 25 (tỷ lệ 1:25) <span style="opacity:.75">(Ảnh: video buổi 7, khóa RDS04)</span></figcaption></figure>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dựng cột đứng và tạo lại bản vẽ</div>
+<p>Đổi cột nằm ngang thành cột đứng, rồi tạo lại bản vẽ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Drawing properties ▸ View properties ▸ <b>Attribute ▸ View coordinate system = Model</b>; Modify, Save.</li>
+<li>Nhấp ra vùng trống; ở ô thuộc tính chọn lại <b>@AS 1-25</b>; tích tất cả mục; chọn <b>Yes</b> để tạo lại.</li>
+<li>Modify ▸ Save ▸ Apply ▸ OK.</li>
+<li>Kéo Top view sang bên phải Front view cho gọn.</li>
+</ol><p>Kết quả: Front view cột đứng, Top view cạnh bên. Nếu bỏ bước tạo lại, cột vẫn nằm ngang dù đã đổi thuộc tính.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chọn tỷ lệ cho cột dài 7,5 m</div>
+<p>Một cột khác dài 7500 mm, đặt đứng (Model) trên khung A3 có chiều cao vẽ được 277 mm. Chọn tỷ lệ nhỏ nhất trong dãy 1:10, 1:15, 1:20, 1:25, 1:30, 1:40 để cột vừa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cần $7500/n \le 277$, tức $n \ge 27{,}1$. Chỉ $n = 30$ và $40$ thỏa; chọn nhỏ nhất: <b>1:30</b> (cột cao $7500/30 = 250$ mm). Tỷ lệ 1:25 cho $7500/25 = 300 > 277$ nên tràn khung.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Không tạo được bản vẽ assembly: kiểm tra selection switch có đang là Select assemblies và cột đã được đánh số chưa.</li>
+<li>Đổi thuộc tính mà bản vẽ không đổi: chưa tạo lại bản vẽ (chọn lại thuộc tính, tích hết, Yes). Đây là lỗi hay gặp nhất.</li>
+<li>Quên Modify/Save: thuộc tính mất khi đóng hộp thoại; không lưu bằng Save as thì không dùng lại cho dự án sau được.</li>
+<li>Đặt tên thuộc tính nhầm loại (nhầm "GA" thay vì "AS"): đặt theo mẫu <code>@AS 1-25</code> để nhìn tên biết loại và tỷ lệ.</li>
+<li>Đừng cắt ngắn cột bằng nét cắt khi xuất cho CNC; giảm tỷ lệ.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Bản vẽ nào là bản vẽ chính cho xưởng chế tạo một cột tổ hợp?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> GA</label>
+<label><input type="radio" name="q1" value="b"> Assembly drawing</label>
+<label><input type="radio" name="q1" value="c"> Bản vẽ mặt bằng móng</label>
+<label><input type="radio" name="q1" value="d"> Báo cáo Material list</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Assembly drawing là shop drawing của cấu kiện tổ hợp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mở Document manager (danh sách bản vẽ) bằng phím nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Ctrl+L</label>
+<label><input type="radio" name="q2" value="b"> Shift+P</label>
+<label><input type="radio" name="q2" value="c"> Ctrl+F</label>
+<label><input type="radio" name="q2" value="d"> Ctrl+S</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ctrl+L; Shift+P là in, Ctrl+F là Component catalog.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Muốn tạo bản vẽ assembly, selection switch cần bật là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Select parts</label>
+<label><input type="radio" name="q3" value="b"> Select assemblies</label>
+<label><input type="radio" name="q3" value="c"> Select bolts</label>
+<label><input type="radio" name="q3" value="d"> Select welds</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chế độ chọn sai thì không xuất được bản vẽ assembly.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Để cột hiện thẳng đứng trong bản vẽ, View coordinate system đặt là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Local</label>
+<label><input type="radio" name="q4" value="b"> Model</label>
+<label><input type="radio" name="q4" value="c"> Work plane</label>
+<label><input type="radio" name="q4" value="d"> None</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Model giữ hướng giống mô hình 3D.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao Cutting (Shorten) để None khi chuẩn bị file cho máy CNC?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Cho đỡ tốn giấy</label>
+<label><input type="radio" name="q5" value="b"> Nét cắt dễ làm sai chiều dài cấu kiện</label>
+<label><input type="radio" name="q5" value="c"> Tekla không hỗ trợ nét cắt</label>
+<label><input type="radio" name="q5" value="d"> Để bản vẽ có màu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nên giảm tỷ lệ thay vì cắt ngắn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="240" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột SC-1 dài 6000 mm vẽ ở tỷ lệ 1:25. Chiều dài cột trên giấy là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6000 / 25 = 240$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bản đế rộng 360 mm vẽ ở 1:10 rộng bao nhiêu mm trên giấy?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$360/10 = 36$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="40" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cột dài 9000 mm đặt đứng trên khung cao 277 mm. Tỷ lệ nhỏ nhất trong dãy 1:10, 15, 20, 25, 30, 40, 50 để vừa là 1:n. Nhập n.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$9000/n \le 277 \Rightarrow n \ge 32{,}5$; chọn $n = 40$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>GA cho đội kỹ thuật, assembly drawing là bản vẽ chính của xưởng, single part dùng cắt phôi và đột lỗ.</li><li>Tạo assembly drawing: bật Select assemblies, chọn cột đã đánh số, Create drawing ▸ Assembly drawing, mở bằng Ctrl+L.</li><li>Thuộc tính @AS 1-25: Layout A3 420 × 297, View creation chỉ Front và Top, Scale 1:25, Cutting None, View coordinate system Model.</li><li>Mọi thay đổi thuộc tính phải Modify/Save/Apply/OK rồi tạo lại bản vẽ mới hiện ra; làm xong một bản rồi Clone.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

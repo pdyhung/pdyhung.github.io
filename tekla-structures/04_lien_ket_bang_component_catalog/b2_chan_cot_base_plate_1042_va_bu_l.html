@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chân cột: Base plate 1042 và bu lông neo · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch04_base1042.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Liên kết bằng Component catalog · Bài 2</div>
+<h1>Bài 2. Chân cột: Base plate 1042 và bu lông neo <span class="en">(Column base: base plate 1042 and anchor rods)</span></h1>
+<p class="lead">Chân cột truyền lực từ cột thép xuống móng bê tông qua bản đế và bu lông neo. Bài này làm chân cột H300 và H350 của BT-01 bằng component 1042: nhập bản đế, bu lông, bu lông neo, kiểm tra khoảng cách và sao chép sang các chân cột còn lại.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chèn component 1042 và nhập đúng bản đế PL-180X360X16 (H300), PL-255X410X16 (H350) theo chi tiết bản vẽ.</li><li>Nhập bu lông M24 8.8XOX (lỗ Ø26), tim bu lông → mép, khoảng cách giữa bu lông; kiểm tra bằng phím D.</li><li>Khai báo bu lông neo (Anchor rod): chiều dài 400, kiểu uốn móc, đai ốc và long đen.</li><li>Nhận ra và xử lý các lỗi hay gặp: bản mã lệch, quên SS400, Tekla thoát khi Modify.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Nhìn hai chi tiết "DETAIL BASE PLATE H-300" và "H-350" của BT-01. Cả hai đều là một tấm thép dày 16 đặt dưới chân cột, có 4 lỗ Ø26. Chỉ có kích thước khác nhau: 180×360 và 255×410. Hai chi tiết cùng một liên kết, khác nhau vài con số.</p>
+<p>Câu hỏi gợi mở: <i>nếu chỉ biết kích thước tổng của bản đế và vị trí lỗ trên bản vẽ, ta nhập vào hộp thoại những số nào để bản đế và 4 lỗ hiện đúng?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Base plate 1042</div>
+<p><b>Bản đế chân cột</b> <span class="en">(base plate)</span> là tấm thép hàn vào chân cột, đặt trên đỉnh cổ cột bê tông và bắt xuống móng bằng <b>bu lông neo</b> <span class="en">(anchor rod / anchor bolt)</span>. Component <b>1042</b> tạo bản đế, các lỗ bu lông và bu lông neo cùng lúc; chỉ cần bấm chọn cột. Chân cột BT-01 là loại chịu nén, không cần sườn.</p>
+</div>
+<h3>Số liệu BT-01 (trang 2 của bản vẽ)</h3>
+<table>
+<tr><th>Hạng mục</th><th>Chân cột H300 (trục 1, 3)</th><th>Chân cột H350 (trục 2)</th></tr>
+<tr><td>Bản đế</td><td>PL-180X360X16 (rộng × dài × dày)</td><td>PL-255X410X16</td></tr>
+<tr><td>Lỗ</td><td>4 lỗ Ø26</td><td>4 lỗ Ø26</td></tr>
+<tr><td>Dãy kích thước theo chiều dài</td><td>30 – 70 – 80 – 80 – 70 – 30</td><td>30 – 70 – 105 – 105 – 70 – 30</td></tr>
+<tr><td>Dãy kích thước theo bề rộng</td><td>15 – 25 – 100 – 25 – 15</td><td>40 – 10 – 77,5 – 77,5 – 10 – 40</td></tr>
+<tr><td>Tim bu lông → mép (dài / rộng)</td><td>100 / 40</td><td>100 / 50</td></tr>
+<tr><td>Khoảng cách giữa 2 bu lông (dài / rộng)</td><td>160 / 100</td><td>210 / 155</td></tr>
+<tr><td>Cổ cột bê tông bên dưới</td><td>C-1 250×400</td><td>C-2 300×450</td></tr>
+</table>
+<p>Quan hệ giữa các số: bản đế dài $a$, tim bu lông cách mép $e_1$ thì khoảng cách giữa hai bu lông là $s_1 = a - 2e_1$. H300: $s_1 = 360 - 2 \cdot 100 = 160$; $s_2 = 180 - 2 \cdot 40 = 100$. Mép cột đến mép bản đế bằng $(a - h)/2$: $(360 - 300)/2 = 30$, đúng con số 30 đầu dãy. Khoảng "70" trong dãy là $100 - 30$ (tim bu lông cách mép bản đế 100, trừ phần 30 ở ngoài cột).</p>
+<h3>Các tab của 1042</h3>
+<table>
+<tr><th>Tab</th><th>Nhập gì</th><th>H300</th><th>H350</th></tr>
+<tr><td>Picture</td><td>Mép cột → mép bản đế: ô thứ nhất = 30, ô thứ hai = 30, ô còn lại để 0 hoặc trống (bản đế theo kích thước cột)</td><td>30 / 30 / 0</td><td>30 / 30 / 0</td></tr>
+<tr><td>Plate</td><td>Dày, rộng, dài; Name; Material</td><td>16, 180, 360; P16-1; SS400</td><td>16, 255, 410; P16-1; SS400</td></tr>
+<tr><td>Parts</td><td>Các part do liên kết sinh ra (bản đế, bu lông neo…) và thông tin tên, vật liệu của chúng</td><td>SS400</td><td>SS400</td></tr>
+<tr><td>Bolts</td><td>M24, 8.8XOX, tolerance 2 → lỗ Ø26; khoảng cách như bảng trên</td><td>2 × 2 bu lông</td><td>2 × 2 bu lông</td></tr>
+<tr><td>Anchor rod</td><td>Kiểu có bu lông neo; dài 400; uốn móc; đai ốc và long đen</td><td>Giống nhau</td><td>Giống nhau</td></tr>
+</table>
+<p>Tên <code>P16-1</code> theo quy ước: P = plate, 16 = bề dày, số 1 = số bắt đầu để đánh số về sau (P16-1, P16-2…). Tab Parameters của 1042 chưa cần dùng trong bài này; mỗi liên kết có tùy chọn riêng và sẽ nói khi cần.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b2_tab_plate.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/b2_tab_plate.jpg" alt="Tab Parts của 1042 (trong sách gọi là tab Plate): t = 16, b = 180, h = 360 cho bản đế H300. Ở thời điểm này ô Material và Name còn trống, sau đó giảng viên điền SS400 và tên bản mã." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Tab Parts của 1042 (trong sách gọi là tab Plate): t = 16, b = 180, h = 360 cho bản đế H300. Ở thời điểm này ô Material và Name còn trống, sau đó giảng viên điền SS400 và tên bản mã. <span style="opacity:.75">(Ảnh: video buổi 3, khóa RDS04)</span></figcaption></figure>
+<h3>Cách nhập bu lông trong tab Bolts</h3>
+<ul>
+<li>Chọn bu lông <b>M24</b>, kiểu <b>8.8XOX</b>, <b>Tolerance = 2</b>: lỗ Ø26.</li>
+<li>Ô "khoảng cách từ tim bu lông tới mép bản mã" theo phương dài: <b>100</b> (không phải 70 — lỗi học viên hay nhầm khi đọc dãy 30-70-80…). Số bu lông theo phương này: <b>2</b>, khoảng cách: <b>160</b> (80 + 80).</li>
+<li>Theo phương rộng: tim → mép <b>40</b>, <b>2</b> bu lông, khoảng cách <b>100</b>; phía bên kia cũng <b>40</b>.</li>
+<li>Kiểm tra tổng: $100 + 160 + 100 = 360$ (dài), $40 + 100 + 40 = 180$ (rộng).</li>
+</ul>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b2_tab_bolts.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/b2_tab_bolts.jpg" alt="Tab Bolts của 1042 (H300): Bolt size 24, Bolt standard 8.8XOX, Tolerance 2.00; khoảng cách tim bu lông đến mép 100 và nhóm 2 bu lông cách 160 theo phương dài, đúng với dãy 30-70-80-80-70-30 trên bản vẽ." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Tab Bolts của 1042 (H300): Bolt size 24, Bolt standard 8.8XOX, Tolerance 2.00; khoảng cách tim bu lông đến mép 100 và nhóm 2 bu lông cách 160 theo phương dài, đúng với dãy 30-70-80-80-70-30 trên bản vẽ. <span style="opacity:.75">(Ảnh: video buổi 3, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b2_ban_de_lo.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/b2_ban_de_lo.jpg" alt="Kết quả 3D sau khi nhập: bản đế dưới chân cột H300 với 4 lỗ bu lông (vòng vàng); bản đế dày 16 nằm dưới chân cột (cột hiển thị trong suốt)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Kết quả 3D sau khi nhập: bản đế dưới chân cột H300 với 4 lỗ bu lông (vòng vàng); bản đế dày 16 nằm dưới chân cột (cột hiển thị trong suốt). <span style="opacity:.75">(Ảnh: video buổi 3, khóa RDS04)</span></figcaption></figure>
+<h3>Bu lông neo (tab Anchor rod)</h3>
+<p>Trong hộp thoại 1042 chuyển sang tab <b>Anchor rod</b> và chọn kiểu <b>có bu lông neo</b> (tên tùy chọn thay đổi theo phiên bản; chọn kiểu mô tả bản đế kèm anchor rod rồi Modify để bu lông neo hiện ra). Các số của bài tập:</p>
+<ul>
+<li>Chiều dài bu lông neo <b>400</b>. Chiều dày/đai ốc quy ước chỉ mang tính tượng trưng, ví dụ 20 (nếu theo tiêu chuẩn riêng thì tính chính xác).</li>
+<li>Kiểu <b>uốn ngược lên</b> (móc): chọn ở <b>mũi tên xổ xuống</b> của ô dạng bu lông neo; nếu không chọn kiểu uốn thì Modify không uốn. Các cạnh của móc ghi trên hình: <b>A = 24</b> (bán kính uốn, bằng đường kính bu lông), <b>B = 100</b>, <b>C = 100</b>.</li>
+<li>Hai ô đánh dấu hiện <b>đai ốc và long đen</b> (nut, washer) phải bật (Yes) thì mô hình mới giống thực tế.</li>
+<li>Xong: <b>Modify → Save → Apply → OK</b>. Dọn mô hình bằng Redraw (phím R theo bảng của khóa) để xóa các nét hiển thị thừa.</li>
+</ul>
+<p>Hai lưu ý về cấp bền: bu lông liên kết bản đế thường dùng cấp thấp 5.6/6.6 vì chủ yếu chịu kéo, còn bài tập dùng 8.8XOX cho cả hai; cứ theo bản vẽ dự án. Với nhà thép tiền chế (BT-02, Chương 6), chân cột dùng component PEB base plate, <b>không có Anchor rod</b>, chỉ làm bu lông; phần bu lông neo làm riêng.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b2_bu_long_neo.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/b2_bu_long_neo.jpg" alt="Tab Anchor rods với Base plate with Anchor rods: chiều dài bu lông neo 400, bản đệm 20, kiểu uốn móc; trong 3D hiện 4 bu lông neo móc chữ J có đai ốc ở đầu trên." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Tab Anchor rods với Base plate with Anchor rods: chiều dài bu lông neo 400, bản đệm 20, kiểu uốn móc; trong 3D hiện 4 bu lông neo móc chữ J có đai ốc ở đầu trên. <span style="opacity:.75">(Ảnh: video buổi 3, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b2_chan_cot_h350.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/b2_chan_cot_h350.jpg" alt="Chân cột H350 (cột giữa trục 2, màu đỏ) sau khi làm xong: bản đế lớn hơn H300 nhưng vẫn là liên kết 1042 với 4 bu lông neo uốn móc, chọn lại 1042 trong catalog bên phải." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Chân cột H350 (cột giữa trục 2, màu đỏ) sau khi làm xong: bản đế lớn hơn H300 nhưng vẫn là liên kết 1042 với 4 bu lông neo uốn móc, chọn lại 1042 trong catalog bên phải. <span style="opacity:.75">(Ảnh: video buổi 3, khóa RDS04)</span></figcaption></figure>
+<h3>Sao chép sang các chân cột khác</h3>
+<p>Làm xong chân cột H300 đầu tiên, các chân H300 còn lại làm bằng phím <b>O</b> (Copy to another object): bấm vào liên kết nguồn, nhấn O, bấm chân cột đích; lặp lại cho từng cột (chi tiết ở Bài 5). Cột giữa H350 to hơn nên làm riêng một liên kết (bản mã 255×410, khoảng cách bu lông 210 và 155), lưu <code>1042-H350</code>, rồi copy bằng O sang các cột H350 còn lại.</p>
+
+<h2>3. Khám phá: chân cột 3D</h2>
+<div data-widget="ch04_base1042"  data-title="Chân cột 1042 và bu lông neo" data-try="chọn tiết diện cột H300 hoặc H350; sửa kích thước bản đế, tim bu lông → mép, đường kính bu lông, tolerance, chiều dài bu lông neo. Thử đặt tim bu lông → mép phương rộng là 20 với bu lông M24 để thấy cảnh báo thiếu khoảng cách 1,5d; xoay hình bằng cách kéo chuột."></div>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chèn 1042 cho cột H300 và đặt tên bản đế</div>
+<p>Làm chân cột H300 ở giao A1 của BT-01.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li><kbd>Ctrl</kbd>+<kbd>F</kbd>, gõ <code>base plate</code>, bấm <b>1042</b>, bấm cột H300 ở A1. Nhìn xuyên bằng <kbd>Ctrl</kbd>+<kbd>2</kbd> cho dễ bắt điểm.</li>
+<li>Nhấp đúp liên kết (hoặc bấm nón xanh) mở hộp thoại 1042.</li>
+<li>Tab <b>Picture</b>: ô thứ nhất 30, ô thứ hai 30, ô còn lại 0.</li>
+<li>Tab <b>Plate</b>: dày 16, rộng 180, dài 360; Name <code>P16-1</code>; Material <code>SS400</code>.</li>
+<li>Ở ô cạnh Save as gõ <code>1042-H300</code> → Save.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Nhập bu lông cho chân cột H300</div>
+<p>Từ dãy 30-70-80-80-70-30 và 15-25-100-25-15, xác định các số cần nhập ở tab Bolts rồi kiểm tra tổng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chọn M24, 8.8XOX, Tolerance 2 → lỗ Ø26.</li>
+<li>Phương dài 360: tim bu lông → mép = $70 + 30 = 100$; số bu lông 2; khoảng cách $80 + 80 = 160$. Tổng $100 + 160 + 100 = 360$ ✓.</li>
+<li>Phương rộng 180: tim bu lông → mép = $25 + 15 = 40$; 2 bu lông; khoảng cách 100; mép kia 40. Tổng $40 + 100 + 40 = 180$ ✓.</li>
+<li>Kiểm tra ngưỡng M24: mép nhỏ nhất 40 ≥ $1{,}5 \cdot 24 = 36$ ✓; khoảng cách nhỏ nhất 100 ≥ $2{,}5 \cdot 24 = 60$ ✓.</li>
+<li><b>Modify → Save → Apply → OK</b>. Bản đế hiện đúng, 4 lỗ ở bốn góc.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chân cột H350 (cột giữa trục 2)</div>
+<p>Tính các số cần nhập cho PL-255X410X16 từ dãy 30-70-105-105-70-30 và 40-10-77,5-77,5-10-40. Tính khối lượng một bản đế (chưa và đã trừ 4 lỗ Ø26).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phương dài 410: tim → mép $70 + 30 = 100$; khoảng cách $105 + 105 = 210$. Phương rộng 255: tim → mép $10 + 40 = 50$; khoảng cách $77{,}5 \cdot 2 = 155$. Kiểm tra: $100 + 210 + 100 = 410$; $50 + 155 + 50 = 255$.</p>
+<p>Mép cột → mép bản đế phương dài: $(410 - 350)/2 = 30$ (đúng ô Picture = 30). Phương rộng: $(255 - 175)/2 = 40$ — khớp số 40 ở đầu dãy 40-10-77,5…</p>
+<p>Khối lượng chưa trừ lỗ: $255 \cdot 410 \cdot 16 \cdot 7850 \cdot 10^{-9} \approx 13,13$ kg. Mỗi lỗ Ø26 dày 16 bỏ đi $\pi \cdot 26^2/4 \cdot 16 \cdot 7850\cdot10^{-9} \approx 0,067$ kg; trừ 4 lỗ còn $12,86$ kg. Quy trình: click 1042 → click cột H350 → sửa số → Save as <code>1042-H350</code>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Bu lông neo</div>
+<p>Khai báo bu lông neo M24 dài 400 cho chân cột H300 và tính khối lượng thân của 4 bu lông neo (thân tròn, chưa tính đai ốc, long đen, móc).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở 1042, sang tab <b>Anchor rod</b>; chọn kiểu có bu lông neo, bấm mũi tên xổ xuống chọn dạng uốn ngược lên.</li>
+<li>Chiều dài 400; A = 24, B = 100, C = 100; bật đai ốc và long đen.</li>
+<li><b>Modify → Save → Apply → OK</b>; bu lông neo xuyên qua bản đế xuống cổ cột.</li>
+<li>Thân bu lông: $\pi \cdot 24^2/4 = 452,4$ mm²; một thân dài 400: $452,4 \cdot 400 \cdot 7850\cdot10^{-9} \approx 1,42$ kg; bốn thân: <b>5,68 kg</b>.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Sao chép và kiểm tra cả khung</div>
+<p>BT-01 có 9 chân cột (6 chân H300, 3 chân H350). Các bước sao chép và khối lượng bản đế của cả khung?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chọn chế độ Select components (<kbd>Q</kbd>). Bấm liên kết 1042-H300 vừa làm xong, nhấn <kbd>O</kbd>, bấm lần lượt 5 chân H300 còn lại.</li>
+<li>Làm một liên kết 1042-H350, rồi copy O sang 2 chân H350 còn lại.</li>
+<li>Kiểm tra từng loại bằng <kbd>D</kbd> ở chế độ Select objects in components.</li>
+<li>Khối lượng 9 bản đế (chưa trừ lỗ): $6 \cdot 8,14 + 3 \cdot 13,13 \approx 88,23$ kg.</li>
+</ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Điền sai kích thước bản đế hoặc khoảng cách bu lông → bản đế bị <b>lệch</b> so với cột. Đọc kỹ: "tim bu lông → mép" là 100 chứ không phải 70.</li>
+<li>Quên <b>Material = SS400</b> ở tab Plate/Parts → bản đế không có vật liệu trong báo cáo.</li>
+<li>Tekla <b>thoát đột ngột</b> khi bấm Modify: thường do nhập sai hoặc thiếu số liệu khiến tính toán quá nặng, không phải do máy yếu. Mở lại mô hình, kiểm tra từng tab xem có ô nhập nhầm không.</li>
+<li>Copy xong chỉ thấy bu lông, không thấy bản đế: kiểm tra tab Plate/Parts (vật liệu, kích thước), và dùng Shift+1…4 / Ctrl+1…4 đổi hiển thị.</li>
+<li>Bu lông neo không uốn: chưa chọn kiểu uốn ở mũi tên xổ xuống; bu lông neo không hiện đai ốc: chưa bật ô đai ốc/long đen.</li>
+<li>Khi copy bằng O, phải <b>click liên kết nguồn trước</b>, rồi mới click chân cột đích; làm thiếu bước thì có cột copy được, có cột lỗi.</li>
+<li>Các chân cột đặc biệt (ví dụ cột có cổ đỡ chỉ nửa bản đế) sẽ làm riêng theo bản vẽ; khi kiểm tra Clash check toàn nhà, thường loại chân cột ra để kiểm riêng.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Component dùng cho bản đế chân cột kèm bu lông neo trong BT-01 là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 144</label>
+<label><input type="radio" name="q1" value="b"> 185</label>
+<label><input type="radio" name="q1" value="c"> 187</label>
+<label><input type="radio" name="q1" value="d"> 1042</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>1042 (Base plate).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Bản đế của chân cột H300 theo bản vẽ BT-01 có kích thước:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> PL-255X410X16</label>
+<label><input type="radio" name="q2" value="b"> PL-180X360X16</label>
+<label><input type="radio" name="q2" value="c"> PL-140X260X10</label>
+<label><input type="radio" name="q2" value="d"> PL-250X250X20</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>180 × 360 × 16; PL-255X410X16 là của H350.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh sao chép liên kết chân cột sang chân cột khác (theo bảng của khóa) là phím:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <kbd>O</kbd></label>
+<label><input type="radio" name="q3" value="b"> <kbd>C</kbd></label>
+<label><input type="radio" name="q3" value="c"> <kbd>M</kbd></label>
+<label><input type="radio" name="q3" value="d"> <kbd>F</kbd></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>O = Copy to another object.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Sau khi chèn 1042, bu lông neo không uốn móc. Nguyên nhân hợp lý nhất:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Chưa chọn kiểu uốn ở mũi tên xổ xuống của ô dạng bu lông neo</label>
+<label><input type="radio" name="q4" value="b"> Bản đế quá dày</label>
+<label><input type="radio" name="q4" value="c"> Cột là H350</label>
+<label><input type="radio" name="q4" value="d"> Đã bật Select components</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không chọn kiểu uốn thì Modify không uốn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="210" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chân cột H350: bản đế dài 410, tim bu lông cách mép 100. Khoảng cách giữa hai bu lông theo phương dài (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$410 - 2 \cdot 100 = 210$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="100" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Chân cột H300: bản đế rộng 180, tim bu lông cách mép 40. Khoảng cách giữa hai bu lông theo bề rộng (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$180 - 2 \cdot 40 = 100$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13.13" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tính khối lượng (kg, 2 chữ số, chưa trừ lỗ) của một bản đế PL-255X410X16.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$255 \cdot 410 \cdot 16 \cdot 7850 \cdot 10^{-9} \approx 13,13$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="88.23" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tổng khối lượng 9 bản đế của BT-01 (6 bản H300 PL-180X360X16 và 3 bản H350 PL-255X410X16), chưa trừ lỗ, làm tròn 2 chữ số (kg).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6 \cdot 8,14 + 3 \cdot 13,13 \approx 88,23$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>1042 là liên kết chân cột: chọn cột, nhập tab Picture (30/30/0), Plate (16 × 180 × 360, P16-1, SS400), Bolts (M24 8.8XOX, tolerance 2, lỗ Ø26), Anchor rod (dài 400, uốn móc, đai ốc, long đen).</li><li>Khoảng cách giữa hai bu lông = kích thước bản đế − 2 × (tim bu lông → mép): H300 160 và 100; H350 210 và 155.</li><li>Kiểm tra bằng D ở Select objects in components; sao chép sang chân cột khác bằng O.</li><li>Lỗi thường gặp: bản đế lệch do nhập sai số, quên SS400, Tekla thoát khi Modify do thiếu hoặc sai số liệu.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

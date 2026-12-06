@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ đặt thép nhanh · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch07_rebar_set.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Cốt thép móng, sàn và cầu thang · Bài 5</div>
+<h1>Bài 5. Công cụ đặt thép nhanh <span class="en">(Quick rebar placement tools)</span></h1>
+<p class="lead">Đặt từng thanh thì chậm. Revit cho đặt một thanh rồi nhân thành cả bộ (Rebar Set) bằng bốn kiểu bố trí. Hiểu rõ từng kiểu giúp bạn chọn đúng và dự đoán được số thanh trước khi bấm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt bốn kiểu bố trí Fixed Number, Maximum Spacing, Number with Spacing, Minimum Clear Spacing.</li><li>Tính số thanh và bước thực của mỗi kiểu.</li><li>Biết chọn công cụ đặt nhanh phù hợp: Rebar Set, Area, Path, sao chép cấu kiện.</li><li>Kiểm tra khoảng hở giữa các thanh để bê tông chảy qua được.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cột có 26 đai, dầm có hàng chục đai, sàn có hàng trăm thanh. Nếu mỗi thanh đặt riêng một lần thì cả ngày không xong. Revit cho phép đặt <em>một thanh</em> và chỉ ra cách nhân nó: cần đúng 8 thanh, hay bước không quá 200, hay các thanh cách nhau tối thiểu một khoảng hở? Mỗi lựa chọn cho số thanh khác nhau.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Rebar Set</div>
+<p><b>Bộ thanh thép</b> <span class="en">(Rebar Set)</span> là nhóm thanh giống nhau do Revit nhân từ một thanh gốc theo <b>quy tắc bố trí</b> <span class="en">(Layout Rule)</span>. Quy tắc nằm trên thanh tùy chọn (hoặc ô Layout trong Properties) khi chọn thanh thép.</p>
+</div>
+<table>
+<tr><th>Quy tắc</th><th>Ta nhập</th><th>Revit tính</th><th>Dùng khi</th></tr>
+<tr><td>Fixed Number</td><td>Số thanh n</td><td>Bước = L/(n − 1)</td><td>Đã biết đúng số thanh, ví dụ 8 thanh chủ</td></tr>
+<tr><td>Maximum Spacing</td><td>Bước tối đa s</td><td>n = ⌈L/s⌉ + 1, bước thực ≤ s</td><td>Đai, thép sàn: không được thưa hơn thiết kế</td></tr>
+<tr><td>Number with Spacing</td><td>n và bước s</td><td>Chiều dài dùng = (n − 1)·s</td><td>Cần bước cố định và đúng số thanh</td></tr>
+<tr><td>Minimum Clear Spacing</td><td>Khoảng hở nhỏ nhất s</td><td>n = ⌊L/(s + d)⌋ + 1</td><td>Kiểm tra bê tông chảy lọt giữa các thanh</td></tr>
+</table>
+<p>Trong đó $L$ là chiều dài vùng phân bố, $d$ là đường kính thanh. Khoảng hở giữa hai thanh bằng bước tim trừ đường kính: $a = p - d$.</p>
+<p>Các công cụ đặt nhanh khác đã gặp: <b class="menu">Structure ▸ Area</b> và <b class="menu">Structure ▸ Path</b> cho sàn (Bài 2); sao chép cả cấu kiện cùng thép bằng Copy rồi Paste Aligned khi nhiều cấu kiện giống nhau; ngoài ra có nhiều add-in đặt thép (xem Chương 8).</p>
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b5_layout_dropdown.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b5_layout_dropdown.jpg" width="1280" height="684" loading="lazy" alt="Danh sách Layout trên thanh Modify: Single, Fixed Number, Maximum Spacing, Number with Spacing, Minimum Clear Spacing." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Danh sách Layout trên thanh Modify: Single, Fixed Number, Maximum Spacing, Number with Spacing, Minimum Clear Spacing. <span style="opacity:.75">(Ảnh: <a href="https://www.youtube.com/watch?v=GiK4u9glvXY&amp;t=421s" target="_blank" rel="noopener">Balkan Architect</a>, 7:01)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b5_maximum_spacing.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b5_maximum_spacing.jpg" width="1280" height="143" loading="lazy" alt="Layout đặt Maximum Spacing: nhập bước tối đa, Revit chia đều số thanh trong khoảng." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Layout đặt Maximum Spacing: nhập bước tối đa, Revit chia đều số thanh trong khoảng. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 14, 4:30)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b5_fixed_number.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch07/b5_fixed_number.jpg" width="1280" height="143" loading="lazy" alt="Layout đặt Fixed Number: nhập số thanh cố định cho Rebar Set." style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Layout đặt Fixed Number: nhập số thanh cố định cho Rebar Set. <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 14, 14:13)</span></figcaption></figure>
+
+<h2>3. Khám phá: bốn kiểu bố trí</h2>
+<div data-widget="ch07_rebar_set" data-mode="max" data-title="Rebar Set: số thanh theo Layout Rule" data-try="giữ L = 1560, s = 200, Ø12 rồi chuyển lần lượt bốn Layout Rule; ở Fixed Number nhập n = 8; ở Number with Spacing nhập n = 8, s = 150 và xem chiều dài dùng; ở Minimum Clear Spacing thử s = 50, Ø16."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Maximum Spacing</div>
+<p>Vùng phân bố dài $L = 1560$ mm, bước tối đa 200. Tính số thanh và bước thực.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n = \lceil 1560/200\rceil + 1 = \lceil 7{,}8\rceil + 1 = 9$ thanh. Bước thực $1560/8 = 195$ mm, nhỏ hơn 200.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Fixed Number</div>
+<p>Cũng vùng 1560 mm, đặt đúng 8 thanh. Bước tim bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1560/(8 - 1) \approx 222{,}9$ mm. Số thanh cố định nên bước phải theo L.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Number with Spacing</div>
+<p>Đặt 8 thanh với bước 150 trong vùng 1560 mm. Chiều dài thực dùng và phần còn trống?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chiều dài dùng $= 7\cdot 150 = 1050$ mm. Còn trống $1560 - 1050 = 510$ mm. Nếu phần trống âm thì bộ thanh vượt khỏi vùng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Minimum Clear Spacing</div>
+<p>Thanh Ø16, khoảng hở tối thiểu 50 mm, vùng 1560 mm. Số thanh nhiều nhất và khoảng hở thực?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bước tim tối thiểu $50 + 16 = 66$ mm. $n = \lfloor 1560/66\rfloor + 1 = 24$ thanh. Bước thực $1560/23 \approx 67{,}83$ mm, khoảng hở $\approx 51{,}83$ mm, lớn hơn 50.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+Lỗi thường gặp
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Kiểu bố trí nào bảo đảm bước thực không lớn hơn giá trị nhập?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Maximum Spacing</label>
+<label><input type="radio" name="q1" value="b"> Fixed Number</label>
+<label><input type="radio" name="q1" value="c"> Number with Spacing</label>
+<label><input type="radio" name="q1" value="d"> Single</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Maximum Spacing làm tròn số thanh lên rồi chia đều.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi biết trước đúng số thanh cần đặt, ta dùng:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Maximum Spacing</label>
+<label><input type="radio" name="q2" value="b"> Minimum Clear Spacing</label>
+<label><input type="radio" name="q2" value="c"> Fixed Number</label>
+<label><input type="radio" name="q2" value="d"> Path Reinforcement</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Fixed Number nhận trực tiếp số thanh.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khoảng hở giữa hai thanh Ø16 có bước tim 100 mm là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 100 mm</label>
+<label><input type="radio" name="q3" value="b"> 84 mm</label>
+<label><input type="radio" name="q3" value="c"> 116 mm</label>
+<label><input type="radio" name="q3" value="d"> 16 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>a = p − d = 100 − 16 = 84 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9" data-tol="0">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Maximum Spacing, L = 1560, s = 200. Số thanh?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lceil 7{,}8\rceil + 1 = 9$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Number with Spacing: n = 8, s = 150. Chiều dài vùng bộ thanh chiếm là:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> 1200 mm</label>
+<label><input type="radio" name="q5" value="b"> 1560 mm</label>
+<label><input type="radio" name="q5" value="c"> 900 mm</label>
+<label><input type="radio" name="q5" value="d"> 1050 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>(8 − 1)·150 = 1050 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="222.9" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Fixed Number, L = 1560, n = 8. Bước tim (mm, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1560/7 \approx 222{,}9$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="28" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đai dầm: vùng 3930 mm, bước tối đa 150, kiểu Maximum Spacing. Số đai?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lceil 26{,}2\rceil + 1 = 28$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="14.4" data-tol="0.2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Khối lượng bộ thanh ở Ví dụ 1 nếu mỗi thanh Ø12 dài 1800 mm (kg, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$9\cdot 1{,}8\cdot 0{,}8885 \approx 14{,}4$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Rebar Set nhân một thanh thành bộ thanh theo Layout Rule.</li><li>Fixed Number: nhập n; Maximum Spacing: n = ⌈L/s⌉ + 1; Number with Spacing: dùng (n − 1)·s; Minimum Clear Spacing: n = ⌊L/(s + d)⌋ + 1.</li><li>Khoảng hở giữa hai thanh = bước tim − đường kính.</li><li>Chọn đúng quy tắc trước khi đặt, và kiểm tra số thanh trong Properties.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

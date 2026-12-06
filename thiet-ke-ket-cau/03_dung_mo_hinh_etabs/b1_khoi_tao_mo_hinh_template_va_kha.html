@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khởi tạo mô hình, template và khai báo vật liệu · Thiết kế kết cấu nhà phố BTCT và nền móng theo TCVN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch03_vat_lieu.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Dựng mô hình ETABS · Bài 1</div>
+<h1>Bài 1. Khởi tạo mô hình, template và khai báo vật liệu <span class="en">(Starting the model, template and materials)</span></h1>
+<p class="lead">Trước khi vẽ cột đầu tiên, ta phải biết mình dựng mô hình để làm gì, dùng file mẫu nào và khai báo vật liệu ra sao. Làm đúng ba việc này thì mọi bước sau chạy trơn tru.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu được mục đích và mức độ mô hình hóa của một nhà phố BTCT trong ETABS.</li><li>Biết dùng file mẫu (template) và cấu hình đơn vị, tiêu chuẩn khi bắt đầu mô hình.</li><li>Khai báo được vật liệu bê tông B20/B30 với E, ν, trọng lượng riêng, G và kiểm tra lại bằng tay.</li><li>Biết quy đổi mác cũ sang cấp độ bền và tra Rb, Rbt, Eb.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một công ty thiết kế vừa giao cho bạn bộ bản vẽ kiến trúc của một nhà phố 1 hầm, 3 tầng ở, sân thượng có hồ bơi và mái kỹ thuật, cùng bản kết cấu đã có sẵn. Sếp hỏi: "Em dựng lại từ đầu xem cấu kiện thiết kế sẵn có ổn không?". Đó chính là mục đích của khóa học: <b>kiểm tra lại (verify)</b> thiết kế bằng cách tự dựng mô hình. Bạn bắt đầu từ đâu? Từ việc nhìn mặt bằng tầng hầm và quyết định mô hình hóa ở mức nào cho hợp lý.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Phần mềm, công trình và nguyên tắc mô hình hóa</h3>
+<ul>
+<li>Phần mềm: ETABS Ultimate 18.x (video dùng 18.0.2 và 18.1.1); bản vẽ kiến trúc xem bằng Bluebeam Revu (47 trang); tính tay bằng Mathcad hoặc máy tính; bảng tính Excel đi kèm.</li>
+<li>Công trình mẫu: nhà phố <b>1 tầng hầm</b>, 3 tầng ở, sân thượng có <b>hồ bơi</b>, tầng mái kỹ thuật, thang máy, BTCT toàn khối. Khung lưới chính 12 m × 14 m (trục 1–4, A–D).</li>
+<li>Triết lý của giảng viên: <b>"tính thông minh, nhẹ nhàng"</b> — chọn cách nhanh, an toàn, không phức tạp hóa; luôn thiên về phía an toàn (conservative). Phải biết tiết diện sơ bộ <em>trước khi</em> mô hình, không phải cứ tính ra bao nhiêu lấy bấy nhiêu.</li>
+<li>Tầng hầm được mô hình <b>chung với nhà</b> (một file duy nhất); phần móng làm ở các chương sau.</li>
+</ul>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c04_p4_18m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c04_p4_18m20s.jpg" loading="lazy" alt="Mô hình 3D hoàn chỉnh của công trình trong ETABS 18: hầm (đỏ), các sàn và cột đến tầng mái – đích đến của chương này." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Mô hình 3D hoàn chỉnh của công trình trong ETABS 18: hầm (đỏ), các sàn và cột đến tầng mái – đích đến của chương này. <i>(Ảnh chụp từ video c04_p4, phút 18:20)</i></figcaption></figure>
+
+<h3>2.2. File mẫu (template) và cấu hình ban đầu</h3>
+<p>Thay vì khai báo mọi thứ từ con số 0, người làm nghề thường giữ một <b>file mẫu</b> (<b>template</b> <span class="en">(template)</span>) đã có sẵn: danh sách tiết diện khung (Frame Properties: B20X30, B20X40, C20X30, C25X50…), tường (W20), các bộ tải sàn (Uniform Load Sets), tổ hợp tải. Quy trình:</p>
+<ol>
+<li>Mở file mẫu, dùng <b class="menu">File ▸ Save As</b> đặt tên công trình ngay (tránh ghi đè mẫu).</li>
+<li>Kiểm tra đơn vị ở ô Units (góc dưới bên phải): dùng <b>kN, m, °C</b>. Nếu file mẫu đang ở kgf/m² thì đổi sang kN: 1 kG/m² ≈ 0,01 kN/m² (chia khoảng 100).</li>
+<li>Sửa lưới trục và tầng theo công trình (bài 2), khai báo hoặc kiểm tra vật liệu (mục 2.3), rồi mới dựng cấu kiện.</li>
+<li>Khi bắt đầu từ file mới hoàn toàn (<b class="menu">File ▸ New Model</b>), chọn đơn vị và tiêu chuẩn thiết kế bê tông phù hợp, rồi khai báo từng thứ như mục 2.3.</li>
+</ol>
+<h3>2.3. Khai báo vật liệu bê tông</h3>
+<p>Vào <b class="menu">Define ▸ Materials</b> (hộp <em>Define Materials</em>) ▸ <b>Add New Material Property</b>:</p>
+<table>
+<tr><th>Ô nhập</th><th>Chọn / nhập</th><th>Ghi chú</th></tr>
+<tr><td>Region</td><td>Vietnam</td><td>Vùng tiêu chuẩn</td></tr>
+<tr><td>Material Type</td><td>Concrete</td><td>Vật liệu bê tông</td></tr>
+<tr><td>Standard</td><td>TCVN 5574:2012</td><td>Dù đang dùng TCVN 5574:2018 vẫn chọn 5574:2012; khi ETABS cập nhật bản 2018 thì chọn 2018</td></tr>
+<tr><td>Grade</td><td>B20 (rồi đổi B30)</td><td>Cấp độ bền chịu nén</td></tr>
+<tr><td>Material Name</td><td>B30</td><td>Tên tùy đặt, nên đặt theo cấp độ bền</td></tr>
+<tr><td>Directional Symmetry</td><td>Isotropic</td><td>Vật liệu đẳng hướng</td></tr>
+<tr><td>Weight per Unit Volume</td><td>24,525 kN/m³</td><td>Tương ứng Mass per Unit Volume 2500 kg/m³</td></tr>
+<tr><td>Modulus of Elasticity E</td><td>32500 MPa</td><td>Eb của B30 (TCVN 5574:2018)</td></tr>
+<tr><td>Poisson’s Ratio U</td><td>0,2</td><td>Hệ số Poisson ν</td></tr>
+<tr><td>Coeff. of Thermal Expansion A</td><td>0,00001 (1/°C)</td><td>Hệ số giãn nở nhiệt</td></tr>
+<tr><td>Shear Modulus G</td><td>13541,67 MPa</td><td>ETABS tự tính từ E và ν</td></tr>
+</table>
+<p>Trong hộp còn các nút <em>Modify/Show Notes</em>, <em>Modify/Show Material Property Design Data</em> (thông số thiết kế), <em>Nonlinear Material Data</em>, <em>Material Damping Properties</em>, <em>Time Dependent Properties</em>. Với nhà phố tính tuyến tính, ta chỉ cần các ô ở bảng trên.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Kiểm tra lại số liệu vật liệu</div>
+<p>Tính trực tiếp bằng phần mềm dễ sai, nên luôn <b>kiểm lại bằng tay</b>. Môđun trượt $G=\dfrac{E}{2(1+\nu)}=\dfrac{32500}{2\cdot 1{,}2}=13541,67$ MPa; trọng lượng riêng $\gamma = \rho g = 2500\times 9{,}81/1000 = 24,525$ kN/m³.</p>
+</div>
+<figure class="anh-thuc-te" style="margin:1.2em auto;text-align:center;max-width:760px"><a href="../assets/img/c02_p1_08m20s.jpg" target="_blank" rel="noopener"><img src="../assets/img/c02_p1_08m20s.jpg" loading="lazy" alt="Hộp thoại khai báo vật liệu B20 trong ETABS: nhập weight per unit volume, mass, E, ν, α rồi kiểm tra G = E/2(1+ν) bằng tay." style="width:100%;height:auto;border:1px solid #8884;border-radius:6px"></a><figcaption style="font-size:.9em;opacity:.85;margin-top:.4em">📷 Hộp thoại khai báo vật liệu B20 trong ETABS: nhập weight per unit volume, mass, E, ν, α rồi kiểm tra G = E/2(1+ν) bằng tay. <i>(Ảnh chụp từ video c02_p1, phút 8:20)</i></figcaption></figure>
+
+<h3>2.4. Cấp độ bền và mác bê tông; cốt thép</h3>
+<p>Bản vẽ kết cấu cũ ghi <b>mác</b> (ví dụ "đá 1×2 mác 250"); TCVN 5574:2018 dùng <b>cấp độ bền</b> B. Quy đổi thường dùng: M200 → B15, M250 → B20, M300 → B22,5, M350 → B25, M400 → B30, M450 → B35, M500 → B40.</p>
+<table>
+<tr><th>Cấp độ bền</th><th>Rb (MPa)</th><th>Rbt (MPa)</th><th>Eb (MPa)</th></tr>
+<tr><td>B15</td><td>8,5</td><td>0,75</td><td>24000</td></tr>
+<tr><td>B20</td><td>11,5</td><td>0,90</td><td>27500</td></tr>
+<tr><td>B25</td><td>14,5</td><td>1,05</td><td>30000</td></tr>
+<tr><td>B30</td><td>17,0</td><td>1,15</td><td>32500</td></tr>
+<tr><td>B35</td><td>19,5</td><td>1,30</td><td>34500</td></tr>
+<tr><td>B40</td><td>22,0</td><td>1,40</td><td>36000</td></tr>
+</table>
+<p>Cốt thép (TCVN 5574:2018, MPa): CB240-T: Rs = 210, Rsw = 170; CB300-V: Rs = 260, Rsw = 210; CB400-V: Rs = 350, Rsw = 280; CB500-V: Rs = 435, Rsw = 300; môđun đàn hồi $E_s = 200000$ MPa. Thép chỉ được ETABS dùng ở bước thiết kế, không ảnh hưởng nội lực của mô hình tuyến tính.</p>
+
+<h2>3. Khám phá: bảng vật liệu</h2>
+<div data-widget="ch03_vat_lieu"  data-title="Bảng vật liệu bê tông và kiểm tra G, γ" data-try="chọn B30, ν = 0,2, khối lượng 2500 kg/m³ rồi so với hộp Material Property Data (G = 13541,67; γ = 24,525). Đổi sang B20 và quan sát E, G thay đổi."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khai báo bê tông B30 như trong video</div>
+<p>Thực hành từng bước khai báo vật liệu B30 trong ETABS và kiểm tra G, γ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li><b class="menu">Define ▸ Materials</b> ▸ <b>Add New Material Property</b>.</li><li>Region = Vietnam, Material Type = Concrete, Standard = TCVN 5574:2012, Grade = B20 ▸ OK.</li><li>Trong Material Property Data đổi Name thành <b>B30</b>, nhập E = 32500 MPa, ν = 0,2, α = 1e-5, Weight per Unit Volume = 24,525 kN/m³ (mass 2500 kg/m³).</li><li>Kiểm tra: $G = 32500/(2\times1{,}2) = 13541,67$ MPa, khớp ô Shear Modulus; $\gamma = 2500\times9{,}81/1000 = 24,525$ kN/m³.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bản vẽ ghi mác 250, khai báo thế nào?</div>
+<p>Bản vẽ KC ghi "bê tông đá 1×2 mác 250". Hãy chọn cấp độ bền và số liệu vật liệu cho mô hình.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>M250 tương ứng <b>B20</b>: Rb = 11,5 MPa, Rbt = 0,90 MPa, Eb = 27500 MPa. Với ν = 0,2: $G = 27500/2{,}4 = 11458,33$ MPa. Trọng lượng riêng lấy 24,525 kN/m³ (hoặc 25 kN/m³ nếu muốn đơn giản).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tự trọng một đoạn cột</div>
+<p>Tính tự trọng cột 250×500 mm cao 2,5 m bằng bê tông B30 (γ = 24,525 kN/m³).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thể tích $V = 0{,}25\times0{,}5\times2{,}5 = 0{,}3125$ m³. Tự trọng $= 0{,}3125\times24{,}525 = 7,66$ kN. ETABS tự tính tải này khi pattern DEAD có hệ số tự trọng (Self Weight Multiplier) bằng 1.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chọn cấp độ bền cho nhà phố này</div>
+<p>Nên dùng B20 hay B30 cho cột và dầm? Căn cứ gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cả hai đều dùng được. Video c03 dùng B20 (Rb = 11,5 MPa) để chọn sơ bộ cột; video khai báo vật liệu dùng B30. Chọn B30 làm Ac nhỏ hơn: với N = 2310 kN thì $A_c = 2310\times10^3/17 = 135882$ mm² (so với 200870 mm² khi B20). Nhà phố cần cột nhỏ giấu trong tường nên B25–B30 hay được dùng; phải thống nhất với bản vẽ và nhà thầu trước khi chốt.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và kinh nghiệm</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn <b>Save As</b> trước khi sửa file mẫu.</li><li>Chọn đúng đơn vị trước khi nhập số: trộn kgf/m² với kN/m² là lỗi phổ biến nhất.</li><li>Standard "TCVN 5574:2012" trong danh sách vẫn dùng cho bản 2018; số Eb, Rb phải tự đối chiếu với bảng tiêu chuẩn.</li><li>Kết quả phần mềm phải được kiểm tra lại bằng tay hoặc bảng tính: đây cũng là cách "verify" thiết kế.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mục đích chính của việc dựng mô hình trong khóa học là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Kiểm tra (verify) lại thiết kế có sẵn bằng cách dựng lại từ đầu</label>
+<label><input type="radio" name="q1" value="b"> Chỉ để vẽ phối cảnh 3D</label>
+<label><input type="radio" name="q1" value="c"> Thay thế hoàn toàn bản vẽ kiến trúc</label>
+<label><input type="radio" name="q1" value="d"> Chỉ để tính khối lượng bê tông</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giảng viên dùng mô hình để thiết kế lại và so sánh với cấu kiện đã có.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cấp độ bền B20 tương ứng với mác cũ nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> M200</label>
+<label><input type="radio" name="q2" value="b"> M250</label>
+<label><input type="radio" name="q2" value="c"> M300</label>
+<label><input type="radio" name="q2" value="d"> M400</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>M200→B15, M250→B20, M300→B22,5, M400→B30.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Khi thêm vật liệu mới trong ETABS, Region được chọn là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> USA</label>
+<label><input type="radio" name="q3" value="b"> Europe</label>
+<label><input type="radio" name="q3" value="c"> Vietnam</label>
+<label><input type="radio" name="q3" value="d"> China</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Add New Material Property ▸ Region = Vietnam.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13541.67" data-tol="0.05">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>B30 có E = 32500 MPa, ν = 0,2. Tính môđun trượt G (MPa), làm tròn 2 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$G=E/(2(1+\nu)) = 32500/2{,}4 = 13541,67$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24.525" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng riêng bê tông 2500 kg/m³, g = 9,81 m/s². Tính Weight per Unit Volume (kN/m³).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2500\times9{,}81/1000 = 24,525$ kN/m³.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao nên kiểm tra lại E, G, γ do phần mềm hiển thị bằng tay?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Vì ETABS không lưu được vật liệu</label>
+<label><input type="radio" name="q6" value="b"> Vì G luôn bằng E</label>
+<label><input type="radio" name="q6" value="c"> Vì Rb không liên quan tới E</label>
+<label><input type="radio" name="q6" value="d"> Tính trực tiếp bằng phần mềm dễ sai nên cần đối chiếu bằng bản tính</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giảng viên nhấn mạnh phải check lại hoặc tính lại bằng bản tính.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11458.33" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bê tông B20 có E = 27500 MPa, ν = 0,2. Tính G (MPa), lấy 2 chữ số thập phân.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$27500/2{,}4 = 11458,33$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.66" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tính tự trọng (kN) của một cột 250×500 cao 2,5 m, γ = 24,525 kN/m³.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}25\times0{,}5\times2{,}5\times24{,}525 = 7,66$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 9 <span class="q-level">Vận dụng</span></div>
+<p>File mẫu đang ở kgf/m² mà ta muốn dùng kN/m². Làm thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q9" value="a"> Đổi ô Units sang kN, m rồi chia số kG/m² cho khoảng 100</label>
+<label><input type="radio" name="q9" value="b"> Giữ nguyên số và đổi tên đơn vị</label>
+<label><input type="radio" name="q9" value="c"> Nhân số kG/m² với 100</label>
+<label><input type="radio" name="q9" value="d"> Nhân số kG/m² với 9,81</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>1 kG/m² ≈ 0,01 kN/m².</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mục đích của mô hình trong khóa: verify thiết kế; mô hình tầng hầm chung với nhà; làm nhanh, an toàn, không phức tạp hóa.</li><li>Dùng file mẫu: Save As, chọn đơn vị kN-m, sửa lưới, tầng và vật liệu.</li><li>Vật liệu B30: E = 32500 MPa, ν = 0,2, γ = 24,525 kN/m³, α = 1e-5, G = 13541,67 MPa; Standard TCVN 5574:2012 vẫn dùng cho bản 2018.</li><li>Quy đổi mác sang cấp độ bền (M250 → B20) và tra Rb, Rbt, Eb từ bảng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

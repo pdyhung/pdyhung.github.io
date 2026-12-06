@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thể hiện lỗ mở và hatch sàn · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch04_hatch_san.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Thể hiện mặt bằng kết cấu · Bài 3</div>
+<h1>Bài 3. Thể hiện lỗ mở và hatch sàn <span class="en">(Floor openings and slab hatching)</span></h1>
+<p class="lead">Lỗ thang máy, lỗ kỹ thuật và sàn hạ cốt phải nhìn thấy trên mặt bằng kết cấu. Bài này so sánh ba cách vẽ ký hiệu lỗ mở và dùng bộ lọc Filter để tô hatch cho mọi sàn âm cùng lúc.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn được cách thể hiện lỗ mở: Detail Line, Filled Region hay Detail Component.</li><li>Phân biệt ký hiệu 2D với lỗ mở thật trong mô hình 3D.</li><li>Tạo Filter theo Height Offset From Level và gán hatch trong VV.</li><li>Tính diện tích hatch và thể tích sàn sau khi trừ lỗ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bản vẽ mặt bằng cần chỉ ra: ô nào là lỗ thang máy (không đổ bê tông), ô nào là WC hạ 100 mm so với sàn phòng. Vẽ tay từng vùng hatch thì khi dời tường phải vẽ lại. Có cách nào để Revit tự tô hatch cho "mọi sàn hạ cốt", kể cả sàn mới thêm vào sau?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>Ba cách vẽ ký hiệu lỗ mở</h3>
+<table>
+<tr><th>Cách</th><th>Lệnh</th><th>Đặc điểm</th></tr>
+<tr><td>Detail Line</td><td>Annotate ▸ Detail Line (<kbd>DL</kbd>), chọn Line Style</td><td>Nhanh, chỉ là nét 2D, vẽ hình chữ nhật và hai đường chéo</td></tr>
+<tr><td>Filled Region</td><td>Annotate ▸ Region ▸ Filled Region; Edit Type ▸ Duplicate đặt mẫu hatch, màu, độ dày nét</td><td>Có mặt hatch kín; vẽ chu vi rồi Finish</td></tr>
+<tr><td>Detail Component</td><td>Annotate ▸ Component ▸ Detail Component; nạp family ký hiệu lỗ mở (ví dụ M_Shaft Opening Symbol)</td><td>Ký hiệu có tham số, kéo các đầu mũi tên để đổi kích thước, dùng lại nhiều lần</td></tr>
+</table>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<b>Ký hiệu 2D khác lỗ thật.</b> Detail Line, Filled Region và Detail Component chỉ nằm trong khung nhìn, không đục sàn trong mô hình. Muốn khối lượng bê tông giảm, phải tạo lỗ thật: sửa biên sàn (Edit Boundary, vẽ thêm vòng kín) hoặc dùng nhóm lệnh <b class="menu">Structure ▸ Opening</b> (By Face, Shaft, Vertical…). Thường làm cả hai: lỗ thật cho khối lượng và ký hiệu 2D cho bản vẽ.
+</div>
+<h3>Hatch sàn âm</h3>
+<p>Sàn âm (sàn WC, ban công, logia) hạ so với sàn phòng. Hai cách tô hatch:</p>
+<ol><li><b>Filled Region</b>: vẽ tay từng vùng, đơn giản nhưng không tự cập nhật theo sàn.</li><li><b>Filter</b>: tạo quy tắc nhận diện sàn, rồi gán hatch trong VV. Tự áp dụng cho mọi sàn thỏa quy tắc.</li></ol>
+<div class="box dinh-nghia">
+<div class="box-title">Filter</div>
+<p><b>Bộ lọc</b> <span class="en">(Filter)</span> là quy tắc chọn đối tượng theo Category và giá trị tham số. Tạo ở <b class="menu">View ▸ Filters</b>: đặt tên (ví dụ "Sàn âm"), chọn Category <i>Floors</i>, đặt quy tắc: tham số <b>Height Offset From Level</b>, điều kiện <i>Equals</i> / <i>is less than</i> / <i>is greater than</i> và giá trị (ví dụ −100). Sau đó vào <kbd>VV</kbd> ▸ tab Filters ▸ Add, chọn Pattern ở cột Surface/Projection để gán hatch.
+</div>
+<p>Để tách riêng sàn WC và ban công, dùng thêm tham số khác trong quy tắc (ví dụ Comments). Filter được tạo cho cả dự án, nhưng hiển thị gán riêng cho từng khung nhìn nên mỗi mặt bằng bật, tắt độc lập.</p>
+$$S_{\text{hatch}} = \sum_{\text{sàn thỏa Filter}} a_i b_i.$$
+
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b3_shaft_chon.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b3_shaft_chon.jpg" width="1280" height="723" loading="lazy" alt="Vùng sàn mở lỗ được chọn trên mặt bằng kết cấu" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Vùng sàn mở lỗ được chọn trên mặt bằng kết cấu <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 6, 23:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b3_shaft_symbol.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b3_shaft_symbol.jpg" width="1280" height="723" loading="lazy" alt="Ký hiệu lỗ mở (Detail Component) đặt vào vị trí lỗ" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Ký hiệu lỗ mở (Detail Component) đặt vào vị trí lỗ <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 6, 25:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b3_filter_hatch.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b3_filter_hatch.jpg" width="1280" height="723" loading="lazy" alt="Hộp thoại Filters khi tạo bộ lọc sàn âm" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Filters khi tạo bộ lọc sàn âm <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 7, 21:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/b3_hatch_ket_qua.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch04/b3_hatch_ket_qua.jpg" width="1280" height="723" loading="lazy" alt="Sàn âm được tô hatch trên mặt bằng" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Sàn âm được tô hatch trên mặt bằng <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 7, 28:05)</span></figcaption></figure>
+<h2>3. Khám phá: bộ lọc tô hatch sàn âm</h2>
+<div data-widget="ch04_hatch_san"  data-title="Filter Height Offset From Level và lỗ mở trên sàn S1" data-try="đặt Equals −100 rồi đổi sang &quot;Is less than&quot; 0 để xem thêm sàn nào bị tô; sửa Height Offset của S3 thành −100; đổi kích thước lỗ mở và đọc thể tích bê tông S1."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn cách vẽ lỗ thang máy</div>
+<p>Dự án có 6 tầng, tầng nào cũng cần ký hiệu lỗ thang máy 1,6 × 1,8 m. Nên dùng cách nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Detail Component (family ký hiệu lỗ mở): nạp một lần, đặt ở mỗi tầng, chỉnh kích thước bằng các đầu mũi tên. Vẽ bằng Detail Line phải làm lại 6 lần. Đồng thời tạo lỗ thật bằng Shaft hoặc Edit Boundary để khối lượng đúng.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hatch bằng Filter "bằng −100"</div>
+<p>Các sàn có Height Offset: S1 = 0, S2 (WC 2,4×1,8 m) = −100, S3 (ban công 3,6×1,2 m) = −50, S4 (logia 2,4×1,5 m) = −100. Filter "Sàn âm": Equals −100. Sàn nào được tô? Diện tích bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khớp: S2, S4. Diện tích: $2{,}4\cdot1{,}8 + 2{,}4\cdot1{,}5 = 7{,}92$ m². Ban công (−50) không khớp nên không được tô.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đổi điều kiện lọc</div>
+<p>Với các sàn trên, điều kiện "is less than" 0 khớp sàn nào? Còn "is less than" −50?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>"is less than 0": S2, S3, S4 (3 sàn, 12{,}24 m²). "is less than −50": −50 không nhỏ hơn −50 nên chỉ còn S2, S4 (7{,}92 m²). Lưu ý điều kiện so sánh nghiêm ngặt.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thể tích sàn trừ lỗ</div>
+<p>Sàn S1 4,2 × 4,5 m dày 120 mm có lỗ 0,9 × 1,2 m. Thể tích bê tông?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Diện tích còn lại: $4{,}2\cdot4{,}5 - 0{,}9\cdot1{,}2 = 17{,}82$ m².</p><p>$V = 17{,}82\cdot 0{,}12 \approx 2{,}138$ m³. Bê tông bớt đi do lỗ: $0{,}9\cdot1{,}2\cdot0{,}12 \approx 0{,}13$ m³.
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đánh đồng ký hiệu lỗ 2D với lỗ thật: bản vẽ đẹp nhưng bảng khối lượng bê tông vẫn tính cả phần lỗ.</li><li>Filter chỉ nhận diện sàn khi tham số được nhập đúng (đơn vị mm trong Revit hệ mét); sàn chưa nhập Height Offset sẽ không khớp.</li><li>Thứ tự Filter trong VV có ưu tiên: filter nằm trên ghi đè filter nằm dưới.</li><li>Điều kiện "is less than" không bao gồm giá trị biên.</li><li>Hatch của Filter là hatch bề mặt hiển thị; đừng nhầm với hatch mặt cắt của vật liệu.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tham số dùng để nhận diện sàn hạ cốt trong Filter của bài là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Type name</label>
+<label><input type="radio" name="q1" value="b"> Height Offset From Level</label>
+<label><input type="radio" name="q1" value="c"> Mark</label>
+<label><input type="radio" name="q1" value="d"> Phase Created</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Height Offset From Level cho biết sàn hạ hay nâng so với Level.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Bộ lọc được gán mẫu hatch trong hộp thoại nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Manage ▸ Object Styles</label>
+<label><input type="radio" name="q2" value="b"> Visibility/Graphics (VV) ▸ Filters</label>
+<label><input type="radio" name="q2" value="c"> Project Units</label>
+<label><input type="radio" name="q2" value="d"> Browser Organization</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>VV ▸ Filters ▸ Add ▸ chọn Pattern.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Điều nào đúng về Detail Line vẽ quanh lỗ thang máy?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Làm giảm khối lượng bê tông sàn</label>
+<label><input type="radio" name="q3" value="b"> Chỉ là nét 2D, sàn trong mô hình vẫn nguyên</label>
+<label><input type="radio" name="q3" value="c"> Tự đục lỗ ở mọi tầng</label>
+<label><input type="radio" name="q3" value="d"> Chỉ có tác dụng trong 3D</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ký hiệu 2D không thay đổi mô hình.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ưu điểm của Filter so với Filled Region khi tô sàn âm là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Không cần mẫu hatch</label>
+<label><input type="radio" name="q4" value="b"> Tự áp dụng cho mọi sàn thỏa quy tắc, kể cả sàn thêm sau</label>
+<label><input type="radio" name="q4" value="c"> Đục lỗ thật trong sàn</label>
+<label><input type="radio" name="q4" value="d"> In được ở mọi tỉ lệ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Filter dựa trên quy tắc, còn Filled Region là hình vẽ tay.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn S1 = 0, S2 = −100, S3 = −50, S4 = −100 (mm). Filter "is less than 0" khớp bao nhiêu sàn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>S2, S3, S4: 3 sàn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.92" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Filter "Equals −100" với các sàn S2 (2,4×1,8), S4 (2,4×1,5) khớp. Diện tích hatch (m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>4,32 + 3,60 = 7,92 m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="23.22" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Filter "is greater than −100" khớp S1 (4,2×4,5) và S3 (3,6×1,2). Tổng diện tích hatch (m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>18,9 + 4,32 = 23,22 m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.61" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Sàn 4,2 × 4,5 m dày 150 mm, lỗ 1,0 × 1,5 m. Thể tích bê tông (m³, 2 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>(18,9 − 1,5) · 0,15 = 2,61 m³.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Lỗ mở thể hiện bằng Detail Line, Filled Region hoặc Detail Component; đều là ký hiệu 2D.</li><li>Lỗ thật (giảm khối lượng) phải tạo bằng Edit Boundary hoặc nhóm lệnh Opening.</li><li>Filter theo Height Offset From Level cùng gán hatch trong VV tô tự động mọi sàn âm.</li><li>Diện tích hatch là tổng diện tích các sàn khớp; thể tích sàn có lỗ = (diện tích − lỗ) × chiều dày.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

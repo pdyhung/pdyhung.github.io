@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo và quản lý khung nhìn · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch02_khung_nhin.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Lưới trục, khung nhìn và mặt phẳng làm việc · Bài 3</div>
+<h1>Bài 3. Tạo và quản lý khung nhìn <span class="en">(Creating and managing views)</span></h1>
+<p class="lead">Cùng một mô hình, người dựng nhìn qua nhiều khung nhìn: mặt bằng từng tầng, mặt đứng từng trục, và 3D. Bài này dạy tạo khung nhìn theo lưới, mở lại bằng View list, xem hai khung nhìn cạnh nhau, và hiểu độ sâu nhìn (view depth) để khỏi hoảng khi một số cấu kiện biến mất.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo các khung nhìn theo lưới bằng Create view ▸ Along grid và tính trước số khung nhìn sẽ có.</li><li>Dùng View list (Created views, Visible views) để mở/đóng khung nhìn; xem hai khung nhìn bằng Tile.</li><li>Chuyển mặt bằng/3D, xoay mô hình, hiểu Work area, Fit work area to selected parts, Clip plane và độ sâu nhìn.</li><li>Giải thích vì sao cấu kiện "mất" trên mặt bằng và cách xử lý.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn đang dựng dầm tầng 2 của BT-01. Trên khung nhìn 3D, bắt điểm khó vì các thanh chồng lên nhau; trên mặt bằng +3.00 thì thấy rõ vị trí nhưng một số cột biến mất; trên mặt đứng trục 1 thấy chiều cao nhưng chưa thấy bề rộng. Mỗi khung nhìn cho một "lát cắt" thông tin khác nhau, và việc quản lý chúng là kỹ năng nền tảng của người dựng mô hình.</p>
+<p>Câu hỏi gợi mở: <i>lưới 3 trục X, 3 trục Y và 3 cao độ sẽ cho bao nhiêu khung nhìn nếu mỗi trục và mỗi cao độ cho một khung nhìn?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Khung nhìn</div>
+<p><b>Khung nhìn</b> <span class="en">(view)</span> là một cửa sổ nhìn vào mô hình: mặt bằng (<b>mặt bằng</b> <span class="en">(plan view)</span>), mặt đứng/mặt cắt dọc theo một trục, hoặc 3D. Mỗi khung nhìn có mặt phẳng nhìn và <b>độ sâu nhìn</b> (view depth): chỉ các cấu kiện nằm trong phạm vi đó mới được vẽ.</p>
+</div>
+<h3>Tạo khung nhìn theo lưới (Create view – Along grid)</h3>
+<ol>
+<li>Bấm chuột phải trong khung nhìn, chọn <b class="menu">Create view ▸ Along grid</b>.</li>
+<li>Bấm <b>Create</b>. Tekla tạo một mặt bằng cho <b>mỗi cao độ Z</b> và một mặt đứng cho <b>mỗi trục X</b> và <b>mỗi trục Y</b>.</li>
+<li>Tên khung nhìn lấy theo nhãn lưới: mặt bằng ±0.00, +3.00, +6.00; mặt đứng trục A, B, C; mặt đứng trục 1, 2, 3.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b3_menu_create_view.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b3_menu_create_view.jpg" alt="Bấm chuột phải trong khung nhìn (lưới đang được chọn, màu vàng) rồi chọn Create View: menu con có 3D View và Along Grid Lines." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bấm chuột phải trong khung nhìn (lưới đang được chọn, màu vàng) rồi chọn Create View: menu con có 3D View và Along Grid Lines. <span style="opacity:.75">(Ảnh: video buổi 1, khóa RDS04)</span></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Số khung nhìn khi tạo theo lưới</div>
+<p>Số khung nhìn $= n_Z + n_X + n_Y$, với $n_X$, $n_Y$ là số trục theo hai phương và $n_Z$ là số cao độ. BT-01: $3 + 3 + 3 = 9$. BT-02: $4 + 5 + 3 = 12$.</p>
+</div>
+<h3>View list: Created views và Visible views</h3>
+<p>Nếu lỡ đóng hộp thoại, mở lại bằng <b class="menu">View ▸ View list</b> (trong lớp gọi bằng <kbd>Ctrl</kbd>+<kbd>Y</kbd>, phím do khóa đặt; nếu máy chưa gán thì dùng menu). Hộp thoại có hai cột:</p>
+<ul>
+<li><b>Created views</b>: toàn bộ khung nhìn đã tạo của mô hình.</li>
+<li><b>Visible views</b>: các khung nhìn đang hiển thị trên màn hình.</li>
+</ul>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b3_hop_thoai_views.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b3_hop_thoai_views.jpg" alt="Hộp thoại Views (View list): cột Named views bên trái (Grid 2, Grid 3, Grid B, Grid C, Plan +3.00, Plan +6.00), cột Visible views bên phải (3d, Grid 1, Grid A, Plan ±0.00); hai mũi tên ở giữa chuyển khung nhìn qua lại, đang chọn Grid 1." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Views (View list): cột Named views bên trái (Grid 2, Grid 3, Grid B, Grid C, Plan +3.00, Plan +6.00), cột Visible views bên phải (3d, Grid 1, Grid A, Plan ±0.00); hai mũi tên ở giữa chuyển khung nhìn qua lại, đang chọn Grid 1. <span style="opacity:.75">(Ảnh: video buổi 1, khóa RDS04)</span></figcaption></figure>
+<p>Nhấp đúp vào một khung nhìn hoặc chọn nó rồi bấm mũi tên để chuyển sang Visible views. Có thể hiển thị nhiều khung nhìn cùng lúc; sau đó xếp cửa sổ bằng <b class="menu">Window ▸ Tile vertically</b>. Khóa gán phím <kbd>~</kbd> (dấu ngã, nằm trên phím Tab) cho lệnh này.</p>
+<p>Lợi ích: vẽ cấu kiện trên mặt đứng 2D thì mô hình 3D bên cạnh cập nhật ngay. Với người có hai màn hình, kéo một khung nhìn sang màn hình thứ hai rất tiện.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b3_hai_khung_nhin.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b3_hai_khung_nhin.jpg" alt="Hai khung nhìn đặt cạnh nhau: View 1 - 3D bên trái và View 2 - Grid 1 (mặt đứng) bên phải với các mức +6.00, +3.00, ±0.00; mô hình chưa có cấu kiện." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hai khung nhìn đặt cạnh nhau: View 1 - 3D bên trái và View 2 - Grid 1 (mặt đứng) bên phải với các mức +6.00, +3.00, ±0.00; mô hình chưa có cấu kiện. <span style="opacity:.75">(Ảnh: video buổi 1, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b3_cot_o_hai_khung_nhin.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b3_cot_o_hai_khung_nhin.jpg" alt="Sau khi dựng hai cột, cả hai khung nhìn cập nhật cùng lúc: cột màu tím hiện trong 3D và trên mặt đứng." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Sau khi dựng hai cột, cả hai khung nhìn cập nhật cùng lúc: cột màu tím hiện trong 3D và trên mặt đứng. <span style="opacity:.75">(Ảnh: video buổi 1, khóa RDS04)</span></figcaption></figure>
+<h3>Chuyển mặt bằng/3D và xoay mô hình</h3>
+<table>
+<tr><th>Thao tác</th><th>Cách làm</th></tr>
+<tr><td>Chuyển giữa mặt bằng và 3D</td><td><kbd>Ctrl</kbd>+<kbd>P</kbd> (bấm lần nữa để quay lại 3D); trên ribbon View có nút Switch to 3D or plane</td></tr>
+<tr><td>Xoay mô hình 3D</td><td>Giữ <kbd>Ctrl</kbd> và nhấn giữ chuột giữa, kéo</td></tr>
+<tr><td>Nhìn xuyên để bắt điểm</td><td><kbd>Ctrl</kbd>+<kbd>2</kbd> (chế độ hiển thị; xem lại Chương 1)</td></tr>
+<tr><td>Phóng khung nhìn vừa các cấu kiện đang chọn</td><td>Fit work area to selected parts</td></tr>
+</table>
+<h3>Work area và Fit work area</h3>
+<p><b>Vùng làm việc</b> <span class="en">(work area)</span> là khung bao (màu vàng hoặc xanh) quanh mô hình; Tekla chỉ vẽ cấu kiện nằm trong khung này. Nó không phải lỗi. Khi một cấu kiện nằm ngoài vùng, lệnh Fit work area to selected parts (trên ribbon View) đưa vùng làm việc về vừa các cấu kiện đang chọn. Lệnh này cũng hay dùng trước khi mở các khung nhìn mặt đứng trục 1, 2, 3 và B để tạo bản vẽ hàng loạt ở Chương 8.</p>
+<h3>Độ sâu nhìn và Clip plane</h3>
+<p>Mặt bằng +3.00 chỉ vẽ những cấu kiện nằm trong khoảng từ <b>mặt nhìn − Down</b> đến <b>mặt nhìn + Up</b> (độ sâu nhìn). Cột chạy từ ±0.00 lên +6.00 vẫn hiện vì cắt qua phạm vi đó, nhưng dầm ở +6.00 biến mất nếu Up chỉ có 1000. Khi đặt cấu kiện bằng hai điểm và một điểm nằm ngoài độ sâu nhìn, Tekla hỏi bằng thông báo "Objects outside the view depth": chọn <b>Expand</b> để mở rộng độ sâu hoặc đổi sang khung nhìn khác. <b>Mặt cắt hiển thị</b> <span class="en">(Clip plane)</span> là công cụ cắt khung nhìn 3D theo mặt phẳng để nhìn vào bên trong; có nút trên ribbon <b>View</b>.</p>
+<p>Ribbon <b>View</b> gom các lệnh quản lý khung nhìn: View list, New view, Clip plane, Work area, Redraw, Work plane, Rendering, Switch to 3D or plane.</p>
+
+<h2>3. Khám phá: khung nhìn theo lưới</h2>
+<div data-widget="ch02_khung_nhin"  data-title="Created views, Visible views và độ sâu nhìn" data-try="đổi số trục X, Y và số cao độ để xem số khung nhìn thay đổi; bấm vài khung nhìn để đưa sang Visible rồi bấm Tile vertically/horizontally; đổi &quot;Mặt bằng cao độ&quot; và các ô Up, Down để xem có bao nhiêu cột, dầm của BT-01 còn hiện."></div>
+<p>Quan sát: với mặt bằng +6.00, Up = 0 và Down = 0 vẫn còn 9 dầm tại cao độ đó (cùng 6 cột), nhưng khi tăng Down đủ lớn, dầm tầng +3.00 cũng hiện thêm.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tạo khung nhìn cho BT-01</div>
+<p>Tạo toàn bộ khung nhìn theo lưới BT-01 và mở hai khung nhìn cạnh nhau: mặt đứng trục 1 và mặt bằng ±0.00.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chuột phải trong khung nhìn, chọn Create view ▸ Along grid, bấm <b>Create</b>: có $3 + 3 + 3 = 9$ khung nhìn.</li>
+<li>Mở View list. Trong Created views chọn "trục 1", bấm mũi tên sang Visible views; làm tương tự với mặt bằng ±0.00.</li>
+<li>Chọn <b class="menu">Window ▸ Tile vertically</b> (phím <kbd>~</kbd> theo khóa): hai khung nhìn đứng cạnh nhau.</li>
+<li>Chuột phải vùng trống, chọn Redraw nếu có đường đo thừa.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Số khung nhìn của BT-02</div>
+<p>Lưới BT-02 có 5 trục X, 3 trục Y và 4 cao độ. Tạo theo lưới được bao nhiêu khung nhìn?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n_Z + n_X + n_Y = 4 + 5 + 3 = 12$ khung nhìn: 4 mặt bằng, 5 mặt đứng theo trục 1–5 và 3 mặt đứng theo trục A–C.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Vì sao dầm biến mất trên mặt bằng</div>
+<p>Trên mặt bằng +3.00 của BT-01, độ sâu nhìn Up = 1000, Down = 500. Còn thấy bao nhiêu cột và dầm? (BT-01 có 9 cột và 24 dầm: 15 dầm ở +3.00, 9 dầm ở +6.00.)</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Phạm vi nhìn: từ $3000 - 500 = 2500$ đến $3000 + 1000 = 4000$ mm.</li>
+<li>Dầm ở +3.00 (15 dầm) nằm trong phạm vi; dầm ở +6.00 (9 dầm) nằm ngoài nên không hiện.</li>
+<li>Cả 9 cột đều chạy qua phạm vi nên đều hiện.</li>
+</ol><p>Kết quả: 9 cột và 15 dầm (tổng 24 đối tượng). Muốn thấy dầm +6.00, tăng Up lên ít nhất 3000.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mặt bằng +6.00</div>
+<p>Mặt bằng +6.00 với Up = 500, Down = 500. Có bao nhiêu cột và dầm hiện?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phạm vi $5500 \le z \le 6500$. Chỉ các cột cao tới 6000 (6 cột) và các dầm ở +6.00 (9 dầm) thỏa; 3 cột cao 3000 và 15 dầm ở +3.00 nằm ngoài. Kết quả: 6 cột và 9 dầm (tổng 15).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Cấu kiện "mất" thường do nằm ngoài độ sâu nhìn hoặc ngoài vùng làm việc, không phải do bị xóa. Kiểm tra bằng 3D hoặc tăng độ sâu nhìn.</li>
+<li>Khung màu vàng/xanh là Work area, không phải lỗi và không xóa được.</li>
+<li>Ctrl+Y (View list) và <kbd>~</kbd> (Tile vertically) là phím tự đặt của khóa; Ctrl+P là phím chuyển mặt bằng/3D.</li>
+<li>Tile vertically chỉ xếp các khung nhìn đang ở Visible views; chưa đưa sang Visible thì không thấy.</li>
+<li>Bấm Create view ▸ Along grid nhiều lần sinh trùng tên khung nhìn; mở View list để kiểm tra trước.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn mở danh sách các khung nhìn đã tạo, bạn dùng:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Numbering</label>
+<label><input type="radio" name="q1" value="b"> View list</label>
+<label><input type="radio" name="q1" value="c"> Clash check</label>
+<label><input type="radio" name="q1" value="d"> Report</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>View list có hai phần Created views và Visible views.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phím chuyển giữa mặt bằng và 3D là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <kbd>Ctrl</kbd>+<kbd>P</kbd></label>
+<label><input type="radio" name="q2" value="b"> <kbd>Ctrl</kbd>+<kbd>F</kbd></label>
+<label><input type="radio" name="q2" value="c"> <kbd>Ctrl</kbd>+<kbd>S</kbd></label>
+<label><input type="radio" name="q2" value="d"> <kbd>Ctrl</kbd>+<kbd>Z</kbd></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ctrl+P chuyển mặt bằng/3D; bấm lại để quay về 3D.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vùng khung vàng/xanh quanh mô hình là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Lỗi mô hình</label>
+<label><input type="radio" name="q3" value="b"> Work area (vùng làm việc)</label>
+<label><input type="radio" name="q3" value="c"> Clash</label>
+<label><input type="radio" name="q3" value="d"> Grid</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Work area không phải lỗi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Lưới có 4 trục X, 2 trục Y và 3 cao độ. Create view ▸ Along grid tạo bao nhiêu khung nhìn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3 + 4 + 2 = 9$ khung nhìn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Lưới BT-02 (5 trục X, 3 trục Y, 4 cao độ) cho bao nhiêu khung nhìn mặt bằng + mặt đứng?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4 + 5 + 3 = 12$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Mặt bằng +3.00 của BT-01, Up = 1000, Down = 500. Số dầm còn hiện là bao nhiêu? (BT-01: 15 dầm ở +3.00, 9 dầm ở +6.00.)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Phạm vi 2500…4000 mm chỉ có dầm ở +3.00: 15 dầm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mặt bằng ±0.00, Up = 1000, Down = 0 (BT-01). Số dầm còn hiện là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Phạm vi 0…1000 mm không có dầm nào (dầm ở +3.00 và +6.00): 0 dầm; chỉ thấy cột.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Thông báo "Objects outside the view depth - Expand / Do not expand" xuất hiện khi:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Mô hình bị hỏng</label>
+<label><input type="radio" name="q8" value="b"> Một điểm bạn chọn nằm ngoài độ sâu nhìn của khung nhìn</label>
+<label><input type="radio" name="q8" value="c"> Chưa đánh số</label>
+<label><input type="radio" name="q8" value="d"> Chưa lưu mô hình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chọn Expand để mở rộng độ sâu hoặc dùng khung nhìn khác.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Create view ▸ Along grid tạo một mặt bằng cho mỗi cao độ và một mặt đứng cho mỗi trục: $n_Z + n_X + n_Y$ khung nhìn.</li><li>View list gồm Created views và Visible views; Window ▸ Tile xếp nhiều khung nhìn cạnh nhau.</li><li>Ctrl+P chuyển mặt bằng/3D; Ctrl+chuột giữa để xoay; Work area là khung vàng/xanh, không phải lỗi.</li><li>Cấu kiện biến mất thường do ngoài độ sâu nhìn hoặc ngoài vùng làm việc.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

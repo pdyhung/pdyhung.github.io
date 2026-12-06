@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cắt cấu kiện: Line cut, Polygon cut, Part cut, Fitting · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch05_clash.js"></script>
+<script defer src="../assets/widgets/ch05_ban_thep.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Chi tiết thủ công và kiểm tra mô hình · Bài 3</div>
+<h1>Bài 3. Cắt cấu kiện: Line cut, Polygon cut, Part cut, Fitting <span class="en">(Cutting parts: Line cut, Polygon cut, Part cut, Fitting)</span></h1>
+<p class="lead">Dầm chạy đến tim cột nhưng ngoài công trường nó phải dừng ở mặt cánh cột, cách một khe hở. Phần bị thừa phải được cắt bỏ trong mô hình. Bài này dạy các lệnh cắt thủ công của Tekla (Line cut, Polygon cut, Part cut, Fitting) và khi nào liên kết tự cắt, khi nào ta phải tự cắt.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu vì sao đầu dầm phải cắt và liên kết nào tự cắt, liên kết nào phải cắt tay.</li><li>Thực hiện Line cut đủ 6 bước với đường dựng (construction line); phân biệt với Polygon cut, Part cut và Fitting.</li><li>Tính chiều dài còn lại, khối lượng thép bị cắt và độ chênh hai mép cánh khi cắt xiên.</li><li>Nhận biết cắt chưa đủ gây va chạm với cột; biết đầu dầm và bản mã nên để thẳng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Khi dựng mô hình, dầm được vẽ từ tim cột này đến tim cột kia. Nếu để vậy, đầu dầm đâm vào cột một đoạn bằng nửa chiều cao tiết diện cột. Xưởng cắt theo bản vẽ chứ không theo tim, nên nếu không cắt thì dầm dài hơn thực tế, và khi lắp sẽ vướng vào cột. Trong buổi chữa bài, một học viên gặp đúng tình huống: <i>dầm không tự cắt khi gắn liên kết</i>.</p>
+<p>Câu hỏi gợi mở: <i>nếu dầm H250 giữa hai tim cột dài 3000 mm và mỗi đầu cần dừng cách tim cột 160 mm, dầm thực sự dài bao nhiêu?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>Liên kết thư viện tự cắt đầu dầm</h3>
+<p>Liên kết lấy từ Component catalog thường có sẵn một <b>cut tool</b> <span class="en">(cut part)</span> bên trong: khi tạo liên kết, đầu dầm tự được cắt ngắn. Nếu dầm chưa tự cắt, hãy <b>nhấp đúp vào liên kết</b> rồi bấm <b>Modify</b> để liên kết chạy lại; với một số liên kết, Modify xong dầm mới cắt. Trong hộp thoại liên kết có các ô khoảng cách của phần cắt: nhập số dương thì đầu cắt nhô ra, số âm (ví dụ −42) thì đẩy cắt vào phía trong; sau đó bấm Modify. Đừng nhập khoảng cách bằng cách ước lượng: hãy lấy đúng số từ bản vẽ.</p>
+<p>Nhưng <b>liên kết ở giữa nhịp (tấm mã liên kết giữa) không bao giờ "tự động đúng"</b>: ta phải cắt thủ công bằng một trong bốn lệnh sau.</p>
+<table>
+<tr><th>Lệnh</th><th>Menu</th><th>Thao tác</th><th>Dùng khi</th></tr>
+<tr><td><b>Line cut</b> <span class="en">(line cut)</span></td><td><b class="menu">Edit ▸ Line cut</b></td><td>Chọn part, bấm 2 điểm của đường cắt, bấm phía bị cắt</td><td>Cắt thẳng một đường qua cấu kiện, ví dụ đầu dầm tại mặt cột</td></tr>
+<tr><td><b>Polygon cut</b> <span class="en">(polygon cut)</span></td><td><b class="menu">Edit ▸ Polygon cut</b></td><td>Chọn part, bấm các đỉnh của đa giác trên mặt phẳng làm việc, kết thúc đa giác</td><td>Cắt khấc có hình dạng bất kỳ, ví dụ khấc cánh dầm</td></tr>
+<tr><td><b>Part cut</b> <span class="en">(part cut)</span></td><td><b class="menu">Edit ▸ Part cut</b></td><td>Chọn part bị cắt rồi part dùng làm "dao" (Tekla nhắc từng bước ở thanh trạng thái)</td><td>Hình cắt phức tạp đã có sẵn dưới dạng một part</td></tr>
+<tr><td><b>Fitting</b> <span class="en">(fitting)</span></td><td><b class="menu">Edit ▸ Fitting</b></td><td>Chọn part, bấm 2 điểm xác định mặt phẳng</td><td>Chỉnh đầu thanh đến mặt phẳng cần tựa, ví dụ giằng xiên</td></tr>
+</table>
+<h3>Line cut: sáu bước</h3>
+<ol>
+<li>Vẽ một <b>đường dựng</b> <span class="en">(construction line)</span> ở mép cần cắt bằng <b class="menu">Edit ▸ Add construction line</b> (ví dụ ở mặt đứng của trục X1).</li>
+<li>Chọn <b class="menu">Edit ▸ Line cut</b>.</li>
+<li>Nhấp vào <b>đối tượng bị cắt</b> (dầm).</li>
+<li>Nhấp <b>hai điểm</b> trên đường dựng: hai điểm này xác định mặt phẳng cắt.</li>
+<li>Nhấp vào <b>phía bị cắt</b> (phần bỏ đi). Tekla cắt ngay.</li>
+<li>Lặp lại với dầm ở phía đối diện.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/line_cut_chon_diem.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/line_cut_chon_diem.jpg" alt="Lệnh Line cut trên ribbon (nhóm Details) đang sáng; thanh trạng thái hỏi chọn điểm đầu của đường cắt (Pick first point on cutting line)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Lệnh Line cut trên ribbon (nhóm Details) đang sáng; thanh trạng thái hỏi chọn điểm đầu của đường cắt (Pick first point on cutting line). <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/line_cut_chon_dau_dam.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/line_cut_chon_dau_dam.jpg" alt="Nhìn thẳng vào nút đỉnh kèo từ phía bên: nút Line cut đang bật, thanh trạng thái yêu cầu chọn đối tượng cần cắt (Select object to be cut); đường cắt sẽ đi qua mặt bản mã có ba bu lông." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Nhìn thẳng vào nút đỉnh kèo từ phía bên: nút Line cut đang bật, thanh trạng thái yêu cầu chọn đối tượng cần cắt (Select object to be cut); đường cắt sẽ đi qua mặt bản mã có ba bu lông. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<p>Hai điểm được chọn nằm trong mặt phẳng làm việc hiện hành, mặt cắt vuông góc với mặt phẳng này và đi qua đường nối hai điểm. Vì vậy hãy chọn view (mặt đứng hoặc mặt bằng) thấy rõ đường cắt trước khi bấm.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/sau_khi_line_cut.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/sau_khi_line_cut.jpg" alt="Nút đỉnh kèo sau khi dùng Line cut: hai dầm xiên gặp nhau ở bản mã đứng có ba bu lông (Line cut đã tắt trên ribbon, thanh trạng thái ghi Database stored)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Nút đỉnh kèo sau khi dùng Line cut: hai dầm xiên gặp nhau ở bản mã đứng có ba bu lông (Line cut đã tắt trên ribbon, thanh trạng thái ghi Database stored). <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Chiều dài và khối lượng sau khi cắt</div>
+<p>Dầm dài $L$ (giữa hai tim cột), mỗi đầu cắt cách tim cột $x_c$ (đường cắt sát mặt cánh cột thì $x_c \ge h_c/2$). Chiều dài còn lại với $k$ đầu bị cắt là $L - k\cdot x_c$ và khối lượng thép bị cắt là $k\cdot x_c\cdot g$ với $g$ là đơn trọng (kg/m). Nếu đường cắt xiên góc $\theta$ so với phương vuông góc, hai mép cánh rộng $b_f$ lệch nhau $b_f\tan\theta$.</p>
+</div>
+<h3>Chi tiết bản mã: vát góc và để thẳng</h3>
+<p>Ở liên kết 187, bản mã có thông số vát góc (<b>chamfer</b> <span class="en">(chamfer)</span>): vát tròn hoặc vát nhọn (máy cắt CNC cắt được cả hai), giá trị vát nhỏ hơn hoặc bằng bề dày bản mã (ví dụ 10 cho bản dày 10). <b>Bản mã và đầu dầm để thẳng</b>: chỗ nghiêng là sai sót thiết kế, chỉ làm nghiêng khi bản vẽ yêu cầu và phải vẽ thủ công.</p>
+
+<h2>3. Khám phá: cắt đầu dầm và cắt bản thép</h2>
+<div data-widget="ch05_clash" data-mode="cut" data-title="Line cut đầu dầm H250 tại cột H300" data-try="bấm &quot;Chưa cắt (xc = 0)&quot; để thấy dầm lẹm vào cột (Clash); gõ xc = 150 rồi 160 để có khe hở 0 và 10 mm; đổi góc θ để xem độ lệch hai mép cánh; đổi số đầu bị cắt sang 1 hoặc 2 và xem chiều dài còn lại, khối lượng thép bị cắt."></div>
+<div data-widget="ch05_ban_thep" data-mode="cut" data-title="Line cut và Polygon cut trên bản thép" data-try="kéo P1, P2 bằng cách gõ số: thử P1 = (150; 300), P2 = (200; 250) rồi đổi phía bị cắt sang &quot;Bên phải&quot;; nhập khấc góc nx = 60, ny = 80 và so diện tích bị cắt từ hai lệnh trong bảng số đo."></div>
+
+<h2>4. Ví dụ minh họa: thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Line cut hai đầu dầm H250 tại cột H300</div>
+<p>Dầm H-250X125X6X9 dài 3000 mm giữa hai tim cột H-300X150X6.5X9 (cột có cánh vuông góc với dầm, $h_c/2 = 150$). Muốn mỗi đầu dầm dừng cách mặt cánh cột 10 mm. Tính $x_c$, chiều dài dầm sau cắt và khối lượng thép bị cắt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đường cắt cách tim cột $x_c = 150 + 10 = 160$ mm. Chiều dài còn lại $= 3000 - 2\cdot160 = 2680$ mm. Đơn trọng $g = 28,59$ kg/m (từ $A = 3642$ mm²). Khối lượng bị cắt $= 2\cdot0{,}160\cdot28,59 \approx 9,15$ kg.</p>
+<p><b>Thực hành:</b> vẽ construction line tại mặt cột (cách tim 160 mm bằng nhập số), chọn <b class="menu">Edit ▸ Line cut</b>, nhấp dầm, nhấp hai điểm trên đường dựng, nhấp vào phía cột (phần bỏ đi). Lặp lại cho đầu kia của dầm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dầm không tự cắt khi gắn liên kết</div>
+<p>Học viên gắn liên kết 185 nhưng dầm vẫn đâm vào dầm chính, hai bản mã giữa nhịp bị lệch. Nêu cách xử lý theo thứ tự.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Kiểm tra bề dày bản mã trong liên kết (bản quá mỏng làm Tekla không tính được cut).</li>
+<li>Nhấp đúp vào liên kết và bấm <b>Modify</b> để liên kết chạy lại và cắt đầu dầm.</li>
+<li>Nếu liên kết giữa vẫn không cắt: tạo mặt cắt thủ công bằng Line cut (sáu bước ở trên), làm lần lượt cho cả hai dầm.</li>
+<li>Chạy Clash check (Bài 4) để chắc chắn không còn va chạm.</li>
+</ol>
+<p>Giảng viên khuyên: nếu mô hình quá phức tạp, thà làm lại mô hình sạch hơn là sửa từng chỗ lỗi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Polygon cut khấc cánh dầm vào bụng</div>
+<p>Ở liên kết dầm vào bụng cột, BT-01 yêu cầu <i>cắt khấc cánh dầm</i>. Giả sử khấc cánh trên của dầm H250X125X6X9 dài 40 mm, rộng đến sát bụng ở cả hai phía ($\tfrac{125-6}{2} = 59{,}5$ mm mỗi phía), cánh dày 9 mm. Tính khối lượng thép bị cắt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thể tích mỗi phía $59{,}5\cdot40\cdot9 = 21\,420$ mm³; hai phía $= 42840$ mm³. Khối lượng $= 42840\cdot7850\cdot10^{-9} \approx 0,336$ kg.</p>
+<p><b>Thực hành:</b> chuyển view sang mặt bằng của dầm, chọn <b class="menu">Edit ▸ Polygon cut</b>, nhấp dầm, bấm bốn đỉnh của hình khấc rồi kết thúc đa giác. Kiểm tra bằng cách xoay mô hình 3D.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cắt xiên và cắt bản thép</div>
+<p>(a) Dầm H250 có cánh rộng 125 mm bị cắt xiên 15° so với phương vuông góc. Hai mép cánh lệch nhau bao nhiêu? (b) Bản PL10 200×300 cắt vát bằng Line cut qua P1(150; 300) và P2(200; 250), bỏ phía trái hướng P1→P2. Tính diện tích và khối lượng còn lại.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $125\tan15^\circ \approx 33,49$ mm.</p>
+<p>(b) Phần bị bỏ là tam giác vuông cân cạnh 50: $\tfrac12\cdot50\cdot50 = 1250$ mm². Diện tích còn lại $= 60\,000 - 1250 = 58750$ mm², khối lượng $= 58750\cdot10\cdot7850\cdot10^{-9} \approx 4,61$ kg. Bạn có thể kiểm tra trong widget "Line cut và Polygon cut trên bản thép".</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li><b>Thứ tự Line cut</b>: đối tượng → hai điểm → phía bị cắt. Nhấp nhầm phía thì Tekla cắt bỏ phần cần giữ; dùng Undo (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) rồi cắt lại.</li>
+<li>Các điểm của đường cắt <b>phụ thuộc mặt phẳng làm việc</b>; đứng ở view sai sẽ cắt sai phương.</li>
+<li><b>Khe hở đầu dầm</b> (thường 10 mm) phải tính vào đường cắt: cắt đúng bằng nửa chiều cao cột thì dầm chạm sát cánh, dễ báo va chạm.</li>
+<li>Liên kết thư viện đã có cut bên trong thì <b>không cắt thêm bằng tay</b> chồng lên, chỉ chỉnh khoảng cách trong hộp thoại liên kết rồi Modify.</li>
+<li>Bản mã/đầu dầm để thẳng; chỗ cắt xiên chỉ làm khi bản vẽ chỉ rõ.</li>
+<li>Mô hình quá khó sửa: làm lại phần đó trên một mô hình sạch nhanh hơn là vá nhiều lần.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh cắt qua hai điểm của một đường thẳng, rồi chọn phía bị bỏ đi, là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Part cut</label>
+<label><input type="radio" name="q1" value="b"> Line cut</label>
+<label><input type="radio" name="q1" value="c"> Combine</label>
+<label><input type="radio" name="q1" value="d"> Split</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Line cut: chọn đối tượng, hai điểm, phía bị cắt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thứ tự đúng của Line cut là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Hai điểm → phía bị cắt → đối tượng</label>
+<label><input type="radio" name="q2" value="b"> Đối tượng → hai điểm → phía bị cắt</label>
+<label><input type="radio" name="q2" value="c"> Phía bị cắt → đối tượng → hai điểm</label>
+<label><input type="radio" name="q2" value="d"> Đối tượng → phía bị cắt → hai điểm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sáu bước: dựng đường → Line cut → đối tượng → 2 điểm → phía bị cắt → lặp lại.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm chưa tự cắt sau khi gắn liên kết thư viện. Việc đầu tiên nên làm là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Xóa dầm vẽ lại</label>
+<label><input type="radio" name="q3" value="b"> Nhấp đúp liên kết và bấm Modify</label>
+<label><input type="radio" name="q3" value="c"> Chạy Numbering</label>
+<label><input type="radio" name="q3" value="d"> Đổi vật liệu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Modify cho liên kết chạy lại và cắt đầu dầm; nếu vẫn lỗi mới dùng Line cut.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2680" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm dài 3000 mm giữa hai tim cột, hai đầu cắt cách tim cột 160 mm. Chiều dài dầm còn lại là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3000 - 2\cdot160 = 2680$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.15" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng thép bị cắt ở hai đầu của dầm H250X125X6X9 nói trên (làm tròn 2 chữ số thập phân, kg).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot0{,}16\cdot28,59 \approx 9,15$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="33.49" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cắt xiên 15° trên dầm có cánh rộng 125 mm: hai mép cánh lệch nhau bao nhiêu mm? (làm tròn 2 chữ số)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$125\tan15^\circ \approx 33,49$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.336294" data-tol="0.003">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Polygon cut khấc hai phía cánh dài 40 mm, rộng mỗi phía 59,5 mm, cánh dày 9 mm. Khối lượng thép bị cắt là bao nhiêu kg? (làm tròn 3 chữ số thập phân)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot59{,}5\cdot40\cdot9\cdot7850\cdot10^{-9} \approx 0,336$ kg.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bản mã vẽ nghiêng so với bản vẽ kỹ thuật. Cách xử lý đúng theo thói quen các công ty là:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Giữ nguyên vì Tekla vẽ vậy</label>
+<label><input type="radio" name="q8" value="b"> Để thẳng; chỗ nghiêng là sai sót, chỉ làm khi bản vẽ chỉ rõ</label>
+<label><input type="radio" name="q8" value="c"> Xoay cả khung 3°</label>
+<label><input type="radio" name="q8" value="d"> Đổi sang bu lông M24</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bản mã và đầu dầm để thẳng; nếu cần nghiêng phải vẽ thủ công.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đầu dầm phải cắt đến mặt cột cộng khe hở; liên kết thư viện tự cắt (Modify nếu chưa), liên kết giữa nhịp phải cắt thủ công.</li><li>Line cut gồm 6 bước: construction line → Line cut → đối tượng → 2 điểm → phía bị cắt → lặp lại; Polygon cut cho khấc đa giác, Part cut dùng part làm dao, Fitting chỉnh đầu thanh.</li><li>Chiều dài còn lại $= L - k x_c$; khối lượng bị cắt $= k x_c g$; cắt xiên $\theta$ làm hai mép cánh lệch $b_f\tan\theta$.</li><li>Cắt thiếu gây va chạm với cột (Clash); bản mã và đầu dầm để thẳng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

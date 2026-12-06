@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thống kê cốt thép · Revit Kết cấu thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch08_thong_ke_thep.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thống kê, bản vẽ và làm việc nhóm · Bài 2</div>
+<h1>Bài 2. Thống kê cốt thép <span class="en">(Rebar schedules)</span></h1>
+<p class="lead">Bảng thống kê thép là sản phẩm cuối của cả quá trình đặt thép. Revit chỉ biết chiều dài hình học của thanh; muốn có chiều dài cắt thật, kể cả đoạn nối chồng, ta phải thêm trường tính toán.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Lập bảng Structural Rebar với Partition, Rebar Number, Shape Image, Bar Diameter, Bar Length, Quantity.</li><li>Viết công thức chiều dài cắt có cộng đoạn nối khi thanh dài hơn 11 700 mm.</li><li>Tính tổng chiều dài (TD) và tổng khối lượng (TKL) của từng dòng và cả bảng.</li><li>Gán hình dạng (Shape Image) cho Rebar Shape để hiện hình trong bảng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Thép dài nhất ngoài thị trường thường là 11,7 m. Một thanh thép chủ chạy suốt ba nhịp dầm dài 12,4 m thì phải cắt làm hai và nối chồng. Nếu bảng thống kê chỉ lấy đúng chiều dài vẽ trong mô hình, khối lượng đặt hàng sẽ thiếu đoạn nối. Làm sao để bảng tự cộng phần nối đó?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Mở bằng <b class="menu">View ▸ Create ▸ Schedules ▸ Schedule/Quantities</b>, chọn hạng mục <b>Structural Rebar</b>. Các trường thường đưa vào bảng:</p>
+<table>
+<tr><th>Trường</th><th>Ý nghĩa</th></tr>
+<tr><td>Partition</td><td>Tên cấu kiện chứa thanh (ví dụ tên dầm D1); thường ẩn đi sau khi dùng để nhóm</td></tr>
+<tr><td>Rebar Number</td><td>Số hiệu thanh</td></tr>
+<tr><td>Shape Image</td><td>Hình dạng thanh (lấy từ Rebar Shape)</td></tr>
+<tr><td>A, B, C, D…</td><td>Các kích thước của hình dạng thanh</td></tr>
+<tr><td>Bar Diameter</td><td>Đường kính Ø</td></tr>
+<tr><td>Bar Length</td><td>Chiều dài hình học của thanh trong mô hình</td></tr>
+<tr><td>Quantity</td><td>Số thanh trong một cấu kiện</td></tr>
+<tr><td>So CK</td><td>Số cấu kiện giống nhau (tham số dự án do ta tạo, gán cho thép)</td></tr>
+</table>
+<div class="box dinh-nghia">
+<div class="box-title">Chiều dài cắt</div>
+<p><b>Chiều dài thanh trên một cấu kiện</b> <span class="en">(CD/CK)</span> là chiều dài thực dùng để cắt thép, đã cộng các đoạn nối chồng. Nếu $L$ là Bar Length, $d$ là Ø, ngưỡng thép đủ dài 11 700 mm:</p><p>$CD/CK = L + \lfloor L/11700\rfloor\cdot k\cdot d$ khi $L > 11700$ mm, ngược lại $CD/CK = L$. Hệ số nối $k = 35$ nếu $d \ge 10$ mm và $k = 30$ nếu $d < 10$ mm (giá trị minh họa, đoạn nối thật phải theo thiết kế).</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Tổng chiều dài và khối lượng</div>
+<p>$TD = CD/CK\cdot Quantity\cdot SoCK$ (mm hoặc m).</p><p>$TKL = 7850\cdot TD\cdot\pi\cdot\left(\dfrac{d}{2}\right)^2$ với $TD$ tính bằng m và $d$ bằng m (7850 kg/m³ là khối lượng riêng thép). Cách nhanh: khối lượng 1 m thép Ø$d$ mm xấp xỉ $0{,}00617\,d^2$ kg.</p>
+</div>
+<p>Trong Revit, trường mới được thêm bằng <b class="menu">Fields ▸ Add Calculated Parameter (fx)</b>, đặt tên (ví dụ CD/CK), chọn kiểu <i>Length</i> và gõ công thức bằng hàm <code>if</code>, <code>and</code>, <code>rounddown</code> với tên trường làm biến (ví dụ <code>Bar Length</code>, <code>Bar Diameter</code>). Đơn vị phải khớp: so sánh Bar Length với <code>11700 mm</code>.</p>
+<p>Để hình dạng hiện trong bảng, mở từng <b>Rebar Shape</b> đang dùng trong Project Browser, ở bảng Family Types gán một ảnh vào tham số <b>Shape Image</b>. Chưa gán thì cột hình dạng để trống.</p>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_fields.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b2_fields.jpg" width="596" height="540" loading="lazy" alt="Schedule Properties ▸ Fields: chọn category Structural Rebar, đưa các trường Rebar Number, Shape Image, A–E, Bar Diameter, Bar Length, Quantity sang Scheduled fields" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Schedule Properties ▸ Fields: chọn category Structural Rebar, đưa các trường Rebar Number, Shape Image, A–E, Bar Diameter, Bar Length, Quantity sang Scheduled fields <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 16:38)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_calculated.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b2_calculated.jpg" width="864" height="411" loading="lazy" alt="Hộp thoại Calculated Value: đặt tên CD/CK, kiểu Length và nhập công thức if(Bar Length &gt; 11700 mm, …)" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Hộp thoại Calculated Value: đặt tên CD/CK, kiểu Length và nhập công thức if(Bar Length > 11700 mm, …) <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 23:49)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_bang_thep.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b2_bang_thep.jpg" width="1280" height="677" loading="lazy" alt="Bảng thống kê thép dầm hoàn chỉnh: số hiệu, hình dạng, kích thước A–E, đường kính, số lượng, tổng chiều dài và khối lượng" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Bảng thống kê thép dầm hoàn chỉnh: số hiệu, hình dạng, kích thước A–E, đường kính, số lượng, tổng chiều dài và khối lượng <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 9:05)</span></figcaption></figure>
+<figure class="rvt-shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_sorting.jpg" target="_blank" rel="noopener" title="Mở ảnh cỡ lớn"><img src="../assets/img/ch08/b2_sorting.jpg" width="633" height="594" loading="lazy" alt="Thẻ Sorting/Grouping: sắp theo Partition, Rebar Number, bật Grand totals và tùy chọn Itemize every instance" style="width:100%;height:auto;border:1px solid rgba(128,128,128,.45);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)"></a><figcaption style="font-size:.88em;opacity:.85;margin-top:.4em">Thẻ Sorting/Grouping: sắp theo Partition, Rebar Number, bật Grand totals và tùy chọn Itemize every instance <span style="opacity:.75">(Ảnh: RDSIC – Revit Kết cấu, Buổi 16, 39:24)</span></figcaption></figure>
+
+<h2>3. Khám phá: bảng thép mô phỏng</h2>
+<div data-widget="ch08_thong_ke_thep"  data-title="Bảng Structural Rebar có chiều dài nối" data-try="chọn thanh số 1, đổi Bar Length từ 12 400 xuống 11 700 rồi 11 701 để thấy đoạn nối xuất hiện ngay khi vượt ngưỡng; đổi Ø20 thành Ø8 và xem hệ số k đổi; chọn thanh số 5 (24 000 mm) và đếm số mối nối; tắt ô &quot;Cộng đoạn nối&quot; để so sánh TKL."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lập bảng thép dầm</div>
+<p>Lập bảng thống kê thép dầm D1 với đủ cột chiều dài cắt và khối lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li><b class="menu">View ▸ Create ▸ Schedules ▸ Schedule/Quantities</b>, chọn <b>Structural Rebar</b>.</li><li>Fields: Partition, Rebar Number, Shape Image, các kích thước A, B…, Bar Diameter, Bar Length, Quantity, So CK.</li><li>Filter: lọc Partition thuộc các dầm cần thống kê. Sorting/Grouping: sắp theo Partition rồi Rebar Number.</li><li>Thêm các trường tính: CD/CK, TD, TKL bằng <i>fx</i>.</li><li>Formatting: ẩn Partition và Bar Length, chọn <i>Calculate totals</i> cho TD và TKL.</li><li>Gán Shape Image cho các Rebar Shape đã dùng.</li></ol><p>Bảng thép cột, sàn, móng, cầu thang làm tương tự: nhân đôi bảng (Duplicate) rồi đổi bộ lọc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thép chủ dầm 3 nhịp</div>
+<p>Dầm D1 có 2 thanh Ø20, Bar Length 12 400 mm; có 3 dầm giống nhau. Tính CD/CK, TD, TKL.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Vì $12400 > 11700$: $\lfloor 12400/11700\rfloor = 1$ mối nối, $k = 35$.</p><p>$CD/CK = 12400 + 1\cdot 35\cdot 20 = 13100$ mm.</p><p>$TD = 13100\cdot 2\cdot 3 = 78600$ mm $= 78{,}6$ m.</p><p>$TKL = 78{,}6\cdot 7850\cdot\pi\cdot 0{,}01^2 \approx 193{,}8$ kg (dùng $0{,}00617\cdot 20^2 = 2{,}468$ kg/m cho kết quả gần bằng).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thanh dài hai lần ngưỡng</div>
+<p>Một thanh Ø25 dài 24 000 mm, 1 thanh, 1 cấu kiện. Có bao nhiêu mối nối, CD/CK và TKL?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\lfloor 24000/11700\rfloor = 2$ mối nối ($24000$ chia $11700$ được $2{,}05$).</p><p>$CD/CK = 24000 + 2\cdot 35\cdot 25 = 25750$ mm.</p><p>$TKL = 25{,}75\cdot 7850\cdot\pi\cdot 0{,}0125^2 \approx 99{,}2$ kg.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cốt đai</div>
+<p>Đai Ø6, Bar Length 1 230 mm, 26 đai mỗi dầm, 3 dầm. Tính TD và TKL.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$L < 11700$ nên $CD/CK = 1230$ mm, không có nối.</p><p>$TD = 1230\cdot 26\cdot 3 = 95940$ mm $= 95{,}94$ m.</p><p>$TKL = 95{,}94\cdot 7850\cdot\pi\cdot 0{,}003^2 \approx 21{,}3$ kg.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Bar Length là chiều dài hình học vẽ trong mô hình, không phải chiều dài mua thép: cần thêm trường tính CD/CK.</li><li>So CK phải được gán cho từng nhóm thép, nếu để trống thì TD bằng 0.</li><li>Đoạn nối chồng 35·Ø hay 30·Ø trong bài chỉ là ví dụ lập công thức; lấy giá trị đúng từ tiêu chuẩn và thiết kế của dự án.</li><li>Công thức thép Ø6 và Ø8 là thép trơn, hệ số nối thường khác thép gai nên đặt điều kiện theo Ø hoặc theo nhóm thép.</li><li>Công thức mới tính theo thanh vẽ; thanh được chia theo chiều dài 11 700 mm chỉ đúng khi thép mua đúng loại 11,7 m.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trường nào dùng để biết thanh thép thuộc dầm nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Partition</label>
+<label><input type="radio" name="q1" value="b"> Shape Image</label>
+<label><input type="radio" name="q1" value="c"> Quantity</label>
+<label><input type="radio" name="q1" value="d"> Bar Length</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Partition ghi tên cấu kiện chứa thanh thép.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trường Shape Image hiển thị gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Số hiệu thanh</label>
+<label><input type="radio" name="q2" value="b"> Hình dạng thanh thép lấy từ Rebar Shape</label>
+<label><input type="radio" name="q2" value="c"> Khối lượng thép</label>
+<label><input type="radio" name="q2" value="d"> Tên vật liệu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hình ảnh gán cho Rebar Shape.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao cần thêm trường CD/CK?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Revit không có trường chiều dài</label>
+<label><input type="radio" name="q3" value="b"> Để đổi đơn vị sang feet</label>
+<label><input type="radio" name="q3" value="c"> Bar Length chỉ là chiều dài hình học vẽ trong mô hình, chưa tính đoạn nối chồng</label>
+<label><input type="radio" name="q3" value="d"> Để ẩn thanh thép khỏi bảng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chiều dài cắt phải cộng thêm các đoạn nối.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Bảng đưa ra sheet nhưng cột hình dạng trống. Nguyên nhân thường gặp?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Chưa bật Grand totals</label>
+<label><input type="radio" name="q4" value="b"> Chưa đặt Filter</label>
+<label><input type="radio" name="q4" value="c"> Bar Length bằng 0</label>
+<label><input type="radio" name="q4" value="d"> Chưa gán ảnh vào tham số Shape Image của các Rebar Shape đang dùng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Shape Image phải gán trong từng Rebar Shape.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13100" data-tol="0">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Thanh Ø20 dài 12 400 mm, hệ số nối 35·Ø. CD/CK là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12400 + 1\cdot 35\cdot 20 = 13100$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Thanh Ø25 dài 24 000 mm, ngưỡng 11 700 mm. Theo công thức rounddown(Bar Length/11700), số mối nối là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lfloor 24000/11700\rfloor = 2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="73.9" data-tol="0.3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Thép Ø16, Bar Length 3 900 mm, 4 thanh mỗi dầm, 3 dầm. Tổng khối lượng (kg, 1 chữ số thập phân; dùng 7850 kg/m³)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$TD = 3{,}9\cdot 4\cdot 3 = 46{,}8$ m; $TKL = 46{,}8\cdot 7850\cdot\pi\cdot 0{,}008^2 \approx 73{,}9$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="21.3" data-tol="0.3">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đai Ø6, Bar Length 1 230 mm, 26 đai mỗi dầm, 3 dầm. Tổng khối lượng (kg, 1 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$TD = 95{,}94$ m; $TKL \approx 21{,}3$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bảng Structural Rebar gồm Partition, Rebar Number, Shape Image, kích thước, Ø, Bar Length, Quantity, So CK.</li><li>Bar Length chỉ là chiều dài hình học; CD/CK = L + rounddown(L/11700)·k·Ø khi L > 11 700 mm.</li><li>TD = CD/CK · Quantity · So CK; TKL = 7850 · TD · π(Ø/2)², gần đúng 0,00617·Ø² kg/m.</li><li>Muốn hiện hình thanh trong bảng, gán ảnh vào Shape Image của Rebar Shape.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

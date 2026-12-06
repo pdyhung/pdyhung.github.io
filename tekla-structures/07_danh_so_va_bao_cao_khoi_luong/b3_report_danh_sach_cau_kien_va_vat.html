@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report: danh sách cấu kiện và vật tư · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch07_bao_cao.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Đánh số và báo cáo khối lượng · Bài 3</div>
+<h1>Bài 3. Report: danh sách cấu kiện và vật tư <span class="en">(Reports: assembly, part and material lists)</span></h1>
+<p class="lead">Chủ đầu tư hỏi khung này nặng bao nhiêu tấn, có bao nhiêu cột, mỗi cột nặng bao nhiêu. Với mô hình đã đánh số, Tekla trả lời trong một phút bằng Report. Bài này dạy chọn đúng tập đối tượng, chọn đúng mẫu báo cáo, xuất Excel và đọc từng cột.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn tập đối tượng cần báo cáo bằng Select assembly và bộ lọc (SC*, SB*, vật liệu).</li><li>Tạo báo cáo bằng Create report: Assembly list, Part list, Material list, Pack list; xuất ra Excel.</li><li>Đọc các cột Mark, Profile, Length, Quantity, Weight, Net area và tính lại tổng khối lượng.</li><li>Giải thích dấu "?" trong cột mark và vì sao các bảng có thể chênh nhau; kiểm chéo giữa các bảng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Sau buổi học đánh số, giảng viên quét chọn toàn bộ mô hình BT-01 và xuất một bảng: các hàng SC-1, SC-2, SB-1… kèm số lượng, tiết diện, khối lượng. Lần đầu, cột mark chỉ toàn dấu hỏi "?". Sau khi đánh số, cùng bảng đó hiện đủ SC, SB và tổng khối lượng. Cùng một mô hình, hai kết quả khác nhau: vì Report chỉ <i>đọc</i> dữ liệu mà các bước trước đã tạo ra.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Report</div>
+<p><b>Báo cáo</b> <span class="en">(report)</span> là bảng số liệu (danh sách cấu kiện, vật liệu, bu lông…) do Tekla sinh từ mô hình theo một mẫu (template), lưu trong thư mục <code>Reports</code> của mô hình và có thể mở bằng Excel. Báo cáo không phải bản vẽ và không sửa được mô hình; sửa mô hình xong phải xuất lại báo cáo.</p>
+</div>
+<p>Mở bằng <b class="menu">Drawings &amp; reports ▸ Create report</b>. Buổi học có nhắc một phím tắt cho lệnh này nhưng không xác định được; hãy dùng menu. Trong hộp thoại <b>Create report</b>:</p>
+<ul>
+<li><b>Danh sách mẫu (Template)</b>: chọn loại báo cáo.</li>
+<li><b>Options ▸ Open with associated viewer</b>: tích để mở kết quả bằng chương trình gắn với tệp (Excel). Excel có thể hỏi về định dạng tệp: bấm <b>Yes</b>.</li>
+<li><b>Create from selected</b>: tạo từ đối tượng đang chọn; <b>Create from all</b>: từ toàn mô hình, không cần chọn.</li>
+</ul>
+<table>
+<tr><th>Mẫu</th><th>Mỗi dòng là</th><th>Dùng để</th></tr>
+<tr><td>Assembly list</td><td>một assembly mark (SC-1, SB-2…)</td><td>Danh sách cấu kiện cho xưởng và vận chuyển: số lượng, profile, chiều dài, khối lượng, diện tích sơn</td></tr>
+<tr><td>Part list</td><td>một part mark (H300-1, P10-1…)</td><td>Danh sách cắt thép; kiểm tra số tấm bản mã, sườn</td></tr>
+<tr><td>Material list</td><td>một profile / loại tấm</td><td>Tổng chiều dài và khối lượng theo profile, vật liệu: đặt mua thép</td></tr>
+<tr><td>Pack list</td><td>từng part rời (P10…) với số lượng, kích thước</td><td>Bảng chi tiết nhất; nhiều công ty xuất theo mẫu này</td></tr>
+</table>
+<p>Tên và cột của các mẫu có thể khác nhau chút ít giữa các môi trường và phiên bản; bốn mẫu trên có sẵn trong môi trường se_asia của khóa. Mô hình mẫu lưu kết quả ở các tệp Assembly List, Material List và Part List dạng <code>.xls</code>.</p>
+<p><b>Chọn tập đối tượng quyết định số liệu.</b> Bật <b>Select assembly</b> (<kbd>A</kbd>) và quét chọn thì mọi part của assembly đều được tính. Chọn bằng chế độ Select part mà không quét hết các tấm thì thiếu bản mã, sườn: buổi học có ví dụ báo cáo ban đầu ra 2,49 tấn, hơi thiếu vì còn vài bản mã chưa được chọn. Muốn xuất riêng cột hay dầm, tạo bộ lọc rồi dùng làm filter lúc chọn: ở nhóm đối tượng <b>Assembly</b>, thuộc tính <b>Assembly/Position number</b> bắt đầu bằng <code>SC*</code> (cột) hoặc <code>SB*</code> (dầm); phân biệt thép với bê tông bằng thuộc tính <b>Material</b> (SS400 là thép). Cách tạo bộ lọc chi tiết nằm ở chương 5.</p>
+<div class="box dinh-ly">
+<div class="box-title">Hệ thức kiểm chéo</div>
+<p>Với cùng một tập chọn: $$W_{\mathrm{asm}} = \sum_i q_i\, w_i = W_{\mathrm{part}} = W_{\mathrm{mat}},$$ trong đó $W_{\mathrm{asm}}$, $W_{\mathrm{part}}$, $W_{\mathrm{mat}}$ là tổng khối lượng ở Assembly list, Part list, Material list; $q_i$ là số lượng và $w_i$ khối lượng một cái. Nếu ba tổng lệch nhau thì tập chọn hoặc việc đánh số có vấn đề.</p>
+</div>
+
+<h2>3. Khám phá: bốn bảng của BT-01</h2>
+<div data-widget="ch07_bao_cao"  data-title="Bốn mẫu báo cáo của BT-01 rút gọn" data-try="chọn lần lượt Assembly list, Part list, Material list, Pack list; đổi số lượng SB-1 từ 12 thành 8 hoặc đổi chiều dài SB-1 thành 3000 và xem dòng &quot;Cộng&quot; thay đổi; nhìn dòng &quot;Kiểm chéo 3 bảng&quot; trong bảng số đo."></div>
+<p>Quan sát: các số lượng mặc định (4, 2, 2, 1 cột; 12 và 6 dầm) cho 27 assembly, 72 part và khoảng 3165,92 kg. Part list gom các bản mã P10-1 của mọi dầm thành một dòng nên dòng này có số lượng 36.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn riêng các cột bằng bộ lọc</div>
+<p>Xuất báo cáo chỉ gồm cột SC của BT-01.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mở hộp thoại Object group (Select filter), gõ tên bộ lọc (ví dụ <code>loc cot</code>), bấm <b>Save as</b>.</li>
+<li>Xóa các dòng điều kiện có sẵn; thêm điều kiện: nhóm <b>Assembly</b>, thuộc tính <b>Assembly/Position number</b>, điều kiện <b>Starts with</b>, giá trị <code>SC*</code>.</li>
+<li>Bấm <b>Modify</b>, <b>Save</b>, <b>Apply</b>, <b>OK</b>. Muốn lấy giá trị đúng, dùng <b>Select from model</b>: chọn một cột rồi xóa phần số cuối, chỉ để lại dấu <code>*</code>.</li>
+<li>Chọn filter <code>loc cot</code> ở hộp Select filter, bật <b>Select assembly</b> (<kbd>A</kbd>), quét chọn toàn mô hình: chỉ cột được chọn.</li>
+</ol><p>Sau khi xong nhớ đổi filter về <b>Standard</b>, nếu không các lần chọn sau sẽ chỉ nhận cột.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Xuất Assembly list ra Excel</div>
+<p>Xuất danh sách cấu kiện cho phần đã chọn ở ví dụ 1 (hoặc toàn mô hình).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Mô hình đã đánh số xong (bài 2). Chọn đối tượng bằng <b>Select assembly</b> như ví dụ 1, hoặc không chọn gì nếu dùng Create from all.</li>
+<li>Mở <b class="menu">Drawings &amp; reports ▸ Create report</b>, chọn mẫu <b>Assembly list</b>.</li>
+<li>Tích <b>Open with associated viewer</b>, bấm <b>Create from selected</b> (hoặc Create from all).</li>
+<li>Excel mở ra; nếu hỏi định dạng thì bấm <b>Yes</b>. Bảng có các cột Assembly position (SC-1, SB-1…), số lượng, profile, diện tích sơn và khối lượng.</li>
+<li>Tệp kết quả nằm trong thư mục Reports của mô hình; đổi tên hoặc lưu sang nơi khác nếu cần gửi cho xưởng.</li>
+</ol>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b3_report_dialog.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b3_report_dialog.jpg" alt="Hộp thoại Report, tab Report: danh sách Report templates (Assembly List.xls đang chọn), hai nút Create from all và Create from selected." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại Report, tab Report: danh sách Report templates (Assembly List.xls đang chọn), hai nút Create from all và Create from selected. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b3_report_options.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b3_report_options.jpg" alt="Tab Options của Report: Show report = With associated viewer, Show created report = Yes; con trỏ đang ở nút Create from selected." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Tab Options của Report: Show report = With associated viewer, Show created report = Yes; con trỏ đang ở nút Create from selected. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b3_assembly_list.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b3_assembly_list.jpg" alt="Assembly list mở trong Excel sau khi đánh số: cột Assembly Mark (SB-1…, SC-1…), No., Profile, Net Area và Net Weight cho một cái và cho tất cả; dòng cuối Total for 43 assemblies: 142,34 m² và 4406,06 kg." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Assembly list mở trong Excel sau khi đánh số: cột Assembly Mark (SB-1…, SC-1…), No., Profile, Net Area và Net Weight cho một cái và cho tất cả; dòng cuối Total for 43 assemblies: 142,34 m² và 4406,06 kg. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đọc Assembly list mặc định của widget</div>
+<p>Dùng số liệu mặc định của widget (SC-1…SC-4: 4, 2, 2, 1 cái; SB-1: 12 cái dài 2800; SB-2: 6 cái dài 1300). Khối lượng một SC-1, một SB-1, tổng 12 SB-1 và tổng khối lượng cột?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>SC-1: thân $6 \times 35{,}58 = 213{,}5$ kg cộng bản đế $8{,}14$ kg: $\approx 221{,}64$ kg một cái.</li>
+<li>SB-1: thân H250 dài 2,8 m: $2{,}8 \times 28{,}59$, cộng hai bản mã $2 \times 2{,}86$ kg: $\approx 85{,}77$ kg một cái.</li>
+<li>12 cái SB-1: $12 \times 85{,}77 \approx 1029{,}19$ kg.</li>
+<li>Cột (SC-1…SC-4 cộng lại) $\approx 1879{,}44$ kg; dầm $\approx 1286{,}48$ kg; tổng $\approx 3165{,}92$ kg.</li>
+</ol><p>Các số này khớp với bảng Assembly list của widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Part list và số bản mã P10-1</div>
+<p>Mỗi dầm SB có 2 bản mã P10-1. Với 12 SB-1 và 6 SB-2, Part list ghi bao nhiêu P10-1? Tổng số part là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số bản mã: $2 \times (12 + 6) = 36$. Số part: các cột mỗi cái 2 part (thân và bản đế): $2 \times (4 + 2 + 2 + 1) = 18$; các dầm mỗi cái 3 part (thân và 2 bản mã): $3 \times (12 + 6) = 54$. Tổng $18 + 54 = 72$ part, đúng bằng số hiển thị của widget. Với mô hình thật BT-01 (đủ sườn, bản mã, dầm phụ) số này là 180 part cho 43 assembly, trung bình $180/43 \approx 4{,}19$ part mỗi assembly.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Bảng hiện dấu "?" và bảng bị thiếu</div>
+<p>Báo cáo của bạn có cột mark toàn dấu hỏi, và tổng khối lượng thấp hơn ước tính. Nguyên nhân và cách sửa?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Dấu "?" nghĩa là cấu kiện <b>chưa được đánh số</b> (hoặc đã sửa sau lần đánh số cuối). Chạy Perform numbering (bài 2) rồi xuất lại.</li>
+<li>Khối lượng thấp: kiểm tra chế độ chọn. Nếu chọn bằng Select part hay Select object in component mà bỏ sót các tấm trong liên kết thì thiếu bản mã, sườn. Chọn lại bằng <b>Select assembly</b> rồi tạo báo cáo.</li>
+<li>Kiểm tra filter đang bật: nếu còn filter chỉ cột thì dầm không được chọn; đổi về <b>Standard</b>.</li>
+<li>So sánh ba tổng (Assembly, Part, Material): khớp nhau là đã chọn đúng tập.</li>
+</ol>
+</details>
+</div>
+
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b3_canh_bao_so_cu.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b3_canh_bao_so_cu.jpg" alt="Khi bấm Create from selected, Tekla có thể cảnh báo &quot;The position numbers in the created report are not up to date&quot;: số hiệu trong báo cáo chưa cập nhật, cần chạy lại Numbering." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khi bấm Create from selected, Tekla có thể cảnh báo "The position numbers in the created report are not up to date": số hiệu trong báo cáo chưa cập nhật, cần chạy lại Numbering. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b3_assembly_list_chua_danh_so.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b3_assembly_list_chua_danh_so.jpg" alt="Assembly list lúc chưa đánh số hết: dòng P0(?) ANCHOR ROD (36 cái) mang dấu &quot;?&quot;. Tổng ở đây là 79 assemblies, 4481,68 kg, khác 43 assemblies, 4406,06 kg của bảng đã đánh số." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Assembly list lúc chưa đánh số hết: dòng P0(?) ANCHOR ROD (36 cái) mang dấu "?". Tổng ở đây là 79 assemblies, 4481,68 kg, khác 43 assemblies, 4406,06 kg của bảng đã đánh số. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Thứ tự đúng: dựng và liên kết xong, kiểm tra va chạm, <b>đánh số</b>, rồi mới xuất báo cáo. Số liệu cũ không tự cập nhật trong Excel đã mở.</li>
+<li>Chọn tập đối tượng bằng chế độ Select assembly; bộ lọc còn bật từ lần trước là lỗi phổ biến làm báo cáo thiếu cấu kiện.</li>
+<li>Các bảng có thể chênh nhau chút ít khi cách khai báo khác nhau, nhất là ở chân cột. Hãy đối chiếu từng nhóm cấu kiện thay vì bỏ cả bảng.</li>
+<li>Thép dùng đặt hàng lấy từ Material list; xưởng chế tạo dùng Assembly list và Part list; công ty thường xuất thêm Pack list vì chi tiết đến từng tấm.</li>
+<li>Bu lông, đai ốc có báo cáo riêng (Bolt list); ba bảng trong bài này chủ yếu cho thép tấm và thép hình.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mẫu báo cáo nào liệt kê chi tiết từng tấm rời (như P10) với số lượng và kích thước?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Assembly list</label>
+<label><input type="radio" name="q1" value="b"> Material list</label>
+<label><input type="radio" name="q1" value="c"> Drawing list</label>
+<label><input type="radio" name="q1" value="d"> Pack list</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Pack list chi tiết đến từng tấm; nhiều công ty xuất theo mẫu này.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dấu "?" ở cột mark trong báo cáo cho biết điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tekla không đọc được profile</label>
+<label><input type="radio" name="q2" value="b"> Bu lông bị thiếu</label>
+<label><input type="radio" name="q2" value="c"> Cấu kiện chưa được đánh số</label>
+<label><input type="radio" name="q2" value="d"> Mô hình có va chạm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chưa đánh số thì chưa có mark.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Tùy chọn Open with associated viewer trong Create report dùng để:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> In ra giấy</label>
+<label><input type="radio" name="q3" value="b"> Mở kết quả bằng chương trình gắn với tệp, thường là Excel</label>
+<label><input type="radio" name="q3" value="c"> Lưu vào cơ sở dữ liệu</label>
+<label><input type="radio" name="q3" value="d"> Đổi tên mô hình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Excel hỏi định dạng thì bấm Yes.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn báo cáo chỉ gồm các cột SC của BT-01, cách làm nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tạo bộ lọc Assembly position bắt đầu bằng SC*, chọn filter đó rồi Select assembly và quét chọn</label>
+<label><input type="radio" name="q4" value="b"> Xóa dầm khỏi mô hình</label>
+<label><input type="radio" name="q4" value="c"> Đổi prefix cột thành SB-</label>
+<label><input type="radio" name="q4" value="d"> Tắt Numbering</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lọc bằng Assembly/Position number = SC*.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="72" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>BT-01 rút gọn có 4 + 2 + 2 + 1 cột (mỗi cột gồm thân và bản đế) và 12 + 6 dầm (mỗi dầm gồm thân và 2 bản mã). Tổng số part là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cột: $9 \times 2 = 18$; dầm: $18 \times 3 = 54$; tổng 72.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Mẫu nào gom theo profile để biết tổng chiều dài và khối lượng thép cần đặt mua?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Part mark list</label>
+<label><input type="radio" name="q6" value="b"> Bolt list</label>
+<label><input type="radio" name="q6" value="c"> GA list</label>
+<label><input type="radio" name="q6" value="d"> Material list</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Material list tổng hợp theo profile và vật liệu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1029.19" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Một dầm SB-1 gồm thân H-250X125X6X9 dài 2800 mm và 2 bản mã PL10 140 × 260. Tính khối lượng 12 dầm SB-1 (kg, làm tròn 2 chữ số).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mỗi dầm $\approx 85{,}77$ kg; 12 dầm $\approx 1029{,}19$ kg.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1879.44" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cộng khối lượng bốn loại cột SC-1…SC-4 (4, 2, 2, 1 cái; mỗi cột gồm thân H300 hoặc H350 và bản đế PL16) của BT-01 rút gọn. Kết quả theo kg, làm tròn 2 chữ số.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cộng khối lượng bốn dòng cột trong Assembly list: $\approx 1879{,}44$ kg.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Report chỉ đọc mô hình: phải đánh số xong, rồi chọn đúng tập đối tượng (Select assembly, bộ lọc Standard hoặc SC*/SB*).</li><li>Assembly list cho xưởng, Part list cho cắt thép, Material list cho đặt mua thép, Pack list chi tiết từng tấm; xuất ra Excel bằng Open with associated viewer.</li><li>Dấu "?" là chưa đánh số; khối lượng thiếu thường do chọn thiếu tấm hoặc filter còn bật.</li><li>Kiểm chéo: tổng khối lượng ở Assembly list, Part list, Material list phải bằng nhau với cùng tập chọn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra va chạm (Clash check) · Tekla Structures thực hành — Kết cấu thép</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/tk3d.js"></script>
+<script defer src="../assets/widgets/ch05_clash.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Chi tiết thủ công và kiểm tra mô hình · Bài 4</div>
+<h1>Bài 4. Kiểm tra va chạm (Clash check) <span class="en">(Clash check)</span></h1>
+<p class="lead">Một mô hình đẹp trên màn hình vẫn có thể không lắp được ngoài công trường nếu hai bản mã chiếm cùng một chỗ. Tekla có công cụ Clash check tìm các va chạm đó. Bài này dạy chạy kiểm tra, đọc kết quả Clash và Warning, và sửa nguyên nhân phổ biến nhất: sườn tăng cứng bị tạo hai lần.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt va chạm thật (Clash) với cảnh báo (Warning) và biết cái nào bắt buộc sửa.</li><li>Chạy Clash check đúng quy trình: chọn vùng, Run, nhấp từng dòng để highlight, sửa, chạy lại.</li><li>Nhận ra nguyên nhân sườn tăng cứng near side/far side bị tạo hai lần ở hai liên kết đối diện và sửa nhanh hàng loạt.</li><li>Đếm số va chạm trong một cấu hình và đặt khoảng cách bu lông–mép tối thiểu 1,5d.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở liên kết giữa nhịp của BT-01, cả hai dầm đối diện đều sinh sườn tăng cứng cho hai phía của bụng. Bốn bản sườn đè lên nhau trên mặt bụng cột: trên màn hình chỉ thấy một chỗ hơi "lạ", nhưng khi chế tạo, hai tấm cùng chiếm một chỗ thì không thể hàn và không thể lắp.</p>
+<p>Câu hỏi gợi mở: <i>nếu ta bật sườn "gần" và sườn "xa" cho cả hai dầm vào bụng cột, có bao nhiêu cặp sườn đè lên nhau?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Clash và Warning</div>
+<p><b>Va chạm</b> <span class="en">(clash)</span> xảy ra khi hai part chiếm chung một phần không gian (ví dụ hai bản mã chồng nhau); ngoài công trường cấu kiện <b>không lắp được</b> nên phải sửa. <b>Cảnh báo</b> <span class="en">(warning)</span> là chỗ đáng ngờ nhưng chưa phải chồng lấn hình học: dầm lớn hơn bản mã của liên kết, bu lông quá gần mép (liên kết cần 6 bu lông nhưng dầm không đủ chỗ), bản mã dày hoặc rộng không hợp lý.</p>
+</div>
+<h3>Phát hiện bằng mắt</h3>
+<p>Di chuột (hover) vào liên kết: liên kết bình thường nhìn bóng, sạch; liên kết có va chạm hiện <b>vân, vằn hay sọc kẻ ô</b> vì hai tấm đang chồng nhau. Bản 2021 hiển thị rõ hơn; ở bản 2017 phải rê chuột vào mới thấy.</p>
+<h3>Quy trình Clash check</h3>
+<ol>
+<li>Chọn chế độ chọn (<b>Select components</b>, phím <kbd>Q</kbd>, hoặc <b>Select objects in components</b>, phím <kbd>E</kbd>, nếu cần chọn các tấm rời trong liên kết) rồi quét chọn vùng cần kiểm tra.</li>
+<li>Mở <b class="menu">Manage ▸ Clash check manager</b> (ở bản cũ nằm trong menu <b>Tools</b>) và bấm nút <b>Run</b> (chạy kiểm tra).</li>
+<li>Kết quả liệt kê các dòng, ví dụ <i>4 va chạm</i>. <b>Nhấp đúp từng dòng</b>: Tekla làm sáng các cấu kiện va chạm để bạn nhìn vị trí.</li>
+<li>Sửa nguyên nhân trong liên kết (xem dưới), rồi <b>chạy lại</b> cho tới khi không còn Clash. Hover lại: không còn vân.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/clash_manager_chon_va_cham.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/clash_manager_chon_va_cham.jpg" alt="Clash Check Manager (Advanced Mode) với 4 clashes giữa các PLATE: dòng số 2 đang chọn, mô hình 3D phóng to vào nút dầm–cột có bản mã và bu lông; thanh trạng thái ghi Clash checking finished." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Clash Check Manager (Advanced Mode) với 4 clashes giữa các PLATE: dòng số 2 đang chọn, mô hình 3D phóng to vào nút dầm–cột có bản mã và bu lông; thanh trạng thái ghi Clash checking finished. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<p>Với toàn nhà, chọn <b>Select components</b>, quét chọn cả nhà <b>trừ chân cột</b> (chân cột là chi tiết đặc thù, sẽ kiểm tra riêng) rồi chạy. Kết quả có hai loại <b>Clash</b> và <b>Warning</b>: nhấp từng cảnh báo, xem cấu kiện có hợp lý không; <b>hợp lý thì không cần sửa, chưa hợp lý thì sửa</b>. Va chạm thật (ví dụ hai bản mã đè nhau) bắt buộc sửa.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/clash_23_toan_mo_hinh.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/clash_23_toan_mo_hinh.jpg" alt="Chạy Clash check cho cả khung nhiều tầng: Clash Check Manager liệt kê 23 clashes (cột Type, Date Modified, Object ID, Assembly ID, Object Name); phần tử hiện đang chọn sáng trong mô hình." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Chạy Clash check cho cả khung nhiều tầng: Clash Check Manager liệt kê 23 clashes (cột Type, Date Modified, Object ID, Assembly ID, Object Name); phần tử hiện đang chọn sáng trong mô hình. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<h3>Sườn tăng cứng gần và xa</h3>
+<p>Liên kết dầm vào bụng cột sinh <b>sườn tăng cứng</b> <span class="en">(stiffener)</span> ở các cao độ cánh dầm, chống uốn cục bộ của bụng cột. Mỗi liên kết có sườn <b>phía gần</b> (near side, mặt bụng nơi dầm đến) và <b>phía xa</b> (far side, mặt bên kia), mỗi phía có sườn trên và sườn dưới; ở các tab Stiffener có các ô top/bottom near side và far side. Khi hai dầm đi vào hai mặt đối diện của cùng một bụng cột, <b>sườn xa của dầm này trùng sườn gần của dầm kia</b>: đó là nguyên nhân va chạm.</p>
+<p><b>Cách sửa:</b> mở một liên kết, đặt sườn phía xa (far side) là <b>None</b>, bấm <b>Modify</b>; làm tương tự cho liên kết bên kia (hoặc chỉ một bên, tùy bản vẽ). Sau đó chạy lại Clash check.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/stiffeners_tab_lien_ket.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/stiffeners_tab_lien_ket.jpg" alt="Hộp thoại liên kết Column with stiffeners S (187), tab Stiffeners: bốn dòng sườn Top NS, Top FS, Bottom NS, Bottom FS (NS là near side, FS là far side) đều có t = 6.00; muốn bỏ sườn xa thì xóa giá trị ở dòng FS rồi bấm Modify. Phía sau là cửa sổ Clash Check Manager." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp thoại liên kết Column with stiffeners S (187), tab Stiffeners: bốn dòng sườn Top NS, Top FS, Bottom NS, Bottom FS (NS là near side, FS là far side) đều có t = 6.00; muốn bỏ sườn xa thì xóa giá trị ở dòng FS rồi bấm Modify. Phía sau là cửa sổ Clash Check Manager. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<p><b>Sửa hàng loạt:</b> nhấp vào một liên kết đã sửa xong để lấy thuộc tính (mở hộp thoại bằng nhấp đúp), rồi giữ <kbd>Ctrl</kbd> quét chọn tất cả liên kết chưa sửa và bấm <b>Modify</b>: Tekla áp dụng thuộc tính cho cả nhóm. Sau bước này vẫn kiểm tra lại, vì một số vị trí có thể còn thiếu sườn ở mặt gần hoặc mặt xa.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch05/clash_0_sau_sua.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch05/clash_0_sau_sua.jpg" alt="Sau khi sửa liên kết và chạy lại: Clash Check Manager báo 0 clashes (0 hidden), thanh trạng thái ghi Clash check finished and did not detect colliding objects." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Sau khi sửa liên kết và chạy lại: Clash Check Manager báo 0 clashes (0 hidden), thanh trạng thái ghi Clash check finished and did not detect colliding objects. <span style="opacity:.75">(Ảnh: video buổi 4, khóa RDS04)</span></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Khi nào hai sườn đè nhau</div>
+<p>Hai sườn nằm trên cùng một mặt bụng chỉ chồng nhau nếu cao độ của chúng gần nhau hơn bề dày sườn: $|z_A - z_B| \lt t_s$. Khi dầm B lệch cao độ so với dầm A một đoạn $\Delta z \ge t_s$ thì sườn tách rời, nhưng nếu khe hở $\Delta z - t_s$ nhỏ hơn khoảng 20 mm vẫn nên xem như cảnh báo vì khó hàn.</p>
+</div>
+<h3>Điều kiện bu lông–mép</h3>
+<p>Một nguồn Warning quen thuộc là bu lông gần mép: tim bu lông đến mép bản mã phải $\ge 1{,}5d$. Thanh trạng thái hiện <i>Bolt edge distance of the bolt with id … is too small</i> (xem Bài 2).</p>
+
+<h2>3. Khám phá: bắt va chạm giữa hai liên kết đối diện</h2>
+<div data-widget="ch05_clash" data-mode="clash" data-title="Hai dầm vào hai mặt của bụng cột H300: kéo số, xem Clash/Warning" data-try="giữ nguyên bốn ô sườn để thấy 4 Clash (hộp đỏ); bấm &quot;Đã sửa: tắt far side&quot; rồi so sánh; đặt dz = 12 để thấy Warning khi hai sườn cách nhau dưới 20 mm; đặt ye = 0 (&quot;Dầm không tự cắt&quot;) để thấy dầm đâm vào bụng cột; giảm e xuống 25 để có cảnh báo bu lông gần mép. Kéo xoay mô hình 3D để nhìn rõ các tấm màu đỏ."></div>
+
+<h2>4. Ví dụ minh họa: thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chạy Clash check cho một nhóm liên kết</div>
+<p>Trong BT-01, hai dầm H250 vào hai mặt của bụng cột H350 ở trục 2 vừa gắn liên kết 187. Hãy kiểm tra va chạm và sửa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chọn chế độ <b>Select components</b>, quét chọn hai liên kết 187 ở nút trục 2.</li>
+<li>Mở <b class="menu">Manage ▸ Clash check manager</b>, bấm <b>Run</b>. Giả sử Tekla báo <b>4 va chạm</b>.</li>
+<li>Nhấp đúp dòng đầu: hai tấm sườn ở mặt bụng cột sáng lên; nhấp các dòng còn lại để thấy hai tấm ở cánh trên, hai tấm ở cánh dưới.</li>
+<li>Mở liên kết dầm bên trái, ở tab Stiffener đặt <b>far side = None</b> (cả trên và dưới), bấm <b>Modify</b>; làm tương tự dầm bên phải.</li>
+<li>Hover lại: hết vân. Chạy lại Run: 0 Clash.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đếm va chạm theo cấu hình sườn</div>
+<p>Dầm A vào mặt y&lt;0, dầm B vào mặt y&gt;0 của cùng một bụng cột, cùng cao độ ($\Delta z = 0$), sườn dày 8 mm, mỗi dầm có sườn trên và dưới. Tính số Clash khi: (a) cả bốn ô gần/xa đều bật; (b) chỉ tắt far side của B; (c) tắt far side của cả hai.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Sườn xa của A (mặt y&gt;0) chồng sườn gần của B (mặt y&gt;0); sườn gần của A (mặt y&lt;0) chồng sườn xa của B (mặt y&lt;0). Mỗi cặp mặt có hai sườn (trên, dưới).</p>
+<ul>
+<li>(a) Cả hai mặt đều có hai sườn của hai dầm: $2 + 2 = 4$ va chạm.</li>
+<li>(b) Tắt far side của B: mặt y&lt;0 chỉ còn sườn gần của A: không va chạm; mặt y&gt;0 vẫn còn sườn xa của A và sườn gần của B: $2$ va chạm.</li>
+<li>(c) Tắt far side của cả hai: mỗi mặt chỉ có một sườn: $0$ va chạm, còn lại $4$ sườn.</li>
+</ul>
+<p>Nếu dầm B lệch cao độ 5 mm (nhỏ hơn bề dày 8 mm) thì vẫn $4$ va chạm; lệch 12 mm thì $0$ va chạm (nhưng hiện Warning vì khe hở chỉ 4 mm).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cảnh báo bu lông gần mép</div>
+<p>Liên kết dùng bu lông M20, tim bu lông cách mép bản mã 25 mm. Tekla có cảnh báo không? Nếu có, tăng lên bao nhiêu thì hết?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1{,}5d = 1{,}5\cdot20 = 30$ mm, mà $25 \lt 30$ nên có Warning <i>Bolt edge distance … is too small</i>. Cần đặt tim bu lông cách mép $\ge 30$ mm; bản vẽ BT-01 dùng 40 mm. Cảnh báo này hợp lý nên phải sửa chứ không giữ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm tra toàn nhà BT-01</div>
+<p>Nêu cách chạy Clash check cho toàn khung và cách xử lý các cảnh báo.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chọn <b>Select components</b>, quét chọn cả nhà trừ chân cột.</li>
+<li>Chạy Run: nhận danh sách gồm Clash và Warning.</li>
+<li>Nhấp lần lượt từng dòng. Với Clash (bản mã đè nhau): sửa trong liên kết rồi chạy lại.</li>
+<li>Với Warning: xem cấu kiện sáng lên. Dầm to hơn liên kết nhưng bản vẽ cho phép: giữ. Bu lông sát mép: sửa.</li>
+<li>Lặp lại đến khi chỉ còn các cảnh báo đã xác nhận hợp lý.</li>
+</ol>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li><b>Chạy Clash check trước khi đánh số và xuất bản vẽ</b>: sửa mô hình sau khi đã có bản vẽ sẽ làm sai cả chuỗi.</li>
+<li>Quét chọn xong mà không chọn được gì: đang bật filter chọn riêng (ví dụ chỉ bê tông) hoặc chế độ chọn không đúng; chọn lại filter <b>Standard</b> ở thanh dưới (xem Bài 5).</li>
+<li>Không sửa theo cảm tính từng tấm: tìm <b>nguyên nhân trong liên kết</b> (tab Stiffener, bu lông, bản mã) rồi sửa bằng thuộc tính, sau đó áp dụng hàng loạt.</li>
+<li>Sườn tăng cứng thừa mặt xa là lỗi nhiều nhất giữa hai dầm đối diện; bật <b>far side</b> chỉ khi chỉ có một dầm vào bụng.</li>
+<li>Cảnh báo hợp lý thì để lại; nhưng ghi nhớ lý do để giải thích cho khách hàng.</li>
+<li>Liên kết chân cột kiểm tra riêng: chúng có bản đế, sườn, bu lông neo với khai báo đặc thù.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cách nhanh nhất để nghi ngờ một liên kết có va chạm khi chưa chạy công cụ là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Xóa liên kết</label>
+<label><input type="radio" name="q1" value="b"> Di chuột vào liên kết, thấy vân/sọc kẻ ô</label>
+<label><input type="radio" name="q1" value="c"> Đổi màu liên kết</label>
+<label><input type="radio" name="q1" value="d"> Chạy Numbering</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai tấm chồng nhau làm bề mặt hiện vằn khi hover.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khác biệt chính giữa Clash và Warning là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Clash là va chạm thật phải sửa; Warning là chỗ đáng ngờ, hợp lý thì giữ</label>
+<label><input type="radio" name="q2" value="b"> Hai loại giống nhau</label>
+<label><input type="radio" name="q2" value="c"> Warning luôn phải sửa</label>
+<label><input type="radio" name="q2" value="d"> Clash chỉ có với bê tông</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Clash = hai part chồng nhau; Warning cần xem xét từng chỗ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi chạy Clash check toàn nhà BT-01, thường quét chọn:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chỉ các bản đế</label>
+<label><input type="radio" name="q3" value="b"> Cả nhà trừ chân cột</label>
+<label><input type="radio" name="q3" value="c"> Chỉ cột</label>
+<label><input type="radio" name="q3" value="d"> Chỉ bu lông</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chân cột là chi tiết đặc thù, kiểm tra riêng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm A và B vào hai mặt đối diện cùng bụng cột, cùng cao độ, bật cả bốn ô sườn (gần/xa của mỗi dầm), mỗi dầm có sườn trên và dưới. Số Clash là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Hai mặt, mỗi mặt có hai cặp sườn (trên, dưới) chồng nhau: $2\cdot2 = 4$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cùng cấu hình trên nhưng tắt far side của dầm B. Số Clash còn lại là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Chỉ còn mặt y&gt;0 có sườn xa của A và sườn gần của B: 2 cặp (trên, dưới) $\Rightarrow 2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="33" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Bu lông M22: tim bu lông đến mép bản mã tối thiểu (theo 1,5d) là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}5\cdot22 = 33$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Sau khi tắt far side của cả hai dầm trong cấu hình trên, mỗi dầm còn sườn gần trên và gần dưới. Tổng số sườn còn lại là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2$ dầm $\times$ 2 sườn $= 4$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Sau khi sửa một liên kết, để áp dụng cho nhiều liên kết giống nhau còn lại ta:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Sửa từng cái bằng tay</label>
+<label><input type="radio" name="q8" value="b"> Nhấp liên kết đã sửa lấy thuộc tính, giữ Ctrl quét chọn các liên kết cần sửa rồi bấm Modify</label>
+<label><input type="radio" name="q8" value="c"> Xóa hết rồi vẽ lại</label>
+<label><input type="radio" name="q8" value="d"> Chạy Numbering</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cách sửa hàng loạt; sau đó kiểm tra lại vì có thể còn vị trí thiếu sườn.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Clash là hai part chồng nhau (bắt buộc sửa); Warning là chỗ đáng ngờ (hợp lý thì giữ).</li><li>Quy trình: chọn vùng → Manage ▸ Clash check manager → Run → nhấp đúp từng dòng → sửa nguyên nhân → chạy lại; toàn nhà thì chọn cả nhà trừ chân cột.</li><li>Nguyên nhân phổ biến: sườn phía xa của dầm này chồng sườn phía gần của dầm kia; sửa bằng far side = None rồi Modify, áp dụng hàng loạt bằng Ctrl + Modify.</li><li>Giữ tim bu lông cách mép $\ge 1{,}5d$ để không có cảnh báo bu lông gần mép.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
