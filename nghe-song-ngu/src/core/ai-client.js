@@ -152,7 +152,16 @@ export function createAiClient(options) {
     if (config) return callWith(config, system, prompt, maxTokens, signal, false);
     const main = await currentConfig();
     const backup = backupConfig(main);
-    if (!backup) return callWith(main, system, prompt, maxTokens, signal, false);
+    if (!backup) {
+      try {
+        return await callWith(main, system, prompt, maxTokens, signal, false);
+      } catch (err) {
+        if (err.status !== -1 && resolveAi(main).provider !== "groq" && opts.getBackupConfig) {
+          err.message += " Mẹo: nhập key Groq (miễn phí) ở Cài đặt → Nhận dạng giọng nói, app sẽ tự chuyển sang Groq khi AI chính lỗi.";
+        }
+        throw err;
+      }
+    }
     const mainLabel = providerName(main);
     if (backupUntil > Date.now()) {
       try {
@@ -166,7 +175,8 @@ export function createAiClient(options) {
     try {
       return await callWith(main, system, prompt, maxTokens, signal, true);
     } catch (err) {
-      if (err.status === -1 || !(isRetryableStatus(err.status) || err.status === 401 || err.status === 403)) throw err;
+      // Any failure of the main provider (overloaded, out of quota, model not found, bad key, too slow…) → backup.
+      if (err.status === -1) throw err;
       try {
         const answer = await callWith(backup, system, prompt, maxTokens, signal, false);
         backupUntil = Date.now() + STICKY_BACKUP_MS;

@@ -1,6 +1,6 @@
 /* Offline support: same-origin files are fetched from the network first (always fresh), cached copies are used
  * when offline. Dictionary shards and vendored libraries are cache-first (they rarely change). */
-const CACHE = "nsn-v2";
+const CACHE = "nsn-v3";
 
 /* Static hosts such as GitHub Pages can't send COOP/COEP headers. Adding them here makes the page
  * cross-origin isolated (multi-threaded WASM for on-device recognition) after the first reload. */
@@ -40,7 +40,7 @@ self.addEventListener("fetch", (e) => {
         if (hit) return isolate(hit);
       }
       try {
-        const res = await fetch(e.request);
+        const res = await fetch(e.request, stable ? undefined : { cache: "no-cache" });
         if (res.ok && res.type === "basic") cache.put(e.request, res.clone()).catch(() => {});
         return isolate(res);
       } catch (err) {

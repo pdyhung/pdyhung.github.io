@@ -111,7 +111,7 @@ export async function openLookup(opts) {
           : null,
         x.note ? h("div.nsn-ai-note", { text: x.note }) : null,
         x.sentenceVi ? h("div.nsn-ai-sentence", { text: "Câu: " + x.sentenceVi }) : null,
-        answer.backupFor ? h("div.nsn-source", { text: answer.backupFor + " đang quá tải — trả lời bởi Groq (" + answer.model + ")" }) : null].filter(Boolean)
+        answer.backupFor ? h("div.nsn-source", { text: answer.backupFor + " đang lỗi hoặc quá tải — trả lời bởi Groq (" + answer.model + ")" }) : null].filter(Boolean)
       );
       if (dictDone) refreshSaved();
       if (opts.anchor && opts.anchor.isConnected) place(el, opts.anchor);
