@@ -241,7 +241,7 @@ function aiSection() {
     "section.nsn-set",
     null,
     h("h3", { text: "🤖 AI (tùy chọn)" }),
-    h("p.nsn-muted.nsn-small-text", { text: "Giải thích từ theo đúng câu đang nghe, chỉ ra cụm từ/thành ngữ, và dịch transcript theo ngữ cảnh. Dùng key của bạn (Gemini, Groq có gói miễn phí). Khi bật, từ bạn tra + câu chứa nó được gửi tới nhà cung cấp AI." }),
+    h("p.nsn-muted.nsn-small-text", { text: "Giải thích từ theo đúng câu đang nghe, chỉ ra cụm từ/thành ngữ, và dịch transcript theo ngữ cảnh. Dùng key của bạn (Gemini, Groq có gói miễn phí). Khi bật, từ bạn tra + câu chứa nó được gửi tới nhà cung cấp AI. Nếu đã có key Groq ở phần Nhận dạng giọng nói, app tự chuyển sang Groq khi AI chính quá tải, hết lượt hoặc trả lời quá chậm." }),
     h("label.nsn-check", null, enabled, h("span", { text: "Bật AI" })),
     field("Nhà cung cấp", provider),
     h("label.nsn-field", null, h("span", null, "API key ", keyLink), key, keyHint),

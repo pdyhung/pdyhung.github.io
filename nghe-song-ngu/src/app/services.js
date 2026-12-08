@@ -95,7 +95,14 @@ export function setAiTranslate(on) {
   emit("ai");
 }
 
-export const ai = createAiClient({ getConfig: getAiConfig });
+/** Groq (with the speech-recognition key) takes over when the chosen AI provider is overloaded. */
+export function getBackupAiConfig() {
+  const asr = getAsrConfig();
+  if (asr.provider !== "groq" || !asr.apiKey) return null;
+  return { provider: "groq", apiKey: asr.apiKey, model: "", baseUrl: "", enabled: true };
+}
+
+export const ai = createAiClient({ getConfig: getAiConfig, getBackupConfig: getBackupAiConfig });
 
 // ---------------------------------------------------------------- dictionary (data/dict, fetched by shard)
 const shardCache = new Map();

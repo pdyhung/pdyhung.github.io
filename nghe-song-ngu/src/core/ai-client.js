@@ -17,6 +17,8 @@ import {
 } from "./ai.js";
 
 const TIMEOUT_MS = 40000;
+const QUICK_TIMEOUT_MS = 20000; // per attempt while another model / the backup provider is still left to try
+const STICKY_BACKUP_MS = 10 * 60 * 1000;
 const STICKY_MODEL_MS = 10 * 60 * 1000;
 
 export function aiError(message, status) {
@@ -28,12 +30,15 @@ export function aiError(message, status) {
 /**
  * options.getConfig() -> AI config (already normalized or raw);
  * options.fetch: fetch implementation (tests); options.models: Map-like cache of model lists by provider.
+ * options.getBackupConfig() -> AI config of another provider (e.g. Groq with the speech-recognition key) used
+ * automatically when every model of the chosen provider is overloaded, out of quota or too slow; or null.
  */
 export function createAiClient(options) {
   const opts = options || {};
   const doFetch = opts.fetch || ((url, init) => globalThis.fetch(url, init));
   const knownModels = new Map();
   let stickyModel = null; // { key, model, until }: a fallback model that worked recently
+  let backupUntil = 0; // the backup provider answered recently while the main one failed: ask it first
 
   async function send(config, request, signal, timeoutMs) {
     const controller = new AbortController();
@@ -74,13 +79,14 @@ export function createAiClient(options) {
     return { list: list, key: key, main: r.model };
   }
 
-  async function withFallback(config, attempt) {
+  async function withFallback(config, attempt, moreAfter) {
     const c = candidatesFor(config);
     let lastError = null;
     for (let i = 0; i < c.list.length; i++) {
       const model = c.list[i];
+      const timeoutMs = moreAfter || i < c.list.length - 1 ? QUICK_TIMEOUT_MS : TIMEOUT_MS;
       try {
-        const result = await attempt(model);
+        const result = await attempt(model, timeoutMs);
         stickyModel = model !== c.main ? { key: c.key, model: model, until: Date.now() + STICKY_MODEL_MS } : null;
         return { result: result, model: model };
       } catch (err) {
@@ -102,24 +108,74 @@ export function createAiClient(options) {
     return config;
   }
 
-  /** One JSON-answer call (with fallback models). Returns { obj, model }. config optional (defaults to getConfig()). */
-  async function callJson(system, prompt, maxTokens, signal, config) {
-    const cfg = config || (await currentConfig());
+  function providerName(cfg) {
+    const names = { gemini: "Gemini", groq: "Groq", openai: "OpenAI", openrouter: "OpenRouter", custom: "AI" };
+    return names[normalizeAiConfig(cfg).provider] || "AI";
+  }
+
+  function backupConfig(main) {
+    if (!opts.getBackupConfig) return null;
+    const raw = opts.getBackupConfig();
+    if (!raw) return null;
+    const backup = normalizeAiConfig(Object.assign({}, raw, { enabled: true }));
+    if (backup.provider === main.provider || aiConfigProblem(backup)) return null;
+    return backup;
+  }
+
+  async function callWith(cfg, system, prompt, maxTokens, signal, moreAfter) {
     const kind = resolveAi(cfg).kind;
-    const answer = await withFallback(cfg, async (model) => {
-      let response;
+    const answer = await withFallback(
+      cfg,
+      async (model, timeoutMs) => {
+        let response;
+        try {
+          response = await send(cfg, buildAiRequest(cfg, system, prompt, { maxTokens: maxTokens, model: model }), signal, timeoutMs);
+        } catch (err) {
+          // The model doesn't accept our "think less" setting: retry with its defaults.
+          if (err.status !== 400 || !/thinking|reasoning/i.test(err.body || "")) throw err;
+          response = await send(cfg, buildAiRequest(cfg, system, prompt, { maxTokens: maxTokens, model: model, thinking: false }), signal, timeoutMs);
+        }
+        const obj = extractJson(aiResponseText(kind, await response.json()));
+        if (!obj) throw aiError("AI trả về nội dung không đọc được.", 0);
+        return obj;
+      },
+      moreAfter
+    );
+    return { obj: answer.result, model: answer.model, provider: resolveAi(cfg).provider };
+  }
+
+  /**
+   * One JSON-answer call. Returns { obj, model, provider, backupFor? }. With an explicit config (the test button)
+   * only that config is used; otherwise the backup provider takes over when the main one is overloaded.
+   */
+  async function callJson(system, prompt, maxTokens, signal, config) {
+    if (config) return callWith(config, system, prompt, maxTokens, signal, false);
+    const main = await currentConfig();
+    const backup = backupConfig(main);
+    if (!backup) return callWith(main, system, prompt, maxTokens, signal, false);
+    const mainLabel = providerName(main);
+    if (backupUntil > Date.now()) {
       try {
-        response = await send(cfg, buildAiRequest(cfg, system, prompt, { maxTokens: maxTokens, model: model }), signal);
+        return Object.assign(await callWith(backup, system, prompt, maxTokens, signal, true), { backupFor: mainLabel });
       } catch (err) {
-        // The model doesn't accept our "think less" setting: retry with its defaults.
-        if (err.status !== 400 || !/thinking|reasoning/i.test(err.body || "")) throw err;
-        response = await send(cfg, buildAiRequest(cfg, system, prompt, { maxTokens: maxTokens, model: model, thinking: false }), signal);
+        if (err.status === -1) throw err;
+        backupUntil = 0;
+        return callWith(main, system, prompt, maxTokens, signal, false);
       }
-      const obj = extractJson(aiResponseText(kind, await response.json()));
-      if (!obj) throw aiError("AI trả về nội dung không đọc được.", 0);
-      return obj;
-    });
-    return { obj: answer.result, model: answer.model };
+    }
+    try {
+      return await callWith(main, system, prompt, maxTokens, signal, true);
+    } catch (err) {
+      if (err.status === -1 || !(isRetryableStatus(err.status) || err.status === 401 || err.status === 403)) throw err;
+      try {
+        const answer = await callWith(backup, system, prompt, maxTokens, signal, false);
+        backupUntil = Date.now() + STICKY_BACKUP_MS;
+        return Object.assign(answer, { backupFor: mainLabel });
+      } catch (err2) {
+        if (err2.status === -1) throw err2;
+        throw aiError(err.message + " Dự phòng " + providerName(backup) + " cũng lỗi: " + err2.message, err.status);
+      }
+    }
   }
 
   /** "Lưu & kiểm tra": list models for this config and time one small explanation call. */
