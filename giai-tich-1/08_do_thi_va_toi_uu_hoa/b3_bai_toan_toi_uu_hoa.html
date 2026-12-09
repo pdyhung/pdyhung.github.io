@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài toán tối ưu hóa · Giải tích 1</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch08_hop.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_hop_khong_nap.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Đồ thị và tối ưu hóa · Bài 3</div>
+<h1>Bài 3. Bài toán tối ưu hóa <span class="en">(Optimization problems)</span></h1>
+<p class="lead">Làm sao để hộp chứa được nhiều nhất, quãng đường đi ngắn nhất, chi phí rẻ nhất? Mọi câu hỏi “lớn nhất, nhỏ nhất” đời thường đều dẫn về một việc: tìm giá trị lớn nhất hoặc nhỏ nhất của một hàm số.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chuyển một bài toán thực tế thành bài toán tìm giá trị lớn nhất, nhỏ nhất của hàm một biến.</li><li>Nắm quy trình giải: đặt ẩn, lập hàm mục tiêu, tìm miền xác định, khảo sát bằng đạo hàm.</li><li>Biết khi nào cực trị cũng là giá trị lớn nhất, nhỏ nhất trên cả miền.</li><li>Giải được bài toán hộp không nắp, tổng và tích hai số, chuyển động ném.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Một tấm bìa vuông cạnh $12\ \text{cm}$. Cắt bỏ bốn góc là bốn hình vuông nhỏ cạnh $x$ rồi gấp lên thành hộp. Cắt góc nhỏ thì hộp thấp nhưng đáy rộng; cắt góc lớn thì hộp cao nhưng đáy hẹp. Chắc chắn có một giá trị $x$ “vừa đẹp” cho thể tích lớn nhất. Đó là bài toán tối ưu hóa.</p><h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Quy trình giải bài toán tối ưu</div>
+<ul><li><b>Hiểu đề, vẽ hình</b>, xác định đại lượng cần lớn nhất hoặc nhỏ nhất.</li><li><b>Đặt ẩn</b> $x$ và biểu diễn đại lượng đó thành <b>hàm mục tiêu</b> $f(x)$ chỉ theo một biến (dùng điều kiện ràng buộc để khử bớt ẩn).</li><li><b>Tìm miền xác định</b> của $x$ theo ý nghĩa thực tế.</li><li><b>Khảo sát</b>: giải $f'(x) = 0$, so sánh với giá trị ở hai đầu mút miền (nếu có).</li><li><b>Kết luận</b> bằng lời, có đơn vị.</li></ul>
+</div><div class="box dinh-ly">
+<div class="box-title">Giá trị lớn nhất và nhỏ nhất</div>
+<ul><li>Hàm số liên tục trên đoạn $[a;\ b]$ luôn đạt giá trị lớn nhất và nhỏ nhất; các giá trị này nằm trong số các giá trị $f(a)$, $f(b)$ và $f(c)$ với $c$ là điểm tới hạn.</li><li>Trên một <b>khoảng</b>, nếu $f'$ đổi dấu từ $+$ sang $-$ tại duy nhất một điểm $c$ thì $f(c)$ là giá trị lớn nhất; nếu đổi từ $-$ sang $+$ thì $f(c)$ là giá trị nhỏ nhất.</li></ul>
+</div><p>Các thuật ngữ: <b>hàm mục tiêu</b> <span class="en">(objective function)</span>, <b>ràng buộc</b> <span class="en">(constraint)</span>, <b>giá trị lớn nhất</b> <span class="en">(absolute maximum)</span>, <b>giá trị nhỏ nhất</b> <span class="en">(absolute minimum)</span>.</p><div data-anim="ch08_hop_khong_nap" data-title="Hộp không nắp: kéo $x$, thể tích $V(x)$ tăng rồi giảm"></div><h2>3. Khám phá: hộp không nắp</h2><div data-widget="ch08_hop"  data-title="Hộp cắt từ tấm bìa vuông cạnh $L$" data-try="kéo điểm cam trên đồ thị hoặc gõ số vào ô “Cạnh ô vuông cắt đi x”. Đổi cạnh $L$ và bấm “Đặt x tối ưu”: so sánh với công thức $x = L/6$ và $V_{\max} = 2L^3/27$ trong bảng số đo."></div><h2>4. Ví dụ minh họa</h2><div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tích lớn nhất</div>
+<p>Hai số dương có tổng bằng $20$. Tìm hai số đó để tích của chúng lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Gọi các số là $x$ và $20 - x$, $0 < x < 20$. Hàm mục tiêu $P(x) = x(20 - x) = 20x - x^2$.</p><p>$P'(x) = 20 - 2x = 0 \Rightarrow x = 10$, $P'$ đổi dấu từ $+$ sang $-$ nên $P(10) = 100$ là giá trị lớn nhất. Hai số cần tìm đều bằng $10$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hộp không nắp</div>
+<p>Từ tấm bìa vuông cạnh $18\ \text{cm}$ cắt bốn góc là bốn hình vuông cạnh $x$ rồi gấp thành hộp không nắp. Tìm $x$ để thể tích lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V(x) = x(18 - 2x)^2$, $0 < x < 9$. $V'(x) = (18 - 2x)(18 - 6x)$, nghiệm trong miền: $x = 3$.</p><p>$V'$ đổi dấu từ $+$ sang $-$ tại $x = 3$, nên $V_{\max} = V(3) = 3 \cdot 12^2 = 432\ \text{cm}^3$. Đáy $12 \times 12$, cao $3$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tổng nhỏ nhất</div>
+<p>Tìm giá trị nhỏ nhất của $f(x) = x + \dfrac{1}{x}$ với $x > 0$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f'(x) = 1 - \dfrac{1}{x^2} = 0 \Rightarrow x = 1$ (loại $x = -1$). $f'$ đổi dấu từ $-$ sang $+$ nên $f_{\min} = f(1) = 2$.</p><p>(Đây cũng là bất đẳng thức $x + \dfrac{1}{x} \ge 2$ với $x > 0$.)</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chuyển động ném</div>
+<p>Một vật được ném lên cao, độ cao (mét) sau $t$ giây là $h(t) = 20t - 5t^2$. Tìm độ cao lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$h'(t) = 20 - 10t = 0 \Rightarrow t = 2$ (giây). $h''(t) = -10 < 0$ nên đó là cực đại.</p><p>$h(2) = 40 - 20 = 20$ mét. Vật lên tới $20\ \text{m}$ sau $2$ giây, rồi rơi xuống.</p>
+</details>
+</div><h2>5. Lưu ý</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn ghi <b>miền xác định</b> của biến. Ví dụ hộp không nắp: $0 < x < \dfrac{L}{2}$.</li><li>Phải kiểm tra nghiệm của $f' = 0$ có thuộc miền không (ví dụ loại $x = -1$ khi $x > 0$).</li><li>Nếu miền là đoạn, so sánh cả giá trị ở hai đầu mút; nếu miền là khoảng, dùng dấu của $f'$ để khẳng định đó là giá trị lớn nhất hay nhỏ nhất.</li><li>Trả lời đúng câu hỏi (cần $x$ hay cần giá trị $V$?) và ghi đơn vị.</li></ul>
+</div><h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Bước đầu tiên khi giải bài toán tối ưu là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> giải $f' = 0$</label>
+<label><input type="radio" name="q1" value="b"> lập hàm mục tiêu theo một biến và tìm miền xác định</label>
+<label><input type="radio" name="q1" value="c"> tính $f''$</label>
+<label><input type="radio" name="q1" value="d"> vẽ đồ thị $f'$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải có hàm một biến trước khi dùng đạo hàm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hàm liên tục trên đoạn $[a;\ b]$ đạt giá trị lớn nhất tại</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> một điểm tới hạn hoặc một đầu mút</label>
+<label><input type="radio" name="q2" value="b"> chỉ tại điểm tới hạn</label>
+<label><input type="radio" name="q2" value="c"> chỉ tại đầu mút</label>
+<label><input type="radio" name="q2" value="d"> điểm có $f'' = 0$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần so sánh cả điểm tới hạn lẫn hai đầu mút.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="225" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Hai số có tổng bằng $30$. Tích lớn nhất của chúng là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P(x) = x(30 - x)$, cực đại tại $x = 15$: $P = 225$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1024" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Từ tấm bìa vuông cạnh $24\ \text{cm}$ cắt bốn góc vuông cạnh $x$, gấp thành hộp không nắp. Tính thể tích lớn nhất (cm³).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$V(x) = x(24 - 2x)^2$, cực đại tại $x = 24/6 = 4$: $V = 4 \cdot 16^2 = 1024$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tìm giá trị nhỏ nhất của $f(x) = x + \dfrac{9}{x}$ trên khoảng $(0;\ +\infty)$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$f'(x) = 1 - \dfrac{9}{x^2} = 0 \Rightarrow x = 3$; $f(3) = 3 + 3 = 6$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Hộp không nắp cắt từ tấm bìa vuông cạnh $12\ \text{cm}$ có thể tích $V(x) = x(12 - 2x)^2$. Miền xác định của $x$ là</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> $(0;\ 12)$</label>
+<label><input type="radio" name="q6" value="b"> $(0;\ 6)$</label>
+<label><input type="radio" name="q6" value="c"> $(6;\ 12)$</label>
+<label><input type="radio" name="q6" value="d"> $\mathbb{R}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đáy $12 - 2x > 0$ và chiều cao $x > 0$ nên $0 < x < 6$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="72" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hai số dương $x, y$ thỏa $x + 2y = 24$. Tìm giá trị lớn nhất của tích $xy$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$y = \dfrac{24 - x}{2}$, $P = \dfrac{x(24 - x)}{2}$, cực đại tại $x = 12$: $P = 72$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Một vật ném từ độ cao $2\ \text{m}$, độ cao sau $t$ giây là $h(t) = 2 + 20t - 5t^2$ (m). Tìm độ cao lớn nhất.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$h'(t) = 20 - 10t = 0 \Rightarrow t = 2$; $h(2) = 2 + 40 - 20 = 22$ m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bài toán tối ưu: lập hàm mục tiêu một biến, tìm miền xác định, khảo sát bằng đạo hàm, kết luận bằng lời.</li><li>Trên đoạn: so sánh giá trị tại điểm tới hạn và hai đầu mút. Trên khoảng: dùng dấu của $f'$.</li><li>Hộp không nắp từ tấm bìa vuông cạnh $L$: $x = \dfrac{L}{6}$, $V_{\max} = \dfrac{2L^3}{27}$.</li><li>Luôn kiểm tra nghiệm có thuộc miền xác định và ghi đơn vị.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
