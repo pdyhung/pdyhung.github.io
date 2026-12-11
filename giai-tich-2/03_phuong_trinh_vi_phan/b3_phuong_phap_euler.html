@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương pháp Euler · Giải tích 2</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/ch03_euler.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch03_euler.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Phương trình vi phân · Bài 3</div>
+<h1>Bài 3. Phương pháp Euler <span class="en">(Euler's method)</span></h1>
+<p class="lead">Khi không giải được phương trình vi phân bằng công thức, ta vẫn có thể ước lượng nghiệm bằng cách đi từng bước nhỏ theo hướng của trường hướng. Đó là phương pháp Euler.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phát biểu ý tưởng và công thức của phương pháp Euler.</li><li>Thực hiện từng bước Euler bằng tay cho bài toán giá trị đầu.</li><li>So sánh kết quả với nghiệm đúng và đánh giá sai số.</li><li>Hiểu vì sao giảm bước $h$ thì kết quả chính xác hơn.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bạn lái xe trong đêm sương mù, chỉ nhìn rõ hướng đi ngay trước mũi xe. Cách an toàn là đi thẳng một đoạn ngắn, dừng lại, nhìn hướng mới, rồi lại đi thẳng một đoạn ngắn. Phương pháp Euler làm đúng như vậy với đường cong nghiệm.</p><h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Phương pháp Euler</div>
+<p>Cho bài toán giá trị đầu $y' = f(x;\,y)$, $y(x_0) = y_0$. Chọn <b>bước</b> <span class="en">(step size)</span> $h > 0$. <b>Phương pháp Euler</b> <span class="en">(Euler's method)</span> tính dãy các điểm</p><p>$$x_{n+1} = x_n + h, \qquad y_{n+1} = y_n + h\,f(x_n;\,y_n).$$</p><p>Mỗi bước thay đường cong bằng tiếp tuyến tại $(x_n;\,y_n)$ trên đoạn dài $h$.</p>
+</div><div class="box dinh-ly">
+<div class="box-title">Sai số</div>
+<ul><li>Euler cho giá trị <b>gần đúng</b>, không phải nghiệm đúng.</li><li>Nếu đồ thị nghiệm cong lên ($y'' > 0$), tiếp tuyến nằm dưới đồ thị nên Euler ước lượng thấp hơn; nếu cong xuống ($y'' < 0$) thì ước lượng cao hơn.</li><li>Với bước nhỏ hơn, sai số thường giảm tỉ lệ gần với $h$: chia đôi $h$ xấp xỉ chia đôi sai số.</li></ul>
+</div><p>Ví dụ bảng Euler cho $y' = y$, $y(0) = 1$, $h = 0{,}5$:</p><table>
+<tr><th>$n$</th><th>$x_n$</th><th>$y_n$</th><th>$f(x_n;\,y_n) = y_n$</th><th>$y_{n+1} = y_n + 0{,}5y_n$</th></tr>
+<tr><td>$0$</td><td>$0$</td><td>$1$</td><td>$1$</td><td>$1{,}5$</td></tr>
+<tr><td>$1$</td><td>$0{,}5$</td><td>$1{,}5$</td><td>$1{,}5$</td><td>$2{,}25$</td></tr>
+<tr><td>$2$</td><td>$1$</td><td>$2{,}25$</td><td>$2{,}25$</td><td>$3{,}375$</td></tr>
+<tr><td>$3$</td><td>$1{,}5$</td><td>$3{,}375$</td><td>$3{,}375$</td><td>$5{,}0625$</td></tr>
+</table><div data-anim="ch03_euler" data-title="Phương pháp Euler cho $y' = \tfrac{1}{2}y$ với bước $h = 1$"></div><h2>3. Khám phá: bước nhỏ, sai số nhỏ</h2><div data-widget="ch03_euler"  data-title="Phương pháp Euler và nghiệm đúng" data-try="chọn bài toán, gõ số vào ô $h$ hoặc kéo thanh trượt, bấm “h : 2” nhiều lần. Đường xanh lá là nghiệm đúng, đường cam gấp khúc là Euler. Đọc dòng “Tỉ số hai sai số”: với $h$ nhỏ, tỉ số này gần $2$ có nghĩa là chia đôi bước thì sai số giảm một nửa."></div><h2>4. Ví dụ minh họa</h2><div class="box vi-du">
+<div class="box-title">Ví dụ 1. Hai bước Euler</div>
+<p>Cho $y' = x + y$, $y(0) = 1$. Dùng Euler với $h = 0{,}5$ để ước lượng $y(1)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bước 1: $f(0;\,1) = 1$, $y_1 = 1 + 0{,}5 \cdot 1 = 1{,}5$, $x_1 = 0{,}5$.</p><p>Bước 2: $f(0{,}5;\,1{,}5) = 2$, $y_2 = 1{,}5 + 0{,}5 \cdot 2 = 2{,}5$.</p><p>Vậy $y(1) \approx 2{,}5$. Nghiệm đúng $y = 2e^x - x - 1$ cho $y(1) = 2e - 2 \approx 3{,}4366$: Euler thấp hơn vì nghiệm cong lên.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 2. Chọn bước nhỏ hơn</div>
+<p>Cho $y' = y$, $y(0) = 1$. Ước lượng $y(1)$ với $h = 0{,}25$ và so với $e$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi bước nhân $y$ với $1 + h = 1{,}25$. Sau $4$ bước: $y_4 = 1{,}25^4 = 2{,}4414$.</p><p>Nghiệm đúng $y(1) = e \approx 2{,}7183$, sai số $\approx 0{,}2769$. Với $h = 0{,}5$ ta được $2{,}25$, sai số $\approx 0{,}4683$, lớn hơn. Bước nhỏ hơn cho kết quả tốt hơn.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bài toán suy giảm</div>
+<p>Cho $y' = x - y$, $y(0) = 1$. Dùng $h = 0{,}2$, tính $y_1$, $y_2$ và so với nghiệm đúng $y = x - 1 + 2e^{-x}$ tại $x = 0{,}4$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$y_1 = 1 + 0{,}2(0 - 1) = 0{,}8$.</p><p>$y_2 = 0{,}8 + 0{,}2(0{,}2 - 0{,}8) = 0{,}8 - 0{,}12 = 0{,}68$.</p><p>Nghiệm đúng $y(0{,}4) = -0{,}6 + 2e^{-0{,}4} \approx 0{,}7406$. Sai số $\approx 0{,}0606$.</p>
+</details>
+</div><div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đọc bảng Euler</div>
+<p>Bảng Euler của $y' = 2y$, $y(0) = 3$ với $h = 0{,}1$ cho $y_1 = 3{,}6$. Tính $y_2$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f(x_1;\,y_1) = 2y_1 = 7{,}2$.</p><p>$y_2 = 3{,}6 + 0{,}1 \cdot 7{,}2 = 4{,}32$. (Cũng có thể nhân $y$ với $1 + 2h = 1{,}2$ mỗi bước: $3 \cdot 1{,}2^2 = 4{,}32$.)</p>
+</details>
+</div><h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dùng độ dốc tại <b>đầu</b> bước, $f(x_n;\,y_n)$, không phải $f(x_{n+1};\,y_{n+1})$.</li><li>Quên cập nhật $x_n$ khi $f$ phụ thuộc $x$ (như $y' = x + y$).</li><li>Số bước $n = \dfrac{x_{\text{cuối}} - x_0}{h}$; đừng đếm nhầm.</li><li>Giá trị Euler là xấp xỉ; không viết dấu bằng, hãy viết $\approx$.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công thức Euler là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $y_{n+1} = y_n + h\,f(x_n;\,y_n)$</label>
+<label><input type="radio" name="q1" value="b"> $y_{n+1} = y_n + f(x_{n+1};\,y_{n+1})$</label>
+<label><input type="radio" name="q1" value="c"> $y_{n+1} = h\,f(x_n;\,y_n)$</label>
+<label><input type="radio" name="q1" value="d"> $y_{n+1} = y_n - h\,y_n'$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đi theo tiếp tuyến tại điểm đầu bước.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.3" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cho $y' = y$, $y(0) = 3$, $h = 0{,}1$. Tính $y_1$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3 + 0{,}1 \cdot 3 = 3{,}3$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.5" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $y' = x + y$, $y(0) = 1$, $h = 0{,}5$. Tính $y_2$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$y_1 = 1{,}5$; $y_2 = 1{,}5 + 0{,}5 \cdot 2 = 2{,}5$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.5" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $y' = -y$, $y(0) = 2$, $h = 0{,}5$. Tính $y_2$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mỗi bước nhân $0{,}5$: $2 \to 1 \to 0{,}5$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Nghiệm đúng tăng và cong lên ($y'' > 0$). Euler sẽ cho giá trị</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> nhỏ hơn nghiệm đúng</label>
+<label><input type="radio" name="q5" value="b"> lớn hơn nghiệm đúng</label>
+<label><input type="radio" name="q5" value="c"> bằng nghiệm đúng</label>
+<label><input type="radio" name="q5" value="d"> không xác định được</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tiếp tuyến nằm dưới đồ thị cong lên.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.44140625" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cho $y' = y$, $y(0) = 1$, $h = 0{,}25$. Ước lượng $y(1)$ (làm tròn 2 chữ số thập phân).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}25^4 \approx 2{,}44$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.2768755784590451" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Với bài trên, sai số tuyệt đối so với $e$ là bao nhiêu (làm tròn 2 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e - 2{,}4414 \approx 0{,}28$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Khi chia đôi bước $h$ (với $h$ đủ nhỏ), sai số Euler thường</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> giảm xấp xỉ một nửa</label>
+<label><input type="radio" name="q8" value="b"> tăng gấp đôi</label>
+<label><input type="radio" name="q8" value="c"> không đổi</label>
+<label><input type="radio" name="q8" value="d"> giảm $4$ lần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Euler là phương pháp bậc nhất: sai số tỉ lệ với $h$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Euler: $x_{n+1} = x_n + h$, $y_{n+1} = y_n + h\,f(x_n;\,y_n)$, đi theo tiếp tuyến từng bước.</li><li>Kết quả chỉ gần đúng; nghiệm cong lên bị ước lượng thấp, nghiệm cong xuống bị ước lượng cao.</li><li>Chia đôi bước thì sai số giảm khoảng một nửa.</li><li>Luôn cập nhật cả $x_n$ lẫn $y_n$ ở mỗi bước.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

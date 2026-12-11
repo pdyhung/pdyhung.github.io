@@ -1,0 +1,56 @@
+/* ch08_taylor — đa thức Taylor bậc n của một hàm quanh tâm a: kéo a, x; đổi bậc n. */
+(function () {
+  'use strict';
+  var PI = Math.PI;
+  var F = function (x, d) { if (!isFinite(x)) return '—'; var s = (+(+x).toFixed(d == null ? 4 : d)).toString(); if (s === '-0') s = '0'; return s.replace('.', ',').replace('-', '−'); };
+  function fact(k) { var r = 1; for (var i = 2; i <= k; i++) r *= i; return r; }
+  var FN = {
+    exp: { t: 'f(x) = eˣ', f: Math.exp, d: function (k, a) { return Math.exp(a); }, lo: -4, hi: 4, xlo: -6, xhi: 6 },
+    sin: { t: 'f(x) = sin x', f: Math.sin, d: function (k, a) { return Math.sin(a + k * PI / 2); }, lo: -4, hi: 4, xlo: -6, xhi: 6 },
+    cos: { t: 'f(x) = cos x', f: Math.cos, d: function (k, a) { return Math.cos(a + k * PI / 2); }, lo: -4, hi: 4, xlo: -6, xhi: 6 },
+    ln: { t: 'f(x) = ln(1 + x)', f: function (x) { return Math.log(1 + x); }, d: function (k, a) { return k === 0 ? Math.log(1 + a) : (k % 2 ? 1 : -1) * fact(k - 1) / Math.pow(1 + a, k); }, lo: -0.9, hi: 3, xlo: -0.95, xhi: 6 },
+    geo: { t: 'f(x) = 1/(1 − x)', f: function (x) { return 1 / (1 - x); }, d: function (k, a) { return fact(k) / Math.pow(1 - a, k); }, lo: -3, hi: 0.9, xlo: -5, xhi: 5 }
+  };
+  function selOpts() { return Object.keys(FN).map(function (k) { return [k, FN[k].t]; }); }
+
+  GeoWidget.register('ch08_taylor', function (ui, el) {
+    var st = { k: 'exp', n: 3, a: 0, x: 1.5 };
+    var cur = function () { return FN[st.k]; };
+    function coef(k) { return cur().d(k, st.a) / fact(k); }
+    function P(x, n) { n = n == null ? st.n : n; var s = 0, u = x - st.a, pw = 1; for (var k = 0; k <= n; k++) { s += coef(k) * pw; pw *= u; } return s; }
+    function clampA(v) { return Math.max(cur().lo, Math.min(cur().hi, v)); }
+    function clampX(v) { return Math.max(cur().xlo, Math.min(cur().xhi, v)); }
+    var sel = ui.select({ label: 'Hàm số', value: st.k, options: selOpts(), onChange: function (v) { st.k = v; st.a = clampA(0); st.x = clampX(st.a + 1.5); sync(); upd(); } });
+    var sN = ui.slider({ label: 'Bậc n', min: 0, max: 12, step: 1, value: st.n, decimals: 0, onInput: function (v) { st.n = Math.round(v); upd(); } });
+    var sA = ui.slider({ label: 'Tâm a (điểm xanh lá)', min: -4, max: 4, step: 0.05, value: st.a, decimals: 2, onInput: function (v) { st.a = clampA(v); upd(); } });
+    var sX = ui.slider({ label: 'Điểm x (điểm cam)', min: -6, max: 6, step: 0.05, value: st.x, decimals: 2, onInput: function (v) { st.x = clampX(v); upd(); } });
+    var row = ui.row();
+    ui.button(row, '↺ Đặt lại', function () { st.k = 'exp'; sel.value = 'exp'; st.n = 3; st.a = 0; st.x = 1.5; sync(); upd(); }, 'btn secondary');
+    var out = ui.readout([['cf', 'Hệ số c₀ … c₆ (cₖ = f⁽ᵏ⁾(a)/k!)'], ['pn', 'Pₙ(x)'], ['fx', 'f(x)'], ['err', 'Sai số |f(x) − Pₙ(x)|']]);
+    var B = GeoWidget.board2d(ui, { bbox: [-6, 5, 6, -5], axis: true, grid: true, keepAspect: false, aria: 'Đồ thị hàm số và đa thức Taylor bậc n quanh tâm a' });
+    var gA = null, gX = null;
+    function sync() { sN.set(st.n); sA.set(st.a); sX.set(st.x); }
+    function refresh() {
+      var cs = []; for (var k = 0; k <= Math.min(st.n, 6); k++) cs.push(F(coef(k), 3));
+      out('cf', cs.join('; ') + (st.n > 6 ? '; …' : ''));
+      out('pn', F(P(st.x), 6)); out('fx', F(cur().f(st.x), 6)); out('err', F(Math.abs(cur().f(st.x) - P(st.x)), 6));
+    }
+    function upd() { if (B && B.board) { if (gA) gA.moveTo([st.a, 0]); if (gX) gX.moveTo([st.x, 0]); B.board.update(); } refresh(); }
+    function draw(board, C) {
+      board.create('functiongraph', [function (x) { return cur().f(x); }], { strokeColor: C.blue, strokeWidth: 3, highlight: false, fixed: true });
+      board.create('functiongraph', [function (x) { return P(x); }], { strokeColor: C.orange, strokeWidth: 3, highlight: false, fixed: true });
+      board.create('segment', [[function () { return st.x; }, function () { return cur().f(st.x); }], [function () { return st.x; }, function () { return P(st.x); }]], { strokeColor: C.red, strokeWidth: 3, highlight: false, fixed: true });
+      board.create('point', [function () { return st.a; }, function () { return cur().f(st.a); }], { size: 3, color: C.green, name: '', fixed: true, highlight: false });
+      var xa = board.defaultAxes.x;
+      gA = board.create('glider', [st.a, 0, xa], { name: 'a', size: 5, color: C.green, label: { offset: [-4, -18] } });
+      gX = board.create('glider', [st.x, 0, xa], { name: 'x', size: 5, color: C.orange, label: { offset: [4, 14] } });
+      gA.on('drag', function () { st.a = clampA(gA.X()); st.x = clampX(st.x); sync(); board.update(); refresh(); });
+      gX.on('drag', function () { st.x = clampX(gX.X()); sync(); board.update(); refresh(); });
+      gA.on('up', upd); gX.on('up', upd);
+      refresh();
+    }
+    if (B) B.build(draw);
+    refresh();
+    el.__debug = function () { return { st: st, P: P(st.x), f: cur().f(st.x) }; };
+  });
+})();

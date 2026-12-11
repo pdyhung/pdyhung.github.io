@@ -1,0 +1,47 @@
+/* ch07_tong_rieng — tổng riêng Sₙ của một chuỗi vô hạn: dãy điểm (n; Sₙ) tiến về một số (hội tụ) hay không (phân kỳ). */
+(function () {
+  'use strict';
+  var PI = Math.PI;
+  var F = function (x, d) { if (!isFinite(x)) return '—'; var s = (+(+x).toFixed(d == null ? 3 : d)).toString(); if (s === '-0') s = '0'; return s.replace('.', ',').replace('-', '−'); };
+  var NMAX = 40;
+  var SETS = {
+    gh: { t: 'Σ 1/2ⁿ (hình học)', a: function (n) { return Math.pow(0.5, n); }, L: 1, y: [-0.15, 1.3] },
+    long: { t: 'Σ 1/(n(n+1))', a: function (n) { return 1 / (n * (n + 1)); }, L: 1, y: [-0.15, 1.3] },
+    bp: { t: 'Σ 1/n² (chuỗi p, p = 2)', a: function (n) { return 1 / (n * n); }, L: PI * PI / 6, y: [-0.2, 2] },
+    dh: { t: 'Σ 1/n (chuỗi điều hòa)', a: function (n) { return 1 / n; }, L: null, y: [-0.4, 5] },
+    dd: { t: 'Σ (−1)ⁿ⁺¹ = 1 − 1 + 1 − …', a: function (n) { return n % 2 ? 1 : -1; }, L: null, y: [-1.5, 2.5] }
+  };
+  GeoWidget.register('ch07_tong_rieng', function (ui, el) {
+    var st = { k: 'gh', n: 6 };
+    var cur = function () { return SETS[st.k]; };
+    var S = [0], A = [0], pS = [], pA = [];
+    function calc() { var a = cur().a; S = [0]; A = [0]; for (var k = 1; k <= NMAX; k++) { A[k] = a(k); S[k] = S[k - 1] + A[k]; } }
+    calc();
+    var sel = ui.select({ label: 'Chuỗi', value: st.k, options: Object.keys(SETS).map(function (k) { return [k, SETS[k].t]; }), onChange: function (x) { st.k = x; calc(); fit(); B.build(draw); refresh(); } });
+    var sN = ui.slider({ label: 'Số số hạng n', min: 1, max: NMAX, step: 1, value: st.n, decimals: 0, onInput: function (x) { st.n = Math.round(x); upd(); } });
+    var row = ui.row();
+    ui.button(row, '− 1', function () { st.n = Math.max(1, st.n - 1); sN.set(st.n); upd(); }, 'chip');
+    ui.button(row, '+ 1', function () { st.n = Math.min(NMAX, st.n + 1); sN.set(st.n); upd(); }, 'chip');
+    ui.button(row, '↺ Đặt lại', function () { st.n = 6; sN.set(st.n); upd(); }, 'btn secondary');
+    var out = ui.readout([['a', 'Số hạng aₙ'], ['s', 'Tổng riêng Sₙ'], ['L', 'Giới hạn của Sₙ (tổng chuỗi)'], ['e', 'Khoảng cách tới tổng'], ['kl', 'Kết luận']]);
+    var B = GeoWidget.board2d(ui, { bbox: [-1.5, cur().y[1], NMAX + 1.5, cur().y[0]], axis: true, grid: true, keepAspect: false, aria: 'Các tổng riêng của chuỗi vô hạn vẽ thành dãy điểm và đường ngang tại tổng' });
+    function fit() { if (B && B.board) B.board.setBoundingBox([-1.5, cur().y[1], NMAX + 1.5, cur().y[0]], false); }
+    function refresh() { var s = cur(), n = st.n; out('a', F(A[n], 6)); out('s', F(S[n], 6)); out('L', s.L != null ? F(s.L, 6) : 'không tồn tại'); out('e', s.L != null ? F(Math.abs(s.L - S[n]), 6) : '—'); out('kl', s.L != null ? 'hội tụ' : (s === SETS.dd ? 'phân kỳ (Sₙ dao động 1, 0, 1, 0, …)' : 'phân kỳ (Sₙ tăng không giới hạn)')); }
+    function upd() { for (var k = 1; k <= NMAX; k++) { if (pS[k]) pS[k].setAttribute({ visible: k <= st.n }); if (pA[k]) pA[k].setAttribute({ visible: k <= st.n }); } if (B && B.board) B.board.update(); refresh(); }
+    function draw(board, C) {
+      var s = cur(), y0 = s.y[0], y1 = s.y[1], h = y1 - y0;
+      if (s.L != null) {
+        board.create('line', [[0, s.L], [1, s.L]], { strokeColor: C.green, strokeWidth: 2, dash: 2, fixed: true, highlight: false });
+        board.create('text', [NMAX * 0.55, s.L + h * 0.04, 'tổng = ' + F(s.L, 4)], { strokeColor: C.green, fixed: true, fontSize: 14 });
+      }
+      pS = []; pA = [];
+      for (var k = 1; k <= NMAX; k++) {
+        pA[k] = board.create('point', [k, A[k]], { size: 2, fillColor: C.orange, strokeColor: C.orange, withLabel: false, fixed: true, highlight: false, visible: k <= st.n });
+        pS[k] = board.create('point', [k, S[k]], { size: 3, fillColor: C.blue, strokeColor: C.blue, withLabel: false, fixed: true, highlight: false, visible: k <= st.n });
+      }
+      board.create('point', [function () { return st.n; }, function () { return S[st.n]; }], { size: 6, fillColor: C.red, strokeColor: C.red, withLabel: false, fixed: true, highlight: false });
+    }
+    B.build(draw); refresh();
+    el.__debug = function () { return { st: st, S: S[st.n], a: A[st.n] }; };
+  });
+})();
