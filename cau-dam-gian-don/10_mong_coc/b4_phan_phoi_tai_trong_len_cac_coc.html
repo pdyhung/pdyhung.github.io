@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân phối tải trọng lên các cọc · Thiết kế cầu dầm giản đơn</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch10_be_coc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Móng cọc · Bài 4</div>
+<h1>Bài 4. Phân phối tải trọng lên các cọc <span class="en">(Load distribution to piles)</span></h1>
+<p class="lead">Thân trụ truyền xuống bệ không chỉ lực đứng mà cả mô men. Cọc ở phía chịu mô men nhận nhiều tải hơn, cọc phía kia nhận ít hơn. Bài này tìm tải của từng cọc để kiểm tra với sức kháng ở bài 2, 3.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu giả thiết bệ cứng và công thức phân phối tải lên cọc đứng.</li><li>Tính $P_i$ của từng cọc từ $N$, $M_x$, $M_y$ và tọa độ cọc.</li><li>Tìm cọc chịu nén lớn nhất và kiểm tra có cọc bị nhổ không.</li><li>Chọn sơ bộ số cọc cho một bệ.</li></ul>
+</div>
+
+<h2>1. Khởi động</h2>
+<p>Hai người cùng khiêng một tấm ván, người ở phía trước chịu nhiều trọng lượng hơn khi tấm ván nghiêng. Bệ cọc cũng vậy: khi trụ bị gió đẩy ngang hoặc hoạt tải lệch về một phía, hàng cọc phía đó nhận thêm tải, hàng cọc phía bên kia bớt đi, thậm chí có thể bị kéo lên.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<figure class="hinh-video" style="margin:1.2em 0;text-align:center"><img src="../assets/img/video/ch10_so_do_coc.jpg" alt="Sơ đồ bố trí cọc trong bảng tính: lưới cọc, hệ trục x–y và tọa độ từng cọc" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hình. Sơ đồ bố trí cọc trong bảng tính: lưới cọc, hệ trục x–y và tọa độ từng cọc <i>(ảnh chụp từ video bài giảng)</i></figcaption></figure>
+<div class="box dinh-nghia">
+<div class="box-title">Giả thiết bệ cứng</div>
+<p>Coi <b>bệ cứng</b> <span class="en">(rigid cap)</span>: bệ không biến dạng, chỉ chuyển vị cứng; các cọc đứng, giống hệt nhau và làm việc đàn hồi tuyến tính theo phương dọc trục. Khi đó phản lực đầu cọc phân bố theo mặt phẳng: tăng tuyến tính theo khoảng cách tới trục.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Phản lực đầu cọc</div>
+<p>Chọn gốc tọa độ tại tâm bệ (tim thân trụ), trục $x$ theo ngang cầu, trục $y$ theo dọc cầu. Tải ở đáy bệ gồm lực dọc $N$ (hướng xuống), mô men $M_x$ quanh trục $x$ (do lực dọc cầu: hãm xe, lệch tải dọc) và mô men $M_y$ quanh trục $y$ (do lực ngang cầu: gió, lệch tải ngang). Với nhóm cọc đối xứng:
+$$P_i = \frac{N}{n} + \frac{M_x\,y_i}{\sum y^2} + \frac{M_y\,x_i}{\sum x^2},$$
+trong đó $(x_i, y_i)$ là tọa độ cọc thứ $i$ so với tâm nhóm, $n$ là số cọc. Quy ước dấu: $P_i > 0$ là cọc chịu nén.</p>
+</div>
+<p>Nếu nhóm cọc không đối xứng, $N$ không đi qua tâm nhóm, nên giải ba phương trình cân bằng $\sum P_i = N$, $\sum P_i x_i = M_y$, $\sum P_i y_i = M_x$ để tìm mặt phẳng phản lực $P = a + bx + cy$. Minh họa bên dưới giải đúng hệ này nên cho phép kéo từng cọc đi chỗ khác.</p>
+<ul>
+<li><b>Tổ hợp tải:</b> kiểm tra ở trạng thái giới hạn cường độ, so $P_{max}$ với sức kháng tính toán $Q_R$ của cọc (đã nhân hệ số $\varphi$). Ở trạng thái sử dụng kiểm tra cọc không bị nhổ khi cần.</li>
+<li><b>Cọc chịu nhổ:</b> nếu $P_{min} < 0$, cọc chịu kéo; cần kiểm tra sức kháng nhổ và thép dọc cọc chịu kéo.</li>
+<li><b>Tải ngang:</b> lực ngang $H$ ở đáy bệ chia đều cho các cọc đứng: $H_i = H/n$. Tải ngang làm xuất hiện mô men uốn ở đầu cọc, kiểm toán ở bài 5.</li>
+<li>Trọng lượng bệ và đất đắp trên bệ phải cộng vào $N$.</li>
+</ul>
+<p>Số liệu tải của cầu ví dụ tại đáy bệ (tổ hợp Cường độ I, tính từ kết quả thân trụ, số liệu minh họa): $N = 15\,900$ kN (gồm tĩnh tải kết cấu nhịp và lớp phủ, thân trụ, xà mũ, bệ và hoạt tải), $M_x = 2400$ kN·m (hãm xe và lệch tải dọc cầu), $M_y = 4500$ kN·m (gió ngang và hoạt tải lệch tâm).</p>
+
+<h2>3. Khám phá: kéo vị trí cọc, nhập tải</h2>
+<div data-widget="ch10_be_coc"  data-title="Phản lực đầu cọc của bệ trụ" data-try="mặc định là 8 cọc của cầu ví dụ (4 × 2, s = 3 m). Đổi My về 0 để thấy hai hàng cọc ngang cầu bằng nhau; tăng My lên 12 000 kN·m để thấy cọc bên trái bị nhổ (màu tím); kéo một cọc ra ngoài và quan sát sự lệch tâm."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tính tổng bình phương</div>
+<p>Bệ có 8 cọc xếp 4 cột × 2 hàng, $s_x = s_y = 3{,}0$ m (tọa độ $x = \pm 1{,}5;\ \pm 4{,}5$ và $y = \pm 1{,}5$). Tính $\sum x^2$, $\sum y^2$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi cột $x$ có 2 cọc: $\sum x^2 = 2\,(2\cdot 1{,}5^2 + 2\cdot 4{,}5^2) = 2\,(4{,}5 + 40{,}5) = 90$ m². Cả 8 cọc có $|y| = 1{,}5$: $\sum y^2 = 8\cdot 1{,}5^2 = 18$ m².</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Cọc chịu tải lớn nhất và nhỏ nhất</div>
+<p>Với $N = 15\,900$ kN, $M_x = 2400$ kN·m, $M_y = 4500$ kN·m, tính $P_{max}$ và $P_{min}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N/n = 15\,900/8 = 1987{,}5$ kN. Thành phần do $M_x$ ở hàng $y = 1{,}5$: $2400\cdot 1{,}5/18 = 200$ kN. Thành phần do $M_y$ ở cột ngoài $x = 4{,}5$: $4500\cdot 4{,}5/90 = 225$ kN.</p>
+<p>$P_{max} = 1987{,}5 + 200 + 225 = 2412{,}5$ kN (cọc góc, cùng dấu với cả hai mô men). $P_{min} = 1987{,}5 - 200 - 225 = 1562{,}5$ kN, vẫn là nén. So với $Q_R = 3225$ kN (bài 3): $Q_R/P_{max} = 1{,}34$, đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lưới 3 × 3</div>
+<p>Cùng tải trên nhưng dùng 9 cọc xếp 3 × 3 với $s = 3{,}0$ m. Tính $P_{max}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sum x^2 = \sum y^2 = 6\cdot 3^2 = 54$ m². $N/n = 1766{,}7$ kN. $P_{max} = 1766{,}7 + 4500\cdot 3/54 + 2400\cdot 3/54 = 2150{,}0$ kN, nhỏ hơn phương án 8 cọc nhưng tốn thêm một cọc và bệ rộng hơn theo phương dọc cầu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cọc bị nhổ</div>
+<p>Bệ 4 cọc ở $(\pm 1{,}5;\ \pm 1{,}5)$ m, $N = 3000$ kN, $M_x = 0$, $M_y = 6000$ kN·m. Có cọc nào bị nhổ không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sum x^2 = 4\cdot 1{,}5^2 = 9$ m². $P = 3000/4 \pm 6000\cdot 1{,}5/9 = 750 \pm 1000$. Hai cọc bên trái có $P_{min} = -250$ kN $< 0$: bị nhổ. Hai cọc bên phải $P_{max} = 1750$ kN. Cần tăng khoảng cách cọc, tăng số cọc hoặc kiểm tra sức kháng nhổ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Chọn sơ bộ số cọc</div>
+<p>Tổng lực dọc $N = 15\,900$ kN, $Q_R = 3225$ kN. Số cọc tối thiểu theo lực dọc là bao nhiêu? Vì sao cầu ví dụ chọn 8 cọc?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n \ge N/Q_R = 15\,900/3225 = 4{,}93$, lấy 5 cọc. Nhưng bệ còn chịu mô men và cần khoảng cách $\ge 2{,}5D$ nên chọn 8 cọc để mỗi cọc còn dự trữ cho mô men ($P_{max} = 2413$ kN, bằng khoảng 75 % $Q_R$) và để thi công hợp lý.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$M_x$ gắn với $y_i$ và $\sum y^2$; $M_y$ gắn với $x_i$ và $\sum x^2$. Nhầm hai trục là lỗi rất hay gặp.</li><li>Tọa độ cọc tính từ <b>tâm nhóm cọc</b> (trọng tâm), không phải từ mép bệ.</li><li>Phải tìm tổ hợp làm $P_{max}$ lớn nhất và tổ hợp làm $P_{min}$ nhỏ nhất; hai tổ hợp này thường khác nhau.</li><li>Công thức trên chỉ đúng cho cọc đứng và bệ cứng. Cọc xiên hoặc bệ mềm cần phần mềm móng cọc không gian.</li><li>Trọng lượng bệ làm tăng $N$ nhưng thường có lợi cho cọc chịu nhổ; chọn hệ số tải trọng tương ứng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công thức $P_i = N/n + M_xy_i/\sum y^2 + M_yx_i/\sum x^2$ đúng với giả thiết nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Bệ mềm, cọc xiên</label>
+<label><input type="radio" name="q1" value="b"> Bệ cứng, cọc đứng, làm việc đàn hồi</label>
+<label><input type="radio" name="q1" value="c"> Cọc chịu ma sát thuần</label>
+<label><input type="radio" name="q1" value="d"> Chỉ có tải ngang</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giả thiết bệ cứng và cọc đứng đàn hồi tuyến tính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cọc chịu nén lớn nhất nằm ở:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Gần trục nhất</label>
+<label><input type="radio" name="q2" value="b"> Cọc xa trục nhất về phía mô men làm tăng tải</label>
+<label><input type="radio" name="q2" value="c"> Cọc ở giữa bệ</label>
+<label><input type="radio" name="q2" value="d"> Cọc nằm sâu nhất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mô men làm tăng tải cho cọc xa trục ở phía chịu nén.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1800" data-tol="0.5">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bệ 12 cọc chịu $N = 21\,600$ kN. Tải trung bình $N/n$ của mỗi cọc (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$21\,600/12 = 1800$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Bệ 6 cọc ($2$ hàng $\times$ $3$ cột) có $x = -2;\,0;\,2$ m. Tính $\sum x^2$ (m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot(4 + 0 + 4) = 16$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1150" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Bệ 6 cọc như trên chịu $N = 6000$ kN, $M_y = 1200$ kN·m, $M_x = 0$. Tính $P_{max}$ (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1000 + 1200\cdot 2/16 = 1150$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="850" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cũng bài toán trên, tính $P_{min}$ (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1000 - 150 = 850$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2150" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Phương án 3 × 3 cọc ($s = 3$ m) của cầu ví dụ có $P_{max}$ bằng bao nhiêu kN (làm tròn)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1766{,}7 + 250 + 133{,}3 = 2150$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Một cọc có $P_{min} < 0$ nghĩa là:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Cọc chịu nén ít</label>
+<label><input type="radio" name="q8" value="b"> Cọc chịu nhổ, cần kiểm tra sức kháng nhổ</label>
+<label><input type="radio" name="q8" value="c"> Cọc không làm việc</label>
+<label><input type="radio" name="q8" value="d"> Có thể bỏ cọc đó</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$P < 0$ là lực kéo (nhổ).</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bệ cứng, cọc đứng: $P_i = N/n + M_xy_i/\sum y^2 + M_yx_i/\sum x^2$.</li><li>Bệ không đối xứng: giải ba phương trình cân bằng để tìm mặt phẳng phản lực.</li><li>Cầu ví dụ: 8 cọc, $P_{max} = 2412{,}5$ kN, $P_{min} = 1562{,}5$ kN, không có cọc bị nhổ.</li><li>Kiểm tra $P_{max} \le Q_R$ và, nếu có, $P_{min}$ với sức kháng nhổ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
