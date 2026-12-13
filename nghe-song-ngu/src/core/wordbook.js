@@ -275,3 +275,98 @@ export function isSaved(keys, word) {
   if (keys.has(key)) return true;
   return dictionaryCandidates(key).some((c) => keys.has(wordKey(c)));
 }
+
+
+// ---- saved phrases (2+ words) highlighted across several transcript words (from SubSongNgu) ----
+const PHRASE_WORD = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
+// Dictionary placeholders: "pull someone's leg" matches "pull my leg", "put something off" matches "put it off".
+const ANY_POSSESSIVE = new Set(["one's", "someone's", "somebody's", "sb's", "something's"]);
+const POSSESSIVES = new Set(["my", "your", "his", "her", "its", "our", "their", "one's"]);
+const ANY_WORDS = new Set(["someone", "somebody", "something", "sb", "sth"]);
+const REFLEXIVES = new Set(["myself", "yourself", "himself", "herself", "itself", "ourselves", "yourselves", "themselves", "oneself"]);
+const MAX_GAP_WORDS = 3;
+
+function phraseWords(text) {
+  return (wordKey(text).match(PHRASE_WORD) || []).map((w) => w.replace(/’/g, "'"));
+}
+
+function isPlaceholder(word) {
+  return ANY_POSSESSIVE.has(word) || ANY_WORDS.has(word) || word === "oneself";
+}
+
+/**
+ * Saved entries with 2+ words, as word lists ready for matching: [{ text, words }].
+ * Placeholders at the edges are dropped ("something like that" keeps "like that").
+ */
+export function savedPhrases(list) {
+  const out = [];
+  const seen = new Set();
+  for (const e of list || []) {
+    for (const text of [e.word, e.headword]) {
+      let words = phraseWords(text);
+      while (words.length && isPlaceholder(words[0])) words = words.slice(1);
+      while (words.length && isPlaceholder(words[words.length - 1])) words = words.slice(0, -1);
+      if (words.filter((w) => !isPlaceholder(w)).length < 2) continue;
+      const key = words.join(" ");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ text: clean(e.word), words: words });
+    }
+  }
+  // Longer phrases first, so they win where phrases overlap.
+  return out.sort((a, b) => b.words.length - a.words.length);
+}
+
+/** A transcript word (lowercased) matches a phrase word, also through inflections (pulls/pulled -> pull). */
+function sameWord(phraseWord, word) {
+  if (phraseWord === word) return true;
+  if (phraseWord === "oneself") return REFLEXIVES.has(word);
+  return dictionaryCandidates(word).includes(phraseWord);
+}
+
+/** Length of the match of phrase words[p..] at line words[i..], or -1. */
+function matchAt(pw, p, words, i) {
+  if (p === pw.length) return 0;
+  const want = pw[p];
+  if (ANY_POSSESSIVE.has(want)) {
+    if (i < words.length && (POSSESSIVES.has(words[i]) || /'s$/.test(words[i]))) {
+      const rest = matchAt(pw, p + 1, words, i + 1);
+      if (rest >= 0) return 1 + rest;
+    }
+    return -1;
+  }
+  if (ANY_WORDS.has(want)) {
+    for (let n = 1; n <= MAX_GAP_WORDS && i + n <= words.length; n++) {
+      const rest = matchAt(pw, p + 1, words, i + n);
+      if (rest >= 0) return n + rest;
+    }
+    return -1;
+  }
+  if (i >= words.length || !sameWord(want, words[i])) return -1;
+  const rest = matchAt(pw, p + 1, words, i + 1);
+  return rest < 0 ? -1 : 1 + rest;
+}
+
+/**
+ * Where saved phrases occur in a line, given its words in order.
+ * Returns non-overlapping [{ start, end, text }] (word indexes, end exclusive), sorted by start.
+ */
+export function findSavedPhrases(phrases, lineWords) {
+  if (!phrases || !phrases.length || !lineWords || lineWords.length < 2) return [];
+  const words = lineWords.map((w) => wordKey(w));
+  const taken = new Array(words.length).fill(false);
+  const found = [];
+  for (const phrase of phrases) {
+    for (let i = 0; i < words.length; i++) {
+      const len = matchAt(phrase.words, 0, words, i);
+      if (len < 2) continue;
+      let free = true;
+      for (let k = i; k < i + len; k++) if (taken[k]) free = false;
+      if (!free) continue;
+      for (let k = i; k < i + len; k++) taken[k] = true;
+      found.push({ start: i, end: i + len, text: phrase.text });
+      i += len - 1;
+    }
+  }
+  return found.sort((a, b) => a.start - b.start);
+}

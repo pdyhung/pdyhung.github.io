@@ -5,7 +5,7 @@ import { openLookup, closeLookup, isLookupOpen, selectedTextIn } from "./lookup-
 import { tokenize } from "../core/words.js";
 import { findCueIndex, findWordIndex } from "../core/timeline.js";
 import { targetIndex, actionForKey, isTypingTarget, toggledMode, stepSpeed, SPEEDS } from "../core/practice.js";
-import { clock, savedKeys, isSaved, fold } from "../core/wordbook.js";
+import { clock, savedKeys, isSaved, fold, savedPhrases, findSavedPhrases } from "../core/wordbook.js";
 import { STATUS, langLabel, asrProgress, editSentenceText, mergeWithNext, splitSentence, setSentenceStart, setSentenceEnd, setHidden, History } from "../core/project.js";
 import { toSrt, toVtt, toLrc, toTxt, toProjectJson } from "../core/subtitle-io.js";
 import { getSettings, setSettings, onConfigChange, getRepo } from "../app/services.js";
@@ -35,6 +35,13 @@ export async function renderPlayer(root, id, startMs) {
   let hoverPaused = false;
   let playRangeEnd = null;
   let wordbookKeys = new Set();
+  let savedPhraseList = []; // saved entries of 2+ words, highlighted in the stage and the transcript
+
+  async function loadSaved() {
+    const list = await repo.loadWordbook();
+    wordbookKeys = savedKeys(list);
+    savedPhraseList = savedPhrases(list);
+  }
   let lastPositionSave = 0;
   const history = new History(50);
   const cleanups = [];
@@ -192,24 +199,47 @@ export async function renderPlayer(root, id, startMs) {
     startTranslation(session, { force: true, aroundMs: audio.currentTime * 1000 });
   }
 
-  /** Word spans for a line. timed: words with times (karaoke). clickable: English words open the card. */
+  /** Word spans for a line. timed: words with times (karaoke). clickable: English words open the card.
+   * Saved phrases (2+ words) get one continuous highlight over their words and the gaps between them. */
   function lineNodes(sentence, timed, clickable) {
     const frag = document.createDocumentFragment();
     const words = timed && sentence.words && sentence.words.length ? sentence.words : null;
     const parts = words ? words : [{ text: sentence.text }];
+    if (!words && !clickable) return document.createTextNode(sentence.text);
+    const tokens = parts.map((w) => tokenize(w.text));
+    const found = clickable && savedPhraseList.length ? findSavedPhrases(savedPhraseList, tokens.flat().filter((t) => t.word).map((t) => t.text)) : [];
+    let wordIndex = -1;
+    let k = 0; // next / current phrase in found
+    const inPhrase = () => found[k] && wordIndex >= found[k].start; // between two words of the current phrase
+    const markPhrase = (el, first, last) => {
+      el.classList.add("nsn-phrase");
+      if (first) el.classList.add("nsn-ph-start");
+      if (last) el.classList.add("nsn-ph-end");
+      el.title = "Cụm đã lưu: " + found[k].text;
+    };
+    const putText = (holder, text) => {
+      if (!inPhrase()) return holder.append(text);
+      const gap = h("span", { text: text });
+      markPhrase(gap, false, false);
+      holder.append(gap);
+    };
     parts.forEach((w, i) => {
-      if (i) frag.append(" ");
+      if (i) putText(frag, " ");
       const holder = words ? h("span.nsn-k", { dataset: { i: String(i) } }) : frag;
-      for (const t of tokenize(w.text)) {
+      for (const t of tokens[i]) {
+        if (t.word) wordIndex++;
         if (t.word && clickable) {
           const span = h("span.nsn-w", { text: t.text, dataset: { w: t.text, i: words ? String(i) : "" } });
-          if (isSaved(wordbookKeys, t.text)) span.classList.add("nsn-saved");
+          const phrase = found[k] && wordIndex >= found[k].start ? found[k] : null;
+          if (phrase) markPhrase(span, wordIndex === phrase.start, wordIndex === phrase.end - 1);
+          else if (isSaved(wordbookKeys, t.text)) span.classList.add("nsn-saved");
           holder.append(span);
-        } else holder.append(t.text);
+          if (phrase && wordIndex === phrase.end - 1) k++;
+        } else if (t.word) holder.append(t.text);
+        else putText(holder, t.text);
       }
       if (words) frag.append(holder);
     });
-    if (!words && !clickable) return document.createTextNode(sentence.text);
     return frag;
   }
 
@@ -693,7 +723,7 @@ export async function renderPlayer(root, id, startMs) {
   search.addEventListener("input", () => renderList());
 
   async function refreshSaved() {
-    wordbookKeys = savedKeys(await repo.loadWordbook());
+    await loadSaved();
     renderStage();
     renderList();
   }
@@ -846,10 +876,10 @@ export async function renderPlayer(root, id, startMs) {
   cleanups.push(offCfg);
 
   // ---------------------------------------------------------------- start
-  wordbookKeys = savedKeys(await repo.loadWordbook());
+  await loadSaved();
   cleanups.push(repo.onChange(async (what) => {
     if (what === "wordbook") {
-      wordbookKeys = savedKeys(await repo.loadWordbook());
+      await loadSaved();
       renderStage();
       renderList();
     }
