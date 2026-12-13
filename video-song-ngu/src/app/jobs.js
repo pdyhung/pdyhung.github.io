@@ -2,6 +2,7 @@
  * Work keeps running while the user moves around the app (same tab). Results are saved after every piece,
  * so closing the tab loses at most one piece: the library offers "Tiếp tục". */
 import { decodeToMono16k, computePeaks, sliceMs, ASR_RATE } from "../core/audio.js";
+import { decodeBlobStreaming, UnsupportedMedia } from "../core/audio-stream.js";
 import { frameRms, speechRegions, planWindows, speechCoverage } from "../core/vad.js";
 import { encodeWav } from "../core/wav.js";
 import { buildSentences, tokensFromChunks } from "../core/segment.js";
@@ -101,8 +102,9 @@ export async function prepareAudio(session) {
   if (!blob) throw new Error("Không còn file video của bài này. Hãy nhập lại file.");
   let decoded;
   try {
-    decoded = await decodeToMono16k(await blob.arrayBuffer());
+    decoded = await decodeStored(blob, session);
   } catch (err) {
+    if (err.aborted || err.tooBig) throw err;
     throw new Error("Trình duyệt không đọc được tiếng của video này (" + (err.message || "lỗi giải mã") + "). Video có thể không có tiếng, hoặc dùng định dạng âm thanh trình duyệt không hỗ trợ — thử chuyển sang MP4 (H.264 + AAC) rồi nhập lại, hoặc nhập file phụ đề có sẵn.");
   }
   const rms = frameRms(decoded.samples, ASR_RATE, FRAME_MS);
@@ -119,6 +121,29 @@ export async function prepareAudio(session) {
     }, { now: true, what: "audio" });
   }
   return data;
+}
+
+/**
+ * Video files can be several GB: read them in pieces and decode only the audio track (WebCodecs).
+ * The old way (whole file in memory + decodeAudioData) crashed the tab with "Out of Memory" on long videos,
+ * so it is only a fallback for small files in formats the streaming decoder doesn't handle.
+ */
+const WHOLE_DECODE_MAX_BYTES = 200 * 1024 * 1024;
+
+async function decodeStored(blob, session) {
+  const report = (f) => {
+    if (session.job && session.job.kind === "asr") setProgress(session, { phase: "Đang tách tiếng từ video: " + Math.round(f * 100) + "%…" });
+  };
+  try {
+    return await decodeBlobStreaming(blob, { onProgress: report, durationMs: session.project.durationMs, signal: session.job && session.job.controller ? session.job.controller.signal : null });
+  } catch (err) {
+    if (err.aborted) throw err;
+    console.warn("Streaming audio decode failed, trying the whole-file decoder:", err);
+    if (blob.size > WHOLE_DECODE_MAX_BYTES) {
+      throw Object.assign(new Error("Không tách được tiếng của video này theo từng phần (" + err.message + "), và file quá lớn (" + Math.round(blob.size / 1048576) + " MB) để giải mã cả một lần mà không làm treo trình duyệt. Hãy chuyển video sang MP4 (H.264 + AAC) hoặc WebM (Opus) rồi nhập lại, hoặc nhập file phụ đề có sẵn."), { tooBig: true });
+    }
+    return decodeToMono16k(await blob.arrayBuffer());
+  }
 }
 
 export function releaseAudio(id) {

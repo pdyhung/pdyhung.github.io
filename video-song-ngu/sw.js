@@ -1,6 +1,6 @@
 /* Offline support: same-origin files are fetched from the network first (always fresh), cached copies are used
  * when offline. Dictionary shards and vendored libraries are cache-first (they rarely change). */
-const CACHE = "vsn-v2";
+const CACHE = "vsn-v3";
 
 /* Static hosts such as GitHub Pages can't send COOP/COEP headers. Adding them here makes the page
  * cross-origin isolated (multi-threaded WASM for on-device recognition) after the first reload. */
