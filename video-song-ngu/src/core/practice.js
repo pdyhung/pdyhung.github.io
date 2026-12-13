@@ -48,6 +48,7 @@ const KEY_ACTIONS = {
   l: "toggleLoop",
   f: "fullscreen",
   m: "toggleMute",
+  u: "subPlace",
   arrowleft: "back5",
   arrowright: "forward5",
   "[": "slower",

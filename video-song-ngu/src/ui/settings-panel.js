@@ -82,6 +82,14 @@ function displaySection() {
     posLabel.textContent = pos.value + "%";
     setSettings({ subBottom: Number(pos.value) });
   });
+  const place = h(
+    "select.nsn-select",
+    { "aria-label": "Chỗ đặt phụ đề" },
+    h("option", { value: "over" }, "Đè lên hình video"),
+    h("option", { value: "below" }, "Dải riêng dưới video (không che hình)")
+  );
+  place.value = s.subPlace;
+  place.addEventListener("change", () => setSettings({ subPlace: place.value }));
   const c1 = h("input", { type: "color", value: s.originalColor });
   const c2 = h("input", { type: "color", value: s.translatedColor });
   c1.addEventListener("input", () => setSettings({ originalColor: c1.value }));
@@ -94,6 +102,7 @@ function displaySection() {
     h("label.nsn-field", null, h("span", null, "Cỡ chữ phụ đề: ", sizeLabel), size),
     h("div.nsn-row-2", null, field("Màu dòng gốc", c1), field("Màu dòng dịch", c2)),
     h("label.nsn-field", null, h("span", null, "Độ đậm nền phụ đề: ", bgLabel), bg),
+    field("Chỗ đặt phụ đề", place),
     h("label.nsn-field", null, h("span", null, "Vị trí phụ đề (cách đáy video): ", posLabel), pos, h("span.nsn-muted.nsn-small-text", { text: "Hoặc kéo nút ⠿ bên trái phụ đề trên video." })),
     check("Tô sáng từng từ đang nói (karaoke)", s.karaoke, (v) => setSettings({ karaoke: v })),
     check("Tạm dừng khi rê chuột vào phụ đề", s.pauseOnHover, (v) => setSettings({ pauseOnHover: v })),

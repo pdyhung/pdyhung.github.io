@@ -11,6 +11,7 @@ export const DEFAULTS = Object.freeze({
   pauseOnHover: true, // pause while the mouse is over the subtitle stage
   autoPause: false, // pause at the end of every sentence (key Q)
   showTranscript: true, // bilingual sentence list next to the player
+  subPlace: "over", // "over" = drawn over the picture | "below" = in its own strip under the video (never covers it)
   subBottom: 8, // subtitle position over the video: % of the video height from the bottom (drag ⠿ to change)
   subBg: 0.6, // opacity of the dark box behind the subtitle lines (0 = none)
   speed: 1,
@@ -24,6 +25,7 @@ const MODES = ["both", "original", "translated", "cover"];
 const ASR_SOURCES = ["groq", "local"];
 const QUALITIES = ["fast", "balanced", "best"];
 const TRANSLATE_SOURCES = ["auto", "ai", "browser", "google"];
+const SUB_PLACES = ["over", "below"];
 const COLOR = /^#[0-9a-f]{6}$/i;
 
 function clamp(n, min, max, fallback) {
@@ -45,6 +47,7 @@ export function normalizeSettings(input) {
     pauseOnHover: bool("pauseOnHover"),
     autoPause: bool("autoPause"),
     showTranscript: bool("showTranscript"),
+    subPlace: SUB_PLACES.includes(raw.subPlace) ? raw.subPlace : d.subPlace,
     subBottom: Math.round(clamp(raw.subBottom, 0, 85, d.subBottom)),
     subBg: Math.round(clamp(raw.subBg, 0, 1, d.subBg) * 100) / 100,
     speed: clamp(raw.speed, 0.5, 2, d.speed),

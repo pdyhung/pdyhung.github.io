@@ -94,6 +94,7 @@ export async function renderPlayer(root, id, startMs) {
   const autoBtn = h("button.nsn-btn.nsn-toggle", { type: "button", title: "Tự dừng cuối mỗi câu (Q)" }, "⏸ Dừng cuối câu");
   const abBtn = h("button.nsn-btn.nsn-toggle", { type: "button", title: "Lặp đoạn A–B: bấm lần 1 đặt A, lần 2 đặt B, lần 3 bỏ" }, "A–B");
   const trBtn = h("button.nsn-btn.nsn-toggle", { type: "button", title: "Ẩn/hiện dòng dịch (V)" }, "Dòng dịch");
+  const placeBtn = h("button.nsn-btn.nsn-toggle", { type: "button", title: "Đưa phụ đề xuống dải riêng dưới video để không che hình / chữ trong video (U)" }, "⬇ Phụ đề dưới");
   const volume = h("input.nsn-range", { type: "range", min: 0, max: 1, step: 0.05, value: settings.volume, title: "Âm lượng", "aria-label": "Âm lượng" });
   const controls = h(
     "div.nsn-controls",
@@ -108,13 +109,14 @@ export async function renderPlayer(root, id, startMs) {
     autoBtn,
     abBtn,
     trBtn,
+    placeBtn,
     h("span.nsn-vol", null, muteBtn, volume),
     fsBtn
   );
   const canvas = h("canvas.nsn-wave", { "aria-label": "Dạng sóng âm — bấm để tua" });
   const waveTip = h("div.nsn-wave-tip", { hidden: true });
   const wave = h("div.nsn-wave-box", null, canvas, waveTip);
-  const hints = h("div.nsn-hints", { text: "Phím tắt: Space phát/dừng · A câu trước · D câu sau · S nghe lại · Q dừng cuối câu · L lặp câu · V ẩn/hiện dịch · F toàn màn hình · M tắt tiếng · ←/→ 5 giây · [ ] tốc độ · Bấm vào từ trên phụ đề để tra nghĩa, bôi đen để dịch cụm, kéo ⠿ để dời phụ đề." });
+  const hints = h("div.nsn-hints", { text: "Phím tắt: Space phát/dừng · A câu trước · D câu sau · S nghe lại · Q dừng cuối câu · L lặp câu · V ẩn/hiện dịch · F toàn màn hình · M tắt tiếng · U phụ đề trên/dưới video · ←/→ 5 giây · [ ] tốc độ · Bấm vào từ trên phụ đề để tra nghĩa, bôi đen để dịch cụm, kéo ⠿ để dời phụ đề." });
   const search = h("input.nsn-input.nsn-search", { type: "search", placeholder: "Tìm trong transcript…", "aria-label": "Tìm trong transcript" });
   const trStatus = h("div.nsn-tr-status");
   const list = h("div.nsn-list", { tabindex: -1 });
@@ -138,7 +140,13 @@ export async function renderPlayer(root, id, startMs) {
     stage.style.setProperty("--nsn-tr", settings.translatedColor);
     stage.dataset.mode = settings.mode;
     stage.style.setProperty("--vsn-bg", settings.subBg);
-    stage.style.bottom = settings.subBottom + "%";
+    const below = settings.subPlace === "below";
+    if (below && stage.parentNode !== left) left.insertBefore(stage, controls);
+    if (!below && stage.parentNode !== videoBox) videoBox.append(stage);
+    stage.classList.toggle("vsn-below", below);
+    left.classList.toggle("vsn-has-below", below);
+    stage.style.bottom = below ? "" : settings.subBottom + "%";
+    placeBtn.classList.toggle("nsn-on", below);
     list.dataset.mode = settings.mode;
     stage.classList.toggle("nsn-no-karaoke", !settings.karaoke);
     transcript.hidden = !settings.showTranscript;
@@ -582,6 +590,11 @@ export async function renderPlayer(root, id, startMs) {
       case "toggleMute":
         media.muted = !media.muted;
         break;
+      case "subPlace":
+        settings = setSettings({ subPlace: settings.subPlace === "below" ? "over" : "below" });
+        applySettings();
+        toast(settings.subPlace === "below" ? "Phụ đề ở dưới video (U để đổi)" : "Phụ đề đè lên hình (U để đổi)", { ms: 1500 });
+        break;
     }
   }
 
@@ -620,6 +633,7 @@ export async function renderPlayer(root, id, startMs) {
     else if (left.requestFullscreen) left.requestFullscreen().catch((err) => toast("Không bật được toàn màn hình: " + err.message, { kind: "error" }));
   }
   fsBtn.addEventListener("click", toggleFullscreen);
+  placeBtn.addEventListener("click", () => act("subPlace"));
   const onFullscreen = () => {
     const on = document.fullscreenElement === left;
     left.classList.toggle("vsn-fs", on);
