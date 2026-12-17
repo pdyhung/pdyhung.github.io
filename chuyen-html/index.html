@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Chuyển Word, PDF sang HTML</title>
+<meta name="claude:search" content="Công cụ chuyển file Word (.docx) hoặc PDF thành trang web HTML đọc được trên trình duyệt. Kéo thả file, xem trước có mục lục, sửa trực tiếp, rồi tải trang HTML hoặc sao chép mã. Chạy hoàn toàn trong trình duyệt, tông xanh ngọc. Còn gọi là docx to html, pdf to html converter.">
+<meta name="theme-color" content="#0f8f86">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<style id="read-css"></style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./"><img src="icon.svg" alt="" width="28" height="28"><span>Chuyen<b>HTML</b></span></a>
+  <span class="spacer"></span>
+  <a class="home" href="../">← Trang chủ</a>
+</header>
+<main>
+  <div class="hero">
+    <h1>Biến file Word, PDF thành trang web đọc được</h1>
+    <p>Chọn một file, xem ngay bản đọc trên trình duyệt có mục lục, sửa chỗ cần sửa, rồi tải về file HTML. Mọi việc chạy trên máy bạn, file không gửi đi đâu.</p>
+  </div>
+
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file Word hoặc PDF">
+    <div class="icon" aria-hidden="true"><span class="w">DOCX</span><span class="p">PDF</span><span class="h">HTML</span></div>
+    <div class="title">Kéo thả file Word hoặc PDF vào đây, hoặc bấm để chọn</div>
+    <div class="muted">Nhận .docx, .pdf và .txt. File .doc cũ hãy lưu lại thành .docx trước.</div>
+    <input type="file" id="file" accept=".docx,.pdf,.txt,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+  </div>
+  <div class="sample">Chưa có file trong tay? <button class="link" id="sample-docx" type="button">Thử với file Word mẫu</button> · <button class="link" id="sample-pdf" type="button">Thử với PDF mẫu</button></div>
+
+  <div class="opts" role="group" aria-label="Cách chuyển PDF">
+    <span>PDF:</span>
+    <label><input type="radio" name="pdfmode" id="mode-text" value="text" checked> Dàn lại thành chữ</label>
+    <label><input type="radio" name="pdfmode" id="mode-pages" value="pages"> Giữ nguyên từng trang (ảnh)</label>
+    <label><input type="checkbox" id="pdf-images" checked> Lấy hình trong PDF</label>
+  </div>
+
+  <div class="banner" id="banner" hidden><span id="banner-text"></span><progress id="banner-progress" max="1"></progress></div>
+
+  <section class="result" id="result" hidden>
+    <div class="bar">
+      <label class="name"><span>Tiêu đề trang</span><input type="text" id="doc-title" autocomplete="off"></label>
+      <button class="btn" id="btn-edit" type="button" aria-pressed="false">✏️ Sửa trực tiếp</button>
+      <button class="btn primary" id="btn-save" type="button">⬇ Tải trang HTML</button>
+      <button class="btn" id="btn-save-frag" type="button">⬇ Chỉ phần nội dung</button>
+      <button class="btn" id="btn-copy" type="button">📋 Sao chép HTML</button>
+      <button class="btn" id="btn-code" type="button">&lt;/&gt; Xem mã</button>
+      <button class="btn" id="btn-print" type="button">🖨 In</button>
+    </div>
+    <div class="meta" id="meta"></div>
+    <ul class="notes" id="notes"></ul>
+    <div class="view" id="view">
+      <nav class="toc" id="toc" aria-label="Mục lục"></nav>
+      <div class="paper">
+        <p class="editing-hint" id="edit-hint" hidden>Đang sửa: bấm vào chữ để sửa, xóa đoạn thừa. Bấm “Xong” khi sửa xong, mục lục sẽ cập nhật.</p>
+        <article class="doc" id="doc"></article>
+      </div>
+    </div>
+  </section>
+
+  <div class="help" id="help">
+    <section>
+      <h2>Giữ lại được gì</h2>
+      <ul>
+        <li>Word: tiêu đề các cấp, đoạn, in đậm, nghiêng, danh sách, bảng, hình, liên kết, chú thích cuối trang, công thức toán.</li>
+        <li>PDF: chữ được dàn lại thành đoạn, tiêu đề theo cỡ chữ và chữ đậm, gạch đầu dòng, hình ảnh, bảng đơn giản.</li>
+        <li>Trang tải về là một file duy nhất (ảnh nằm sẵn bên trong), có mục lục, chế độ tối, đổi cỡ chữ.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Chưa làm được</h2>
+      <ul>
+        <li>Màu chữ, căn lề, phông chữ, đầu trang và chân trang của Word không được giữ.</li>
+        <li>PDF: bảng phức tạp, chữ chia nhiều cột, hình vẽ dạng nét (không phải ảnh) có thể lệch. Khi đó chọn “Giữ nguyên từng trang”.</li>
+        <li>PDF quét (chỉ có ảnh) chưa nhận dạng được chữ; app tự chuyển sang giữ nguyên từng trang.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Dùng cho sách trên web</h2>
+      <ul>
+        <li>“Tải trang HTML”: một trang hoàn chỉnh, mở bằng trình duyệt nào cũng đọc được.</li>
+        <li>“Chỉ phần nội dung”: đoạn &lt;article&gt; để dán vào một chương sách có sẵn khung.</li>
+        <li>Dùng “Sửa trực tiếp” để sửa lỗi dàn trang trước khi tải về.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<dialog id="code-dialog">
+  <header><h2>Mã HTML</h2><button class="btn" id="code-copy" type="button">📋 Sao chép</button><button class="btn" id="code-close" type="button">Đóng</button></header>
+  <textarea id="code" readonly spellcheck="false" aria-label="Mã HTML"></textarea>
+</dialog>
+
+<script type="module" src="src/app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
