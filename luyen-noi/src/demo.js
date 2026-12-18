@@ -61,7 +61,8 @@
     fluencyVi: "(Minh hoạ) Tốc độ ổn, có vài chỗ ngừng dài trước từ khó và dùng 'um/uh' khá nhiều. Thử dùng cụm câu giờ như 'Let me think…' thay cho 'um'.",
     improved: "Sure. I'm a structural engineer, so most of my work involves designing bridges and steel structures. Recently I've also been doing lifting calculations for heavy equipment, which I find really interesting because every lift is a bit different.",
     phrases: [{ en: "most of my work involves…", vi: "phần lớn công việc của tôi là…" }, { en: "on a tight deadline", vi: "gấp rút về thời hạn" }, { en: "I find it really interesting because…", vi: "tôi thấy nó rất thú vị vì…" }],
-    nextVi: "Lần sau, kiểm tra động từ sau chủ ngữ số ít (he/she/it/the site) khi nói."
+    nextVi: "Lần sau, kiểm tra động từ sau chủ ngữ số ít (he/she/it/the site) khi nói.",
+    nextBandVi: "(Minh hoạ) Câu này ở khoảng band 6 vì ý rõ nhưng ngữ pháp còn sai cơ bản và từ còn đơn giản. Hãy nói đúng thì quá khứ khi kể chuyện và thay 'very + tính từ' bằng 1–2 collocation."
   };
 
   function report(count) {
@@ -84,7 +85,8 @@
         { en: "meet a tight deadline", vi: "kịp thời hạn gấp", example: "We had to meet a tight deadline for the drawings." },
         { en: "be responsible for", vi: "chịu trách nhiệm", example: "I was responsible for the construction stage analysis." },
         { en: "hands-on experience", vi: "kinh nghiệm thực tế", example: "The project gave me a lot of hands-on experience." }
-      ]
+      ],
+      nextBandVi: "(Minh hoạ) Ngữ pháp 5.5 đang kéo điểm chung xuống. Hãy sửa lỗi chia động từ và thì quá khứ cho đến khi gần như không còn, và nói Part 2 đủ 2 phút mà không ngừng dài."
     };
   }
 
@@ -119,7 +121,8 @@
       stressVi: "(Minh hoạ) Nhấn vào các từ mang nghĩa (danh từ, động từ chính), đọc nhẹ the/a/of/to.",
       linkingVi: "(Minh hoạ) Nối phụ âm cuối với nguyên âm đầu từ sau, ví dụ: work_on_it → /wɜː.kɒ.nɪt/.",
       intonationVi: "(Minh hoạ) Ngắt hơi sau cụm chủ ngữ: … / …, xuống giọng ở cuối câu kể.",
-      tipVi: "(Minh hoạ) Nghe chậm một lần, nói theo từng cụm, rồi nói cả câu cùng lúc với mẫu."
+      tipVi: "(Minh hoạ) Nghe chậm một lần, nói theo từng cụm, rồi nói cả câu cùng lúc với mẫu.",
+      band: off.length ? { p: 5.5, fc: 6 } : { p: 6.5, fc: 6.5 }
     };
   }
 
@@ -131,7 +134,8 @@
       priorities: [
         { titleVi: "Âm cuối", howVi: "Mỗi câu, gạch chân từ có âm cuối -s/-t/-d và đọc rõ trước khi nói cả câu.", example: "structures, worked, project" },
         { titleVi: "Ngắt theo cụm nghĩa", howVi: "Đánh dấu / ở chỗ mẫu ngắt hơi, nói từng cụm rồi mới nói liền.", example: "In my opinion, / teamwork is successful / when everyone understands their role." }
-      ]
+      ],
+      nextBandVi: "(Minh hoạ) Bật rõ âm cuối ở mọi câu và nhấn đúng trọng âm từ nhiều âm tiết (structural, analysis)."
     };
   }
 

@@ -35,3 +35,4 @@ Lấy key miễn phí: Gemini ở https://aistudio.google.com/apikey, Groq ở h
 - `src/ui.js`, `src/settings.js`, `src/app.js` — giao diện
 
 Band là ước lượng của AI để luyện tập, không thay cho giám khảo thật.
+- **Bạn đang ở đâu:** mọi phần chấm (từng câu, cả bài, shadowing) hiện band trên thang IELTS so với mục tiêu, mô tả band đó nghĩa là gì và cần làm gì để lên nửa band tiếp theo. Trang chủ và Lịch sử có thẻ ước lượng trình độ hiện tại từ 8 lần luyện có chấm gần nhất.

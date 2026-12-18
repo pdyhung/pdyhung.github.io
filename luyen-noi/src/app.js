@@ -333,6 +333,62 @@
     return h("span.ln-band" + cls, { title: label || "" }, label ? h("small", { text: label + " " }) : null, LN.bandText(v));
   }
 
+  function gapText(v) {
+    var t = LN.band(svc.getSettings().targetBand) || 7;
+    return v >= t ? " · đạt mục tiêu " + LN.bandText(t) + " ✓" : " · mục tiêu " + LN.bandText(t) + " · còn " + (t - v).toFixed(1);
+  }
+
+  /** Where a band sits on the IELTS scale, against the target, with what it takes to reach the next half band. */
+  function levelBox(v, target, o) {
+    o = o || {};
+    v = LN.band(v);
+    target = LN.band(target) || 7;
+    if (!v) return null;
+    var lv = LN.bandLevel(v);
+    var next = LN.nextStep(v, target);
+    var reached = v >= target;
+    var lo = 3, hi = 9;
+    function pos(x) { return Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)) + "%"; }
+    var ticks = [];
+    for (var i = lo; i <= hi; i++) ticks.push(h("span", { style: { left: pos(i) }, text: String(i) }));
+    var nextLv = LN.bandLevel(Math.ceil(next));
+    return h("div.ln-level" + (o.compact ? ".ln-level-compact" : ""), null,
+      o.noHead ? null : h("div.ln-level-head", null,
+        h("span", { text: (o.label || "Bạn đang ở") + " " }),
+        bandChip(v),
+        h("b.ln-level-name", { text: " " + lv.nameVi }),
+        h("span.ln-muted", { text: reached ? " · đạt mục tiêu " + LN.bandText(target) + " ✓" : " · mục tiêu " + LN.bandText(target) + " · còn " + (target - v).toFixed(1) })),
+      h("div.ln-ladder", { role: "img", "aria-label": "Band " + LN.bandText(v) + " trên thang 9, mục tiêu " + LN.bandText(target) },
+        h("div.ln-ladder-track", null,
+          h("div.ln-ladder-fill" + (reached ? ".ln-fill-good" : ""), { style: { width: pos(v) } }),
+          h("div.ln-ladder-target", { style: { left: pos(target) }, title: "Mục tiêu " + LN.bandText(target) }, h("small", { text: "🎯 " + LN.bandText(target) })),
+          h("div.ln-ladder-dot", { style: { left: pos(v) }, title: "Bạn: " + LN.bandText(v) })),
+        h("div.ln-ladder-ticks", null, ticks)),
+      o.compact ? null : h("p.ln-small", null, h("b", { text: "Band " + Math.floor(v) + " (" + lv.nameVi + "): " }), lv.descVi),
+      o.nextVi ? h("p.ln-level-next", null, h("b", { text: "Để lên " + LN.bandText(next) + ": " }), o.nextVi)
+        : (!o.compact && Math.floor(next) > Math.floor(v) ? h("p.ln-level-next.ln-small", null, h("b", { text: "Band " + Math.floor(next) + " cần: " }), nextLv.descVi) : null));
+  }
+
+  /** "Where am I": level from the newest graded sessions (demo sessions only when there is nothing else). */
+  function whereAmI(all) {
+    var s = svc.getSettings();
+    var real = all.filter(function (x) { return !x.demo; });
+    var sum = LN.levelSummary(real.length ? real : all, s.targetBand);
+    var card = h("section.ln-card.ln-where", null, h("h2", { text: "📍 Bạn đang ở đâu" }));
+    if (!sum || !sum.overall) {
+      card.appendChild(h("p", null, "Chưa có điểm nào. ", h("a", { href: "#thi-thu" }, "Thi thử một bài"), " hoặc ", h("a", { href: "#luyen-cau" }, "luyện vài câu"), " để app ước lượng bạn đang ở band mấy so với mục tiêu " + LN.bandText(s.targetBand) + "."));
+      return card;
+    }
+    var w = sum.weakest;
+    card.appendChild(levelBox(sum.overall, s.targetBand, {
+      label: "Trình độ hiện tại ≈",
+      nextVi: w ? "Tiêu chí thấp nhất là " + sum.weakestVi + " (" + LN.bandText(sum.crit[w]) + "). Band chung là trung bình 4 tiêu chí, nên kéo tiêu chí này lên trước là cách nhanh nhất." : ""
+    }));
+    card.appendChild(h("div.ln-row.ln-wrap", null, ["fc", "lr", "gra", "p"].map(function (k) { return sum.crit[k] ? bandChip(sum.crit[k], LN.CRIT_VI[k]) : null; })));
+    card.appendChild(h("p.ln-small.ln-muted", { text: "Tính từ " + sum.sessions + " lần luyện có chấm gần nhất (bài thi thử và trò chuyện tính nặng gấp 3 câu luyện lẻ; shadowing chỉ tính Phát âm và Trôi chảy). Đây là ước lượng của AI, không phải điểm thi thật" + (sum.demo ? "; có " + sum.demo + " lần minh hoạ, điểm mẫu" : "") + "." }));
+    return card;
+  }
+
   function metricChips(m, typed) {
     if (typed) return h("div.ln-chips", null, h("span.ln-chip", { text: "⌨ câu gõ, không đo độ trôi chảy" }));
     if (!m) return null;
@@ -368,10 +424,11 @@
     var b = fb.band || {};
     return h("div.ln-feedback", null,
       h("div.ln-row.ln-wrap", null,
-        h("span.ln-overall", null, h("small", { text: "Câu này ≈ " }), LN.bandText(b.overall)),
+        h("span.ln-overall", null, h("small", { text: "Câu này ≈ " }), LN.bandText(b.overall), b.overall ? h("small", { text: " " + LN.bandLevel(b.overall).nameVi + gapText(b.overall) }) : null),
         bandChip(b.fc, "FC"), bandChip(b.lr, "LR"), bandChip(b.gra, "GRA"), bandChip(b.p, "P"),
         h("span.ln-spacer"),
         fb.by ? h("span.ln-muted.ln-small", { text: (fb.by === "demo" ? "minh hoạ" : fb.by) + (fb.heard ? " · đã nghe giọng" : "") }) : null),
+      levelBox(b.overall, svc.getSettings().targetBand, { noHead: true, nextVi: fb.nextBandVi }),
       fb.summaryVi ? h("p", { text: fb.summaryVi }) : null,
       list("👍 Điểm tốt", fb.strengths, function (s) { return s; }),
       list("✏️ Ngữ pháp", fb.grammar, function (g) { return [h("s.ln-wrong", { text: g.wrong }), " → ", h("b.ln-right", { text: g.right }), g.whyVi ? h("span.ln-muted", { text: " — " + g.whyVi }) : null]; }),
@@ -419,6 +476,7 @@
             h("button.ln-btn.ln-small", { type: "button", onclick: function () { LN.settingsPanel.open(); } }, "⚙ Cài đặt"))),
         h("div.ln-hero-art", { "aria-hidden": "true" }, waveArt())),
       demoBanner(),
+      whereAmI(svc.getHistory()),
       h("div.ln-modes", null, modes.map(function (m) {
         return h("a.ln-mode", { href: m.hash }, h("div.ln-mode-icon", { text: m.icon }), h("h2", { text: m.title }), h("p", { text: m.text }), h("span.ln-muted.ln-small", { text: m.time }));
       })),
@@ -467,6 +525,7 @@
       put(view, h("div.ln-empty", null, "Chưa có lần luyện nào. ", h("a", { href: "#" }, "Bắt đầu")));
       return;
     }
+    put(view, whereAmI(all));
     var tests = all.filter(function (s) { return s.report && s.report.overall; });
     if (tests.length >= 2) {
       var pts = tests.slice(0, 12).reverse();
@@ -762,6 +821,7 @@
               h("div.ln-crit-track", null, h("div.ln-crit-fill" + (v >= target ? ".ln-fill-good" : ""), { style: { width: (v / 9) * 100 + "%" } }), h("div.ln-crit-target", { style: { left: (target / 9) * 100 + "%" }, title: "Mục tiêu" })),
               bandChip(v));
           }))),
+        h("div.ln-card", null, h("h3", { text: "Bài này ở đâu trên thang IELTS" }), levelBox(r.overall, target, { noHead: true, nextVi: r.nextBandVi })),
         r.summaryVi ? h("p.ln-summary", { text: r.summaryVi }) : null,
         r.total ? h("div.ln-card", null, h("h3", { text: "Số đo từ bản ghi" }), h("div.ln-chips", null,
           h("span.ln-chip", { text: "Nói tổng " + LN.fmtTime(r.total.speechSec || r.total.durationSec) }),
@@ -1035,10 +1095,17 @@
     return el;
   }
 
+  function shadowMean(a, b) {
+    var v = [a, b].filter(function (x) { return x > 0; });
+    return v.length ? Math.round(v.reduce(function (x, y) { return x + y; }, 0) / v.length * 2) / 2 : 0;
+  }
+
   function shadowFbView(fb) {
     var rows = [["Trọng âm", fb.stressVi], ["Nối âm", fb.linkingVi], ["Ngữ điệu, nhịp", fb.intonationVi]].filter(function (x) { return x[1]; });
     return h("div.ln-card.ln-shadow-fb", null,
       h("h3", { text: "Nhận xét câu này" }),
+      fb.band && (fb.band.p || fb.band.fc) ? h("div.ln-row.ln-wrap", null, h("span", { text: "Câu này ≈ " }), fb.band.p ? bandChip(fb.band.p, "Phát âm") : null, fb.band.fc ? bandChip(fb.band.fc, "Trôi chảy") : null) : null,
+      fb.band && (fb.band.p || fb.band.fc) ? levelBox(shadowMean(fb.band.p, fb.band.fc), svc.getSettings().targetBand, { compact: true, noHead: true }) : null,
       fb.summaryVi ? h("p", { text: fb.summaryVi }) : null,
       fb.sounds.length ? h("ul.ln-sounds", null, fb.sounds.map(function (x) {
         return h("li", null, h("b.ln-en", { text: x.word }), x.ipa ? h("span.ln-muted", { text: " " + x.ipa }) : null, x.issueVi ? h("div", { text: x.issueVi }) : null, x.fixVi ? h("div.ln-small", null, h("b", { text: "Sửa: " }), x.fixVi) : null);
@@ -1054,6 +1121,7 @@
       h("div.ln-row.ln-wrap.ln-center", null,
         h("div.ln-crit-mini", null, h("small", { text: "Phát âm" }), bandChip(r.p.band)),
         h("div.ln-crit-mini", null, h("small", { text: "Trôi chảy (nhịp, ngắt hơi)" }), bandChip(r.fc.band))),
+      levelBox(shadowMean(r.p.band, r.fc.band), svc.getSettings().targetBand, { label: "Phát âm và nhịp nói ở", nextVi: r.nextBandVi }),
       r.summaryVi ? h("p.ln-summary", { text: r.summaryVi }) : null,
       r.p.commentVi ? h("p", null, h("b", { text: "Phát âm (" + LN.bandText(r.p.band) + "): " }), r.p.commentVi) : null,
       r.fc.commentVi ? h("p", null, h("b", { text: "Trôi chảy (" + LN.bandText(r.fc.band) + "): " }), r.fc.commentVi) : null,

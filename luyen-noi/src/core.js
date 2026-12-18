@@ -131,6 +131,69 @@
     return v ? (v % 1 ? v.toFixed(1) : v.toFixed(1)) : "–";
   }
 
+  // ------------------------------------------------------------------ where am I on the IELTS scale
+  /** Short Vietnamese summary of what an IELTS Speaking band means (paraphrased from the public band descriptors). */
+  var BAND_LEVELS = [
+    { b: 9, nameVi: "Thành thạo", descVi: "Nói tự nhiên như người bản ngữ có học: trôi chảy, chính xác, dùng từ tinh tế, phát âm dễ hiểu tuyệt đối." },
+    { b: 8, nameVi: "Rất tốt", descVi: "Trôi chảy, hiếm khi ngập ngừng; từ vựng phong phú và chính xác; phần lớn câu không lỗi; phát âm dễ hiểu suốt bài." },
+    { b: 7, nameVi: "Tốt", descVi: "Nói dài không mấy khó khăn, nối ý linh hoạt; dùng được collocation và từ ít phổ biến; nhiều câu không lỗi; phát âm dễ hiểu dù còn giọng." },
+    { b: 6, nameVi: "Khá", descVi: "Sẵn sàng nói dài nhưng đôi khi mất mạch, lặp từ hoặc ngập ngừng; đủ từ cho chủ đề quen; có câu phức nhưng còn lỗi; nhìn chung dễ hiểu." },
+    { b: 5, nameVi: "Trung bình", descVi: "Nói được nhưng chậm, lặp, hay tự sửa; chủ yếu câu đơn, câu phức thường sai; một số từ phát âm sai làm người nghe khó hiểu." },
+    { b: 4, nameVi: "Hạn chế", descVi: "Trả lời ngắn, ngừng nhiều; chỉ dùng từ quen thuộc; lỗi ngữ pháp thường xuyên; người nghe phải cố mới hiểu." },
+    { b: 0, nameVi: "Mới bắt đầu", descVi: "Chỉ nói được từ rời hoặc câu học thuộc." }
+  ];
+  function bandLevel(v) {
+    var n = band(v);
+    for (var i = 0; i < BAND_LEVELS.length; i++) if (n >= BAND_LEVELS[i].b) return BAND_LEVELS[i];
+    return BAND_LEVELS[BAND_LEVELS.length - 1];
+  }
+  /** The next half band to aim for: the target if still below it, otherwise half a band above. */
+  function nextStep(v, target) {
+    var n = band(v), t = band(target) || 7;
+    if (!n) return t;
+    return Math.min(9, n + 0.5);
+  }
+
+  var CRIT_VI = { fc: "Trôi chảy & mạch lạc", lr: "Từ vựng", gra: "Ngữ pháp", p: "Phát âm" };
+
+  /**
+   * Current level from saved sessions (newest first). Full test and conversation reports count 3x,
+   * single practice answers 1x, shadowing sets 1x for P and FC only. Uses the 8 newest graded sessions.
+   */
+  function levelSummary(history, target) {
+    var acc = { fc: [0, 0], lr: [0, 0], gra: [0, 0], p: [0, 0] };
+    var used = 0, demo = 0, last = 0;
+    function add(k, v, w) { v = band(v); if (v) { acc[k][0] += v * w; acc[k][1] += w; } }
+    (history || []).some(function (s) {
+      if (!s) return false;
+      var had = false;
+      if (s.report && s.report.overall) {
+        ["fc", "lr", "gra", "p"].forEach(function (k) { add(k, s.report[k] && s.report[k].band, 3); });
+        had = true;
+      } else if (s.shadowReport) {
+        add("p", s.shadowReport.p && s.shadowReport.p.band, 1);
+        add("fc", s.shadowReport.fc && s.shadowReport.fc.band, 1);
+        had = !!(band(s.shadowReport.p && s.shadowReport.p.band) || band(s.shadowReport.fc && s.shadowReport.fc.band));
+      } else {
+        (s.turns || []).forEach(function (t) {
+          var b = t && t.feedback && t.feedback.band;
+          if (!b || !b.overall) return;
+          ["fc", "lr", "gra", "p"].forEach(function (k) { add(k, b[k], t.typed && (k === "fc" || k === "p") ? 0 : 1); });
+          had = true;
+        });
+      }
+      if (had) { used++; if (s.demo) demo++; if (!last) last = s.started || 0; }
+      return used >= 8;
+    });
+    if (!used) return null;
+    var crit = {};
+    Object.keys(acc).forEach(function (k) { crit[k] = acc[k][1] ? Math.round(acc[k][0] / acc[k][1] * 2) / 2 : 0; });
+    var overall = overallBand(crit);
+    var t = band(target) || 7;
+    var weakest = Object.keys(crit).filter(function (k) { return crit[k]; }).sort(function (a, b) { return crit[a] - crit[b]; })[0] || "";
+    return { overall: overall, crit: crit, sessions: used, demo: demo, last: last, target: t, gap: overall ? Math.max(0, t - overall) : t, weakest: weakest, weakestVi: CRIT_VI[weakest] || "" };
+  }
+
   // ------------------------------------------------------------------ speaking metrics
   var FILLER_RE = /^(u+m+|u+h+m*|e+r+m*|a+h+|h+m+|m+h*m+|uhm|eh)$/i;
   var STOP = "a an the and or but so to of in on at for with is are was were be been am i you he she it we they my your our their this that there as by from not do does did have has had will would can could".split(" ");
@@ -368,7 +431,8 @@
       ' "fluencyVi": "nhận xét độ trôi chảy dựa trên số liệu đo (tốc độ, ngừng, từ đệm) và cách nối ý",',
       ' "improved": "the SAME ideas rewritten as a natural band ' + bandText(Math.min(9, (band(o.target) || 7) + 1)) + ' spoken answer (Part 1: 3-5 sentences; Part 2: ~200-250 words; Part 3: 5-7 sentences)",',
       ' "phrases": [{"en": "useful phrase from the improved answer", "vi": "nghĩa"}],   // 3-6',
-      ' "nextVi": "một việc cụ thể nên luyện ở lần trả lời tiếp theo"',
+      ' "nextVi": "một việc cụ thể nên luyện ở lần trả lời tiếp theo",',
+      ' "nextBandVi": "2-3 câu: câu trả lời này đang ở band mấy và vì sao; cụ thể cần thay đổi gì để lên nửa band tiếp theo (hướng tới mục tiêu ' + bandText(band(o.target) || 7) + ')"',
       "}",
       "Remove the // comments. Quote his exact words in \"wrong\" and \"used\"."
     ];
@@ -388,7 +452,8 @@
       fluencyVi: str(obj.fluencyVi, 600),
       improved: str(obj.improved, 3000),
       phrases: arr(obj.phrases, 8).map(function (p) { return { en: str(p && p.en, 160), vi: str(p && p.vi, 200) }; }).filter(function (p) { return p.en; }),
-      nextVi: str(obj.nextVi, 400)
+      nextVi: str(obj.nextVi, 400),
+      nextBandVi: str(obj.nextBandVi, 700)
     };
     fb.band.overall = overallBand(fb.band);
     return fb.summaryVi || fb.improved || fb.band.overall ? fb : null;
@@ -428,7 +493,8 @@
       ' "strengths": ["..."],',
       ' "priorities": [{"titleVi": "việc cần sửa", "howVi": "cách luyện cụ thể", "example": "ví dụ tiếng Anh: câu của bạn → câu tốt hơn"}],   // 3 items, most important first',
       ' "perAnswer": [{"i": 1, "noteVi": "1 câu nhận xét ngắn cho câu trả lời #1"}],   // one per answer',
-      ' "vocab": [{"en": "word or collocation worth learning for these topics", "vi": "nghĩa", "example": "example sentence"}]   // 6-10',
+      ' "vocab": [{"en": "word or collocation worth learning for these topics", "vi": "nghĩa", "example": "example sentence"}],   // 6-10',
+      ' "nextBandVi": "2-3 câu: điều gì đang giữ bạn ở band hiện tại, và 2 thay đổi cụ thể nhất để lên nửa band tiếp theo"',
       "}",
       "Bands 1-9, half bands allowed. Remove the // comments."
     );
@@ -447,7 +513,8 @@
       strengths: arr(obj.strengths, 8).map(function (s) { return str(s, 400); }).filter(Boolean),
       priorities: arr(obj.priorities, 5).map(function (p) { return { titleVi: str(p && p.titleVi, 200), howVi: str(p && p.howVi, 600), example: str(p && p.example, 400) }; }).filter(function (p) { return p.titleVi; }),
       perAnswer: {},
-      vocab: arr(obj.vocab, 12).map(function (v) { return { en: str(v && v.en, 120), vi: str(v && v.vi, 200), example: str(v && v.example, 300) }; }).filter(function (v) { return v.en; })
+      vocab: arr(obj.vocab, 12).map(function (v) { return { en: str(v && v.en, 120), vi: str(v && v.vi, 200), example: str(v && v.example, 300) }; }).filter(function (v) { return v.en; }),
+      nextBandVi: str(obj.nextBandVi, 800)
     };
     arr(obj.perAnswer, 60).forEach(function (a) {
       var i = Math.round(Number(a && a.i));
@@ -885,6 +952,7 @@
       "",
       "Return JSON:",
       "{",
+      ' "band": {"p": n, "fc": n},   // rough IELTS estimate (1-9, half bands) for Pronunciation and delivery fluency in THIS sentence only; shadowing is easier than free speech, so be strict',
       ' "summaryVi": "1-2 câu: câu này nói tốt chỗ nào, vấn đề lớn nhất là gì",',
       ' "sounds": [{"word": "word from the model sentence", "ipa": "IPA of the correct pronunciation", "issueVi": "bạn đang đọc sai thế nào", "fixVi": "cách sửa cụ thể (khẩu hình, lưỡi, âm cuối…)"}],   // max 4, most important first',
       ' "stressVi": "trọng âm từ và nhấn câu: từ nào cần nhấn trong câu này", ',
@@ -907,6 +975,8 @@
       intonationVi: str(obj.intonationVi, 400),
       tipVi: str(obj.tipVi, 300)
     };
+    var b = obj.band || {};
+    fb.band = { p: band(b.p), fc: band(b.fc) };
     return fb.summaryVi || fb.sounds.length || fb.tipVi ? fb : null;
   }
 
@@ -935,7 +1005,8 @@
       ' "p": {"band": n, "commentVi": "2-3 câu về phát âm: âm nào hay sai, trọng âm, ngữ điệu"},',
       ' "fc": {"band": n, "commentVi": "2-3 câu về nhịp, tốc độ, ngắt hơi, độ liền mạch"},',
       ' "summaryVi": "1-2 câu tổng kết, nói rõ đây là ước lượng từ bài nói theo",',
-      ' "priorities": [{"titleVi": "việc nên luyện", "howVi": "cách luyện cụ thể", "example": "English example from this set"}]   // 2-3',
+      ' "priorities": [{"titleVi": "việc nên luyện", "howVi": "cách luyện cụ thể", "example": "English example from this set"}],   // 2-3',
+      ' "nextBandVi": "1-2 câu: cần sửa gì về phát âm và nhịp để lên nửa band tiếp theo"',
       "}",
       "Bands are 1-9, half bands allowed. Remove the // comments."
     );
@@ -949,7 +1020,8 @@
       p: crit(obj.p),
       fc: crit(obj.fc),
       summaryVi: str(obj.summaryVi, 600),
-      priorities: arr(obj.priorities, 4).map(function (x) { return { titleVi: str(x && x.titleVi, 160), howVi: str(x && x.howVi, 400), example: str(x && x.example, 300) }; }).filter(function (x) { return x.titleVi; })
+      priorities: arr(obj.priorities, 4).map(function (x) { return { titleVi: str(x && x.titleVi, 160), howVi: str(x && x.howVi, 400), example: str(x && x.example, 300) }; }).filter(function (x) { return x.titleVi; }),
+      nextBandVi: str(obj.nextBandVi, 600)
     };
     return r.p.band || r.fc.band ? r : null;
   }
@@ -957,7 +1029,7 @@
   var api = {
     SETTINGS_KEY: SETTINGS_KEY, DEFAULTS: DEFAULTS, GEMINI_VOICES: GEMINI_VOICES, GROQ_VOICES: GROQ_VOICES,
     normalizeSettings: normalizeSettings, activeBrain: activeBrain, keysFromNgheSongNgu: keysFromNgheSongNgu,
-    overallBand: overallBand, band: band, bandText: bandText,
+    overallBand: overallBand, band: band, bandText: bandText, bandLevel: bandLevel, nextStep: nextStep, levelSummary: levelSummary, CRIT_VI: CRIT_VI, BAND_LEVELS: BAND_LEVELS,
     speakingMetrics: speakingMetrics, totalMetrics: totalMetrics, metricsForPrompt: metricsForPrompt, unclearSegments: unclearSegments,
     extractJson: extractJson,
     SYS_EXAMINER: SYS_EXAMINER, SYS_COACH: SYS_COACH, SYS_PARTNER: SYS_PARTNER, WHISPER_PROMPT: WHISPER_PROMPT,
