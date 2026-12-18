@@ -58,7 +58,8 @@
       return { part: o.part, question: q, bullets: Array.isArray(r.obj.bullets) ? r.obj.bullets.map(function (b) { return LN.str(b, 200); }).filter(Boolean).slice(0, 5) : null, topic: o.topic || "" };
     },
     /** Feedback on one answer; turn: {part, question, answer, metrics, unclear, typed, rec} */
-    feedback: async function (turn) {
+    feedback: async function (turn, ctl) {
+      ctl = ctl || {};
       if (isDemo()) return Object.assign(LN.normalizeFeedback(LN.demo.feedback()), { by: "demo" });
       var s = svc.getSettings();
       var wantAudio = s.sendAudio && LN.activeBrain(s) === "gemini" && turn.rec && turn.rec.blob && !turn.typed;
@@ -66,11 +67,11 @@
       var o = { part: turn.part, question: turn.question, answer: turn.answer, metrics: turn.metrics, unclear: turn.unclear, typed: turn.typed, target: s.targetBand, hasAudio: !!audio };
       var r;
       try {
-        r = await svc.chatJson("score", LN.SYS_COACH, LN.answerFeedbackPrompt(o), { audio: audio, maxTokens: 6000 });
+        r = await svc.chatJson("score", LN.SYS_COACH, LN.answerFeedbackPrompt(o), { audio: audio, maxTokens: 6000, signal: ctl.signal, onStatus: ctl.onStatus });
       } catch (err) {
         if (!err.audioRefused) throw err;
         audio = [await svc.audioPart(turn.rec, "Recording of the answer:", true)];
-        r = await svc.chatJson("score", LN.SYS_COACH, LN.answerFeedbackPrompt(o), { audio: audio, maxTokens: 6000 });
+        r = await svc.chatJson("score", LN.SYS_COACH, LN.answerFeedbackPrompt(o), { audio: audio, maxTokens: 6000, signal: ctl.signal, onStatus: ctl.onStatus });
       }
       if (audio && !r.heardAudio) {
         o.hasAudio = false; // answered by Groq after Gemini failed: the prompt already says audio is missing
@@ -107,7 +108,8 @@
       return Object.assign(rep, { by: r.provider + " · " + r.model, heard: r.heardAudio, total: total });
     },
     /** Feedback on one shadowed sentence; o: {ref, said, align, spoken, modelSec, measured, rec} */
-    shadowFeedback: async function (o) {
+    shadowFeedback: async function (o, ctl) {
+      ctl = ctl || {};
       if (isDemo()) { await new Promise(function (r) { setTimeout(r, 500); }); return Object.assign(LN.normalizeShadowFeedback(LN.demo.shadowFeedback(o.ref, o.align)), { by: "demo" }); }
       var s = svc.getSettings();
       var wantAudio = s.sendAudio && LN.activeBrain(s) === "gemini" && o.rec && o.rec.blob;
@@ -115,18 +117,19 @@
       var p = Object.assign({}, o, { target: s.targetBand, hasAudio: !!audio });
       var r;
       try {
-        r = await svc.chatJson("score", LN.SYS_COACH, LN.shadowFeedbackPrompt(p), { audio: audio, maxTokens: 3000 });
+        r = await svc.chatJson("fast", LN.SYS_COACH, LN.shadowFeedbackPrompt(p), { audio: audio, maxTokens: 3000, signal: ctl.signal, onStatus: ctl.onStatus });
       } catch (err) {
         if (!err.audioRefused) throw err;
         audio = [await svc.audioPart(o.rec, "Recording of the learner repeating the model sentence:", true)];
-        r = await svc.chatJson("score", LN.SYS_COACH, LN.shadowFeedbackPrompt(p), { audio: audio, maxTokens: 3000 });
+        r = await svc.chatJson("fast", LN.SYS_COACH, LN.shadowFeedbackPrompt(p), { audio: audio, maxTokens: 3000, signal: ctl.signal, onStatus: ctl.onStatus });
       }
       var fb = LN.normalizeShadowFeedback(r.obj);
       if (!fb) throw new Error("AI trả lời không đúng mẫu. Thử lại.");
       return Object.assign(fb, { by: r.provider + " · " + r.model, heard: r.heardAudio });
     },
     /** Pronunciation and fluency band estimate for a shadowing set; items: best attempt per sentence. */
-    shadowReport: async function (title, items) {
+    shadowReport: async function (title, items, ctl) {
+      ctl = ctl || {};
       if (isDemo()) { await new Promise(function (r) { setTimeout(r, 700); }); return Object.assign(LN.normalizeShadowReport(LN.demo.shadowReport()), { by: "demo" }); }
       var s = svc.getSettings();
       var list = items.map(function (t) { return { ref: t.ref, said: t.said, score: t.score, spoken: t.spoken, modelSec: t.modelSec, align: t.align }; });
@@ -148,13 +151,13 @@
       var o = { title: title, items: list, target: s.targetBand, hasAudio: audio.parts.length > 0, audioNote: audio.parts.length ? "Recordings attached for sentences " + audio.which.join(", ") + "." : "" };
       var r;
       try {
-        r = await svc.chatJson("score", LN.SYS_COACH, LN.shadowReportPrompt(o), { audio: audio.parts.length ? audio.parts : null, maxTokens: 4000, timeout: 120000 });
+        r = await svc.chatJson("score", LN.SYS_COACH, LN.shadowReportPrompt(o), { audio: audio.parts.length ? audio.parts : null, maxTokens: 4000, signal: ctl.signal, onStatus: ctl.onStatus });
       } catch (err) {
         if (!err.audioRefused) throw err;
         audio = await collect(true);
         o.hasAudio = audio.parts.length > 0;
         o.audioNote = audio.parts.length ? "Recordings attached for sentences " + audio.which.join(", ") + "." : "";
-        r = await svc.chatJson("score", LN.SYS_COACH, LN.shadowReportPrompt(o), { audio: audio.parts.length ? audio.parts : null, maxTokens: 4000, timeout: 120000 });
+        r = await svc.chatJson("score", LN.SYS_COACH, LN.shadowReportPrompt(o), { audio: audio.parts.length ? audio.parts : null, maxTokens: 4000, signal: ctl.signal, onStatus: ctl.onStatus });
       }
       var rep = LN.normalizeShadowReport(r.obj);
       if (!rep) throw new Error("AI trả lời không đúng mẫu. Thử lại.");
@@ -787,16 +790,19 @@
       var btn = t.feedback || !t.answer ? null : h("button.ln-btn.ln-small", { type: "button" }, "🔍 Nhận xét chi tiết");
       if (btn) btn.addEventListener("click", async function () {
         btn.disabled = true;
-        btn.textContent = "Đang nhận xét…";
+        var w = waitBox("Đang nhận xét…");
+        put(clear(fbBox), w.el);
         try {
-          t.feedback = await ai.feedback(t);
+          t.feedback = await ai.feedback(t, w.opt);
           btn.remove();
-          put(fbBox, feedbackCard(t.feedback));
+          put(clear(fbBox), feedbackCard(t.feedback));
           svc.saveSession(session);
         } catch (err) {
           btn.disabled = false;
-          btn.textContent = "🔍 Nhận xét chi tiết";
+          clear(fbBox);
           toast(errMsg(err), "error");
+        } finally {
+          w.done();
         }
       });
       var note = r && r.perAnswer && r.perAnswer[i + 1];
@@ -931,9 +937,10 @@
         try {
           if (!turn.typed) await transcribeInto(turn, n - 1);
           if (!turn.answer) throw new Error("Không nghe thấy gì trong bản ghi. Kiểm tra micro rồi thử lại.");
-          put(clear(body), ipaFill(h("p.ln-ans"), turn.answer), metricChips(turn.metrics, turn.typed), audioEl(turn.rec), h("div.ln-thinking", null, h("span.ln-spin"), "Đang nhận xét…"));
-          turn.feedback = await ai.feedback(turn);
-          body.lastChild.remove();
+          var w = waitBox("Đang nhận xét…");
+          put(clear(body), ipaFill(h("p.ln-ans"), turn.answer), metricChips(turn.metrics, turn.typed), audioEl(turn.rec), w.el);
+          try { turn.feedback = await ai.feedback(turn, w.opt); } finally { w.done(); }
+          w.el.remove();
           var prev = session.turns[session.turns.length - 2];
           if (prev && prev.feedback && prev.feedback.band.overall && turn.feedback.band.overall) {
             var diff = turn.feedback.band.overall - prev.feedback.band.overall;
@@ -983,6 +990,25 @@
       });
     });
     return out;
+  }
+
+  /** Spinner with elapsed seconds, the model being asked and a Stop button. */
+  function waitBox(label) {
+    var ctrl = new AbortController();
+    var secs = h("span.ln-muted.ln-small", { text: "" });
+    var model = h("span.ln-muted.ln-small", { text: "" });
+    var t0 = Date.now();
+    var timer = setInterval(function () {
+      if (!el.isConnected && Date.now() - t0 > 2000) { clearInterval(timer); return; }
+      secs.textContent = Math.round((Date.now() - t0) / 1000) + " giây";
+    }, 1000);
+    var el = h("div.ln-thinking.ln-wait", null, h("span.ln-spin"), h("span", { text: label }), secs, model,
+      h("button.ln-btn.ln-small", { type: "button", onclick: function () { ctrl.abort(); } }, "Dừng"));
+    return {
+      el: el,
+      opt: { signal: ctrl.signal, onStatus: function (t) { model.textContent = "· " + t; } },
+      done: function () { clearInterval(timer); }
+    };
   }
 
   /** Show text in el, then IPA under each word (ruby) once it is known. Returns el. */
@@ -1184,9 +1210,10 @@
           fbBtn.addEventListener("click", async function () {
             fbBtn.disabled = true;
             clear(fbBox);
-            put(fbBox, h("div.ln-thinking", null, h("span.ln-spin"), "AI đang nghe và nhận xét…"));
+            var w = waitBox("AI đang nghe và nhận xét…");
+            put(fbBox, w.el);
             try {
-              var fb = await ai.shadowFeedback(item);
+              var fb = await ai.shadowFeedback(item, w.opt);
               clear(fbBox);
               put(fbBox, shadowFbView(fb));
               fbBtn.textContent = "🔍 Nhận xét lại";
@@ -1194,6 +1221,7 @@
               clear(fbBox);
               put(fbBox, h("p.ln-error", { text: "⚠ " + errMsg(err) }));
             } finally {
+              w.done();
               fbBtn.disabled = false;
             }
           });
@@ -1255,15 +1283,18 @@
         var key = got.map(function (x) { return x.score + ":" + x.said; }).join("|");
         clear(repBox);
         if (key === graded && session.shadowReport) { put(repBox, shadowReportView(session.shadowReport)); return; }
-        put(repBox, h("div.ln-thinking", null, h("span.ln-spin"), "AI đang chấm band Phát âm và Trôi chảy…"));
+        var w = waitBox("AI đang chấm band Phát âm và Trôi chảy…");
+        put(repBox, w.el);
         try {
-          var rep = await ai.shadowReport(set.title, got);
+          var rep = await ai.shadowReport(set.title, got, w.opt);
+          w.done();
           graded = key;
           session.shadowReport = rep;
           svc.saveSession(session);
           clear(repBox);
           put(repBox, shadowReportView(rep));
         } catch (err) {
+          w.done();
           clear(repBox);
           put(repBox, h("p.ln-error", { text: "⚠ Chưa chấm được band: " + errMsg(err) }), h("button.ln-btn", { type: "button", onclick: grade }, "Thử lại"));
         }

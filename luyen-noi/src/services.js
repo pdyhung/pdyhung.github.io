@@ -87,6 +87,7 @@
       }
       var e = new Error(ctrl.signal.aborted ? who + " trả lời quá lâu. Thử lại hoặc chọn mô hình nhanh hơn trong ⚙ Cài đặt." : LN.apiErrorMessage(who, 0));
       e.status = 0;
+      e.timedOut = ctrl.signal.aborted;
       throw e;
     } finally {
       clearTimeout(timer);
@@ -170,16 +171,25 @@
     var other = first === "gemini" ? "groq" : "gemini";
     if (s[other + "Key"]) order.push(other);
     var lastErr = null;
+    // whole-call budget, so a slow or overloaded provider never leaves the screen waiting for minutes
+    var deadline = Date.now() + (opt.deadline || (deep ? 150000 : 60000));
+    var perCall = opt.timeout || (deep ? 75000 : 35000);
     for (var p = 0; p < order.length; p++) {
       var prov = order[p];
       var chosen = prov === "gemini" ? (deep ? s.geminiScore : s.geminiFast) : deep ? s.groqScore : s.groqFast;
       var models = [chosen].concat(FALLBACK[prov].filter(function (m) { return m !== chosen; })).slice(0, 3);
       for (var i = 0; i < models.length; i++) {
         var useAudio = prov === "gemini" && opt.audio && opt.audio.length;
+        var left = deadline - Date.now();
+        if (left < 4000) {
+          if (lastErr) throw lastErr;
+          throw Object.assign(new Error("AI trả lời quá lâu. Thử lại sau ít phút."), { status: 0, timedOut: true });
+        }
+        if (opt.onStatus) opt.onStatus((prov === "gemini" ? "Gemini" : "Groq") + " · " + models[i] + (p || i ? " (thử lại)" : ""));
         try {
           var text = prov === "gemini"
-            ? await geminiCall(s, models[i], system, prompt, Object.assign({}, opt, { deep: deep, audio: useAudio ? opt.audio : null, timeout: opt.timeout || (deep ? 120000 : 45000) }))
-            : await groqCall(s, models[i], system, prompt + (opt.audio && opt.audio.length ? "\n(The audio could not be attached for this model: judge Pronunciation from the text evidence only and say so.)" : ""), Object.assign({}, opt, { deep: deep, timeout: opt.timeout || (deep ? 120000 : 45000) }));
+            ? await geminiCall(s, models[i], system, prompt, Object.assign({}, opt, { deep: deep, audio: useAudio ? opt.audio : null, timeout: Math.min(perCall, left) }))
+            : await groqCall(s, models[i], system, prompt + (opt.audio && opt.audio.length ? "\n(The audio could not be attached for this model: judge Pronunciation from the text evidence only and say so.)" : ""), Object.assign({}, opt, { deep: deep, timeout: Math.min(perCall, left) }));
           var obj = LN.extractJson(text);
           if (!obj) throw Object.assign(new Error((prov === "gemini" ? "Gemini" : "Groq") + " trả về nội dung không đọc được."), { status: 0 });
           return { obj: obj, provider: prov, model: models[i], heardAudio: !!useAudio };
@@ -192,6 +202,7 @@
             throw err;
           }
           if (err.status === 401 || err.status === 403) break; // bad key: try the other provider
+          if (err.timedOut) break; // this provider is slow right now: go to the other one
           if (!(LN.isRetryable(err.status) || err.status === 404)) {
             if (err.status === 400 && i < models.length - 1) continue;
             break;
