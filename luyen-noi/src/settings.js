@@ -63,6 +63,7 @@
     var rateOut = h("span.ln-muted", { text: "×" + s.rate });
     rate.addEventListener("input", function () { rateOut.textContent = "×" + rate.value; });
     var showQ = check("Hiện chữ câu hỏi", s.showQuestion, "(tắt để luyện nghe như phòng thi thật)");
+    var showIpa = check("Hiện phiên âm IPA dưới từng từ", s.showIpa, "(transcript và câu mẫu; từ mới tra bằng AI rồi lưu lại trong trình duyệt)");
     var autoRec = check("Tự bật micro sau khi giám khảo hỏi xong", s.autoRecord);
     var target = select([5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5].map(function (b) { return [String(b), "Band " + LN.bandText(b)]; }), String(s.targetBand));
     var testOut = h("div.ln-small");
@@ -73,7 +74,7 @@
         geminiFast: gFast.value.trim(), geminiScore: gScore.value.trim(), groqFast: qFast.value.trim(), groqScore: qScore.value.trim(),
         sttModel: stt.value, sendAudio: sendAudio.box.checked, tts: tts.value, browserVoice: bVoice.value,
         rate: Number(rate.value), geminiVoice: gVoice.value, groqVoice: qVoice.value,
-        showQuestion: showQ.box.checked, autoRecord: autoRec.box.checked, targetBand: Number(target.value)
+        showQuestion: showQ.box.checked, showIpa: showIpa.box.checked, autoRecord: autoRec.box.checked, targetBand: Number(target.value)
       };
     }
 
@@ -155,7 +156,7 @@
         h("section", null,
           h("h3", { text: "Luyện tập" }),
           field("Band mục tiêu", target),
-          showQ.el, autoRec.el,
+          showQ.el, showIpa.el, autoRec.el,
           h("div.ln-row", null, clearHist))),
       h("div.ln-drawer-foot", null, h("button.ln-btn", { type: "button", onclick: close }, "Huỷ"), save));
 

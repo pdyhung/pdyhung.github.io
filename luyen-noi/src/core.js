@@ -36,6 +36,7 @@
     geminiVoice: "Kore",
     groqVoice: "Daniel",
     showQuestion: true,
+    showIpa: true, // IPA under each word of transcripts and model sentences
     autoRecord: true,
     targetBand: 7,
     testLength: "full" // "short" | "full"
@@ -72,6 +73,7 @@
       geminiVoice: GEMINI_VOICES.indexOf(raw.geminiVoice) >= 0 ? raw.geminiVoice : d.geminiVoice,
       groqVoice: GROQ_VOICES.indexOf(raw.groqVoice) >= 0 ? raw.groqVoice : d.groqVoice,
       showQuestion: bool("showQuestion"),
+      showIpa: bool("showIpa"),
       autoRecord: bool("autoRecord"),
       targetBand: num(raw.targetBand, 4, 9, d.targetBand),
       testLength: raw.testLength === "short" ? "short" : "full"
@@ -815,6 +817,39 @@
     return { title: str(o.title, 80) || "AI", sentences: list, focusVi: str(o.focusVi, 300) };
   }
 
+  // ------------------------------------------------------------------ IPA
+  /** Dictionary key for a word as written in a transcript: lower case, edge punctuation dropped. */
+  function ipaKey(token) {
+    return String(token || "").toLowerCase().replace(/[\u2018\u2019\u02bc]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, "").replace(/^'+|'+$/g, "");
+  }
+
+  var SYS_IPA =
+    "You are a careful English phonetics teacher. You give dictionary IPA transcriptions in standard Southern British English, as printed in the Cambridge and Oxford learner's dictionaries. Reply with valid JSON only.";
+
+  function ipaPrompt(words) {
+    return [
+      "Give the IPA of each word below, as a learner's dictionary prints it in British English:",
+      "- no slashes or brackets; mark primary stress ˈ (and secondary ˌ) for words of two or more syllables;",
+      "- the usual (strong) dictionary form; for a word with two common pronunciations, give the most common one;",
+      "- a number: how it is read aloud; a filler (um, uh, er): its sound; a name or place: its usual English pronunciation;",
+      "- a hyphenated word: both parts, separated by a space.",
+      "Words: " + JSON.stringify(words),
+      'Return JSON {"ipa": {"word": "ipa", ...}} with every word above as a key, spelled exactly as given.'
+    ].join("\n");
+  }
+
+  function normalizeIpa(obj, words) {
+    var src = obj && typeof obj === "object" ? (obj.ipa && typeof obj.ipa === "object" ? obj.ipa : obj) : {};
+    var lower = {};
+    Object.keys(src).forEach(function (k) { lower[ipaKey(k)] = src[k]; });
+    var out = {};
+    (words || []).forEach(function (w) {
+      var v = str(lower[w], 80).replace(/^[\/\[]+|[\/\]]+$/g, "").trim();
+      if (v && /[^a-z0-9\s]/i.test(v + "ˈ") && v.length <= 60) out[w] = v;
+    });
+    return out;
+  }
+
   // ------------------------------------------------------------------ shadowing feedback
   function alignSummary(a) {
     if (!a || !a.items) return "";
@@ -934,6 +969,7 @@
     extForMime: extForMime, geminiMime: geminiMime, retryAfterMs: retryAfterMs, apiErrorMessage: apiErrorMessage, isRetryable: isRetryable,
     geminiThinking: geminiThinking, uid: uid, fmtTime: fmtTime, dateVi: dateVi, sessionText: sessionText, str: str,
     wordTokens: wordTokens, alignWords: alignWords, splitSentences: splitSentences, shadowPrompt: shadowPrompt, normalizeShadow: normalizeShadow,
+    ipaKey: ipaKey, SYS_IPA: SYS_IPA, ipaPrompt: ipaPrompt, normalizeIpa: normalizeIpa,
     shadowFeedbackPrompt: shadowFeedbackPrompt, normalizeShadowFeedback: normalizeShadowFeedback, shadowReportPrompt: shadowReportPrompt, normalizeShadowReport: normalizeShadowReport
   };
   Object.keys(api).forEach(function (k) { LN[k] = api[k]; });

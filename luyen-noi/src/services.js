@@ -564,11 +564,63 @@
     return out;
   }
 
+  // ------------------------------------------------------------------ IPA (per word, cached in this browser)
+  var IPA_KEY = "ln.ipa";
+  var ipaCache = null, ipaQueue = {}, ipaWaiters = [], ipaTimer = null;
+  function ipaStore() {
+    if (!ipaCache) {
+      var c = readJson(IPA_KEY);
+      ipaCache = c && typeof c === "object" && !Array.isArray(c) ? c : {};
+    }
+    return ipaCache;
+  }
+  function ipaSave() {
+    var keys = Object.keys(ipaCache);
+    if (keys.length > 6000) keys.slice(0, keys.length - 5000).forEach(function (k) { delete ipaCache[k]; });
+    writeJson(IPA_KEY, ipaCache);
+  }
+  function ipaPick(words) {
+    var c = ipaStore(), out = {};
+    words.forEach(function (w) { if (c[w]) out[w] = c[w]; });
+    return out;
+  }
+  async function ipaFlush() {
+    ipaTimer = null;
+    var words = Object.keys(ipaQueue), waiters = ipaWaiters;
+    ipaQueue = {};
+    ipaWaiters = [];
+    var c = ipaStore(), failed = null;
+    for (var i = 0; i < words.length; i += 120) {
+      var chunk = words.slice(i, i + 120);
+      try {
+        var r = await chatJson("fast", LN.SYS_IPA, LN.ipaPrompt(chunk), { maxTokens: 6000, timeout: 60000 });
+        var got = LN.normalizeIpa(r.obj, chunk);
+        Object.keys(got).forEach(function (w) { c[w] = got[w]; });
+      } catch (err) {
+        failed = err;
+      }
+    }
+    ipaSave();
+    waiters.forEach(function (w) { w(failed); });
+  }
+  /** IPA for word keys (LN.ipaKey). Resolves to {word: ipa}; words the AI could not give are left out. */
+  function ipa(words) {
+    var c = ipaStore();
+    var want = [];
+    words.forEach(function (w) { if (w && !c[w] && want.indexOf(w) < 0) want.push(w); });
+    if (!want.length) return Promise.resolve(ipaPick(words));
+    want.forEach(function (w) { ipaQueue[w] = 1; });
+    return new Promise(function (resolve) {
+      ipaWaiters.push(function () { resolve(ipaPick(words)); });
+      if (!ipaTimer) ipaTimer = setTimeout(ipaFlush, 80);
+    });
+  }
+
   LN.svc = {
     getSettings: getSettings, setSettings: setSettings, onSettings: onSettings, siblingKeys: siblingKeys,
     getHistory: getHistory, saveSession: saveSession, deleteSession: deleteSession,
     chatJson: chatJson, transcribe: transcribe, audioPart: audioPart, toWav16k: toWav16k, blobToBase64: blobToBase64,
     openMic: openMic, closeMic: closeMic, record: record, pickMime: pickMime,
-    speak: speak, stopSpeaking: stopSpeaking, englishVoices: englishVoices, testKeys: testKeys
+    speak: speak, stopSpeaking: stopSpeaking, englishVoices: englishVoices, testKeys: testKeys, ipa: ipa
   };
 })(window);

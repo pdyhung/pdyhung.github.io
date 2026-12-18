@@ -2,6 +2,8 @@
 
 Web tĩnh (HTML/JS thuần, không cần build), chạy trên GitHub Pages cùng họ với NgheSongNgu.
 
+- **Phiên âm IPA**: dưới từng từ của transcript (lời bạn nói) và câu mẫu shadowing có IPA giọng Anh Anh. Từ mới được AI tra một lần rồi lưu trong trình duyệt; tắt được trong Cài đặt.
+
 ## Bốn chế độ
 - **Thi thử IELTS Speaking**: Part 1, cue card Part 2 (1 phút chuẩn bị, tự dừng ở 2:00), Part 3 có câu hỏi vặn theo câu trả lời. Cuối bài chấm band 4 tiêu chí (FC, LR, GRA, P), ưu tiên luyện, từ vựng nên học, nhận xét từng câu.
 - **Luyện từng câu**: chọn Part và chủ đề (ngân hàng câu hỏi có sẵn hoặc AI viết câu mới), trả lời, nhận sửa ngữ pháp, từ vựng, phát âm, câu mẫu; trả lời lại để so điểm.

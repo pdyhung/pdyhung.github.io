@@ -577,13 +577,13 @@
     }
 
     function logTurn(turn, i) {
-      var ans = h("p.ln-ans", { text: turn.typed ? turn.answer : "Đang chuyển giọng nói thành chữ…" });
+      var ans = turn.typed ? ipaFill(h("p.ln-ans"), turn.answer) : h("p.ln-ans", { text: "Đang chuyển giọng nói thành chữ…" });
       var chips = h("div");
       var item = h("div.ln-log-item", null, h("div.ln-small.ln-muted", { text: "#" + (i + 1) + " · Part " + turn.part }), h("b", { text: turn.question }), ans, chips);
       log.prepend(item);
       if (turn.pending) {
         turn.pending.then(function () {
-          ans.textContent = turn.answer || "(không nghe thấy gì)";
+          if (turn.answer) ipaFill(ans, turn.answer); else ans.textContent = "(không nghe thấy gì)";
           put(clear(chips), metricChips(turn.metrics), audioEl(turn.rec));
         }, function (err) {
           ans.textContent = "⚠ " + errMsg(err);
@@ -803,7 +803,7 @@
       put(view, h("details.ln-turn", { open: i === 0 && !r ? true : null },
         h("summary", null, h("span.ln-muted", { text: "#" + (i + 1) + (t.part ? " · Part " + t.part : "") + " " }), h("b", { text: t.question })),
         h("div.ln-turn-body", null,
-          h("p.ln-ans", { text: t.answer || (t.error ? "⚠ " + t.error : "(không trả lời)") }),
+          t.answer ? ipaFill(h("p.ln-ans"), t.answer) : h("p.ln-ans", { text: t.error ? "⚠ " + t.error : "(không trả lời)" }),
           t.score != null ? h("div.ln-chips", null, h("span.ln-chip", { text: "Khớp " + t.score + "%" })) : metricChips(t.metrics, t.typed),
           audioEl(t.rec),
           note ? h("p.ln-note", null, h("b", { text: "Giám khảo: " }), note) : null,
@@ -931,7 +931,7 @@
         try {
           if (!turn.typed) await transcribeInto(turn, n - 1);
           if (!turn.answer) throw new Error("Không nghe thấy gì trong bản ghi. Kiểm tra micro rồi thử lại.");
-          put(clear(body), h("p.ln-ans", { text: turn.answer }), metricChips(turn.metrics, turn.typed), audioEl(turn.rec), h("div.ln-thinking", null, h("span.ln-spin"), "Đang nhận xét…"));
+          put(clear(body), ipaFill(h("p.ln-ans"), turn.answer), metricChips(turn.metrics, turn.typed), audioEl(turn.rec), h("div.ln-thinking", null, h("span.ln-spin"), "Đang nhận xét…"));
           turn.feedback = await ai.feedback(turn);
           body.lastChild.remove();
           var prev = session.turns[session.turns.length - 2];
@@ -944,7 +944,7 @@
           svc.saveSession(session);
         } catch (err) {
           var e = h("p.ln-error", { text: "⚠ " + errMsg(err) });
-          put(clear(body), turn.answer ? h("p.ln-ans", { text: turn.answer }) : null, e);
+          put(clear(body), turn.answer ? ipaFill(h("p.ln-ans"), turn.answer) : null, e);
           if (turn.answer) {
             put(body, h("button.ln-btn.ln-small", { type: "button", onclick: function () {
               session.turns.pop();
@@ -983,6 +983,30 @@
       });
     });
     return out;
+  }
+
+  /** Show text in el, then IPA under each word (ruby) once it is known. Returns el. */
+  function ipaFill(el, text) {
+    el.textContent = text;
+    if (!text || !svc.getSettings().showIpa) return el;
+    var parts = String(text).split(/(\s+)/);
+    var keys = parts.map(function (p) { return /\S/.test(p) ? LN.ipaKey(p) : ""; });
+    var want = keys.filter(Boolean);
+    if (!want.length) return el;
+    var stamp = String(Math.random());
+    el.setAttribute("data-ipa", stamp);
+    var got = isDemo() ? Promise.resolve(LN.demo.ipa(want)) : svc.ipa(want);
+    got.then(function (map) {
+      if (el.getAttribute("data-ipa") !== stamp || !Object.keys(map).length) return;
+      clear(el);
+      el.classList.add("ln-ipa");
+      parts.forEach(function (p, i) {
+        if (!p) return;
+        if (!keys[i]) { el.appendChild(document.createTextNode(p)); return; }
+        el.appendChild(h("ruby", null, p, h("rt", { text: map[keys[i]] || "\u00a0" })));
+      });
+    }, function () {});
+    return el;
   }
 
   function shadowFbView(fb) {
@@ -1100,7 +1124,7 @@
         drawDots();
         clear(card);
         var ref = set.sentences[idx];
-        var textEl = h("p.ln-shadow-text" + (hideText ? ".ln-blur" : ""), { text: ref });
+        var textEl = ipaFill(h("p.ln-shadow-text" + (hideText ? ".ln-blur" : "")), ref);
         var hideBox = h("input", { type: "checkbox" });
         hideBox.checked = hideText;
         hideBox.addEventListener("change", function () { hideText = hideBox.checked; textEl.classList.toggle("ln-blur", hideText); });
@@ -1192,7 +1216,7 @@
               return [h("span.ln-w-extra", { title: "Từ thừa", text: "+" + x.said }), " "];
             })),
             h("div.ln-small.ln-legend", null, h("span.ln-w-ok", { text: "đúng" }), " ", h("span.ln-w-near", { text: "gần đúng" }), " ", h("span.ln-w-bad", { text: "sai" }), " ", h("span.ln-w-miss", { text: "bỏ sót" }), " ", h("span.ln-w-extra", { text: "+thừa" })),
-            h("p.ln-small", null, h("b", { text: "Bạn nói: " }), said || "(không nghe thấy gì)"),
+            h("p.ln-small", null, h("b", { text: "Bạn nói: " }), said ? ipaFill(h("span"), said) : "(không nghe thấy gì)"),
             h("div.ln-chips", null, h("span.ln-chip", { text: "Bạn " + spoken.toFixed(1) + "s · mẫu " + (modelSec[idx] ? "" : "≈") + target.toFixed(1) + "s" }), h("span.ln-chip", { text: pace })),
             audioEl(rec),
             h("div.ln-row.ln-wrap", null,
@@ -1337,7 +1361,7 @@
           return;
         }
         session.turns.push(turn);
-        put(clear(b.firstChild), turn.answer);
+        put(clear(b.firstChild), ipaFill(h("span"), turn.answer));
         put(b, h("div.ln-msg-tools", null, metricChips(turn.metrics, turn.typed), audioEl(turn.rec)));
         history.push({ role: "me", text: turn.answer });
         aiTurn();
