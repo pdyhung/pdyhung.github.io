@@ -1,4 +1,4 @@
-/* NgheSongNgu: entry point — storage, header, routing (#/, #/p/<id>, #/words, #/review). */
+/* NgheSongNgu: entry point — storage, header, routing (#/, #/p/<id>, #/d/<id>, #/words, #/review). */
 import { openDb } from "../storage/db.js";
 import { createMemoryDb } from "../storage/memory-db.js";
 import { createRepo } from "../storage/repo.js";
@@ -7,6 +7,7 @@ import { initJobs, runningJobs } from "./jobs.js";
 import { h, clear, toast } from "../ui/dom.js";
 import { renderLibrary } from "../ui/library.js";
 import { renderPlayer } from "../ui/player-view.js";
+import { renderDictation } from "../ui/dictation-view.js";
 import { renderWordbook, renderReview } from "../ui/wordbook-view.js";
 import { toggleSettings } from "../ui/settings-panel.js";
 import { dueCount } from "../core/review.js";
@@ -62,11 +63,13 @@ async function route() {
   clear(view);
   const hash = location.hash || "#/";
   const m = hash.match(/^#\/p\/([\w-]+)(?:\?t=(\d+))?/);
-  document.querySelectorAll(".nsn-nav a").forEach((a) => a.classList.toggle("nsn-active", hash.startsWith(a.getAttribute("href")) && (a.getAttribute("href") !== "#/" || hash === "#/" || !!m)));
+  const d = hash.match(/^#\/d\/([\w-]+)(?:\?t=(\d+))?/);
+  document.querySelectorAll(".nsn-nav a").forEach((a) => a.classList.toggle("nsn-active", hash.startsWith(a.getAttribute("href")) && (a.getAttribute("href") !== "#/" || hash === "#/" || !!m || !!d)));
   document.title = "NgheSongNgu — nghe song ngữ Anh–Việt";
   let c;
   try {
     if (m) c = await renderPlayer(view, m[1], m[2] != null ? Number(m[2]) : null);
+    else if (d) c = await renderDictation(view, d[1], d[2] != null ? Number(d[2]) : null);
     else if (hash.startsWith("#/words")) c = await renderWordbook(view);
     else if (hash.startsWith("#/review")) c = await renderReview(view);
     else c = await renderLibrary(view);

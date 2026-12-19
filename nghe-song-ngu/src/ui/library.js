@@ -104,6 +104,7 @@ export async function renderLibrary(root) {
         null,
         status,
         resume,
+        (p.sentences || []).some((x) => !x.hidden) ? h("a.nsn-btn.nsn-small", { href: "#/d/" + p.id, title: "Chép chính tả: nghe từng câu rồi gõ lại", "aria-label": "Chép chính tả" }, "✍") : null,
         h("button.nsn-btn.nsn-small", { type: "button", title: "Đổi tên", "aria-label": "Đổi tên", onclick: async () => { const name = await promptDialog("Đổi tên bài nghe", "Tên mới", p.name); if (name) { const s = await openSession(p.id); await s.update((x) => (x.name = name.slice(0, 200)), { now: true }); renderList(); } } }, "✎"),
         h("button.nsn-btn.nsn-small", { type: "button", title: "Xóa", "aria-label": "Xóa", onclick: async () => { if (await confirmDialog("Xóa bài nghe", "Xóa “" + p.name + "” cùng file âm thanh và transcript đã lưu trong trình duyệt? (Từ đã lưu trong sổ từ vẫn giữ.)", "Xóa", true)) { forgetSession(p.id); await repo.deleteProject(p.id); renderList(); } } }, "🗑")
       )

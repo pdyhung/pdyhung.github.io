@@ -33,6 +33,7 @@ File lớn hơn ~24 MB được tự cắt thành đoạn 10 phút ở chỗ im 
 - Sửa transcript: sửa chữ, gộp/tách câu, chỉnh mốc đầu/cuối, ẩn câu rác (app tự ẩn các câu “ảo” kiểu “Thank you for watching” khi đoạn đó im lặng). Có hoàn tác.
 - Xuất SRT / VTT / LRC / TXT song ngữ hoặc từng dòng; xuất/nhập JSON cả bài.
 - Thư viện bài nghe, nhớ chỗ đang nghe dở.
+- Chép chính tả (nút ✍ ở trang nghe hoặc trong thư viện): nghe từng câu rồi gõ lại; nghe lại bằng phím Ctrl, nghe chậm 0,75×, gợi ý chữ cái đầu. Chấm từng từ (đúng xanh, sai đỏ, thiếu gạch chân; không tính chữ hoa và dấu câu), cho điểm % mỗi câu. Từ gõ sai tự vào Sổ từ kèm câu gốc và nghĩa để ôn tập (tắt được).
 - Sổ từ (riêng của app này) + ôn tập kiểu thẻ (Leitner), nghe lại đúng câu chứa từ. Nhập/xuất CSV qua lại với SubSongNgu và DocSongNgu.
 
 ### Phím tắt (trang nghe)
@@ -50,6 +51,8 @@ File lớn hơn ~24 MB được tự cắt thành đoạn 10 phút ở chỗ im 
 | Esc | Đóng thẻ tra từ |
 
 Trang ôn tập: Space/Enter lật thẻ, 1 = Quên, 2 = Nhớ.
+
+Trang chép chính tả: Ctrl (bấm rồi thả) nghe lại câu, Enter kiểm tra, Enter lần nữa sang câu sau.
 
 ## Dịch
 
