@@ -66,6 +66,7 @@ export async function renderPlayer(root, id, startMs) {
   const langBadge = h("span.nsn-badge");
   const editBtn = h("button.nsn-btn", { type: "button", title: "Sửa chữ, gộp/tách câu, chỉnh mốc thời gian" }, "✎ Sửa transcript");
   const undoBtn = h("button.nsn-btn", { type: "button", title: "Hoàn tác (Ctrl+Z)", hidden: true }, "↶ Hoàn tác");
+  const dictationBtn = h("a.nsn-btn", { href: "#/d/" + id, title: "Nghe từng câu rồi gõ lại, chấm từng từ" }, "✍ Chép chính tả");
   const exportSel = h(
     "select.nsn-select",
     { "aria-label": "Xuất file", title: "Xuất transcript ra file" },
@@ -127,7 +128,7 @@ export async function renderPlayer(root, id, startMs) {
     h(
       "section.nsn-player",
       null,
-      h("div.nsn-player-head", null, h("a.nsn-btn.nsn-back", { href: "#/", title: "Về thư viện" }, "←"), title, langBadge, h("span.nsn-spacer"), undoBtn, editBtn, exportSel),
+      h("div.nsn-player-head", null, h("a.nsn-btn.nsn-back", { href: "#/", title: "Về thư viện" }, "←"), title, langBadge, h("span.nsn-spacer"), undoBtn, dictationBtn, editBtn, exportSel),
       banner,
       grid
     )
@@ -902,6 +903,13 @@ export async function renderPlayer(root, id, startMs) {
     renderList();
   });
   undoBtn.addEventListener("click", undo);
+
+  // Start dictation at the sentence being watched.
+  dictationBtn.addEventListener("click", () => {
+    const t = media.currentTime * 1000;
+    const s = sentences[findCueIndex(sentences, t)] || sentences[targetIndex(sentences, t, "replay")];
+    dictationBtn.href = "#/d/" + id + (s ? "?t=" + Math.round(s.start) : "");
+  });
 
   // ---------------------------------------------------------------- export, rename
   exportSel.addEventListener("change", () => {

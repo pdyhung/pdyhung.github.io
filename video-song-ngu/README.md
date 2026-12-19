@@ -42,6 +42,7 @@ App tách âm thanh từ video (16 kHz mono), cắt thành đoạn 10 phút ở 
 - Bảng **transcript song ngữ** bên phải: tự cuộn, tìm kiếm, bấm câu để nhảy tới; chế độ sửa (sửa chữ, gộp/tách câu, chỉnh mốc, ẩn câu).
 - Tự dừng cuối câu, lặp câu, lặp A–B, tốc độ 0,5–2×, thanh tua dạng sóng âm có vạch đầu câu.
 - Xuất SRT / VTT / LRC / TXT song ngữ hoặc từng dòng; xuất/nhập JSON dự án (đọc được cả file dự án của NgheSongNgu).
+- **Chép chính tả** (nút ✍ ở trang xem hoặc trong thư viện): xem/nghe từng câu rồi gõ lại; nghe lại bằng phím Ctrl hoặc bấm vào video, nghe chậm 0,75×, gợi ý chữ cái đầu, che hình khi video có phụ đề in sẵn. Chấm từng từ (đúng xanh, sai đỏ, thiếu gạch chân; không tính chữ hoa và dấu câu), cho điểm % mỗi câu. Từ gõ sai tự vào Sổ từ kèm câu gốc và nghĩa để ôn tập (tắt được).
 - Sổ từ + ôn tập kiểu thẻ (Leitner), mở lại đúng đoạn video chứa từ.
 - Cài đặt → Hiển thị: chế độ phụ đề, cỡ chữ, màu, **độ đậm nền phụ đề**, **vị trí phụ đề**.
 
@@ -60,6 +61,8 @@ App tách âm thanh từ video (16 kHz mono), cắt thành đoạn 10 phút ở 
 | ← / → | Lùi / tới 5 giây |
 | [ / ] | Giảm / tăng tốc độ |
 | Esc | Đóng thẻ tra từ |
+
+Trang chép chính tả: Ctrl (bấm rồi thả) nghe lại câu, Enter kiểm tra, Enter lần nữa sang câu sau.
 
 ## Riêng tư
 
