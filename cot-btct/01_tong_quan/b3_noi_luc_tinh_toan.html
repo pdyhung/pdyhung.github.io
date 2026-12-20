@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nội lực tính toán và cặp nội lực nguy hiểm · Tính toán cột bê tông cốt thép</title>
+<meta name="claude:search" content="Nội lực tính toán và cặp nội lực nguy hiểm · Tính toán cột bê tông cốt thép. Sách tương tác Tính toán cột bê tông cốt thép theo TCVN 5574:2018 và ACI 318-19 bằng tiếng Việt: lý thuyết có công thức, biểu đồ tương tác động, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/cot-lib.js"></script>
+<script defer src="../assets/widgets/ch01_cap_noi_luc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Tổng quan về cột bê tông cốt thép · Bài 3</div>
+<h1>Bài 3. Nội lực tính toán và cặp nội lực nguy hiểm <span class="en">(Design forces and critical load pairs)</span></h1>
+<p class="lead">Phần mềm phân tích khung trả về hàng chục tổ hợp nội lực cho mỗi tiết diện cột. Tính thép cho tất cả là không cần, nhưng chỉ lấy tổ hợp có mômen lớn nhất thì có thể thiếu an toàn. Bài này giải thích vì sao phải xét ba cặp nội lực kinh điển và cách nhận ra cặp thật sự quyết định trên biểu đồ tương tác.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Lập được nội lực tính toán của cột theo các tổ hợp tải trọng chính của ACI (ASCE 7) từ nội lực của từng trường hợp tải.</li><li>Chọn được ba cặp nội lực nguy hiểm: Nmax và M tương ứng, |M|max và N tương ứng, emax và N, M tương ứng.</li><li>Giải thích bằng biểu đồ tương tác vì sao cặp có lực dọc nhỏ có thể quyết định, và dùng hệ số sử dụng k để so sánh.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bảng nội lực chân cột tầng 1 có sáu tổ hợp. Một bạn kỹ sư trẻ chọn ngay tổ hợp có mômen lớn nhất, 190 kN·m kèm lực dọc 1250 kN, tính thép và thấy đủ. Người kiểm tra hồ sơ chỉ vào một tổ hợp khác: mômen chỉ 178 kN·m nhưng lực dọc chỉ 380 kN (khi gió thổi và tĩnh tải nhỏ), và nói tổ hợp này mới là tổ hợp nguy hiểm. Ai đúng?</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Nội lực tính toán của cột</div>
+<ul><li>Mỗi tiết diện cột (thường là đỉnh và chân cột của mỗi tầng) có nhiều bộ nội lực $(N, M_x, M_y)$, mỗi bộ ứng với một <b>tổ hợp tải trọng</b> <span class="en">(load combination)</span>.</li><li>Theo TCVN, các tổ hợp và hệ số tổ hợp lấy theo TCVN 2737:2023; sách này coi nội lực đã được tổ hợp sẵn khi tính theo TCVN.</li><li>Theo ACI 318-19, tải trọng hệ số lấy theo các tổ hợp của ASCE 7. Với cột có mômen đổi dấu (gió, động đất), mỗi tổ hợp cho hai bộ nội lực ứng với hai chiều tải ngang.</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Các tổ hợp chính của ACI (ASCE 7, không kể tải mái)</div>
+<p>$$U = 1{,}4D;\quad 1{,}2D + 1{,}6L;\quad 1{,}2D + 1{,}0W + 1{,}0L;\quad 0{,}9D + 1{,}0W;\quad 1{,}2D + 1{,}0E + 1{,}0L;\quad 0{,}9D + 1{,}0E.$$ Tổ hợp $0{,}9D$ cộng tải ngang cho lực dọc nhỏ nhất kèm mômen lớn: đây là tình huống bất lợi cho cột lệch tâm lớn và cho móng (nhổ, lật).</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Ba cặp nội lực nguy hiểm và hệ số sử dụng</div>
+<p>Với cột uốn một phương, từ các tổ hợp chọn ra:</p>
+<ol><li>$N_{max}$ và $M$ tương ứng;</li><li>$|M|_{max}$ và $N$ tương ứng;</li><li>$e_{max} = |M|/N$ lớn nhất và $N$, $M$ tương ứng.</li></ol>
+<p>Mỗi cặp được kiểm tra bằng <b>hệ số sử dụng</b> <span class="en">(utilization ratio)</span> ở cùng lực dọc: $$k = \frac{|M|}{M_u(N)} \le 1,$$ trong đó $M_u(N)$ là khả năng chịu mômen của tiết diện khi lực dọc bằng $N$ (đọc trên biểu đồ tương tác). Cặp có $k$ lớn nhất quyết định.</p>
+</div>
+<p>Lý do phải xét đủ ba cặp nằm ở hình dạng biểu đồ tương tác. Phía trên <b>điểm cân bằng</b> <span class="en">(balanced point)</span>, tăng lực dọc làm giảm khả năng chịu mômen: cặp $N_{max}$ nguy hiểm. Phía dưới điểm cân bằng, lực dọc nén lại giúp tiết diện chịu mômen tốt hơn, nên giảm lực dọc là bất lợi: cặp $e_{max}$ (lực dọc nhỏ, mômen lớn) nguy hiểm.</p>
+<figure class="fig">
+<svg viewBox="0 0 480 225" width="480" role="img" aria-label="Khung một tầng, cột trái có biểu đồ mômen tuyến tính, đánh dấu tiết diện đỉnh và chân">
+<g stroke="currentColor" stroke-width="3" fill="none"><line x1="60" y1="190" x2="60" y2="40"/><line x1="60" y1="40" x2="260" y2="40"/><line x1="260" y1="40" x2="260" y2="190"/></g>
+<g class="mu" stroke-width="2"><line x1="40" y1="190" x2="80" y2="190"/><line x1="240" y1="190" x2="280" y2="190"/></g>
+<line x1="15" y1="40" x2="45" y2="40" class="wr" stroke-width="2.5"/><path d="M45 40 l-8 -4 v8 z" class="wrf"/><text x="12" y="32" class="sm wrf">W</text>
+<path d="M60 40 L105 40 L15 190 L60 190" class="pu" stroke-width="2"/><path d="M60 40 L105 40 L60 115 Z M60 190 L15 190 L60 115 Z" class="puf" opacity="0.25"/>
+<text x="112" y="74" class="sm puf">M đỉnh</text><text x="6" y="212" class="sm puf">M chân</text>
+<line x1="248" y1="55" x2="330" y2="55" class="ac" stroke-width="2"/><line x1="248" y1="175" x2="330" y2="175" class="ac" stroke-width="2"/>
+<text x="336" y="60" class="sm">tiết diện đỉnh cột</text><text x="336" y="180" class="sm">tiết diện chân cột</text>
+<text x="160" y="30" text-anchor="middle" class="sm">dầm</text>
+</svg>
+<figcaption>Cột một tầng của khung: mômen lớn nhất ở hai đầu cột, nên tiết diện đỉnh và chân cột được kiểm tra</figcaption>
+</figure>
+<h2>3. Khám phá: tổ hợp nào quyết định?</h2>
+<div data-widget="ch01_cap_noi_luc" data-title="Sáu tổ hợp nội lực ở chân cột 400 × 400 mm, 8Φ20, B25, CB400-V" data-try="chọn tổ hợp TH3 và giảm $N$ từ 380 xuống 100 kN: hệ số sử dụng tăng hay giảm? Rồi chọn TH1 và tăng $N$ lên 2800 kN. Thử tăng đường kính thép: tổ hợp quyết định có đổi không?" data-cfg="{&quot;sec&quot;:{&quot;type&quot;:&quot;rect&quot;,&quot;b&quot;:400,&quot;h&quot;:400,&quot;a&quot;:45,&quot;nb&quot;:3,&quot;nh&quot;:3,&quot;d&quot;:20},&quot;code&quot;:&quot;tcvn&quot;,&quot;B&quot;:&quot;B25&quot;,&quot;thep&quot;:&quot;CB400-V&quot;,&quot;combos&quot;:[[2350,85,&quot;TH1&quot;],[1250,190,&quot;TH2&quot;],[380,178,&quot;TH3&quot;],[1900,125,&quot;TH4&quot;],[900,150,&quot;TH5&quot;],[1600,150,&quot;TH6&quot;]],&quot;Nmax&quot;:3500,&quot;Mmax&quot;:300}"></div>
+<p>Điểm tím là ba cặp kinh điển; vòng tròn đánh dấu tổ hợp có hệ số sử dụng lớn nhất, nét ngang nối nó với biên ở cùng lực dọc. Nét đứt tím từ gốc toạ độ là tia có độ lệch tâm không đổi, đi qua cặp $e_{max}$. Nếu chuyển biểu đồ sang ACI, nhớ rằng các tổ hợp phải được lập lại theo ASCE 7, không dùng lại số liệu của TCVN.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn ba cặp nội lực</div>
+<p>Chân cột có sáu tổ hợp $(N; M)$ (kN; kN·m): TH1 (2350; 85), TH2 (1250; 190), TH3 (380; 178), TH4 (1900; 125), TH5 (900; 150), TH6 (1600; 150). Chọn ba cặp nguy hiểm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N_{max}$: TH1 (2350; 85). $|M|_{max}$: TH2 (1250; 190).</p>
+<p>Độ lệch tâm $e = M/N$ (mm): TH1 36,2; TH2 152,0; TH3 468,4; TH4 65,8; TH5 166,7; TH6 93,8. $e_{max}$: TH3 (380; 178).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Cặp nào quyết định?</div>
+<p>Tiết diện $400 \times 400$ mm, $a = 45$ mm, 8Φ20 (3 thanh mỗi cạnh), B25, CB400-V. Từ biểu đồ tương tác TCVN: $M_u(2350) = 128{,}5$ kN·m, $M_u(1250) = 213{,}1$ kN·m, $M_u(380) = 191{,}2$ kN·m; điểm cân bằng ở $N_b \approx 1166$ kN. Tính hệ số sử dụng của ba cặp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>TH1: $k = 85/128{,}5 = 0{,}66$. TH2: $k = 190/213{,}1 = 0{,}89$. TH3: $k = 178/191{,}2 = 0{,}93$.</p>
+<p>Cặp $e_{max}$ (TH3) quyết định dù mômen nhỏ hơn TH2. Lực dọc của TH3 nằm dưới điểm cân bằng, ở đó khả năng chịu mômen giảm khi lực dọc giảm. Đặt các số này vào phần Khám phá để đối chiếu. Cả sáu tổ hợp đều có $k \le 1$: tiết diện đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lập tổ hợp ACI có tải gió đổi chiều</div>
+<p>Chân cột có nội lực danh nghĩa: tĩnh tải $D$: $N = 900$ kN, $M = 20$ kN·m; hoạt tải $L$: $N = 300$ kN, $M = 10$ kN·m; gió $W$: $N = \pm 150$ kN, $M = \pm 120$ kN·m (lực dọc do gió cùng dấu với mômen do gió). Lập các tổ hợp chính và chọn ba cặp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1{,}4D$: (1260; 28). $1{,}2D + 1{,}6L$: (1560; 40).</p>
+<p>$1{,}2D + 1{,}0W + 1{,}0L$: (1080 + 150 + 300; 24 + 120 + 10) = (1530; 154); gió ngược: (1230; −86).</p>
+<p>$0{,}9D + 1{,}0W$: (810 + 150; 18 + 120) = (960; 138); gió ngược: (660; −102).</p>
+<p>$P_{u,max}$: (1560; 40). $|M_u|_{max}$: (1530; 154). $e_{max}$: $102/660 = 154{,}5$ mm, so với $138/960 = 143{,}8$ mm và $86/1230 = 69{,}9$ mm: cặp (660; 102). Cặp này đến từ tổ hợp $0{,}9D$ với gió ngược chiều.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không bỏ tổ hợp $0{,}9D$ + tải ngang: với nhà thấp tầng hoặc cột biên nhẹ tải, đây thường là tổ hợp quyết định.</li><li>Ba cặp kinh điển là cách sàng lọc nhanh, không phải bảo đảm. Khi có phần mềm hay bảng tính, kiểm tra hệ số sử dụng cho tất cả tổ hợp là chắc chắn nhất.</li><li>Với cột lệch tâm xiên phải giữ nguyên bộ ba $(N, M_x, M_y)$ của cùng một tổ hợp; không ghép $M_x$ lớn nhất của tổ hợp này với $M_y$ lớn nhất của tổ hợp khác.</li><li>Mômen ở đây là mômen đã kể ảnh hưởng uốn dọc khi cần ($\eta$ của TCVN, $\delta$ của ACI, Chương 4 đến 6).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao cặp nội lực có lực dọc nhỏ, mômen lớn ($e_{max}$) có thể nguy hiểm hơn cặp có mômen lớn nhất?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> vì lực dọc nhỏ làm cột mảnh hơn</label>
+<label><input type="radio" name="q1" value="b"> vì phía dưới điểm cân bằng, giảm lực dọc nén làm giảm khả năng chịu mômen</label>
+<label><input type="radio" name="q1" value="c"> vì bê tông chịu kéo tốt hơn khi lực dọc nhỏ</label>
+<label><input type="radio" name="q1" value="d"> vì tiêu chuẩn bắt buộc lấy cặp có $N$ nhỏ nhất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ở nhánh lệch tâm lớn của biểu đồ tương tác, lực nén giúp tiết diện chịu mômen.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tổ hợp $0{,}9D + 1{,}0W$ của ACI nhằm kiểm tra trường hợp nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> lực dọc lớn nhất</label>
+<label><input type="radio" name="q2" value="b"> tải trọng sử dụng (trạng thái giới hạn thứ hai)</label>
+<label><input type="radio" name="q2" value="c"> lực dọc nhỏ đi kèm tải ngang lớn (bất lợi cho lệch tâm lớn, nhổ, lật)</label>
+<label><input type="radio" name="q2" value="d"> chỉ dùng cho móng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ số 0,9 lấy tĩnh tải nhỏ hơn giá trị danh nghĩa, vì ở đây tĩnh tải có lợi.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Trong một tầng, tiết diện cột thường được kiểm tra ở</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> đỉnh cột và chân cột</label>
+<label><input type="radio" name="q3" value="b"> chỉ ở giữa chiều cao cột</label>
+<label><input type="radio" name="q3" value="c"> chỉ ở chân cột tầng 1</label>
+<label><input type="radio" name="q3" value="d"> tại vị trí nối thép</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mômen do tải ngang và tải dầm thường lớn nhất ở hai đầu cột.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="154.5" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tổ hợp cho $P_u = 660$ kN, $|M_u| = 102$ kN·m. Tính độ lệch tâm $e$ (mm).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e = 102/660 \cdot 1000 = 154{,}5$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="830" data-tol="1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cột có lực dọc do tĩnh tải $N_D = 1200$ kN, do gió $N_W = -250$ kN (gió theo chiều làm giảm nén). Tính $P_u$ (kN) của tổ hợp $0{,}9D + 1{,}0W$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}9 \cdot 1200 - 250 = 830$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.892" data-tol="0.005">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ở $N = 1250$ kN, khả năng chịu mômen của tiết diện là $M_u = 213{,}1$ kN·m. Tổ hợp có $M = 190$ kN·m. Tính hệ số sử dụng $k$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$k = 190/213{,}1 = 0{,}892$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="183.3" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bốn tổ hợp $(N; M)$: (2100; 60), (1500; 140), (600; 110), (900; 120). Độ lệch tâm lớn nhất (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e$ = 28,6; 93,3; 183,3; 133,3 mm. Lớn nhất: (600; 110), $e = 183{,}3$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="168.4" data-tol="0.8">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nội lực danh nghĩa: $D$: $N = 1100$ kN, $M = 30$ kN·m; động đất $E$: $N = \pm 200$ kN, $M = \pm 160$ kN·m (cùng dấu). Với tổ hợp $0{,}9D + 1{,}0E$ khi động đất làm giảm nén, tính độ lệch tâm $e = |M_u|/P_u$ (mm).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P_u = 990 - 200 = 790$ kN; $M_u = 27 - 160 = -133$ kN·m; $e = 133/790 = 168{,}4$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Nội lực tính toán lấy theo tổ hợp: TCVN 2737:2023 cho TCVN, ASCE 7 cho ACI; tải ngang đổi chiều cho hai bộ nội lực.</li><li>Ba cặp nguy hiểm: $N_{max}$ – $M$ tương ứng, $|M|_{max}$ – $N$ tương ứng, $e_{max}$ – $N$, $M$ tương ứng.</li><li>So sánh bằng hệ số sử dụng $k = |M|/M_u(N)$; dưới điểm cân bằng, cặp lực dọc nhỏ thường quyết định.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

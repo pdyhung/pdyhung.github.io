@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Điểm cân bằng, vùng kiểm soát nén, kéo và hệ số φ · Tính toán cột bê tông cốt thép</title>
+<meta name="claude:search" content="Điểm cân bằng, vùng kiểm soát nén, kéo và hệ số φ · Tính toán cột bê tông cốt thép. Sách tương tác Tính toán cột bê tông cốt thép theo TCVN 5574:2018 và ACI 318-19 bằng tiếng Việt: lý thuyết có công thức, biểu đồ tương tác động, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/cot-lib.js"></script>
+<script defer src="../assets/widgets/ch06_he_so_phi.js"></script>
+<script defer src="../assets/widgets/tuong_tac.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Nén lệch tâm phẳng theo ACI 318-19 · Bài 2</div>
+<h1>Bài 2. Điểm cân bằng, vùng kiểm soát nén, kéo và hệ số φ <span class="en">(Balanced point, compression- and tension-controlled sections, and the φ factor)</span></h1>
+<p class="lead">Sức chịu lực danh nghĩa Pn, Mn mới là một nửa câu chuyện. ACI 318-19 nhân thêm hệ số giảm cường độ φ, và φ không cố định: nó phụ thuộc biến dạng kéo của lớp thép ngoài cùng. Bài này giải thích vì sao một cột "giòn" bị phạt nặng hơn một cột "dẻo", và cách xác định điểm cân bằng cùng ranh giới các vùng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Xác định điểm cân bằng (cb, Pb, Mb) của tiết diện chữ nhật theo ACI 318-19.</li><li>Phân loại tiết diện kiểm soát nén, chuyển tiếp, kiểm soát kéo theo εt và tính φ tương ứng.</li><li>Tính Po, Pn,max và giới hạn trên φPn,max cho cột đai thường và đai xoắn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai cột cùng tiết diện, cùng cốt thép. Cột A chịu lực dọc rất lớn, mômen nhỏ: khi phá hoại, bê tông bị ép vỡ đột ngột, thép chịu kéo chưa kịp chảy. Cột B chịu lực dọc nhỏ, mômen lớn: thép chịu kéo chảy dẻo trước, vết nứt mở rộng, cột võng rõ rệt rồi mới hỏng. Nếu bạn là người viết tiêu chuẩn, bạn có cho hai cột này cùng một hệ số an toàn không?</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Điểm cân bằng và ba vùng làm việc</div>
+<ul><li>$\varepsilon_t$: biến dạng kéo thực của <b>lớp thép chịu kéo ngoài cùng</b> <span class="en">(extreme tension reinforcement)</span>, ở độ sâu $d_t$; $\varepsilon_{ty} = f_y/E_s$ (Grade 420: 0,0021; Grade 520: 0,0026).</li><li><b>Điểm cân bằng</b> <span class="en">(balanced point)</span>: bê tông đạt $\varepsilon_{cu} = 0{,}003$ đúng lúc $\varepsilon_t = \varepsilon_{ty}$.</li><li><b>Kiểm soát nén</b> <span class="en">(compression-controlled)</span>: $\varepsilon_t \le \varepsilon_{ty}$. <b>Kiểm soát kéo</b> <span class="en">(tension-controlled)</span>: $\varepsilon_t \ge \varepsilon_{ty} + 0{,}003$. Ở giữa là <b>vùng chuyển tiếp</b> <span class="en">(transition zone)</span>.</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Hệ số giảm cường độ φ (ACI 318-19, Bảng 21.2.2)</div>
+<p>$$\phi = \begin{cases} 0{,}65 \ (\text{đai thường}) \ ;\ 0{,}75 \ (\text{đai xoắn}) & \varepsilon_t \le \varepsilon_{ty} \\[4pt] \phi_c + (0{,}90 - \phi_c)\,\dfrac{\varepsilon_t - \varepsilon_{ty}}{0{,}003} & \varepsilon_{ty} < \varepsilon_t < \varepsilon_{ty} + 0{,}003 \\[4pt] 0{,}90 & \varepsilon_t \ge \varepsilon_{ty} + 0{,}003 \end{cases}$$ với $\phi_c = 0{,}65$ (đai thường) hoặc $0{,}75$ (đai xoắn). Ranh giới viết theo chiều sâu trục trung hoà: $$c_b = \frac{0{,}003}{0{,}003 + \varepsilon_{ty}}\, d_t, \qquad c_{tc} = \frac{0{,}003}{0{,}006 + \varepsilon_{ty}}\, d_t \quad (\text{Grade 420: } c_b = 0{,}588\,d_t,\ c_{tc} = 0{,}370\,d_t).$$</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Sức chịu nén lớn nhất (ACI 318-19, 22.4.2.2 và Bảng 22.4.2.1)</div>
+<p>$$P_o = 0{,}85 f'_c\,(A_g - A_{st}) + f_y A_{st}, \qquad P_{n,max} = 0{,}80\,P_o \ (\text{đai thường}), \quad 0{,}85\,P_o \ (\text{đai xoắn}).$$ Biểu đồ thiết kế bị cắt ngang ở $\phi P_{n,max}$ với $\phi = 0{,}65$ hoặc $0{,}75$. Mức cắt này đóng vai trò như một độ lệch tâm tối thiểu: cột thực không bao giờ chịu nén đúng tâm tuyệt đối.</p>
+</div>
+<figure class="fig">
+<svg viewBox="0 0 540 230" width="540" role="img" aria-label="Ba biểu đồ biến dạng: kiểm soát nén, cân bằng, kiểm soát kéo">
+<line x1="80" y1="20" x2="80" y2="180" stroke="currentColor"/><polygon points="80,20 110,20 66,180 80,180" class="acf" stroke="currentColor"/>
+<line x1="40" y1="129" x2="125" y2="129" class="pu" stroke-dasharray="5 4"/><circle cx="80" cy="165" r="4" class="wrf"/>
+<text x="112" y="16" class="sm">0,003</text><text x="22" y="170" class="sm">εt ≤ εty</text>
+<line x1="270" y1="20" x2="270" y2="180" stroke="currentColor"/><polygon points="270,20 300,20 244,180 270,180" class="puf" stroke="currentColor"/>
+<line x1="230" y1="105" x2="315" y2="105" class="pu" stroke-dasharray="5 4"/><circle cx="270" cy="165" r="4" class="wrf"/>
+<text x="302" y="16" class="sm">0,003</text><text x="276" y="170" class="sm">εt = εty</text>
+<line x1="460" y1="20" x2="460" y2="180" stroke="currentColor"/><polygon points="460,20 490,20 401,180 460,180" class="grf" stroke="currentColor"/>
+<line x1="400" y1="74" x2="505" y2="74" class="pu" stroke-dasharray="5 4"/><circle cx="460" cy="165" r="4" class="wrf"/>
+<text x="492" y="16" class="sm">0,003</text><text x="466" y="170" class="sm">εt ≥ εty + 0,003</text>
+<text x="80" y="205" text-anchor="middle" class="sm">Kiểm soát nén</text><text x="80" y="222" text-anchor="middle" class="sm">φ = 0,65 (0,75)</text>
+<text x="270" y="205" text-anchor="middle" class="sm">Điểm cân bằng</text><text x="270" y="222" text-anchor="middle" class="sm">c = cb</text>
+<text x="460" y="205" text-anchor="middle" class="sm">Kiểm soát kéo</text><text x="460" y="222" text-anchor="middle" class="sm">φ = 0,90</text>
+</svg>
+<figcaption>Phân bố biến dạng ở ba vùng làm việc (nét đứt: trục trung hoà; chấm: lớp thép chịu kéo ngoài cùng)</figcaption>
+</figure>
+<p>Lý do của φ thay đổi: tiết diện kiểm soát kéo báo hiệu trước khi hỏng (thép chảy, nứt, võng), còn tiết diện kiểm soát nén phá hoại giòn. Cột còn mang tải của mọi tầng phía trên, nên φ cho vùng nén thấp hơn dầm. Đai xoắn bó chặt lõi bê tông, làm cột dẻo hơn, nên được $\phi = 0{,}75$. TCVN 5574:2018 không có hệ số kiểu φ: độ an toàn đã nằm trong cường độ tính toán $R_b$, $R_s$; ranh giới tương ứng với điểm cân bằng là $\xi_R$.</p>
+<h2>3. Khám phá: φ theo εt, và biểu đồ danh nghĩa so với thiết kế</h2>
+<div data-widget="ch06_he_so_phi" data-title="Hệ số φ của ACI 318-19 theo biến dạng kéo εt" data-try="kéo $\varepsilon_t$ từ 0 đến 8‰. Đổi sang đai xoắn: đoạn chuyển tiếp dốc hơn hay thoải hơn? Chọn Grade 520: hai đường giới hạn dịch sang phải bao nhiêu?" data-cfg="{&quot;tie&quot;:&quot;tied&quot;,&quot;fy&quot;:420,&quot;et&quot;:3.5}"></div>
+<p>Ô "c/dt" cho biết cùng một trạng thái nhưng viết theo chiều sâu trục trung hoà. Với Grade 420, tiết diện kiểm soát kéo khi $c \le 0{,}370\,d_t$.</p>
+<div data-widget="tuong_tac" data-title="Biểu đồ danh nghĩa và thiết kế của cột 400 × 600, mỗi phía 3Φ25" data-try="so khoảng cách giữa hai đường ở nhánh dưới và nhánh trên. Đổi cốt đai sang đai xoắn và quan sát mức cắt $\phi P_{n,max}$. Điểm cân bằng thiết kế có trùng toạ độ Ví dụ 2 không?" data-cfg="{&quot;sec&quot;:{&quot;type&quot;:&quot;rect&quot;,&quot;b&quot;:400,&quot;h&quot;:600,&quot;a&quot;:65,&quot;top&quot;:[3,25],&quot;bot&quot;:[3,25]},&quot;code&quot;:&quot;aci&quot;,&quot;aci&quot;:{&quot;fc&quot;:28,&quot;fy&quot;:420,&quot;tie&quot;:&quot;tied&quot;},&quot;nominal&quot;:true,&quot;N&quot;:1633,&quot;M&quot;:450,&quot;ctrls&quot;:[&quot;fc&quot;,&quot;fy&quot;,&quot;tie&quot;,&quot;N&quot;,&quot;M&quot;],&quot;Nmax&quot;:7000,&quot;Mmax&quot;:900}"></div>
+<p>Ở nhánh dưới (kiểm soát kéo) hai đường gần nhau vì $\phi = 0{,}90$; từ điểm cân bằng trở lên khoảng cách tăng vì $\phi$ giảm về $0{,}65$. Mũi nhô ra ngay dưới điểm cân bằng là vùng chuyển tiếp: đi từ ranh giới kiểm soát kéo (Ví dụ 3) lên điểm cân bằng (Ví dụ 2), $\phi$ giảm từ 0,90 về 0,65 nhanh hơn mức tăng của $M_n$, nên $\phi M_n$ giảm và đường thiết kế gãy góc.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tính φ</div>
+<p>Cột đai thường, thép Grade 420. Tính $\phi$ khi $\varepsilon_t = 0{,}0015$; $0{,}0035$; $0{,}006$. Nếu cột dùng đai xoắn và $\varepsilon_t = 0{,}0035$ thì $\phi$ bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\varepsilon_{ty} = 0{,}0021$; giới hạn kiểm soát kéo $0{,}0051$.</p>
+<p>$\varepsilon_t = 0{,}0015 \le 0{,}0021$: kiểm soát nén, $\phi = 0{,}65$.</p>
+<p>$\varepsilon_t = 0{,}0035$: chuyển tiếp, $\phi = 0{,}65 + 0{,}25 \cdot (0{,}0035 - 0{,}0021)/0{,}003 = 0{,}767$.</p>
+<p>$\varepsilon_t = 0{,}006 \ge 0{,}0051$: kiểm soát kéo, $\phi = 0{,}90$.</p>
+<p>Đai xoắn, $\varepsilon_t = 0{,}0035$: $\phi = 0{,}75 + 0{,}15 \cdot 0{,}0014/0{,}003 = 0{,}82$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Điểm cân bằng của cột 400 × 600</div>
+<p>Tiết diện ở Bài 1: $400 \times 600$ mm, mỗi phía 3Φ25 ($d' = 65$, $d_t = 535$ mm), $f'_c = 28$ MPa, $f_y = 420$ MPa, đai thường. Tìm $c_b$, $P_b$, $M_b$ và điểm thiết kế tương ứng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$c_b = 0{,}003/(0{,}003 + 0{,}0021) \cdot 535 = 314{,}7$ mm; $a = 0{,}85 \cdot 314{,}7 = 267{,}5$ mm.</p>
+<p>$C_c = 0{,}85 \cdot 28 \cdot 267{,}5 \cdot 400 = 2546{,}6$ kN.</p>
+<p>Thép trên: $\varepsilon'_s = 0{,}003\,(314{,}7 - 65)/314{,}7 = 0{,}00238 > \varepsilon_{ty}$: $C_s = 583{,}5$ kN. Thép dưới vừa chảy: $T = 618{,}5$ kN.</p>
+<p>$$P_b = 2546{,}6 + 583{,}5 - 618{,}5 = 2511{,}6 \text{ kN}, \qquad M_b = 2546{,}6\,(0{,}300 - 0{,}13375) + 1202{,}0 \cdot 0{,}235 = 705{,}8 \text{ kN}\cdot\text{m}.$$ Tại điểm cân bằng $\varepsilon_t = \varepsilon_{ty}$ nên $\phi = 0{,}65$: $\phi P_b = 1632{,}5$ kN, $\phi M_b = 458{,}8$ kN·m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Giới hạn kiểm soát kéo và mức cắt φPn,max</div>
+<p>Cùng tiết diện. (a) Tìm điểm ở ranh giới kiểm soát kéo. (b) Tính $P_o$ và $\phi P_{n,max}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $c_{tc} = 0{,}003/(0{,}006 + 0{,}0021) \cdot 535 = 198{,}1$ mm; $a = 168{,}4$ mm; $C_c = 1603{,}4$ kN.</p>
+<p>Thép trên: $\varepsilon'_s = 0{,}003\,(198{,}1 - 65)/198{,}1 = 0{,}00202 < \varepsilon_{ty}$: $f'_s = 403{,}2$ MPa, $C_s = 3 \cdot 490{,}9\,(403{,}2 - 23{,}8) = 558{,}7$ kN. Thép dưới chảy: $T = 618{,}5$ kN.</p>
+<p>$P_n = 1603{,}4 + 558{,}7 - 618{,}5 = 1543{,}6$ kN; $M_n = 1603{,}4\,(0{,}300 - 0{,}0842) + (558{,}7 + 618{,}5) \cdot 0{,}235 = 622{,}6$ kN·m. Với $\phi = 0{,}90$: $(\phi M_n; \phi P_n) = (560{,}4; 1389{,}2)$.</p>
+<p>(b) $A_g = 240\,000$ mm², $A_{st} = 2945$ mm². $$P_o = 0{,}85 \cdot 28\,(240\,000 - 2945) + 420 \cdot 2945 = 5641{,}9 + 1237{,}0 = 6878{,}9 \text{ kN}.$$ $\phi P_{n,max} = 0{,}65 \cdot 0{,}80 \cdot 6878{,}9 = 3577{,}0$ kN. Mọi $P_u$ lớn hơn giá trị này đều không đạt, dù mômen bằng không.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$\varepsilon_t$ lấy ở lớp thép ngoài cùng ($d_t$), không phải ở trọng tâm thép chịu kéo $d$. Với cột nhiều lớp thép, hai giá trị này khác nhau.</li><li>ACI 318-19 viết giới hạn kiểm soát kéo là $\varepsilon_{ty} + 0{,}003$. Các phiên bản trước dùng 0,005 cố định cho Grade 420; với Grade 520 hai cách cho kết quả khác nhau.</li><li>$\phi$ nhân vào cả $P_n$ và $M_n$ của cùng một trạng thái $c$; đừng nhân $\phi$ của điểm này với $M_n$ của điểm khác.</li><li>Đai xoắn chỉ được $\phi = 0{,}75$ và $P_{n,max} = 0{,}85P_o$ khi đai thoả các yêu cầu cấu tạo về hàm lượng và bước xoắn (Chương 10).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cột đai thường, tiết diện kiểm soát nén, hệ số $\phi$ theo ACI 318-19 bằng</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 0,65</label>
+<label><input type="radio" name="q1" value="b"> 0,75</label>
+<label><input type="radio" name="q1" value="c"> 0,85</label>
+<label><input type="radio" name="q1" value="d"> 0,90</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đai thường 0,65; đai xoắn 0,75.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tiết diện được gọi là kiểm soát kéo khi biến dạng kéo của lớp thép ngoài cùng</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $\varepsilon_t \le \varepsilon_{ty}$</label>
+<label><input type="radio" name="q2" value="b"> $\varepsilon_t = \varepsilon_{ty}$</label>
+<label><input type="radio" name="q2" value="c"> $\varepsilon_t \ge 0{,}003$</label>
+<label><input type="radio" name="q2" value="d"> $\varepsilon_t \ge \varepsilon_{ty} + 0{,}003$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ACI 318-19, Bảng 21.2.2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Với cột đai xoắn, $P_{n,max}$ bằng</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $0{,}80 P_o$</label>
+<label><input type="radio" name="q3" value="b"> $0{,}85 P_o$</label>
+<label><input type="radio" name="q3" value="c"> $0{,}65 P_o$</label>
+<label><input type="radio" name="q3" value="d"> $P_o$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đai thường $0{,}80 P_o$, đai xoắn $0{,}85 P_o$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.808" data-tol="0.003">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cột đai thường, thép Grade 420, $\varepsilon_t = 0{,}004$. Tính $\phi$ (ba chữ số thập phân).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\phi = 0{,}65 + 0{,}25\,(0{,}004 - 0{,}0021)/0{,}003 = 0{,}808$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="317.6" data-tol="1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cột thép Grade 420, lớp thép chịu kéo ngoài cùng ở $d_t = 540$ mm. Tính chiều sâu trục trung hoà tại điểm cân bằng $c_b$ (mm).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$c_b = 0{,}003/(0{,}003 + 0{,}0021) \cdot 540 = 317{,}6$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.6" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Với thép Grade 520 ($f_y = 520$ MPa), tiết diện kiểm soát kéo khi $\varepsilon_t$ đạt tối thiểu bao nhiêu ‰?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\varepsilon_{ty} = 520/200\,000 = 0{,}0026$; giới hạn $0{,}0026 + 0{,}003 = 0{,}0056 = 5{,}6$‰.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4664" data-tol="15">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cột 500 × 500 mm, 8Φ25 ($A_{st} = 3927$ mm²), $f'_c = 35$ MPa, $f_y = 420$ MPa, đai thường. Tính $\phi P_{n,max}$ (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P_o = 0{,}85 \cdot 35\,(250\,000 - 3927) + 420 \cdot 3927 = 8970$ kN; $\phi P_{n,max} = 0{,}65 \cdot 0{,}80 \cdot 8970 = 4664$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.76" data-tol="0.003">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tiết diện có $d_t = 535$ mm, thép Grade 420, đai thường. Ở trạng thái $c = 250$ mm, hệ số $\phi$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\varepsilon_t = 0{,}003\,(535 - 250)/250 = 0{,}00342$; $\phi = 0{,}65 + 0{,}25 \cdot 0{,}00132/0{,}003 = 0{,}76$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Điểm cân bằng: $c_b = 0{,}003\,d_t/(0{,}003 + \varepsilon_{ty})$; kiểm soát nén khi $\varepsilon_t \le \varepsilon_{ty}$, kiểm soát kéo khi $\varepsilon_t \ge \varepsilon_{ty} + 0{,}003$.</li><li>$\phi = 0{,}65$ (đai thường) hoặc $0{,}75$ (đai xoắn) ở vùng nén, $0{,}90$ ở vùng kéo, nội suy tuyến tính ở giữa; nhân vào cả $P_n$ và $M_n$.</li><li>Biểu đồ thiết kế bị cắt ở $\phi P_{n,max}$, với $P_{n,max} = 0{,}80P_o$ (đai thường) hoặc $0{,}85P_o$ (đai xoắn), $P_o = 0{,}85f'_c(A_g - A_{st}) + f_yA_{st}$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

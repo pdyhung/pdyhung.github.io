@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dựng biểu đồ tương tác từng điểm · Tính toán cột bê tông cốt thép</title>
+<meta name="claude:search" content="Dựng biểu đồ tương tác từng điểm · Tính toán cột bê tông cốt thép. Sách tương tác Tính toán cột bê tông cốt thép theo TCVN 5574:2018 và ACI 318-19 bằng tiếng Việt: lý thuyết có công thức, biểu đồ tương tác động, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/cot-lib.js"></script>
+<script defer src="../assets/widgets/ch07_dung_diem.js"></script>
+<script defer src="../assets/widgets/tiet_dien.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch07_dung_bieu_do.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Biểu đồ tương tác N–M · Bài 1</div>
+<h1>Bài 1. Dựng biểu đồ tương tác từng điểm <span class="en">(Constructing the interaction diagram point by point)</span></h1>
+<p class="lead">Biểu đồ tương tác là "chân dung" khả năng chịu lực của một tiết diện cột: mọi cặp lực dọc và mômen mà tiết diện chịu được đều nằm bên trong nó. Bài này dựng biểu đồ bằng tay qua năm điểm đặc trưng, rồi để máy nối các điểm thành đường cong.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích được vì sao mỗi vị trí trục trung hoà cho đúng một điểm (M ; N) trên biểu đồ.</li><li>Tính được bằng tay năm điểm đặc trưng: nén đúng tâm, εs = 0, cân bằng, uốn thuần tuý, kéo đúng tâm.</li><li>Nhận ra nhánh lệch tâm lớn, nhánh lệch tâm bé và ý nghĩa của điểm cân bằng trên biểu đồ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở Chương 5 và 6, mỗi lần kiểm tra cột ta giải lại hệ phương trình cân bằng cho một cặp nội lực. Một cột nhà cao tầng thường có hàng chục tổ hợp nội lực. Nếu vẽ trước được một đường cong bao quanh mọi cặp $(M;\ N)$ mà tiết diện chịu nổi, ta chỉ cần chấm các tổ hợp lên và nhìn xem điểm nào lọt ra ngoài. Đường cong đó dựng thế nào, và cần tính bao nhiêu điểm?</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Biểu đồ tương tác</div>
+<p><b>Biểu đồ tương tác</b> <span class="en">(interaction diagram)</span> N–M của một tiết diện là tập hợp các cặp $(M;\ N)$ ứng với trạng thái giới hạn về độ bền. Miền bên trong đường cong là các cặp nội lực tiết diện chịu được; điểm nằm ngoài là không đủ khả năng.</p>
+<ul><li>Trục đứng: lực dọc $N$ (nén dương), trục ngang: mômen $M$ quanh trọng tâm tiết diện.</li><li>Mỗi điểm trên đường ứng với một vị trí trục trung hoà, tức một giá trị chiều cao vùng nén thực $c$.</li></ul>
+</div>
+<p>Cách dựng dựa trên <b>tương thích biến dạng</b> <span class="en">(strain compatibility)</span>: tiết diện phẳng vẫn phẳng, thớ bê tông chịu nén nhiều nhất đạt biến dạng cực hạn $\varepsilon_u$. Với mỗi $c$, biến dạng tại thớ ở độ sâu $t$ (tính từ mép nén) là $$\varepsilon(t) = \varepsilon_u\,\frac{c - t}{c} .$$</p>
+<div class="box dinh-ly">
+<div class="box-title">Một điểm của biểu đồ từ một giá trị c</div>
+<p>Thay bê tông vùng nén bằng khối chữ nhật cao $x$, thép theo quan hệ đàn dẻo $\sigma_{si} = E_s \varepsilon_{si}$, $|\sigma_{si}| \le R_s$: $$N = \sigma_b\, b\, x + \sum_i \sigma_{si} A_{si}, \qquad M = \sigma_b\, b\, x \left(\frac{h}{2} - \frac{x}{2}\right) + \sum_i \sigma_{si} A_{si}\, y_i .$$ Giả thiết TCVN 5574:2018 trong sách: $\sigma_b = R_b$, $x = 0{,}8c$, $\varepsilon_u = 0{,}0035$. Giả thiết ACI 318-19: $\sigma_b = 0{,}85f'_c$, $a = \beta_1 c$, $\varepsilon_{cu} = 0{,}003$. $y_i$: toạ độ thanh thép đo từ trọng tâm, dương về phía nén.</p>
+</div>
+<p>Cho $c$ chạy từ 0 (toàn tiết diện kéo) đến rất lớn (toàn tiết diện nén đều), điểm $(M;\ N)$ vạch nên cả đường cong. Năm điểm sau đây đủ để phác hình dáng và kiểm tra kết quả máy tính.</p>
+<div class="box dinh-ly">
+<div class="box-title">Năm điểm đặc trưng (TCVN, thép đối xứng $A_s = A'_s$)</div>
+<ol><li>Nén đúng tâm: $N_0 = R_b A + R_{sc} A_{s,tot}$, $M = 0$.</li><li>$\varepsilon_s = 0$ tại thép chịu kéo: $c = h_0$, $x = 0{,}8h_0$.</li><li>Cân bằng: thép chịu kéo vừa chảy, $c_b = \dfrac{\varepsilon_u}{\varepsilon_u + \varepsilon_{s,el}}\,h_0$, tức $x_b = 0{,}8c_b = \xi_R h_0$.</li><li>Uốn thuần tuý: $c$ thoả $N(c) = 0$.</li><li>Kéo đúng tâm: $N_t = -R_s A_{s,tot}$, $M = 0$.</li></ol>
+</div>
+<figure class="fig">
+<svg viewBox="0 0 560 240" width="560" role="img" aria-label="Năm biểu đồ biến dạng: nén đều, biến dạng bằng không tại thép dưới, cân bằng, uốn thuần tuý với vùng nén rất nhỏ, kéo đều">
+<g transform="translate(10,0)"><line x1="50" y1="30" x2="50" y2="190" stroke="currentColor" stroke-width="1.2"/><line x1="35" y1="40" x2="35" y2="180" class="wr" stroke-dasharray="4 3"/><line x1="65" y1="40" x2="65" y2="180" class="wr" stroke-dasharray="4 3"/><polygon points="50,40 67,40 67,180 50,180" class="puf" opacity="0.35"/><polygon points="50,40 67,40 67,180 50,180" class="pu" stroke-width="1.5"/><text x="50" y="208" text-anchor="middle" class="sm">1. nén đều</text><text x="50" y="226" text-anchor="middle" class="sm">ε = εb0</text></g>
+<g transform="translate(118,0)"><line x1="50" y1="30" x2="50" y2="190" stroke="currentColor" stroke-width="1.2"/><line x1="35" y1="40" x2="35" y2="180" class="wr" stroke-dasharray="4 3"/><line x1="65" y1="40" x2="65" y2="180" class="wr" stroke-dasharray="4 3"/><polygon points="50,40 80,40 47.3,180 50,180" class="puf" opacity="0.35"/><polygon points="50,40 80,40 47.3,180 50,180" class="pu" stroke-width="1.5"/><line x1="20" y1="168.3" x2="85" y2="168.3" class="mu" stroke-dasharray="2 2"/><text x="50" y="208" text-anchor="middle" class="sm">2. εs = 0</text><text x="50" y="226" text-anchor="middle" class="sm">c = h₀</text></g>
+<g transform="translate(226,0)"><line x1="50" y1="30" x2="50" y2="190" stroke="currentColor" stroke-width="1.2"/><line x1="35" y1="40" x2="35" y2="180" class="wr" stroke-dasharray="4 3"/><line x1="65" y1="40" x2="65" y2="180" class="wr" stroke-dasharray="4 3"/><polygon points="50,40 80,40 30.9,180 50,180" class="puf" opacity="0.35"/><polygon points="50,40 80,40 30.9,180 50,180" class="pu" stroke-width="1.5"/><circle cx="35" cy="168.3" r="3.5" class="wrf"/><text x="50" y="208" text-anchor="middle" class="sm">3. cân bằng</text><text x="50" y="226" text-anchor="middle" class="sm">εs = εs,el</text></g>
+<g transform="translate(334,0)"><line x1="50" y1="30" x2="50" y2="190" stroke="currentColor" stroke-width="1.2"/><line x1="35" y1="40" x2="35" y2="180" class="wr" stroke-dasharray="4 3"/><line x1="65" y1="40" x2="65" y2="180" class="wr" stroke-dasharray="4 3"/><polygon points="50,40 80,40 7.1,74.5 50,74.5" class="puf" opacity="0.35"/><polygon points="50,40 80,40 7.1,74.5 50,74.5" class="pu" stroke-width="1.5"/><text x="12" y="92" class="sm">…</text><text x="50" y="208" text-anchor="middle" class="sm">4. N = 0</text><text x="50" y="226" text-anchor="middle" class="sm">c nhỏ</text></g>
+<g transform="translate(442,0)"><line x1="50" y1="30" x2="50" y2="190" stroke="currentColor" stroke-width="1.2"/><line x1="35" y1="40" x2="35" y2="180" class="wr" stroke-dasharray="4 3"/><line x1="65" y1="40" x2="65" y2="180" class="wr" stroke-dasharray="4 3"/><polygon points="50,40 7.1,40 7.1,180 50,180" class="muf" opacity="0.3"/><polygon points="50,40 7.1,40 7.1,180 50,180" class="mu" stroke-width="1.5"/><text x="50" y="208" text-anchor="middle" class="sm">5. kéo đều</text><text x="50" y="226" text-anchor="middle" class="sm">thép chảy</text></g>
+<text x="60" y="22" text-anchor="middle" class="sm">kéo ← → nén</text>
+</svg>
+<figcaption>Biểu đồ biến dạng của năm điểm đặc trưng (tiết diện cao 600 mm, thép ở độ sâu 50 và 550 mm). Đường đứt nét màu cam: biến dạng chảy của thép ±εs,el</figcaption>
+</figure>
+<p>Điểm cân bằng có vai trò đặc biệt. Phía trên nó, thép chịu kéo chưa chảy, tiết diện phá hoại vì bê tông bị ép vỡ trước: đó là nhánh <b>lệch tâm bé</b> <span class="en">(compression failure)</span>, tăng $N$ làm giảm khả năng chịu mômen. Phía dưới nó, thép chảy trước: nhánh <b>lệch tâm lớn</b> <span class="en">(tension failure)</span>, một chút lực nén lại giúp tiết diện chịu mômen tốt hơn. Vì vậy mômen lớn nhất của biểu đồ nằm ở (hoặc rất gần) điểm cân bằng.</p>
+<div data-anim="ch07_dung_bieu_do" data-title="Dựng biểu đồ tương tác qua năm điểm đặc trưng"></div>
+<h2>3. Khám phá: kéo trục trung hoà, xem điểm chạy trên biểu đồ</h2>
+<div data-widget="ch07_dung_diem" data-title="Dựng biểu đồ tương tác từng điểm (400 × 600, 3Φ25 mỗi phía, B30, CB400-V)" data-try="kéo $c$ từ 600 mm xuống 60 mm và nhìn biểu đồ biến dạng ở góc trái xoay quanh thớ trên. Khi nào thép dưới bắt đầu chảy (chấm đỏ vượt đường $-\varepsilon_y$)? Lúc đó điểm đỏ ở đâu trên biểu đồ? Chọn lần lượt các điểm 1 đến 5 để đối chiếu với Ví dụ 1 và 2." data-cfg="{&quot;sec&quot;:{&quot;type&quot;:&quot;rect&quot;,&quot;b&quot;:400,&quot;h&quot;:600,&quot;a&quot;:50,&quot;top&quot;:[3,25],&quot;bot&quot;:[3,25]},&quot;code&quot;:&quot;tcvn&quot;,&quot;tcvn&quot;:{&quot;B&quot;:&quot;B30&quot;,&quot;thep&quot;:&quot;CB400-V&quot;},&quot;c&quot;:366.7}"></div>
+<p>Đổi sang giả thiết ACI: đường cong hơi khác vì khối ứng suất $0{,}85f'_c$ trên $\beta_1 c$ và $\varepsilon_{cu} = 0{,}003$, nhưng năm điểm đặc trưng và hình dáng giữ nguyên.</p>
+<div data-widget="tiet_dien" data-title="Vùng nén và lực trong từng thanh thép" data-try="kéo $c$ đến 61 mm (điểm uốn thuần tuý). Thép trên có chảy không? So sánh với Ví dụ 2." data-cfg="{&quot;sec&quot;:{&quot;type&quot;:&quot;rect&quot;,&quot;b&quot;:400,&quot;h&quot;:600,&quot;a&quot;:50,&quot;top&quot;:[3,25],&quot;bot&quot;:[3,25]},&quot;code&quot;:&quot;tcvn&quot;,&quot;tcvn&quot;:{&quot;B&quot;:&quot;B30&quot;,&quot;thep&quot;:&quot;CB400-V&quot;},&quot;c&quot;:200,&quot;ctrls&quot;:[&quot;c&quot;]}"></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ba điểm "dễ": nén đúng tâm, εs = 0 và cân bằng</div>
+<p>Tiết diện $b \times h = 400 \times 600$ mm, $a = a' = 50$ mm, mỗi phía 3Φ25 ($A_s = A'_s = 1473$ mm²), B30 ($R_b = 17$ MPa), CB400-V ($R_s = R_{sc} = 350$ MPa). Tính các điểm 1, 2, 3 của biểu đồ tương tác.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Điểm 1: $N_0 = 17 \cdot 240\,000 + 350 \cdot 2945 = 4\,080\,000 + 1\,030\,800$ N $= 5110{,}8$ kN, $M = 0$.</p>
+<p>Điểm 2: $c = h_0 = 550$ mm, $x = 440$ mm. Thép trên: $\varepsilon'_s = 0{,}0035 \cdot 500/550 = 0{,}00318 > 0{,}00175$ nên chảy, lực $350 \cdot 1473 = 515{,}4$ kN. Thép dưới: $\varepsilon_s = 0$, lực bằng 0. Bê tông: $17 \cdot 400 \cdot 440 = 2992$ kN.</p>
+<p>$N = 2992 + 515{,}4 = 3507{,}4$ kN; $M = 2992\,(0{,}300 - 0{,}220) + 515{,}4 \cdot 0{,}250 = 239{,}4 + 128{,}9 = 368{,}2$ kN·m.</p>
+<p>Điểm 3: $c_b = \dfrac{0{,}0035}{0{,}0035 + 0{,}00175} \cdot 550 = 366{,}7$ mm, $x_b = 293{,}3$ mm $= 0{,}533 h_0 = \xi_R h_0$. Hai lớp thép đều chảy (một kéo, một nén) nên triệt tiêu nhau trong $N$:</p>
+<p>$N_b = 17 \cdot 400 \cdot 293{,}3 = 1994{,}7$ kN; $M_b = 1994{,}7\,(0{,}300 - 0{,}1467) + 2 \cdot 515{,}4 \cdot 0{,}250 = 305{,}9 + 257{,}7 = 563{,}6$ kN·m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Điểm uốn thuần tuý: thép nén chưa chảy</div>
+<p>Cùng tiết diện. Tìm khả năng chịu mômen khi $N = 0$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thử giả thiết thép trên chảy: $x = (R_s A_s - R_{sc} A'_s)/(R_b b) = 0$, vô lý. Vậy thép trên chưa chảy, $\sigma'_s = E_s \cdot 0{,}0035\,(c - 50)/c = 700\,(c - 50)/c$ MPa.</p>
+<p>Phương trình $N = 0$: $17 \cdot 400 \cdot 0{,}8c + 1473 \cdot 700\,(c - 50)/c - 350 \cdot 1473 = 0$, nhân với $c$: $$5440\,c^2 + 515\,400\,c - 51\,540\,000 = 0 \Rightarrow c = 60{,}9 \text{ mm}.$$</p>
+<p>$x = 48{,}7$ mm; $\sigma'_s = 700 \cdot 10{,}9/60{,}9 = 125$ MPa; lực bê tông $= 5440 \cdot 60{,}9 = 331{,}2$ kN; thép trên $184{,}2$ kN; thép dưới $-515{,}4$ kN (tổng bằng 0 ✓).</p>
+<p>$M = 331{,}2\,(0{,}300 - 0{,}0244) + 184{,}2 \cdot 0{,}250 + 515{,}4 \cdot 0{,}250 = 91{,}3 + 46{,}1 + 128{,}9 = 266{,}2$ kN·m.</p>
+<p>Điểm 5 thì đơn giản: $N_t = -350 \cdot 2945 = -1030{,}8$ kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Một điểm bất kỳ trên nhánh lệch tâm lớn</div>
+<p>Cùng tiết diện, chọn $c = 200$ mm. Tính $(M;\ N)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$x = 160$ mm. Thép trên: $\varepsilon'_s = 0{,}0035 \cdot 150/200 = 0{,}00263$, chảy. Thép dưới: $\varepsilon_s = 0{,}0035 \cdot (200 - 550)/200 = -0{,}00613$, kéo chảy.</p>
+<p>$N = 17 \cdot 400 \cdot 160 = 1088$ kN (lực hai lớp thép triệt tiêu).</p>
+<p>$M = 1088\,(0{,}300 - 0{,}080) + 2 \cdot 515{,}4 \cdot 0{,}250 = 239{,}4 + 257{,}7 = 497{,}1$ kN·m.</p>
+<p>Điểm $(497{,}1;\ 1088)$ nằm giữa điểm 4 và điểm 3, đúng như nhánh lệch tâm lớn. Đặt $c = 200$ trong phần Khám phá để kiểm lại.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn kiểm tra thép nén có chảy hay không. Gần điểm uốn thuần tuý, vùng nén nhỏ nên thép $A'_s$ thường chưa chảy; giả thiết chảy sẽ cho kết quả sai.</li><li>Mômen lấy quanh trọng tâm tiết diện bê tông (với thép đối xứng cũng là trọng tâm tiết diện quy đổi). Lấy quanh trọng tâm thép chịu kéo sẽ được "mômen $Ne$" của Chương 5, không phải $M$.</li><li>Năm điểm chỉ phác được hình dáng. Đoạn giữa hai điểm không phải đường thẳng, nhất là giữa điểm 4 và điểm 5; muốn chính xác cần nhiều điểm hơn (máy tính làm việc này).</li><li>Biểu đồ ở bài này là khả năng chịu lực "thuần": với TCVN dùng cường độ tính toán $R_b$, $R_s$; với ACI là $P_n$–$M_n$ danh nghĩa, chưa nhân $\phi$ (Bài 3).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Điểm cân bằng trên biểu đồ tương tác là trạng thái mà</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> lực dọc bằng không</label>
+<label><input type="radio" name="q1" value="b"> thép chịu kéo vừa đạt biến dạng chảy đúng lúc bê tông đạt biến dạng cực hạn</label>
+<label><input type="radio" name="q1" value="c"> toàn bộ tiết diện chịu nén đều</label>
+<label><input type="radio" name="q1" value="d"> thép chịu nén và chịu kéo đều có ứng suất bằng không</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đó là ranh giới giữa nhánh lệch tâm lớn và lệch tâm bé.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tại điểm kéo đúng tâm của biểu đồ, lực dọc bằng</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $-R_b A$</label>
+<label><input type="radio" name="q2" value="b"> $-(R_b A + R_s A_{s,tot})$</label>
+<label><input type="radio" name="q2" value="c"> $-R_s A_{s,tot}$</label>
+<label><input type="radio" name="q2" value="d"> 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bê tông không chịu kéo; chỉ còn cốt thép kéo chảy.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Khi tăng chiều cao vùng nén $c$, lực dọc $N$ của điểm tương ứng trên biểu đồ</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> tăng dần</label>
+<label><input type="radio" name="q3" value="b"> giảm dần</label>
+<label><input type="radio" name="q3" value="c"> không đổi</label>
+<label><input type="radio" name="q3" value="d"> tăng rồi giảm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vùng nén lớn hơn và thép chịu kéo ít hơn, nên hợp lực nén tăng đơn điệu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2180" data-tol="10">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cột $300 \times 400$ mm, 4Φ20 ($A_{s,tot} = 1257$ mm²), B25 ($R_b = 14{,}5$ MPa), CB400-V. Tính $N_0 = R_b A + R_{sc} A_{s,tot}$ (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$14{,}5 \cdot 120\,000 + 350 \cdot 1257 = 1\,740\,000 + 439\,900$ N $\approx 2180$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="300" data-tol="2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Thép CB400-V, $h_0 = 450$ mm, giả thiết TCVN ($\varepsilon_u = 0{,}0035$). Tính chiều cao vùng nén thực $c_b$ tại điểm cân bằng (mm).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$c_b = 0{,}0035/(0{,}0035 + 0{,}00175) \cdot 450 = 0{,}6667 \cdot 450 = 300$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1064" data-tol="5">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột có 8Φ22 ($A_{s,tot} = 3041$ mm²), thép CB400-V. Độ lớn lực kéo đúng tâm lớn nhất $|N_t|$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$350 \cdot 3041 = 1\,064\,000$ N $\approx 1064$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1931" data-tol="10">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cột $300 \times 500$, $a = a' = 40$ mm, mỗi phía 3Φ20 ($942{,}5$ mm²), B25, CB400-V. Tính $N$ của điểm "εs = 0" ($c = h_0$, $x = 0{,}8h_0$) (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$x = 368$ mm; bê tông $14{,}5 \cdot 300 \cdot 368 = 1600{,}8$ kN; thép trên chảy $350 \cdot 942{,}5 = 329{,}9$ kN; $N = 1930{,}7$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="174.9" data-tol="1.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Với điểm ở câu trước, tính mômen $M$ quanh trọng tâm tiết diện (kN·m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M = 1600{,}8\,(0{,}250 - 0{,}184) + 329{,}9 \cdot 0{,}210 = 105{,}7 + 69{,}3 = 174{,}9$ kN·m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mỗi vị trí trục trung hoà (mỗi giá trị $c$) cho một điểm $(M;\ N)$; cho $c$ chạy từ 0 đến vô cùng được cả biểu đồ tương tác.</li><li>Năm điểm đặc trưng: nén đúng tâm, $\varepsilon_s = 0$ ($c = h_0$), cân bằng ($x = \xi_R h_0$), uốn thuần tuý ($N = 0$), kéo đúng tâm.</li><li>Trên điểm cân bằng: lệch tâm bé, thép chịu kéo chưa chảy; dưới điểm cân bằng: lệch tâm lớn, thép chảy; mômen lớn nhất ở gần điểm cân bằng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quy trình thiết kế cột theo ACI 318-19 · Tính toán cột bê tông cốt thép</title>
+<meta name="claude:search" content="Quy trình thiết kế cột theo ACI 318-19 · Tính toán cột bê tông cốt thép. Sách tương tác Tính toán cột bê tông cốt thép theo TCVN 5574:2018 và ACI 318-19 bằng tiếng Việt: lý thuyết có công thức, biểu đồ tương tác động, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/cot-lib.js"></script>
+<script defer src="../assets/widgets/ch11_aci.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Quy trình thiết kế và ví dụ tổng hợp · Bài 2</div>
+<h1>Bài 2. Quy trình thiết kế cột theo ACI 318-19 <span class="en">(Column design procedure to ACI 318-19)</span></h1>
+<p class="lead">Theo ACI 318-19, thiết kế cột bắt đầu từ tổ hợp tải trọng của ASCE 7, đi qua bước phân loại khung có giằng hay không, kiểm tra độ mảnh, phóng đại mômen khi cần, rồi chọn thép bằng biểu đồ φPn–φMn. Bài này đi trọn quy trình cho cột C3 của bài trước, lần này với tải trọng và tổ hợp theo hệ Mỹ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Lập được các tổ hợp tải trọng ASCE 7 cho cột và chọn tổ hợp cần kiểm tra.</li><li>Phân loại khung, kiểm tra độ mảnh và phóng đại mômen cho cột khung có giằng theo ACI 318-19.</li><li>Chọn cốt dọc bằng biểu đồ tương tác thiết kế, hoàn thiện cốt đai, nối và nhận biết mối nối phải tính chịu kéo.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cột C3 của bài trước nằm trong một dự án do tư vấn nước ngoài thẩm tra, yêu cầu thiết kế theo ACI 318-19. Họ gửi tải trọng tiêu chuẩn tách riêng: tĩnh tải $D$, hoạt tải $L$, gió $W$ ở mức tải cường độ. Không còn "cặp $N_{max}$, $M_{max}$" như thói quen TCVN; thay vào đó là một danh sách tổ hợp cố định. Quy trình đổi những gì?</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các bước thiết kế cột theo ACI 318-19</div>
+<ol><li><b>Tổ hợp tải trọng</b> <span class="en">(load combinations)</span> theo ASCE 7: $1{,}4D$; $1{,}2D + 1{,}6L\,(+0{,}5L_r)$; $1{,}2D + 1{,}0W + 1{,}0L + 0{,}5L_r$; $0{,}9D + 1{,}0W$; $1{,}2D + 1{,}0E + 1{,}0L$; $0{,}9D + 1{,}0E$.</li><li><b>Phân tích bậc nhất</b> với độ cứng giảm (6.6.3.1.1): cột $0{,}70E_cI_g$, dầm $0{,}35E_cI_g$. Trong ETABS khai báo bằng hệ số sửa đổi độ cứng (property modifiers).</li><li><b>Phân loại khung</b>: tầng có giằng nếu chỉ số ổn định $Q = \dfrac{\sum P_u \Delta_o}{V_{us} l_c} \le 0{,}05$ (6.6.4.3).</li><li><b>Độ mảnh</b> (6.2.5.1): có giằng, bỏ qua hiệu ứng bậc hai khi $k l_u/r \le 34 + 12(M_1/M_2) \le 40$; không giằng khi $k l_u/r \le 22$.</li><li><b>Phóng đại mômen</b> khi cột mảnh: có giằng $M_c = \delta M_2$ (6.6.4.5); không giằng $M_2 = M_{2ns} + \delta_s M_{2s}$ (6.6.4.6).</li><li><b>Chọn thép</b>: chọn $\rho_g$ (1–8%), dựng biểu đồ $\phi P_n$–$\phi M_n$, kiểm tra mọi tổ hợp; $P_u \le \phi P_{n,max}$.</li><li><b>Cấu tạo</b>: đai (25.7.2), nối (25.5), lớp bảo vệ. Kiểm tra xem có tổ hợp nào làm cốt dọc chịu kéo để chọn loại nối.</li></ol>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Phóng đại mômen cho cột khung có giằng (ACI 318-19)</div>
+<p>$$\frac{k l_u}{r} \le 34 + 12\frac{M_1}{M_2} \le 40, \qquad r = 0{,}3h, \qquad \frac{M_1}{M_2} < 0 \text{ khi cong một chiều}.$$ Nếu vượt giới hạn: $$(EI)_{eff} = \frac{0{,}4E_cI_g}{1 + \beta_{dns}}, \quad P_c = \frac{\pi^2 (EI)_{eff}}{(k l_u)^2}, \quad C_m = 0{,}6 - 0{,}4\frac{M_1}{M_2}, \quad \delta = \frac{C_m}{1 - P_u/(0{,}75P_c)} \ge 1,$$ $$M_c = \delta M_2, \qquad M_2 \ge M_{2,min} = P_u(15 + 0{,}03h).$$</p>
+</div>
+<p>ACI không có bước "chọn cặp nội lực" như thói quen TCVN: mọi tổ hợp đều chấm lên biểu đồ. Các tổ hợp có hệ số $0{,}9D$ làm giảm lực dọc nên thường quyết định ở nhánh dưới của biểu đồ (vùng chuyển tiếp, kiểm soát kéo), còn $1{,}2D + 1{,}6L$ quyết định gần đỉnh $\phi P_{n,max}$. Phần mềm như ETABS có mô-đun thiết kế cột theo ACI 318; trước khi dùng kết quả, hãy kiểm tra thiết lập hệ số $\phi$, hệ số độ cứng và cách xét độ mảnh, và tính tay kiểm lại vài cột điển hình.</p>
+<div class="box dinh-ly">
+<div class="box-title">Kiểm tra tiết diện</div>
+<p>$$P_u \le \phi P_{n,max} = 0{,}65 \cdot 0{,}80\,P_o \ \text{(đai thường)}, \qquad (P_u;\ M_c) \text{ nằm trong biểu đồ } \phi P_n\text{–}\phi M_n, \qquad 0{,}01 \le \rho_g \le 0{,}08 .$$</p>
+</div>
+<h2>3. Khám phá: kiểm tra một tổ hợp từ đầu đến cuối</h2>
+<div data-widget="ch11_aci" data-title="Thiết kế cột khung có giằng theo ACI 318-19" data-try="mặc định là tổ hợp $1{,}2D + 1{,}0W + 1{,}0L$ của cột C3. Giảm Φ22 xuống Φ20: hệ số sử dụng vượt 1? Đặt $l_u = 6{,}0$ m, $M_1/M_2 = -0{,}5$, $P_u = 2400$ kN, $M_2 = 200$ kN·m: cột chuyển thành cột mảnh, đọc $P_c$, $C_m$, $\delta$ và $M_c$." data-cfg="{&quot;b&quot;:400,&quot;h&quot;:600,&quot;fc&quot;:28,&quot;fy&quot;:420,&quot;lu&quot;:3.9,&quot;k&quot;:1,&quot;Pu&quot;:2960,&quot;M2&quot;:322,&quot;r12&quot;:0.5,&quot;bd&quot;:0.6,&quot;nb&quot;:3,&quot;nh&quot;:4,&quot;d&quot;:22,&quot;cov&quot;:40}"></div>
+<p>Mũi tên tím (khi cột mảnh) nối mômen bậc nhất $M_2$ với mômen đã phóng đại $M_c$. Điểm thiết kế là $(M_c;\ P_u)$, không phải $(M_2;\ P_u)$.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tổ hợp tải trọng cho cột C3</div>
+<p>Tải trọng tại chân cột (giá trị tiêu chuẩn; $W$ ở mức tải cường độ theo ASCE 7): $D$: $P = 1800$ kN, $M = 60$ kN·m; $L$: $P = 600$ kN, $M = 30$ kN·m; $W$: $P = \pm 200$ kN, $M = \pm 220$ kN·m. Lập các tổ hợp (giả thiết mômen do gió cùng chiều mômen do trọng lực để có trường hợp bất lợi).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table class="so-lieu"><tr><th>Tổ hợp</th><th>Pu (kN)</th><th>Mu (kN·m)</th></tr><tr><td>1,4D</td><td>2520</td><td>84</td></tr><tr><td>1,2D + 1,6L</td><td>3120</td><td>120</td></tr><tr><td>1,2D + 1,0W + 1,0L</td><td>2160 + 200 + 600 = 2960</td><td>72 + 220 + 30 = 322</td></tr><tr><td>0,9D + 1,0W (gió giảm lực dọc)</td><td>1620 − 200 = 1420</td><td>54 + 220 = 274</td></tr></table>
+<p>Không có động đất trong ví dụ này. Với cùng tải tiêu chuẩn, tổ hợp tương ứng theo TCVN (tĩnh tải 1,1; hoạt tải 1,2) cho $1{,}1 \cdot 1800 + 1{,}2 \cdot 600 = 2700$ kN, nhỏ hơn 3120 kN khoảng 13%. Hai tiêu chuẩn cho hai bộ nội lực khác nhau ngay từ bước này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Độ mảnh và phóng đại mômen</div>
+<p>(a) Cột C3: $l_u = 4{,}5 - 0{,}6 = 3{,}9$ m (dầm cao 600 mm), khung có giằng nhờ lõi vách ($Q \le 0{,}05$), lấy $k = 1$, cột cong hai chiều với $M_1/M_2 = +0{,}5$. Có phải xét hiệu ứng bậc hai không? (b) Một cột sảnh cùng tiết diện 400 × 600, $f'_c = 28$ MPa, $l_u = 6{,}0$ m, $k = 1$, cong một chiều $M_1/M_2 = -0{,}5$, $P_u = 2400$ kN, $M_2 = 200$ kN·m, $\beta_{dns} = 0{,}6$. Tính $M_c$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $r = 0{,}3 \cdot 600 = 180$ mm; $k l_u/r = 3900/180 = 21{,}7$. Giới hạn $34 + 12 \cdot 0{,}5 = 40$. $21{,}7 < 40$: bỏ qua hiệu ứng bậc hai.</p>
+<p>(b) $k l_u/r = 6000/180 = 33{,}3 > 34 + 12 \cdot (-0{,}5) = 28$: cột mảnh.</p>
+<p>$E_c = 4700\sqrt{28} = 24\,870$ MPa; $I_g = 400 \cdot 600^3/12 = 7{,}2 \cdot 10^9$ mm⁴; $(EI)_{eff} = 0{,}4 \cdot 24\,870 \cdot 7{,}2 \cdot 10^9/1{,}6 = 4{,}477 \cdot 10^{13}$ N·mm².</p>
+<p>$P_c = \pi^2 \cdot 4{,}477 \cdot 10^{13}/6000^2 = 12\,273$ kN; $C_m = 0{,}6 - 0{,}4 \cdot (-0{,}5) = 0{,}8$.</p>
+<p>$\delta = 0{,}8/(1 - 2400/(0{,}75 \cdot 12\,273)) = 0{,}8/0{,}739 = 1{,}082$. $M_{2,min} = 2400 \cdot (15 + 18)/1000 = 79{,}2$ kN·m $< 200$. $M_c = 1{,}082 \cdot 200 = 216{,}4$ kN·m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chọn thép, đai và loại nối cho cột C3</div>
+<p>Cột C3, $f'_c = 28$ MPa, $f_y = 420$ MPa, lớp bảo vệ 40 mm, đai Φ10. Chọn cốt dọc đều theo chu vi cho bốn tổ hợp ở Ví dụ 1 (không cần phóng đại), rồi chọn đai và chiều dài nối.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thử 10Φ20 (3 thanh cạnh 400, 4 thanh cạnh 600, $\rho_g = 1{,}31\%$): tổ hợp $(2960;\ 322)$ cho $k = 1{,}04$: không đạt.</p>
+<p>Chọn 10Φ22 ($A_{st} = 3801$ mm², $\rho_g = 1{,}58\%$, $a = 40 + 10 + 11 = 61$ mm): $\phi P_{n,max} = 0{,}52 \cdot 7218 = 3753$ kN $> 3120$ kN ✓. Hệ số sử dụng bốn tổ hợp: 0,22; 0,38; 0,97; 0,57. Tổ hợp gió quyết định ($\phi M_n \approx 334$ kN·m tại 2960 kN).</p>
+<p>Đai: Φ10, $s \le \min(16 \cdot 22;\ 48 \cdot 10;\ 400) = 352$ mm, chọn a300. Cạnh 600 có 4 thanh, khoảng hở 137 mm: theo cách hiểu chặt ở Chương 10, thêm 1 đai móc theo phương cạnh 400.</p>
+<p>Loại nối: ở tổ hợp $0{,}9D + 1{,}0W$ ($P_u = 1420$ kN), trạng thái giới hạn có $\varepsilon_t \approx 0{,}0033$: thép phía kéo đã chảy, và $e = 274/1420 = 193$ mm vượt $h/6 = 100$ mm nên ngay cả ở mức tải sử dụng một phần tiết diện chịu kéo. Chọn an toàn nối chịu kéo loại B: $1{,}3\,l_d = 1{,}3 \cdot 1027 = 1335$ mm, lấy 1350 mm, thay vì nối nén 656 mm. ACI cho phép chọn loại nối theo mức ứng suất kéo trong thanh; khi muốn dùng nối ngắn hơn, đối chiếu điều khoản tương ứng.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quy ước dấu của ACI 318-19: $M_1/M_2$ âm khi cột cong một chiều. ACI 318-11 và các tài liệu cũ dùng quy ước ngược lại và viết $34 - 12M_1/M_2$; đọc tài liệu tham khảo cần xem nó theo phiên bản nào.</li><li>$M_{2,min}$ chỉ dùng trong thủ tục phóng đại mômen của cột mảnh; khi bỏ qua độ mảnh, giới hạn $0{,}80P_o$ đã xét độ lệch tâm ngẫu nhiên.</li><li>Tải gió ASCE 7 ở mức tải cường độ nên hệ số là 1,0; không nhân thêm 1,6 như các phiên bản cũ.</li><li>Hệ số độ cứng giảm $0{,}70I_g$ cho cột, $0{,}35I_g$ cho dầm dùng cho phân tích ở trạng thái giới hạn độ bền; kiểm tra chuyển vị ở trạng thái sử dụng có thể dùng hệ số khác.</li><li>Công trình chịu động đất: thêm tổ hợp có $E$ và các yêu cầu của Chương 18 (cột khỏe dầm yếu, đai vùng tới hạn), không trình bày ở đây.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Theo ACI 318-19, độ cứng dùng cho cột trong phân tích khung bậc nhất ở trạng thái giới hạn độ bền là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $0{,}70E_cI_g$</label>
+<label><input type="radio" name="q1" value="b"> $0{,}35E_cI_g$</label>
+<label><input type="radio" name="q1" value="c"> $1{,}0E_cI_g$</label>
+<label><input type="radio" name="q1" value="d"> $0{,}4E_cI_g/(1 + \beta_{dns})$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>6.6.3.1.1: cột $0{,}70I_g$, dầm $0{,}35I_g$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Một tầng được xem là có giằng (không chuyển vị ngang) theo ACI 318-19 khi</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $k l_u/r \le 22$</label>
+<label><input type="radio" name="q2" value="b"> $\delta_s \le 1{,}5$</label>
+<label><input type="radio" name="q2" value="c"> chỉ số ổn định $Q \le 0{,}05$</label>
+<label><input type="radio" name="q2" value="d"> có ít nhất một vách cứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>6.6.4.3.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Tổ hợp ASCE 7 nào thường quyết định ở nhánh dưới của biểu đồ tương tác (lực dọc nhỏ, mômen lớn)?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $1{,}4D$</label>
+<label><input type="radio" name="q3" value="b"> $0{,}9D + 1{,}0W$</label>
+<label><input type="radio" name="q3" value="c"> $1{,}2D + 1{,}6L$</label>
+<label><input type="radio" name="q3" value="d"> $1{,}2D + 1{,}6L + 0{,}5L_r$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ số 0,9 cho tĩnh tải làm giảm lực dọc trong khi mômen gió vẫn lớn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3120" data-tol="1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cột có $D = 1800$ kN, $L = 600$ kN. Tính $P_u$ (kN) theo tổ hợp $1{,}2D + 1{,}6L$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}2 \cdot 1800 + 1{,}6 \cdot 600 = 2160 + 960 = 3120$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="21.67" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cột $h = 600$ mm, $l_u = 3{,}9$ m, $k = 1$. Tính $k l_u/r$ theo ACI.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$r = 180$ mm; $3900/180 = 21{,}67$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="28" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột khung có giằng cong một chiều với $|M_1| = 0{,}5|M_2|$. Tính giới hạn độ mảnh $34 + 12M_1/M_2$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cong một chiều: $M_1/M_2 = -0{,}5$; $34 - 6 = 28$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.082" data-tol="0.005">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cột có $C_m = 0{,}8$, $P_u = 2400$ kN, $P_c = 12\,273$ kN. Tính $\delta$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\delta = 0{,}8/(1 - 2400/9205) = 0{,}8/0{,}739 = 1{,}082$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="79.2" data-tol="0.3">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tính $M_{2,min}$ (kN·m) cho cột $h = 600$ mm, $P_u = 2400$ kN.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M_{2,min} = 2400 \cdot (15 + 0{,}03 \cdot 600)/1000 = 2400 \cdot 33/1000 = 79{,}2$ kN·m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Quy trình ACI: tổ hợp ASCE 7 → phân tích với $0{,}70I_g$ (cột), $0{,}35I_g$ (dầm) → phân loại khung ($Q \le 0{,}05$) → độ mảnh → phóng đại mômen nếu cần → chọn $\rho_g$ bằng biểu đồ $\phi P_n$–$\phi M_n$ → đai, nối.</li><li>Khung có giằng: $k l_u/r \le 34 + 12M_1/M_2 \le 40$ ($M_1/M_2 < 0$ khi cong một chiều); mảnh thì $M_c = \delta M_2$, $\delta = C_m/(1 - P_u/0{,}75P_c) \ge 1$.</li><li>Mọi tổ hợp đều chấm lên biểu đồ; tổ hợp $0{,}9D + W$ có thể làm cốt dọc chịu kéo, khi đó mối nối phải là nối chịu kéo.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quy trình thiết kế cột theo TCVN 5574:2018 · Tính toán cột bê tông cốt thép</title>
+<meta name="claude:search" content="Quy trình thiết kế cột theo TCVN 5574:2018 · Tính toán cột bê tông cốt thép. Sách tương tác Tính toán cột bê tông cốt thép theo TCVN 5574:2018 và ACI 318-19 bằng tiếng Việt: lý thuyết có công thức, biểu đồ tương tác động, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/cot-lib.js"></script>
+<script defer src="../assets/widgets/ch11_tcvn.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch11_quy_trinh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Quy trình thiết kế và ví dụ tổng hợp · Bài 1</div>
+<h1>Bài 1. Quy trình thiết kế cột theo TCVN 5574:2018 <span class="en">(Column design procedure to TCVN 5574:2018)</span></h1>
+<p class="lead">Các chương trước tách từng mảnh: độ lệch tâm, uốn dọc, lệch tâm lớn và bé, biểu đồ tương tác, cấu tạo. Bài này ghép chúng thành một quy trình đi từ bảng nội lực của ETABS hay SAP2000 đến mặt cắt cột trên bản vẽ, với một cột tầng trệt làm ví dụ xuyên suốt.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc bảng nội lực từ phần mềm và chọn được các cặp nội lực nguy hiểm cho cột.</li><li>Thực hiện trọn chuỗi tính e0, ea, λ, η, e, x1 và cốt thép đối xứng cho từng cặp theo TCVN 5574:2018.</li><li>Kiểm tra lại phương án thép bằng biểu đồ tương tác, kiểm tra phương còn lại và hoàn thiện cấu tạo, bản vẽ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mô hình ETABS của một tòa nhà văn phòng đã chạy xong. Cột C3 tầng trệt, tiết diện 400 × 600, cao 4,5 m, có sáu tổ hợp nội lực tại chân cột. Kỹ sư cần một bảng tính gọn: tổ hợp nào quyết định, cần bao nhiêu thép, và bản vẽ mặt cắt cột ghi gì. Làm sao không bỏ sót bước nào mà cũng không tính thừa 6 lần?</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các bước thiết kế cột theo TCVN 5574:2018</div>
+<ol><li><b>Số liệu</b>: tiết diện, cấp bê tông, nhóm thép, chiều cao tầng, sơ đồ khung (có hay không có giằng, khung toàn khối hay lắp ghép).</li><li><b>Nội lực</b>: lấy từ phần mềm, đã tổ hợp theo TCVN 2737:2023. Lưu ý quy ước của phần mềm: trong ETABS, lực dọc $P$ âm là nén; $M_2$, $M_3$ là mômen quanh trục cục bộ 2, 3 của phần tử. Đổi về quy ước của sách ($N > 0$ nén).</li><li><b>Chọn cặp nội lực</b> <span class="en">(critical load pairs)</span>: $N_{max}$ và $M$ tương ứng; $M_{max}$ và $N$ tương ứng; $e_{max} = (M/N)_{max}$ và cặp tương ứng. Với cột chịu uốn hai phương, chọn theo bộ ba $(N, M_x, M_y)$.</li><li><b>Độ lệch tâm</b>: $e_a$, $e_0$ (siêu tĩnh: $e_0 = \max(M/N;\ e_a)$).</li><li><b>Uốn dọc</b>: $l_0 = \psi H$, $\lambda = l_0/i$; nếu $\lambda > 14$ tính $D$, $N_{cr}$, $\eta$ với hàm lượng giả thiết, rồi kiểm lại sau khi chọn thép.</li><li><b>Tính thép</b>: $A_s = A'_s$ cho từng cặp (Chương 5), lấy giá trị lớn nhất, so với $\mu_{min}$.</li><li><b>Kiểm tra</b>: với thép đã chọn, kiểm tra mọi cặp trên biểu đồ tương tác; kiểm tra phương ngoài mặt phẳng uốn với $e_a$; nếu có mômen hai phương, kiểm tra lệch tâm xiên (Chương 8).</li><li><b>Cấu tạo và bản vẽ</b>: thép cấu tạo trên mặt dài, cốt đai, nối chồng (Chương 10); mặt cắt, khai triển thép, bảng thống kê.</li></ol>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Chuỗi công thức cho một cặp nội lực (tiết diện chữ nhật, thép đối xứng)</div>
+<p>$$e_a = \max\left(\frac{l}{600};\ \frac{h}{30};\ 10\right), \quad e_0 = \max\left(\frac{M}{N};\ e_a\right), \quad \lambda = \frac{l_0}{0{,}289h}, \quad \eta = \frac{1}{1 - N/N_{cr}},$$ $$e = \eta e_0 + \frac{h}{2} - a, \qquad x_1 = \frac{N}{R_b b}\ \ \text{so với}\ \ \xi_R h_0, \qquad A_s = A'_s \text{ theo lệch tâm lớn hoặc bé}.$$</p>
+</div>
+<p>Cặp có $M$ lớn nhất không phải lúc nào cũng cần nhiều thép nhất: cặp có $N$ lớn và $M$ vừa phải có thể rơi vào lệch tâm bé và đòi nhiều thép hơn. Vì vậy tính đủ ba cặp, hoặc nhanh hơn: chấm tất cả tổ hợp lên một biểu đồ tương tác và xem điểm nào gần biên nhất.</p>
+<div data-anim="ch11_quy_trinh" data-title="Hai quy trình thiết kế cột đặt cạnh nhau"></div>
+<h2>3. Khám phá: đi trọn quy trình cho một cặp nội lực</h2>
+<div data-widget="ch11_tcvn" data-title="Thiết kế cột theo TCVN 5574:2018 từng bước" data-try="với số liệu mặc định (cặp $M_{max}$ của cột C3), đọc các bước ① đến ⑦. Thử cặp $N = 4300$ kN, $M = 120$ kN·m và $N = 1800$ kN, $M = 380$ kN·m: cặp nào cần nhiều thép nhất? Tăng $\mu_t$ giả thiết lên 3%: $\eta$ đổi bao nhiêu?" data-cfg="{&quot;b&quot;:400,&quot;h&quot;:600,&quot;a&quot;:50,&quot;B&quot;:&quot;B30&quot;,&quot;thep&quot;:&quot;CB400-V&quot;,&quot;H&quot;:4.5,&quot;psi&quot;:0.7,&quot;N&quot;:2900,&quot;M&quot;:420,&quot;phiL&quot;:1.6,&quot;mu&quot;:2}"></div>
+<p>Bước ⑦ tính lại $\eta$ với thép thật đã chọn. Nếu $\mu$ thật nhỏ hơn giả thiết, $D$ nhỏ đi, $\eta$ tăng chút ít; widget cho thấy điều đó qua hệ số sử dụng $k$.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn cặp nội lực từ bảng tổ hợp</div>
+<p>Cột C3 tầng trệt, $400 \times 600$ mm, $H = 4{,}5$ m, uốn trong mặt phẳng chứa cạnh 600. Bảng tổ hợp tại chân cột (đã đổi dấu, $N > 0$ nén):</p>
+<table class="so-lieu"><tr><th>Tổ hợp</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>C6</th></tr><tr><td>N (kN)</td><td>4300</td><td>2900</td><td>1800</td><td>3600</td><td>2200</td><td>4100</td></tr><tr><td>M (kN·m)</td><td>120</td><td>420</td><td>380</td><td>260</td><td>300</td><td>60</td></tr></table>
+Chọn các cặp nội lực để tính.
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N_{max} = 4300$ kN: cặp C1 $(4300;\ 120)$.</p>
+<p>$M_{max} = 420$ kN·m: cặp C2 $(2900;\ 420)$.</p>
+<p>Độ lệch tâm $M/N$: C1 27,9; C2 144,8; C3 211,1; C4 72,2; C5 136,4; C6 14,6 mm. $e_{max}$: cặp C3 $(1800;\ 380)$.</p>
+<p>Tính ba cặp C1, C2, C3. Tính thử cả sáu tổ hợp bằng widget cho kết quả $A_s$: 991; 1316; 503; 960; 28; 472 mm² (mỗi phía), cho thấy ba cặp đã chọn chứa cặp quyết định C2.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tính cốt thép cho cặp quyết định</div>
+<p>Bê tông B30 ($R_b = 17$ MPa, $E_b = 32\,500$ MPa), thép CB400-V ($\xi_R = 0{,}533$), $a = a' = 50$ mm. Khung toàn khối nhiều nhịp: $l_0 = 0{,}7H$. $\varphi_L = 1{,}6$; giả thiết $\mu_t = 2\%$ để tính $D$. Tính $A_s = A'_s$ cho cặp C2 $(2900;\ 420)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$e_a = \max(4500/600;\ 600/30;\ 10) = 20$ mm; $e_0 = \max(144{,}8;\ 20) = 144{,}8$ mm.</p>
+<p>$l_0 = 0{,}7 \cdot 4{,}5 = 3{,}15$ m; $\lambda = 3150/(0{,}289 \cdot 600) = 18{,}2 > 14$: xét uốn dọc.</p>
+<p>$\delta_e = 144{,}8/600 = 0{,}241$; $k_b = 0{,}15/(1{,}6 \cdot 0{,}541) = 0{,}173$. Thép giả thiết mỗi phía $0{,}01 \cdot 400 \cdot 550 = 2200$ mm²: $I_s = 2 \cdot 2200 \cdot 250^2 = 2{,}75 \cdot 10^8$ mm⁴; $I = 7{,}2 \cdot 10^9$ mm⁴.</p>
+<p>$D = 0{,}173 \cdot 32\,500 \cdot 7{,}2 \cdot 10^9 + 0{,}7 \cdot 200\,000 \cdot 2{,}75 \cdot 10^8 = 7{,}90 \cdot 10^{13}$ N·mm²; $N_{cr} = \pi^2 D/3150^2 = 78\,600$ kN; $\eta = 1/(1 - 2900/78\,600) = 1{,}038$.</p>
+<p>$e = 1{,}038 \cdot 144{,}8 + 300 - 50 = 400{,}4$ mm. $x_1 = 2\,900\,000/(17 \cdot 400) = 426{,}5$ mm $> \xi_R h_0 = 293{,}3$ mm: lệch tâm bé.</p>
+<p>Giải đồng thời (Chương 5): $x = 380{,}5$ mm, $\sigma_s = +112$ MPa (kéo nhẹ), $$A_s = A'_s = \frac{2\,900\,000 \cdot 400{,}4 - 17 \cdot 400 \cdot 380{,}5 \cdot (550 - 190{,}3)}{350 \cdot 500} = 1316 \text{ mm}^2 .$$ Kiểm phương trình lực (kN): $R_b b x + R_{sc}A'_s - \sigma_s A_s = 2587{,}4 + 460{,}6 - 147{,}4 = 2900{,}6 \approx 2900$ ✓. Chọn 3Φ25 mỗi phía ($1473$ mm²), $\mu_t = 1{,}34\%$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Kiểm tra lại, cấu tạo và thể hiện</div>
+<p>Hoàn thiện cột ở Ví dụ 2: kiểm tra lại ba cặp, kiểm tra phương cạnh 400 với $e_a$, chọn đai và chiều dài nối.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cạnh 600 có hai thanh góc cách nhau $600 - 100 = 500$ mm > 400 mm: thêm 1Φ16 ở giữa mỗi cạnh 600 (thép cấu tạo). Tổng 6Φ25 + 2Φ16, $A_s = 3347$ mm².</p>
+<p>Kiểm tra bằng tương thích biến dạng, $\eta$ tính lại theo thép thật: C1 $k = 0{,}53$; C2 $\eta = 1{,}046$, $k = 0{,}93$; C3 $k = 0{,}70$: đạt.</p>
+<p>Phương cạnh 400 ($M_y$ chỉ do $e_a$): $e_a = \max(7{,}5;\ 13{,}3;\ 10) = 13{,}3$ mm, $\lambda = 3150/(0{,}289 \cdot 400) = 27{,}3$. Với $N = 4300$ kN: $N_{cr} = 28\,960$ kN, $\eta = 1{,}174$, $M_y = 1{,}174 \cdot 13{,}3 \cdot 4300 = 67{,}3$ kN·m, $k = 0{,}44$ ✓.</p>
+<p>Cốt đai: $d_{sw} \ge \max(0{,}25 \cdot 25;\ 6) = 6{,}25$ mm, chọn Φ8. Thanh chịu nén nhỏ nhất là Φ16: $s \le \min(15 \cdot 16;\ 500) = 240$ mm; chọn Φ8 a200, vùng nối a100.</p>
+<p>Nối chồng chịu nén Φ25, B30: $l_{0,an} = 350 \cdot 25/(4 \cdot 2{,}875) = 761$ mm; $l_l = 0{,}9 \cdot 761 = 685$ mm, lấy 700 mm.</p>
+</details>
+</div>
+<figure class="fig">
+<svg viewBox="0 0 420 240" width="420" role="img" aria-label="Mặt cắt cột 400 x 600 với 3 thanh phi 25 mỗi cạnh ngắn, 1 thanh phi 16 giữa mỗi cạnh dài, đai và đai móc">
+<rect x="40" y="20" width="133" height="200" class="sf" stroke="currentColor" stroke-width="2"/>
+<rect x="48" y="28" width="117" height="184" rx="4" fill="none" class="wr" stroke-width="2"/>
+<line x1="48" y1="120" x2="165" y2="120" class="wr" stroke-width="1.5"/>
+<g class="acf"><circle cx="57" cy="37" r="5"/><circle cx="106" cy="37" r="5"/><circle cx="156" cy="37" r="5"/><circle cx="57" cy="203" r="5"/><circle cx="106" cy="203" r="5"/><circle cx="156" cy="203" r="5"/></g>
+<g class="grf"><circle cx="56" cy="120" r="3.5"/><circle cx="157" cy="120" r="3.5"/></g>
+<line x1="40" y1="232" x2="173" y2="232" stroke="currentColor"/><text x="106" y="228" text-anchor="middle" class="sm">400</text>
+<line x1="185" y1="20" x2="185" y2="220" stroke="currentColor"/><text x="190" y="124" class="sm">600</text>
+<text x="224" y="40" class="sm">① 3Φ25 (mỗi cạnh 400)</text>
+<text x="224" y="125" class="sm">② 1Φ16 cấu tạo giữa cạnh 600</text>
+<text x="224" y="150" class="sm">③ đai kín Φ8 a200 (vùng nối a100)</text>
+<text x="224" y="175" class="sm">④ đai móc Φ8 giữ thanh ② a200</text>
+<text x="224" y="205" class="sm">Bê tông B30, thép CB400-V</text>
+<text x="224" y="222" class="sm">a = 50, nối chồng 700 mm</text>
+</svg>
+<figcaption>Mặt cắt cột C3 thể hiện trên bản vẽ (TCVN): 6Φ25 + 2Φ16, đai Φ8 a200</figcaption>
+</figure>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kiểm tra đơn vị và dấu khi xuất nội lực: ETABS có thể xuất kN·m hoặc tonf·m; $P$ âm là nén. Một lỗi đổi dấu làm cột chịu nén thành chịu kéo trong bảng tính.</li><li>$l_0 = 0{,}7H$ là thói quen thiết kế cho khung toàn khối nhiều nhịp ở Việt Nam, không phải quy định cứng. Cột đỡ mái nhẹ, khung một nhịp, cột có chiều cao không đều cần xét theo sơ đồ khung và đối chiếu tiêu chuẩn.</li><li>Hệ số $\eta$ tính với hàm lượng giả thiết: sau khi chọn thép phải tính lại, nhất là khi $\lambda$ lớn.</li><li>Cột có mômen hai phương đáng kể (cột góc, cột biên) phải kiểm tra lệch tâm xiên, không chỉ tính riêng từng phương.</li><li>Bảng tính phải ghi rõ tổ hợp nào quyết định, để người thẩm tra truy lại được.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong ETABS, lực dọc $P$ âm nghĩa là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> cột chịu kéo</label>
+<label><input type="radio" name="q1" value="b"> lực dọc bằng không</label>
+<label><input type="radio" name="q1" value="c"> cột chịu nén</label>
+<label><input type="radio" name="q1" value="d"> tuỳ trục cục bộ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quy ước của ETABS: $P < 0$ là nén. Sách dùng $N > 0$ là nén nên phải đổi dấu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Ba cặp nội lực thường chọn để tính cột theo TCVN là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $N_{min}$, $M_{min}$, $e_{min}$</label>
+<label><input type="radio" name="q2" value="b"> $N_{max}$ và $M$ tương ứng; $M_{max}$ và $N$ tương ứng; $e_{max}$ và cặp tương ứng</label>
+<label><input type="radio" name="q2" value="c"> chỉ cặp có $M_{max}$</label>
+<label><input type="radio" name="q2" value="d"> chỉ cặp có $N_{max}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ba cặp $N_{max}$, $M_{max}$, $e_{max}$ bao các trường hợp lệch tâm bé và lệch tâm lớn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Sau khi chọn thép, vì sao phải tính lại hệ số $\eta$?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> vì $e_a$ thay đổi</label>
+<label><input type="radio" name="q3" value="b"> vì $R_b$ thay đổi</label>
+<label><input type="radio" name="q3" value="c"> vì $l_0$ thay đổi</label>
+<label><input type="radio" name="q3" value="d"> vì độ cứng $D$ phụ thuộc $I_s$ của thép thật, khác hàm lượng giả thiết</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$D = k_b E_b I + 0{,}7 E_s I_s$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="211.1" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Một tổ hợp cho $N = 1800$ kN, $M = 380$ kN·m. Tính $M/N$ (mm).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$380/1800 \cdot 1000 = 211{,}1$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="18.17" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cột $h = 600$ mm, $H = 4{,}5$ m, $l_0 = 0{,}7H$. Tính $\lambda = l_0/(0{,}289h)$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3150/173{,}4 = 18{,}17$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="426.5" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột $b = 400$ mm, B30 ($R_b = 17$ MPa), $N = 2900$ kN, thép đối xứng. Tính $x_1$ (mm).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$x_1 = 2\,900\,000/(17 \cdot 400) = 426{,}5$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.038" data-tol="0.003">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cột C3: $N = 2900$ kN, $N_{cr} = 78\,600$ kN. Tính $\eta$ (ba chữ số thập phân).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\eta = 1/(1 - 2900/78\,600) = 1{,}038$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="400.3" data-tol="1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Với $\eta = 1{,}038$, $e_0 = 144{,}8$ mm, $h = 600$ mm, $a = 50$ mm, tính $e$ (mm).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e = 1{,}038 \cdot 144{,}8 + 300 - 50 = 400{,}3$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Quy trình TCVN: số liệu → nội lực (TCVN 2737:2023, đổi dấu phần mềm) → chọn cặp $N_{max}$, $M_{max}$, $e_{max}$ → $e_a$, $e_0$ → $\lambda$, $\eta$ → $A_s = A'_s$ → kiểm tra N–M → cấu tạo, bản vẽ.</li><li>$\eta$ tính với hàm lượng giả thiết rồi kiểm lại với thép thật; kiểm tra cả phương ngoài mặt phẳng uốn với $e_a$ và lệch tâm xiên khi có hai mômen.</li><li>Cấu tạo hoàn thiện phương án: thanh cấu tạo khi khoảng cách > 400 mm, đai theo $15d$ của thanh chịu nén nhỏ nhất, chiều dài nối theo Chương 10.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
