@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thanh chống, tải thi công và lưới · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch12_du_lieu.js"></script>
+<script defer src="../assets/widgets/ch12_chong.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch12_tai_luoi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Đồ án 1: tường vây, đào hở có hệ chống (Bottom-up) · Bài 3</div>
+<h1>Bài 3. Thanh chống, tải thi công và lưới <span class="en">(Struts, construction load and mesh)</span></h1>
+<p class="lead">Thanh chống ngoài công trường dài 32 m, nhưng mô hình PLAXIS chỉ có lát cắt dày 1 m. Bài này nối hai thế giới đó bằng một con số: độ cứng trên mỗi mét tường.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính EA và độ cứng k trên mỗi mét tường của thanh H350 và H400 từ tiết diện thép.</li><li>Đổi giữa lực trong mô hình (kN/m) và lực một thanh thật (kN).</li><li>Khai báo tải thi công cạnh tường.</li><li>Chọn độ mịn lưới và làm mịn quanh tường có lý do.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Thanh chống tầng 3 của bạn cho lực 380 trong bảng kết quả. Hỏi ba người, được ba câu trả lời: 380 kN, 1900 kN, 380 kN/m. Chỉ khi biết đơn vị của con số và cách mô hình hai chiều "cắt" thanh chống mới nói được lực của một thanh thật là bao nhiêu.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Từ thanh thật tới lò xo trên mỗi mét tường</h3>
+<p>Dọc tường, cứ 5 m có một thanh. Một lát cắt dày 1 m chỉ nhận 0,2 thanh. Nhân độ cứng của thanh với tỉ lệ này ta được độ cứng trên mỗi mét tường. Vì chỉ vẽ nửa hố và điểm giữa thanh đứng yên, chiều dài làm việc là nửa bề rộng:</p>
+$$k = \dfrac{EA}{L_s\,(B/2)}$$
+<div data-anim="ch12_tai_luoi" data-title="Từ thanh H400 dài 32 m tới độ cứng k trên mỗi mét tường"></div>
+<table>
+<tr><th>Thép</th><th>A (cm²)</th><th>EA (kN)</th><th>k (kN/m trên mỗi m tường)</th><th>Dùng ở</th></tr>
+<tr><td>H350×350×12×19</td><td>171,9</td><td>3 609 900</td><td>45 124</td><td>tầng 1, tim −1,0 m</td></tr>
+<tr><td>H400×400×13×21</td><td>218,7</td><td>4 592 700</td><td>57 409</td><td>tầng 2 đến 4, tim −4,5; −7,5; −10,5 m</td></tr>
+</table>
+<p>Số liệu độ cứng ở bảng khớp với số của bộ giải (cùng hàm tính). Bộ giải trong sách cho lực chống theo <b>kN trên mỗi mét tường</b>: lực của một thanh thật bằng lực ấy nhân bước $L_s$. Với kết quả PLAXIS của bạn, hãy đọc đơn vị lực ở Output trước (kN hay kN/m) rồi mới quyết định có nhân $L_s$ hay không.</p>
+<p class="muted"><b>Anchor properties (Fixed-end anchor) cho thanh H400</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Material type</td><td>Elastic</td></tr>
+<tr><td>EA</td><td>4 592 700 kN</td></tr>
+<tr><td>Lspacing</td><td>5,0 m</td></tr>
+<tr><td>Equivalent length</td><td>16,0 m</td></tr>
+</table>
+<h3>2.2. Tải thi công</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo tải 20 kN/m²</div>
+<ol><li>Chọn <code class="menu">Loads ▸ Distributed load - load system A</code> <span class="muted">(bản mới: <i>Structures › Create line load</i>)</span> và vẽ đoạn tải trên mặt đất, cách tường 1 m, dài 6 m.</li><li>Nhập giá trị theo phương y là −20 kN/m² (dấu âm là hướng xuống).</li><li>Tải có từ giai đoạn đầu tiên và giữ nguyên tới hết.</li></ol>
+</div>
+<p>Tổng tải trên mỗi mét dài tường là $20\cdot6 = 120$ kN/m. Bộ giải trong sách tính thêm tải mặt này vào ứng suất đứng của đất phía sau tường.</p>
+<h3>2.3. Lưới phần tử</h3>
+<p>Lưới 15 nút (phần tử tam giác) cho chuyển vị tốt nhưng tốn bộ nhớ. Ta chọn độ mịn toàn cục vừa phải rồi làm mịn thêm ở chỗ ứng suất biến đổi mạnh: quanh tường, quanh chân tường và vùng đáy hố (<code class="menu">Mesh ▸ Refine line</code>, <code class="menu">Mesh ▸ Refine cluster</code>). Số phần tử tỉ lệ nghịch với bình phương kích thước phần tử, nên làm mịn gấp đôi thì số phần tử gấp khoảng bốn lần.</p>
+
+<h2>3. Khám phá: thanh chống và lực một thanh</h2>
+<div data-widget="ch12_chong"  data-title="Thanh chống: EA, k, lực một thanh" data-try="trạng thái đầu là thanh H400, bước 5 m, lực tầng 3 của giai đoạn cuối. Đổi thép sang H350, đổi bước thành 4 m: k tăng hay giảm, lực một thanh thay đổi thế nào?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Độ cứng thanh H400</div>
+<p>Thanh $H400\text{×}400\text{×}13\text{×}21$ có $A = 218{,}7$ cm², $E = 2{,}1\cdot10^{8}$ kN/m². Hố rộng $B = 32$ m, bước $L_s = 5$ m. Tính $EA$ và $k$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EA = E\,A = 2{,}1\cdot10^{8}\cdot0{,}02187 = 4\,592\,700$ kN.</p><p>$k = EA/(L_s\,B/2) = 4\,592\,700/(5\cdot16) = 57\,409$ kN/m trên mỗi mét tường.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thanh H350 ở tầng 1</div>
+<p>Cùng điều kiện nhưng thanh $H350\text{×}350\text{×}12\text{×}19$, $A = 171{,}9$ cm². Tính $k$ và so với H400.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$k = 2{,}1\cdot10^{8}\cdot0{,}01719/(5\cdot16) = 45\,124$ kN/m/m, bằng $0{,}79$ lần H400, đúng bằng tỉ số tiết diện. Tầng 1 chịu lực nhỏ nên dùng thép nhỏ hơn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Từ kN/m ra lực một thanh</div>
+<p>Kết quả giai đoạn cuối cho lực tầng 3 là $380$ kN/m (bộ giải trong sách). Tính lực một thanh H400 và ứng suất nén trung bình trong thanh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$P = N\,L_s = 380\cdot5 = 1\,900$ kN.</p><p>$\sigma = P/A = 1\,900/0{,}02187 = 86\,877$ kN/m² $= 86{,}9$ MPa.</p><p>Đây mới là ứng suất nén trung bình. Thiết kế thật còn phải kiểm tra uốn dọc theo chiều dài tự do, mô men do độ lệch tâm và trọng lượng bản thân, nên đừng kết luận an toàn chỉ từ con số này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thu hẹp bước thanh</div>
+<p>Giảm bước từ $5$ m xuống $4$ m với cùng thanh H400. $k$ đổi thế nào? Với cùng $N = 380$ kN/m, lực một thanh đổi thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$k = 4\,592\,700/(4\cdot16) = 71\,761$ kN/m/m, tăng $25\,\%$.</p><p>Lực một thanh $= 380\cdot4 = 1\,520$ kN, nhỏ hơn $1\,900$ kN. Nhưng mô hình chống cứng hơn sẽ cho $N$ tăng lên một chút, nên không thể giữ nguyên $N$: phải chạy lại.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Độ mịn lưới</div>
+<p>Nửa mô hình có diện tích $3\,400$ m². Giả sử độ mịn toàn cục của bạn tương ứng $n_c = 100$ phần tử ($n_c$ tra theo hướng dẫn của bản bạn dùng), với kích thước trung bình $l_e = \sqrt{A/n_c}$. Tính $l_e$. Nếu làm mịn quanh tường tới $l_e/2$ thì số phần tử trong vùng đó tăng bao nhiêu lần?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$l_e = \sqrt{3\,400/100} = 5{,}83$ m. Tường dày chỉ $0{,}8$ m, phần tử cỡ này quá thô để mô tả biến đổi ứng suất sát tường.</p><p>Làm mịn tới $l_e/2 = 2{,}92$ m: số phần tử tỉ lệ $1/l_e^2$ nên tăng $2^2 = 4$ lần trong vùng đó. Chỉ làm mịn vùng cần thiết giữ được lưới nhỏ gọn.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quên chia cho bước $L_s$ là lỗi hay gặp nhất: độ cứng và lực lệch $5$ lần.</li><li>Chỉ vẽ nửa hố thì chiều dài tương đương là nửa bề rộng. Dùng cả bề rộng làm độ cứng giảm một nửa.</li><li>Đọc đơn vị lực ở Output trước: nếu là kN/m thì nhân với $L_s$ mới ra lực một thanh, nếu đã là kN thì không nhân nữa.</li><li>Đừng làm mịn toàn lưới vì "cho chắc". Làm mịn ở tường, đáy hố, chân tường.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lực chống do bộ giải trong sách tính có đơn vị gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> kN cho cả thanh chống dài 32 m</label>
+<label><input type="radio" name="q1" value="b"> kN/m² trên mặt tường</label>
+<label><input type="radio" name="q1" value="c"> kN trên mỗi mét dài tường</label>
+<label><input type="radio" name="q1" value="d"> MPa của thép hình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Muốn lực một thanh thì nhân với bước Ls.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hố rộng 32 m vẽ nửa hố. Chiều dài tương đương của thanh chống dùng để tính độ cứng là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 16 m</label>
+<label><input type="radio" name="q2" value="b"> 32 m</label>
+<label><input type="radio" name="q2" value="c"> 8 m</label>
+<label><input type="radio" name="q2" value="d"> 5 m</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Điểm giữa thanh đứng yên nhờ đối xứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao thanh chống tầng 1 của Đồ án 1 dùng thép nhỏ hơn các tầng dưới?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Lực trong tầng 1 nhỏ hơn nhiều</label>
+<label><input type="radio" name="q3" value="b"> Tầng 1 nằm trong đất yếu hơn</label>
+<label><input type="radio" name="q3" value="c"> Thép nhỏ cứng hơn thép lớn</label>
+<label><input type="radio" name="q3" value="d"> Tầng 1 không chịu lực nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem lực các tầng ở giai đoạn cuối.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Làm mịn lưới gấp đôi ở một vùng thì số phần tử trong vùng đó tăng khoảng bao nhiêu lần?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Hai lần</label>
+<label><input type="radio" name="q4" value="b"> Bốn lần</label>
+<label><input type="radio" name="q4" value="c"> Tám lần</label>
+<label><input type="radio" name="q4" value="d"> Không đổi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Số phần tử tỉ lệ nghịch với bình phương kích thước.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="45124" data-tol="600">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tính $k$ (kN/m trên mỗi mét tường) của thanh H350 với $L_s = 5$ m, $B = 32$ m.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$k = 3\,609\,900/(5\cdot16) = 45\,124$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1315" data-tol="12">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Mô hình cho lực thanh tầng 2 là $263$ kN/m, bước $5$ m. Lực một thanh (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$263\cdot5 = 1\,315$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="86.9" data-tol="1.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Thanh H400 chịu $P = 1\,900$ kN. Ứng suất nén trung bình (MPa), $A = 218{,}7$ cm²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P/A = 86{,}9$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="71761" data-tol="700">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đổi bước thanh H400 từ $5$ m sang $4$ m. Tính $k$ mới (kN/m trên mỗi mét tường).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4\,592\,700/(4\cdot16) = 71\,761$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>k = EA/(Ls·B/2) cho mô hình nửa hố; Đồ án 1: H350 có k ≈ 45 124, H400 có k ≈ 57 409 kN/m trên mỗi mét tường.</li><li>Bộ giải trong sách cho lực chống theo kN/m; lực một thanh bằng lực đó nhân Ls. Với PLAXIS, đọc đơn vị ở Output trước rồi mới nhân.</li><li>Tải thi công 20 kN/m² trên dải 6 m cạnh tường, nhập dấu âm theo phương y.</li><li>Lưới chỉ làm mịn nơi cần: số phần tử tỉ lệ nghịch với bình phương cỡ phần tử.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

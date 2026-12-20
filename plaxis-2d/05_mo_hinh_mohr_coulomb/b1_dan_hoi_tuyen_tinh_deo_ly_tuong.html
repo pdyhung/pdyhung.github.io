@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đàn hồi tuyến tính – dẻo lý tưởng · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch05_tx_mc.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch05_dan_deo.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Mô hình Mohr–Coulomb · Bài 1</div>
+<h1>Bài 1. Đàn hồi tuyến tính – dẻo lý tưởng <span class="en">(Linear elastic–perfectly plastic behaviour)</span></h1>
+<p class="lead">Mohr–Coulomb là mô hình đơn giản nhất mà PLAXIS cung cấp: đất đàn hồi cho tới khi chạm độ bền, rồi chảy dẻo. Vì đơn giản nên dễ hiểu, và cũng vì thế có những giới hạn rất rõ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mô tả được ứng xử đàn hồi tuyến tính – dẻo lý tưởng trên đường q–ε.</li><li>Viết và dùng được tiêu chuẩn Mohr–Coulomb, tính độ bền q_f của mẫu ba trục.</li><li>Giải thích biến dạng dư sau dỡ tải và vì sao dỡ tải đi theo đường song song đoạn đàn hồi.</li><li>Đọc được vòng Mohr: chưa chạm, chạm hay vượt đường bền.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn nén một mẫu cát trong máy ba trục. Lúc đầu lực tăng gần như tỉ lệ với biến dạng. Đến một lúc, nén thêm nhưng lực không tăng nữa, mẫu chỉ biến dạng tiếp. Bạn dỡ tải thì mẫu không trở về hình dạng cũ. Ba hiện tượng đó (tuyến tính, đạt đỉnh rồi phẳng, biến dạng dư) chính là toàn bộ câu chuyện của mô hình Mohr–Coulomb (viết tắt MC).</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Mô hình ứng xử là gì và vì sao cần</h3>
+<p>Ở Chương 1 ta thấy phần mềm giải $\mathbf{K}\,\mathbf{u} = \mathbf{f}$ theo từng bước. Ma trận $\mathbf{K}$ lấy từ <b>quan hệ giữa ứng suất và biến dạng</b> của đất. Quan hệ này gọi là <b>mô hình ứng xử</b> <span class="en">(constitutive model)</span>. Chọn mô hình tức là chọn cách đất "trả lời" khi bị đào, bị tải: mềm đi, cứng lên, chảy dẻo hay nở ra.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Mô hình đàn hồi tuyến tính – dẻo lý tưởng</div>
+<p>Mô hình <b>đàn hồi tuyến tính – dẻo lý tưởng</b> <span class="en">(linear elastic–perfectly plastic)</span> chia biến dạng làm hai phần: $\varepsilon = \varepsilon^{e} + \varepsilon^{p}$.</p><ul><li>Phần đàn hồi $\varepsilon^{e}$ tuân theo định luật Hooke với hai hằng số $E$ và $\nu$, không đổi và hồi phục khi dỡ tải.</li><li>Phần dẻo $\varepsilon^{p}$ chỉ xuất hiện khi ứng suất chạm <b>mặt chảy</b> <span class="en">(yield surface)</span>. Tại đó ứng suất ngừng tăng (dẻo lý tưởng: không biến cứng, không hóa mềm), còn biến dạng vẫn tăng và không hồi phục.</li></ul>
+</div>
+<p>Quy ước từ đây: ứng suất <b>nén dương</b>, ứng suất hữu hiệu, đơn vị kN/m². Với thí nghiệm ba trục, $\sigma_1$ là ứng suất đứng, $\sigma_3$ là áp lực buồng, độ chênh $q = \sigma_1 - \sigma_3$.</p>
+
+<h3>2.2. Tiêu chuẩn Mohr–Coulomb</h3>
+<div class="box dinh-ly">
+<div class="box-title">Tiêu chuẩn Mohr–Coulomb</div>
+<p>Đất bị phá hoại khi ứng suất cắt trên một mặt đạt độ bền cắt:</p>
+$$\tau_f = c' + \sigma'_n\tan\varphi'$$
+<p>Viết theo ứng suất chính, mặt chảy là</p>
+$$f = \frac{\sigma'_1-\sigma'_3}{2} + \frac{\sigma'_1+\sigma'_3}{2}\sin\varphi' - c'\cos\varphi' = 0.$$
+<p>$f \lt 0$: đàn hồi. $f = 0$: chảy dẻo. $f \gt 0$: trạng thái không thể tồn tại, mô hình luôn đưa ứng suất về $f = 0$.</p>
+</div>
+<p>Hình học của công thức này là vòng Mohr: tâm $(\sigma_1+\sigma_3)/2$, bán kính $(\sigma_1-\sigma_3)/2$. Đường thẳng $\tau = c + \sigma\tan\varphi$ cắt trục $\sigma$ tại $-c\cot\varphi$. Vòng chạm đường này khi khoảng cách từ tâm đến đường bằng bán kính, tức là $\tfrac{q}{2} = \left(c\cot\varphi + \sigma_3 + \tfrac{q}{2}\right)\sin\varphi$. Giải ra $q$ ta được độ bền của mẫu ba trục thoát nước với $\sigma_3$ không đổi:</p>
+$$q_f = \frac{2c\cos\varphi + 2\sigma_3\sin\varphi}{1-\sin\varphi}$$
+<p>Khi $c = 0$ nó trở thành $\sigma_1/\sigma_3 = (1+\sin\varphi)/(1-\sin\varphi) = K_p$, quen thuộc từ áp lực đất. Độ bền <b>không phụ thuộc</b> $E$ hay $\nu$: hai thông số đó chỉ quyết định đất biến dạng bao nhiêu <i>trước khi</i> đạt độ bền.</p>
+
+<h3>2.3. Đường q–ε của mô hình</h3>
+<p>Trong thí nghiệm ba trục, $\sigma_3$ không đổi thì $\varepsilon_1 = q/E$ chừng nào còn đàn hồi. Đoạn đàn hồi kết thúc ở</p>
+$$\varepsilon_y = \frac{q_f}{E}.$$
+<p>Sau điểm này $q = q_f$ không đổi. Đường cong chỉ có hai đoạn thẳng, nên MC được gọi là mô hình "gãy khúc". Dỡ tải từ một điểm bất kỳ trên đoạn dẻo thì đi xuống theo đường có độ dốc $E$, nên khi về $q = 0$ vẫn còn biến dạng dư.</p>
+<div data-anim="ch05_dan_deo" data-title="Đường q–ε của Mohr–Coulomb: đàn hồi, chảy dẻo, dỡ tải"></div>
+<table>
+<tr><th>Giai đoạn</th><th>Điều kiện</th><th>Ứng xử trong MC</th></tr>
+<tr><td>Gia tải ban đầu</td><td>$f \lt 0$</td><td>Đàn hồi tuyến tính, độ cứng $E$, hồi phục hoàn toàn</td></tr>
+<tr><td>Chảy dẻo</td><td>$f = 0$</td><td>$q$ giữ nguyên $q_f$; biến dạng tăng thêm là biến dạng dẻo</td></tr>
+<tr><td>Dỡ tải</td><td>$q$ giảm</td><td>Đàn hồi theo độ dốc $E$ (song song đoạn đầu), còn biến dạng dư</td></tr>
+<tr><td>Gia tải lại</td><td>$q$ tăng lại</td><td>Đàn hồi theo đúng đường dỡ tải, chảy dẻo lại tại $q_f$</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chọn mô hình Mohr–Coulomb cho một lớp đất</div>
+<ol><li><code class="menu">Materials ▸ Soil &amp; Interfaces</code> <span class="muted">(bản mới: <i>Soil › Show materials</i>)</span>: bấm <b>New</b> để tạo bộ vật liệu mới.</li><li>Tab <b>General</b>: đặt tên ở <b>Identification</b>, chọn <b>Material model</b> là <b>Mohr-Coulomb</b>.</li><li>Chọn <b>Drained</b> hay <b>Undrained</b> ở <b>Material type</b> (xem Chương 7), rồi sang tab <b>Parameters</b> nhập năm thông số (Bài 2).</li></ol>
+</div>
+
+<h2>3. Khám phá: nén ba trục ảo</h2>
+<div data-widget="ch05_tx_mc"  data-title="Nén ba trục ảo với Mohr–Coulomb" data-try="đổi E và quan sát điểm gãy ε_y dịch chuyển nhưng q_f không đổi; đổi σ₃, φ, c và xem q_f cùng vòng Mohr thay đổi. Tăng &quot;nén tới ε₁&quot; rồi nhìn đường dỡ tải màu cam: biến dạng dư lớn hay nhỏ?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Độ bền và biến dạng chảy của cát</div>
+<p>Lớp "Cát mịn chặt vừa" của Đồ án 1 có $c = 1$ kN/m², $\varphi = 30^\circ$, $E = 25\,000$ kN/m². Mẫu nén ba trục thoát nước ở $\sigma_3 = 100$ kN/m². Tính $q_f$, $\sigma_1$ khi phá hoại và $\varepsilon_y$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với $\sin 30^\circ = 0{,}5$, $\cos 30^\circ = 0{,}866$:</p>
+$$q_f = \frac{2\cdot1\cdot0{,}866 + 2\cdot100\cdot0{,}5}{1-0{,}5} = 203{,}5\ \mathrm{kN/m^2}$$
+<p>$\sigma_1 = \sigma_3 + q_f = 303{,}5$ kN/m². Biến dạng chảy $\varepsilon_y = q_f/E = 203{,}5/25\,000 = 0{,}81\ \%$.</p><p>Nhận xét: cát chỉ cần chưa đến $1\ \%$ biến dạng là chạm độ bền. Phần $c = 1$ chỉ đóng góp 3,5 kN/m² trong tổng 203: độ bền của cát gần như hoàn toàn do ma sát.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Biến dạng dư sau dỡ tải</div>
+<p>Mẫu cát ở Ví dụ 1 được nén tới $\varepsilon_1 = 2\ \%$ rồi dỡ về $q = 0$. Tính biến dạng dư và biến dạng đàn hồi đã hồi phục.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tại $\varepsilon_1 = 2\ \%$ mẫu đã chảy dẻo ($2\ \% \gt 0{,}81\ \%$), nên $q = q_f = 203{,}5$ kN/m². Phần đàn hồi tại đó là $q_f/E = 0{,}81\ \%$, phần còn lại là biến dạng dẻo:</p>
+$$\varepsilon^{p} = 2 - 0{,}81 = 1{,}19\ \%.$$
+<p>Dỡ tải đi theo đường độ dốc $E$ nên chỉ hồi phục 0,81 %. Biến dạng dư là <b>1,19 %</b>. Đây là điều PLAXIS tính ra khi bạn đào hố rồi hạ nước: chỗ nào đã chảy dẻo thì không trở lại.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Trạng thái ứng suất có chấp nhận được không?</div>
+<p>Một điểm trong lớp "Sét dẻo mềm" ($c = 8$ kN/m², $\varphi = 20^\circ$) có $\sigma'_3 = 60$ kN/m². Xét hai khả năng: (a) $\sigma'_1 = 130$ kN/m²; (b) $\sigma'_1 = 170$ kN/m².</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Độ bền ở $\sigma_3 = 60$: $q_f = 85{,}2$ kN/m², tức $\sigma_1$ lớn nhất là 145,2 kN/m².</p><ul>
+<li>(a) $q = 70 \lt 85{,}2$. Kiểm tra bằng $f = 35 + 95\sin20^\circ - 8\cos20^\circ = 60{,}0 \lt 0$: còn <b>đàn hồi</b>.</li>
+<li>(b) $q = 110 \gt 85{,}2$. $f = 86{,}8 \gt 0$: trạng thái này <b>không thể xảy ra</b>. Nếu bước tính cho ra ứng suất như vậy, mô hình kéo nó về mặt chảy: điểm đó chảy dẻo và phần ứng suất thừa được chuyển cho các điểm lân cận.</li></ul>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đổi E thì độ bền có đổi không?</div>
+<p>Hai kỹ sư lấy cùng cát, cùng $\sigma_3 = 100$ kN/m², $c = 1$, $\varphi = 30^\circ$. Một người nhập $E = 10\,000$, người kia nhập $E = 40\,000$ kN/m². So sánh $q_f$ và $\varepsilon_y$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$q_f$ không chứa $E$, cả hai đều là 203,5 kN/m². Còn</p>
+$$\varepsilon_y = \frac{q_f}{E}:\quad 2{,}03\ \%\ \ (E = 10\,000)\quad\text{và}\quad 0{,}51\ \%\ \ (E = 40\,000).$$
+<p>Đất "mềm" biến dạng gấp bốn lần trước khi đạt độ bền. Trong hố đào, chuyển vị của tường và mặt đất tỉ lệ nghịch với $E$, còn hệ số an toàn gần như không đổi. Vì vậy $E$ là thông số khó nhất và cần cẩn thận nhất ở Bài 2.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>MC không biết "đất cứng lên khi bị nén chặt" hay "mềm đi khi gần phá hoại": độ cứng là hằng số cho tới lúc chạm độ bền, rồi đột ngột bằng không. Đường cong thật luôn cong dần (Chương 6).</li><li>Đoạn dẻo nằm ngang nghĩa là phá hoại: nếu cả một vùng lớn đạt $q_f$ thì lưới không còn cân bằng và PLAXIS báo không hội tụ. Đó là kết quả có nghĩa (mất ổn định), không phải lỗi phần mềm.</li><li>$c$ và $\varphi$ trong bảng là thông số <b>hữu hiệu</b> khi chọn Drained hoặc Undrained (A). Nhập $s_u$ vào ô $c$ chỉ đúng cho Undrained (B) (Chương 7).</li><li>Đừng nhầm "dẻo lý tưởng" với "giòn": sau đỉnh độ bền không giảm. Đất thật có thể giảm (hóa mềm), MC không mô phỏng được.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mô hình Mohr–Coulomb thuộc loại nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Đàn hồi phi tuyến – biến cứng</label>
+<label><input type="radio" name="q1" value="b"> Đàn hồi – dẻo có hóa mềm sau đỉnh</label>
+<label><input type="radio" name="q1" value="c"> Đàn hồi tuyến tính – dẻo lý tưởng</label>
+<label><input type="radio" name="q1" value="d"> Đàn nhớt phụ thuộc thời gian</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Có đoạn thẳng đàn hồi rồi đoạn nằm ngang.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Sau khi ứng suất chạm mặt chảy Mohr–Coulomb, điều gì xảy ra?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> q tiếp tục tăng nhưng chậm hơn trước</label>
+<label><input type="radio" name="q2" value="b"> q giữ nguyên, biến dạng tiếp tục tăng</label>
+<label><input type="radio" name="q2" value="c"> q giảm dần về một giá trị dư thấp hơn</label>
+<label><input type="radio" name="q2" value="d"> Biến dạng dừng lại, mẫu cứng thêm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dẻo lý tưởng: không biến cứng, không hóa mềm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Khi dỡ tải từ trạng thái chảy dẻo, đường q–ε có độ dốc bằng bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 0, đi ngang như đoạn dẻo</label>
+<label><input type="radio" name="q3" value="b"> Nhỏ hơn E vì đất đã bị hỏng</label>
+<label><input type="radio" name="q3" value="c"> E, song song đoạn đàn hồi ban đầu</label>
+<label><input type="radio" name="q3" value="d"> Vô cùng lớn, đường dốc đứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>MC chỉ có một độ cứng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="187.6" data-tol="1.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cát có $c = 2$ kN/m², $\varphi = 32^\circ$, $\sigma_3 = 80$ kN/m². Tính $q_f$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q_f = (2\cdot2\cos32^\circ + 2\cdot80\sin32^\circ)/(1-\sin32^\circ) = 187{,}6$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Nếu tăng E mà giữ nguyên c, φ, σ₃, đại lượng nào KHÔNG đổi?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Biến dạng chảy ε_y</label>
+<label><input type="radio" name="q5" value="b"> Độ dốc đoạn đàn hồi</label>
+<label><input type="radio" name="q5" value="c"> Độ bền q_f</label>
+<label><input type="radio" name="q5" value="d"> Biến dạng dư sau dỡ tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>q_f chỉ phụ thuộc c, φ, σ₃.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.01" data-tol="0.03">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Đất có $c = 10$ kN/m², $\varphi = 20^\circ$, $E = 8000$ kN/m², $\sigma_3 = 50$ kN/m². Tính $\varepsilon_y$ theo %.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q_f = 80{,}5$; $\varepsilon_y = q_f/E = 1{,}01\ \%$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.38" data-tol="0.04">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cát $c = 1$, $\varphi = 30^\circ$, $E = 20\,000$ kN/m², $\sigma_3 = 60$ kN/m². Nén tới $\varepsilon_1 = 3\ \%$ rồi dỡ tải về $q = 0$. Biến dạng dư là bao nhiêu %?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q_f = 123{,}5$; $\varepsilon_y = 0{,}62\ \%$. Biến dạng dư $= 3 - 0{,}62 = 2{,}38\ \%$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phần mềm tính ra một điểm có vòng Mohr cắt qua đường bền (f > 0). Hiểu thế nào là đúng?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Đất đã phá hoại hoàn toàn và bị loại khỏi mô hình</label>
+<label><input type="radio" name="q8" value="b"> Đất có độ bền lớn hơn dự kiến ban đầu của mô hình</label>
+<label><input type="radio" name="q8" value="c"> Phép tính cần tăng thêm môđun E để f giảm xuống</label>
+<label><input type="radio" name="q8" value="d"> Trạng thái không thể có: ứng suất bị đưa về mặt chảy</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ứng suất không thể vượt mặt chảy.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>MC cộng biến dạng đàn hồi (Hooke, E và ν) với biến dạng dẻo chỉ sinh ra khi f = 0.</li><li>Độ bền ba trục q_f = (2c·cosφ + 2σ₃·sinφ)/(1 − sinφ), không phụ thuộc E; biến dạng chảy ε_y = q_f/E.</li><li>Dỡ tải đi song song đoạn đàn hồi nên có biến dạng dư; sau đỉnh độ bền không đổi.</li><li>Vòng Mohr chạm đường bền là chảy dẻo; vòng vượt đường bền là trạng thái không thể tồn tại.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

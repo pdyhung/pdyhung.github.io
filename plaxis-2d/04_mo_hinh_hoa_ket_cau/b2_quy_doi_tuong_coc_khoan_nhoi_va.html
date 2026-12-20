@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quy đổi tường cọc khoan nhồi và cừ thép về 1 m dài · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch04_quy_doi.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch04_quy_doi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Mô hình hóa kết cấu · Bài 2</div>
+<h1>Bài 2. Quy đổi tường cọc khoan nhồi và cừ thép về 1 m dài <span class="en">(Converting bored piles and sheet piles to a 1 m wall)</span></h1>
+<p class="lead">PLAXIS chỉ có một loại tường: tấm. Hàng cọc khoan nhồi và hàng cừ thép phải được đổi thành tấm có cùng độ cứng trên mỗi mét dài.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Quy đổi hàng cọc khoan nhồi cách khoảng và cọc cát tuyến thành tấm tương đương EA, EI trên 1 m dài.</li><li>Tính EA, EI của cừ thép từ A, I của bảng thông số.</li><li>Phân biệt bề dày tương đương d (cho độ cứng) với bề dày vật liệu trung bình (cho trọng lượng).</li><li>Biết hạn chế của cách quy đổi: nước và đất có thể lọt qua khe giữa cọc.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đồ án 1 dùng tường vây liền, Đồ án 3 dùng cừ thép Larsen. Nhiều hố đào khác lại dùng một hàng cọc khoan nhồi đứng cạnh nhau, đôi khi chồng lên nhau (cọc cát tuyến). Nhìn từ trên xuống, ba loại tường này khác nhau hẳn. Nhưng trong mô hình hai chiều của PLAXIS, cả ba đều chỉ là <b>một đường mang EA, EI, w</b>.</p>
+<p>Câu hỏi: nếu tường thật là một hàng tròn rời nhau, thì EA và EI trên mỗi mét dài là bao nhiêu?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Nguyên tắc quy đổi gồm hai bước. Thứ nhất, lấy một đoạn tường dài đúng một chu kỳ lặp lại (một cọc, một thanh cừ). Thứ hai, chia độ cứng của đoạn đó cho chiều dài của nó để có giá trị trên <b>một mét</b>. Mô hình hai chiều sẽ cho cùng chuyển vị ngang trung bình với tường thật.</p>
+<table>
+<tr><th>Loại tường</th><th>EA (trên 1 m)</th><th>EI (trên 1 m)</th><th>Vật liệu trung bình</th></tr>
+<tr><td>Tường vây liền, dày $t$</td><td>$E\,t$</td><td>$E\,t^3/12$</td><td>$t$</td></tr>
+<tr><td>Cọc tròn $D$, tim cách $s$</td><td>$E\,\dfrac{\pi D^2}{4\,s}$</td><td>$E\,\dfrac{\pi D^4}{64\,s}$</td><td>$\dfrac{\pi D^2}{4\,s}$</td></tr>
+<tr><td>Cừ thép (A, I trong bảng, tính cho 1 m tường)</td><td>$E\,A$</td><td>$E\,I$</td><td>$A$</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Bề dày tương đương của hàng cọc tròn</div>
+<p>Chia hai độ cứng: $\dfrac{EI}{EA} = \dfrac{D^2}{16}$, nên $d = \sqrt{12\,EI/EA} = \dfrac{\sqrt3}{2}D \approx 0{,}866\,D$. Khoảng cách $s$ <b>không có mặt</b> trong $d$ vì cả EA lẫn EI đều chia cho $s$. Hàng cọc thưa hay dày thì tấm tương đương vẫn "dày" $0{,}866D$; chỉ có độ cứng tuyệt đối thay đổi theo $1/s$.</p>
+</div>
+<div data-anim="ch04_quy_doi" data-title="Từ hàng cọc khoan nhồi đến tấm tương đương"></div>
+<h3>Hai loại bề dày, hai mục đích</h3>
+<p>$d$ chỉ để nói "tấm đặc có cùng EA và EI phải dày bao nhiêu". Nhưng bê tông thật chỉ chiếm $\dfrac{\pi D^2}{4s}$ mét bề dày trung bình, nhỏ hơn $d$. Trọng lượng phải dùng lượng vật liệu thật, nên:</p>
+$$w = (\gamma_{bt} - \gamma_{\text{đất}})\cdot\dfrac{\pi D^2}{4\,s}$$
+<p>Với cừ thép, lượng vật liệu trên một mét tường chính là $A$ (đổi từ cm²/m ra m²/m, tức nhân $10^{-4}$), và $\gamma$ thép là 78,5 kN/m³. Bề dày tương đương của cừ SP-IV tới 44 cm trong khi tiết diện chỉ cao 17 cm: cừ có hình lượn sóng nên <b>mô men quán tính lớn so với diện tích</b>. Đừng đọc $d$ như bề dày thật.</p>
+<h3>Cọc cát tuyến và cọc tiếp giáp</h3>
+<p>Cọc tiếp giáp: $s$ chỉ lớn hơn $D$ một chút. Cọc cát tuyến: cọc cứng (cốt thép) xen cọc mềm (không cốt) và chồng lên nhau. Cách quy đổi thông dụng là chỉ tính các cọc <b>cứng</b>, với $s$ là khoảng cách tim hai cọc cứng liền kề; cọc mềm có vai trò chắn nước và truyền áp lực chứ không chịu uốn. Vì vậy $s \ge D$ luôn đúng.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Nhập tường cọc hoặc cừ vào PLAXIS 8.6</div>
+<ol><li>Dùng máy tính bên dưới (hoặc công thức ở bảng) để ra EA, EI, w trên 1 m.</li><li>Tạo bộ vật liệu Plate mới, đặt tên theo loại tường, ví dụ "Coc D1000 a1200".</li><li>Điền EA₁, EI, w, ν. Bề dày d do PLAXIS tự tính; hãy đối chiếu với công thức $0{,}866D$ để biết mình nhập đúng.</li><li>Vẽ tường bằng một đường Plate như Bài 1 rồi gán bộ vật liệu.</li></ol>
+</div>
+<p class="muted"><b>Plate properties, cừ SP-IV (Đồ án 3)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Material type</td><td>Elastic</td></tr>
+<tr><td>Isotropic</td><td>bật</td></tr>
+<tr><td>EA₁</td><td>5 092 500 kN/m</td></tr>
+<tr><td>EI</td><td>81 060 kNm²/m</td></tr>
+<tr><td>w</td><td>1,50 kN/m/m</td></tr>
+<tr><td>ν</td><td>0,3</td></tr>
+<tr><td>d (tự tính)</td><td>0,437 m</td></tr>
+</table>
+
+<h2>3. Khám phá: đổi cọc và cừ về 1 m</h2>
+<div data-widget="ch04_quy_doi"  data-title="Máy tính EA, EI cho cọc khoan nhồi, cọc cát tuyến và cừ thép" data-try="trạng thái đầu là cọc D = 1,0 m, tim cách 1,2 m. Thử tăng s lên 2,0 m: EA, EI giảm nhưng d không đổi. Chuyển sang &quot;Cừ thép&quot; và so d với chiều cao thật 0,17 m của cừ."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cọc khoan nhồi cách khoảng</div>
+<p>Hàng cọc $D = 1{,}0$ m, tim cách $s = 1{,}2$ m, $E = 3{,}25\cdot10^{7}$ kN/m². Tính EA, EI, d, w ($\gamma = 19{,}2$ kN/m³).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EA = E\,\pi D^2/(4s) = 3{,}25\cdot10^{7}\cdot0{,}7854/1{,}2 = 2{,}127\cdot10^{7}$ kN/m.</p><p>$EI = E\,\pi D^4/(64 s) = 1{,}329\cdot10^{6}$ kNm²/m.</p><p>$d = \sqrt{12\,EI/EA} = 0{,}866$ m $= 0{,}866\cdot1{,}0$. Đúng như công thức.</p><p>Vật liệu trung bình $0{,}654$ m, nên $w = (25-19{,}2)\cdot0{,}654 = 3{,}80$ kN/m/m. Nếu lỡ dùng $d$ thì $w$ sai lệch khoảng 32 %.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Cọc tiếp giáp</div>
+<p>Cọc $D = 0{,}8$ m, tim cách $s = 0{,}9$ m (khe nhỏ giữa các cọc), cùng $E$. Tính EA, EI. EI nhỏ hơn hàng cọc ở Ví dụ 1 bao nhiêu phần trăm?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EA = 1{,}815\cdot10^{7}$ kN/m, $EI = 7{,}261\cdot10^{5}$ kNm²/m, $d = 0{,}693$ m.</p><p>EI nhỏ hơn Ví dụ 1 khoảng 45 %. Đường kính nhỏ hơn làm $D^4$ giảm mạnh, và khoảng cách thu hẹp chỉ bù lại một phần.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cọc cát tuyến</div>
+<p>Cọc cứng $D = 1{,}0$ m, tim hai cọc cứng liền kề cách nhau $1{,}6$ m (giữa hai cọc cứng còn một cọc mềm chồng lên cả hai). Tính EI và so với Ví dụ 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chỉ tính cọc cứng: $EI = E\,\pi D^4/(64\cdot1{,}6) = 9{,}971\cdot10^{5}$ kNm²/m.</p><p>So với Ví dụ 1 (tim cách 1,2 m), EI nhỏ hơn $1{,}6/1{,}2 = 1{,}33$ lần. Cọc cát tuyến tiết kiệm cốt thép nhưng EI trên mét tường thấp hơn hàng cọc dày; thiết kế phải kiểm lại chuyển vị.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cừ SP-IV của Đồ án 3</div>
+<p>Cừ có $A = 242{,}5$ cm²/m, $I = 38\,600$ cm⁴/m, $E = 2{,}1\cdot10^{8}$ kN/m². Tính EA, EI, d, w ($\gamma_{\text{đất}} = 16{,}8$ kN/m³ trung bình dọc cừ).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EA = E\,A\cdot10^{-4} = 5{,}093\cdot10^{6}$ kN/m.</p><p>$EI = E\,I\cdot10^{-8} = 81\,060$ kNm²/m, $d = \sqrt{12EI/EA} = 0{,}437$ m.</p><p>$w = (78{,}5 - 16{,}8)\cdot0{,}02425 = 1{,}50$ kN/m/m. Kiểm tra chéo bằng khối lượng trong bảng thông số: 190 kg/m² cho 1,86 kN/m², trừ phần đất 0,41 còn 1,46 kN/m/m. Hai cách lệch nhau chỉ vài phần trăm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Cừ so với tường vây</div>
+<p>EI của tường vây dày $0{,}8$ m gấp bao nhiêu lần EI của cừ SP-IV? Hệ quả cho thiết kế?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EI_{\text{vây}}/EI_{\text{cừ}} = 1{,}387\cdot10^{6}/81\,060 = 17{,}1$. Cừ mềm hơn khoảng 17 lần, nên cừ cần chống dày hơn và phải chịu được chuyển vị lớn hơn. Đó là lý do Đồ án 3 chỉ nông 4,5 m.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Cách quy đổi là <b>tương đương độ cứng</b>, không phải tương đương hình học. Nội lực của một cọc thật bằng M·s (mô men của tấm nhân khoảng cách s).</li><li>Tường cọc cách khoảng hở nước và để đất lọt qua kẽ; PLAXIS mặc định tường không thấm. Khi cần tính thấm qua khe, phải xử lý riêng ở Chương 9.</li><li>Khóa cừ có thể trượt nên EI thật đôi khi thấp hơn EI của tiết diện liên tục; hãy dùng hệ số hiệu quả theo nhà sản xuất loại cừ bạn chọn (nếu có).</li><li>Đừng lấy $d$ để tính trọng lượng. $d \ge$ bề dày vật liệu trung bình.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi quy đổi hàng cọc khoan nhồi thành tấm 1 m, độ cứng của một cọc được chia cho đại lượng nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Đường kính cọc D</label>
+<label><input type="radio" name="q1" value="b"> Chiều dài cọc</label>
+<label><input type="radio" name="q1" value="c"> Số cọc trong hàng</label>
+<label><input type="radio" name="q1" value="d"> Khoảng cách tim cọc s</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi chu kỳ chiều dài s chứa đúng một cọc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong bảng thông số cừ, A tính bằng cm²/m và I tính bằng cm⁴/m. Chữ "/m" nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Trên mỗi mét chiều sâu của cừ</label>
+<label><input type="radio" name="q2" value="b"> Trên mỗi mét chiều dài của một thanh cừ</label>
+<label><input type="radio" name="q2" value="c"> Trên mỗi mét khối đất bị cừ chiếm</label>
+<label><input type="radio" name="q2" value="d"> Trên mỗi mét chiều dài tường</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đó là giá trị tính sẵn cho 1 m tường, nên chỉ cần nhân với E.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="603186" data-tol="6000">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Cọc $D = 0{,}8$ m, tim cách $s = 1{,}0$ m, $E = 3{,}0\cdot10^{7}$ kN/m². Tính EI (kNm²/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$EI = E\,\pi D^4/(64s) = 3{,}0\cdot10^{7}\cdot\pi\cdot0{,}4096/64/1{,}0 \approx 603\,186$ kNm²/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao bề dày tương đương d của hàng cọc tròn không phụ thuộc khoảng cách s?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> PLAXIS bỏ qua khe hở giữa các cọc khi chia lưới</label>
+<label><input type="radio" name="q4" value="b"> d luôn được lấy đúng bằng đường kính D của cọc</label>
+<label><input type="radio" name="q4" value="c"> Khoảng cách s không ảnh hưởng tới độ cứng</label>
+<label><input type="radio" name="q4" value="d"> EA và EI cùng chia cho s nên s triệt tiêu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>d = √(12EI/EA), tỉ số hai đại lượng cùng chia cho s.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với tường cọc cát tuyến (cọc cứng xen cọc mềm), cách quy đổi thông dụng là gì?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Tính mọi cọc như nhau, s là khoảng cách tim hai cọc liền kề</label>
+<label><input type="radio" name="q5" value="b"> Bỏ cọc cứng, chỉ tính các cọc mềm</label>
+<label><input type="radio" name="q5" value="c"> Chỉ tính cọc cứng, s là khoảng cách tim hai cọc cứng liền kề</label>
+<label><input type="radio" name="q5" value="d"> Coi cả hàng là tường liền dày bằng D</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cọc mềm không có cốt thép nên không chịu uốn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cừ SP-IV có d tương đương khoảng 0,44 m trong khi tiết diện cao 0,17 m. Điều này có mâu thuẫn không?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Có: số liệu trong bảng thông số của cừ chắc chắn sai</label>
+<label><input type="radio" name="q6" value="b"> Không: d chỉ là bề dày giả của tấm đặc cùng EA, EI</label>
+<label><input type="radio" name="q6" value="c"> Không: PLAXIS tự cộng thêm bề dày của khóa cừ</label>
+<label><input type="radio" name="q6" value="d"> Có: d phải bằng chiều cao tiết diện</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tiết diện lượn sóng có I lớn so với A.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="35280" data-tol="400">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Một loại cừ có $A = 190$ cm²/m và $I = 16\,800$ cm⁴/m, $E = 2{,}1\cdot10^{8}$ kN/m². Tính EI (kNm²/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$EI = E\,I\cdot10^{-8} = 2{,}1\cdot10^{8}\cdot16\,800\cdot10^{-8} = 35\,280$ kNm²/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.65" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cọc $D = 1{,}2$ m, tim cách $s = 1{,}4$ m, $\gamma_{bt} = 25$, đất $\gamma = 18$ kN/m³. Tính $w = (\gamma_{bt}-\gamma)\cdot\dfrac{\pi D^2}{4s}$ (kN/m/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bề dày vật liệu trung bình $\pi\cdot1{,}44/(4\cdot1{,}4) = 0{,}808$ m, $w = 7\cdot0{,}808 = 5{,}65$ kN/m/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tường cọc hay cừ đều quy về tấm EA, EI trên 1 m: chia độ cứng một chu kỳ cho chiều dài chu kỳ.</li><li>Cọc tròn: EA = E·πD²/(4s), EI = E·πD⁴/(64s), d = 0,866·D, không phụ thuộc s.</li><li>Cừ: EA = E·A, EI = E·I với A, I tính sẵn cho 1 m tường (đổi cm²→m², cm⁴→m⁴).</li><li>Độ cứng dùng d; trọng lượng dùng bề dày vật liệu trung bình (A/s hoặc A), trừ phần đất bị chiếm chỗ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

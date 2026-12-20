@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vì sao đất cần nhiều mô đun · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch06_tx_hs.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch06_ba_mo_dun.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Mô hình Hardening Soil · Bài 1</div>
+<h1>Bài 1. Vì sao đất cần nhiều mô đun <span class="en">(Why soil needs several moduli)</span></h1>
+<p class="lead">Đất không phải lò xo: kéo ra rồi thả, nó không về chỗ cũ; ép sâu hơn thì nó cứng lên. Hardening Soil sinh ra để bắt chước những điều đó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu được ba hiện tượng của đất mà một mô đun $E$ không diễn tả nổi.</li><li>Phân biệt $E_{50}$, $E_{oed}$, $E_{ur}$ theo kiểu chịu tải của đất.</li><li>Đọc đường $q$–$\varepsilon_1$ gồm gia tải, dỡ tải, gia tải lại và tính biến dạng dư.</li><li>Biết chọn mô hình Hardening Soil trong bảng vật liệu của PLAXIS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai kỹ sư cùng tính một hố đào trong cát bằng Mohr–Coulomb. Một người nhập $E = 20\,000$ kN/m², người kia $E = 60\,000$ kN/m². Chuyển vị tường chênh nhau gần ba lần, và cả hai đều bảo mình có cơ sở. Vì sao lại không tìm được một giá trị $E$ "đúng" cho cát?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Ở Chương 5, Mohr–Coulomb cho đất một đường quan hệ ứng suất–biến dạng gồm hai đoạn: đoạn thẳng đàn hồi với mô đun $E$, rồi đoạn nằm ngang khi chảy dẻo. Thí nghiệm ba trục cho thấy đất làm việc khác ở bốn điểm.</p>
+<table>
+<tr><th>Quan sát trong thí nghiệm</th><th>Vì sao</th><th>Hệ quả cho mô hình</th></tr>
+<tr><td>Cùng một cát, áp lực buồng $\sigma_3'$ lớn thì đường $q$–$\varepsilon_1$ dốc hơn</td><td>Nén chặt hơn thì hạt tiếp xúc nhau nhiều hơn, khó trượt hơn</td><td>Độ cứng phụ thuộc ứng suất (Bài 2)</td></tr>
+<tr><td>Đường cong cong ngay từ đầu, không có đoạn thẳng thật sự</td><td>Một số tiếp xúc giữa các hạt đã trượt từ rất sớm</td><td>Độ cứng giảm dần khi $q$ tăng (Bài 3)</td></tr>
+<tr><td>Dỡ tải xong còn biến dạng dư, và đường dỡ tải dốc hơn đường gia tải</td><td>Gia tải làm hạt xê dịch (không lấy lại được); dỡ tải chỉ làm các tiếp xúc giãn ra</td><td>Cần một mô đun riêng cho dỡ tải: $E_{ur}$</td></tr>
+<tr><td>Nén một chiều (ống nén lún) cho độ cứng khác nén có cắt</td><td>Trạng thái ứng suất khác nhau thì phần hạt bị xê dịch khác nhau</td><td>Cần mô đun nén một chiều: $E_{oed}$</td></tr>
+</table>
+<div data-anim="ch06_ba_mo_dun" data-title="Một đường $q$–$\varepsilon_1$, ba kiểu độ cứng"></div>
+<div class="box dinh-nghia">
+<div class="box-title">Ba mô đun của Hardening Soil</div>
+<p>Mỗi mô đun gắn với một kiểu chịu tải và được xác định tại áp lực tham chiếu $p_{ref}$ (thường 100 kN/m²):</p><ul><li>$E_{50}^{ref}$: độ dốc cát tuyến tại $0{,}5\,q_f$ của đường ba trục khi <b>gia tải cắt</b>;</li><li>$E_{oed}^{ref}$: độ dốc tiếp tuyến của thí nghiệm <b>nén một chiều</b>, đo ứng suất đứng theo biến dạng đứng;</li><li>$E_{ur}^{ref}$: độ dốc khi <b>dỡ tải rồi gia tải lại</b>, hầu như đàn hồi.</li></ul>
+</div>
+<p>Khi không có số liệu riêng, phần mềm gợi ý $E_{oed}^{ref} \approx E_{50}^{ref}$ và $E_{ur}^{ref} = 3E_{50}^{ref}$; thực tế $E_{ur}$ thường gấp $2$ đến $5$ lần $E_{50}$. Đây chỉ là điểm xuất phát để kiểm tra, không thay được số liệu thí nghiệm.</p>
+<div class="box dinh-ly">
+<div class="box-title">Biến dạng dư và biến dạng phục hồi</div>
+<p>Gia tải tới điểm $(\varepsilon_a, q_a)$ rồi dỡ hết về $q = 0$ theo đường đàn hồi $E_{ur}$:</p>$$\varepsilon^{phuc} = \dfrac{q_a}{E_{ur}}, \qquad \varepsilon^{du} = \varepsilon_a - \dfrac{q_a}{E_{ur}}$$<p>$E_{ur}$ càng lớn thì phần phục hồi càng nhỏ, tức phần lớn biến dạng trở thành biến dạng dư.</p>
+</div>
+<p>Trong hố đào, ba kiểu chịu tải này xuất hiện cùng lúc. Đất sau tường bị cắt (gần $E_{50}$), đất dưới đáy hố bị bốc tải (gần $E_{ur}$), đất ở sâu bị nén (gần $E_{oed}$). Mô hình chỉ có một $E$ buộc ta phải chọn một vùng để "đúng".</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chọn Hardening Soil cho một lớp đất</div>
+<ol><li>Mở <code class="menu">Materials ▸ Soil &amp; interfaces</code> <span class="muted">(bản mới: <i>Soil › Materials</i>)</span> rồi bấm <b>New</b> để tạo một bộ vật liệu.</li><li>Ở thẻ <b>General</b>, ô <b>Material model</b> chọn <b>Hardening soil</b>.</li><li>Ô <b>Type</b> (kiểu ứng xử): chọn <b>Drained</b> cho cát; sét xem Chương 7.</li><li>Nhập $\gamma_{unsat}$, $\gamma_{sat}$ như Chương 1, rồi sang thẻ <b>Parameters</b> để nhập các mô đun (Bài 2).</li></ol>
+</div>
+
+<h2>3. Khám phá: gia tải, dỡ tải, gia tải lại</h2>
+<div data-widget="ch06_tx_hs"  data-title="Nén ba trục ảo Hardening Soil" data-try="giữ mặc định rồi đọc biến dạng dư. Đặt Eurref bằng 30000 (bằng E50ref) và xem biến dạng dư giảm thế nào. Tăng σ₃′ lên 400 và để ý E50 thay đổi. Bật ô so sánh để thấy Mohr–Coulomb với E = E50 chảy dẻo sớm hơn."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Một chu trình gia tải – dỡ tải</div>
+<p>Cát $c' = 1$ kN/m², $\varphi' = 30°$; $E_{50}^{ref} = 30\,000$, $E_{ur}^{ref} = 90\,000$ kN/m², $m = 0{,}5$, $R_f = 0{,}9$. Nén ba trục với $\sigma_3' = p_{ref} = 100$ kN/m² tới $\varepsilon_1 = 0{,}8\ \%$ rồi dỡ hết về $q = 0$. Tính $q$ tại điểm dỡ tải và biến dạng dư.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Vì $\sigma_3' = p_{ref}$ nên $E_{50} = E_{50}^{ref} = 30\,000$ và $E_{ur} = 90\,000$ kN/m². Sức bền: $q_f = \dfrac{2c'\cos\varphi' + 2\sigma_3'\sin\varphi'}{1 - \sin\varphi'} = 203{,}5$ kN/m², $q_a = q_f/R_f = 226{,}1$, $E_i = \dfrac{2E_{50}}{2 - R_f} = 54\,545$ kN/m² (Bài 3 giải thích các công thức này).</p>
+<p>$q = \dfrac{E_i\varepsilon_1}{1 + E_i\varepsilon_1/q_a} = \dfrac{436{,}4}{1 + 1{,}930} = 148{,}9$ kN/m².</p>
+<p>Dỡ tải: biến dạng phục hồi $= 148{,}9/90\,000 = 0{,}165\ \%$, nên biến dạng dư $= 0{,}8 - 0{,}165 = 0{,}63\ \%$. Đây cũng là trạng thái đầu của minh họa ở trên.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. So với Mohr–Coulomb cùng $E = E_{50}$</div>
+<p>Với số liệu Ví dụ 1, mô hình Mohr–Coulomb có $E = 30\,000$ kN/m² và cùng $c'$, $\varphi'$. Tại $\varepsilon_1 = 0{,}8\ \%$, MC cho $q$ bằng bao nhiêu? Chênh với HS bao nhiêu phần trăm?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>MC đàn hồi tới $\varepsilon_y = q_f/E = 203{,}5/30\,000 = 0{,}678\ \%$, nhỏ hơn $0{,}8\ \%$ nên MC đã chảy dẻo: $q = q_f = 203{,}5$ kN/m².</p>
+<p>HS cho $148{,}9$, vậy MC lớn hơn $\dfrac{203{,}5 - 148{,}9}{148{,}9} = 37\ \%$. Đường hyperbol cong từ đầu nên ở $0{,}8\ \%$ vẫn còn xa $q_f$, còn MC đã "đạt đỉnh". Phản ứng theo hai mô hình khác hẳn nhau ngay cả khi đã dùng cùng $E_{50}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dỡ tải: MC dự báo phục hồi bao nhiêu?</div>
+<p>Tiếp tục Ví dụ 2: dỡ hết tải về $q = 0$. MC với $E = 30\,000$ cho biến dạng dư bao nhiêu? So với HS ở Ví dụ 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>MC dỡ tải theo đường đàn hồi $E = 30\,000$ từ $q = q_f$, phục hồi $q_f/E = 0{,}678\ \%$, còn dư $0{,}8 - 0{,}678 = 0{,}12\ \%$.</p>
+<p>HS cho dư $0{,}63\ \%$, lớn gấp $5{,}2$ lần. Hai mô hình khác nhau cả ở gia tải lẫn dỡ tải: MC phục hồi nhiều (vì $E_{50}$ thấp) nhưng lại tích lũy dẻo sớm. Muốn chọn đúng $E$ cho MC bạn phải biết đất đang ở giai đoạn nào, điều HS tự làm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Gán mô đun cho từng vùng của hố đào</div>
+<p>Hố đào trong cát: (a) đất sau tường, (b) đất dưới đáy hố, (c) đất cách đáy hố 10 m. Mô đun nào đại diện mỗi vùng?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>(a) Sau tường đất bị cắt, ứng suất ngang giảm dần tới trạng thái chủ động: $E_{50}$.</li><li>(b) Dưới đáy hố, đất bị bốc tải theo phương đứng: $E_{ur}$, cứng hơn $E_{50}$ cỡ $3$ lần (với mặc định).</li><li>(c) Ở sâu, ứng suất ban đầu lớn mà thay đổi ít: đất bị nén nhiều và ít bị cắt, độ cứng gần $E_{oed}$ và cao hơn đất nông vì ứng suất lớn hơn (Bài 2).</li></ul><p>Mohr–Coulomb chỉ cho một $E$ nên phải chọn tạm một giá trị, rồi chấp nhận một vùng sai.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>HS không phải "đàn hồi phi tuyến": nó có biến dạng dẻo không hồi phục. Một mô hình đàn hồi phi tuyến dỡ tải sẽ trở về đúng điểm đầu.</li><li>HS không mô tả mềm hóa sau đỉnh và không mô tả từ biến theo thời gian. Sau khi đạt $q_f$ đất chảy dẻo hoàn toàn.</li><li>Đừng nhập $E$ của Mohr–Coulomb vào $E_{50}^{ref}$ một cách máy móc: $E_{50}^{ref}$ được xác định ở $p_{ref}$, không phải ở ứng suất tại hiện trường (Bài 2).</li><li>PLAXIS quy ước nén âm: trong Output $\sigma_3'$ của đất mang dấu âm, còn công thức trong sách lấy nén dương.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ba mô đun của mô hình Hardening Soil là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> E, G, K</label>
+<label><input type="radio" name="q1" value="b"> E50, Eoed, Eur</label>
+<label><input type="radio" name="q1" value="c"> E50, Eoed, Es</label>
+<label><input type="radio" name="q1" value="d"> Eu, Ed, Eur</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi mô đun gắn với một kiểu chịu tải.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mô đun nào là độ dốc cát tuyến tại 50 % q_f của thí nghiệm ba trục?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> E50</label>
+<label><input type="radio" name="q2" value="b"> Eur</label>
+<label><input type="radio" name="q2" value="c"> Eoed</label>
+<label><input type="radio" name="q2" value="d"> G</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cát tuyến nối gốc với điểm 0,5 q_f.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Với giá trị mặc định thường dùng, Eur so với E50 như thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Eur nhỏ hơn E50 khoảng 3 lần</label>
+<label><input type="radio" name="q3" value="b"> Eur bằng E50</label>
+<label><input type="radio" name="q3" value="c"> Eur nhỏ hơn E50 một nửa</label>
+<label><input type="radio" name="q3" value="d"> Eur lớn hơn E50 khoảng 3 lần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dỡ tải cứng hơn gia tải.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao đất dỡ tải và gia tải lại cứng hơn khi gia tải lần đầu?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Đất nở ra khi dỡ tải làm tăng ứng suất hữu hiệu</label>
+<label><input type="radio" name="q4" value="b"> Hạt đã xê dịch, nay chỉ giãn rồi nén lại ở chỗ tiếp xúc</label>
+<label><input type="radio" name="q4" value="c"> Nước lỗ rỗng bị hút vào làm đất cứng hơn hẳn</label>
+<label><input type="radio" name="q4" value="d"> Tiêu chuẩn phá hoại Mohr–Coulomb đổi dạng khi dỡ tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần lớn biến dạng gia tải là không hồi phục.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Điểm khác căn bản giữa Hardening Soil và một mô hình đàn hồi phi tuyến là gì?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> HS có biến dạng dẻo không hồi phục</label>
+<label><input type="radio" name="q5" value="b"> HS không dùng tiêu chuẩn phá hoại</label>
+<label><input type="radio" name="q5" value="c"> HS không có đường dỡ tải</label>
+<label><input type="radio" name="q5" value="d"> HS có độ cứng không đổi theo ứng suất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sau dỡ tải HS vẫn còn biến dạng dư.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.363" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Dùng số liệu Ví dụ 1 ($E_{ur} = 90\,000$ kN/m², $\sigma_3' = 100$). Gia tải tới $\varepsilon_1 = 0{,}5\ \%$ rồi dỡ hết về $q = 0$. Biến dạng dư bằng bao nhiêu phần trăm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tại $0{,}5\ \%$ có $q = 123{,}6$ kN/m². Phục hồi $= 0{,}137\ \%$, dư $= 0{,}5 - 0{,}137 = 0{,}363\ \%$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="103.5" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cát $c' = 1$, $\varphi' = 30°$, $\sigma_3' = 50$ kN/m². Tính sức bền $q_f$ (kN/m²) theo công thức Mohr–Coulomb.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q_f = \dfrac{2\cdot1\cdot\cos30° + 2\cdot50\cdot\sin30°}{1 - \sin30°} = 103{,}5$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đất có E50 = 20 000 và Eur = 60 000 kN/m². Một kỹ sư dùng Mohr–Coulomb với E = 20 000 cho mọi giai đoạn. Sai lệch dễ xảy ra nhất ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Sức bền c′, φ′ của đất bị tính sai đi khoảng 3 lần</label>
+<label><input type="radio" name="q8" value="b"> Áp lực nước lỗ rỗng ở đáy hố bị tính gấp khoảng 3 lần</label>
+<label><input type="radio" name="q8" value="c"> Biến dạng bốc tải ở đáy hố bị tính lớn gấp khoảng 3 lần</label>
+<label><input type="radio" name="q8" value="d"> Chiều sâu ngàm cần thiết của tường bị tính nhỏ đi 3 lần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Độ cứng khi bốc tải là Eur, không phải E50.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đất có độ cứng thay đổi theo ứng suất, theo mức biến dạng và theo hướng tải (gia hay dỡ). Mohr–Coulomb với một $E$ bỏ qua cả ba.</li><li>$E_{50}$ cho gia tải cắt, $E_{oed}$ cho nén một chiều, $E_{ur}$ cho dỡ và gia tải lại; thường $E_{ur} \approx 3E_{50}$.</li><li>Sau dỡ tải HS còn biến dạng dư $\varepsilon_a - q_a/E_{ur}$; $E_{ur}$ lớn nghĩa là phục hồi ít.</li><li>Trong hố đào, đất sau tường, đáy hố và vùng sâu dùng ba mô đun khác nhau.</li><li>Chọn mô hình ở thẻ General của bảng vật liệu; nhập các mô đun ở thẻ Parameters.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

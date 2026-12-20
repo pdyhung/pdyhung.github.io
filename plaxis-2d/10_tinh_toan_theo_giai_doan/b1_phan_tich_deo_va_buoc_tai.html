@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân tích dẻo và bước tải · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch10_buoc_tai.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch10_buoc_tai_sigma.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Tính toán theo giai đoạn · Bài 1</div>
+<h1>Bài 1. Phân tích dẻo và bước tải <span class="en">(Plastic analysis and load steps)</span></h1>
+<p class="lead">Một giai đoạn tính không phải một phép nhân ma trận. PLAXIS đặt tải từng nấc, lặp tới khi cân bằng và dừng khi đất không chịu nổi. Đọc được con số ΣMstage là đọc được phần mềm đang nói gì với bạn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nói được khi nào dùng Plastic và nó khác Consolidation, Phi-c reduction ở đâu.</li><li>Giải thích ΣMstage và vì sao tải phải được chia thành nhiều bước.</li><li>Hiểu hội tụ nghĩa là lực không cân bằng còn lại nhỏ hơn sai số cho phép.</li><li>Đọc ra từ ΣMstage nhỏ hơn 1 rằng đất đã không chịu nổi phần tải còn lại.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn đặt tải $q = 250$ kN/m² lên một khối đất. PLAXIS chạy một lúc rồi dừng, báo giai đoạn không hoàn thành và ΣMstage = 0,81. Con số ấy nói lên điều gì: phần mềm bị lỗi, hay đất đã nói "không"?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Các kiểu tính của PLAXIS</h3>
+<p>Mỗi giai đoạn trong danh sách tính có một <b>kiểu tính</b> <span class="en">(calculation type)</span>. Kiểu quyết định phần mềm giải bài toán gì.</p>
+<table>
+<tr><th>Kiểu tính</th><th>Phần mềm giải</th><th>Dùng cho</th></tr>
+<tr><td><b>Plastic</b></td><td>Biến dạng đàn–dẻo khi tải thay đổi, bỏ qua thời gian</td><td>Mỗi giai đoạn đào, lắp chống, đặt tải (bài này)</td></tr>
+<tr><td><b>Consolidation</b></td><td>Áp lực nước dư tiêu tán theo thời gian</td><td>Đất sét, giai đoạn có thời gian (Bài 3)</td></tr>
+<tr><td><b>Phi-c reduction</b> (bản mới: <i>Safety</i>)</td><td>Giảm dần c′, tanφ′ cho tới khi trượt</td><td>Hệ số an toàn (Bài 4)</td></tr>
+<tr><td><b>Dynamic</b></td><td>Chuyển động có quán tính</td><td>Tải động (Chương 15)</td></tr>
+</table>
+<p>Bản mới còn có kiểu tính cặp đôi biến dạng và dòng thấm. Phần lớn giai đoạn của hố đào dùng Plastic.</p>
+
+<h3>2.2. ΣMstage: đã đặt được bao nhiêu phần của giai đoạn</h3>
+<div class="box dinh-nghia">
+<div class="box-title">ΣMstage</div>
+<p><b>Σ-Mstage</b> <span class="en">(sum of stage multiplier)</span> là tỉ lệ thay đổi của giai đoạn mà phần mềm đã áp dụng được: bằng 0 ở đầu giai đoạn (trạng thái cuối giai đoạn trước) và bằng 1 khi mọi thay đổi (đào đất, bật chống, thêm tải, đổi mực nước) đã xong.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Trạng thái trong một giai đoạn</div>
+$$\text{trạng thái} = \text{trạng thái đầu} + \Sigma M_{stage}\,\big(\text{trạng thái đích} - \text{trạng thái đầu}\big)$$
+<p>Giai đoạn đào đi một lớp đất với ΣMstage = 0,5 nghĩa là phần mềm mới gỡ một nửa lực mà lớp đất ấy đang tác dụng lên phần đất còn lại.</p>
+</div>
+<h3>2.3. Vì sao phải chia thành nhiều bước</h3>
+<p>Nếu đất đàn hồi tuyến tính, một phép giải $\mathbf{K}\,\mathbf{u} = \mathbf{f}$ là xong. Đất thì chảy dẻo: càng gần phá hoại độ cứng càng giảm, nên $\mathbf{K}$ phụ thuộc vào chính chuyển vị cần tìm. Phần mềm vì thế đặt tải từng nấc nhỏ và ở mỗi nấc nó <b>lặp</b>: tính chuyển vị với độ cứng hiện có, tính lại ứng suất, xem còn bao nhiêu lực không cân bằng, hiệu chỉnh rồi lặp tiếp.</p>
+<div data-anim="ch10_buoc_tai_sigma" data-title="Chia tải thành các bước và đường q–ε của đất"></div>
+<p>Cùng một nấc tải, bước đầu (đất còn cứng) sinh chuyển vị nhỏ, bước sau sinh chuyển vị lớn hơn nhiều. Khi tải chạm sức chịu của đất, đường cong nằm ngang: biến dạng tăng mãi mà tải không tăng. Phần mềm không tìm được trạng thái cân bằng cho phần tải còn lại và dừng, với ΣMstage nhỏ hơn 1.</p>
+<h3>2.4. Hội tụ</h3>
+<p>Một bước được coi là hội tụ khi lực không cân bằng còn lại, chia cho tải đã đặt, nhỏ hơn <b>sai số cho phép</b> <span class="en">(tolerated error)</span>; giá trị chuẩn là 0,01 (1 %). Nếu hết số vòng lặp tối đa (chuẩn khoảng 50–60, tùy phiên bản) mà chưa đạt, bước bị coi là không hội tụ. Phần mềm tự chỉnh độ lớn nấc tải: bước hội tụ nhanh thì nấc sau lớn hơn, bước khó thì nấc sau nhỏ lại.</p>
+<p class="muted"><b>Calculations › Parameters (8.6)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Calculation type</td><td>Plastic</td></tr>
+<tr><td>Loading input</td><td>Staged construction</td></tr>
+<tr><td>Additional steps</td><td>đủ lớn cho một giai đoạn đào (vài trăm)</td></tr>
+<tr><td>Tolerated error</td><td>0,01 (giữ nguyên, đừng nới lỏng)</td></tr>
+<tr><td>Reset displacements to zero</td><td>chỉ chọn ở giai đoạn đầu tiên sau Initial phase</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chạy một giai đoạn Plastic</div>
+<ol><li>Trong Calculations, chọn giai đoạn cần chạy. Cột <b>Calculation type</b> phải là Plastic.</li><li>Bấm <b>Define</b> để khai báo thay đổi của giai đoạn (Bài 2), rồi quay lại.</li><li>Bấm <b>Calculate</b>. Cửa sổ tính vẽ đường tải–chuyển vị theo từng bước.</li><li>Khi xong, xem dấu ở cột trạng thái và mở <b>Log info</b>: ΣMstage = 1 nghĩa là thành công.</li></ol>
+</div>
+
+<h2>3. Khám phá: chia tải và chạm sức chịu</h2>
+<div data-widget="ch10_buoc_tai"  data-title="Bước tải trên phần tử ba trục" data-try="trạng thái đầu đặt tải 150 kN/m² trong 5 bước. Tăng tải đích lên 250 kN/m²: ΣMstage còn bao nhiêu? Đổi số bước, đường cong có đổi không?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải câu hỏi Khởi động</div>
+<p>Mẫu đất có $c' = 1$ kN/m², $\varphi' = 30°$, áp lực hông $\sigma_3 = 100$ kN/m². Tải $q = 250$ kN/m² có đặt hết được không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tải phá hoại của mẫu (đường bao Mohr–Coulomb): $q_f = \dfrac{2c'\cos\varphi' + 2\sigma_3\sin\varphi'}{1 - \sin\varphi'} = \dfrac{2\cdot1\cdot0{,}866 + 2\cdot100\cdot0{,}5}{0{,}5} = 203{,}5$ kN/m².</p><p>Tải đích 250 lớn hơn $q_f$, nên đất chỉ đặt được phần $\Sigma M_{stage} = q_f / q = 203{,}5/250 = 0{,}814$. Đó là lời của đất: nó chịu được 81 % tải. Phần mềm không lỗi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Năm bước tải đều nhau</div>
+<p>Đất như Ví dụ 1 (mô hình Hardening Soil, $E_{50}^{ref} = 25\,000$ kN/m²), tải đích $q = 150$ kN/m² chia 5 bước. Tính tải và biến dạng sau mỗi bước.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi bước tăng $\Delta\Sigma M = 0{,}2$, tức tăng tải 30 kN/m². Biến dạng ứng với tải $q$ lấy từ đường hyperbol của mô hình:</p><table>
+<tr><th>Bước</th><th>ΣMstage</th><th>q (kN/m²)</th><th>ε₁ (%)</th><th>Tăng ε₁ trong bước (%)</th></tr>
+<tr><td>1</td><td>0,2</td><td>30</td><td>0,08</td><td>0,08</td></tr>
+<tr><td>2</td><td>0,4</td><td>60</td><td>0,18</td><td>0,10</td></tr>
+<tr><td>3</td><td>0,6</td><td>90</td><td>0,33</td><td>0,15</td></tr>
+<tr><td>4</td><td>0,8</td><td>120</td><td>0,56</td><td>0,23</td></tr>
+<tr><td>5</td><td>1,0</td><td>150</td><td>0,98</td><td>0,42</td></tr>
+</table><p>Cùng nấc tải 30 kN/m², bước 5 sinh biến dạng gấp 5,5 lần bước 1. Đó là lý do phải chia nhỏ khi gần phá hoại.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hội tụ hay chưa?</div>
+<p>Ở một bước, tải đã đặt là 240 kN/m. Lực không cân bằng còn lại là 1,8 kN/m ở một vòng lặp và 3,1 kN/m ở vòng khác. Sai số cho phép 0,01. Vòng nào hội tụ?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1{,}8/240 = 0{,}0075$ nhỏ hơn 0,01: hội tụ. $3{,}1/240 = 0{,}0129$ lớn hơn 0,01: chưa hội tụ, phần mềm lặp tiếp.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. ΣMstage trong một giai đoạn đào</div>
+<p>Giai đoạn đào bỏ một lớp dày 2 m, $\gamma = 18$ kN/m³. Phần mềm dừng ở ΣMstage = 0,6. Tải đã gỡ khỏi mặt đáy là bao nhiêu và còn bao nhiêu chưa gỡ?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trọng lượng lớp đất bỏ đi: $18\cdot2 = 36$ kN/m². Đã gỡ $0{,}6\cdot36 = 21{,}6$ kN/m², còn $14{,}4$ kN/m² chưa gỡ. Chuyển vị đáy hố ở trạng thái dừng chỉ ứng với phần đã gỡ, nên không dùng làm kết quả thiết kế.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>ΣMstage nhỏ hơn 1 không bao giờ là "kết quả gần đúng". Chuyển vị và nội lực ở giai đoạn ấy chỉ đúng cho phần thay đổi đã đặt: đừng dùng.</li><li>Tăng số bước tối đa chỉ giúp khi phần mềm hết bước mà đất vẫn còn chịu được. Khi đất thật sự phá hoại, thêm bước không đổi được ΣMstage.</li><li>Đừng nới sai số cho phép để "cho chạy qua": kết quả không cân bằng lực thì mô men và lực chống cũng sai.</li><li>PLAXIS quy ước nén âm; phần tính tay trong sách lấy nén dương.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Giai đoạn đào đất thông thường trong hố đào dùng kiểu tính nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Phi-c reduction</label>
+<label><input type="radio" name="q1" value="b"> Dynamic</label>
+<label><input type="radio" name="q1" value="c"> Consolidation với thời gian bằng 0</label>
+<label><input type="radio" name="q1" value="d"> Plastic</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phi-c reduction chỉ dùng để tìm hệ số an toàn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>ΣMstage = 1 có nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Mọi thay đổi của giai đoạn đã được áp dụng</label>
+<label><input type="radio" name="q2" value="b"> Hệ số an toàn của hố đào đúng bằng 1</label>
+<label><input type="radio" name="q2" value="c"> Đất vừa đạt đến trạng thái phá hoại thật</label>
+<label><input type="radio" name="q2" value="d"> Phần mềm đã chạy xong đúng một bước tính</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ΣMstage đo tiến độ của giai đoạn, không phải độ an toàn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Sai số cho phép (tolerated error) so sánh đại lượng nào với tải đã đặt?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chuyển vị lớn nhất của tường</label>
+<label><input type="radio" name="q3" value="b"> Lực không cân bằng còn lại</label>
+<label><input type="radio" name="q3" value="c"> Số vòng lặp đã dùng</label>
+<label><input type="radio" name="q3" value="d"> Áp lực nước dư</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hội tụ nghĩa là lực còn lại đủ nhỏ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao PLAXIS không đặt toàn bộ tải của giai đoạn trong một lần giải?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Máy tính không đủ bộ nhớ để giải một lần</label>
+<label><input type="radio" name="q4" value="b"> Độ cứng đất đổi theo mức tải nên phải đặt từng nấc</label>
+<label><input type="radio" name="q4" value="c"> Mỗi lớp đất phải được tính riêng một nấc</label>
+<label><input type="radio" name="q4" value="d"> Phép giải một lần luôn cho kết quả thiên về an toàn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bài toán phi tuyến cần chia nhỏ và lặp.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.678" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đất như Ví dụ 1 ($q_f = 203{,}5$ kN/m²). Đặt tải đích $q = 300$ kN/m². ΣMstage lớn nhất đạt được bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\Sigma M_{stage} = q_f/q = 203{,}5/300 = 0{,}678$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Một giai đoạn Plastic dừng ở ΣMstage = 0,62. Việc đầu tiên nên làm là gì?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Lấy chuyển vị tường làm kết quả của giai đoạn</label>
+<label><input type="radio" name="q6" value="b"> Đọc Log info để biết vì sao phần mềm dừng</label>
+<label><input type="radio" name="q6" value="c"> Nới sai số cho phép lên 0,1 rồi chạy lại</label>
+<label><input type="radio" name="q6" value="d"> Chạy tiếp giai đoạn sau từ trạng thái dừng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Biết nguyên nhân rồi mới chọn cách sửa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20.4" data-tol="0.3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đào bỏ lớp đất dày 3 m, $\gamma = 17$ kN/m³. Ở ΣMstage = 0,4, tải đã gỡ khỏi mặt đáy là bao nhiêu kN/m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}4\cdot3\cdot17 = 20{,}4$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tải đích vượt tải phá hoại của đất. Nếu tăng số bước tối đa gấp đôi thì điều gì xảy ra?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> ΣMstage tăng lên đúng bằng 1</label>
+<label><input type="radio" name="q8" value="b"> Đất tự cứng hơn nên chịu được tải</label>
+<label><input type="radio" name="q8" value="c"> Phần mềm tự giảm tải đích cho vừa sức đất</label>
+<label><input type="radio" name="q8" value="d"> ΣMstage vẫn dừng ở cùng giá trị nhỏ hơn 1</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sức chịu của đất là giới hạn vật lý, không phụ thuộc số bước.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Plastic giải biến dạng đàn–dẻo khi tải đổi, bỏ qua thời gian; là kiểu tính của mỗi giai đoạn đào.</li><li>ΣMstage chạy từ 0 đến 1: tỉ lệ thay đổi của giai đoạn đã được đặt xong.</li><li>Đất phi tuyến nên tải được chia thành bước nhỏ, mỗi bước lặp tới khi lực không cân bằng nhỏ hơn 1 %.</li><li>ΣMstage dừng dưới 1 là đất không chịu nổi phần tải còn lại; phải tìm nguyên nhân, đừng đọc kết quả giai đoạn đó.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

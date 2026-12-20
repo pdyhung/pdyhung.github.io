@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Móng nông: lún và sức chịu tải · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch15_tinh.js"></script>
+<script defer src="../assets/widgets/ch15_mong_nong.js"></script>
+<script defer src="../assets/widgets/ch15_mong_lun.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch15_mong_nong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 15 · Ngoài hố đào: các bài toán khác · Bài 1</div>
+<h1>Bài 1. Móng nông: lún và sức chịu tải <span class="en">(Shallow foundations: settlement and bearing capacity)</span></h1>
+<p class="lead">Móng nông có hai câu hỏi: nền có bị phá hoại không, và nền lún bao nhiêu. Công thức trả lời câu thứ nhất, phần tử hữu hạn trả lời câu thứ hai, và hai cách làm giúp kiểm tra chéo nhau.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết được công thức sức chịu tải Terzaghi và nói rõ từng số hạng đến từ đâu.</li><li>Tính được Nq, Nc, Nγ và qu cho móng băng, vuông, tròn.</li><li>Hiểu vì sao lún phải tính bằng mô hình biến dạng, và so sánh được với cộng lún từng lớp.</li><li>Chọn được plane strain hay axisymmetry cho móng và đối chiếu kết quả PLAXIS với tính tay.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn đã quen với hố đào. Bây giờ đổi chiều: thay vì lấy đất đi, ta <b>đặt tải lên đất</b>. Một móng băng rộng 2 m chịu 200 kN/m². Hai câu hỏi hiện ra ngay. Đất có bị trượt sâu mà phá hoại không? Nếu không, móng lún bao nhiêu? Câu đầu là bài toán <b>cường độ</b>, câu sau là bài toán <b>biến dạng</b>. PLAXIS trả lời được cả hai, nhưng bạn cần một đáp số tay để biết kết quả có hợp lý không.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>Sức chịu tải: ba nguồn chống đỡ</h3>
+<p>Khi móng bị đẩy xuống, đất phá hoại theo một cơ cấu: nêm đất ngay dưới móng bị ép xuống, đẩy đất hai bên trồi lên. Đất hai bên chống lại bằng ba cách, và mỗi cách thành một số hạng của công thức.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Công thức Terzaghi</div>
+<p>Với móng băng đặt ở độ sâu $D_f$ trên đất có $c$, $\varphi$, $\gamma$:</p>
+$$q_u = c\,N_c + q\,N_q + \tfrac12\,\gamma\,B\,N_\gamma,\qquad q = \gamma D_f$$
+<ul><li>$c\,N_c$: <b>lực dính</b> dọc mặt trượt. Đất rời ($c=0$) thì số hạng này mất.</li><li>$q\,N_q$: <b>đất bên cạnh móng</b> đóng vai tải chống trồi, tăng theo chiều sâu chôn.</li><li>$\tfrac12\gamma B N_\gamma$: <b>trọng lượng của đất trong nêm trượt</b>, tăng theo bề rộng $B$.</li></ul>
+</div>
+<p>Ba hệ số $N$ chỉ phụ thuộc $\varphi$. Sách dùng bộ công thức sau (đây là điều bạn phải ghi trong thuyết minh, vì mỗi tác giả có bảng $N_\gamma$ khác nhau):</p>
+$$N_q = e^{\pi\tan\varphi}\tan^2\!\left(45^\circ+\tfrac{\varphi}{2}\right),\qquad N_c = \frac{N_q-1}{\tan\varphi}\ (\varphi=0:\ N_c=\pi+2),\qquad N_\gamma = 2\,(N_q+1)\tan\varphi$$
+<p>$N_q$ và $N_c$ là nghiệm Prandtl–Reissner, mà Terzaghi dùng ở dạng gần giống. $N_\gamma$ ở đây là công thức của Vesic. Với móng vuông và tròn, nhân thêm hệ số hình dạng của Terzaghi: $1{,}3$ cho số hạng $c$; $0{,}8$ (vuông) hoặc $0{,}6$ (tròn) cho số hạng $\gamma$.</p>
+<table>
+<tr><th>φ</th><th>Nq</th><th>Nc</th><th>Nγ</th></tr>
+<tr><td>0°</td><td>1,00</td><td>5,14</td><td>0,00</td></tr>
+<tr><td>20°</td><td>6,40</td><td>14,83</td><td>5,39</td></tr>
+<tr><td>25°</td><td>10,66</td><td>20,72</td><td>10,88</td></tr>
+<tr><td>30°</td><td>18,40</td><td>30,14</td><td>22,40</td></tr>
+</table>
+<p>Nhìn bảng: từ 20° lên 30°, $N_q$ tăng hơn gấp đôi và $N_\gamma$ tăng hơn gấp ba. Cát chặt hơn một chút thì sức chịu tải tăng rất nhiều, nên $\varphi$ là thông số nhạy nhất của bài toán này.</p>
+<div data-anim="ch15_mong_nong" data-title="Từ cơ cấu phá hoại đến ba số hạng của qu"></div>
+<h3>Lún: phải tính bằng biến dạng</h3>
+<p>Công thức trên chỉ cho biết tải lớn nhất. Móng thường chưa chạm tải đó mà đã lún quá mức, nên ta chọn $q_a = q_u/FS$ rồi <b>kiểm tra lún riêng</b>. Cách quen thuộc là cộng lún từng lớp: lấy $\Delta\sigma_z$ dưới tâm móng chia cho mô đun nén một chiều $E_{oed}$ rồi nhân bề dày. Cách này bỏ qua đất nở ngang. PLAXIS giải đủ hai chiều nên đất nở ngang được tính, và lún thường lớn hơn.</p>
+<p>Với móng băng và móng tròn, chọn kiểu mô hình theo hình học:</p>
+<table>
+<tr><th>Móng</th><th>Kiểu mô hình</th><th>Tải nhập</th><th>Lưu ý</th></tr>
+<tr><td>Băng dài</td><td>Plane strain</td><td>kN/m² trên bề rộng thật</td><td>Mặt cắt không đổi theo phương dài</td></tr>
+<tr><td>Tròn, bồn, đài tròn</td><td>Axisymmetry</td><td>kN/m², nhập nửa mặt cắt từ trục</td><td>Lực trên 1 radian; trục đối xứng nằm bên trái</td></tr>
+<tr><td>Vuông, chữ nhật ngắn</td><td>Không có 3D thì xấp xỉ bằng tròn tương đương</td><td>Diện tích tròn bằng diện tích vuông</td><td>Sai số, ghi rõ giả thiết</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên PLAXIS: móng nông</div>
+<ol><li>Chọn mô hình <code class="menu">File ▸ New project</code> <span class="muted">(bản mới: <i>Project properties</i>)</span>: Plane strain (móng băng) hoặc Axisymmetry (móng tròn). Đặt Elements là 15-Node.</li><li>Vẽ địa tầng, đặt đáy mô hình ở nền cứng hoặc sâu cỡ 3 đến 5 lần bề rộng móng; biên bên cách móng cỡ 4 đến 5 lần bề rộng.</li><li>Với axisymmetry, vẽ <b>một nửa</b> mặt cắt, trục đối xứng là cạnh trái x = 0.</li><li>Mô phỏng móng: đặt tấm cứng (<code class="menu">Geometry ▸ Plate</code> <span class="muted">(bản mới: <i>Structures › Create plate</i>)</span>) hoặc tải phân bố <code class="menu">Loads ▸ Distributed load - load system A</code> <span class="muted">(bản mới: <i>Structures › Create line load</i>)</span> ngay trên mặt. Móng cứng nên dùng tấm có EA, EI lớn.</li><li>Chia lưới, làm mịn quanh mép móng nơi ứng suất tập trung.</li><li>Tính theo giai đoạn: Initial stress (K0) → đặt tải (Plastic). Muốn tìm tải phá hoại, tăng tải bằng ΣMstage hoặc đặt chuyển vị cưỡng bức rồi đọc phản lực.</li></ol>
+</div>
+<p class="muted"><b>Gợi ý vật liệu cho ví dụ trong bài (Mohr–Coulomb, Drained)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>E</td><td>10 000 kN/m²</td></tr>
+<tr><td>ν</td><td>0,3</td></tr>
+<tr><td>c'</td><td>10 kN/m²</td></tr>
+<tr><td>φ'</td><td>25°</td></tr>
+<tr><td>ψ</td><td>0°</td></tr>
+</table>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch15_mong_nong"  data-title="Sức chịu tải: ba số hạng của qu" data-try="đặt φ = 0 rồi tăng dần lên 35°, số hạng nào tăng nhanh nhất? Đổi móng băng sang móng tròn: số hạng nào bị cắt giảm?"></div>
+<div data-widget="ch15_mong_lun"  data-title="Lún móng băng: phần tử hữu hạn và cộng lún một chiều" data-try="tăng độ dày lớp H từ 10 m lên 40 m: lún FE tăng, nhưng lún cộng lớp tăng theo cách nào? Giảm ν xuống 0,1 rồi xem tỉ số FE / 1D."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Móng băng trên đất có c và φ</div>
+<p>Móng băng $B = 2$ m, $D_f = 1$ m, đất $c = 10$ kN/m², $\varphi = 25^\circ$, $\gamma = 18$ kN/m³, nước ngầm sâu. Tính $q_u$ và $q_a$ với $FS = 3$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N_q = e^{\pi\tan 25^\circ}\tan^2 57{,}5^\circ = 10{,}66$, $N_c = (N_q-1)/\tan\varphi = 20{,}72$, $N_\gamma = 2(N_q+1)\tan\varphi = 10{,}88$.</p>
+<p>$q = \gamma D_f = 18$ kN/m². Ba số hạng:</p>
+<ul><li>$cN_c = 10\cdot 20{,}72 = 207{,}2$ kN/m²</li><li>$qN_q = 18\cdot 10{,}66 = 191{,}9$ kN/m²</li><li>$\tfrac12\gamma B N_\gamma = 0{,}5\cdot18\cdot2\cdot 10{,}88 = 195{,}8$ kN/m²</li></ul>
+<p>$q_u = 595$ kN/m², $q_a = q_u/3 = 198$ kN/m². Ba số hạng xấp xỉ bằng nhau: đây là móng hẹp, không sâu, đất có cả dính lẫn ma sát. Móng 200 kN/m² ở đầu bài đạt $FS = 2{,}97$, thiếu so với 3.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đổi hình dạng móng</div>
+<p>Cùng đất và cùng kích thước như Ví dụ 1, nhưng móng vuông 2 m × 2 m, rồi móng tròn đường kính 2 m. Hãy so sánh $q_u$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Móng vuông: $q_u = 1{,}3cN_c + qN_q + 0{,}4\gamma BN_\gamma = 269{,}4 + 191{,}9 + 156{,}6 = 618$ kN/m².</p>
+<p>Móng tròn ($0{,}3\gamma B N_\gamma$): $q_u = 579$ kN/m².</p>
+<p>Móng vuông chịu được <b>áp lực lớn hơn</b> móng băng $3{,}9\,\%$ vì phá hoại ba chiều có thêm lực dính hai đầu, nhưng <b>tổng tải</b> thì khác hẳn vì diện tích móng khác. Đừng so $q_u$ với tải tổng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Sét yếu, tính theo ứng suất tổng</div>
+<p>Móng băng $B = 2$ m, $D_f = 1$ m trên sét bão hòa chưa thoát nước, $s_u = 40$ kN/m², $\gamma = 18$ kN/m³. Tính $q_u$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chưa thoát nước thì $\varphi_u = 0$: $N_q = 1$, $N_\gamma = 0$, $N_c = \pi + 2 = 5{,}142$.</p>
+<p>$q_u = s_u N_c + \gamma D_f = 40\cdot5{,}142 + 18 = 223{,}7$ kN/m².</p>
+<p>Bề rộng không còn xuất hiện: với $\varphi = 0$ mở rộng móng <b>không</b> làm tăng sức chịu tải, chỉ tăng tải tổng nhận được. Với sét, chôn sâu $D_f$ mới có ích, và rất ít.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Lún: phần tử hữu hạn so với cộng lún từng lớp</div>
+<p>Móng băng $B = 2$ m, $q = 150$ kN/m², lớp đàn hồi dày $H = 20$ m trên nền cứng, $E = 10\,000$ kN/m², $\nu = 0{,}3$. Tính lún tâm móng bằng cách cộng bốn lớp dày 5 m, rồi so với bộ giải phần tử hữu hạn của sách.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Biến dạng phẳng nên $E_{oed} = \dfrac{E(1-\nu)}{(1+\nu)(1-2\nu)} = 13\,462$ kN/m². Ứng suất thêm dưới tâm móng băng nửa rộng $b = 1$ m: $\Delta\sigma_z = \dfrac{q}{\pi}(2\alpha+\sin2\alpha)$, $\alpha=\arctan(b/z)$.</p>
+<table>
+<tr><th>Lớp</th><th>z giữa lớp (m)</th><th>Δσz (kN/m²)</th><th>Δσz/Eoed × 5 m (mm)</th></tr>
+<tr><td>1</td><td>2,5</td><td>69,3</td><td>25,7</td></tr>
+<tr><td>2</td><td>7,5</td><td>25,2</td><td>9,3</td></tr>
+<tr><td>3</td><td>12,5</td><td>15,2</td><td>5,7</td></tr>
+<tr><td>4</td><td>17,5</td><td>10,9</td><td>4,0</td></tr>
+</table>
+<p>Tổng: $s \approx 44{,}8$ mm (chia 400 lớp mỏng cho $49{,}6$ mm). Bộ giải phần tử hữu hạn trong sách (tam giác 6 nút, đáy ngàm) cho $60{,}1$ mm, lớn hơn khoảng $21\,\%$.</p>
+<p>Chênh lệch có nguyên nhân rõ: cách cộng lớp coi đất bị khống chế nở ngang, nên cứng hơn thật. Đất dưới móng bị ép sẽ phình ra hai bên, và PLAXIS tính được phần này. Hai con số cùng bậc độ lớn là đạt; nếu lệch gấp nhiều lần thì kiểm tra lại E, ν hoặc độ sâu đáy mô hình.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Nước ngầm dâng lên mặt đất</div>
+<p>Cũng đất ở Ví dụ 1, nhưng $\gamma_{sat} = 19$ kN/m³ và nước ngầm dâng lên đúng mặt đất. Sức chịu tải giảm bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khi đất ngập nước, trọng lượng hữu hiệu là $\gamma' = 19 - 10 = 9$ kN/m³, nên cả $q = \gamma' D_f$ lẫn số hạng $\gamma$ đều dùng 9.</p>
+<p>$q_u = 207{,}2 + 96{,}0 + 97{,}9 = 401$ kN/m², giảm $33\,\%$ so với đất khô. Đây là lý do mọi thuyết minh móng phải ghi mực nước thấp nhất có thể xảy ra trong mùa mưa.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Công thức trên dùng cho tải đứng đặt tâm, đáy móng nằm ngang, đất đồng nhất. Tải lệch tâm, tải nghiêng, đất nhiều lớp cần hệ số hiệu chỉnh hoặc chạy thẳng PLAXIS.</li><li>Trong PLAXIS đừng lấy "tải tại thời điểm mô hình không hội tụ" làm sức chịu tải mà không xem đường cong tải – chuyển vị. Chỉ khi đường cong đã nằm ngang mới là tải phá hoại.</li><li>Móng tròn trong axisymmetry: tải nhập là <b>áp lực</b>, phản lực xuất ra là <b>lực trên 1 radian</b>. Nhân $2\pi$ mới ra lực cả móng.</li><li>Bộ giải trong sách là mô hình đàn hồi tuyến tính; kết quả PLAXIS của bạn với Mohr–Coulomb sẽ khác chút, nhưng cùng bậc độ lớn là đạt.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Số hạng nào của công thức Terzaghi tăng khi chôn móng sâu hơn?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> q·Nq, vì đất cạnh móng là tải chống trồi</label>
+<label><input type="radio" name="q1" value="b"> c·Nc, vì lực dính phụ thuộc độ sâu móng</label>
+<label><input type="radio" name="q1" value="c"> ½γBNγ, vì bề rộng móng tăng khi chôn sâu</label>
+<label><input type="radio" name="q1" value="d"> Cả ba số hạng tăng như nhau</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ q = γ·Df chứa độ sâu chôn móng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Móng băng dài chọn kiểu mô hình nào trong PLAXIS 2D?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Axisymmetry</label>
+<label><input type="radio" name="q2" value="b"> Plane stress</label>
+<label><input type="radio" name="q2" value="c"> Plane strain</label>
+<label><input type="radio" name="q2" value="d"> Cả hai đều được, kết quả như nhau</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt cắt không đổi theo phương dài.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="18.4" data-tol="0.2">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tính $N_q$ cho $\varphi = 30^\circ$ theo công thức trong bài.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e^{\pi\tan30^\circ}\tan^2 60^\circ = 18{,}40$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao với sét chưa thoát nước (φu = 0) mở rộng móng không làm tăng q_u?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Nc giảm khi B tăng nên triệt tiêu phần tăng thêm</label>
+<label><input type="radio" name="q4" value="b"> Nγ = 0 nên không còn số hạng chứa B</label>
+<label><input type="radio" name="q4" value="c"> Lực dính của sét tự giảm khi móng rộng hơn</label>
+<label><input type="radio" name="q4" value="d"> q·Nq tăng ít hơn mức giảm của cNc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nγ = 2(Nq + 1)tanφ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="469" data-tol="5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đất $\gamma = 17$ kN/m³, $\varphi = 30^\circ$, móng chôn $D_f = 1{,}5$ m. Tính số hạng $qN_q$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q = 17\cdot1{,}5 = 25{,}5$; $qN_q = 25{,}5\cdot18{,}40 = 469$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="770" data-tol="10">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Móng băng $B = 3$ m, $D_f = 0{,}5$ m trên cát khô $c = 0$, $\varphi = 30^\circ$, $\gamma = 18$ kN/m³. Tính $q_u$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q = 9$; $qN_q = 9\cdot18{,}40 = 165{,}6$; $\tfrac12\gamma BN_\gamma = 0{,}5\cdot18\cdot3\cdot22{,}40 = 604{,}9$. Tổng $q_u = 770$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.98" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Với $q_u = 595$ kN/m² và áp lực đáy móng $p = 200$ kN/m², hệ số an toàn thực tế $FS = q_u/p$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$595/200 = 2{,}98$, chưa đạt yêu cầu 3.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lún PLAXIS của móng băng lớn hơn cộng lún từng lớp 1D khoảng 20 %. Nên kết luận gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Hợp lý: 1D bỏ qua đất nở ngang dưới móng</label>
+<label><input type="radio" name="q8" value="b"> Có lỗi nhập liệu, phải chạy lại toàn bộ</label>
+<label><input type="radio" name="q8" value="c"> Cộng lún 1D luôn đúng nên PLAXIS sai</label>
+<label><input type="radio" name="q8" value="d"> Phải làm mịn lưới tới khi hai số bằng nhau</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai cách có giả thiết khác nhau, cùng bậc độ lớn là đạt.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sức chịu tải: qu = c·Nc + q·Nq + ½γBNγ; ba số hạng là lực dính, đất chống trồi hai bên, trọng lượng nêm trượt.</li><li>Nq = e^(π tanφ)tan²(45° + φ/2), Nc = (Nq − 1)/tanφ, Nγ = 2(Nq + 1)tanφ; φ = 0 thì Nc = π + 2, Nq = 1, Nγ = 0.</li><li>Móng vuông, tròn: nhân 1,3 cho số hạng c và 0,8 hoặc 0,6 cho số hạng γ. Nước dâng thì dùng γ′ = γsat − 10.</li><li>Lún tính bằng mô hình biến dạng; lún FE thường lớn hơn cộng lún 1D vì đất nở ngang.</li><li>Băng dài: plane strain; tròn: axisymmetry với nửa mặt cắt và lực trên 1 radian.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

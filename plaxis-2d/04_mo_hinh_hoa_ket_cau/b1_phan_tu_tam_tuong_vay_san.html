@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phần tử tấm: tường vây, sàn · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch04_tuong_tam.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch04_tuong_tam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Mô hình hóa kết cấu · Bài 1</div>
+<h1>Bài 1. Phần tử tấm: tường vây, sàn <span class="en">(Plate elements: diaphragm wall and slab)</span></h1>
+<p class="lead">Trên màn hình, tường vây chỉ là một đường kẻ. Ba con số EA, EI và w biến đường kẻ ấy thành một bức tường có độ cứng và trọng lượng thật.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu Plate là phần tử dầm một đường, tính trên mỗi mét theo phương vuông góc mặt phẳng.</li><li>Tính được EA, EI, d cho tường vây và sàn bê tông từ bề dày và mô đun đàn hồi.</li><li>Giải thích được vì sao trọng lượng nhập vào là w = (γbt − γđất)·d chứ không phải γbt·d.</li><li>Biết khi nào không trừ phần đất (sàn nằm trong hố đã đào).</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn vừa vẽ một đường thẳng đứng dài 30 m và gọi nó là tường vây. Ngoài công trường, đó là khối bê tông dày 0,8 m: cứng, nặng, và đã đẩy đất ra khỏi chỗ nó đứng. Còn trên màn hình thì đường kẻ không có bề dày nào cả. Làm sao một đường kẻ "biết" nó cứng đến mức nào, nặng đến mức nào?</p>
+<p>Câu trả lời nằm trong ba con số bạn nhập: <b>EA</b>, <b>EI</b> và <b>w</b>. Nhập sai bất kỳ con số nào thì tường trong mô hình sẽ mềm hơn, cứng hơn hoặc nặng hơn tường thật mà phần mềm không hề báo lỗi.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Phần tử tấm (Plate)</div>
+<p>Trong bài toán biến dạng phẳng, <b>phần tử tấm</b> <span class="en">(plate)</span> là một phần tử dầm đặt trên một đường. Mỗi nút có ba bậc tự do: chuyển vị ngang, chuyển vị đứng và góc xoay. Mọi đại lượng được tính trên <b>một mét</b> theo phương vuông góc với mặt phẳng tính, nên EA có đơn vị kN/m và EI có đơn vị kNm²/m. Nội lực xuất ra cũng theo mét: lực dọc N (kN/m), lực cắt Q (kN/m), mô men M (kNm/m).</p>
+</div>
+<p>Bốn con số quyết định một tấm đàn hồi đẳng hướng, với tấm đặc dày $t$ (m) và mô đun $E$ (kN/m²):</p>
+<table>
+<tr><th>Đại lượng</th><th>Ý nghĩa</th><th>Đơn vị</th><th>Công thức tấm đặc</th></tr>
+<tr><td>EA</td><td>Độ cứng chống kéo nén dọc trục</td><td>kN/m</td><td>$E\,t$</td></tr>
+<tr><td>EI</td><td>Độ cứng chống uốn</td><td>kNm²/m</td><td>$E\,t^3/12$</td></tr>
+<tr><td>d</td><td>Bề dày tương đương, PLAXIS tự suy ra</td><td>m</td><td>$\sqrt{12\,EI/EA}$</td></tr>
+<tr><td>w</td><td>Trọng lượng bản thân nhập vào mô hình</td><td>kN/m/m</td><td>$(\gamma_{bt}-\gamma_{\text{đất}})\,t$</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Vì sao EI tăng theo lập phương bề dày</div>
+<p>Tấm rộng $1$ m, dày $t$ có mô men quán tính $I = t^3/12$. Khi tăng gấp đôi bề dày, lượng vật liệu chỉ gấp đôi, nhưng các thớ ở xa trục trung hòa cũng xa gấp đôi nên mô men chống uốn tăng <b>gấp tám lần</b>. Vì vậy chuyển vị ngang của tường rất nhạy với bề dày: tăng $t$ từ 0,8 lên 1,0 m làm EA tăng 25 % nhưng EI tăng gần 95 %.</p>
+</div>
+<div data-anim="ch04_tuong_tam" data-title="Vì sao trọng lượng w phải trừ phần đất bị chiếm chỗ"></div>
+<h3>Trừ phần đất bị chiếm chỗ</h3>
+<p>Plate không có bề dày hình học, nên phần mềm vẫn xem dải đất dày $t$ ngay dưới đường kẻ là đất và vẫn tính trọng lượng của nó. Ngoài thực tế, chỗ đó là bê tông. Nếu nhập $w = \gamma_{bt}\,t$ thì ta cộng bê tông <b>lên trên</b> phần đất đã có, tức là đếm trùng. Phần cần thêm chỉ là hiệu hai trọng lượng:</p>
+$$w = (\gamma_{bt} - \gamma_{\text{đất}})\,t$$
+<p>$\gamma_{\text{đất}}$ lấy trung bình theo chiều dài tường, dùng $\gamma_{sat}$ cho đoạn dưới mực nước. Với tường Đồ án 1 giá trị đó khoảng 19,2 kN/m³, nên $w \approx (25 - 19{,}2)\cdot0{,}8 = 4{,}64$ kN/m/m: tường chỉ nặng hơn đất cùng thể tích một chút. Hệ quả: lực đứng lên tường nhỏ, ma sát giữa tường và đất không lớn, và việc nhập thiếu hay thừa phần này ít ảnh hưởng tới chuyển vị ngang.</p>
+<p>Sàn bê tông nằm trong hố đã đào thì khác: ở đó không có đất để bị chiếm chỗ, nên $w = \gamma_{bt}\,d$ đầy đủ.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo tường vây trong PLAXIS 8.6</div>
+<ol><li>Chọn công cụ <code class="menu">Geometry ▸ Plate</code> <span class="muted">(bản mới: <i>Structures › Create plate</i>)</span> và bấm dọc đường tim tường, từ mặt đất đến chân tường.</li><li>Mở hộp thoại vật liệu (nút <i>Material sets</i>), chọn <i>Set type = Plates</i>, bấm <i>New</i>.</li><li>Điền các ô theo bảng bên dưới, đặt tên có ghi bề dày (ví dụ "Tuong 800"), bấm OK.</li><li>Kéo bộ vật liệu thả vào đường tường. Kiểm tra bằng cách bấm đúp vào tường: EA, EI, w phải đúng.</li></ol>
+</div>
+<p class="muted"><b>Plate properties, tường dày 0,8 m (Đồ án 1)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Material type</td><td>Elastic</td></tr>
+<tr><td>Isotropic</td><td>bật</td></tr>
+<tr><td>EA₁</td><td>26 000 000 kN/m</td></tr>
+<tr><td>EI</td><td>1 386 667 kNm²/m</td></tr>
+<tr><td>w</td><td>4,64 kN/m/m</td></tr>
+<tr><td>ν</td><td>0,15</td></tr>
+<tr><td>d (tự tính)</td><td>0,80 m</td></tr>
+</table>
+
+<h2>3. Khám phá: EA, EI và w của một tấm bê tông</h2>
+<div data-widget="ch04_tuong_tam"  data-title="Máy tính EA, EI, w cho tường vây và sàn" data-try="trạng thái đầu là tường Đồ án 1 (t = 0,8 m, E = 32 500 MPa, γ đất 19,2). Tăng t lên 1,0 m: EA tăng bao nhiêu phần trăm, EI tăng bao nhiêu? Đổi sang &quot;Trong hố đã đào&quot; và xem w thay đổi thế nào."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tường vây của Đồ án 1</div>
+<p>Tường dày $t = 0{,}8$ m, bê tông $E = 3{,}25\cdot10^{7}$ kN/m² (khoảng cấp B30). $\gamma_{bt} = 25$ kN/m³, $\gamma_{\text{đất}}$ trung bình $19{,}2$ kN/m³. Tính EA, EI, d, w.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EA = E\,t = 3{,}25\cdot10^{7}\cdot0{,}8 = 2{,}60\cdot10^{7}$ kN/m.</p><p>$EI = E\,t^3/12 = 3{,}25\cdot10^{7}\cdot0{,}512/12 = 1{,}387\cdot10^{6}$ kNm²/m.</p><p>$d = \sqrt{12\,EI/EA} = 0{,}80$ m, đúng bằng $t$ vì đây là tấm đặc.</p><p>$w = (25 - 19{,}2)\cdot0{,}8 = 4{,}64$ kN/m/m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tường mỏng hơn của Đồ án 2</div>
+<p>Tường dày $0{,}6$ m, cùng bê tông và đất $\gamma = 19{,}2$ kN/m³. So sánh độ cứng chống uốn với tường $0{,}8$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EA = 1{,}95\cdot10^{7}$ kN/m, $EI = 5{,}85\cdot10^{5}$ kNm²/m, $w = (25-19{,}2)\cdot0{,}6 = 3{,}48$ kN/m/m.</p><p>Tỉ số $EI$: $(0{,}6/0{,}8)^3 = 0{,}42$. Tường $0{,}6$ m chỉ có khoảng 42 % độ cứng chống uốn của tường $0{,}8$ m, dù bề dày chỉ giảm 25 %. Đồ án 2 bù lại bằng sàn chống nhiều tầng và hố nông hơn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Sàn tầng hầm có chừa lỗ</div>
+<p>Sàn Đồ án 2 dày $0{,}25$ m, $E = 3{,}0\cdot10^{7}$ kN/m². Sàn chừa lỗ mở chiếm 20 % diện tích. Quy đổi EA, EI, w bằng cách nhân hệ số $(1-0{,}2)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Sàn nằm trong hố đã đào nên <b>không trừ đất</b>: $w_0 = \gamma_{bt}\,d = 25\cdot0{,}25 = 6{,}25$ kN/m/m.</p><p>Nhân $0{,}8$: $EA = 6{,}0\cdot10^{6}$ kN/m, $EI = 31\,250$ kNm²/m, $w = 5{,}00$ kN/m/m.</p><p>Đây là cách gần đúng: lỗ mở lớn hay nằm lệch làm sàn mất khả năng truyền lực nhiều hơn tỉ lệ diện tích. Khi lỗ chiếm trên khoảng một phần năm diện tích, hãy kiểm tra bằng mô hình chi tiết hơn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nhập nhầm đơn vị</div>
+<p>Một bạn nhập $E = 32{,}5$ (đơn vị GPa) vào công thức tính EA mà quên đổi sang kN/m². EA nhập vào nhỏ hơn đúng bao nhiêu lần?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1$ GPa $= 10^6$ kN/m². Giá trị đúng là $32{,}5\cdot10^{6} = 3{,}25\cdot10^{7}$ kN/m², nên số nhập sai nhỏ hơn $10^{6}$ lần. Tường gần như không có độ cứng, chuyển vị ngang sẽ lên tới hàng chục mét. Đó là lý do ước lượng 0,2–0,5 % chiều sâu đào ở Chương 1 rất hữu ích: nhìn kết quả vô lý là biết nhập sai.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>EA, EI luôn <b>trên một mét</b> chiều dài tường. Muốn đổi sang cả tường, nhân với chiều dài theo phương dọc tường.</li><li>PLAXIS tự tính $d = \sqrt{12EI/EA}$ để vẽ và tính biến dạng; bạn không nhập $d$ độc lập.</li><li>Bê tông cốt thép nứt thì EI thật nhỏ hơn giá trị tấm đặc chưa nứt. Cách giảm EI (nếu có) do quy định thiết kế của dự án, không phải do phần mềm.</li><li>$w$ chủ yếu ảnh hưởng chuyển vị đứng và ma sát tường–đất. Phần tường lộ ra khi đào vẫn dùng cùng một $w$: sai số nhỏ, chấp nhận được.</li><li>Tường còn cần mặt tiếp xúc (Interface) với đất. Plate một mình chưa đủ, xem Bài 5.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong Plate properties, độ cứng chống uốn EI có đơn vị nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> kN/m</label>
+<label><input type="radio" name="q1" value="b"> kNm²/m</label>
+<label><input type="radio" name="q1" value="c"> kNm/m</label>
+<label><input type="radio" name="q1" value="d"> kN/m²</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đơn vị là kN·m² trên mỗi mét dài tường.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Bề dày tương đương d mà PLAXIS hiển thị được suy ra từ đâu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Từ w chia cho γ của bê tông</label>
+<label><input type="radio" name="q2" value="b"> Từ khoảng cách giữa hai nút lưới</label>
+<label><input type="radio" name="q2" value="c"> Từ chiều dài đường vẽ tường</label>
+<label><input type="radio" name="q2" value="d"> Từ EA và EI theo d = √(12EI/EA)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tấm đặc thì d trùng với bề dày thật.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="19.5" data-tol="0.2">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Tường dày $0{,}6$ m, $E = 3{,}25\cdot10^{7}$ kN/m². Tính EA theo đơn vị $10^{6}$ kN/m.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$EA = E\,t = 3{,}25\cdot10^{7}\cdot0{,}6 = 1{,}95\cdot10^{7}$ kN/m $= 19{,}5\cdot10^{6}$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao trọng lượng nhập cho tường nằm trong đất là (γbt − γđất)·t?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Bê tông nhẹ hơn đất nên phải trừ phần chênh lệch đi</label>
+<label><input type="radio" name="q4" value="b"> Để bù áp lực đẩy nổi của nước ngầm tác dụng lên tường</label>
+<label><input type="radio" name="q4" value="c"> Vì tường chỉ chịu một nửa trọng lượng bản thân của nó</label>
+<label><input type="radio" name="q4" value="d"> Dải đất dưới đường tường vẫn còn và đã có trọng lượng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nếu không trừ thì bê tông được cộng chồng lên đất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cùng một loại bê tông, tăng bề dày tường từ 0,6 m lên 1,2 m thì EI tăng bao nhiêu lần?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Gấp 2 lần</label>
+<label><input type="radio" name="q5" value="b"> Gấp 8 lần</label>
+<label><input type="radio" name="q5" value="c"> Gấp 4 lần</label>
+<label><input type="radio" name="q5" value="d"> Gấp 16 lần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>EI tỉ lệ với t³.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn bê tông nằm trong hố đã đào được nhập trọng lượng thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> w = (γbt − γđất)·d giống như tường vây</label>
+<label><input type="radio" name="q6" value="b"> w = γbt·d, không trừ đất vì không còn đất</label>
+<label><input type="radio" name="q6" value="c"> w = 0 vì sàn rất mỏng so với tường</label>
+<label><input type="radio" name="q6" value="d"> w = γđất·d vì sàn nằm lọt trong khối đất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hỏi: chỗ sàn nằm có đất bị chiếm chỗ không?</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.5" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tường dày $1{,}0$ m, bê tông $\gamma_{bt} = 25$ kN/m³, đất trung bình $\gamma = 18{,}5$ kN/m³. Tính $w$ (kN/m/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$w = (25 - 18{,}5)\cdot1{,}0 = 6{,}5$ kN/m/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="67500" data-tol="700">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Sàn dày $0{,}3$ m, $E = 3{,}0\cdot10^{7}$ kN/m², không chừa lỗ. Tính EI (kNm²/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$EI = E\,t^3/12 = 3{,}0\cdot10^{7}\cdot0{,}027/12 = 67\,500$ kNm²/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Plate là một đường mang ba con số: EA (kN/m), EI (kNm²/m), w (kN/m/m), đều tính cho một mét tường.</li><li>Tấm đặc: EA = E·t, EI = E·t³/12, d = t. Chuyển vị ngang rất nhạy với t vì EI tỉ lệ với t³.</li><li>Tường trong đất nhập w = (γbt − γđất)·t vì mô hình đã có sẵn đất chiếm dải tường.</li><li>Sàn nằm trong hố đã đào nhập w = γbt·d, không trừ đất. Lỗ mở làm giảm EA, EI, w theo hệ số gần đúng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

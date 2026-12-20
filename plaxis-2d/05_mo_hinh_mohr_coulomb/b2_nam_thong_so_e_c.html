@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Năm thông số: E, ν, c, φ, ψ · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch05_quy_doi_e.js"></script>
+<script defer src="../assets/widgets/ch05_chon_e.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch05_ba_loai_e.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Mô hình Mohr–Coulomb · Bài 2</div>
+<h1>Bài 2. Năm thông số: E, ν, c, φ, ψ <span class="en">(The five parameters: E, nu, c, phi, psi)</span></h1>
+<p class="lead">Bảng thông số Mohr–Coulomb chỉ có năm ô, nhưng riêng ô E đã có ba "phiên bản" khác nhau trong thực tế. Hiểu E là gì quan trọng hơn nhớ nó bằng bao nhiêu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu được ý nghĩa, đơn vị và khoảng thường gặp của E, ν, c, φ, ψ.</li><li>Quy đổi giữa E, G, K và môđun nén một chiều E_oed bằng công thức.</li><li>Phân biệt E50, E_ur, E_oed và hiểu vì sao MC chỉ nhận được một giá trị.</li><li>Chọn E cho một bài toán khi biết đất đang gia tải hay dỡ tải.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bảng thông số trong hồ sơ ghi $E = 25\,000$ kN/m². Nhưng báo cáo thí nghiệm nén một trục (oedometer) của cùng lớp đất cho "môđun nén" khoảng $33\,600$ kN/m². Hai con số nói về cùng một lớp đất. Có sai sót không, và con số nào nhập vào PLAXIS?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Năm ô nhập của Mohr–Coulomb</h3>
+<table>
+<tr><th>Thông số</th><th>Ý nghĩa</th><th>Đơn vị</th><th>Ghi chú khi nhập</th></tr>
+<tr><td>$E$</td><td>Môđun Young: độ dốc đoạn đàn hồi</td><td>kN/m²</td><td>Khó nhất; không có một giá trị duy nhất (mục 2.2)</td></tr>
+<tr><td>$\nu$</td><td>Hệ số Poisson: biến dạng ngang so với biến dạng dọc</td><td>—</td><td>Thoát nước thường 0,2–0,35; không bao giờ nhập 0,5</td></tr>
+<tr><td>$c$</td><td>Lực dính hữu hiệu (cohesion)</td><td>kN/m²</td><td>Cát nên nhập một số nhỏ dương (cỡ 0,2–1), tránh đúng bằng 0</td></tr>
+<tr><td>$\varphi$</td><td>Góc ma sát trong hữu hiệu</td><td>độ</td><td>Quyết định gần như toàn bộ độ bền của đất rời</td></tr>
+<tr><td>$\psi$</td><td>Góc giãn nở (dilatancy)</td><td>độ</td><td>Bài 3: thường $\varphi - 30^\circ$ hoặc 0</td></tr>
+</table>
+<p>Ba thông số $c$, $\varphi$, $\psi$ quyết định <b>độ bền và thể tích</b>, hai thông số $E$, $\nu$ quyết định <b>độ cứng</b>. Chuyển vị tính ra nhạy với $E$, còn hệ số an toàn nhạy với $c$ và $\varphi$.</p>
+
+<h3>2.2. Vì sao một loại đất có nhiều E</h3>
+<p>Độ dốc của đường ứng suất–biến dạng thay đổi theo mức biến dạng, theo ứng suất, theo việc đang gia tải hay dỡ tải và theo cách thí nghiệm. Ba môđun hay gặp:</p>
+<table>
+<tr><th>Môđun</th><th>Lấy từ đâu</th><th>Dùng khi</th></tr>
+<tr><td>$E_{50}$</td><td>Độ dốc cát tuyến tại một nửa $q_f$ của thí nghiệm ba trục</td><td>Đất đang bị gia tải cắt (vùng sau tường, dưới móng)</td></tr>
+<tr><td>$E_{ur}$</td><td>Độ dốc vòng dỡ tải – gia tải lại, thường 2 đến 5 lần $E_{50}$</td><td>Đất đang dỡ tải (đáy hố, vùng đã đào)</td></tr>
+<tr><td>$E_{oed}$</td><td>Nén một chiều có chặn nở hông</td><td>Tính lún, tính trồi theo phương đứng</td></tr>
+</table>
+<div data-anim="ch05_ba_loai_e" data-title="Một đường cong, ba cách đọc độ cứng"></div>
+<h3>2.3. G, K và môđun nén một chiều</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Các môđun suy ra từ E và ν</div>
+<p>Đất đàn hồi đẳng hướng chỉ có hai hằng số độc lập. Từ $E$ và $\nu$:</p>
+$$G = \frac{E}{2(1+\nu)},\qquad K = \frac{E}{3(1-2\nu)},\qquad E_{oed} = E\,\frac{1-\nu}{(1+\nu)(1-2\nu)}$$
+<p>$G$ là môđun cắt, $K$ là môđun nén khối, $E_{oed}$ là môđun nén một chiều (<b>môđun oedometer</b> <span class="en">(oedometer modulus)</span>).</p>
+</div>
+<p>Vì sao $E_{oed} > E$? Khi nén một chiều, hông bị chặn ($\varepsilon_x = \varepsilon_y = 0$) nên ứng suất ngang tăng theo $\sigma_x = \tfrac{\nu}{1-\nu}\sigma_z$, và đất khó biến dạng đứng hơn so với khi nở hông tự do. Thay vào định luật Hooke, $\varepsilon_z = \tfrac{\sigma_z}{E}\cdot\tfrac{(1+\nu)(1-2\nu)}{1-\nu}$, đảo lại ta có công thức trên. Khi $\nu$ gần $0{,}5$ (không nén được), mẫu số $(1-2\nu)$ tiến tới 0 và $E_{oed}$, $K$ tăng vọt: đó là lý do không nhập $\nu = 0{,}5$.</p>
+<p>Hệ quả thực hành: số đo từ thí nghiệm nén một trục là $E_{oed}$. Muốn nhập vào ô $E$ phải đổi ngược về $E$.</p>
+<h3>2.4. Chọn E cho MC</h3>
+<p>MC chỉ có một $E$ cho mọi mức ứng suất, mọi hướng tải. Vì thế cần tự hỏi: vùng đất đang quan tâm <b>gia tải hay dỡ tải</b>, ở độ sâu nào, mức biến dạng cỡ nào. Với hố đào, đất sau tường bị gia tải cắt (gần $E_{50}$), đất dưới đáy hố bị dỡ tải (gần $E_{ur}$). Nếu chỉ nhập $E_{50}$ thì đáy hố trồi quá nhiều; nếu chỉ nhập $E_{ur}$ thì tường chuyển vị quá ít (Bài 5). Cách tốt hơn là chia lớp, mỗi vùng một bộ $E$ riêng, hoặc dùng mô hình có nhiều môđun (Chương 6).</p>
+<p class="muted"><b>Material set › Parameters (Mohr-Coulomb), lớp "Cát mịn chặt vừa" của Đồ án 1</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>E′ (E_ref)</td><td>25 000 kN/m²</td></tr>
+<tr><td>ν′ (nu)</td><td>0,30</td></tr>
+<tr><td>c′ (c_ref)</td><td>1,0 kN/m²</td></tr>
+<tr><td>φ′ (phi)</td><td>30°</td></tr>
+<tr><td>ψ (psi)</td><td>0°</td></tr>
+</table>
+
+<h2>3. Khám phá: quy đổi môđun và chọn E</h2>
+<div data-widget="ch05_quy_doi_e"  data-title="E, G, K và E_oed" data-try="đặt ν = 0,3 rồi tăng dần tới 0,45 và 0,49: E_oed/E tăng bao nhiêu lần? Nhập E_oed đo được vào ô cuối để tìm E cần nhập."></div>
+<div data-widget="ch05_chon_e"  data-title="MC (cam) so với đường cong Hardening Soil (xanh dương)" data-try="với E = E50 (30000), xem MC lệch bao nhiêu % ở ε₁ = 0,5 %. Đặt E = E_ur (90000) rồi quan sát: MC cứng quá hay mềm quá khi gia tải? Giảm σ₃ xuống 50 và xem E50 giảm."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Quy đổi E, G, K, E_oed</div>
+<p>Lớp cát có $E = 25\,000$ kN/m², $\nu = 0{,}3$. Tính $G$, $K$, $E_{oed}$ và giải thích vì sao $E_{oed}$ lớn hơn $E$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$G = 25\,000/(2\cdot1{,}3) = 9\,615$ kN/m².</p><p>$K = 25\,000/(3\cdot0{,}4) = 20\,833$ kN/m².</p><p>$E_{oed} = 25\,000\cdot\dfrac{0{,}7}{1{,}3\cdot0{,}4} = 33\,654$ kN/m², bằng 1,35 lần $E$. Lớn hơn vì hông bị chặn. Số $E_{oed}\approx 33\,600$ ở phần Khởi động chính là giá trị này: hai con số <b>không mâu thuẫn</b>, chúng là hai môđun khác nhau của cùng một đất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. ν thay đổi thì E_oed/E thay đổi thế nào</div>
+<p>Tính tỉ số $E_{oed}/E$ cho $\nu = 0{,}2;\ 0{,}3;\ 0{,}35;\ 0{,}4$ và rút ra nhận xét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>$\nu$</th><th>0,2</th><th>0,3</th><th>0,35</th><th>0,4</th></tr>
+<tr><td>$E_{oed}/E$</td><td>1,11</td><td>1,35</td><td>1,60</td><td>2,14</td></tr>
+</table><p>Chỉ đổi $\nu$ từ 0,3 lên 0,4 đã làm $E_{oed}$ tăng 59 % với cùng $E$. Vì vậy phải ghi rõ $\nu$ đi kèm khi quy đổi, và dùng chung một $\nu$ giữa tính tay và phần mềm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Từ E_oed đo được suy ra E</div>
+<p>Thí nghiệm nén một trục cho $E_{oed} = 30\,000$ kN/m² ở khoảng áp lực làm việc. Với $\nu = 0{,}3$, nhập $E$ bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đảo công thức: $E = E_{oed}\dfrac{(1+\nu)(1-2\nu)}{1-\nu} = 30\,000\cdot\dfrac{1{,}3\cdot0{,}4}{0{,}7} = 22\,286$ kN/m².</p><p>Nếu nhập thẳng $30\,000$ vào ô $E$ thì độ cứng đứng bị đánh giá cao hơn khoảng 35 %.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. E phụ thuộc ứng suất: một giá trị có đủ không?</div>
+<p>Cát có $E_{50}^{ref} = 30\,000$ kN/m² tại $p^{ref} = 100$ kN/m², $m = 0{,}5$, $c = 1$, $\varphi = 30^\circ$. Tính $E_{50}$ tại $\sigma_3 = 100$ và $\sigma_3 = 50$ (mô hình Hardening Soil dùng làm chuẩn). Nếu chọn một $E = 30\,000$ cho cả hai độ sâu thì sai bao nhiêu ở chỗ $\sigma_3 = 50$?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Công thức $E_{50} = E_{50}^{ref}\left(\dfrac{c\cos\varphi + \sigma_3\sin\varphi}{c\cos\varphi + p^{ref}\sin\varphi}\right)^m$ cho $E_{50}(100) = 30\,000$ và $E_{50}(50) = 21\,393$ kN/m².</p><p>Nhập 30 000 cho cả hai thì ở chỗ $\sigma_3 = 50$ đất bị coi cứng hơn thực 40 %. Muốn giảm sai số, chia lớp thành lớp mỏng, hoặc dùng $E_{inc}$ (Bài 4).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. MC với E = E50 lệch bao nhiêu ở biến dạng nhỏ?</div>
+<p>Cùng cát ở Ví dụ 4 tại $\sigma_3 = 100$ ($E_{50} = 30\,000$, $q_f = 203{,}5$ kN/m²). So $q$ của MC với $E = E_{50}$ và đường cong Hardening Soil ở $\varepsilon_1 = 0{,}5\ \%$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>MC: $q = E\varepsilon_1 = 30\,000\cdot0{,}005 = 150{,}0$ kN/m² (chưa tới $q_f$).</p><p>Hardening Soil (hyperbol, $R_f = 0{,}9$): $q = 123{,}6$ kN/m².</p><p>MC cao hơn 21 %: đường thật đã cong xuống trước khi tới độ bền, còn MC thẳng cho tới khi gãy. $E_{50}$ chỉ đúng tại một nửa $q_f$ (ở đây $\varepsilon_1 = 0{,}34\ \%$): đường thật cứng hơn MC ở biến dạng rất nhỏ và mềm hơn MC khi gần độ bền. Đây là sai số khó tránh của mô hình một môđun.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn đọc xem số liệu là $E_{50}$, $E_{ur}$ hay $E_{oed}$ trước khi nhập. Nhầm $E_{oed}$ thành $E$ cho sai số 35 % với $\nu = 0{,}3$ và hơn 100 % với $\nu = 0{,}4$.</li><li>Đơn vị: MPa nhân 1000 mới thành kN/m². Thiếu một bậc là lỗi thường gặp nhất.</li><li>Trong ô $\nu$ của mô hình thoát nước, đó là $\nu'$ (hữu hiệu). Đừng nhập 0,5 để "cho đất không nén được": PLAXIS không cho, và nếu cho thì ma trận suy biến.</li><li>Kết quả PLAXIS của bạn sẽ khác bộ giải đơn giản trong sách; cùng bậc độ lớn là đạt.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>E_oed là môđun được xác định từ loại thí nghiệm nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Nén ba trục có vòng dỡ tải – gia tải lại</label>
+<label><input type="radio" name="q1" value="b"> Cắt trực tiếp trong hộp cắt</label>
+<label><input type="radio" name="q1" value="c"> Nén nở hông tự do trên mẫu trụ</label>
+<label><input type="radio" name="q1" value="d"> Nén một chiều có chặn nở hông</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mẫu trong vòng thép nên ε ngang bằng 0.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Môđun nào đo từ vòng dỡ tải – gia tải lại?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> E_50</label>
+<label><input type="radio" name="q2" value="b"> E_oed</label>
+<label><input type="radio" name="q2" value="c"> E_ur</label>
+<label><input type="radio" name="q2" value="d"> G</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chữ ur là unloading–reloading.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7200" data-tol="20">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Đất có $E = 18\,000$ kN/m², $\nu = 0{,}25$. Tính $G$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$G = 18\,000/(2\cdot1{,}25) = 7\,200$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="19259" data-tol="250">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đất có $E = 12\,000$ kN/m², $\nu = 0{,}35$. Tính $E_{oed}$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$E_{oed} = 12\,000\cdot0{,}65/(1{,}35\cdot0{,}3) = 19\,259$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khi ν tiến tới 0,5 thì E_oed và K thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Giảm dần và tiến tới 0</label>
+<label><input type="radio" name="q5" value="b"> Giữ nguyên, không phụ thuộc ν</label>
+<label><input type="radio" name="q5" value="c"> Tăng rất mạnh, tiến tới vô cùng</label>
+<label><input type="radio" name="q5" value="d"> Chỉ E_oed tăng, K không đổi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mẫu số có thừa số (1 − 2ν).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao với cùng E và ν > 0 thì E_oed lớn hơn E?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Vì thí nghiệm nén một chiều làm đất chặt hơn</label>
+<label><input type="radio" name="q6" value="b"> Hông bị chặn nên ứng suất ngang tăng, đất khó nén hơn</label>
+<label><input type="radio" name="q6" value="c"> Vì E_oed luôn đo ở mức ứng suất lớn hơn</label>
+<label><input type="radio" name="q6" value="d"> Vì môđun cắt G luôn lớn hơn E</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem phép suy ra ở mục 2.3.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="29714" data-tol="400">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Thí nghiệm cho $E_{oed} = 40\,000$ kN/m², $\nu = 0{,}3$. Tính $E$ cần nhập (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$E = 40\,000\cdot1{,}3\cdot0{,}4/0{,}7 = 29\,714$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cần ước lượng độ trồi đáy hố bằng MC. Nên chọn E gần giá trị nào?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> E_50, vì đó là giá trị đặc trưng của đất</label>
+<label><input type="radio" name="q8" value="b"> Gần E_ur, vì đất đáy hố đang dỡ tải</label>
+<label><input type="radio" name="q8" value="c"> Giá trị nhỏ nhất để thiên về an toàn</label>
+<label><input type="radio" name="q8" value="d"> E_oed vì trồi là chuyển vị đứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dỡ tải cứng hơn gia tải.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>MC có hai thông số độ cứng (E, ν) và ba thông số độ bền – thể tích (c, φ, ψ).</li><li>G = E/(2(1+ν)); K = E/(3(1−2ν)); E_oed = E(1−ν)/((1+ν)(1−2ν)) lớn hơn E vì hông bị chặn.</li><li>Đất có E50 (gia tải), E_ur (dỡ tải, cỡ 3 lần E50), E_oed (nén một chiều); MC chỉ nhận một E nên phải chọn theo vùng.</li><li>Đổi ngược từ E_oed đo được sang E bằng công thức đảo, và không nhập ν = 0,5.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

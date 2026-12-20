@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xử lý lỗi: không hội tụ và đất bị phá hoại · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch10_loi_log.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch10_doc_log_info.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Tính toán theo giai đoạn · Bài 5</div>
+<h1>Bài 5. Xử lý lỗi: không hội tụ và đất bị phá hoại <span class="en">(Troubleshooting: non-convergence and soil failure)</span></h1>
+<p class="lead">Một giai đoạn không đạt ΣMstage = 1 không có nghĩa là bạn phải thử lung tung các con số điều khiển. Hãy hỏi đúng câu: đất thật sự phá hoại, hay mô hình có lỗi? Câu trả lời quyết định cách sửa.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc danh sách giai đoạn và Log info để biết giai đoạn nào dừng, ở ΣMstage bao nhiêu.</li><li>Phân biệt phá hoại thật với lỗi khai báo bằng một phép thử giảm c–φ.</li><li>Nhận ra kết quả đã hội tụ nhưng vô lý (chuyển vị hàng mét).</li><li>Có trình tự sửa lỗi rõ ràng và chạy lại từ giai đoạn cuối còn tốt.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn dựng lại đồ án 1 nhưng quên bật các thanh chống. Các giai đoạn đầu chạy thông, tới giai đoạn 8 (đào −11 m) phần mềm dừng ở ΣMstage = 0,711. Đất đã được đào tới đâu khi nó dừng, và nguyên nhân có phải do số bước quá ít?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Đọc dấu hiệu</h3>
+<p>Sau khi chạy, danh sách giai đoạn cho biết từng giai đoạn: tính xong (✓) hay không đạt (✗). Với giai đoạn ✗, mở <b>Log info</b>. Thông báo có dạng "soil body seems to collapse" cho biết phần mềm không tìm được trạng thái cân bằng; thông báo hết số bước hay không hội tụ sau số vòng lặp tối đa nói lên chuyện khác. Hãy ghi lại ΣMstage lúc dừng: giai đoạn đào có ΣMstage = $s$ nghĩa là đã đào được phần $s$ của bề dày dự kiến.</p>
+<div data-anim="ch10_doc_log_info" data-title="Đọc Log info và tìm nguyên nhân"></div>
+<h3>2.2. Phá hoại thật hay lỗi mô hình?</h3>
+<p>Đây là câu hỏi phải trả lời trước khi sửa. Phép thử gọn: từ giai đoạn đã đạt ngay trước giai đoạn lỗi, chạy một giai đoạn Phi-c reduction (Bài 4). Nếu hệ số an toàn gần 1, đất đã sát phá hoại thật và phải đổi thiết kế (thêm chống, đào chia nhỏ, nén chặt đất, hạ nước…). Nếu hệ số an toàn lớn mà giai đoạn kế tiếp vẫn lỗi, nguyên nhân nằm ở khai báo hoặc thông số.</p>
+<table>
+<tr><th>Triệu chứng</th><th>Nguyên nhân thường gặp</th><th>Cách xử lý</th></tr>
+<tr><td>ΣMstage dừng dưới 1 ở giai đoạn đào</td><td>Thiếu chống hoặc quên bật chống; đào quá sâu trong một giai đoạn</td><td>Bật đủ chống; chia giai đoạn đào nhỏ hơn</td></tr>
+<tr><td>Hội tụ nhưng chuyển vị hàng trăm mm đến hàng mét</td><td>Thông số c′, φ′, E quá thấp hoặc sai đơn vị</td><td>Đối chiếu từng thông số với bảng thí nghiệm, kiểm tra đơn vị</td></tr>
+<tr><td>Không hội tụ ngay giai đoạn đầu</td><td>Ứng suất ban đầu sai, lưới xấu, mực nước vô lý</td><td>Kiểm tra ứng suất ban đầu bằng tính tay (Chương 9), làm mịn lưới</td></tr>
+<tr><td>Undrained (A) sinh áp lực dư lớn bất thường</td><td>Góc giãn nở ψ lớn, sét φ′ cao</td><td>Đặt ψ = 0 cho sét; xem lại kiểu Undrained (Chương 7)</td></tr>
+<tr><td>Hết số bước mà đất vẫn chịu được</td><td>Số bước tối đa quá ít</td><td>Tăng số bước, chạy tiếp từ trạng thái dừng</td></tr>
+</table>
+<h3>2.3. Trình tự sửa</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Quy trình xử lý lỗi</div>
+<ol><li>Đọc <b>Log info</b> của giai đoạn đầu tiên không đạt. Chỉ giai đoạn đầu tiên: các giai đoạn sau nối tiếp nên lỗi theo.</li><li>Ghi ΣMstage lúc dừng. Xem chuyển vị gia tăng ở bước cuối trong Output: vùng chuyển vị lớn chỉ ra chỗ đất đang phá hoại.</li><li>Chạy thử Phi/c reduction từ giai đoạn đạt ngay trước đó để biết phá hoại thật hay lỗi.</li><li>Sửa nguyên nhân (thêm chống, chia giai đoạn, sửa thông số). Mỗi lần chỉ sửa một thứ.</li><li>Chạy lại từ giai đoạn đầu tiên bị ảnh hưởng, không cần chạy lại từ Initial phase. Kiểm tra mọi giai đoạn sau đều ✓ và chuyển vị cùng bậc độ lớn với ước lượng.</li></ol>
+</div>
+
+<h2>3. Khám phá: đồ án 1 thiếu chống hoặc đất yếu</h2>
+<div data-widget="ch10_loi_log"  data-title="Danh sách giai đoạn và ΣMstage" data-try="trạng thái đầu: không khai báo tầng chống nào. Tăng số tầng chống lên 1 rồi 4: lỗi biến mất ở tầng nào? Giữ 2 tầng chống và hạ hệ số xuống 0,6: kết quả hội tụ nhưng có hợp lý không?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải câu hỏi Khởi động</div>
+<p>Đồ án 1 không có tầng chống nào. Giai đoạn 8 (đào từ −8 m xuống −11 m) dừng ở ΣMstage = 0,711. Đã đào tới độ sâu nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đáy hố ở lúc dừng: $−8 − 0{,}711\cdot(11 − 8)$ theo cao độ, tức đào tới độ sâu $8 + 0{,}711\cdot3 = 10{,}1$ m. Bộ giải Winkler trong sách cần 24 vòng lặp rồi không giảm được lực không cân bằng. Nguyên nhân là thiếu chống, không phải thiếu bước: sau khi lắp thêm chống thì cả mười giai đoạn đều đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hội tụ nhưng vô lý</div>
+<p>Cùng đồ án 1 với hai tầng chống, nhưng c′ và tanφ′ của mọi lớp bị nhập thấp còn 0,6 lần số liệu đúng. Mọi giai đoạn đều ✓. Có tin được không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chuyển vị lớn nhất ở giai đoạn cuối là 1 796 mm, trong khi hố sâu 13 m với hệ chống tốt thường chỉ vài chục mm (0,2–0,5 % chiều sâu đào: khoảng 26–65 mm). Lớn hơn 28 lần cận trên: không thể tin dù phần mềm báo hội tụ. Hội tụ chỉ nói rằng phương trình cân bằng của <i>mô hình bạn nhập</i> đã giải xong, không nói mô hình ấy đúng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chọn việc cần làm</div>
+<p>Phi/c reduction chạy từ giai đoạn 7 cho ΣMsf = 1,04; giai đoạn 8 không hội tụ. Một bạn đề nghị tăng số bước từ 250 lên 1000. Đồng ý không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không. $F = 1{,}04$ rất gần 1: đất ở giai đoạn 7 đã sát phá hoại thật, nên đào tiếp là vượt giới hạn. Tăng số bước chỉ kéo dài phép tính. Phải đổi thiết kế: thêm tầng chống, đào chia nhỏ hơn hoặc gia cố đất. Nếu giai đoạn 7 có $F = 1{,}6$ mà giai đoạn 8 vẫn lỗi, mới nghi ngờ khai báo giai đoạn 8.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chia nhỏ giai đoạn đào</div>
+<p>Một giai đoạn đào từ −5 m xuống −8 m dừng ở ΣMstage = 0,6. Muốn chia thành các giai đoạn đào đều 1 m, mỗi giai đoạn có thể đào được thêm không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đã đào được $5 + 0{,}6\cdot3 = 6{,}8$ m, nghĩa là đào 1,8 m là còn được, 3 m một lần thì không. Chia thành giai đoạn 1 m thì các giai đoạn đến −6 m chạy được; giai đoạn đến −7 m đã vượt mức −6,8 m vừa biết nên nhiều khả năng vẫn dừng. Khi đó phần dưới khoảng −6,8 m thực sự vượt khả năng của hệ hiện tại: cần chống thêm chứ không phải chia nhỏ hơn.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không nới sai số cho phép hay giảm hệ số điều khiển để "cho chạy qua". Đó là che dấu hiệu, không sửa nguyên nhân.</li><li>Kết quả hợp lý phải cùng bậc độ lớn với ước lượng tay (Chương 1 và Chương 11). Chuyển vị hàng mét chắc chắn là sai dữ liệu.</li><li>Phép thử Phi/c reduction cần giai đoạn trước đã ✓. Nếu giai đoạn trước cũng lỗi, quay lại giai đoạn lỗi đầu tiên.</li><li>Lỗi ở giai đoạn đầu (ứng suất ban đầu) làm mọi thứ sau sai. Luôn đối chiếu ứng suất ban đầu với tính tay (Chương 9).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi nhiều giai đoạn liên tiếp báo lỗi, nên xem xét giai đoạn nào trước?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Giai đoạn cuối cùng</label>
+<label><input type="radio" name="q1" value="b"> Giai đoạn có ΣMstage lớn nhất</label>
+<label><input type="radio" name="q1" value="c"> Giai đoạn bất kỳ, vì lỗi như nhau</label>
+<label><input type="radio" name="q1" value="d"> Giai đoạn đầu tiên không đạt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Các giai đoạn sau nối tiếp từ giai đoạn lỗi nên lỗi theo.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thông tin nào trong Log info cho biết lý do giai đoạn dừng?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Màu hiển thị của lưới phần tử</label>
+<label><input type="radio" name="q2" value="b"> Số nút của toàn bộ mô hình</label>
+<label><input type="radio" name="q2" value="c"> Thông báo cuối của phép tính</label>
+<label><input type="radio" name="q2" value="d"> Tên gọi của vật liệu đất đang dùng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thông báo nói rõ phá hoại, hết bước hay không hội tụ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Giai đoạn đào dừng ở ΣMstage = 0,5. Điều đó có nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Đã đào xong hố và còn thừa một nửa tải trọng thi công</label>
+<label><input type="radio" name="q3" value="b"> Hệ số an toàn của hố đào bằng đúng 0,5 khi phần mềm dừng</label>
+<label><input type="radio" name="q3" value="c"> Mới đào được nửa phần dự kiến thì phần mềm dừng</label>
+<label><input type="radio" name="q3" value="d"> Đã chạy được một nửa số bước tính tối đa cho phép</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ΣMstage đo tiến độ áp dụng thay đổi của giai đoạn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.2" data-tol="0.05">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Giai đoạn đào từ −4 m xuống −9 m dừng ở ΣMstage = 0,64. Đáy hố lúc dừng ở độ sâu bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4 + 0{,}64\cdot5 = 7{,}20$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Kết quả hội tụ với chuyển vị tường 1,8 m ở hố sâu 13 m. Kết luận nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Hố đang rất an toàn vì phần mềm đã báo hội tụ</label>
+<label><input type="radio" name="q5" value="b"> Cần tăng số bước tính để kết quả chính xác hơn nữa</label>
+<label><input type="radio" name="q5" value="c"> Dữ liệu hoặc mô hình có lỗi, cần tìm ra rồi mới dùng</label>
+<label><input type="radio" name="q5" value="d"> Có thể bỏ qua nếu hệ số an toàn tính ra lớn hơn 1 một chút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hội tụ không đồng nghĩa với đúng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Phép thử nào giúp phân biệt phá hoại thật với lỗi khai báo?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Tăng gấp đôi số bước tính tối đa rồi chạy lại</label>
+<label><input type="radio" name="q6" value="b"> Chạy Phi/c reduction từ giai đoạn ngay trước</label>
+<label><input type="radio" name="q6" value="c"> Làm mịn lưới phần tử toàn bộ mô hình rồi chạy lại</label>
+<label><input type="radio" name="q6" value="d"> Đổi mô hình đất sang Mohr–Coulomb rồi chạy lại</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>F gần 1 cho thấy đất sát phá hoại thật.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10.13" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Giai đoạn đào từ −8 m xuống −11 m dừng ở ΣMstage = 0,71. Độ sâu đào được lúc dừng (m) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8 + 0{,}71\cdot3 = 10{,}13$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phi/c reduction từ giai đoạn trước cho F = 1,03 và giai đoạn tiếp theo dừng ở ΣMstage = 0,7. Hướng xử lý nào hợp lý nhất?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Tăng số bước tính tối đa lên gấp mười</label>
+<label><input type="radio" name="q8" value="b"> Nới sai số cho phép để giai đoạn chạy qua</label>
+<label><input type="radio" name="q8" value="c"> Tăng mô đun E của đất cho đến khi giai đoạn hội tụ</label>
+<label><input type="radio" name="q8" value="d"> Đổi thiết kế: thêm chống hoặc đào chia nhỏ hơn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>F gần 1 chứng tỏ đất thật sự sát phá hoại.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Giai đoạn không đạt ΣMstage = 1 cho biết đào được phần nào: dùng nó để biết đất chịu tới đâu.</li><li>Phải trả lời trước: phá hoại thật hay lỗi khai báo; phép thử là Phi/c reduction từ giai đoạn ngay trước.</li><li>Kết quả hội tụ vẫn có thể vô lý: luôn đối chiếu với ước lượng tay.</li><li>Sửa từng nguyên nhân một, chạy lại từ giai đoạn lỗi đầu tiên, không nới sai số để che lỗi.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra ổn định từng giai đoạn · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch12_du_lieu.js"></script>
+<script defer src="../assets/widgets/ch12_giam_ben.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch12_on_dinh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Đồ án 1: tường vây, đào hở có hệ chống (Bottom-up) · Bài 6</div>
+<h1>Bài 6. Kiểm tra ổn định từng giai đoạn <span class="en">(Stability check at each stage)</span></h1>
+<p class="lead">Một giai đoạn có thể tính hội tụ mà vẫn gần mất ổn định. Phi-c reduction sau mỗi lần đào cho ta con số an toàn của từng giai đoạn; bài này dạy cách đặt phép tính đó và cách kiểm bằng tay.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích Phi-c reduction giảm những tham số nào và dấu hiệu mất ổn định.</li><li>Đặt các giai đoạn Safety rẽ nhánh từ từng giai đoạn đào.</li><li>Kiểm bằng tay cân bằng mô men của tường quanh tầng chống thấp nhất.</li><li>Biết khi nào phải chạy đối chứng Undrained (A) và Drained cho lớp sét mỏng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hố đào xong, chuyển vị tường 25 mm, mọi giai đoạn hội tụ. Người chủ đầu tư hỏi: "Nếu đất yếu hơn tính toán 30 % thì sao?" Bạn không thể chỉ trả lời bằng chuyển vị. Câu hỏi này là câu hỏi về hệ số an toàn, và nó cần một phép tính riêng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Phi-c reduction</h3>
+<p>PLAXIS giảm đồng thời $c'$ và $\tan\varphi'$ của đất (cường độ mặt tiếp xúc giảm theo) cho tới khi mô hình không còn cân bằng:</p>
+$$\dfrac{c'}{\Sigma M_{sf}}, \qquad \dfrac{\tan\varphi'}{\Sigma M_{sf}}$$
+<p>Giá trị $\Sigma M_{sf}$ đạt được khi mô hình sập (chuyển vị tăng mãi mà $\Sigma M_{sf}$ đứng yên) là hệ số an toàn. Cường độ của tường và thanh chống không bị giảm. Kiểu tính là <i>Phi/c reduction</i>, nhập tăng dần bằng <i>Incremental multipliers</i>.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Safety sau mỗi lần đào</div>
+<ol><li>Với mỗi giai đoạn đào cần kiểm tra, thêm một giai đoạn mới <b>bắt đầu từ chính giai đoạn đó</b> (ô <i>Start from phase</i>), kiểu <i>Phi/c reduction</i>.</li><li>Giữ nguyên mọi cụm đất, thanh chống, mực nước như giai đoạn gốc; không kích hoạt hay tắt gì thêm.</li><li>Chọn <i>Reset displacements to zero</i> để chuyển vị của đường cong $\Sigma M_{sf}$ chỉ do giảm bền.</li><li>Tính, rồi xem đường cong $\Sigma M_{sf}$ theo chuyển vị trong chương trình Curves. Hệ số an toàn là giá trị mà đường cong đi ngang.</li><li>Giai đoạn đào kế tiếp phải nối vào giai đoạn đào trước, <b>không</b> nối vào giai đoạn Safety.</li></ol>
+</div>
+<div data-anim="ch12_on_dinh" data-title="Giảm cường độ đất tới khi chuyển vị vọt lên"></div>
+<h3>2.2. Kiểm bằng tay: cân bằng mô men quanh tầng chống thấp nhất</h3>
+<p>Khi tầng chống thấp nhất đã lắp, phần tường bên dưới có thể xoay quanh tầng đó, đẩy chân tường vào hố. Lấy mô men đối với tim tầng chống: áp lực chủ động của đất sau tường cộng áp lực nước tạo mô men đẩy; áp lực bị động của đất trước tường (từ đáy hố tới chân tường) cộng áp lực nước tạo mô men giữ. Hệ số an toàn là tỉ số hai mô men, tính với $K_a$, $K_p$ Rankine (bỏ qua ma sát tường–đất) và áp lực nước tuyến tính quanh chân tường như bộ giải của sách:</p>
+$$FS = \dfrac{M_{\text{giữ}}}{M_{\text{đẩy}}}$$
+<p>Đây là kiểm tra sơ bộ để bắt lỗi bậc độ lớn, không thay thế Phi-c reduction. Bảng dưới là FS cho bốn giai đoạn đào có chống:</p>
+<table>
+<tr><th>Đào tới (m)</th><th>Tầng chống thấp nhất (m)</th><th>M đẩy (kNm/m)</th><th>M giữ (kNm/m)</th><th>FS</th></tr>
+<tr><td>−5</td><td>−1,0</td><td>100 733</td><td>255 337</td><td>2,53</td></tr>
+<tr><td>−8</td><td>−4,5</td><td>80 063</td><td>171 905</td><td>2,15</td></tr>
+<tr><td>−11</td><td>−7,5</td><td>63 019</td><td>110 926</td><td>1,76</td></tr>
+<tr><td>−13</td><td>−10,5</td><td>48 160</td><td>74 456</td><td>1,55</td></tr>
+</table>
+<p>FS giảm dần theo độ sâu: đào càng sâu thì áp lực đẩy tăng nhanh hơn khả năng giữ của đất trước tường. Giai đoạn cuối vì thế là giai đoạn quyết định.</p>
+<h3>2.3. Lớp sét mỏng và việc chạy đối chứng</h3>
+<p>Lớp 2 chỉ cố kết trong khoảng 6 ngày (bài 2). Nếu giai đoạn đào lâu hơn thế thì lớp này ở gần trạng thái Drained, còn nếu bạn tính nhanh thì giống Undrained (A). Hai trạng thái cho hệ số an toàn khác nhau và chưa biết cái nào bất lợi hơn. Vì vậy:</p>
+<ul><li>Chạy toàn bộ chuỗi (kể cả Safety) hai lần: lớp 2 là Undrained (A), rồi lớp 2 là Drained (chỉ đổi ô Material type; c′, φ′, E′ giữ nguyên).</li><li>Lập bảng so sánh: chuyển vị lớn nhất, mô men, lực chống, $\Sigma M_{sf}$ của hai lần chạy, lấy kết quả bất lợi hơn của từng đại lượng cho thiết kế.</li><li>Bộ giải Winkler trong sách chỉ dùng c′, φ′ nên không phân biệt hai kiểu; đối chứng này là việc của bạn trong PLAXIS.</li></ul>
+
+<h2>3. Khám phá: giảm cường độ đất</h2>
+<div data-widget="ch12_giam_ben"  data-title="Giảm bền giản lược trên bộ giải trong sách" data-try="trạng thái đầu là F = 1 ở giai đoạn cuối (đào tới −13 m, chống thấp nhất −10,5 m). Tăng F lên 1,5, rồi 1,6, rồi 1,7 và xem hai đường cong. Đổi giai đoạn: H = 8 m, chống thấp nhất −4,5 m: FS tăng hay giảm?"></div>
+<p class="muted">Đây là bản giản lược: ta chia $\tan\varphi'$ và $c'$ cho $F$ ngay từ đầu chuỗi giai đoạn (không rẽ nhánh sau giai đoạn thật) và đo tường trên bộ giải Winkler. Con số F tại điểm đường cong dựng đứng chỉ để hình dung ý nghĩa; hệ số an toàn thật là $\Sigma M_{sf}$ của PLAXIS.</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cân bằng mô men giai đoạn cuối</div>
+<p>Đào tới $-13$ m, tầng chống thấp nhất tại $-10{,}5$ m, tường dài $30$ m, mực nước ngoài $-3$ m, trong hố $-13$ m, tải mặt $20$ kN/m². Tính $FS$ bằng cân bằng mô men quanh tầng chống.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chia tường từ $-10{,}5$ tới $-30$ m thành các đoạn $0{,}1$ m. Với mỗi đoạn: ứng suất hữu hiệu từng phía, $K_a$ hoặc $K_p$ của lớp, cộng áp lực nước tuyến tính ($u_{toe} = 208{,}6$ kN/m²), nhân với cánh tay đòn tới tim tầng chống.</p><p>$M_{\text{đẩy}} = 48\,160$ kNm/m, $M_{\text{giữ}} = 74\,456$ kNm/m, $FS = 74\,456/48\,160 = 1{,}55$.</p><p>FS lớn hơn 1 nhưng chưa dư dả: đất chỉ cần yếu đi khoảng 37 % so với số liệu là cân bằng mô men đạt giới hạn (ví dụ 3), dù chuyển vị chỉ 25 mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giai đoạn nào nguy hiểm nhất</div>
+<p>Dùng bảng FS bốn giai đoạn, cho biết giai đoạn nào có hệ số an toàn nhỏ nhất và vì sao.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>FS: −5 m: 2,53; −8 m: 2,15; −11 m: 1,76; −13 m: 1,55. Nhỏ nhất ở giai đoạn đào tới −13 m.</p><p>Càng đào sâu, chiều cao đất bị lấy đi tăng nên áp lực đẩy tăng, còn đoạn ngàm dưới đáy hố ngắn đi (từ 25 m còn 17 m) và đất bị động trước tường nông hơn. Bạn chạy Safety ở mọi giai đoạn nhưng giai đoạn cuối thường quyết định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đất yếu đi thì sao</div>
+<p>Chia $\tan\varphi'$ và $c'$ cho $F = 1{,}5$ rồi tính lại $FS$ giai đoạn cuối và $w_{max}$ trên bộ giải trong sách. Tìm $F$ để $FS = 1$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với $F = 1{,}5$: $FS = 1{,}05$ và $w_{max} = 87$ mm, so với $FS = 1{,}55$ và $25{,}5$ mm khi $F = 1$.</p><p>Giải $FS(F) = 1$ bằng chia đôi: $F \approx 1{,}60$. Cùng lúc, chuyển vị tường trên bộ giải đạt $200$ mm khi $F \approx 1{,}66$ và ở $F = 1{,}7$ là $371$ mm. Hai cách độc lập cho cùng một cỡ ($F \approx 1{,}6$): nhờ vậy ta tin rằng mốc đối chiếu này không sai bậc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nước thủy tĩnh thay cho dòng thấm</div>
+<p>Chạy lại bộ giải trong sách với nước thủy tĩnh hai phía (không có dòng thấm quanh chân tường). So $FS$ cân bằng mô men, $w_{max}$ và $M_{max}$ ở giai đoạn cuối.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$FS_{\text{thủy}\ \text{tĩnh}} = 1{,}55$ và $FS_{\text{thấm}} = 1{,}55$: gần như không đổi, vì ở cân bằng mô men áp lực nước hai phía triệt tiêu lẫn nhau phần lớn.</p><p>Nhưng $w_{max}$ từ 25{,}5$ \text{lên} 27{,}8$ mm và $M_{max}$ từ 1\,082$ \text{lên} 1\,181$ kNm/m. Trên bộ giải này, giả thiết thủy tĩnh thiên về an toàn cho tường.</p><p>Điều nó <b>không</b> cho biết là gradien thoát sát tường (bài 4: 0{,}288) và nguy cơ cát bị đẩy trồi. Vì thế đừng kết luận "bỏ thấm là an toàn": mỗi kiểm tra trả lời một câu hỏi khác nhau (Chương 9).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Đọc bảng đối chứng</div>
+<p>Giả sử, chỉ để tập đọc bảng (số giả định, không phải kết quả PLAXIS thật), hai lần chạy cho: Undrained (A): $w = 31$ mm, $M_{max} = 1150$ kNm/m, $N_{max} = 400$ kN/m, $\Sigma M_{sf} = 1{,}45$. Drained: $28$ mm, $1100$, $385$, $1{,}52$. Chọn số liệu thiết kế cho từng đại lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với chuyển vị, mô men, lực chống lấy giá trị <b>lớn hơn</b>: $31$ mm, $1150$ kNm/m, $400$ kN/m (cả ba từ Undrained (A)). Với hệ số an toàn lấy giá trị <b>nhỏ hơn</b>: $1{,}45$.</p><p>Chọn theo từng đại lượng chứ không chọn nguyên một lần chạy: trường hợp bất lợi của đại lượng này có thể không phải của đại lượng kia. Nếu hai lần chạy gần như trùng nhau, ghi điều đó vào thuyết minh để chứng minh không cần xét thêm. Nhắc lại thời gian: lớp 2 đạt $T_v = 0{,}5$ sau $3{,}0$ ngày, $T_v = 1$ sau $6{,}1$ ngày, nên trạng thái trung gian cũng có thể xảy ra.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Giai đoạn Safety luôn rẽ nhánh, không nằm giữa chuỗi đào. Nối giai đoạn đào vào sau Safety là lỗi nặng: đất đã bị giảm bền.</li><li>Hệ số an toàn của (A) và (B) không so trực tiếp với nhau; (A) giảm cả c′ và tanφ′ (Chương 7).</li><li>Giai đoạn đầu tiên không hội tụ hoặc FS dưới 1 thì dừng lại sửa mô hình, đừng sang giai đoạn sau.</li><li>Ngưỡng $\Sigma M_{sf}$ chấp nhận được do tiêu chuẩn và chủ đầu tư của dự án quy định; sách không đặt con số chung.</li><li>Kiểm bằng tay chỉ bắt lỗi lớn. Không dùng nó thay cho Safety.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phi-c reduction giảm những tham số nào của đất?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Chỉ E′ của mọi lớp đất</label>
+<label><input type="radio" name="q1" value="b"> Chỉ γsat của các lớp dưới nước</label>
+<label><input type="radio" name="q1" value="c"> c′ và tanφ′ cùng một hệ số</label>
+<label><input type="radio" name="q1" value="d"> Chỉ hệ số thấm k của lớp sét</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cường độ cắt giảm, độ cứng giữ nguyên.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Giai đoạn Safety nên bắt đầu từ đâu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Từ giai đoạn Initial phase</label>
+<label><input type="radio" name="q2" value="b"> Từ giai đoạn cuối cùng của cả chuỗi</label>
+<label><input type="radio" name="q2" value="c"> Từ một giai đoạn bất kỳ</label>
+<label><input type="radio" name="q2" value="d"> Từ chính giai đoạn đào cần kiểm tra</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi giai đoạn có một nhánh Safety riêng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao đối chứng Undrained (A) và Drained cho lớp sét 2?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Lớp cố kết khoảng 6 ngày nên chưa biết kiểu nào bất lợi</label>
+<label><input type="radio" name="q3" value="b"> Vì Drained luôn cho kết quả lớn hơn</label>
+<label><input type="radio" name="q3" value="c"> Vì PLAXIS không chạy được kiểu Undrained (A) một mình</label>
+<label><input type="radio" name="q3" value="d"> Vì lớp sét có hệ số thấm lớn hơn cát</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thời gian cố kết gần với thời gian một giai đoạn đào.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mô hình nước thủy tĩnh hai phía không cho biết được điều gì mà mô hình có dòng thấm cho biết?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Áp lực đất chủ động sau tường</label>
+<label><input type="radio" name="q4" value="b"> Trọng lượng riêng của từng lớp đất</label>
+<label><input type="radio" name="q4" value="c"> Gradien thoát sát chân tường</label>
+<label><input type="radio" name="q4" value="d"> Độ cứng chống uốn của tường vây</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thủy tĩnh không có dòng nước chảy quanh chân tường.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.15" data-tol="0.05">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Hệ số an toàn cân bằng mô men khi đào tới $-8$ m (chống thấp nhất $-4{,}5$ m), hai chữ số thập phân?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bảng FS: $2{,}15$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.55" data-tol="0.04">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Giai đoạn cuối: $M_{\text{giữ}} = 74\,456$ và $M_{\text{đẩy}} = 48\,160$ kNm/m. Tính $FS$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$74\,456/48\,160 = 1{,}55$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lớp sét 2 dày $4{,}5$ m, thoát hai mặt, $c_v = 0{,}832$ m²/ngày. Sau bao nhiêu ngày đạt $T_v = 0{,}5$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}5\cdot2{,}25^2/0{,}832 = 3{,}0$ ngày.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Sau khi chạy Safety ở giai đoạn đào tới −8 m, bạn muốn đào tiếp. Nên nối giai đoạn đào kế tiếp vào đâu?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Vào giai đoạn đào trước đó, không vào Safety</label>
+<label><input type="radio" name="q8" value="b"> Vào giai đoạn Safety vừa chạy xong</label>
+<label><input type="radio" name="q8" value="c"> Vào Initial phase của cả mô hình</label>
+<label><input type="radio" name="q8" value="d"> Vào giai đoạn cuối của chuỗi cũ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Safety làm giảm bền đất, không dùng tiếp.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Phi-c reduction chia c′ và tanφ′ cho cùng hệ số tới khi mô hình sập; ΣMsf lúc đó là hệ số an toàn.</li><li>Mỗi giai đoạn đào có một nhánh Safety riêng; chuỗi đào không nối qua Safety.</li><li>Kiểm tay cân bằng mô men quanh tầng chống thấp nhất: FS = 1,55 ở giai đoạn cuối, nhỏ nhất trong các giai đoạn.</li><li>Lớp sét mỏng cố kết khoảng 6 ngày: chạy cả Undrained (A) lẫn Drained, lấy giá trị bất lợi từng đại lượng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

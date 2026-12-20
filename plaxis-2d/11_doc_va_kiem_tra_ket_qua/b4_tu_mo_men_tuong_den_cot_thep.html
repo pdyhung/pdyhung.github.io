@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Từ mô men tường đến cốt thép · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch11_chung.js"></script>
+<script defer src="../assets/widgets/ch11_cot_thep.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch11_mo_men_thep.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Đọc và kiểm tra kết quả · Bài 4</div>
+<h1>Bài 4. Từ mô men tường đến cốt thép <span class="en">(From wall moments to reinforcement)</span></h1>
+<p class="lead">Mô men của bao là con số tiêu chuẩn, trên mỗi mét tường. Thép được tính từ mô men tính toán, chia theo vùng và theo hai phía của tường. Bài này chỉ làm phần sơ bộ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đổi mô men bao thành mô men tính toán bằng hệ số vượt tải.</li><li>Ước lượng diện tích thép bằng $A_s = M_u/(0{,}9\,d\,f_y)$ và nói rõ giới hạn của công thức.</li><li>Chia tường thành các vùng thép theo bao mô men, hai phía hố và đất.</li><li>Chọn đường kính và khoảng cách thanh, so với bề dày tường và độ cứng đã dùng trong mô hình.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn có $M^{+} = 1 082$ kNm/m trên bao. Tổ thợ thép hỏi: "Một mét tường cần bao nhiêu cây thép, đường kính mấy?". Con số trong bảng kết quả chưa trả lời được: nó là mô men dưới tải chưa nhân hệ số, chỉ có ở một vài độ sâu, và phải đổi ra diện tích thép trên từng phía của tường. Bài này đi từng bước đó.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Mô men tính toán và chiều cao hữu ích</div>
+<p>Mô men tính toán $M_u = n\,M_{tc}$ với $n$ là <b>hệ số vượt tải</b> <span class="en">(load factor)</span> theo tiêu chuẩn bạn áp dụng. Sách lấy $n = 1{,}35$ làm ví dụ, không phải quy định. Nếu mô hình đã dùng thông số đất đã chiết giảm bằng hệ số riêng thì đừng nhân thêm $n$ một lần nữa: sẽ đếm hai lần.</p><p>Chiều cao hữu ích $d = t - a$, với $t$ là bề dày tường và $a$ là khoảng từ mép chịu kéo đến trọng tâm thép. Tường vây đổ dưới dung dịch nên lớp bảo vệ lớn: lấy $a = 100$ mm trong ví dụ, nên $d = 0{,}70$ m.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Diện tích thép gần đúng</div>
+$$A_s \approx \dfrac{M_u}{0{,}9\,d\,f_y}$$<p>trong đó $M_u$ (kNm/m), $d$ (m), $f_y$ (kN/m²) cho $A_s$ (m²/m). Công thức coi tay đòn nội lực bằng $0{,}9d$, đúng khi vùng bê tông chịu nén mỏng. Nó chỉ là <b>sơ bộ</b> để biết bậc độ lớn và so các phương án: chưa có lực dọc, kiểm tra nứt, cắt, thép tối thiểu và cấu tạo. Hồ sơ thiết kế phải tính theo tiêu chuẩn kết cấu bê tông cốt thép.</p>
+</div>
+<p>Vì sao 0,9? Cân bằng nội lực trong tiết diện cho vùng nén cao $x = A_sf_y/f_c$ và tay đòn $z = d - x/2$. Khi $x$ nhỏ so với $d$ thì $z \approx 0{,}9d$, nên công thức nhanh và công thức chính xác cho kết quả gần nhau, như ở Ví dụ 1.</p>
+<div data-anim="ch11_mo_men_thep" data-title="Từ bao mô men tới vùng thép"></div>
+<h3>Chia vùng thép</h3>
+<p>$M^{+}$ làm căng phía hố, $M^{-}$ làm căng phía đất, nên mỗi phía có lớp thép chính riêng. Nếu rải cùng một lượng thép từ đỉnh tới chân thì rất lãng phí: mô men tập trung ở vài đoạn. Người ta chia tường thành vài vùng, mỗi vùng có thép theo $M_u$ lớn nhất trong vùng, chọn đường kính và khoảng cách thanh sao cho diện tích cung cấp không nhỏ hơn diện tích cần. Thanh dừng ở chỗ mô men đủ nhỏ phải kéo dài quá điểm dừng lý thuyết một đoạn neo theo tiêu chuẩn.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Quy trình ở bảng tính</div>
+<ol><li>Từ bảng bao (bài 2) lấy $M^{+}(z)$ và $M^{-}(z)$ tại các độ sâu, nhân $n$ để có $M_u$.</li><li>Với mỗi độ sâu và mỗi phía, tính $A_s = M_u/(0{,}9\,d\,f_y)$; so với thép tối thiểu theo tiêu chuẩn.</li><li>Chia thành vài vùng độ sâu; trong mỗi vùng lấy $A_s$ lớn nhất.</li><li>Chọn $\phi$ và khoảng cách $s$: $A_{s,cc} = \dfrac{\pi\phi^2}{4}\cdot\dfrac{1000}{s}$ (mm²/m) không nhỏ hơn $A_s$ cần.</li><li>Kiểm tra khe hở giữa các thanh đủ cho ống đổ bê tông (tremie) và cốt đai; nếu không thì tăng bề dày hay đổi cách bố trí.</li></ol>
+</div>
+
+<h2>3. Khám phá: thép theo bao</h2>
+<div data-widget="ch11_cot_thep" data-da="{&quot;t&quot;:0.8,&quot;Ec&quot;:32500000,&quot;L&quot;:30,&quot;q&quot;:20,&quot;gwl&quot;:3,&quot;dz&quot;:0.5,&quot;B&quot;:32,&quot;H&quot;:13,&quot;Ls&quot;:5,&quot;gEff&quot;:10.42,&quot;sec&quot;:{&quot;H300&quot;:{&quot;ten&quot;:&quot;H300×300×10×15&quot;,&quot;A&quot;:0.01184,&quot;Iy&quot;:6760},&quot;H350&quot;:{&quot;ten&quot;:&quot;H350×350×12×19&quot;,&quot;A&quot;:0.01719,&quot;Iy&quot;:13600},&quot;H400&quot;:{&quot;ten&quot;:&quot;H400×400×13×21&quot;,&quot;A&quot;:0.02187,&quot;Iy&quot;:22400}},&quot;layers&quot;:[{&quot;h&quot;:1.5,&quot;gu&quot;:17,&quot;gs&quot;:19,&quot;c&quot;:1,&quot;phi&quot;:24,&quot;kh&quot;:5000},{&quot;h&quot;:4.5,&quot;gu&quot;:16,&quot;gs&quot;:16.5,&quot;c&quot;:8,&quot;phi&quot;:20,&quot;kh&quot;:5000},{&quot;h&quot;:8,&quot;gu&quot;:18.5,&quot;gs&quot;:19.5,&quot;c&quot;:1,&quot;phi&quot;:30,&quot;kh&quot;:20000},{&quot;h&quot;:18,&quot;gu&quot;:19,&quot;gs&quot;:20,&quot;c&quot;:3,&quot;phi&quot;:31,&quot;kh&quot;:30000},{&quot;h&quot;:18,&quot;gu&quot;:20,&quot;gs&quot;:20.5,&quot;c&quot;:30,&quot;phi&quot;:24,&quot;kh&quot;:40000}],&quot;struts&quot;:[{&quot;z&quot;:1,&quot;k&quot;:45123.75},{&quot;z&quot;:4.5,&quot;k&quot;:57408.75},{&quot;z&quot;:7.5,&quot;k&quot;:57408.75},{&quot;z&quot;:10.5,&quot;k&quot;:57408.75}],&quot;stages&quot;:[{&quot;n&quot;:&quot;Thi công tường, đặt tải 20 kN/m²&quot;,&quot;exc&quot;:0,&quot;z&quot;:[]},{&quot;n&quot;:&quot;Hạ nước và đào tới −1,5 m&quot;,&quot;exc&quot;:1.5,&quot;z&quot;:[]},{&quot;n&quot;:&quot;Lắp tầng chống 1 tại −1 m&quot;,&quot;exc&quot;:1.5,&quot;z&quot;:[1]},{&quot;n&quot;:&quot;Hạ nước và đào tới −5 m&quot;,&quot;exc&quot;:5,&quot;z&quot;:[1]},{&quot;n&quot;:&quot;Lắp tầng chống 2 tại −4,5 m&quot;,&quot;exc&quot;:5,&quot;z&quot;:[1,4.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −8 m&quot;,&quot;exc&quot;:8,&quot;z&quot;:[1,4.5]},{&quot;n&quot;:&quot;Lắp tầng chống 3 tại −7,5 m&quot;,&quot;exc&quot;:8,&quot;z&quot;:[1,4.5,7.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −11 m&quot;,&quot;exc&quot;:11,&quot;z&quot;:[1,4.5,7.5]},{&quot;n&quot;:&quot;Lắp tầng chống 4 tại −10,5 m&quot;,&quot;exc&quot;:11,&quot;z&quot;:[1,4.5,7.5,10.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −13 m&quot;,&quot;exc&quot;:13,&quot;z&quot;:[1,4.5,7.5,10.5]}]}" data-title="Diện tích thép cần và thép bố trí" data-try="đổi hệ số vượt tải và khoảng $a$ để xem hai vùng tô màu phồng lên hay xẹp xuống. Đặt φ = 25, s = 150 mm: đường cam nằm trong vùng tô màu ở đâu thì chỗ đó thiếu thép? So hai ô &quot;gần đúng&quot; và &quot;chính xác hơn&quot;."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thép phía hố tại chỗ mô men lớn nhất</div>
+<p>Đồ án 1, $M^{+} = 1\,082$ kNm/m tại $z = 13{,}5$ m. Lấy $n = 1{,}35$, $t = 0{,}8$ m, $a = 100$ mm, $f_y = 350$ N/mm² và cường độ chịu nén tính toán của bê tông $f_c = 17$ N/mm². Tính $A_s$ theo công thức gần đúng và chính xác hơn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_u = 1{,}35\cdot1\,082 = 1\,460$ kNm/m; $d = 0{,}70$ m.</p><p>Gần đúng: $A_s = 1\,460/(0{,}9\cdot0{,}70\cdot350\,000) = 66{,}2$ cm²/m.</p><p>Chính xác hơn (khối ứng suất chữ nhật): $A_s = \dfrac{f_c d}{f_y}\Bigl(1 - \sqrt{1 - \tfrac{2M_u}{f_c d^2}}\Bigr) = 66{,}0$ cm²/m. Hai cách chênh 0,3 %.</p><p>Vùng nén $x = 136$ mm, tay đòn $z = 0{,}632$ m $= 0{,}90d$: đúng bằng giả thiết 0,9. Hàm lượng thép $\rho = 0{,}95\,\%$ (so với $b\,d$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thép phía đất</div>
+<p>Cùng đồ án 1, $M^{-} = -600$ kNm/m tại $z = 22{,}5$ m. Tính $A_s$ phía đất và chọn thanh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_u = 810$ kNm/m; $A_s = 810/(0{,}9\cdot0{,}70\cdot350\,000) = 36{,}8$ cm²/m.</p><p>Thử $\phi 22@100$: 38,0 cm²/m, đủ; chọn $\phi 20@100$: 31,4 thì thiếu. Chọn φ22@100 có 38,0 cm²/m, dư 3 %.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chia vùng theo độ sâu</div>
+<p>Chia tường thành sáu đoạn độ sâu. Mỗi đoạn lấy $M_u$ lớn nhất của bao rồi chọn thanh; thép tối thiểu cấu tạo lấy 10,5 cm²/m (0,15 % của $b\,d$, chỉ là ví dụ).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>Đoạn (m)</th><th>$M_u$ phía hố</th><th>Thép phía hố</th><th>$M_u$ phía đất</th><th>Thép phía đất</th></tr>
+<tr><td>0 → −7,5</td><td>650</td><td>φ22@125 (29,5)</td><td>370</td><td>φ18@150 (16,8)</td></tr>
+<tr><td>−7,5 → −10,0</td><td>1 101</td><td>φ32@150 (49,9)</td><td>161</td><td>φ18@200 (10,5)</td></tr>
+<tr><td>−10,0 → −16,0</td><td>1 460</td><td>φ32@100 (66,2)</td><td>344</td><td>φ20@200 (15,6)</td></tr>
+<tr><td>−16,0 → −20,0</td><td>991</td><td>φ25@100 (44,9)</td><td>637</td><td>φ22@125 (28,9)</td></tr>
+<tr><td>−20,0 → −25,0</td><td>5</td><td>φ18@200 (10,5)</td><td>810</td><td>φ22@100 (36,8)</td></tr>
+<tr><td>−25,0 → −30,0</td><td>7</td><td>φ18@200 (10,5)</td><td>578</td><td>φ22@125 (26,2)</td></tr>
+</table><p>Đơn vị $M_u$ là kNm/m, số trong ngoặc là $A_s$ cần (cm²/m). Hai đoạn có thép lớn nhất là 10–16 m (phía hố) và 20–25 m (phía đất). Phía hố chỉ cần thép cấu tạo ở các đoạn sâu hơn −20 m; phía đất cần ít thép ở đoạn −7,5 → −10 m. Đừng bỏ trống mà không tính thép cấu tạo.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tăng bề dày tường có giảm thép không?</div>
+<p>Chạy lại đồ án 1 với $t = 0{,}6$ m, $0{,}8$ m, $1{,}0$ m (cùng $a$, $n$, $f_y$). So chuyển vị, mô men và thép phía hố.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>$t$ (m)</th><th>$w_{max}$ (mm)</th><th>$M^{+}$ (kNm/m)</th><th>$d$ (m)</th><th>$A_s$ (cm²/m)</th></tr>
+<tr><td>0,6</td><td>38,5</td><td>898</td><td>0,50</td><td>76,9</td></tr>
+<tr><td>0,8</td><td>25,5</td><td>1 082</td><td>0,70</td><td>66,2</td></tr>
+<tr><td>1,0</td><td>19,5</td><td>1 285</td><td>0,90</td><td>61,2</td></tr>
+</table><p>Tường dày hơn cứng hơn nên chuyển vị giảm rõ: từ 38,5 xuống 19,5 mm. Nhưng tường cứng "hút" mô men: $M^{+}$ tăng 43 %. Thép giảm chậm (77 → 61 cm²/m) vì $d$ tăng bù lại. Muốn giảm chuyển vị thì tăng bề dày; muốn giảm thép thì xem thêm chống và trình tự, đừng chỉ tăng bề dày.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Công thức $A_s \approx M_u/(0{,}9\,d\,f_y)$ <b>chỉ sơ bộ</b>. Thiết kế phải kiểm tra theo tiêu chuẩn bê tông cốt thép: khả năng chịu mô men có lực dọc, cắt, nứt, thép tối thiểu và tối đa, neo nối.</li><li>Dùng $M_u$ từ <b>bao</b>, không từ giai đoạn cuối. Nhớ nhân hệ số một lần.</li><li>Phía hố và phía đất là hai lớp thép khác nhau; đừng chỉ tính phía có mô men lớn nhất.</li><li>$d$ phải trừ lớp bảo vệ lớn của tường vây, không lấy $d \approx t$.</li><li>Mô men từ bộ giải Winkler trong sách chỉ để minh họa quy trình; thép thật dùng mô men PLAXIS của bạn, đã đối chiếu bằng bài 5.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Chiều cao hữu ích d của tường là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Toàn bộ bề dày của tường kể cả lớp bảo vệ</label>
+<label><input type="radio" name="q1" value="b"> Từ mép nén tới trọng tâm thép chịu kéo</label>
+<label><input type="radio" name="q1" value="c"> Khoảng cách giữa hai lớp thép chính</label>
+<label><input type="radio" name="q1" value="d"> Chiều sâu của tường trong lớp đất ngàm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>d = t − a.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mô men dương (căng phía hố) thì lớp thép chính chịu kéo nằm ở phía nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Phía đất</label>
+<label><input type="radio" name="q2" value="b"> Phía hố</label>
+<label><input type="radio" name="q2" value="c"> Ở giữa bề dày</label>
+<label><input type="radio" name="q2" value="d"> Cả hai phía bằng nhau</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thép phải nằm ở thớ bị căng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1080" data-tol="1">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men tiêu chuẩn 800 kNm/m, $n = 1{,}35$. $M_u$ (kNm/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}35\cdot800 = 1080$ kNm/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Công thức As ≈ Mu/(0,9·d·fy) dựa trên giả thiết nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Bê tông cũng chịu kéo cùng với thép chịu kéo</label>
+<label><input type="radio" name="q4" value="b"> Thép luôn chảy dẻo ở mọi độ sâu của tường</label>
+<label><input type="radio" name="q4" value="c"> Tay đòn nội lực khoảng 0,9d vì vùng nén mỏng</label>
+<label><input type="radio" name="q4" value="d"> Lực dọc trong tường lớn hơn nhiều so với mô men</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem phần giải thích 0,9.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="63.5" data-tol="0.7">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>$M_u = 1200$ kNm/m, $d = 0{,}6$ m, $f_y = 350\,000$ kN/m². $A_s$ theo công thức gần đúng (cm²/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A_s = 1200/(0{,}9\cdot0{,}6\cdot350000) = 63{,}5$ cm²/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="39.3" data-tol="0.3">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Bố trí $\phi25@125$ mm. Diện tích thép trên một mét (cm²/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\dfrac{\pi\cdot25^2}{4}\cdot\dfrac{1000}{125} = 3\,927$ mm²/m $= 39{,}3$ cm²/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tăng bề dày tường từ 0,8 m lên 1,0 m. Điều nào đúng nhất với kết quả của bộ giải ở Ví dụ 4?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Chuyển vị tăng lên còn thép giảm đi rất mạnh</label>
+<label><input type="radio" name="q7" value="b"> Mô men giảm đúng theo tỉ lệ độ cứng tăng lên</label>
+<label><input type="radio" name="q7" value="c"> Chuyển vị giảm rõ, mô men tăng nên thép chỉ giảm ít</label>
+<label><input type="radio" name="q7" value="d"> Không có gì thay đổi vì đất quyết định tất cả mọi thứ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tường cứng hút mô men.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.21" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phía hố cần $A_s = 66,2$ cm²/m, bố trí $\phi32@100$ có 80,4 cm²/m. Tỉ số thép bố trí/thép cần?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$80{,}4/66{,}2 = 1{,}21$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Từ bao mô men tiêu chuẩn: nhân hệ số vượt tải một lần để có $M_u$; $d = t - a$ với lớp bảo vệ lớn.</li><li>$A_s \approx M_u/(0{,}9\,d\,f_y)$ chỉ là sơ bộ; công thức chính xác hơn cho kết quả sát khi vùng nén mỏng.</li><li>Chia tường thành vài vùng theo bao, mỗi phía một lớp thép; chọn $\phi$, $s$ sao cho diện tích cung cấp không nhỏ hơn cần.</li><li>Tường dày hơn giảm chuyển vị nhưng hút thêm mô men; thép giảm ít.</li><li>Thiết kế thật phải theo tiêu chuẩn bê tông cốt thép, kiểm tra cắt, nứt, neo nối.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

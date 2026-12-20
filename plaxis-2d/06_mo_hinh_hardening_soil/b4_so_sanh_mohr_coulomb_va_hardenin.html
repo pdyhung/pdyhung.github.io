@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>So sánh Mohr–Coulomb và Hardening Soil cho hố đào · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch06_mc_hs.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch06_ho_dao_hs.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Mô hình Hardening Soil · Bài 4</div>
+<h1>Bài 4. So sánh Mohr–Coulomb và Hardening Soil cho hố đào <span class="en">(Comparing Mohr–Coulomb and Hardening Soil for excavations)</span></h1>
+<p class="lead">Hai mô hình dùng cùng c′, φ′ nhưng cho chuyển vị khác nhau. Bài này nói rõ khác ở đâu và khi nào đáng tăng thêm thông số, bằng lập luận định tính chứ không bằng con số của phần mềm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu những điểm giống và khác giữa Mohr–Coulomb và Hardening Soil.</li><li>Giải thích vì sao một $E$ của MC lệch ở vùng biến dạng nhỏ, vùng bốc tải và vùng sâu.</li><li>Dự đoán được chiều hướng khác biệt về chuyển vị tường, lún mặt đất và trồi đáy.</li><li>Chọn mô hình theo mục đích tính, và biết cách chạy hai mô hình để so sánh.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cùng một hố đào, cùng $c'$ và $\varphi'$, nhưng đổi mô hình đất từ Mohr–Coulomb sang Hardening Soil thì hình dạng chuyển vị đổi. Mô hình nào "đúng"? Không mô hình nào đúng tuyệt đối. Câu hỏi hợp lý hơn là: mô hình nào mô tả được hiện tượng mà ta cần dự báo, với dữ liệu ta có?</p>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<b>Về nguồn số trong bài này.</b> Sách không chạy PLAXIS, nên mọi so sánh dưới đây là <b>định tính</b>. Các con số đi kèm là kết quả nén ba trục ảo của chính sách (hàm $q(\varepsilon_1)$ của Bài 3) để làm rõ độ cứng; chúng không phải chuyển vị tường hay lún mặt đất do PLAXIS tính ra. Kết quả thật phụ thuộc vào thông số, các giai đoạn, lưới; hãy chạy cả hai mô hình trên bài của chính bạn.
+</div>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<table>
+<tr><th>Tiêu chí</th><th>Mohr–Coulomb</th><th>Hardening Soil</th></tr>
+<tr><td>Sức bền</td><td>$c'$, $\varphi'$ (tiêu chuẩn Mohr–Coulomb)</td><td>Cùng $c'$, $\varphi'$, cùng tiêu chuẩn</td></tr>
+<tr><td>Độ cứng</td><td>Một $E$ cho cả vùng gia tải lẫn dỡ tải</td><td>$E_{50}$, $E_{oed}$ và $E_{ur}$ riêng</td></tr>
+<tr><td>Phụ thuộc ứng suất</td><td>Không (hoặc phải gán thêm $E$ tăng theo độ sâu)</td><td>Có, qua $m$ và $p_{ref}$</td></tr>
+<tr><td>Biến dạng nhỏ</td><td>Đàn hồi tuyến tính cho tới khi chảy</td><td>Đường hyperbol, dẻo từ rất sớm</td></tr>
+<tr><td>Dỡ tải</td><td>Đàn hồi với cùng $E$</td><td>Đàn hồi với $E_{ur}$ lớn hơn</td></tr>
+<tr><td>Số thông số chính</td><td>$E$, $\nu$, $c'$, $\varphi'$, $\psi$</td><td>Thêm $E_{50}^{ref}$, $E_{oed}^{ref}$, $E_{ur}^{ref}$, $m$, ngoài ra có $p_{ref}$, $\nu_{ur}$, $K_0^{nc}$, $R_f$</td></tr>
+<tr><td>Số liệu cần để hiệu chỉnh</td><td>Ít</td><td>Nhiều hơn: ba trục, nén một chiều, có vòng dỡ tải</td></tr>
+<tr><td>Khối lượng tính</td><td>Nhẹ</td><td>Thường lâu hơn</td></tr>
+</table>
+<div data-anim="ch06_ho_dao_hs" data-title="Ba vùng đất trong hố đào và hai mô hình"></div>
+<h3>2.1. Vì sao một $E$ không đủ</h3>
+<p>Mô hình MC có độ cứng cát tuyến $q/\varepsilon_1$ không đổi cho tới khi chảy (đường nằm ngang trên đồ thị của minh họa bên dưới), còn đất thật mềm dần. Hai độ cứng này chỉ gặp nhau ở <b>một</b> mức biến dạng:</p>
+<ul>
+<li>Ở biến dạng nhỏ hơn mức đó, đất cứng hơn $E$ đã chọn: MC tính quá mềm. Vùng này thường là đất xa tường, nơi biến dạng bé nhưng rộng khắp.</li>
+<li>Ở biến dạng lớn hơn, đất mềm hơn $E$ đã chọn: MC tính quá cứng. Vùng này gần tường và gần đáy hố.</li>
+<li>Khi bốc tải, đất cứng cỡ $E_{ur}$, tức vài lần $E_{50}$, nên chọn $E = E_{50}$ cho cả quá trình sẽ tính đáy hố nở lên quá nhiều.</li>
+</ul>
+<h3>2.2. Chiều hướng khác biệt trong hố đào</h3>
+<table>
+<tr><th>Đại lượng</th><th>Xu hướng thường gặp (cần tự kiểm tra bằng mô hình của bạn)</th></tr>
+<tr><td>Trồi đáy hố</td><td>MC với $E = E_{50}$ thường cho trồi lớn hơn; HS dùng $E_{ur}$ cho trồi nhỏ hơn.</td></tr>
+<tr><td>Lún mặt đất quanh hố</td><td>HS cho hình dạng lòng chảo thường sát thực tế hơn vì độ cứng tăng theo độ sâu; MC với một $E$ dễ cho lún lan rộng hoặc kém đặc trưng.</td></tr>
+<tr><td>Chuyển vị ngang của tường</td><td>Khác nhau rõ, nhất là khi lớp đất nằm gần đáy hố và bị bốc tải.</td></tr>
+<tr><td>Mô men và lực chống</td><td>Thường ít nhạy với mô hình đất hơn chuyển vị, vì do độ cứng của kết cấu và hình dạng hố chi phối nhiều hơn.</td></tr>
+<tr><td>Hệ số an toàn khi giảm $c$–$\varphi$</td><td>Thường gần nhau, vì cùng tiêu chuẩn phá hoại Mohr–Coulomb.</td></tr>
+</table>
+<p>Từ đó có một quy tắc thực dụng: MC dùng được khi mục tiêu chủ yếu là ổn định (đạt hay không đạt) hoặc kiểm tra sơ bộ; HS đáng dùng khi cần chuyển vị đáng tin, đặc biệt lún của công trình lân cận và trồi đáy. Dù chọn mô hình nào, đều phải kiểm tra bằng ước lượng tay và quan trắc nếu có.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chạy hai mô hình để so sánh</div>
+<ol><li>Lưu dự án thành hai tên khác nhau, một bản gọi là MC, một bản gọi là HS.</li><li>Trong bản HS, mở <code class="menu">Materials ▸ Soil &amp; interfaces</code> <span class="muted">(bản mới: <i>Soil › Materials</i>)</span> và đổi <b>Material model</b> của các lớp cần so sánh sang Hardening soil; nhập $E_{50}^{ref}$, $E_{oed}^{ref}$, $E_{ur}^{ref}$, $m$ (Bài 2).</li><li>Giữ nguyên $c'$, $\varphi'$, $\psi$, hình học, lưới và giai đoạn thi công ở hai bản.</li><li>Tính lại từ ứng suất ban đầu ở cả hai bản, rồi so cùng một điểm và cùng một giai đoạn: chuyển vị đỉnh tường, lún mặt đất cách tường vài mét, trồi đáy.</li><li>Ghi lại sai khác rồi lý giải bằng ba vùng A, B, C của hình trên trước khi tin con số nào.</li></ol>
+</div>
+
+<h2>3. Khám phá: mô đun cát tuyến theo biến dạng</h2>
+<div data-widget="ch06_mc_hs"  data-title="Mô đun cát tuyến của HS và MC theo biến dạng" data-try="đặt E của MC bằng E50 (30000), kéo ε xem từ 0,05 % lên 5 % và quan sát MC lệch về phía nào. Đọc ε để hai đường cắt nhau. Rồi đặt E của MC bằng E_ur (90000): MC có thể đúng ở vùng nào?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. MC với $E = E_{50}$ ở $\varepsilon_1 = 0{,}5\ \%$</div>
+<p>Cát như Bài 3, $\sigma_3' = 100$, $E_{50} = 30\,000$ kN/m². So mô đun cát tuyến của HS và của MC ($E = 30\,000$) tại $\varepsilon_1 = 0{,}5\ \%$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>HS: $q = 123{,}6$ kN/m², mô đun cát tuyến $q/\varepsilon_1 = 24\,722$ kN/m².</p><p>MC: đàn hồi tới $\varepsilon_y = q_f/E = 0{,}678\ \%$, lớn hơn $0{,}5\ \%$ nên vẫn đàn hồi, mô đun cát tuyến $= 30\,000$ kN/m².</p><p>Tỉ số MC/HS $= 1{,}21$: MC cứng hơn HS khoảng $21\ \%$ ở mức biến dạng này (trạng thái đầu của minh họa).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Cùng MC nhưng ở biến dạng nhỏ</div>
+<p>Tiếp tục Ví dụ 1. So hai mô hình ở $\varepsilon_1 = 0{,}1\ \%$ và $0{,}2\ \%$. Hai mô hình cho cùng mô đun ở biến dạng nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>HS: $0{,}1\ \%$: mô đun cát tuyến $= 43\,943$; $0{,}2\ \%$: $36\,792$ kN/m². MC luôn bằng $30\,000$ trong vùng đàn hồi. Tỉ số MC/HS $= 0{,}68$ và $0{,}82$.</p><p>Hai mô hình bằng nhau tại điểm mà mô đun cát tuyến của HS đúng bằng $E_{50}$, tức $q = 0{,}5q_f$ ($\varepsilon_1 = 0{,}34\ \%$). Với biến dạng nhỏ hơn mức này, MC với $E_{50}$ mềm hơn đất thật; lớn hơn thì cứng hơn. Đây là lý do định tính vì sao MC với $E_{50}$ thường dự báo lún lan rộng ở xa tường.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bốc tải đáy hố</div>
+<p>Đào hố làm ứng suất đứng dưới đáy giảm $\Delta q = 60$ kN/m² trong lớp dày 4 m. Coi gần đúng nén một chiều, bỏ qua $\nu$. Tính độ nở lên khi $E = E_{50} = 30\,000$ (MC) và khi $E = E_{ur} = 90\,000$ (HS).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>MC: $\Delta\varepsilon = \Delta q/E = 60/30\,000 = 0{,}20\ \%$, độ nở $= 8{,}0$ mm.</p><p>HS: $\Delta\varepsilon = 60/90\,000 = 0{,}07\ \%$, độ nở $= 2{,}7$ mm.</p><p>Tỉ số $3{,}0$ đúng bằng $E_{ur}/E_{50}$. Đây là ước lượng bậc độ lớn minh họa, không phải kết quả tính hố đào; nó cho thấy chọn $E$ cho vùng bốc tải ảnh hưởng thẳng tới độ trồi đáy.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chọn mô hình theo mục đích</div>
+<p>Chọn Mohr–Coulomb hay Hardening Soil cho: (a) tính sơ bộ hệ số an toàn tổng thể của hố nông 3 m; (b) dự báo lún căn nhà cách hố sâu 13 m chừng 5 m; (c) chỉ cần ước lượng tính khả thi của phương án thanh chống ở giai đoạn đầu.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>(a) Mohr–Coulomb đủ: kết quả do $c'$, $\varphi'$ quyết định, cùng tiêu chuẩn ở hai mô hình, và rẻ hơn.</li><li>(b) Hardening Soil: lún phụ thuộc độ cứng ở biến dạng nhỏ, độ cứng theo độ sâu và vùng bốc tải. Cần nhiều thông số, và phải nói rõ độ tin cậy của chúng.</li><li>(c) Bắt đầu bằng Mohr–Coulomb với $E$ gán theo từng lớp, rồi chuyển sang HS ở bước thiết kế chi tiết nếu kết quả nhạy.</li></ul>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hardening Soil không tự động "chính xác hơn". Với thông số đoán, kết quả có thể kém tin cậy hơn một mô hình MC được hiệu chỉnh cẩn thận bằng quan trắc.</li><li>Chuyển $E$ của MC sang HS bằng cách nhập $E$ vào cả ba mô đun sẽ mất toàn bộ ưu điểm; ít nhất phải để $E_{ur}$ lớn hơn $E_{50}$.</li><li>HS phụ thuộc ứng suất ban đầu: ứng suất ban đầu sai (mực nước, $K_0$) làm sai độ cứng ngay từ giai đoạn đầu.</li><li>So sánh hai mô hình phải cùng hình học, lưới, giai đoạn; nếu không, ta đang so nhiều thứ cùng lúc.</li><li>Kết quả PLAXIS của bạn sẽ khác mọi số minh họa trong sách; cùng bậc độ lớn với ước lượng tay là đạt yêu cầu của bước kiểm tra.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Điểm GIỐNG nhau giữa Mohr–Coulomb và Hardening Soil là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Cách tính độ cứng khi dỡ tải</label>
+<label><input type="radio" name="q1" value="b"> Tiêu chuẩn phá hoại Mohr–Coulomb</label>
+<label><input type="radio" name="q1" value="c"> Sự phụ thuộc của độ cứng vào ứng suất</label>
+<label><input type="radio" name="q1" value="d"> Số thông số độ cứng cần nhập</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>HS giữ nguyên tiêu chuẩn phá hoại.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mô hình nào có độ cứng thay đổi theo ứng suất hữu hiệu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Mohr–Coulomb</label>
+<label><input type="radio" name="q2" value="b"> Cả hai như nhau</label>
+<label><input type="radio" name="q2" value="c"> Không mô hình nào</label>
+<label><input type="radio" name="q2" value="d"> Hardening Soil</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>HS có số mũ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Điểm nào HS làm được mà MC không làm được?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Dùng góc ma sát khác nhau cho từng lớp</label>
+<label><input type="radio" name="q3" value="b"> Đưa mực nước ngầm vào bài toán phân tích</label>
+<label><input type="radio" name="q3" value="c"> Dùng độ cứng khác nhau cho gia tải và dỡ tải</label>
+<label><input type="radio" name="q3" value="d"> Tính trọng lượng riêng của đất theo độ sâu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>E_ur khác E50.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao dùng Mohr–Coulomb với E = E50 thường cho đáy hố nở lên nhiều?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Đất ở đáy hố có góc ma sát φ′ nhỏ hơn</label>
+<label><input type="radio" name="q4" value="b"> Đất bốc tải thật cứng cỡ E_ur, lớn hơn E50</label>
+<label><input type="radio" name="q4" value="c"> Nước ngầm đẩy đáy hố lên một cách đáng kể</label>
+<label><input type="radio" name="q4" value="d"> MC không có tiêu chuẩn phá hoại riêng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Độ nở tỉ lệ nghịch với E.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36792" data-tol="400">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với số liệu Ví dụ 1 của bài ($\sigma_3' = 100$, HS như Bài 3), tính mô đun cát tuyến $q/\varepsilon_1$ (kN/m²) của HS tại $\varepsilon_1 = 0{,}2\ \%$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q = \dfrac{E_i\varepsilon_1}{1 + E_i\varepsilon_1/q_a} = 73{,}6$ kN/m²; $q/\varepsilon_1 = 36\,792$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Hệ số an toàn tính bằng giảm c–φ của hai mô hình (cùng c′, φ′) thường thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> HS luôn lớn hơn MC gấp đôi ở mọi bài</label>
+<label><input type="radio" name="q6" value="b"> MC luôn lớn hơn HS vì E của MC lớn hơn</label>
+<label><input type="radio" name="q6" value="c"> Không thể so sánh vì hai mô hình khác đơn vị</label>
+<label><input type="radio" name="q6" value="d"> Gần nhau, vì cùng tiêu chuẩn phá hoại</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Độ cứng ít ảnh hưởng tới sức bền.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.5" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đào làm ứng suất đứng dưới đáy hố giảm $45$ kN/m² trong lớp dày $5$ m. Coi nén một chiều, bỏ qua $\nu$. Mohr–Coulomb với $E = 30\,000$ kN/m² cho đáy nở lên bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\Delta\varepsilon = 45/30\,000 = 0{,}15\ \%$; độ nở $= 7{,}5$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Chỉ cần kiểm tra sơ bộ hệ số an toàn ổn định của hố nông, dữ liệu nghèo (chỉ có c′, φ′, E ước chừng). Lựa chọn hợp lý nhất là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Hardening Soil với mọi mô đun lấy bằng nhau</label>
+<label><input type="radio" name="q8" value="b"> Mohr–Coulomb, vì kết quả chủ yếu do c′, φ′</label>
+<label><input type="radio" name="q8" value="c"> Hardening Soil, vì luôn cho kết quả chính xác hơn</label>
+<label><input type="radio" name="q8" value="d"> Không dùng được mô hình đất nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thêm thông số không có số liệu không làm tăng độ tin cậy.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>MC và HS cùng tiêu chuẩn phá hoại ($c'$, $\varphi'$) nên cho hệ số an toàn gần nhau; khác biệt chủ yếu ở chuyển vị.</li><li>Một $E$ của MC chỉ đúng ở một mức biến dạng: nhỏ hơn thì tính quá mềm, lớn hơn thì quá cứng, và không phân biệt gia tải với dỡ tải.</li><li>Chiều hướng hay gặp: MC với $E_{50}$ cho trồi đáy lớn; HS sát thực tế hơn về hình dạng lún và vùng bốc tải. Đây là nhận xét định tính, phải kiểm tra bằng mô hình của bạn.</li><li>HS đòi nhiều thông số và số liệu hơn; không đủ số liệu thì lợi thế của HS không có nghĩa.</li><li>So hai mô hình phải giữ nguyên hình học, lưới, giai đoạn và tính lại ứng suất ban đầu.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

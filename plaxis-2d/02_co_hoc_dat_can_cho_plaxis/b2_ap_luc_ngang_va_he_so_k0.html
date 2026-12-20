@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Áp lực ngang và hệ số K0 · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch02_k0.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch02_k0_nen.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Cơ học đất cần cho PLAXIS · Bài 2</div>
+<h1>Bài 2. Áp lực ngang và hệ số K0 <span class="en">(Lateral earth pressure at rest and the coefficient K0)</span></h1>
+<p class="lead">Trước khi đào, đất đã chịu ứng suất ngang. Con số này quyết định áp lực lên tường ngay từ giai đoạn đầu, và PLAXIS cần bạn cho nó, trực tiếp hoặc qua OCR.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu $K_0$ là tỉ số ứng suất hữu hiệu ngang trên đứng của đất ở trạng thái nghỉ.</li><li>Tính $K_0$ theo công thức Jaky và hiệu chỉnh theo hệ số quá cố kết OCR.</li><li>Phân biệt OCR và POP, biết nhập chúng vào PLAXIS.</li><li>Kiểm tra $K_0$ nằm giữa $K_a$ và $K_p$.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Nếu thay đất bên cạnh bằng một tường cứng tuyệt đối không dịch chuyển, đất sẽ đẩy lên tường một áp lực ngang nhất định. Áp lực "đất đứng yên" đó là điểm xuất phát của mọi bài toán tường vây. Tường dịch chuyển càng nhiều thì áp lực càng rời xa giá trị này (Bài 3).</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Hệ số áp lực ngang ở trạng thái nghỉ</div>
+<p>Với nền nằm ngang, không biến dạng ngang, <b>hệ số áp lực đất ở trạng thái nghỉ</b> <span class="en">(coefficient of earth pressure at rest)</span> là</p>
+$$K_0 = \frac{\sigma'_h}{\sigma'_v}$$
+<p>$K_0$ chỉ nối <b>ứng suất hữu hiệu</b> ngang với đứng. Áp lực nước đẳng hướng (như nhau mọi phương), nên $\sigma_h = K_0\sigma'_v + u$.</p>
+</div>
+<h3>Đất cố kết thường: công thức Jaky</h3>
+<p>Đất lắng đọng rồi chịu dần trọng lượng đất phủ, chưa từng bị nén lớn hơn ứng suất hiện tại, gọi là <b>cố kết thường</b> <span class="en">(normally consolidated)</span> (NC). Công thức thực nghiệm của Jaky:</p>
+$$K_0^{nc} = 1 - \sin\varphi'$$
+<p>Cát chặt $\varphi' = 35^\circ$ cho $K_0 \approx 0{,}43$; sét mềm $\varphi' = 22^\circ$ cho $K_0 \approx 0{,}63$. Đất ma sát càng lớn thì áp lực ngang nghỉ càng nhỏ so với áp lực đứng.</p>
+<h3>Đất quá cố kết</h3>
+<p>Nếu đất từng chịu áp lực lớn hơn hiện nay (băng hà, xói mòn, hạ mực nước, đào bỏ lớp phủ) thì nó là <b>quá cố kết</b> <span class="en">(overconsolidated)</span>. Mức độ đo bằng</p>
+$$\mathrm{OCR} = \frac{\sigma'_p}{\sigma'_v}, \qquad \mathrm{POP} = \sigma'_p - \sigma'_v = (\mathrm{OCR}-1)\,\sigma'_v$$
+<p>với $\sigma'_p$ là ứng suất tiền cố kết. Khi dỡ tải, ứng suất đứng giảm nhưng ứng suất ngang bị "khóa" lại một phần, nên $K_0$ tăng. Công thức thường dùng:</p>
+$$K_0 = (1-\sin\varphi')\,\mathrm{OCR}^{\sin\varphi'}$$
+<p>Với OCR lớn, $K_0$ có thể vượt 1. Giới hạn: $K_a \le K_0 \le K_p$. Nếu $K_0$ ngoài khoảng này, ứng suất ban đầu đã vượt điều kiện phá hoại và đất sẽ chảy dẻo ngay khi tính.</p>
+<div data-anim="ch02_k0_nen" data-title="Dỡ tải làm ứng suất đứng giảm nhiều hơn ứng suất ngang"></div>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<b>$K_0$ đàn hồi.</b> Với đất đàn hồi không nở ngang, $K_0 = \nu/(1-\nu)$; $\nu = 0{,}3$ cho $0{,}43$, khác Jaky. Đừng trộn hai cách trong cùng một mô hình.
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo K0, OCR và POP</div>
+<ol><li>Mở bộ vật liệu đất (<code class="menu">Material sets ▸ Soil &amp; interfaces</code> <span class="muted">(bản mới: <i>Soil &gt; Materials</i>)</span>), thẻ <b>Initial</b>.</li><li>Ở ô <b>K0 determination</b>, chọn Automatic (thường tính theo Jaky) hoặc Manual rồi nhập $K_{0,x}$.</li><li>Với đất quá cố kết, nhập OCR hoặc POP (một trong hai). Tên và vị trí ô có thể khác giữa các phiên bản; hãy đối chiếu hộp thoại của bạn.</li><li>Tạo ứng suất ban đầu bằng <code class="menu">Initial conditions ▸ Generate initial stresses</code> <span class="muted">(bản mới: <i>Initial phase &gt; K0 procedure</i>)</span>, rồi xem $\sigma'_{xx}$ trong Output để kiểm tra $K_0\sigma'_{yy}$.</li></ol>
+</div>
+<p class="muted"><b>Thẻ Initial của sét nửa cứng (OCR = 3)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>K0 determination</td><td>Automatic hoặc Manual</td></tr>
+<tr><td>OCR</td><td>3</td></tr>
+<tr><td>POP</td><td>0 (đã dùng OCR)</td></tr>
+</table>
+
+<h2>3. Khám phá: K0 nằm giữa Ka và Kp</h2>
+<div data-widget="ch02_k0"  data-title="K0 theo φ′ và OCR so với Ka, Kp" data-try="tăng OCR từ 1 lên 6 và xem điểm xanh đi lên. Rồi nhập K0 tự nhập = 0,25 để thấy thông báo K0 nhỏ hơn Ka."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ứng suất ngang ở độ sâu 8 m (Đồ án 1)</div>
+<p>Tại $z = 8$ m, nền Đồ án 1 có $\sigma'_v = 88$ kN/m², $u = 50$ kN/m² (Bài 1), trong cát mịn $\varphi' = 30^\circ$. Tính $K_0$, $\sigma'_h$ và ứng suất ngang tổng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_0 = 1 - \sin 30^\circ = 0{,}50$.</p>
+<p>$\sigma'_h = 0{,}50\cdot 88 = 44{,}0$ kN/m².</p>
+<p>Ứng suất ngang tổng cộng thêm áp lực nước (không nhân $K_0$): $\sigma_h = 44{,}0 + 50 = 94{,}0$ kN/m². Lực lên tường thực tế gồm cả phần nước này. Số liệu này khớp trạng thái đầu của widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. K0 của các lớp Đồ án 1</div>
+<p>Tính $K_0$ theo Jaky cho năm lớp đất của Đồ án 1 và kiểm tra nằm giữa $K_a$ và $K_p$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\varphi'$ lấy từ bảng địa tầng của Đồ án 1:</p><table>
+<tr><th>Lớp</th><th>$\varphi'$ (độ)</th><th>$K_0$</th><th>$K_a$</th><th>$K_p$</th><th>Hợp lệ</th></tr>
+<tr><td>Đất san lấp</td><td>24</td><td>0,593</td><td>0,422</td><td>2,37</td><td>Đạt</td></tr>
+<tr><td>Sét dẻo mềm</td><td>20</td><td>0,658</td><td>0,490</td><td>2,04</td><td>Đạt</td></tr>
+<tr><td>Cát mịn chặt vừa</td><td>30</td><td>0,500</td><td>0,333</td><td>3,00</td><td>Đạt</td></tr>
+<tr><td>Cát lẫn sét, chặt vừa</td><td>31</td><td>0,485</td><td>0,320</td><td>3,12</td><td>Đạt</td></tr>
+<tr><td>Sét nửa cứng</td><td>24</td><td>0,593</td><td>0,422</td><td>2,37</td><td>Đạt</td></tr>
+</table>
+<p>Cả năm lớp đều đạt. Khoảng giữa $K_a$ và $K_p$ rất rộng nên điều kiện này hiếm khi bị vi phạm với $K_0$ cố kết thường. Nó thường bị vi phạm khi nhập OCR rất lớn hoặc nhập $K_0$ bằng tay sai.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Sét nửa cứng quá cố kết</div>
+<p>Lớp sét nửa cứng của Đồ án 1 ($\varphi' = 24^\circ$) có OCR = 3, tại điểm $\sigma'_v = 40$ kN/m². Tính $K_0$, $\sigma'_h$ và POP.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cố kết thường: $K_0^{nc} = 1 - \sin 24^\circ = 0{,}593$.</p>
+<p>Quá cố kết: $K_0 = 0{,}593\cdot 3^{\sin 24^\circ} = 0{,}593\cdot 1{,}563 = 0{,}927$.</p>
+<p>$\sigma'_h = 37{,}1$ kN/m², gấp 1,56 lần cố kết thường. POP $= (3-1)\cdot 40 = 80$ kN/m².</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đổi OCR thành POP</div>
+<p>Một lớp có ứng suất tiền cố kết $\sigma'_p = 150$ kN/m². Tại độ sâu có $\sigma'_v = 60$ kN/m² thì OCR và POP bằng bao nhiêu? Tại $\sigma'_v = 100$ kN/m² thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tại $\sigma'_v = 60$: OCR $= 150/60 = 2{,}5$; POP $= 90$ kN/m².</p>
+<p>Tại $\sigma'_v = 100$: OCR $= 1{,}5$; POP $= 50$ kN/m².</p>
+<p>OCR giảm dần theo độ sâu còn POP là hiệu số nên ổn định hơn khi $\sigma'_p$ tăng song song với $\sigma'_v$. Với lớp dày quá cố kết do đào bỏ lớp phủ, POP thường hợp lý hơn một OCR đồng nhất.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$K_0$ chỉ áp dụng cho ứng suất hữu hiệu. Quên cộng áp lực nước là lỗi phổ biến khi ước lượng lực lên tường.</li><li>Đào đất làm dỡ tải: PLAXIS tính lại ứng suất ở mỗi giai đoạn, không giữ $K_0$ cũ.</li><li>Jaky và công thức OCR dành cho cát và sét thông thường. Với đất cứng rất quá cố kết hay đá phong hóa, $K_0$ phải lấy từ thí nghiệm hoặc kinh nghiệm địa phương.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công thức Jaky cho K0 của đất cố kết thường là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> K0 = tan²(45° − φ′/2)</label>
+<label><input type="radio" name="q1" value="b"> K0 = 1 + sinφ′</label>
+<label><input type="radio" name="q1" value="c"> K0 = ν/(2 − ν)</label>
+<label><input type="radio" name="q1" value="d"> K0 = 1 − sinφ′</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Công thức dùng góc ma sát hữu hiệu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đất quá cố kết so với cố kết thường cùng φ′ thì K0 thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> K0 nhỏ hơn</label>
+<label><input type="radio" name="q2" value="b"> K0 bằng nhau</label>
+<label><input type="radio" name="q2" value="c"> K0 bằng đúng Ka</label>
+<label><input type="radio" name="q2" value="d"> K0 lớn hơn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ứng suất ngang bị khóa lại khi dỡ tải.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.426" data-tol="0.005">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Cát có $\varphi' = 35^\circ$. $K_0$ cố kết thường bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1 - \sin 35^\circ = 0{,}426$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ứng suất ngang tổng σh tại một điểm dưới mực nước được tính thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> K0·σ′v + u</label>
+<label><input type="radio" name="q4" value="b"> K0·(σ′v + u)</label>
+<label><input type="radio" name="q4" value="c"> K0·σv + u</label>
+<label><input type="radio" name="q4" value="d"> K0·σ′v</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nước không nhân hệ số K0.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="63.7" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đất $\varphi' = 28^\circ$, $\sigma'_v = 120$ kN/m², cố kết thường. Tính $\sigma'_h$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(1 - \sin 28^\circ)\cdot 120 = 63{,}7$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Bạn nhập K0 = 0,30 cho cát φ′ = 30° (Ka = 0,333). Điều gì xảy ra?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Ứng suất ban đầu vượt phá hoại, đất chảy dẻo ngay</label>
+<label><input type="radio" name="q6" value="b"> PLAXIS tự động đổi K0 về 0,50 trước khi tính</label>
+<label><input type="radio" name="q6" value="c"> Không có gì: K0 nhỏ chỉ làm tường an toàn hơn</label>
+<label><input type="radio" name="q6" value="d"> Đất tự chuyển sang trạng thái cố kết thường</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>K0 phải không nhỏ hơn Ka.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="62.2" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đất $\varphi' = 25^\circ$, OCR = 4, $\sigma'_v = 60$ kN/m². Tính $\sigma'_h$ (kN/m²) theo $K_0 = (1-\sin\varphi')\,\mathrm{OCR}^{\sin\varphi'}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$K_0 = 1{,}037$, $\sigma'_h = 62{,}2$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="105" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lớp có OCR = 2,5 tại điểm $\sigma'_v = 70$ kN/m². POP bằng bao nhiêu kN/m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>POP $= (2{,}5-1)\cdot 70 = 105$ kN/m².</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$K_0 = \sigma'_h/\sigma'_v$ chỉ nối ứng suất hữu hiệu; áp lực nước cộng riêng.</li><li>Cố kết thường: $K_0 = 1 - \sin\varphi'$. Quá cố kết: nhân thêm $\mathrm{OCR}^{\sin\varphi'}$.</li><li>OCR = σ′p/σ′v, POP = σ′p − σ′v; PLAXIS nhận một trong hai ở thẻ Initial.</li><li>Luôn kiểm tra $K_a \le K_0 \le K_p$; ngoài khoảng này đất đã chảy dẻo từ đầu.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

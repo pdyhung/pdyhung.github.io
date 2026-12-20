@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyển vị tường, lún mặt đất và trồi đáy · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch11_chung.js"></script>
+<script defer src="../assets/widgets/ch11_chuyen_vi.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch11_chuyen_vi_lun.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Đọc và kiểm tra kết quả · Bài 1</div>
+<h1>Bài 1. Chuyển vị tường, lún mặt đất và trồi đáy <span class="en">(Wall displacement, ground settlement and base heave)</span></h1>
+<p class="lead">Ba con số quyết định hố đào có "êm" với nhà bên cạnh hay không: chuyển vị ngang lớn nhất của tường, độ lún lớn nhất của mặt đất sau tường, và nó lan xa bao nhiêu mét.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc đường chuyển vị ngang của tường theo từng giai đoạn và tìm điểm lớn nhất.</li><li>Ước lượng lún mặt đất và vùng ảnh hưởng từ chuyển vị tường bằng quan hệ kinh nghiệm.</li><li>So kết quả với ngưỡng cho phép và với khoảng mong đợi 0,2–0,5 % chiều sâu đào.</li><li>Hiểu vì sao đáy hố bị trồi và kiểm tra nhanh nguy cơ đẩy trồi bằng một hệ số an toàn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn mở kết quả trong PLAXIS: hố đào đầy màu đỏ, xanh. Chủ căn nhà bên cạnh hỏi: "Nhà tôi có nứt không?". Màu sắc không trả lời được. Bạn cần ba con số: tường phình vào hố bao nhiêu, mặt đất sau tường lún bao nhiêu, và lún lan xa tới đâu. Bài này dạy đọc ba con số đó, rồi đặt chúng cạnh một ngưỡng để ra kết luận.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Chuyển vị tường</div>
+<p><b>Chuyển vị ngang của tường</b> <span class="en">(wall deflection)</span> $w(z)$ là độ dịch ngang của từng điểm trên tường theo độ sâu $z$. Trong sách này $w$ dương khi tường dịch <b>vào phía hố</b>. Trong PLAXIS bạn đọc $u_x$ của trục tọa độ: dấu phụ thuộc hố nằm bên trái hay bên phải tường, nên hãy nhìn hình biến dạng để biết chiều thật.</p>
+</div>
+<p>Người ta đọc kết quả theo ba nhóm, mỗi nhóm trả lời một câu hỏi khác nhau:</p>
+<table>
+<tr><th>Đại lượng</th><th>Trả lời câu hỏi</th><th>Đọc ở đâu trong PLAXIS</th></tr>
+<tr><td>Chuyển vị ngang tường $w_{max}$</td><td>Tường và hệ chống có đủ cứng không?</td><td>Plate: Total displacements ($u_x$)</td></tr>
+<tr><td>Lún mặt đất $\delta_v$</td><td>Công trình bên cạnh có bị hại không?</td><td>Vertical displacements ($u_y$) dọc mặt đất sau tường</td></tr>
+<tr><td>Trồi đáy hố</td><td>Đáy hố có ổn định, móng và cọc dưới đáy có bị kéo?</td><td>$u_y$ tại đáy hố; hệ số an toàn đẩy trồi</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Quan hệ kinh nghiệm cho lún mặt đất</div>
+<p>Khi tường phình vào hố, đất sau tường trượt theo và mặt đất lún thành một máng. Thể tích máng lún xấp xỉ thể tích tường phình (thực tế nhỏ hơn vì đất bị nén lại). Người ta ước lượng nhanh:</p>
+$$\delta_{v,max} \approx k\,w_{max}, \qquad x_i \approx n\,H, \qquad \delta_v(x) \approx \delta_{v,max}\Bigl(1-\dfrac{x}{x_i}\Bigr)^2 \;(0\le x\le x_i)$$
+<p>với $k$ thường khoảng 0,5 đến 1,0; $x_i$ là <b>vùng ảnh hưởng</b> kể từ tường, $n$ thường 2 đến 3 và lớn hơn khi nền yếu. Dạng parabol chỉ để hình dung. Độ xoay (nghiêng) lớn nhất của mặt đất là độ dốc tại tường, $2\delta_{v,max}/x_i$.</p>
+</div>
+<div data-anim="ch11_chuyen_vi_lun" data-title="Từ tường phình tới máng lún sau tường"></div>
+<h3>Trồi đáy hố</h3>
+<p>Đào đất đi là <b>dỡ tải</b>: ứng suất ở đáy hố giảm mạnh, đất nở ra và đáy hố trồi lên. Với sét mềm còn thêm nguy cơ đất bên ngoài hố đè và đẩy đất đáy hố trồi lên như một khối. Kiểm tra nhanh bằng hệ số an toàn đẩy trồi (đơn giản hóa, đất sét, không thoát nước):</p>
+$$FS = \dfrac{N_c\,s_u}{\gamma H + q}$$
+<p>$N_c$ khoảng 5,14 là giá trị bảo thủ cho hố rộng, nông. Hố sâu, hẹp và tường cắm sâu cho $N_c$ lớn hơn. Đây là kiểm tra sơ bộ trước khi chạy <b>Phi-c reduction</b> <span class="en">(strength reduction)</span> ở chương 10.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đọc chuyển vị trong Output (8.6)</div>
+<ol><li>Mở <b>Output</b> ở giai đoạn cần xem. Trước đó, ở giai đoạn đầu tiên của Calculations nên bật <b>Reset displacements to zero</b>, để chuyển vị chỉ phản ánh việc đào chứ không lẫn chuyển vị do trọng lượng bản thân.</li><li><code class="menu">Deformations ▸ Total displacements ▸ Horizontal displacements (Ux)</code> <span class="muted">(bản mới: <i>Deformations › Total displacements › u_x</i>)</span>: xem phân bố trong cả khối đất.</li><li>Bấm đúp lên tường để mở cửa sổ riêng của tấm (plate). Đọc chuyển vị ngang dọc tường và dùng nút <b>Table</b> để lấy bảng số theo độ sâu.</li><li><code class="menu">Deformations ▸ Total displacements ▸ Vertical displacements (Uy)</code> <span class="muted">(bản mới: <i>Deformations › Total displacements › u_y</i>)</span>: xem lún; dùng <b>Cross section</b> cắt dọc mặt đất sau tường để có đường máng lún.</li><li>Chép $w_{max}$, độ sâu của nó, $\delta_{v,max}$ và khoảng cách tới nơi lún bằng 0 vào bảng kết quả của đồ án.</li></ol>
+</div>
+
+<h2>3. Khám phá: tường phình và máng lún</h2>
+<div data-widget="ch11_chuyen_vi" data-da="{&quot;t&quot;:0.8,&quot;Ec&quot;:32500000,&quot;L&quot;:30,&quot;q&quot;:20,&quot;gwl&quot;:3,&quot;dz&quot;:0.5,&quot;B&quot;:32,&quot;H&quot;:13,&quot;Ls&quot;:5,&quot;gEff&quot;:10.42,&quot;sec&quot;:{&quot;H300&quot;:{&quot;ten&quot;:&quot;H300×300×10×15&quot;,&quot;A&quot;:0.01184,&quot;Iy&quot;:6760},&quot;H350&quot;:{&quot;ten&quot;:&quot;H350×350×12×19&quot;,&quot;A&quot;:0.01719,&quot;Iy&quot;:13600},&quot;H400&quot;:{&quot;ten&quot;:&quot;H400×400×13×21&quot;,&quot;A&quot;:0.02187,&quot;Iy&quot;:22400}},&quot;layers&quot;:[{&quot;h&quot;:1.5,&quot;gu&quot;:17,&quot;gs&quot;:19,&quot;c&quot;:1,&quot;phi&quot;:24,&quot;kh&quot;:5000},{&quot;h&quot;:4.5,&quot;gu&quot;:16,&quot;gs&quot;:16.5,&quot;c&quot;:8,&quot;phi&quot;:20,&quot;kh&quot;:5000},{&quot;h&quot;:8,&quot;gu&quot;:18.5,&quot;gs&quot;:19.5,&quot;c&quot;:1,&quot;phi&quot;:30,&quot;kh&quot;:20000},{&quot;h&quot;:18,&quot;gu&quot;:19,&quot;gs&quot;:20,&quot;c&quot;:3,&quot;phi&quot;:31,&quot;kh&quot;:30000},{&quot;h&quot;:18,&quot;gu&quot;:20,&quot;gs&quot;:20.5,&quot;c&quot;:30,&quot;phi&quot;:24,&quot;kh&quot;:40000}],&quot;struts&quot;:[{&quot;z&quot;:1,&quot;k&quot;:45123.75},{&quot;z&quot;:4.5,&quot;k&quot;:57408.75},{&quot;z&quot;:7.5,&quot;k&quot;:57408.75},{&quot;z&quot;:10.5,&quot;k&quot;:57408.75}],&quot;stages&quot;:[{&quot;n&quot;:&quot;Thi công tường, đặt tải 20 kN/m²&quot;,&quot;exc&quot;:0,&quot;z&quot;:[]},{&quot;n&quot;:&quot;Hạ nước và đào tới −1,5 m&quot;,&quot;exc&quot;:1.5,&quot;z&quot;:[]},{&quot;n&quot;:&quot;Lắp tầng chống 1 tại −1 m&quot;,&quot;exc&quot;:1.5,&quot;z&quot;:[1]},{&quot;n&quot;:&quot;Hạ nước và đào tới −5 m&quot;,&quot;exc&quot;:5,&quot;z&quot;:[1]},{&quot;n&quot;:&quot;Lắp tầng chống 2 tại −4,5 m&quot;,&quot;exc&quot;:5,&quot;z&quot;:[1,4.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −8 m&quot;,&quot;exc&quot;:8,&quot;z&quot;:[1,4.5]},{&quot;n&quot;:&quot;Lắp tầng chống 3 tại −7,5 m&quot;,&quot;exc&quot;:8,&quot;z&quot;:[1,4.5,7.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −11 m&quot;,&quot;exc&quot;:11,&quot;z&quot;:[1,4.5,7.5]},{&quot;n&quot;:&quot;Lắp tầng chống 4 tại −10,5 m&quot;,&quot;exc&quot;:11,&quot;z&quot;:[1,4.5,7.5,10.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −13 m&quot;,&quot;exc&quot;:13,&quot;z&quot;:[1,4.5,7.5,10.5]}]}" data-title="Chuyển vị tường theo giai đoạn và máng lún ước lượng" data-try="chọn lần lượt các giai đoạn đào và xem điểm lớn nhất dịch xuống ra sao. Rồi đổi k và n: lún lớn nhất và vùng ảnh hưởng thay đổi thế nào? Hạ ngưỡng xuống 0,15 % H để xem khi nào kết quả vượt ngưỡng."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đọc giai đoạn cuối của đồ án 1</div>
+<p>Bộ giải Winkler trong sách chạy đồ án 1 (hố đào tới −13 m, tường dày 0,8 m). Chuyển vị ngang lớn nhất bao nhiêu, ở đâu, và bằng bao nhiêu phần trăm chiều sâu đào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đọc mảng $w(z)$ của giai đoạn cuối: $w_{max} = 25{,}5$ mm tại $z = 13{,}0$ m, đúng ở đáy hố.</p><p>$\dfrac{w_{max}}{H} = \dfrac{25{,}5}{13\,000} = 0{,}196\,\%$.</p><p>Giá trị nằm sát cận dưới của khoảng 0,2–0,5 %. Điều này hợp lý với đồ án 1 có bốn tầng chống và tường dày. Vì đây là bộ giải Winkler trong sách (không có lún nền kéo theo), kết quả PLAXIS của bạn sẽ khác; cùng bậc độ lớn là đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Chuyển vị tăng thế nào theo độ sâu đào</div>
+<p>Lập bảng chuyển vị lớn nhất theo từng độ sâu đào của đồ án 1 và nhận xét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>Đào tới (m)</th><th>$w_{max}$ (mm)</th><th>$w_{max}$ / độ sâu đào (%)</th></tr>
+<tr><td>−1,5</td><td>5,1</td><td>0,342</td></tr>
+<tr><td>−5,0</td><td>6,6</td><td>0,133</td></tr>
+<tr><td>−8,0</td><td>10,1</td><td>0,127</td></tr>
+<tr><td>−11,0</td><td>18,5</td><td>0,168</td></tr>
+<tr><td>−13,0</td><td>25,5</td><td>0,196</td></tr>
+</table><p>Chuyển vị tăng chậm khi đào nông rồi tăng nhanh khi đào sâu: từ −8 m tới −11 m tăng 8,3 mm, tức 82 % so với chuyển vị đã tích lũy tới −8 m. Lý do: phần tường chưa có chống ở dưới cùng dài thêm và áp lực nước chênh lớn dần. Vì vậy phải kiểm tra <b>từng giai đoạn</b>, không chỉ giai đoạn cuối.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lún mặt đất và độ xoay</div>
+<p>Dùng $k = 0{,}75$ và $n = 2{,}5$. Với $w_{max} = 25{,}5$ mm của đồ án 1, ước lượng lún lớn nhất, vùng ảnh hưởng, và lún tại $x = 10$ m, $x = 15$ m. Độ xoay giữa hai điểm này là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\delta_{v,max} = 0{,}75\cdot25{,}5 = 19{,}1$ mm; $x_i = 2{,}5\cdot13 = 32{,}5$ m.</p><p>$\delta_v(10) = 19{,}1(1 - 10/32{,}5)^2 = 9{,}2$ mm; $\delta_v(15) = 5{,}5$ mm.</p><p>Độ xoay giữa hai điểm: $(9{,}2 - 5{,}5)/5000 = 1/1\,383$. Độ xoay lớn nhất (tại tường) là $2\cdot19{,}1/32\,500 = 1/851$.</p><p>Theo kinh nghiệm thường nhắc, độ xoay 1/500 là giới hạn an toàn để nhà khung không nứt; khoảng 1/300 thì tường chèn bắt đầu nứt. Cả hai giá trị trên nhỏ hơn rõ rệt, nhưng đây mới chỉ là ước lượng; công trình thật cần ngưỡng do thiết kế và chủ đầu tư quy định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cách kiểm tra bằng thể tích</div>
+<p>Phần tường nằm trên đáy hố ($0 \le z \le 13$ m) phình ra một diện tích $A_w = \int w\,dz$. Dùng diện tích này để ước lượng lún lớn nhất với $x_i = 32{,}5$ m và so với cách dùng $k$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Từ bảng $w(z)$ của giai đoạn cuối, lấy tích phân hình thang: $A_w = 0{,}1888$ m²/m.</p><p>Máng parabol có diện tích $\delta_{v,max}\,x_i/3$. Cho hai diện tích bằng nhau: $\delta_{v,max} = 3A_w/x_i = 3\cdot0{,}1888/32{,}5 = 17{,}4$ mm.</p><p>Cách này cho 17,4 mm, cách dùng $k$ cho 19,1 mm: cùng bậc độ lớn, và hai cách kiểm tra lẫn nhau. Nếu lệch gấp đôi, hãy nghi ngờ cả $w(z)$ lẫn $x_i$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Kiểm tra đẩy trồi</div>
+<p>(a) Hố giả định trong sét mềm: $s_u = 30$ kN/m², $\gamma = 16$ kN/m³, $H = 5$ m, tải mặt $q = 10$ kN/m². (b) Đồ án 3: lớp bùn $s_u = 18$ kN/m², đào tới 4,5 m, tải mặt 10 kN/m². Tính $FS$ với $N_c = 5{,}14$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $\gamma H + q = 90$; $FS = 5{,}14\cdot30/90 = 1{,}71$. Thường còn dư so với yêu cầu 1,2–1,5 tuỳ tiêu chuẩn.</p><p>(b) Trọng lượng đất tới đáy hố (tính từ biến lớp đất của đồ án 3): $\gamma H = 71{,}8$ kN/m². $FS = 5{,}14\cdot18/(71{,}8 + 10) = 1{,}13$. Chỉ hơn 1 một chút, thấp hơn mức 1,2–1,5 nêu ở (a): nền bùn yếu của đồ án 3 phải được chống đẩy trồi bằng cách cắm tường sâu hoặc gia cố đáy hố. Chương 14 sẽ làm kỹ hơn.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Ngưỡng cho phép</b> do thiết kế, chủ đầu tư và quy định địa phương đặt ra. Sách chỉ dùng ngưỡng minh họa như 0,3 % H; đừng chép làm quy định.</li><li>Đừng lấy chuyển vị tổng $|u|$ lớn nhất của cả mô hình để so với ngưỡng tường: nó thường nằm ở đáy hố (trồi đáy), không phải ở tường.</li><li>Quên đặt chuyển vị về 0 ở đầu thì $w$ chứa cả chuyển vị do trọng lượng bản thân.</li><li>Quan hệ $k$ và $n$ là kinh nghiệm: chỉ để ước lượng và kiểm tra chéo, không thay kết quả $u_y$ của PLAXIS.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Chuyển vị ngang lớn nhất của tường thường nằm ở đâu khi hố đã đào sâu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Luôn ở đỉnh tường, sát tầng chống đầu tiên</label>
+<label><input type="radio" name="q1" value="b"> Gần mức đáy hố, chỗ đất đẩy mà chưa có chống</label>
+<label><input type="radio" name="q1" value="c"> Luôn ở chân tường, chỗ ngàm trong đất</label>
+<label><input type="radio" name="q1" value="d"> Luôn ngay tại tầng chống trên cùng của hố đào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem đường chuyển vị ở Ví dụ 1.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lún mặt đất lớn nhất sau tường thường so với chuyển vị ngang lớn nhất của tường thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Nhỏ hơn khoảng 100 lần so với chuyển vị tường</label>
+<label><input type="radio" name="q2" value="b"> Lớn hơn khoảng 10 lần so với chuyển vị tường</label>
+<label><input type="radio" name="q2" value="c"> Cùng bậc, bằng khoảng 0,5 đến 1,0 lần</label>
+<label><input type="radio" name="q2" value="d"> Hoàn toàn không liên quan với chuyển vị tường</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thể tích máng lún xấp xỉ thể tích tường phình.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Mục đích của "Reset displacements to zero" ở giai đoạn đầu là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Để chuyển vị chỉ phản ánh việc đào, không lẫn đất tự lún</label>
+<label><input type="radio" name="q3" value="b"> Để lưới phần tử được chia lại sau mỗi giai đoạn đào</label>
+<label><input type="radio" name="q3" value="c"> Để áp lực nước được tính lại theo mực nước mới</label>
+<label><input type="radio" name="q3" value="d"> Để hệ số an toàn của hố đào tăng lên một chút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chuyển vị tích lũy từ đầu sẽ gây hiểu nhầm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao đáy hố bị trồi khi đào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Nước thấm lên làm nở khoáng vật sét trong đất</label>
+<label><input type="radio" name="q4" value="b"> Thanh chống ép tường đẩy đất ở đáy hố lên trên</label>
+<label><input type="radio" name="q4" value="c"> Đáy hố được dỡ tải, ứng suất giảm nên đất nở ra</label>
+<label><input type="radio" name="q4" value="d"> Tường nhô lên kéo theo đất ở đáy hố cùng lên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đào đất là bỏ tải trên đáy hố.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.3">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Hố sâu $H = 10$ m, nền yếu lấy $n = 3$. Vùng ảnh hưởng $x_i$ (m) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$x_i = nH = 3\cdot10 = 30$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24" data-tol="0.3">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tường có $w_{max} = 40$ mm, lấy $k = 0{,}6$. Lún mặt đất lớn nhất (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\delta_{v,max} = 0{,}6\cdot40 = 24$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.84" data-tol="0.03">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hố sét: $s_u = 40$ kN/m², $\gamma = 17$ kN/m³, $H = 6$ m, $q = 10$ kN/m², $N_c = 5{,}14$. Hệ số an toàn đẩy trồi $FS$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$FS = 5{,}14\cdot40/(17\cdot6 + 10) = 1{,}84$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Mô hình cho w_max = 0,9 % H, vượt xa khoảng 0,2–0,5 %. Việc đầu tiên nên làm là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Kiểm tra độ cứng, đơn vị và giai đoạn bật chống</label>
+<label><input type="radio" name="q8" value="b"> Làm mịn lưới phần tử toàn mô hình rồi tính lại</label>
+<label><input type="radio" name="q8" value="c"> Ghi kết quả này vào thuyết minh thiết kế luôn</label>
+<label><input type="radio" name="q8" value="d"> Tăng số bước tính tối đa rồi chạy lại ngay</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sai bậc độ lớn thường do nhập liệu.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đọc ba con số: $w_{max}$ và độ sâu của nó, $\delta_{v,max}$, vùng ảnh hưởng $x_i$; đọc ở từng giai đoạn chứ không chỉ giai đoạn cuối.</li><li>Khi hố sâu, chuyển vị ngang lớn nhất ở gần đáy hố và thường vào khoảng 0,2–0,5 % chiều sâu đào.</li><li>Lún mặt đất ước lượng bằng $\delta_v \approx k\,w_{max}$ với $k$ khoảng 0,5–1,0 và $x_i$ khoảng 2–3 H; kiểm tra chéo bằng thể tích.</li><li>Trồi đáy do dỡ tải; kiểm tra sơ bộ bằng $FS = N_c s_u/(\gamma H + q)$.</li><li>Ngưỡng cho phép do thiết kế đặt ra; số trong sách chỉ là minh họa.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

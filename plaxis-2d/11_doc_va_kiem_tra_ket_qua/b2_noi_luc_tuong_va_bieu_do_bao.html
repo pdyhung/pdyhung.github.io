@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nội lực tường và biểu đồ bao · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch11_chung.js"></script>
+<script defer src="../assets/widgets/ch11_noi_luc.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch11_bao_noi_luc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Đọc và kiểm tra kết quả · Bài 2</div>
+<h1>Bài 2. Nội lực tường và biểu đồ bao <span class="en">(Wall forces and envelope diagrams)</span></h1>
+<p class="lead">Mô men, lực cắt và lực dọc của tường thay đổi sau mỗi lần đào. Thép và bề dày tường phải chịu được giá trị xấu nhất ở từng độ sâu, nên ta cần biểu đồ bao.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc mô men $M$, lực cắt $Q$, lực dọc $N$ của tường theo từng giai đoạn và nói được đơn vị, dấu.</li><li>Dựng biểu đồ bao: lấy giá trị lớn nhất và nhỏ nhất qua mọi giai đoạn tại từng độ sâu.</li><li>Kiểm tra kết quả bằng cân bằng lực và quan hệ giữa $M$, $Q$ và độ cong.</li><li>Xuất bảng số từ Output để lập biểu đồ bao ở bảng tính.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một kỹ sư trẻ chỉ lấy mô men của giai đoạn đào cuối cùng để tính thép. Đến lúc thi công, đoạn tường ở độ sâu −7 m nứt ở phía hố, dù mô men giai đoạn cuối ở đó chỉ là −89 kNm/m. Vì sao? Vì khi hố mới đào tới 8 m, đoạn tường này nằm sát đáy hố và từng chịu 463 kNm/m; đào thêm thì vùng chịu mô men lớn nhất dịch xuống sâu hơn. Thép đã thiếu từ giai đoạn giữa. Bài này dạy cách không bỏ sót giai đoạn đó.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Nội lực tường</div>
+<p>Với tường coi như dầm thẳng đứng dài 1 m ra ngoài mặt phẳng, ta có ba nội lực: <b>mô men uốn</b> <span class="en">(bending moment)</span> $M$ (kNm/m), <b>lực cắt</b> <span class="en">(shear force)</span> $Q$ (kN/m) và <b>lực dọc</b> <span class="en">(axial force)</span> $N$ (kN/m). Đơn vị "trên mét" nghĩa là trên mỗi mét bề rộng tường theo phương vuông góc với hình vẽ, vì bài toán phẳng.</p><p>Trong sách, $M$ dương khi thớ phía <b>hố</b> bị căng. Bộ giải Winkler trong sách chỉ tính $M$ và $Q$; lực dọc $N$ của tường (trọng lượng, ma sát với đất) PLAXIS mới cho. Nó thường nhỏ so với tác dụng của $M$ nhưng không bằng 0.</p>
+</div>
+<p>Ba nội lực liên hệ với nhau và với chuyển vị. Hiểu quan hệ này là công cụ kiểm tra kết quả quan trọng nhất:</p>
+<table>
+<tr><th>Quan hệ</th><th>Ý nghĩa dùng để kiểm tra</th></tr>
+<tr><td>$Q = \dfrac{dM}{dz}$ (đến một dấu)</td><td>Nơi $M$ đạt cực trị thì $Q = 0$ và $Q$ đổi dấu</td></tr>
+<tr><td>$M = -EI\,w^{\prime\prime}$</td><td>Chỗ đường chuyển vị cong nhiều thì $M$ lớn; kiểm tra được dấu của $M$</td></tr>
+<tr><td>$M = 0$, $Q = 0$ ở hai đầu tự do</td><td>Đỉnh và chân tường không có gối: nội lực phải về 0</td></tr>
+<tr><td>$\sum N_{\text{chống}} = \int p\,dz$</td><td>Tổng lực chống bằng hợp lực áp lực ròng lên tường (tường không có gối nào khác)</td></tr>
+</table>
+<div data-anim="ch11_bao_noi_luc" data-title="Từ mô men từng giai đoạn tới biểu đồ bao"></div>
+<div class="box dinh-ly">
+<div class="box-title">Biểu đồ bao</div>
+<p>Gọi $M_k(z)$ là mô men ở giai đoạn $k$. <b>Biểu đồ bao</b> gồm hai đường:</p>$$M^{+}(z) = \max_k M_k(z), \qquad M^{-}(z) = \min_k M_k(z)$$<p>Tại mỗi độ sâu, thép phía hố tính theo $M^{+}$ và thép phía đất tính theo $M^{-}$. Cùng cách làm cho $|Q|$. Đường bao không phải biểu đồ của một giai đoạn nào: nó ghép các giai đoạn xấu nhất ở từng chỗ, nên luôn an toàn hơn từng giai đoạn riêng.</p>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Xuất bảng và lập bao (8.6)</div>
+<ol><li>Trong <b>Output</b>, chọn giai đoạn cần xem ở danh sách phase, bấm đúp lên tường để mở cửa sổ plate.</li><li><code class="menu">Forces ▸ Bending moments M</code> <span class="muted">(bản mới: <i>Structures › Plate › M</i>)</span>: xem biểu đồ; tương tự <b>Shear forces Q</b> và <b>Axial forces N</b>. Dấu và chiều dương phụ thuộc trục địa phương của tấm, nên đối chiếu với hình biến dạng.</li><li>Bấm nút <b>Table</b>: bảng nút theo độ sâu. Chép sang bảng tính, đặt tên cột theo giai đoạn.</li><li>Lặp cho từng giai đoạn đào và lắp chống. Nếu cửa sổ của bạn có mục Envelope thì dùng để đối chiếu; cách xuất bảng luôn làm được ở mọi phiên bản.</li><li>Trong bảng tính, mỗi hàng là một độ sâu: dùng MAX và MIN của các cột $M$ để có $M^{+}$ và $M^{-}$; làm tương tự cho $|Q|$. Vẽ đồ thị để kiểm tra bằng mắt.</li></ol>
+</div>
+
+<h2>3. Khám phá: đào từng lớp trên tường gối đàn hồi</h2>
+<div data-widget="ch11_noi_luc" data-da="{&quot;t&quot;:0.8,&quot;Ec&quot;:32500000,&quot;L&quot;:30,&quot;q&quot;:20,&quot;gwl&quot;:3,&quot;dz&quot;:0.5,&quot;B&quot;:32,&quot;H&quot;:13,&quot;Ls&quot;:5,&quot;gEff&quot;:10.42,&quot;sec&quot;:{&quot;H300&quot;:{&quot;ten&quot;:&quot;H300×300×10×15&quot;,&quot;A&quot;:0.01184,&quot;Iy&quot;:6760},&quot;H350&quot;:{&quot;ten&quot;:&quot;H350×350×12×19&quot;,&quot;A&quot;:0.01719,&quot;Iy&quot;:13600},&quot;H400&quot;:{&quot;ten&quot;:&quot;H400×400×13×21&quot;,&quot;A&quot;:0.02187,&quot;Iy&quot;:22400}},&quot;layers&quot;:[{&quot;h&quot;:1.5,&quot;gu&quot;:17,&quot;gs&quot;:19,&quot;c&quot;:1,&quot;phi&quot;:24,&quot;kh&quot;:5000},{&quot;h&quot;:4.5,&quot;gu&quot;:16,&quot;gs&quot;:16.5,&quot;c&quot;:8,&quot;phi&quot;:20,&quot;kh&quot;:5000},{&quot;h&quot;:8,&quot;gu&quot;:18.5,&quot;gs&quot;:19.5,&quot;c&quot;:1,&quot;phi&quot;:30,&quot;kh&quot;:20000},{&quot;h&quot;:18,&quot;gu&quot;:19,&quot;gs&quot;:20,&quot;c&quot;:3,&quot;phi&quot;:31,&quot;kh&quot;:30000},{&quot;h&quot;:18,&quot;gu&quot;:20,&quot;gs&quot;:20.5,&quot;c&quot;:30,&quot;phi&quot;:24,&quot;kh&quot;:40000}],&quot;struts&quot;:[{&quot;z&quot;:1,&quot;k&quot;:45123.75},{&quot;z&quot;:4.5,&quot;k&quot;:57408.75},{&quot;z&quot;:7.5,&quot;k&quot;:57408.75},{&quot;z&quot;:10.5,&quot;k&quot;:57408.75}],&quot;stages&quot;:[{&quot;n&quot;:&quot;Thi công tường, đặt tải 20 kN/m²&quot;,&quot;exc&quot;:0,&quot;z&quot;:[]},{&quot;n&quot;:&quot;Hạ nước và đào tới −1,5 m&quot;,&quot;exc&quot;:1.5,&quot;z&quot;:[]},{&quot;n&quot;:&quot;Lắp tầng chống 1 tại −1 m&quot;,&quot;exc&quot;:1.5,&quot;z&quot;:[1]},{&quot;n&quot;:&quot;Hạ nước và đào tới −5 m&quot;,&quot;exc&quot;:5,&quot;z&quot;:[1]},{&quot;n&quot;:&quot;Lắp tầng chống 2 tại −4,5 m&quot;,&quot;exc&quot;:5,&quot;z&quot;:[1,4.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −8 m&quot;,&quot;exc&quot;:8,&quot;z&quot;:[1,4.5]},{&quot;n&quot;:&quot;Lắp tầng chống 3 tại −7,5 m&quot;,&quot;exc&quot;:8,&quot;z&quot;:[1,4.5,7.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −11 m&quot;,&quot;exc&quot;:11,&quot;z&quot;:[1,4.5,7.5]},{&quot;n&quot;:&quot;Lắp tầng chống 4 tại −10,5 m&quot;,&quot;exc&quot;:11,&quot;z&quot;:[1,4.5,7.5,10.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −13 m&quot;,&quot;exc&quot;:13,&quot;z&quot;:[1,4.5,7.5,10.5]}]}" data-title="Tường trên gối đàn hồi (Winkler): đào từng lớp" data-try="chọn lần lượt từng giai đoạn từ trên xuống và xem M cực đại dịch chuyển, lực chống thay đổi. Bật và tắt đường bao: tìm độ sâu mà bao lớn hơn nhiều so với giai đoạn cuối. Thử đổi bề dày tường 0,8 → 1,0 m: chuyển vị giảm nhưng M tăng."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đọc nội lực giai đoạn cuối</div>
+<p>Đồ án 1, đào tới −13 m. Tìm $M$ lớn nhất và nhỏ nhất, $|Q|$ lớn nhất, và nhận xét vị trí.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M^{+} = 1\,082$ kNm/m tại $z = 13{,}5$ m: ngay dưới đáy hố, nơi tường bị áp lực chủ động đẩy vào hố mà chỉ có đất bị động và tầng chống thấp nhất giữ.</p><p>$M^{-} = -600$ kNm/m tại $z = 22{,}5$ m: đoạn ngàm, thớ phía đất bị căng do đất bị động đẩy ngược.</p><p>$|Q|_{max} = 329$ kN/m tại $z = 7{,}5$ m, nằm ngay tại tầng chống 3.</p><p>Giá trị đều là của bộ giải Winkler trong sách. PLAXIS của bạn sẽ khác; cùng bậc độ lớn là đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vì sao phải dùng bao</div>
+<p>So $M$ của giai đoạn cuối với bao tại độ sâu mà hai giá trị chênh nhiều nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tại $z = 7{,}0$ m: bao cho $M^{+} = 463$ kNm/m, còn giai đoạn cuối chỉ −89 kNm/m: chênh 463 kNm/m.</p><p>Giá trị xấu nhất xuất hiện ở giai đoạn "Hạ nước và đào tới −8 m", khi mặt cắt này nằm sát đáy hố (mô men 463 kNm/m) và phía dưới chưa có chống. Đào thêm thì tầng chống mới đỡ bớt và vùng mô men lớn dịch xuống sâu hơn (tới 13,5 m), nên $M$ tại độ sâu này giảm hẳn. Nếu chỉ dùng giai đoạn cuối, thép phía hố ở đoạn này bị thiếu rất nhiều. Đây chính là tình huống ở phần Khởi động.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Kiểm tra cân bằng lực</div>
+<p>Giai đoạn cuối: tổng lực chống bằng bao nhiêu? So với hợp lực áp lực ròng lên tường (đất, nước, trừ áp lực bên hố).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lực chống từng tầng: −33; 263; 380; 267 kN/m, tổng $\sum N = 877{,}3$ kN/m.</p><p>Tích phân áp lực ròng (phía đất cộng nước trừ phía hố) dọc tường: 877,3 kN/m.</p><p>Hai số trùng nhau tới sai số làm tròn, nghĩa là tường cân bằng ngang; $Q$ ở hai đầu tường là −1,8 và 13,6 kN/m, gần 0. Nếu lệch vài phần trăm trở lên khi bạn tự tích phân bảng áp lực, hãy nghi ngờ bảng, không phải tường.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm tra dấu và độ lớn bằng độ cong</div>
+<p>Quanh $z = 13{,}5$ m, ba điểm cách nhau 0,5 m có $w$ lần lượt 25,46, 25,40, 25,15 mm. Dùng $M = -EI\,w^{\prime\prime}$ với $EI = 1\,386\,667$ kNm²/m để tính $M$ và so với bảng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$w^{\prime\prime} \approx (w_{-} - 2w_0 + w_{+})/\Delta z^2 = -0{,}00078$ m⁻¹.</p><p>$M = -EI\,w^{\prime\prime} = 1\,076$ kNm/m, so với 1 082 trong bảng: gần nhau, cùng dấu dương. $w$ có cực đại cục bộ nên $w^{\prime\prime} \lt 0$ và $M \gt 0$, đúng quy ước "dương là căng phía hố". Nếu bạn đọc từ PLAXIS mà dấu ngược, hãy lật dấu cả bảng chứ không đổi cách hiểu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đọc nội lực ở <b>mọi</b> giai đoạn, kể cả giai đoạn lắp chống; giai đoạn giữa thường quyết định thép ở nửa trên.</li><li>Nội lực tính <b>trên mỗi mét</b> tường. Đoạn tường (panel) rộng 6 m thì lực trên cả đoạn bằng 6 lần.</li><li>Đừng lấy nội lực của giai đoạn Phi-c reduction làm nội lực thiết kế: đó là trạng thái ép tới phá hoại.</li><li>Tại nút có thanh chống, biểu đồ $Q$ nhảy một bước bằng lực chống. Đó là đúng, không phải lỗi.</li><li>Nội lực này là nội lực "tiêu chuẩn" (chưa nhân hệ số). Phần chuyển sang thép ở bài 4.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Đơn vị của mô men uốn tường trong bài toán phẳng là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> kN trên mỗi mét dài tường</label>
+<label><input type="radio" name="q1" value="b"> kN/m² trên mỗi mét sâu</label>
+<label><input type="radio" name="q1" value="c"> kNm trên mỗi mét bề rộng tường</label>
+<label><input type="radio" name="q1" value="d"> kNm trên toàn bộ chiều dài của hố</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bài toán phẳng tính trên 1 m ra ngoài mặt phẳng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Biểu đồ bao của mô men là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> M lớn nhất và nhỏ nhất tại từng độ sâu qua mọi giai đoạn</label>
+<label><input type="radio" name="q2" value="b"> Biểu đồ M của giai đoạn có chuyển vị tường lớn nhất</label>
+<label><input type="radio" name="q2" value="c"> Biểu đồ M của giai đoạn đào cuối cùng của hố</label>
+<label><input type="radio" name="q2" value="d"> Giá trị trung bình của M tại từng độ sâu qua mọi giai đoạn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ví dụ 2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tại độ sâu mà M đạt cực trị thì lực cắt Q ra sao?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Bằng 0 và đổi dấu</label>
+<label><input type="radio" name="q3" value="b"> Đạt cực đại</label>
+<label><input type="radio" name="q3" value="c"> Bằng M chia cho EI</label>
+<label><input type="radio" name="q3" value="d"> Luôn bằng lực chống</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Q là độ dốc của M.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao thép nửa trên của tường có thể bị thiếu nếu chỉ dùng giai đoạn cuối?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Đất phía trên luôn mạnh hơn ở giai đoạn đào cuối</label>
+<label><input type="radio" name="q4" value="b"> Giai đoạn đào cuối không có thanh chống nào làm việc</label>
+<label><input type="radio" name="q4" value="c"> Tường phía trên không bao giờ chịu mô men uốn</label>
+<label><input type="radio" name="q4" value="d"> Nửa trên từng chịu mô men lớn hơn ở giai đoạn giữa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem Ví dụ 2.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="400" data-tol="3">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tường chỉ có ba tầng chống. Hợp lực áp lực ròng là 900 kN/m; hai tầng đầu có lực 200 và 300 kN/m. Lực tầng thứ ba (kN/m) bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cân bằng ngang: $N_3 = 900 - 200 - 300 = 400$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="555" data-tol="8">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tường $EI = 1\,386\,667$ kNm²/m. Ba điểm cách nhau 0,5 m có $w$ là 24,0; 24,5; 24,9 mm. Mô men $M = -EI\,w^{\prime\prime}$ (kNm/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$w^{\prime\prime} = (24{,}0 - 2\cdot24{,}5 + 24{,}9)\cdot10^{-3}/0{,}25 = -4\cdot10^{-4}$ m⁻¹; $M = 555$ kNm/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="470" data-tol="5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lực cắt lớn nhất theo bao là 329 kN/m. Với chiều cao hữu ích $d = 0,70$ m, ứng suất cắt trung bình $Q/(1\cdot d)$ bằng bao nhiêu kN/m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$329/0{,}70 = 470$ kN/m², tức khoảng 0,47 N/mm². Đây chỉ là con số để so với khả năng chịu cắt của bê tông ở bước kiểm tra sau.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bạn cần mô men bao qua 10 giai đoạn và muốn tự kiểm soát số liệu. Cách làm hợp lý là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Chọn giai đoạn có chuyển vị lớn nhất và dùng M của nó</label>
+<label><input type="radio" name="q8" value="b"> Cộng M của mọi giai đoạn lại rồi chia cho số giai đoạn</label>
+<label><input type="radio" name="q8" value="c"> Xuất bảng M từng giai đoạn rồi lấy MAX, MIN theo độ sâu</label>
+<label><input type="radio" name="q8" value="d"> Lấy M ở giai đoạn Phi-c reduction làm giá trị thiết kế</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bao là giá trị lớn nhất và nhỏ nhất tại từng độ sâu, lấy qua mọi giai đoạn.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Nội lực tường tính trên mỗi mét: $M$ (kNm/m), $Q$ (kN/m), $N$ (kN/m); trong sách $M$ dương căng phía hố.</li><li>Thép và chiều dày tường quyết định theo biểu đồ bao: max và min qua mọi giai đoạn tại từng độ sâu, không phải giai đoạn cuối.</li><li>Kiểm tra: $Q=0$ ở chỗ $M$ cực trị, $M=-EI\,w^{\prime\prime}$, nội lực về 0 ở hai đầu tự do, $\sum N$ bằng hợp lực áp lực ròng.</li><li>Xuất bảng từng giai đoạn từ Output rồi lập bao ở bảng tính.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

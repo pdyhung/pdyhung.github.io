@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phần tử tam giác 6 nút và 15 nút · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch03_loai_phan_tu.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch03_tam_giac.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Rời rạc hóa mô hình · Bài 2</div>
+<h1>Bài 2. Phần tử tam giác 6 nút và 15 nút <span class="en">(Six-node and fifteen-node triangles)</span></h1>
+<p class="lead">PLAXIS cho chọn đúng hai loại tam giác: 6 nút và 15 nút. Loại sau chính xác hơn nhưng mỗi phần tử kéo theo nhiều ẩn hơn rất nhiều.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đếm được nút, điểm ứng suất và số ẩn của tam giác 6 nút và 15 nút trên một lưới cho trước.</li><li>Giải thích vì sao PLAXIS không dùng tam giác 3 nút.</li><li>Chọn được loại phần tử cho từng giai đoạn của công việc (tính thử, tính chính thức).</li><li>Biết loại phần tử của đất quyết định loại phần tử của tường và mặt tiếp xúc.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai đồng nghiệp chạy cùng một mô hình hố đào. Người thứ nhất chọn 6 nút, tính xong trong vài chục giây. Người thứ hai chọn 15 nút, đợi hơn mười phút. Kết quả hai người lệch nhau vài phần trăm. Ai đúng, và lệch ấy đến từ đâu?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Hai loại phần tử của PLAXIS 2D</div>
+<p><b>Tam giác 6 nút</b> <span class="en">(6-noded triangle)</span>: ba nút đỉnh và ba nút giữa cạnh, chuyển vị nội suy <b>bậc hai</b>, <b>3</b> điểm ứng suất. <b>Tam giác 15 nút</b> <span class="en">(15-noded triangle)</span>: năm nút trên mỗi cạnh (hai đỉnh và ba nút giữa cạnh) và ba nút bên trong, chuyển vị nội suy <b>bậc bốn</b>, <b>12</b> điểm ứng suất.</p>
+</div>
+<div data-anim="ch03_tam_giac" data-title="Ba, sáu và mười lăm nút"></div>
+<p><b>Vì sao không có tam giác 3 nút?</b> Phần tử 3 nút có biến dạng không đổi trong phần tử (xem Bài 1). Trong đất, nơi biến dạng thay đổi nhanh và nơi đất gần như không nén được (đất sét không thoát nước), loại phần tử này quá cứng nên lún bị đánh giá thấp. Bạn sẽ thấy điều này ngay trong widget bên dưới. Sách vẫn có T3 chỉ để so sánh; <b>PLAXIS thì không có</b>. Nhắc lại: trong sách này T3 là “tam giác 3 nút” còn T6 là “tam giác 6 nút”, cả hai nằm trong bộ giải PK.fe.</p>
+<table>
+<tr><th>Đặc điểm</th><th>T6 (6 nút)</th><th>T15 (15 nút)</th></tr>
+<tr><td>Bậc của chuyển vị</td><td>bậc 2</td><td>bậc 4</td></tr>
+<tr><td>Điểm ứng suất mỗi phần tử</td><td>3</td><td>12</td></tr>
+<tr><td>Số nút mỗi phần tử</td><td>6</td><td>15</td></tr>
+<tr><td>Tính toán</td><td>nhanh</td><td>chậm hơn nhiều, tốn bộ nhớ</td></tr>
+<tr><td>Độ chính xác trên cùng lưới</td><td>khá</td><td>tốt hơn (theo hướng dẫn của PLAXIS)</td></tr>
+<tr><td>Phần tử tấm đi kèm</td><td>3 nút</td><td>5 nút</td></tr>
+<tr><td>Mặt tiếp xúc đi kèm</td><td>3 cặp nút</td><td>5 cặp nút</td></tr>
+</table>
+<p>Một lưới chia ô chữ nhật $n_x\times n_y$ rồi mỗi ô cắt thành hai tam giác có $N=2n_xn_y$ tam giác, $V=(n_x+1)(n_y+1)$ đỉnh và $E=n_x(n_y+1)+n_y(n_x+1)+n_xn_y$ cạnh. Khi đó:</p>
+$$n_{T6}=V+E,\qquad n_{T15}=V+3E+3N$$
+<p>Mỗi nút có hai ẩn ($u_x$, $u_y$), nên số ẩn gấp đôi số nút. Với lưới lớn, T15 có số nút khoảng $8N$ còn T6 khoảng $2N$: <b>cùng số phần tử, T15 nhiều ẩn gấp khoảng bốn lần</b>. Với bộ giải băng trong sách, thời gian giải tăng cỡ bình phương số ẩn; bộ giải của PLAXIS khác nhưng xu hướng cũng là tăng rất nhanh.</p>
+
+<h2>3. Khám phá: đếm nút, so lún T3 và T6</h2>
+<div data-widget="ch03_loai_phan_tu"  data-title="Đếm nút và so lún" data-try="đặt n = 8 rồi đọc số ẩn của T6 và T15. Tăng n lên 16: số ẩn T15 gấp bao nhiêu lần T6? So lún của T3 và T6 với mốc ở cuối: loại nào còn lệch nhiều?"></div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chọn loại phần tử</div>
+<ol><li><code class="menu">File ▸ General settings</code> <span class="muted">(bản mới: <i>Project properties › Model</i>)</span>: ô <b>Elements</b> chọn <b>6-Noded</b> hoặc <b>15-Noded</b>.</li><li>Chọn loại phần tử <b>trước khi</b> vẽ tường, chống, mặt tiếp xúc. Đổi sau khi đã vẽ thì phải chia lại lưới.</li><li>Sau khi chia lưới, đọc số phần tử và số nút ở cửa sổ thông tin của lưới để biết mô hình lớn cỡ nào.</li></ol>
+</div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đếm nút trên lưới 10 × 6</div>
+<p>Một vùng đất được chia lưới chữ nhật $10\times6$ ô, mỗi ô hai tam giác. Tính số tam giác, số nút và số ẩn của T6 và T15.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N=2\cdot10\cdot6=120$. Đỉnh: $V=11\cdot7=77$. Cạnh: $E=10\cdot7+6\cdot11+60=196$.</p>
+<p>T6: $n=V+E=273$ nút, 546 ẩn.</p>
+<p>T15: $n=V+3E+3N=77+588+360=1 025$ nút, 2 050 ẩn, gấp 3,75 lần T6.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Từ số phần tử ra số ẩn</div>
+<p>Một mô hình hố đào dùng T15 có 800 phần tử. Ước lượng số nút, số ẩn và số điểm ứng suất. Nếu đổi sang T6 với cùng số phần tử thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với lưới lớn, T15 có khoảng $8N$ nút: $8\cdot800=6 400$ nút, tức khoảng 12 800 ẩn. Điểm ứng suất: $12\cdot800=9 600$.</p>
+<p>T6 có khoảng $2N=1 600$ nút, 3 200 ẩn, 2 400 điểm ứng suất: nhỏ hơn T15 bốn lần về số ẩn. Đây là ước lượng; số chính xác nằm ở cửa sổ thông tin lưới (lưới quanh tường có nhiều nút hơn trung bình).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. T3 và T6 trên cùng lưới</div>
+<p>Bài toán thử của widget: tải băng rộng 5 m, $q=100$ kN/m², trên nền đàn hồi 40 × 20 m ($E=10\,000$ kN/m², $\nu=0{,}3$). Lưới $8\times8$ ô. So lún lớn nhất của T3 và T6 với mốc là T6 lưới $16\times16$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bộ giải trong sách cho: T3 $97{,}0$ mm; T6 $108{,}8$ mm; mốc $108{,}5$ mm.</p>
+<p>T3 thấp hơn mốc 10,6 %, còn T6 chỉ lệch 0,2 %. Với T3 lưới $16\times16$ lún vẫn chỉ đạt $104{,}1$ mm, thấp hơn 4,1 %. T3 lưới $16\times16$ có 289 nút, đúng bằng số nút của T6 lưới $8\times8$ (289 nút) mà vẫn kém xa: đó là lý do không dùng T3.</p>
+<p>Lưu ý đây là đất đàn hồi tuyến tính, chỉ để so loại phần tử. Kết quả PLAXIS của bạn sẽ khác vì có dẻo; nhưng xu hướng T6 chính xác hơn rất nhiều T3 cùng lưới thì giữ nguyên.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chọn loại phần tử</div>
+<p>Bạn đang dò thông số cho hố đào: phải chạy khoảng 30 phương án, mỗi phương án nhiều giai đoạn. Cuối cùng chốt một phương án để nộp. Nên dùng loại phần tử nào ở từng giai đoạn?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><b>Dò thông số</b>: dùng T6 với lưới vừa phải để chạy nhanh, mục đích là so sánh phương án với nhau. Sai số tuyệt đối khá lớn không sao vì cùng một sai số có mặt ở mọi phương án.</p>
+<p><b>Phương án chốt</b>: chuyển sang T15, làm mịn quanh tường và đáy hố (Bài 5), rồi chạy lại. Kiểm tra kết quả thay đổi bao nhiêu so với T6. Nếu chênh lớn, kết quả của các phương án dò chưa đáng tin và cần xem lại lưới.</p>
+<p>Đừng đổi loại phần tử giữa chừng trong cùng một dự án mà không chia lại lưới và tính lại từ đầu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Loại phần tử áp dụng cho <b>cả</b> mô hình, không chọn riêng từng lớp đất. Phần tử tấm và mặt tiếp xúc tự đổi theo loại phần tử của đất.</li><li>T15 tốt hơn trên cùng lưới nhưng không có nghĩa là lưới thô T15 là đủ. Số phần tử vẫn phải đủ quanh tường.</li><li>Thời gian tính chủ yếu tăng ở các giai đoạn dẻo nhiều bước lặp. Thử trước bằng một giai đoạn để ước lượng thời gian của cả dự án.</li><li>Đừng so sánh kết quả của T6 và T15 mà không nói rõ loại phần tử và độ mịn lưới.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>PLAXIS 2D cho chọn loại phần tử đất nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tam giác 3 nút hoặc 6 nút</label>
+<label><input type="radio" name="q1" value="b"> Tứ giác 4 nút hoặc 8 nút</label>
+<label><input type="radio" name="q1" value="c"> Tam giác 6 nút hoặc 15 nút</label>
+<label><input type="radio" name="q1" value="d"> Tam giác 10 nút hoặc 21 nút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai loại nằm trong hộp thoại thiết lập chung.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Một tam giác 15 nút có bao nhiêu điểm ứng suất?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 3</label>
+<label><input type="radio" name="q2" value="b"> 6</label>
+<label><input type="radio" name="q2" value="c"> 12</label>
+<label><input type="radio" name="q2" value="d"> 15</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tam giác 6 nút có 3 điểm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao tam giác 3 nút không được dùng trong PLAXIS?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Nó có quá nhiều nút làm chậm máy</label>
+<label><input type="radio" name="q3" value="b"> Biến dạng không đổi trong phần tử làm mô hình quá cứng</label>
+<label><input type="radio" name="q3" value="c"> Nó không chạy được ở bài toán biến dạng phẳng của đất</label>
+<label><input type="radio" name="q3" value="d"> Nó chỉ dùng được cho đất sét</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem ví dụ 3: lún T3 thấp hơn mốc rất nhiều.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chọn 15 nút cho đất thì phần tử tấm của tường có mấy nút?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> 2 nút</label>
+<label><input type="radio" name="q4" value="b"> 5 nút</label>
+<label><input type="radio" name="q4" value="c"> 3 nút</label>
+<label><input type="radio" name="q4" value="d"> 15 nút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần tử tấm đi theo loại phần tử của đất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cùng số phần tử, so với T6 thì T15 có số ẩn thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Lớn hơn khoảng bốn lần</label>
+<label><input type="radio" name="q5" value="b"> Bằng nhau</label>
+<label><input type="radio" name="q5" value="c"> Lớn hơn khoảng hai lần</label>
+<label><input type="radio" name="q5" value="d"> Nhỏ hơn khoảng hai lần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>T15 khoảng 8N nút, T6 khoảng 2N nút.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="99" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Lưới chữ nhật $5\times4$ ô, mỗi ô hai tam giác. Số nút của T6 trên lưới này là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$V=6\cdot5=30$; $E=5\cdot5+4\cdot6+20=69$; $n=V+E=99$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1800" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mô hình T15 có 150 phần tử. Tổng số điểm ứng suất là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12\cdot150=1800$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.81" data-tol="0.03">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lưới $10\times10$ ô. Tỉ số số nút T15 / số nút T6 bằng bao nhiêu (lấy 2 chữ số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$V=121$, $E=320$, $N=200$; T6: $441$ nút, T15: $121+960+600=1681$ nút; tỉ số $3{,}81$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>PLAXIS 2D chỉ có tam giác 6 nút (bậc 2, 3 điểm ứng suất) và 15 nút (bậc 4, 12 điểm ứng suất).</li><li>Tam giác 3 nút trong sách chỉ để so sánh: biến dạng hằng số làm nó quá cứng.</li><li>Cùng số phần tử, T15 nhiều nút gấp khoảng 4 lần T6, nên chậm hơn và tốn bộ nhớ hơn nhiều.</li><li>Chọn loại phần tử trong cài đặt chung trước khi vẽ kết cấu; tường và mặt tiếp xúc đi theo loại phần tử của đất.</li><li>Dò thông số bằng T6; kiểm tra phương án chốt bằng T15 và lưới mịn quanh tường.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

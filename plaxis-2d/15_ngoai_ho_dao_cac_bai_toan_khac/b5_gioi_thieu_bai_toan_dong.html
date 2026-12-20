@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giới thiệu bài toán động · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch15_tinh.js"></script>
+<script defer src="../assets/widgets/ch15_dong.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch15_dong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 15 · Ngoài hố đào: các bài toán khác · Bài 5</div>
+<h1>Bài 5. Giới thiệu bài toán động <span class="en">(Introduction to dynamic problems)</span></h1>
+<p class="lead">Máy đóng cọc, tàu chạy, động đất: tải thay đổi nhanh làm đất rung. Bài này chỉ giới thiệu, nhằm giúp bạn hiểu ba thứ phải khai báo thêm so với bài toán tĩnh: lưới đủ mịn cho sóng, biên hấp thụ và cản.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích khi nào phải tính động và khi nào tính tĩnh là đủ.</li><li>Tính vận tốc sóng cắt, bước sóng và kích thước phần tử lớn nhất.</li><li>Hiểu vì sao biên cố định làm sai bài toán động và biên hấp thụ sửa được điều đó.</li><li>Tính hệ số Rayleigh α, β từ tỉ số cản và hai tần số.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ném một hòn đá xuống ao: sóng lan ra, chạm bờ rồi dội lại. Đất cũng vậy. Khi búa đóng cọc, rung động lan trong đất tới nhà bên cạnh. Mặt đất thật không có bờ, sóng đi mãi. Nhưng mô hình trên máy tính thì có biên, và nếu bạn giữ nguyên biên như bài toán tĩnh, sóng sẽ dội lại và làm hỏng kết quả.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>Khi nào phải tính động?</h3>
+<p>Bài toán tĩnh bỏ qua lực quán tính. Điều đó đúng khi tải thay đổi chậm so với thời gian sóng chạy qua vùng đang xét. Khi tải lặp lại vài lần mỗi giây trở lên, khối lượng đất tham gia vào cân bằng:</p>
+$$M\,\ddot u + C\,\dot u + K\,u = F(t)$$
+<p>$M$ là khối lượng, $C$ là cản, $K$ là độ cứng. Bài toán tĩnh chỉ còn $K\,u = F$.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Vận tốc sóng và bước sóng</div>
+<p>Với mô đun cắt $G = \dfrac{E}{2(1+\nu)}$, mô đun nén một chiều $E_{oed}$ và khối lượng riêng $\rho = \gamma/g$:</p>$$V_s = \sqrt{\frac{G}{\rho}},\qquad V_p = \sqrt{\frac{E_{oed}}{\rho}},\qquad \lambda = \frac{V_s}{f}$$<p>$V_s$ là vận tốc <b>sóng cắt</b>, $V_p$ là vận tốc <b>sóng nén</b>, $\lambda$ là bước sóng ở tần số $f$.</p>
+</div>
+<p>Đất rung với biến dạng rất nhỏ, nên $G$ ở đây là mô đun ở biến dạng nhỏ, thường lớn gấp vài lần mô đun dùng cho bài toán lún. Cách tốt nhất là lấy từ thí nghiệm đo $V_s$ tại hiện trường.</p>
+<h3>Lưới phải đủ mịn cho sóng</h3>
+<p>Một hình sin cần đủ điểm để vẽ ra được. Quy tắc thường dùng: cạnh phần tử không quá một phần tám bước sóng ngắn nhất.</p>
+$$\Delta x \le \frac{\lambda_{min}}{8} = \frac{V_s}{8 f_{max}}$$
+<p>Bước thời gian cũng phải nhỏ: trong một bước, sóng không nên đi quá một phần tử, $\Delta t \le \Delta x/V_p$.</p>
+<div data-anim="ch15_dong" data-title="Sóng lan, dội ở biên và biên hấp thụ"></div>
+<h3>Biên hấp thụ</h3>
+<p>Biên tĩnh giữ chuyển vị bằng 0, nên sóng tới đó bị dội ngược. <b>Biên hấp thụ</b> (absorbent boundary) đặt các bộ giảm chấn nhớt trên biên, tiêu thụ phần lớn năng lượng sóng đi tới. Sóng tới vuông góc được hấp thụ tốt nhất; sóng tới xiên vẫn dội một phần, nên biên vẫn phải đặt xa vùng quan tâm.</p>
+<h3>Cản Rayleigh</h3>
+<div class="box dinh-ly">
+<div class="box-title">Tỉ số cản theo tần số</div>
+<p>PLAXIS dùng ma trận cản $C = \alpha M + \beta K$. Tỉ số cản ở tần số $f$ là:</p>$$\xi(f) = \frac{\alpha}{4\pi f} + \pi\beta f$$<p>Muốn có cùng tỉ số cản $\xi$ tại hai tần số, đặt $\omega_1 = 2\pi f_1$, $\omega_2 = 2\pi f_2$:</p>$$\alpha = \frac{2\,\xi\,\omega_1\omega_2}{\omega_1+\omega_2},\qquad \beta = \frac{2\,\xi}{\omega_1+\omega_2}$$
+</div>
+<p>Giữa hai tần số này cản nhỏ hơn $\xi$ một chút, ngoài khoảng đó cản tăng nhanh. Vì vậy phải chọn $f_1$, $f_2$ bao lấy dải tần số quan trọng. Lựa chọn thường gặp: $f_1$ là tần số riêng của lớp đất $V_s/(4H)$, $f_2$ là tần số chính của tải.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên PLAXIS: một bài toán rung</div>
+<ol><li>Kiểm tra giấy phép có phần tính động (Dynamics). Phần này không có trong mọi bản cài.</li><li>Dựng mô hình rộng hơn bài toán tĩnh. Nguồn rung đối xứng quanh một trục (đóng cọc) thì dùng Axisymmetry; tàu chạy hoặc động đất thì dùng Plane strain.</li><li>Khai báo tải động và biên hấp thụ: bản 8.6 ở menu <code class="menu">Loads</code> có mục biên hấp thụ chuẩn và biên động đất chuẩn. Bản mới đặt điều kiện biên động trong phần Model conditions của Staged construction.</li><li>Nhập α, β Rayleigh trong bộ vật liệu đất. Chia lưới theo λ/8.</li><li>Giai đoạn Initial rồi các giai đoạn tĩnh (Plastic). Sau đó thêm giai đoạn kiểu <b>Dynamic</b>, nhập khoảng thời gian tính bằng <b>giây</b>, đặt chuyển vị về 0 ở đầu giai đoạn.</li><li>Chọn trước vài nút để vẽ vận tốc theo thời gian trong <code class="menu">Curves</code>: cạnh nguồn, chỗ ngôi nhà và gần biên.</li></ol>
+</div>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch15_dong"  data-title="Kích thước phần tử và cản Rayleigh" data-try="trạng thái đầu là đất ở Ví dụ 1 và 3. Giảm E còn 15 000 kN/m²: phần tử lớn nhất còn bao nhiêu? Đưa f2 từ 10 Hz xuống 5 Hz: cản ở tần số cao hơn f2 thay đổi thế nào?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kích thước phần tử</div>
+<p>Đất $E = 60\,000$ kN/m² (mô đun ở biến dạng nhỏ), $\nu = 0{,}3$, $\gamma = 18$ kN/m³, tần số lớn nhất cần mô phỏng $10$ Hz. Tính $V_s$, $\lambda$ và cạnh phần tử lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$G = 60\,000/2{,}6 = 23\,077$ kN/m²; $\rho = 18/9{,}81 = 1{,}835$ t/m³.</p>
+<p>$V_s = \sqrt{23\,077/1{,}835} = 112{,}1$ m/s; $\lambda = V_s/10 = 11{,}21$ m; $\Delta x \le \lambda/8 = 1{,}40$ m.</p>
+<p>Với mô hình rộng 100 m, đây là lưới rất mịn. Đó là lý do bài toán động chạy lâu hơn nhiều.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bước thời gian</div>
+<p>Với đất ở Ví dụ 1 và $\Delta x = 1{,}40$ m, ước lượng bước thời gian lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E_{oed} = 80\,769$ kN/m², $V_p = \sqrt{80\,769/1{,}835} = 209{,}8$ m/s.</p>
+<p>$\Delta t \le 1{,}40/209{,}8 = 0{,}0067$ s. Mô phỏng 2 giây cần ít nhất 300 bước.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hệ số Rayleigh</div>
+<p>Lớp đất ở Ví dụ 1 dày 12 m, tải có tần số chính 10 Hz. Muốn $\xi = 5\,\%$, tính $\alpha$ và $\beta$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tần số riêng của lớp: $f = V_s/(4H) = 112{,}1/48 = 2{,}34$ Hz. Lấy $f_1 = 2{,}3$ Hz, $f_2 = 10$ Hz.</p>
+<p>$\omega_1 = 14{,}45$, $\omega_2 = 62{,}83$ rad/s.</p>
+<p>$\alpha = 1{,}175$ (1/s), $\beta = 0{,}00129$ (s).</p>
+<p>Kiểm tra ở 5 Hz: $\xi = 1{,}175/(4\pi\cdot5) + \pi\cdot0{,}00129\cdot5 = 3{,}9\,\%$, nhỏ hơn 5 % như dự đoán. Ở 20 Hz cản đã lên $8{,}6\,\%$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Rung tắt dần theo khoảng cách</div>
+<p>Đóng cọc gây vận tốc rung 8 mm/s ở cách cọc 5 m. Ước lượng vận tốc tại nhà cách cọc 20 m, coi sóng truyền dọc mặt đất: $v_2 = v_1\sqrt{r_1/r_2}\;e^{-a(r_2-r_1)}$ với $a = 0{,}03$ 1/m (giả thiết).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phần lan tỏa: $8\sqrt{5/20} = 4{,}0$ mm/s. Phần cản của đất: $e^{-0{,}03\cdot15} = 0{,}638$.</p>
+<p>$v_2 = 2{,}55$ mm/s. Dùng số này để kiểm tra bậc độ lớn của đường vận tốc mà PLAXIS vẽ ở vị trí nhà, rồi so với giới hạn của tiêu chuẩn áp dụng cho công trình.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Thời gian của giai đoạn động tính bằng <b>giây</b>, còn giai đoạn cố kết tính bằng ngày. Nhầm đơn vị là lỗi rất hay gặp.</li><li>Dùng mô đun của bài toán lún cho bài toán rung làm $V_s$ quá nhỏ và kết quả sai cả về tần số lẫn biên độ.</li><li>Mohr–Coulomb gần như không có cản khi đất còn đàn hồi, nên phải thêm cản Rayleigh. HSsmall có cản trễ sẵn, khi đó chỉ cần Rayleigh nhỏ.</li><li>Biên hấp thụ không hoàn hảo. Hãy chạy thêm một mô hình rộng hơn; kết quả ở vùng quan tâm không đổi thì biên đã đủ xa.</li><li>Cát rời bão hòa khi động đất có thể <b>hóa lỏng</b>. Mohr–Coulomb và Hardening Soil không mô tả được hiện tượng này, cần mô hình chuyên dụng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Biên hấp thụ dùng để làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Giữ cho biên không chuyển vị khi tải động tác dụng</label>
+<label><input type="radio" name="q1" value="b"> Hút nước thừa ra khỏi mô hình khi đất bị rung</label>
+<label><input type="radio" name="q1" value="c"> Tăng tốc độ tính bằng cách bỏ bớt phần tử ở biên</label>
+<label><input type="radio" name="q1" value="d"> Giảm sóng dội ngược từ biên vào mô hình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nghĩ tới sóng nước dội ở bờ ao.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thời gian của giai đoạn Dynamic trong PLAXIS nhập theo đơn vị nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Ngày</label>
+<label><input type="radio" name="q2" value="b"> Giờ</label>
+<label><input type="radio" name="q2" value="c"> Phút</label>
+<label><input type="radio" name="q2" value="d"> Giây</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giai đoạn cố kết mới dùng ngày.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.88" data-tol="0.03">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đất có $V_s = 180$ m/s, tần số lớn nhất 12 Hz. Tính cạnh phần tử lớn nhất theo quy tắc $\lambda/8$ (m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lambda = 180/12 = 15$ m, $\Delta x = 15/8 = 1{,}88$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.05">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Lớp đất dày $H = 15$ m có $V_s = 180$ m/s. Tính tần số riêng $V_s/(4H)$ (Hz).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$180/60 = 3$ Hz.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Giảm độ cứng đất đi 4 lần thì kích thước phần tử cần thiết thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Nhỏ đi 4 lần, vì Vs tỉ lệ thuận với mô đun G</label>
+<label><input type="radio" name="q5" value="b"> Nhỏ đi 2 lần, vì Vs tỉ lệ với căn bậc hai của G</label>
+<label><input type="radio" name="q5" value="c"> Lớn lên 2 lần, vì đất mềm có sóng dài hơn</label>
+<label><input type="radio" name="q5" value="d"> Không đổi, vì lưới chỉ phụ thuộc tần số của tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vs = √(G/ρ).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="56.1" data-tol="0.8">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đất $E = 15\,000$ kN/m², $\nu = 0{,}3$, $\gamma = 18$ kN/m³. Tính $V_s$ (m/s), lấy $g = 9{,}81$ m/s².</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$G = 15\,000/2{,}6 = 5\,769$ kN/m², $V_s = \sqrt{5\,769/1{,}835} = 56{,}1$ m/s, bằng một nửa giá trị ở Ví dụ 1.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8.6" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cho $\alpha = 1{,}175$ 1/s, $\beta = 0{,}00129$ s. Tính tỉ số cản (%) ở $20$ Hz.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\xi = 1{,}175/(80\pi) + 20\pi\cdot0{,}00129 = 8{,}6\,\%$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đường vận tốc tại vị trí nhà có một đợt rung thứ hai sau khi tải đã dừng. Nguyên nhân nên kiểm tra trước?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Sóng dội từ biên mô hình về</label>
+<label><input type="radio" name="q8" value="b"> Đất nhà bị hóa lỏng sau khi tải dừng</label>
+<label><input type="radio" name="q8" value="c"> Tỉ số cản Rayleigh được nhập quá lớn</label>
+<label><input type="radio" name="q8" value="d"> Lưới phần tử được chia mịn hơn cần thiết</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thử dời biên ra xa, đợt rung thứ hai đến muộn hơn thì đúng là sóng dội.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tải nhanh thì phải xét quán tính và cản: Mü + Cu̇ + Ku = F(t).</li><li>Vs = √(G/ρ), λ = Vs/f; cạnh phần tử không quá λ/8, bước thời gian không quá Δx/Vp.</li><li>Biên tĩnh làm sóng dội; dùng biên hấp thụ và vẫn đặt biên đủ xa.</li><li>Rayleigh: α = 2ξω1ω2/(ω1 + ω2), β = 2ξ/(ω1 + ω2); chọn hai tần số bao lấy dải quan trọng.</li><li>Dùng mô đun ở biến dạng nhỏ, thời gian tính bằng giây; hóa lỏng cần mô hình riêng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

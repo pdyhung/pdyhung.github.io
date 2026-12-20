@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khai báo các giai đoạn đào và chống · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch10_dong_thoi_gian.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch10_trinh_tu_giai_doan.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Tính toán theo giai đoạn · Bài 2</div>
+<h1>Bài 2. Khai báo các giai đoạn đào và chống <span class="en">(Defining excavation and strutting phases)</span></h1>
+<p class="lead">Hố đào là một chuỗi việc: đào, chống, đào tiếp. PLAXIS tính từng việc nối tiếp nhau, và trạng thái cuối của việc trước là trạng thái đầu của việc sau. Sai thứ tự là sai chuyển vị.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Khai báo được một giai đoạn bằng cách bật hoặc tắt cụm đất, tường, thanh chống, tải, nước.</li><li>Giải thích vì sao đào sâu hơn tầng chống 0,5 m rồi mới lắp chống.</li><li>Hiểu thanh chống mới bật chưa chịu lực, và hậu quả của việc bật sai giai đoạn.</li><li>Đọc bảng các giai đoạn của đồ án 1: đào tới đâu, mấy tầng chống, chuyển vị bao nhiêu.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đồ án 1 có bốn tầng chống và hố sâu 13 m. Một bạn khai báo cả bốn tầng chống ngay từ giai đoạn đào tới đáy, vì "cuối cùng thì cũng có đủ bốn tầng". Chuyển vị tường tính ra chỉ 12,2 mm, đẹp hơn hẳn. Có nên mừng không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Một giai đoạn là một thay đổi</h3>
+<p>Mỗi giai đoạn (<b>phase</b> <span class="en">(phase)</span>) bắt đầu từ trạng thái cuối của một giai đoạn trước (ô <i>Start from phase</i>) rồi thực hiện một nhóm thay đổi. Việc nào cũng quy về bật hoặc tắt một đối tượng đã vẽ sẵn:</p>
+<table>
+<tr><th>Việc thi công</th><th>Thao tác trong giai đoạn</th></tr>
+<tr><td>Thi công tường vây</td><td>Bật tấm (plate) và mặt tiếp xúc (interface) của tường</td></tr>
+<tr><td>Đào đất</td><td>Tắt (deactivate) cụm đất cần đào</td></tr>
+<tr><td>Lắp thanh chống</td><td>Bật neo (anchor) hoặc tấm chống tương ứng</td></tr>
+<tr><td>Đặt tải thi công</td><td>Bật tải (load) trên mặt đất</td></tr>
+<tr><td>Hạ nước ngầm</td><td>Đổi mực nước hoặc cột nước trong hố (Chương 9)</td></tr>
+<tr><td>Tháo chống, đổ sàn</td><td>Tắt chống, bật tấm sàn</td></tr>
+</table>
+<p>Vì thế mọi đối tượng, kể cả những thứ chỉ xuất hiện ở giai đoạn sau (tầng chống 4), phải được vẽ từ đầu và <b>tắt</b> trong Initial phase. Đối tượng chưa vẽ thì không bật được.</p>
+
+<h3>2.2. Trình tự đào và chống</h3>
+<div data-anim="ch10_trinh_tu_giai_doan" data-title="Mười giai đoạn của đồ án 1"></div>
+<p>Quy tắc thông thường: <b>đào sâu hơn tầng chống 0,5 m</b> rồi mới lắp chống, để thợ có chỗ làm việc. Đồ án 1 làm đúng như vậy: chống tại −1; −4,5; −7,5; −10,5 m, đào tới −1,5; −5; −8; −11; −13 m. Với $n = 4$ tầng chống, số giai đoạn là $2n + 2 = 10$: một giai đoạn thi công tường, $n+1$ giai đoạn đào và $n$ giai đoạn lắp chống.</p>
+<p>Điểm tinh tế nhất: <b>thanh chống mới bật chưa chịu lực</b>. Lực trong thanh chỉ sinh ra từ chuyển vị tường <i>sau</i> thời điểm lắp, cộng thêm lực kích trước nếu có. Chuyển vị đã xảy ra trước đó (công xôn ở giai đoạn đào đầu) được giữ nguyên, thanh chống không kéo tường về. Công trường cũng như vậy.</p>
+<h3>2.3. Nước và đặt lại chuyển vị</h3>
+<p>Giai đoạn đào đi kèm hạ nước. Thực tế thường hạ thấp hơn đáy hố 0,5–1 m để đáy khô; bộ giải Winkler trong sách lấy mực nước trong hố ngang đáy hố. Giai đoạn đầu tiên sau Initial phase thường chọn <i>Reset displacements to zero</i>: chuyển vị do trọng lượng bản thân đất đã xảy ra từ lâu, chỉ chuyển vị do thi công mới đáng quan tâm.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thêm một giai đoạn (8.6)</div>
+<ol><li>Trong Calculations, chọn giai đoạn cuối rồi bấm <b>Next</b> (thêm giai đoạn). Ô <b>Start from phase</b> là giai đoạn ngay trước.</li><li>Calculation type: Plastic. Loading input: Staged construction.</li><li>Bấm <b>Define</b> để vào Input ở chế độ khai báo giai đoạn. Bấm vào cụm đất cần đào và tắt nó.</li><li>Với giai đoạn lắp chống, bật neo của tầng đó. Với giai đoạn hạ nước, chỉnh mực nước hoặc cột nước trong hố.</li><li>Bấm <b>Update</b> để về Calculations. Lặp lại cho đến giai đoạn cuối, rồi bấm <b>Calculate</b>.</li></ol>
+</div>
+<p>Kết quả mười giai đoạn của đồ án 1 trên bộ giải Winkler trong sách (tường dày 0,8 m):</p>
+<table>
+<tr><th>Gđ</th><th>Việc</th><th>Đáy hố (m)</th><th>Số chống</th><th>w lớn nhất (mm)</th><th>M căng phía hố (kNm/m)</th></tr>
+<tr><td>1</td><td>Thi công tường, đặt tải 20 kN/m²</td><td>0,0</td><td>0</td><td>0,0</td><td>0</td></tr>
+<tr><td>2</td><td>Hạ nước và đào tới −1,5 m</td><td>1,5</td><td>0</td><td>5,1</td><td>1</td></tr>
+<tr><td>3</td><td>Lắp tầng chống 1 tại −1 m</td><td>1,5</td><td>1</td><td>5,1</td><td>1</td></tr>
+<tr><td>4</td><td>Hạ nước và đào tới −5 m</td><td>5,0</td><td>1</td><td>6,6</td><td>145</td></tr>
+<tr><td>5</td><td>Lắp tầng chống 2 tại −4,5 m</td><td>5,0</td><td>2</td><td>6,6</td><td>145</td></tr>
+<tr><td>6</td><td>Hạ nước và đào tới −8 m</td><td>8,0</td><td>2</td><td>10,1</td><td>482</td></tr>
+<tr><td>7</td><td>Lắp tầng chống 3 tại −7,5 m</td><td>8,0</td><td>3</td><td>10,1</td><td>482</td></tr>
+<tr><td>8</td><td>Hạ nước và đào tới −11 m</td><td>11,0</td><td>3</td><td>18,5</td><td>879</td></tr>
+<tr><td>9</td><td>Lắp tầng chống 4 tại −10,5 m</td><td>11,0</td><td>4</td><td>18,5</td><td>879</td></tr>
+<tr><td>10</td><td>Hạ nước và đào tới −13 m</td><td>13,0</td><td>4</td><td>25,5</td><td>1 082</td></tr>
+</table>
+
+<h2>3. Khám phá: bấm từng giai đoạn</h2>
+<div data-widget="ch10_dong_thoi_gian"  data-title="Dòng thời gian các giai đoạn đào" data-try="kéo từng giai đoạn từ 1 đến 10. Đường xanh dương là chuyển vị, xanh lá là mô men. Giai đoạn nào chuyển vị tăng nhiều nhất? Thử đổi bề dày tường."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giai đoạn nào làm tường dịch nhiều nhất?</div>
+<p>Dựa vào bảng, so sánh mức tăng chuyển vị lớn nhất của tường ở mỗi giai đoạn đào.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mức tăng lớn nhất ở giai đoạn 8 (đào từ −8 m xuống −11 m): từ 10,1 mm lên 18,5 mm, tăng 8,3 mm. Lý do: nhịp tự do của tường dưới tầng chống thấp nhất đã dài, còn đất bên trong hố đã bị bỏ nhiều.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vì sao tầng chống mới lắp có lực bằng 0?</div>
+<p>Đọc lực chống tầng 1 ở giai đoạn 3 (lắp chống) và giai đoạn 4 (đào tới −5 m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giai đoạn 3: lực bằng 0 kN/m vì chưa có chuyển vị nào sau khi lắp. Giai đoạn 4: 87 kN/m, sinh ra từ phần tường dịch thêm khi đào. Độ cứng lò xo của thanh chống tầng 1 là $k = EA/(L_s L_{1/2}) = 45 124$ kN/m trên mỗi mét tường, nên lực ≈ $k\,\Delta w$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Giải câu hỏi Khởi động</div>
+<p>So sánh khai báo đúng (lắp chống tuần tự) với khai báo cả bốn tầng chống cùng giai đoạn đào tới −13 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khai báo đúng: chuyển vị lớn nhất 25,5 mm, lực chống lớn nhất 380 kN/m. Khai báo sai: 12,2 mm và 517 kN/m. Chuyển vị nhỏ hơn 2,1 lần là do mô hình coi thanh chống đã có từ trước khi đào, tức tường được chống ngay từ đầu. Công trường không thể đào 13 m rồi mới chống. Kết quả sai theo hướng <b>không an toàn</b>: chuyển vị thiếu, lực chống lệch.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đếm giai đoạn</div>
+<p>Một hố khác có 3 tầng chống, vẫn theo trình tự: tường, (đào, chống) lặp lại, rồi đào tới đáy. Có bao nhiêu giai đoạn?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$2n + 2 = 2\cdot3 + 2 = 8$ giai đoạn: 1 giai đoạn thi công tường, 4 giai đoạn đào, 3 giai đoạn lắp chống.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Bật thanh chống ở giai đoạn đào, thay vì giai đoạn riêng sau khi đào, làm chuyển vị nhỏ đi một cách giả tạo (Ví dụ 3).</li><li>Lực chống tầng 1 ở giai đoạn cuối của bảng là −33 kN/m, tức bị kéo: phần dưới tường phình ra làm đầu tường dịch ngược. Thanh chống thật thường không chịu kéo, nên cần kiểm tra ở Chương 11.</li><li>Quên tắt cụm đất đã đào ở giai đoạn sau: hố vẫn đầy đất, mọi kết quả sau đó vô nghĩa.</li><li>Đừng đào quá sâu trong một giai đoạn: nấc lớn khó hội tụ (Bài 5).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn mô phỏng việc đào đất trong PLAXIS, ta làm gì với cụm đất cần đào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Xóa cụm đất khỏi mô hình</label>
+<label><input type="radio" name="q1" value="b"> Đổi vật liệu của cụm thành nước</label>
+<label><input type="radio" name="q1" value="c"> Tắt (deactivate) cụm đất trong giai đoạn đó</label>
+<label><input type="radio" name="q1" value="d"> Giảm trọng lượng riêng xuống 0 trong Initial phase</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xóa hình học sẽ làm lưới và các giai đoạn sau thay đổi.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Ô Start from phase quyết định điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Giai đoạn nào được hiển thị trong kết quả</label>
+<label><input type="radio" name="q2" value="b"> Giai đoạn nào dùng chung lưới phần tử với giai đoạn này</label>
+<label><input type="radio" name="q2" value="c"> Giai đoạn nào cho trạng thái đầu của giai đoạn này</label>
+<label><input type="radio" name="q2" value="d"> Thứ tự giai đoạn được in trong báo cáo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi giai đoạn tính tiếp từ trạng thái cuối của giai đoạn chỉ định.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12" data-tol="0">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Hố có 5 tầng chống, trình tự đào và chống tuần tự như đồ án 1. Có bao nhiêu giai đoạn (tính cả giai đoạn thi công tường)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2n + 2 = 12$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao thường đào sâu hơn tầng chống khoảng 0,5 m rồi mới lắp?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Để thanh chống chịu lực ngay khi vừa lắp</label>
+<label><input type="radio" name="q4" value="b"> Để lưới phần tử khỏi phải chia lại sau mỗi giai đoạn</label>
+<label><input type="radio" name="q4" value="c"> Để có chỗ thi công lắp thanh chống ở cao độ thiết kế</label>
+<label><input type="radio" name="q4" value="d"> Để tường không chuyển vị trong giai đoạn đó</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đó là yêu cầu thi công, và mô hình nên mô phỏng đúng mức đào ấy.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Thanh chống vừa bật trong giai đoạn lắp chống, chưa kích trước. Lực trong nó ngay sau giai đoạn đó là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Bằng 0 vì chưa có chuyển vị nào xảy ra sau khi lắp</label>
+<label><input type="radio" name="q5" value="b"> Bằng lực đẩy ngang của đất ở cao độ đó</label>
+<label><input type="radio" name="q5" value="c"> Bằng một nửa lực thiết kế của thanh vừa được lắp</label>
+<label><input type="radio" name="q5" value="d"> Đủ để triệt tiêu chuyển vị đã xảy ra trước đó của tường</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lực chống sinh ra từ chuyển vị sau khi lắp.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.3">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Theo bảng, chuyển vị lớn nhất của tường tăng từ giai đoạn 8 (đào −11 m) lên giai đoạn 10 (đáy −13 m) bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$25{,}5 - 18{,}5 = 7{,}0$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Chuyển vị tường nhỏ bất thường khi tất cả thanh chống được bật cùng giai đoạn đào tới đáy. Kết luận nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Thanh chống thật sự làm việc tốt hơn mức đã dự kiến ban đầu</label>
+<label><input type="radio" name="q7" value="b"> Lưới phần tử đã đủ mịn nên kết quả rất chính xác</label>
+<label><input type="radio" name="q7" value="c"> Tường coi như được chống sẵn khi đào, kết quả không an toàn</label>
+<label><input type="radio" name="q7" value="d"> Có thể giảm tiết diện thanh chống để tiết kiệm thép</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trình tự thi công quyết định kết quả.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="230" data-tol="3">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Thanh chống có độ cứng lò xo $k = 57 409$ kN/m trên mét tường. Sau khi lắp, tường tại cao độ đó dịch thêm 4 mm. Lực chống tăng thêm bao nhiêu kN/m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$N = k\,\Delta w = 57 409\cdot0{,}004 = 230$ kN/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mỗi giai đoạn bắt đầu từ trạng thái cuối giai đoạn trước và thực hiện một nhóm thay đổi: bật hoặc tắt cụm đất, tường, chống, tải, nước.</li><li>Đào sâu hơn tầng chống 0,5 m rồi lắp chống ở giai đoạn riêng; với n tầng chống có 2n + 2 giai đoạn.</li><li>Thanh chống mới bật chưa chịu lực; nó chỉ nhận lực từ chuyển vị tường sau khi lắp.</li><li>Bật chống sai giai đoạn làm chuyển vị nhỏ giả tạo: lỗi không an toàn, khó phát hiện nếu không đối chiếu trình tự thi công.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

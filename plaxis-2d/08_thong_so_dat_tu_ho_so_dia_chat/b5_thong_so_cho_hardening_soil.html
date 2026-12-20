@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thông số cho Hardening Soil · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch08_hs_quy_doi.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_hs_quy_ve_pref.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thông số đất từ hồ sơ địa chất · Bài 5</div>
+<h1>Bài 5. Thông số cho Hardening Soil <span class="en">(Hardening Soil parameters)</span></h1>
+<p class="lead">Hardening Soil có ba mô đun tham chiếu và một áp lực chuẩn. Bài này cho cách đổi một mô đun đo ở ứng suất bất kỳ về pref và đặt đúng ba mô đun cạnh nhau.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích ba mô đun E50, Eoed, Eur của Hardening Soil và vì sao phải khai báo ở pref.</li><li>Quy mô đun đo ở ứng suất σ′ bất kỳ về pref = 100 kN/m² bằng công thức có c′, φ′, m.</li><li>Chọn m, Eur/E50, νur, Rf và K0nc hợp lý.</li><li>Kiểm tra lại mô đun tại ứng suất thực của lớp đất so với số liệu ban đầu.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Phiếu thí nghiệm cho $E_{50} = 25\,000$ kN/m² đo ở áp lực buồng 53,5 kN/m². Hardening Soil lại có ô $E_{50}^{ref}$ "tại 100 kN/m²". Nhập 25 000 vào ô đó thì lớp đất ở độ sâu 10 m sẽ cứng hơn hay mềm hơn số đo? Bạn sẽ biết sau khi hiểu cách PLAXIS đổi mô đun theo ứng suất.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Ba mô đun và áp lực chuẩn</h3>
+<p>Mô hình <b>Hardening Soil</b> <span class="en">(HS)</span> dùng ba mô đun cho ba tình huống khác nhau, đều tăng theo ứng suất:</p>
+<table>
+<tr><th>Mô đun</th><th>Ý nghĩa</th><th>Thí nghiệm đo</th><th>Mặc định PLAXIS</th></tr>
+<tr><td>$E_{50}^{ref}$</td><td>Độ cứng khi nén ba trục lần đầu (tại 50 % độ bền)</td><td>Nén ba trục CD hoặc CU</td><td>Nhập trực tiếp</td></tr>
+<tr><td>$E_{oed}^{ref}$</td><td>Độ cứng khi nén một trục lần đầu</td><td>Oedometer (Bài 4)</td><td>Bằng $E_{50}^{ref}$</td></tr>
+<tr><td>$E_{ur}^{ref}$</td><td>Độ cứng khi dỡ tải rồi nén lại</td><td>Nhánh dỡ tải của ba trục hoặc oedometer</td><td>Bằng $3E_{50}^{ref}$</td></tr>
+</table>
+<p>Vì sao đất cần mô đun dỡ tải riêng? Dỡ tải (như đào hố) làm đất biến dạng đàn hồi, rất cứng so với nén lần đầu, vì lần đầu đất còn trượt hạt dẻo. Vì vậy $E_{ur} \approx 3$ đến $5$ lần $E_{50}$, và chính nó quyết định đáy hố trồi bao nhiêu khi đào.</p>
+<h3>2.2. Mô đun phụ thuộc ứng suất</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Quy về áp lực chuẩn</div>
+<p>Mỗi mô đun là một mô đun tham chiếu nhân hệ số ứng suất. Với $p^{ref} = 100$ kN/m² (có thể đổi) và số mũ $m$:</p>
+$$E = E^{ref}\left(\dfrac{c'\cos\varphi' + \sigma'\sin\varphi'}{c'\cos\varphi' + p^{ref}\sin\varphi'}\right)^{m}$$
+<p>Với $E_{50}$ thì $\sigma' = \sigma'_3$ (áp lực buồng); với $E_{oed}$ thì $\sigma' = \sigma'_1$ (ứng suất đứng của thí nghiệm một trục). $E^{ref}$ là mô đun tại $\sigma' = p^{ref}$.</p>
+</div>
+<p>Đảo lại, mô đun đo được ở $\sigma'$ cho $E^{ref} = E/(\text{hệ số trong ngoặc})^m$. Số mũ $m$ phản ánh độ nhạy với ứng suất: cát khoảng $0{,}5$; sét mềm khoảng $1$; sét cứng khoảng $0{,}7$–$0{,}9$. Cùng một số đo, $m$ chọn khác thì $E^{ref}$ khác nhiều (minh họa dưới).</p>
+<div data-anim="ch08_hs_quy_ve_pref" data-title="Quy mô đun đo về áp lực chuẩn"></div>
+<h3>2.3. Các thông số còn lại</h3>
+<table>
+<tr><th>Thông số</th><th>Giá trị thường dùng</th><th>Ý nghĩa</th></tr>
+<tr><td>$\nu_{ur}$</td><td>0,2</td><td>Hệ số Poisson khi dỡ tải–nén lại</td></tr>
+<tr><td>$p^{ref}$</td><td>100 kN/m²</td><td>Áp lực chuẩn của ba mô đun</td></tr>
+<tr><td>$K_0^{nc}$</td><td>$1 - \sin\varphi'$ (mặc định)</td><td>Hệ số áp lực ngang của đất cố kết thường, dùng ở $E_{oed}$</td></tr>
+<tr><td>$R_f$</td><td>0,9</td><td>Tỉ số độ bền phá hoại trên độ bền tiệm cận của đường hyperbol</td></tr>
+<tr><td>$R_{inter}$</td><td>Lấy từ Chương 4</td><td>Hệ số mặt tiếp xúc (không phải thông số HS)</td></tr>
+</table>
+<p class="muted"><b>Material set (Hardening Soil) – Parameters</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>E50ref</td><td>33 929 kN/m² (lớp 3, từ Ví dụ 1)</td></tr>
+<tr><td>Eoedref</td><td>33 929 kN/m² (mặc định = E50ref)</td></tr>
+<tr><td>Eurref</td><td>101 788 kN/m² (mặc định 3 × E50ref)</td></tr>
+<tr><td>power (m)</td><td>0,5</td></tr>
+<tr><td>c′ ref, φ′</td><td>1 kN/m², 30°</td></tr>
+<tr><td>Advanced: νur, pref, K0nc, Rf</td><td>0,2; 100; 1 − sinφ′ (0,50); 0,9</td></tr>
+</table>
+
+<h2>3. Khám phá: quy mô đun về pref</h2>
+<div data-widget="ch08_hs_quy_doi"  data-title="Quy E đo được về pref" data-try="đổi số mũ m từ 0,5 sang 1: E50,ref thay đổi bao nhiêu phần trăm? Sau đó đổi σ′ lúc đo từ 53,5 lên 100: hệ số quy đổi bằng bao nhiêu?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải câu hỏi Khởi động (cát lớp 3)</div>
+<p>Mô đun $E = 25 000$ kN/m² của lớp 3 được coi là $E_{50}$ đo ở $\sigma'_3 = K_0\sigma'_v$ tại độ sâu giữa lớp ($10$ m, $\sigma'_v = 107$ kN/m², $\varphi' = 30^\circ$, $c' = 1$). Tìm $E_{50}^{ref}$ với $m = 0{,}5$, $p^{ref} = 100$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_0 = 1 - \sin 30^\circ = 0{,}50$, nên $\sigma'_3 = 0{,}50\cdot107 = 53{,}5$ kN/m².</p>
+<p>Hệ số ứng suất $= \left(\dfrac{1\cdot\cos30^\circ + 53{,}5\cdot\sin30^\circ}{1\cdot\cos30^\circ + 100\cdot\sin30^\circ}\right)^{0{,}5} = 0{,}737$.</p>
+<p>$E_{50}^{ref} = 25\,000/0{,}737 = 33\,929$ kN/m². Lớn hơn số đo, vì $p^{ref} = 100$ lớn hơn ứng suất lúc đo (53,5): ở ứng suất cao đất cứng hơn. Nếu nhập thẳng 25 000 vào ô $E_{50}^{ref}$, mô đun ở $53{,}5$ kN/m² chỉ còn $25000\cdot0{,}737 = 18\,421$ kN/m², mềm hơn số đo 26 %. Cũng cho $E_{oed}^{ref} \approx E_{50}^{ref}$ và $E_{ur}^{ref} = 3E_{50}^{ref} = 101\,788$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Sét mềm lớp 2 từ thí nghiệm nén một trục</div>
+<p>Từ Bài 4: $E_{oed} = 3 099$ kN/m² ở khoảng $100$–$200$ (lấy $\sigma'_1 = 150$ kN/m²). Với $c' = 8$, $\varphi' = 20^\circ$, $m = 1$, tìm $E_{oed}^{ref}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hệ số ứng suất $= \dfrac{7{,}52 + 150\cdot0{,}342}{7{,}52 + 100\cdot0{,}342} = 1{,}410$.</p>
+<p>$E_{oed}^{ref} = 3\,099/1{,}410 = 2\,198$ kN/m². Lấy $E_{50}^{ref} \approx E_{oed}^{ref}$ và $E_{ur}^{ref} = 4E_{50}^{ref} = 8\,791$ (sét thường lấy tỉ số 3–5).</p>
+<p>Số này thấp hơn nhiều $E' = 6000$ kN/m² dùng ở Mohr–Coulomb cho cùng lớp, vì $E'$ đã được hiệu chỉnh bằng $\beta$ và $m_k$ (Bài 4) còn $E_{oed}^{ref}$ thì không. Với sét mềm hãy mô phỏng thí nghiệm nén một trục và ba trục bằng chính bộ thông số HS rồi so với số liệu, và chạy thử cả hai mô hình để so chuyển vị tường trước khi chọn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mô đun thay đổi theo ứng suất</div>
+<p>Với $E_{50}^{ref} = 33 929$, $E_{ur}^{ref} = 101 788$, $m = 0{,}5$, $c' = 1$, $\varphi' = 30^\circ$, tính $E_{50}$ và $E_{ur}$ ở $\sigma'_3 = 25$; $100$; $400$ kN/m² (dùng hàm PK.txHS).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma'_3 = 25$: $E_{50} = 17\,392$, $E_{ur} = 52\,177$; $\sigma'_3 = 100$: $E_{50} = 33\,929$, $E_{ur} = 101\,788$; $\sigma'_3 = 400$: $E_{50} = 67\,424$, $E_{ur} = 202\,271$ (kN/m²).</p>
+<p>Ở $100$ kN/m² đúng bằng giá trị tham chiếu. Tăng áp lực buồng 16 lần (25 đến 400) làm mô đun tăng 3,9 lần, gần $16^{0{,}5} = 4$ vì $c'$ nhỏ. Cát ở sâu cứng hơn cát nông cùng loại, điều mà Mohr–Coulomb với $E$ cố định không mô tả được.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Bảng mô đun tham chiếu cho các lớp còn lại</div>
+<p>Quy $E$ của Đồ án 1 (lớp 3, 4, 5) về $p^{ref} = 100$ khi coi $E$ là $E_{50}$ đo ở $\sigma'_3 = K_0\sigma'_v$ tại giữa lớp, với $m$ lần lượt $0{,}5$; $0{,}5$; $0{,}8$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>Lớp</th><th>σ′v giữa lớp</th><th>σ′3</th><th>m</th><th>E (MC)</th><th>E50ref</th><th>Eurref (3×)</th></tr>
+<tr><td>Cát mịn chặt vừa</td><td>107</td><td>54</td><td>0,5</td><td>25 000</td><td>33 929</td><td>101 788</td></tr>
+<tr><td>Cát lẫn sét, chặt vừa</td><td>235</td><td>114</td><td>0,5</td><td>35 000</td><td>32 881</td><td>98 644</td></tr>
+<tr><td>Sét nửa cứng</td><td>420</td><td>249</td><td>0,8</td><td>45 000</td><td>27 049</td><td>81 146</td></tr>
+</table>
+<p>$E_{50}^{ref}$ không nhất thiết lớn hơn $E$ ở mọi lớp: lớp 5 nằm sâu, $\sigma'_3 = 249$ kN/m² cao hơn $p^{ref}$, nên đổi về $p^{ref}$ thì nhỏ đi. Quy tắc: ứng suất lúc đo thấp hơn $p^{ref}$ thì $E^{ref}$ lớn hơn số đo, và ngược lại.</p>
+<p>Đây là bộ số khởi đầu do sách đặt. Với công trình thật, hãy hiệu chỉnh bằng mô phỏng thí nghiệm ba trục trong chương trình, đến khi đường $q$–$\varepsilon_1$ khớp số liệu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Mô đun tại $p^{ref}$ không phải mô đun tại độ sâu của lớp. Hãy tính lại $E_{50}$ tại ứng suất thật để chắc rằng nó khớp số đo ban đầu.</li><li>$m$ nhỏ (0,5) với ứng suất rất nhỏ gần mặt đất cho mô đun nhỏ hơn nhiều $E^{ref}$; lớp san lấp ở nông có thể quá mềm. Đặt $c'$ lớn hơn một chút (thường vài kN/m²) để tránh.</li><li>$E_{ur}^{ref}$ mặc định $3E_{50}^{ref}$. Với đất đáy hố đào, đáng đo thật hoặc lấy 4–5 lần cho sét cứng.</li><li>Đơn vị: tất cả mô đun tham chiếu tính bằng kN/m², không phải MPa.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>pref trong Hardening Soil là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Áp lực nước lỗ rỗng sinh ra tại đáy hố đào</label>
+<label><input type="radio" name="q1" value="b"> Áp lực đất thụ động lớn nhất lên chân tường</label>
+<label><input type="radio" name="q1" value="c"> Áp lực chuẩn 100 kN/m² mà các mô đun tham chiếu ứng với</label>
+<label><input type="radio" name="q1" value="d"> Ứng suất đứng lúc đất đạt phá hoại</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mọi mô đun tham chiếu là giá trị tại pref.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Số mũ m điển hình của cát là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Khoảng 0,05</label>
+<label><input type="radio" name="q2" value="b"> Khoảng 2,0</label>
+<label><input type="radio" name="q2" value="c"> Khoảng 0,5</label>
+<label><input type="radio" name="q2" value="d"> Khoảng 5</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sét mềm gần 1.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Eur là mô đun dùng cho quá trình nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Nén ba trục lần đầu</label>
+<label><input type="radio" name="q3" value="b"> Nén một trục lần đầu</label>
+<label><input type="radio" name="q3" value="c"> Phá hoại dẻo</label>
+<label><input type="radio" name="q3" value="d"> Dỡ tải rồi nén lại</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quá trình dỡ tải có biến dạng đàn hồi, rất cứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao công thức quy đổi cần c′ và φ′?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Vì E tỉ lệ thuận trực tiếp với c′ và φ′</label>
+<label><input type="radio" name="q4" value="b"> Vì pref thay đổi theo từng loại đất</label>
+<label><input type="radio" name="q4" value="c"> Vì hệ số ứng suất có c′cosφ′ + σ′sinφ′</label>
+<label><input type="radio" name="q4" value="d"> Vì số mũ m được suy ra trực tiếp từ φ′</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Với c′ = 0 hệ số rút gọn thành (σ′/pref)^m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Eur,ref thường bằng bao nhiêu lần E50,ref?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Khoảng 3 đến 5 lần</label>
+<label><input type="radio" name="q5" value="b"> Khoảng 0,3 đến 0,5 lần</label>
+<label><input type="radio" name="q5" value="c"> Đúng bằng 1 lần</label>
+<label><input type="radio" name="q5" value="d"> Khoảng 10 đến 20 lần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>PLAXIS mặc định 3 lần.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="25456" data-tol="100">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cát có $c' = 0$, $m = 0{,}5$, đo được $E_{50} = 18\,000$ kN/m² ở $\sigma'_3 = 50$ kN/m². Tính $E_{50}^{ref}$ tại $p^{ref} = 100$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Với $c' = 0$ hệ số là $(50/100)^{0{,}5} = 0{,}7071$; $E_{50}^{ref} = 18000/0{,}7071 = 25\,456$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="42426" data-tol="100">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cát có $c' = 0$, $E_{50}^{ref} = 30\,000$, $m = 0{,}5$. Tính $E_{50}$ ở $\sigma'_3 = 200$ kN/m² (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$E_{50} = 30000\,(200/100)^{0{,}5} = 30000\sqrt2 = 42\,426$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đào hố sâu làm đất đáy hố bị dỡ tải. Mô đun nào quyết định độ trồi đáy hố?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> E50 vì đang tải lần đầu</label>
+<label><input type="radio" name="q8" value="b"> Eoed vì đáy hố nén một trục</label>
+<label><input type="radio" name="q8" value="c"> Eur (dỡ tải và nén lại)</label>
+<label><input type="radio" name="q8" value="d"> Không mô đun nào, chỉ c′ và φ′</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dỡ tải gây biến dạng đàn hồi cứng hơn nén lần đầu.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>HS có ba mô đun tham chiếu E50, Eoed, Eur tại pref = 100 kN/m²; mặc định Eoed = E50, Eur = 3·E50.</li><li>E = Eref·((c′cosφ′ + σ′sinφ′)/(c′cosφ′ + pref·sinφ′))^m; đảo công thức để quy số đo về pref.</li><li>m: cát khoảng 0,5; sét mềm khoảng 1; chọn sai m làm Eref lệch hàng chục phần trăm.</li><li>Eur quyết định trồi đáy hố; νur = 0,2, Rf = 0,9, K0nc = 1 − sinφ′ là mặc định thường dùng.</li><li>Mô đun của Mohr–Coulomb (đã nhân β, mk) và mô đun tham chiếu của HS (chưa nhân) là hai đại lượng khác nhau.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phần tử tiếp xúc và hệ số Rinter · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch04_rinter.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch04_rinter.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Mô hình hóa kết cấu · Bài 5</div>
+<h1>Bài 5. Phần tử tiếp xúc và hệ số Rinter <span class="en">(Interface elements and the Rinter factor)</span></h1>
+<p class="lead">Giữa tường và đất có một lớp mỏng nơi đất trượt trên bê tông. Mặt tiếp xúc cho phép trượt đó, và Rinter quyết định nó "trơn" tới đâu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao tường cần mặt tiếp xúc (Interface) với đất.</li><li>Tính c_i, φ_i và sức chống cắt tối đa của mặt tiếp xúc từ Rinter.</li><li>Biết Rinter cũng làm giảm độ cứng mặt tiếp xúc theo G_i = Rinter²·G.</li><li>Biết cách đặt Interface và kéo dài một đoạn ngắn quá chân tường.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hãy tưởng tượng bàn tay dán vào tường đất và bàn tay áp lên tường bê tông nhẵn. Kéo tay xuống, cái nào trượt dễ hơn? Mặt bê tông nhẵn, trong khi đất dính vào đất. Trong lưới phần tử hữu hạn, nút của tường và nút của đất chung một điểm sẽ <b>dính chặt</b> vào nhau. Muốn đất trượt được trên tường, ta chen vào giữa một mặt tiếp xúc có độ bền thấp hơn đất.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Mặt tiếp xúc (Interface)</div>
+<p><b>Interface</b> <span class="en">(interface element)</span> là phần tử có bề dày bằng không, đặt dọc một hoặc hai bên của kết cấu, cho phép đất trượt và hở so với kết cấu. Ứng suất cắt tối đa mà nó chịu được theo tiêu chuẩn Mohr–Coulomb là $\tau_{max} = c_i + \sigma'_n\tan\varphi_i$, với $c_i$, $\varphi_i$ lấy từ đất nhân với $R_{inter}$.</p>
+</div>
+$$c_i = R_{inter}\,c,\qquad \tan\varphi_i = R_{inter}\,\tan\varphi,\qquad G_i = R_{inter}^2\,G$$
+<p>Chú ý cả $c$ lẫn $\tan\varphi$ đều được nhân, chứ không phải góc $\varphi$. Vì vậy $\varphi_i = \arctan(R_{inter}\tan\varphi)$, không phải $R_{inter}\varphi$; giá trị này hơi lớn hơn phép nhân trên góc (ví dụ $R_{inter} = 0{,}67$, $\varphi = 30^{\circ}$ cho $21{,}1^{\circ}$ so với $20{,}1^{\circ}$).</p>
+<div data-anim="ch04_rinter" data-title="Đường bao sức chống cắt của đất và của mặt tiếp xúc"></div>
+<p>Giá trị Rinter thường gặp (chỉ là gợi ý ban đầu; số liệu thí nghiệm cắt trực tiếp hoặc hồ sơ dự án quyết định): tiếp xúc cát với bê tông khoảng 0,7–1,0; sét với bê tông khoảng 0,5–0,8; thép với đất khoảng 0,5–0,7. Đồ án 1 dùng 0,6 đến 0,8.</p>
+<h3>Kéo dài mặt tiếp xúc quá chân tường</h3>
+<p>Tại mũi tường, đất phải "bẻ góc" quanh một điểm nên ứng suất có thể dao động mạnh. Cách xử lý quen thuộc là kéo Interface dài thêm một đoạn ngắn (khoảng nửa đến một mét, tối thiểu một phần tử) xuống dưới chân tường, để đất quanh mũi tường được tách ra mềm mại. Đoạn kéo dài chỉ để làm mượt ứng suất chứ không phải để tạo thêm ma sát.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đặt Interface trong PLAXIS 8.6</div>
+<ol><li>Chọn <code class="menu">Geometry ▸ Interface</code> <span class="muted">(bản mới: <i>Structures › Create interface</i>)</span> rồi bấm dọc theo tường, ở phía đất cần cho trượt. Làm cả hai phía nếu cần; kéo thêm một đoạn ngắn xuống dưới chân tường.</li><li>Trong hộp thoại vật liệu đất, mở thẻ <i>Interfaces</i>, đặt <i>Strength = Manual</i> và nhập <b>Rinter</b>.</li><li>Nhập mỗi lớp đất một giá trị Rinter riêng nếu số liệu có sự khác biệt (Đồ án 1: 0,6 đến 0,8).</li><li>Tính thử và kiểm tra bằng cách xem mặt tiếp xúc có điểm chảy dẻo (plastic points) ở đâu; mặt tiếp xúc chảy dẻo nghĩa là đất đang trượt trên tường.</li></ol>
+</div>
+<p class="muted"><b>Soil properties, thẻ Interfaces, lớp Sét dẻo mềm</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Strength</td><td>Manual</td></tr>
+<tr><td>Rinter</td><td>0,60</td></tr>
+</table>
+
+<h2>3. Khám phá: bao sức chống cắt của mặt tiếp xúc</h2>
+<div data-widget="ch04_rinter"  data-title="Rinter: sức chống cắt của mặt tiếp xúc so với đất" data-try="trạng thái đầu là lớp Sét dẻo mềm, Rinter = 0,6, σ′n = 50 kN/m². Đổi sang lớp cát và để ý khi c nhỏ thì hai đường gần như xuất phát từ gốc. Thử Rinter = 1."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Sét dẻo mềm của Đồ án 1</div>
+<p>Lớp Sét dẻo mềm: $c = 8$ kN/m², $\varphi = 20^{\circ}$, $R_{inter} = 0{,}6$. Tính $c_i$, $\varphi_i$, và $\tau_{max}$ của đất và của mặt tiếp xúc tại $\sigma'_n = 50$ kN/m².</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$c_i = 0{,}6\cdot8 = 4{,}8$ kN/m².</p><p>$\tan\varphi_i = 0{,}6\cdot\tan20^{\circ} = 0{,}2184$, $\varphi_i = 12{,}3^{\circ}$.</p><p>$\tau_{\text{đất}} = 8 + 50\cdot0{,}3640 = 26{,}2$ kN/m²; $\tau_i = 4{,}8 + 50\cdot0{,}2184 = 15{,}7$ kN/m², bằng 60 % của đất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Cát mịn chặt vừa</div>
+<p>Lớp Cát mịn chặt vừa: $c = 1$, $\varphi = 30^{\circ}$, $R_{inter} = 0{,}8$. Tại $\sigma'_n = 100$ kN/m², tỉ số $\tau_i/\tau_{\text{đất}}$ là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\tau_{\text{đất}} = 58{,}7$, $\tau_i = 0{,}8 + 100\cdot0{,}4619 = 47{,}0$ kN/m², tỉ số $0{,}800$, đúng bằng $R_{inter}$. Đó là hệ quả của việc nhân cả $c$ lẫn $\tan\varphi$ với $R_{inter}$: ở mọi ứng suất pháp, với cả đất rời lẫn đất dính, đường bao sức chống cắt của mặt tiếp xúc chỉ là đường bao của đất co lại theo tỉ lệ $R_{inter}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Độ cứng mặt tiếp xúc</div>
+<p>Lớp Sét dẻo mềm có $E = 6\,000$ kN/m², $\nu = 0{,}35$. Tính $G$ và $G_i$ với $R_{inter} = 0{,}6$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$G = E/(2(1+\nu)) = 2\,222$ kN/m². $G_i = R_{inter}^2 G = 0{,}36\cdot2\,222 = 800$ kN/m².</p><p>Độ cứng mặt tiếp xúc giảm theo bình phương Rinter, nhanh hơn độ bền: Rinter = 0,6 chỉ còn 36 % độ cứng cắt của đất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Góc ma sát tường–cát</div>
+<p>Cát $\varphi = 30^{\circ}$, $c = 0$, $R_{inter} = 0{,}67$. Tính $\varphi_i$ và so với $\tfrac23\varphi$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\tan\varphi_i = 0{,}67\cdot\tan30^{\circ} = 0{,}3868$, $\varphi_i = 21{,}1^{\circ}$. Giá trị này gần với quy tắc kinh nghiệm góc ma sát tường $\delta \approx \tfrac23\varphi = 20^{\circ}$. Hệ số $R_{inter} = 2/3$ nhân với $\tan\varphi$ cho kết quả khá sát với lối nghĩ cũ.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không đặt Interface thì tường "dính" vào đất: ma sát tường–đất quá lớn, tường bị giữ chặt và chuyển vị đứng sai.</li><li>$R_{inter} = 1$ (hoặc Rigid) nghĩa là không giảm bền, không phải "không ma sát". Muốn mặt trơn hơn đất thì $R_{inter} < 1$.</li><li>Nhập $R_{inter}$ nhỏ hơn thực tế làm mặt tiếp xúc yếu, tường bị trượt đất; nhập lớn làm tường bám chặt. Nên thử hai giá trị chặn trên và chặn dưới.</li><li>Đừng quên cả Interface của Geogrid (bầu neo) cũng dùng Rinter.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Rinter nhân với những đại lượng nào của đất để được độ bền mặt tiếp xúc?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> c và tanφ</label>
+<label><input type="radio" name="q1" value="b"> Chỉ góc φ tính bằng độ</label>
+<label><input type="radio" name="q1" value="c"> Chỉ mô đun E</label>
+<label><input type="radio" name="q1" value="d"> Trọng lượng riêng γ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>c_i = Rinter·c và tanφ_i = Rinter·tanφ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Rinter = 1 có nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tường trượt tự do, không ma sát</label>
+<label><input type="radio" name="q2" value="b"> Tường bị giữ cố định không chuyển vị</label>
+<label><input type="radio" name="q2" value="c"> Mặt tiếp xúc có độ bền bằng đất</label>
+<label><input type="radio" name="q2" value="d"> Đất mất hết độ bền cắt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ số nhân bằng 1 thì không giảm gì.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="21" data-tol="0.3">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Sét có $c = 30$ kN/m², $R_{inter} = 0{,}7$. Tính $c_i$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$c_i = 0{,}7\cdot30 = 21{,}0$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao dùng Rinter nhỏ hơn 1 cho bê tông áp sát đất sét?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Mặt bê tông nhẵn, sét sát tường bị xáo trộn nên yếu hơn</label>
+<label><input type="radio" name="q4" value="b"> Vì bê tông mềm hơn nhiều so với đất sét xung quanh</label>
+<label><input type="radio" name="q4" value="c"> Để tăng độ cứng chống uốn và độ cứng dọc trục của tường</label>
+<label><input type="radio" name="q4" value="d"> Để tăng trọng lượng bản thân của tường lên đất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đó là hiện tượng thực tế ở mặt tiếp xúc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Rinter giảm từ 1 xuống 0,5 thì độ cứng cắt của mặt tiếp xúc G_i thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Còn 50 % vì tỉ lệ tuyến tính</label>
+<label><input type="radio" name="q5" value="b"> Không đổi, chỉ độ bền đổi</label>
+<label><input type="radio" name="q5" value="c"> Còn 25 % vì G_i = Rinter²·G</label>
+<label><input type="radio" name="q5" value="d"> Tăng lên 200 %</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bình phương của 0,5.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao nên kéo dài Interface một đoạn ngắn quá chân tường?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Để tránh dao động ứng suất ở góc chân tường</label>
+<label><input type="radio" name="q6" value="b"> Để tăng chiều sâu ngàm thực tế của tường vây</label>
+<label><input type="radio" name="q6" value="c"> Để thêm ma sát và lực dính giữa tường và đất</label>
+<label><input type="radio" name="q6" value="d"> Để giảm số phần tử lưới quanh chân tường</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất không thể bẻ góc nhọn quanh mũi tường.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20.4" data-tol="0.3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cát $\varphi = 28^{\circ}$, $c = 0$, $R_{inter} = 0{,}7$. Tính $\varphi_i$ (độ).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tan\varphi_i = 0{,}7\tan28^{\circ} = 0{,}3722$, $\varphi_i = 20{,}4^{\circ}$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="21.2" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đất $c = 5$ kN/m², $\varphi = 25^{\circ}$, $R_{inter} = 0{,}5$. Tính $\tau_{max}$ của mặt tiếp xúc tại $\sigma'_n = 80$ kN/m² (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tau_i = 0{,}5\cdot5 + 80\cdot0{,}5\tan25^{\circ} = 21{,}2$ kN/m².</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Interface cho phép đất trượt trên tường; không có nó, nút tường và nút đất dính chặt.</li><li>c_i = Rinter·c, tanφ_i = Rinter·tanφ, G_i = Rinter²·G.</li><li>Rinter = 1 nghĩa là bằng đất; Rinter < 1 là mặt trơn hơn đất, thường 0,5–0,8 cho đất với bê tông.</li><li>Kéo dài Interface một đoạn ngắn quá chân tường để tránh dao động ứng suất.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

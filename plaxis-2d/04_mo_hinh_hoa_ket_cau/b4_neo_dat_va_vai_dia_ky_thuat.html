@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neo đất và vải địa kỹ thuật · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch04_neo_dat.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch04_neo_dat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Mô hình hóa kết cấu · Bài 4</div>
+<h1>Bài 4. Neo đất và vải địa kỹ thuật <span class="en">(Ground anchors and geosynthetics)</span></h1>
+<p class="lead">Neo đất kéo tường về phía đất, vải địa kỹ thuật giữ đất bằng lực kéo. Cả hai chỉ chịu kéo, và cả hai được mô hình hóa bằng độ cứng dọc trục EA.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Kể được ba phần của neo dự ứng lực và vai trò của từng phần.</li><li>Tính EA của bó cáp, độ cứng của đoạn tự do và giãn dài khi kích.</li><li>Mô hình hóa neo bằng anchor (đoạn tự do) và Geogrid (bầu neo), quy đổi về lực trên mỗi mét tường.</li><li>Tính độ cứng J của vải hoặc lưới địa kỹ thuật từ thí nghiệm kéo.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hố đào rộng không tiện đặt thanh chống ngang dài 40 m cản lối thi công. Thay vào đó, người ta khoan xiên xuống đất ổn định, đặt cáp thép, bơm vữa ở đầu cáp rồi kéo căng và khóa lại. Cáp kéo tường về phía đất, thay cho thanh chống đẩy từ phía hố. Mô hình hóa nó thế nào, khi phần khó nhất là phần cáp nằm ẩn trong đất?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ba phần của neo đất</div>
+<ul><li><b>Đầu neo</b> <span class="en">(anchor head)</span>: tựa vào tường, nơi kích kéo và khóa cáp.</li><li><b>Đoạn tự do</b> <span class="en">(free length)</span> $L_f$: cáp không dính vào đất, đàn hồi tự do. Độ cứng của neo chủ yếu do đoạn này.</li><li><b>Bầu neo</b> <span class="en">(fixed length, grout body)</span> $L_b$: vữa bao cáp, truyền lực vào đất bằng ma sát thành bầu; nằm ngoài mặt trượt giả định của đất sau tường.</li></ul>
+</div>
+<p>Đoạn tự do giãn dài như lò xo: $\Delta = P\,L_f/EA$, nên độ cứng $k = EA/L_f$. EA của bó cáp là tổng diện tích thép nhân mô đun: $EA = E_{ps}\cdot n\cdot A_{ps}$, trong đó mỗi tao cáp 15,2 mm có $A_{ps} = 140$ mm² và $E_{ps} \approx 1{,}95\cdot10^{8}$ kN/m².</p>
+<div data-anim="ch04_neo_dat" data-title="Neo đất: đầu neo, đoạn tự do, bầu neo"></div>
+<h3>Hai cách mô hình hóa</h3>
+<table>
+<tr><th>Cách</th><th>Mô hình</th><th>Ưu điểm</th><th>Hạn chế</th></tr>
+<tr><td>Đơn giản</td><td>Fixed-end anchor với $L_{eq} = L_f$</td><td>Nhanh, đủ cho độ cứng và lực</td><td>Không thấy bầu neo tương tác với đất</td></tr>
+<tr><td>Sát thực</td><td>Node-to-node anchor cho đoạn tự do + Geogrid cho bầu neo</td><td>Có mặt tiếp xúc nên thấy lực truyền vào đất</td><td>Cần EA quy về mét và Rinter cho bầu neo</td></tr>
+</table>
+<p>Quy về mét: một neo chỉ xuất hiện cứ mỗi $L_s$ mét tường, nên lực trên mỗi mét tường là $P/L_s$ và thành phần ngang là $P\cos\alpha/L_s$. Geogrid là phần tử tính <b>trên mỗi mét</b> theo phương ngoài mặt phẳng, nên EA của bầu neo phải chia cho $L_s$. Anchor thì nhập EA một neo và Lspacing, như Bài 3.</p>
+<h3>Vải và lưới địa kỹ thuật</h3>
+<p><b>Geogrid</b> <span class="en">(geogrid)</span> trong PLAXIS chỉ chịu <b>kéo</b>, không chịu nén. Độ cứng kéo lấy từ thí nghiệm kéo: $J = T/\varepsilon$ ($T$ là lực kéo trên mỗi mét bề rộng tại biến dạng $\varepsilon$ cho trước). Nhà sản xuất thường ghi $J$ tại $\varepsilon = 2\%$ hoặc $5\%$; đó là giá trị cát tuyến, đủ dùng khi biến dạng của vải nhỏ.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Neo đất trong PLAXIS 8.6</div>
+<ol><li>Vẽ đoạn tự do bằng <code class="menu">Geometry ▸ Node-to-node anchor</code> <span class="muted">(bản mới: <i>Structures › Create node-to-node anchor</i>)</span>, từ đầu neo tới đầu bầu neo (đúng góc nghiêng).</li><li>Vẽ bầu neo bằng <code class="menu">Geometry ▸ Geogrid</code> <span class="muted">(bản mới: <i>Structures › Create geogrid</i>)</span> nối tiếp, cùng đường.</li><li>Bộ vật liệu Anchors: EA một neo, Lspacing = Ls. Bộ vật liệu Geogrids: EA = EA bầu neo / Ls.</li><li>Gán Interface cho Geogrid để bầu neo truyền lực vào đất (Bài 5). Kích hoạt neo và đặt lực kích ở giai đoạn lắp neo.</li></ol>
+</div>
+<p class="muted"><b>Anchor và Geogrid cho neo 4 tao cáp</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Anchor: EA</td><td>109 200 kN</td></tr>
+<tr><td>Anchor: Lspacing</td><td>2,5 m</td></tr>
+<tr><td>Geogrid: EA</td><td>141 372 kN/m</td></tr>
+<tr><td>Lực kích P₀</td><td>600 kN mỗi neo</td></tr>
+</table>
+
+<h2>3. Khám phá: neo và vải</h2>
+<div data-widget="ch04_neo_dat"  data-title="Neo đất dự ứng lực và vải địa kỹ thuật" data-try="trạng thái đầu là neo 4 tao, Lf = 12 m, P0 = 600 kN, α = 15°, Ls = 2,5 m. Tăng Lf lên 24 m: độ cứng giảm một nửa còn giãn dài tăng gấp đôi. Đổi T = 12 kN/m tại ε = 2 % của vải và đọc J."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. EA và độ cứng đoạn tự do</div>
+<p>Neo $4$ tao cáp, mỗi tao $140$ mm², $E_{ps} = 1{,}95\cdot10^{8}$ kN/m², $L_f = 12$ m. Tính EA và $k$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EA = 1{,}95\cdot10^{8}\cdot4\cdot140\cdot10^{-6} = 109\,200$ kN.</p><p>$k = EA/L_f = 109\,200/12 = 9\,100$ kN/m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giãn dài khi kích</div>
+<p>Kích $P_0 = 600$ kN. Cáp giãn dài bao nhiêu? Nếu tường chuyển vị thêm $20$ mm vào hố theo phương neo, lực neo tăng thêm bao nhiêu (neo nghiêng $15^{\circ}$)?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\Delta = P_0 L_f/EA = 600\cdot12/109\,200 = 0{,}0659$ m $= 65{,}9$ mm. Người thi công phải kéo dư khoảng chừng đó.</p><p>Tường dịch vào hố làm đầu neo xa khỏi bầu neo, cáp giãn thêm khoảng $20\cdot\cos15^{\circ} = 19{,}3$ mm, nên $\Delta P = k\cdot0{,}02\cos\alpha = 176$ kN. Neo ngắn tự do sẽ nhạy hơn nhiều với chuyển vị tường.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lực trên mỗi mét tường</div>
+<p>Neo cách nhau $L_s = 2{,}5$ m dọc tường. Lực kích $600$ kN, góc nghiêng $15^{\circ}$. Thành phần ngang trên mỗi mét tường?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F_h = P_0\cos\alpha/L_s = 600\cdot0{,}9659/2{,}5 = 231{,}8$ kN/m. Đây là con số để so với áp lực đất ngang trên mỗi mét tường.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. EA của bầu neo trong Geogrid</div>
+<p>Bầu neo vữa đường kính $0{,}15$ m, $E_{\text{vữa}} = 2\cdot10^{7}$ kN/m², neo cách nhau $2{,}5$ m. EA nhập vào Geogrid?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EA_{neo} = 2\cdot10^{7}\cdot\pi\cdot0{,}15^2/4 = 353\,429$ kN. Chia cho $L_s$: $EA_{geogrid} = 141\,372$ kN/m.</p><p>Bầu neo rất cứng so với đoạn tự do ($3{,}2$ lần), nên gần như toàn bộ giãn dài của neo nằm ở đoạn tự do.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Độ cứng của vải</div>
+<p>Thí nghiệm kéo một loại lưới địa kỹ thuật: $T = 12$ kN/m tại $\varepsilon = 2\%$, và $T = 28$ kN/m tại $\varepsilon = 5\%$. Tính $J$ ở hai mức biến dạng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$J_{2\%} = 12/0{,}02 = 600$ kN/m; $J_{5\%} = 28/0{,}05 = 560$ kN/m.</p><p>$J$ giảm khi biến dạng tăng, vì đường lực–biến dạng cong về phía biến dạng. Chọn $J$ ở mức biến dạng sát với biến dạng dự kiến của vải trong mô hình.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Neo và vải <b>chỉ chịu kéo</b>. Nếu kết quả cho lực nén trong neo, có lỗi mô hình (neo đặt sai phía, giai đoạn lắp sai).</li><li>Sức chịu kéo nhổ của bầu neo (khả năng huy động ma sát thành bầu) là số liệu từ thí nghiệm nhổ neo; đừng mong mô hình tự cho ra nếu Rinter của bầu neo chưa hiệu chỉnh.</li><li>EA của Geogrid tính theo mét, của anchor tính theo một neo. Lẫn hai quy ước làm độ cứng sai $L_s$ lần.</li><li>Vải địa kỹ thuật lâu dài có thể bị suy giảm (creep, hư hại thi công): hệ số giảm độ bền do nhà thiết kế quyết định.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phần nào của neo đất truyền lực vào đất xung quanh?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Bầu neo</label>
+<label><input type="radio" name="q1" value="b"> Đoạn tự do</label>
+<label><input type="radio" name="q1" value="c"> Đầu neo</label>
+<label><input type="radio" name="q1" value="d"> Tấm đệm đầu neo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần vữa dính chặt với đất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phần tử Geogrid trong PLAXIS chịu được loại lực nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Kéo và nén như nhau</label>
+<label><input type="radio" name="q2" value="b"> Chỉ lực kéo</label>
+<label><input type="radio" name="q2" value="c"> Chỉ lực nén</label>
+<label><input type="radio" name="q2" value="d"> Chỉ lực cắt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vải và lưới không chịu nén.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="81900" data-tol="800">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Neo $3$ tao cáp, mỗi tao $140$ mm², $E = 1{,}95\cdot10^{8}$ kN/m². Tính EA (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$EA = 1{,}95\cdot10^{8}\cdot3\cdot140\cdot10^{-6} = 81\,900$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều dài tự do Lf tăng gấp đôi thì độ cứng EA/Lf của neo thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tăng gấp đôi</label>
+<label><input type="radio" name="q4" value="b"> Không đổi</label>
+<label><input type="radio" name="q4" value="c"> Tăng bốn lần</label>
+<label><input type="radio" name="q4" value="d"> Giảm một nửa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cáp dài hơn thì mềm hơn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao EA của Geogrid mô phỏng bầu neo phải chia cho khoảng cách neo Ls?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Để giảm lực kích dự ứng lực khi căng cáp neo</label>
+<label><input type="radio" name="q5" value="b"> Geogrid tính trên mỗi mét, còn bầu neo chỉ có mỗi Ls mét</label>
+<label><input type="radio" name="q5" value="c"> Vì vữa của bầu neo yếu hơn nhiều so với thép cáp</label>
+<label><input type="radio" name="q5" value="d"> Vì PLAXIS tự nhân thêm hệ số an toàn cho neo đất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phết đều một neo lên Ls mét tường.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Neo nghiêng α dưới phương ngang. Thành phần nào của lực neo cản chuyển vị ngang của tường?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> P·sinα</label>
+<label><input type="radio" name="q6" value="b"> P</label>
+<label><input type="radio" name="q6" value="c"> P·cosα</label>
+<label><input type="radio" name="q6" value="d"> P/cosα</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chiếu lực neo lên phương ngang.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="500" data-tol="5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Thí nghiệm kéo vải cho $T = 20$ kN/m tại $\varepsilon = 4\%$. Tính $J$ (kN/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$J = T/\varepsilon = 20/0{,}04 = 500$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="234.9" data-tol="2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lực kích $500$ kN, góc nghiêng $20^{\circ}$, neo cách nhau $2{,}0$ m. Thành phần ngang trên mỗi mét tường (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$500\cos20^{\circ}/2 = 234{,}9$ kN/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Neo đất gồm đầu neo, đoạn tự do (quyết định độ cứng EA/Lf) và bầu neo (truyền lực vào đất).</li><li>Đoạn tự do dùng anchor, bầu neo dùng Geogrid với EA chia cho Ls; lực ngang trên mét tường là P·cosα/Ls.</li><li>Neo và vải địa kỹ thuật chỉ chịu kéo; lực nén là dấu hiệu sai mô hình.</li><li>Vải: J = T/ε lấy ở mức biến dạng sát với biến dạng dự kiến.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

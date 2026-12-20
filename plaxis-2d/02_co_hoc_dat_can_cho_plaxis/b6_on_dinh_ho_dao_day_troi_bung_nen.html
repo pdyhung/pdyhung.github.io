@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ổn định hố đào: đẩy trồi, bùng nền, xói ngầm · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch02_day_troi.js"></script>
+<script defer src="../assets/widgets/ch02_bung_nen.js"></script>
+<script defer src="../assets/widgets/ch02_xoi_ngam.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch02_day_troi_ho_dao.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Cơ học đất cần cho PLAXIS · Bài 6</div>
+<h1>Bài 6. Ổn định hố đào: đẩy trồi, bùng nền, xói ngầm <span class="en">(Excavation stability: basal heave, uplift and piping)</span></h1>
+<p class="lead">Một hố đào có thể hỏng mà tường vẫn nguyên: đáy bị đẩy trồi lên, bị nước có áp đội bùng, hoặc cát bị dòng thấm cuốn đi. Ba kiểm tra bằng tay này nhanh, và là thước đo để tin hay nghi kết quả PLAXIS.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính hệ số an toàn chống đẩy trồi theo Terzaghi ($N_c = 5{,}7$) và Bjerrum–Eide.</li><li>Kiểm tra bùng nền do nước có áp bằng so sánh trọng lượng đất với áp lực nước.</li><li>Tính gradien tới hạn $i_c = \gamma'/\gamma_w$ và hệ số an toàn xói ngầm.</li><li>Biết dùng kiểm tra tay để đối chiếu kết quả PLAXIS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đào hố sâu bên cạnh sông, bạn chống tường rất chắc. Một đêm mưa, đáy hố phồng lên như bánh bao, nước đục phun ra từng chỗ. Tường không gãy; đất dưới đáy hố đã mất cân bằng theo ba cách khác nhau. Mỗi cách có một phép kiểm tra đơn giản: so tải đè xuống với sức chống đỡ.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>A. Đẩy trồi (basal heave) trong sét yếu</h3>
+<p>Đất hai bên hố đè lên nền đáy hố như một móng băng ngược. Nếu sét dưới đáy yếu, nó bị ép chảy vào hố và đáy trồi lên. <b>Đẩy trồi</b> <span class="en">(basal heave)</span> là kiểm tra theo ứng suất tổng với $s_u$.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Terzaghi</div>
+<p>Xét hố rộng $B$, sâu $H$, sét yếu $s_u$ tới độ sâu $T$ dưới đáy hố, tải mặt $q$. Cột đất rộng $B' = \min(B/\sqrt2,\ T)$ sát tường vừa đè xuống ($\gamma H + q$) vừa được lực cắt $s_u H$ dọc mặt thẳng đứng giữ lại, còn đất dưới đáy chịu như móng với $N_c = 5{,}7$:</p>
+$$F = \frac{5{,}7\,s_u}{\gamma H + q - s_u H/B'}$$
+</div>
+<p>Bjerrum và Eide tính lại bằng sức chịu tải của móng sâu, hệ số $N_c$ phụ thuộc hình dạng hố. Dạng thường dùng:</p>
+$$F = \frac{N_c\, s_u}{\gamma H + q},\qquad N_c = 5\left(1 + 0{,}2\frac{H}{B}\right)\left(1 + 0{,}2\frac{B}{L}\right),\ \ \frac{H}{B} \le 2{,}5$$
+<p>Hố dài ($B/L = 0$) thì $N_c \le 7{,}5$; hố vuông $N_c \le 9$. Các phương pháp khác nhau vì giả thiết mặt trượt khác nhau, nên khi cần thận trọng hãy lấy giá trị nhỏ nhất. Mức $F$ yêu cầu tùy tiêu chuẩn và chủ đầu tư; $1{,}2$ đến $1{,}5$ là khoảng thường gặp.</p>
+<div data-anim="ch02_day_troi_ho_dao" data-title="Đất hai bên đè lên đáy hố mềm và đẩy trồi"></div>
+<h3>B. Bùng nền do nước có áp (uplift)</h3>
+<p>Nếu dưới đáy hố có lớp sét ít thấm nằm trên tầng chứa nước có áp, đào làm lớp sét mỏng đi. Khi áp lực nước đội từ dưới lớn hơn trọng lượng đất phía trên, đáy bị nâng lên. Kiểm tra cân bằng thẳng đứng trên mỗi mét vuông:</p>
+$$F = \frac{W}{U} = \frac{\sum \gamma_{sat}\,h}{\gamma_w\,h_w}$$
+<p>$W$ là trọng lượng đất từ đáy hố tới đỉnh tầng chứa nước, $U$ là áp lực nước ở đỉnh tầng đó. Cách khắc phục chủ yếu là hạ cột áp bằng giếng giảm áp.</p>
+<h3>C. Xói ngầm (piping)</h3>
+<p>Nước thấm từ ngoài vào hố qua chân tường rồi trồi lên ở đáy hố. Gradien thủy lực ra ở đáy là lớn nhất, sát tường. Khi nó đạt gradien tới hạn, ứng suất hữu hiệu bằng 0 (Bài 1):</p>
+$$i_c = \frac{\gamma'}{\gamma_w},\qquad F = \frac{i_c}{i_{ra}}$$
+<p>Cát mịn có $\gamma' = 9{,}5$ kN/m³ cho $i_c = 0{,}95$. Gradien trung bình dọc đường thấm $\Delta h/L_{\text{thấm}}$ luôn nhỏ hơn gradien ra thực tế sát tường, vì dòng thấm tập trung ở đó. Sách dùng bộ giải sai phân hai chiều để lấy $i_{ra}$.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đối chiếu công thức tay với PLAXIS</div>
+<ol><li>Với kiểm tra đẩy trồi bằng phần tử hữu hiệu, đặt <code class="menu">Calculation type: Phi/c reduction</code> <span class="muted">(bản mới: <i>Phase &gt; Safety</i>)</span> sau giai đoạn đào cuối cùng. Với sét ở kiểu Undrained (B), <code class="menu">Msf</code> nhận được là hệ số an toàn theo $s_u$.</li><li>Mở Output, xem <code class="menu">Deformations ▸ Incremental displacements</code> ở bước cuối: đáy hố trồi và nêm đất sau tường đi xuống là dấu hiệu cơ cấu đẩy trồi.</li><li>Với nước: xem <code class="menu">Stresses ▸ Pore pressures</code> ngay dưới đáy hố rồi so với $\gamma_w h_w$; xem gradien qua hiệu cột áp giữa hai điểm sát nhau.</li><li>So $\Sigma Msf$ với $F$ tính tay. Hai số khác nhau cỡ 10–30 % là bình thường; khác hẳn cần xem lại mô hình.</li></ol>
+</div>
+
+<h2>3. Khám phá: ba kiểm tra</h2>
+<div data-widget="ch02_day_troi"  data-title="Đẩy trồi: Terzaghi và Bjerrum–Eide" data-try="trạng thái đầu là hố Đồ án 3 (H = 4,5 m, B = 24 m, s_u = 18). Đổi s_u thành 25 và xem F; đổi T thành 20 để thấy B′ không còn bị T giới hạn."></div>
+<div data-widget="ch02_bung_nen"  data-title="Bùng nền do nước có áp (địa tầng Đồ án 2)" data-try="nâng mực nước áp lực từ −3 m lên −1 m (hay trên mặt đất) và theo dõi F so với yêu cầu 1,2; đọc cột áp cao nhất cho phép."></div>
+<div data-widget="ch02_xoi_ngam"  data-title="Xói ngầm quanh chân tường (Đồ án 1)" data-try="rút ngắn tường từ 30 xuống 20 m và xem gradien ra tăng. Đưa đáy lớp thấm T lên 31 m (sát chân tường): đường thấm bị bóp nghẹt."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đẩy trồi theo Terzaghi, Đồ án 3</div>
+<p>Hố Đồ án 3 sâu $H = 4,5$ m, rộng $B = 24$ m, bùn sét $s_u = 18$ kN/m², $q = 10$ kN/m², mực nước −1 m. Tính $F$ theo Terzaghi trong hai trường hợp: sét yếu rất dày ($B' = B/\sqrt2$) và sét yếu chỉ còn $T = 3{,}5$ m dưới đáy hố.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cột đất tới đáy hố: $\gamma H = 71{,}75$ kN/m² (đã tách theo mực nước), cộng $q$ được $81{,}75$.</p>
+<p>(a) $B' = 24/\sqrt2 = 16{,}97$ m: $F = 5{,}7\cdot18/(81{,}75 - 18\cdot4{,}5/16{,}97) = 1{,}33$.</p>
+<p>(b) $B' = \min(16{,}97;\,3{,}5) = 3{,}5$ m: $F = 102{,}6/(81{,}75 - 23{,}14) = 1{,}75$.</p>
+<p>Lớp sét yếu mỏng giúp ổn định (mặt trượt bị lớp cứng bên dưới chặn). Giả thiết sét yếu rất dày cho kết quả an toàn hơn về mặt thận trọng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bjerrum–Eide, cùng hố</div>
+<p>Với hố ở Ví dụ 1 ($B/L = 0$), tính $F$ theo Bjerrum–Eide và $s_u$ tối thiểu để $F = 1{,}3$. Rồi chọn số dùng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$H/B = 0{,}188$; $N_c = 5(1 + 0{,}2\cdot0{,}188) = 5{,}19$.</p>
+$$F = \frac{5{,}19\cdot18}{81{,}75} = 1{,}14.$$
+<p>Để $F = 1{,}3$ cần $s_u = 1{,}3\cdot81{,}75/5{,}19 = 20{,}5$ kN/m².</p>
+<p>Ba kết quả: 1,33; 1,75; 1,14. Bjerrum–Eide thấp nhất và là con số cần giữ nếu bùn sét thật sự dày; nó dưới 1,3 nên phải làm gì đó: tăng $s_u$ (gia cố đáy), giảm $q$, hoặc đào theo từng đoạn nhỏ. Đây là điều bạn sẽ thấy lại khi chạy Phi/c reduction ở Chương 10.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bùng nền do nước có áp, địa tầng Đồ án 2</div>
+<p>Hố Đồ án 2 đào tới $H = 8,5$ m. Tầng cát mịn chặt có áp nằm dưới lớp á sét, đỉnh ở −24 m. Mực nước áp lực ở −3 m. Tính $F$. Nếu mực nước áp lực dâng lên +1 m (trên mặt đất) thì sao? Mực áp lực cao nhất để $F = 1{,}2$?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trọng lượng đất từ −8,5 đến −24 m (đất bão hòa): $W = 302{,}45$ kN/m².</p>
+<p>(a) $U = 10\cdot(24 - 3) = 210$ kN/m², $F = 302{,}45/210 = 1{,}44$.</p>
+<p>(b) $U = 10\cdot(24 + 1) = 250$, $F = 1{,}21$: thấp hơn 1,2.</p>
+<p>(c) $F = 1{,}2$ khi $U = W/1{,}2 = 252{,}0$, tức mực áp lực ở độ sâu $24 - 25{,}20 = -1{,}20$ m. Nếu đo được cột áp cao hơn mức này thì phải hạ áp bằng giếng giảm áp trước khi đào sâu.</p>
+<p>Địa tầng Đồ án 2 được dùng ở đây chỉ để minh họa phép tính; tầng cát có áp dưới á sét là giả định của ví dụ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Xói ngầm quanh tường Đồ án 1</div>
+<p>Hố Đồ án 1 ($B = 32$ m, $H = 13$ m, tường $L = 30$ m, mực nước ngoài −3 m, hạ nước trong hố tới đáy, lớp thấm tới −32 m) đào trong cát mịn $\gamma_{sat} = 19,5$. Tính $i_c$, gradien trung bình, gradien ra và $F$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$i_c = (19{,}5 - 10)/10 = 0{,}95$.</p>
+<p>Chênh cột nước $\Delta h = 13 - 3 = 10$ m; đường thấm đi xuống 27 m ngoài tường rồi lên 17 m trong hố, dài $44$ m: $i_{tb} = 10/44 = 0{,}227$.</p>
+<p>Bộ giải sai phân trong sách cho gradien ra sát tường $i_{ra} = 0{,}287$, gấp 1,26 lần $i_{tb}$. Vậy $F = 0{,}95/0{,}287 = 3{,}3$: dự trữ lớn. Lưu lượng vào hố khoảng 8,3 m³/ngày trên mỗi mét dài hố.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Tường ngắn hơn</div>
+<p>Cũng hố Đồ án 1 nhưng tường chỉ dài 20 m (chân tường −20 m, tức 17 m dưới mực nước ngoài). Gradien ra và $F$ thay đổi thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đường thấm ngắn lại: $\Delta h/L_{\text{thấm}} = 10/(2\cdot17-10) = 0{,}417$. Bộ giải cho $i_{ra} = 0{,}624$ (trước đó 0{,}287 với tường 30 m), và $F = 1{,}52$.</p>
+<p>Rút ngắn tường làm gradien ra tăng gần 2,2 lần và $F$ giảm xuống còn xấp xỉ 1,5: ngàm tường sâu là biện pháp rẻ nhất chống xói ngầm.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Các công thức đẩy trồi dùng ứng suất tổng với $s_u$; không trộn $c'$, $\varphi'$ vào.</li><li>Khi kiểm tra bùng nền, dùng $\gamma_{sat}$ của đất ở trên tầng nước, nhưng chỉ tính phần đất còn lại sau đào.</li><li>Gradien tới hạn là mốc về ứng suất hữu hiệu bằng 0. Xói ngầm có thể bắt đầu trước đó ở từng điểm yếu, nên cần dự trữ lớn (thường $F \ge 2$ trở lên).</li><li>Hệ số an toàn yêu cầu do tiêu chuẩn và thiết kế quy định. Sách chỉ nêu bậc thông thường để so sánh.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Giá trị Nc của Terzaghi trong kiểm tra đẩy trồi là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 3,14</label>
+<label><input type="radio" name="q1" value="b"> 7,5</label>
+<label><input type="radio" name="q1" value="c"> 5,7</label>
+<label><input type="radio" name="q1" value="d"> 9,0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nc = 5,7 cho móng băng trong sét φ = 0.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Gradien thủy lực tới hạn của đất rời là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> γsat/γw</label>
+<label><input type="radio" name="q2" value="b"> γw/γ′</label>
+<label><input type="radio" name="q2" value="c"> (γsat − γ′)/γsat</label>
+<label><input type="radio" name="q2" value="d"> γ′/γw</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ứng suất hữu hiệu bằng 0 khi i = γ′/γw.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.95" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Cát $\gamma_{sat} = 19{,}5$ kN/m³. Tính $i_c$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$i_c = 9{,}5/10 = 0{,}95$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao đáy hố trong bùn sét dễ trồi hơn khi đào nông nhưng rộng?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Vì sét ít thấm nên nước trong lỗ rỗng không thoát được</label>
+<label><input type="radio" name="q4" value="b"> Sức chống cắt dọc mặt đứng giữ cột đất bên cạnh ít đi</label>
+<label><input type="radio" name="q4" value="c"> Vì hệ số Nc giảm nhiều khi hố đào rộng ra</label>
+<label><input type="radio" name="q4" value="d"> Vì mực nước ngầm ở hố rộng thường nằm thấp hơn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Số hạng su·H/B′ nhỏ khi B′ lớn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.31" data-tol="0.03">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Hố $H = 5$ m, $B = 20$ m rất dài, $\gamma H + q = 100$ kN/m², $s_u = 25$ kN/m². Tính $F$ theo Bjerrum–Eide (dạng trong bài).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$N_c = 5(1 + 0{,}05) = 5{,}25$; $F = 5{,}25\cdot25/100 = 1{,}31$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn tăng hệ số an toàn chống bùng nền do nước có áp, giải pháp trực tiếp nhất là gì?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Hạ cột áp của tầng chứa nước bằng giếng giảm áp</label>
+<label><input type="radio" name="q6" value="b"> Tăng mô đun đàn hồi và bề dày của tường vây</label>
+<label><input type="radio" name="q6" value="c"> Đào nhanh hơn để rút ngắn thời gian hở đáy</label>
+<label><input type="radio" name="q6" value="d"> Tăng số tầng chống ngang và giảm khoảng cách chống</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>U giảm thì F = W/U tăng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.5" data-tol="0.03">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Từ đáy hố đến đỉnh tầng nước có áp có $W = 300$ kN/m²; đỉnh tầng ở −22 m, mực áp lực ở −2 m. Tính $F = W/U$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$U = 10\cdot20 = 200$, $F = 300/200 = 1{,}5$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.5" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cát $i_c = 0{,}95$ và gradien ra sát tường tính được $0{,}38$. Hệ số an toàn xói ngầm là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$F = 0{,}95/0{,}38 = 2{,}5$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đẩy trồi: $F = 5{,}7\,s_u/(\gamma H + q - s_uH/B')$ (Terzaghi) và $F = N_cs_u/(\gamma H + q)$ (Bjerrum–Eide); lấy giá trị bất lợi.</li><li>Bùng nền: $F = W/U$; khắc phục bằng hạ cột áp.</li><li>Xói ngầm: $F = i_c/i_{ra}$ với $i_c = \gamma'/\gamma_w$; gradien ra nhạy với hình học đường thấm.</li><li>Công thức tay là mốc đối chiếu; PLAXIS (Phi/c reduction, Output) cho cơ cấu và hệ số an toàn đầy đủ hơn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

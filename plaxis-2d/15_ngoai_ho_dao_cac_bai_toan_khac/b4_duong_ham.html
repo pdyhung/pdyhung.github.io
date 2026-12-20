@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đường hầm · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch15_tinh.js"></script>
+<script defer src="../assets/widgets/ch15_mang_lun.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch15_duong_ham.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 15 · Ngoài hố đào: các bài toán khác · Bài 4</div>
+<h1>Bài 4. Đường hầm <span class="en">(Tunnels)</span></h1>
+<p class="lead">Đào hầm luôn lấy đi nhiều đất hơn thể tích vỏ hầm một chút. Phần chênh đó truyền lên mặt đất thành một máng lún. Bài này cho bạn cách tính tay máng lún và cách khai báo nó trong PLAXIS.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích mất thể tích là gì và vì sao nó gây lún mặt đất.</li><li>Tính được lún lớn nhất, điểm uốn và lún tại một vị trí theo đường cong Gauss.</li><li>Phân biệt hai cách mô phỏng: hệ số thu hẹp (contraction) và giảm ứng suất (phương pháp β).</li><li>Biết giới hạn của mô hình phẳng và cách đối chiếu kết quả PLAXIS với tính tay.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một máy đào hầm đường kính 6 m đi qua ở độ sâu 15 m, ngay bên dưới một dãy nhà. Không ai lấy đất trên mặt đất, vậy mà đường nhựa vẫn lún vài centimet. Đất đã đi đâu? Nó chảy vào khe hở nhỏ giữa đất và vỏ hầm. Hai câu hỏi của người thiết kế: lún lớn nhất bao nhiêu, và nhà cách tim hầm 10 m lún bao nhiêu?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Mất thể tích (volume loss)</div>
+<p>Gọi $A = \pi D^2/4$ là diện tích mặt cắt hầm. Thể tích đất đào thừa trên mỗi mét dài hầm, chia cho $A$, là <b>mất thể tích</b> $V_L$:</p>$$V_L = \frac{\Delta V}{A}$$<p>Nguyên nhân: đất chảy vào gương đào, khe hở quanh khiên, vỏ hầm biến dạng, đất cố kết về sau. $V_L$ phụ thuộc loại đất, loại máy và tay nghề. Với máy đào kín vận hành tốt, người ta thường gặp cỡ 0,5 % đến 2 %; hãy lấy số đo của công trình tương tự nếu có.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Máng lún Gauss</div>
+<p>Khi đất không đổi thể tích (sét chưa thoát nước), thể tích máng lún bằng đúng phần đất mất đi. Số đo thực tế cho thấy máng có dạng hình chuông:</p>$$S(x) = S_{max}\,e^{-x^2/(2i^2)},\qquad S_{max} = \frac{V_L\,A}{i\sqrt{2\pi}},\qquad i = K\,z_0$$<p>$x$ là khoảng cách ngang tới tim hầm, $z_0$ là độ sâu tâm hầm, $i$ là khoảng cách tới <b>điểm uốn</b>, nơi máng dốc nhất. $K$ thường lấy cỡ 0,4 đến 0,5 cho sét và 0,25 đến 0,35 cho cát.</p>
+</div>
+<p>Đọc công thức theo ba ý. Tăng $V_L$ gấp đôi thì lún tăng gấp đôi. Hầm càng sâu thì máng càng rộng và càng nông. Cát có $K$ nhỏ nên máng hẹp, lún tập trung hơn.</p>
+<div data-anim="ch15_duong_ham" data-title="Từ khe hở quanh vỏ hầm đến máng lún mặt đất"></div>
+<h3>Nhà cửa chịu ảnh hưởng của độ dốc, không chỉ của lún</h3>
+<p>Một ngôi nhà lún đều 20 mm thường không nứt. Nó nứt khi hai đầu lún khác nhau. Độ dốc lớn nhất của máng nằm tại $x = i$:</p>
+$$\left|\frac{dS}{dx}\right|_{max} = \frac{S_{max}}{i}\,e^{-1/2} \approx 0{,}607\,\frac{S_{max}}{i}$$
+<p>So số này với giới hạn độ xoay đã gặp ở các chương hố đào (1/500 là mức an toàn thường dùng).</p>
+<h3>Hai cách đưa mất thể tích vào PLAXIS</h3>
+<table>
+<tr><th>Cách</th><th>Ý tưởng</th><th>Dùng khi</th></tr>
+<tr><td>Hệ số thu hẹp (contraction)</td><td>Lắp vỏ hầm rồi cho chu vi co lại cho tới khi diện tích giảm đúng phần trăm đã nhập</td><td>Hầm khiên đào, đã biết hoặc giả thiết được mất thể tích</td></tr>
+<tr><td>Giảm ứng suất (phương pháp β)</td><td>Đào đất, chỉ cho giải phóng một phần ứng suất (tỉ lệ β theo kinh nghiệm), rồi mới lắp vỏ hầm</td><td>Hầm đào từng phần với bê tông phun, vỏ lắp sau khi đất đã biến dạng</td></tr>
+</table>
+<p>Cả hai cách đều là mẹo để đưa một bài toán ba chiều vào mặt cắt phẳng. Phần đất trước gương đào đỡ tải theo phương dọc hầm, mà mô hình plane strain không có phương đó. Vì vậy $V_L$ và $\beta$ là <b>số liệu đầu vào dựa trên kinh nghiệm</b>, không phải kết quả mà PLAXIS tự tính ra.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên PLAXIS: hầm khiên đào</div>
+<ol><li>Tạo mô hình plane strain, 15 nút. Biên bên cách tim hầm ít nhất vài lần độ sâu tâm hầm để máng lún không bị cắt cụt; đáy sâu hơn đáy hầm cỡ hai lần đường kính.</li><li>Vẽ hầm bằng công cụ thiết kế hầm: <code class="menu">Geometry ▸ Tunnel</code> <span class="muted">(bản mới: <i>Structures › Create tunnel</i>)</span>. Chọn hầm tròn, nhập bán kính, bật lining và interface.</li><li>Gán vật liệu Plate cho vỏ hầm, vật liệu đất cho từng lớp; làm mịn lưới quanh hầm.</li><li>Giai đoạn Initial: K0 procedure, vỏ hầm và contraction chưa bật.</li><li>Giai đoạn đào (Plastic, Staged construction): tắt các cụm đất trong hầm, đặt các cụm đó thành khô (dry), bật vỏ hầm.</li><li>Giai đoạn thu hẹp: nhập contraction bằng giá trị mất thể tích, ví dụ 1,5 %. Xem lún mặt đất trong Output bằng một mặt cắt ngang sát mặt đất.</li><li>Nếu dùng phương pháp β: giai đoạn đào chưa bật vỏ hầm, đặt giới hạn ΣMstage bằng tỉ lệ ứng suất được giải phóng (đọc định nghĩa β trong hướng dẫn của bản bạn dùng, vì có nơi dùng β, có nơi dùng 1 − β); giai đoạn sau bật vỏ hầm và cho ΣMstage chạy tới 1.</li></ol>
+</div>
+<p class="muted"><b>Plate — vỏ hầm bê tông dày 0,3 m (E = 30 triệu kN/m²)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>EA</td><td>9 000 000 kN/m</td></tr>
+<tr><td>EI</td><td>67 500 kNm²/m</td></tr>
+<tr><td>d (PLAXIS tự tính)</td><td>0,30 m</td></tr>
+<tr><td>w</td><td>7,5 kN/m²</td></tr>
+</table>
+<p>Vỏ hầm lắp ghép có mối nối, nên độ cứng uốn thật nhỏ hơn giá trị EI của vòng liền. Khi có số liệu mối nối, hãy giảm EI theo đó.</p>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch15_mang_lun"  data-title="Máng lún Gauss trên đường hầm" data-try="trạng thái đầu là hầm ở Ví dụ 1. Tăng độ sâu từ 15 m lên 30 m: lún lớn nhất và bề rộng máng đổi thế nào? Đổi K từ 0,5 xuống 0,3: nhà ở x = 10 m có lợi hay có hại?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lún lớn nhất và lún dưới nhà</div>
+<p>Hầm $D = 6$ m, $z_0 = 15$ m trong sét, $K = 0{,}5$, $V_L = 1{,}5\,\%$. Tính $S_{max}$ và lún tại $x = 10$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = \pi\cdot 6^2/4 = 28{,}27$ m², $i = 0{,}5\cdot15 = 7{,}5$ m.</p>
+<p>$S_{max} = \dfrac{0{,}015\cdot28{,}27}{7{,}5\cdot2{,}507} = 0{,}0226$ m $= 22{,}6$ mm.</p>
+<p>$S(10) = 22{,}6\cdot e^{-100/(2\cdot56{,}25)} = 9{,}3$ mm, còn khoảng $41\,\%$ của lún lớn nhất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Nhà có nguy cơ nứt không?</div>
+<p>Với hầm ở Ví dụ 1, tính độ dốc lớn nhất của máng và so với 1/500.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Độ dốc lớn nhất tại $x = i = 7{,}5$ m: $0{,}607\cdot22{,}6/7\,500 = 1{,}82\cdot10^{-3}$, tức khoảng $1/548$.</p>
+<p>Số này nhỏ hơn 1/500 nhưng rất sát. Chỉ cần $V_L$ tăng từ 1,5 % lên 1,64 % là chạm giới hạn. Phải quan trắc nhà và kiểm soát máy đào chặt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cùng hầm nhưng trong cát</div>
+<p>Đổi đất thành cát với $K = 0{,}3$, các số khác giữ nguyên. Tính $i$, $S_{max}$ và lún tại $x = 10$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$i = 0{,}3\cdot15 = 4{,}5$ m; $S_{max} = 37{,}6$ mm, lớn hơn trong sét $1{,}67$ lần.</p>
+<p>$S(10) = 3{,}2$ mm, nhỏ hơn nhiều so với 9,3 mm trong sét. Máng hẹp: nhà ngay trên tim hầm nguy hiểm hơn, nhà ở xa lại an toàn hơn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Bài toán ngược: cho phép mất thể tích bao nhiêu?</div>
+<p>Chủ đường yêu cầu $S_{max} \le 10$ mm cho hầm ở Ví dụ 1. Tính $V_L$ lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$V_L = \dfrac{S_{max}\,i\sqrt{2\pi}}{A} = \dfrac{0{,}01\cdot7{,}5\cdot2{,}507}{28{,}27} = 0{,}66\,\%$.</p>
+<p>Đây là yêu cầu cao cho máy đào. Con số này nên ghi vào hồ sơ mời thầu và được kiểm tra bằng quan trắc lún ngay ở đoạn đào thử.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Hai hầm song song</div>
+<p>Hai hầm giống Ví dụ 1 cách nhau 12 m tim tới tim. Cộng tác dụng hai máng lún: tính lún ở giữa hai hầm và trên tim một hầm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giữa hai hầm, mỗi hầm cách $6$ m: $S = 2\cdot S(6) = 32{,}8$ mm.</p>
+<p>Trên tim một hầm: $S = S(0) + S(12) = 28{,}8$ mm.</p>
+<p>Lún lớn nhất nằm ở <b>giữa</b> hai hầm, vì khoảng cách 12 m nhỏ hơn $2i = 15$ m. Phép cộng này chỉ gần đúng: hầm sau đi qua đất đã bị xáo động nên lún thực tế thường lớn hơn. PLAXIS với hai giai đoạn đào nối tiếp xét được một phần ảnh hưởng này.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Với mô hình đàn hồi hoặc Mohr–Coulomb, máng lún tính bằng phần tử hữu hạn thường <b>rộng và nông hơn</b> đường Gauss, vì đất ở xa thực ra cứng hơn khi biến dạng nhỏ. Hardening Soil small (HSsmall) cho dạng máng gần số đo hơn.</li><li>Contraction là phần trăm <b>diện tích</b>, không phải phần trăm đường kính. Nhập 1,5 nghĩa là diện tích giảm 1,5 %, đường kính chỉ giảm khoảng 0,75 %.</li><li>Quên đặt đất trong hầm thành khô thì nước vẫn còn trong hầm rỗng và nội lực vỏ hầm sai.</li><li>Hầm nông dưới mực nước còn phải kiểm tra <b>đẩy nổi</b>: trọng lượng vỏ và đất phía trên phải thắng lực đẩy của nước.</li><li>Công thức Gauss chỉ cho lún do đào. Lún cố kết của sét sau đó cộng thêm và kéo dài nhiều tháng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mất thể tích VL của hầm là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Thể tích nước thấm vào hầm trong một ngày thi công</label>
+<label><input type="radio" name="q1" value="b"> Tỉ số giữa bề dày vỏ hầm và đường kính hầm</label>
+<label><input type="radio" name="q1" value="c"> Thể tích đất đào thừa chia cho thể tích hầm</label>
+<label><input type="radio" name="q1" value="d"> Phần trăm bê tông hao hụt khi đúc vỏ hầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tính trên mỗi mét dài hầm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Máng lún dốc nhất ở vị trí nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Ngay trên tim hầm, x = 0</label>
+<label><input type="radio" name="q2" value="b"> Tại mép vỏ hầm, x = D/2</label>
+<label><input type="radio" name="q2" value="c"> Tại điểm uốn x = i</label>
+<label><input type="radio" name="q2" value="d"> Tại rìa máng lún, x = 2,5i</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ở x = 0 lún lớn nhất nhưng độ dốc bằng 0.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20.1" data-tol="0.4">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Hầm $D = 8$ m, $z_0 = 20$ m, $K = 0{,}5$, $V_L = 1\,\%$. Tính $S_{max}$ (mm).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A = 50{,}27$ m², $i = 10$ m. $S_{max} = 0{,}01\cdot50{,}27/(10\cdot2{,}507) = 20{,}1$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12.2" data-tol="0.3">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cũng hầm đó, tính lún (mm) tại $x = 10$ m.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$x = i$ nên $S = S_{max}\,e^{-1/2} = 0{,}607\cdot20{,}1 = 12{,}2$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Giữ nguyên VL và D, đào hầm sâu gấp đôi thì máng lún thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Hẹp đi một nửa, lún lớn nhất tăng gấp đôi</label>
+<label><input type="radio" name="q5" value="b"> Rộng gấp đôi, lún lớn nhất còn một nửa</label>
+<label><input type="radio" name="q5" value="c"> Rộng gấp đôi, lún lớn nhất vẫn giữ nguyên</label>
+<label><input type="radio" name="q5" value="d"> Không đổi, vì thể tích đất mất vẫn như cũ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>i = K·z0; diện tích máng không đổi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.03">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Hầm $D = 6$ m, $i = 7{,}5$ m. Muốn $S_{max} = 15$ mm thì $V_L$ bằng bao nhiêu phần trăm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$V_L = 0{,}015\cdot7{,}5\cdot2{,}507/28{,}27 = 1{,}00\,\%$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="810" data-tol="10">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ước lượng lực nén vòng trong vỏ hầm: $N \approx \sigma_v R$ với $\gamma = 18$ kN/m³, $z_0 = 15$ m, $R = 3$ m. Tính $N$ (kN/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sigma_v = 18\cdot15 = 270$ kN/m², $N = 270\cdot3 = 810$ kN/m. Đây là số để đối chiếu bậc độ lớn với lực dọc vỏ hầm trong Output.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Máng lún PLAXIS với Mohr–Coulomb rộng và nông hơn đường Gauss. Nên làm gì trước?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Thử mô hình có độ cứng biến dạng nhỏ như HSsmall</label>
+<label><input type="radio" name="q8" value="b"> Tăng contraction lên gấp đôi cho lún khớp ở tim hầm</label>
+<label><input type="radio" name="q8" value="c"> Thu hẹp biên mô hình sát hầm để máng lún hẹp lại</label>
+<label><input type="radio" name="q8" value="d"> Bỏ kết quả PLAXIS vì đường Gauss luôn luôn chính xác</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất ở xa hầm biến dạng rất nhỏ nên cứng hơn nhiều.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mất thể tích VL là phần đất đào thừa; nó truyền lên mặt đất thành máng lún.</li><li>S(x) = Smax·exp(−x²/2i²), Smax = VL·A/(i√(2π)), i = K·z0; K khoảng 0,5 với sét, khoảng 0,3 với cát.</li><li>Nhà nứt do độ dốc của máng; độ dốc lớn nhất ở x = i, bằng 0,607·Smax/i.</li><li>PLAXIS: contraction cho hầm khiên đào, phương pháp β (giảm ứng suất, ΣMstage theo tỉ lệ giải phóng) cho hầm đào từng phần. Cả hai là số đầu vào.</li><li>Mô hình đơn giản thường cho máng quá rộng; luôn đối chiếu với đường Gauss và số đo.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thông số E50ref, Eoedref, Eurref và số mũ m · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch06_e_ung_suat.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch06_e_theo_ung_suat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Mô hình Hardening Soil · Bài 2</div>
+<h1>Bài 2. Thông số E50ref, Eoedref, Eurref và số mũ m <span class="en">(Parameters E50ref, Eoedref, Eurref and the power m)</span></h1>
+<p class="lead">Bốn con số E50ref, Eoedref, Eurref và m cho phép một lớp đất tự cứng lên khi bị nén sâu hơn. Hiểu chúng biến thành E tại từng điểm ra sao là kỹ năng quan trọng nhất của chương.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết công thức độ cứng phụ thuộc ứng suất và giải thích vai trò của $p_{ref}$.</li><li>Tính $E_{50}$, $E_{oed}$, $E_{ur}$ tại một trạng thái ứng suất cho trước.</li><li>Chọn $m$ theo loại đất và xác định $m$ từ hai thí nghiệm.</li><li>Nhập các thông số Hardening Soil vào bảng vật liệu của PLAXIS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Lớp cát dày 12 m. Điểm ở độ sâu 2 m và điểm ở độ sâu 12 m cùng là cát, nhưng ứng suất hữu hiệu của điểm sâu lớn gấp 6 lần. Nếu độ cứng tăng theo ứng suất, hai điểm này cứng khác nhau bao nhiêu? Và một con số $E$ của Mohr–Coulomb nên đại diện cho điểm nào?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Áp lực tham chiếu $p_{ref}$</div>
+<p><b>Áp lực tham chiếu</b> <span class="en">(reference pressure)</span> $p_{ref}$ là mức ứng suất mà tại đó các mô đun $E^{ref}$ được định nghĩa. Mặc định $p_{ref} = 100$ kN/m² (khoảng 1 at). Nhập $E_{50}^{ref} = 30\,000$ nghĩa là: ở $\sigma_3' = p_{ref}$, độ dốc cát tuyến là $30\,000$ kN/m². Ở ứng suất khác, $E$ khác.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Độ cứng phụ thuộc ứng suất</div>
+<p>Với ứng suất nén dương, $c'$, $\varphi'$ là sức chống cắt của đất:</p>$$E_{50} = E_{50}^{ref}\left(\dfrac{c'\cos\varphi' + \sigma_3'\sin\varphi'}{c'\cos\varphi' + p_{ref}\sin\varphi'}\right)^{m}, \qquad E_{ur} = E_{ur}^{ref}\left(\dfrac{c'\cos\varphi' + \sigma_3'\sin\varphi'}{c'\cos\varphi' + p_{ref}\sin\varphi'}\right)^{m}$$$$E_{oed} = E_{oed}^{ref}\left(\dfrac{c'\cos\varphi' + \sigma_1'\sin\varphi'}{c'\cos\varphi' + p_{ref}\sin\varphi'}\right)^{m}, \qquad K_0^{nc} = 1 - \sin\varphi'$$<p>$E_{50}$ và $E_{ur}$ theo ứng suất <b>nhỏ</b> $\sigma_3'$; $E_{oed}$ theo ứng suất <b>đứng</b> $\sigma_1'$ của thí nghiệm nén một chiều. Có tài liệu viết $\sigma_3'/K_0^{nc}$ thay cho $\sigma_1'$: khi nén một chiều hai cách viết là một.</p>
+</div>
+<p>Vì sao lại là quan hệ lũy thừa? Thí nghiệm cho thấy độ cứng của vật liệu rời tăng nhanh theo áp lực hông nhưng chậm dần, và một hàm mũ $(\sigma/p_{ref})^m$ với $0 \le m \le 1$ bắt được xu hướng đó chỉ bằng một con số. Số hạng $c'\cos\varphi'$ có mặt để đất dính vẫn có độ cứng khi $\sigma = 0$; với $c' = 0$ độ cứng ở mặt đất bằng 0 nên thường cho $c'$ một giá trị nhỏ dương (cỡ $0{,}5$ đến $1$ kN/m²) để tránh khó khăn khi tính.</p>
+<p>Hệ quả đáng nhớ: vì $E_{50}$ và $E_{ur}$ dùng cùng thừa số ứng suất, tỉ số $E_{ur}/E_{50} = E_{ur}^{ref}/E_{50}^{ref}$ không đổi ở mọi ứng suất.</p>
+<div data-anim="ch06_e_theo_ung_suat" data-title="$E$ tăng theo ứng suất: ba giá trị của $m$"></div>
+<table>
+<tr><th>Thông số</th><th>Ý nghĩa</th><th>Giá trị thường dùng (chỉ để kiểm tra bậc độ lớn)</th></tr>
+<tr><td>$E_{50}^{ref}$</td><td>Độ cứng gia tải cắt tại $p_{ref}$</td><td>Từ thí nghiệm ba trục; cát chặt vừa vài chục nghìn kN/m²</td></tr>
+<tr><td>$E_{oed}^{ref}$</td><td>Độ cứng nén một chiều tại $p_{ref}$</td><td>Mặc định $\approx E_{50}^{ref}$; đất sét nên lấy từ thí nghiệm nén một chiều</td></tr>
+<tr><td>$E_{ur}^{ref}$</td><td>Độ cứng dỡ – gia tải lại tại $p_{ref}$</td><td>Mặc định $3E_{50}^{ref}$, có thể $2$ đến $5$ lần</td></tr>
+<tr><td>$m$</td><td>Số mũ độ nhạy với ứng suất</td><td>Cát khoảng $0{,}5$; sét mềm gần $1$</td></tr>
+<tr><td>$p_{ref}$</td><td>Áp lực tham chiếu</td><td>$100$ kN/m² (đổi đơn vị thì đổi theo)</td></tr>
+<tr><td>$\nu_{ur}$</td><td>Hệ số Poisson khi dỡ tải</td><td>Mặc định $0{,}2$</td></tr>
+<tr><td>$K_0^{nc}$</td><td>Tỉ số ứng suất nén một chiều bình thường</td><td>Mặc định $1 - \sin\varphi'$</td></tr>
+</table>
+<p class="muted"><b>Material sets, thẻ Parameters (Hardening Soil), cát lớp 3 của Đồ án 1</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>E50ref</td><td>30 000 kN/m²</td></tr>
+<tr><td>Eoedref</td><td>30 000 kN/m²</td></tr>
+<tr><td>Eurref</td><td>90 000 kN/m²</td></tr>
+<tr><td>Power (m)</td><td>0,5</td></tr>
+<tr><td>c'ref</td><td>1 kN/m²</td></tr>
+<tr><td>φ'</td><td>30°</td></tr>
+<tr><td>ψ</td><td>0°</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Nhập thông số Hardening Soil</div>
+<ol><li>Trong thẻ <b>Parameters</b>, nhập ba mô đun <b>E50ref</b>, <b>Eoedref</b>, <b>Eurref</b> và <b>Power (m)</b>; các ô $c'$, $\varphi'$, $\psi$ nhập như Chương 5.</li><li>Mở phần nâng cao (nút <b>Advanced</b>): $\nu_{ur}$, $p_{ref}$, $K_0^{nc}$ để mặc định nếu không có lý do khác.</li><li>Kiểm tra đơn vị: cả mô đun và $p_{ref}$ cùng là kN/m². Nếu bạn nhập MPa thì $p_{ref}$ phải là $0{,}1$.</li><li>Gán vật liệu cho cụm đất bằng cách kéo bộ vật liệu vào cụm, rồi nhớ tính lại ứng suất ban đầu (độ cứng phụ thuộc ứng suất).</li></ol>
+</div>
+
+<h2>3. Khám phá: chỉnh $m$ và $p_{ref}$</h2>
+<div data-widget="ch06_e_ung_suat"  data-title="E50, Eoed, Eur theo ứng suất đứng hữu hiệu" data-try="đặt m = 0 để thấy ba đường nằm ngang (như Mohr–Coulomb), rồi m = 1. Đổi p_ref từ 100 sang 200 và quan sát đường cong dịch ra sao. Đặt σ′v = 100: vì sao E50 nhỏ hơn E50ref còn Eoed thì đúng bằng Eoedref?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ba mô đun tại $\sigma_v' = 100$ kN/m²</div>
+<p>Cát $c' = 1$, $\varphi' = 30°$, $E_{50}^{ref} = E_{oed}^{ref} = 30\,000$, $E_{ur}^{ref} = 90\,000$ kN/m², $m = 0{,}5$, $p_{ref} = 100$. Đất đang ở trạng thái $K_0^{nc}$ với ứng suất đứng hữu hiệu $\sigma_v' = 100$ kN/m². Tính $E_{50}$, $E_{oed}$, $E_{ur}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_0^{nc} = 1 - \sin30° = 0{,}50$, nên $\sigma_3' = K_0^{nc}\sigma_v' = 50$ kN/m².</p>
+<p>Thừa số cho $E_{50}$ và $E_{ur}$: $\dfrac{c'\cos\varphi' + \sigma_3'\sin\varphi'}{c'\cos\varphi' + p_{ref}\sin\varphi'} = \dfrac{0{,}866 + 25{,}0}{0{,}866 + 50{,}0} = 0{,}5085$. Lấy lũy thừa $0{,}5$: $0{,}7131$.</p>
+<p>$E_{50} = 30\,000 \cdot 0{,}7131 = 21\,393$ kN/m², $E_{ur} = 3\times E_{50} = 64\,179$ kN/m².</p>
+<p>Với $E_{oed}$ dùng $\sigma_1' = \sigma_v' = 100 = p_{ref}$: tử và mẫu bằng nhau nên $E_{oed} = 30\,000$ kN/m². Chênh lệch giữa $E_{50}$ và $E_{oed}$ chỉ vì <b>tham chiếu khác nhau</b>: $E_{50}^{ref}$ ứng với $\sigma_3' = p_{ref}$, còn $E_{oed}^{ref}$ ứng với $\sigma_1' = p_{ref}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Độ cứng theo độ sâu</div>
+<p>Cát nằm dưới mực nước, $\gamma' = 10$ kN/m³, các thông số như Ví dụ 1. Tính $E_{50}$ tại $z = 2$ m và $z = 12$ m. Hai điểm cứng khác nhau bao nhiêu lần?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma_v' = 10z$ nên $\sigma_v' = 20$ và $120$ kN/m²; $\sigma_3' = 0{,}5\sigma_v' = 10$ và $60$ kN/m².</p><p>Tra công thức như Ví dụ 1: $E_{50}(2\ \text{m}) = 10\,188$ kN/m², $E_{50}(12\ \text{m}) = 23\,369$ kN/m². Tỉ số $= 2{,}29$.</p><p>Ứng suất lớn gấp $6$ lần nhưng độ cứng chỉ gấp khoảng $\sqrt{6} \approx 2{,}4$ lần: hiệu ứng có giới hạn, nhưng đủ lớn để Mohr–Coulomb một lớp phải chia nhỏ, còn HS tự xử lý.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Xác định $m$ từ hai thí nghiệm</div>
+<p>Hai thí nghiệm ba trục cùng một cát ($c' = 1$, $\varphi' = 30°$) cho $E_{50} = 21\,400$ kN/m² ở $\sigma_3' = 50$ và $E_{50} = 42\,200$ kN/m² ở $\sigma_3' = 200$. Tìm $m$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chia hai vế: $\dfrac{E_{50}(200)}{E_{50}(50)} = \left(\dfrac{c'\cos\varphi' + 200\sin\varphi'}{c'\cos\varphi' + 50\sin\varphi'}\right)^m$. Số hạng $p_{ref}$ triệt tiêu, nên không cần biết $E_{50}^{ref}$.</p>
+<p>Tỉ số mô đun $= 1{,}972$; tỉ số ứng suất $= \dfrac{100{,}87}{25{,}87} = 3{,}900$.</p>
+<p>$m = \dfrac{\ln 1{,}972}{\ln 3{,}900} = 0{,}50$, đúng với giá trị điển hình của cát. Có nhiều hơn hai thí nghiệm thì vẽ $\ln E$ theo $\ln(\text{thừa số ứng suất})$ và lấy độ dốc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Quy đổi $E$ của Mohr–Coulomb sang $E_{50}^{ref}$</div>
+<p>Ở Đồ án 1, lớp "Cát mịn chặt vừa" dùng Mohr–Coulomb với $E = 25\,000$ kN/m², giữa lớp ở $z = 10$ m, mực nước $-3$ m. Hãy quy đổi sơ bộ sang $E_{50}^{ref}$ cho HS với $m = 0{,}5$, giả sử $E$ của MC bằng $E_{50}$ tại ứng suất giữa lớp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ứng suất tại giữa lớp (chưa kể tải mặt): $\sigma_v = 177{,}0$, $u = 70{,}0$ nên $\sigma_v' = 107{,}0$ kN/m², $\sigma_3' = K_0^{nc}\sigma_v' = 53{,}5$ kN/m².</p>
+<p>Thừa số ứng suất lũy thừa $0{,}5$: $0{,}737$, nghĩa là $E_{50}$ ở giữa lớp chỉ bằng $74\ \%$ giá trị tham chiếu.</p>
+<p>$E_{50}^{ref} = \dfrac{25\,000}{0{,}737} \approx 33\,929$ kN/m². Đây là điểm bắt đầu để so sánh; $E_{oed}^{ref}$ lấy bằng $E_{50}^{ref}$ và $E_{ur}^{ref} = 3E_{50}^{ref}$ nếu chưa có số liệu khác. Giá trị này khác $30\,000$ dùng trong các ví dụ trước vì mục đích khác nhau.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$E_{50}^{ref}$ là mô đun <b>tại $p_{ref}$</b>, không phải $E_{50}$ tại hiện trường. Nhầm hai thứ này là lỗi phổ biến nhất khi nhập HS.</li><li>Nhập $E_{50}^{ref}$ từ mô đun tại ứng suất khác (ví dụ từ thí nghiệm ở 200 kN/m²) mà không quy về $p_{ref}$ sẽ làm đất quá cứng.</li><li>Nhập đơn vị MPa hay kG/cm² mà $p_{ref}$ vẫn là 100 làm công thức vô nghĩa.</li><li>Đặt $m = 1$ thì quan hệ gần tuyến tính theo ứng suất; đất sét quá cứng ở sâu nếu $m$ không phù hợp. Kiểm tra bằng cách in $E$ theo độ sâu.</li><li>Vì độ cứng phụ thuộc ứng suất, trạng thái ứng suất ban đầu sai (Chương 9) sẽ kéo theo độ cứng sai trong mọi giai đoạn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>E50ref là mô đun E50 được xác định ở mức ứng suất nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> σ′v = 0</label>
+<label><input type="radio" name="q1" value="b"> σ′v bằng ứng suất hiện trường</label>
+<label><input type="radio" name="q1" value="c"> σ₁′ = qf</label>
+<label><input type="radio" name="q1" value="d"> σ₃′ = pref</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chữ ref chỉ ứng suất tham chiếu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Số mũ m = 0 có nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Độ cứng bằng 0 ở mọi mức ứng suất</label>
+<label><input type="radio" name="q2" value="b"> Độ cứng không phụ thuộc ứng suất</label>
+<label><input type="radio" name="q2" value="c"> Đất không có biến dạng dẻo nào</label>
+<label><input type="radio" name="q2" value="d"> Đất không có đoạn dỡ tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thừa số mũ 0 luôn bằng 1.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Giá trị m thường dùng cho cát là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Khoảng 0,05</label>
+<label><input type="radio" name="q3" value="b"> Khoảng 2</label>
+<label><input type="radio" name="q3" value="c"> Khoảng 0,5</label>
+<label><input type="radio" name="q3" value="d"> Khoảng 5</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sét mềm gần 1.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Trong cùng một đất, tỉ số Eur/E50 ở các ứng suất khác nhau thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tăng dần khi ứng suất hông tăng</label>
+<label><input type="radio" name="q4" value="b"> Không đổi, bằng Eurref/E50ref</label>
+<label><input type="radio" name="q4" value="c"> Giảm dần khi ứng suất hông tăng</label>
+<label><input type="radio" name="q4" value="d"> Bằng 1 ở mọi ứng suất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai mô đun dùng cùng thừa số ứng suất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao thường cho c′ một giá trị nhỏ dương khi dùng HS cho cát?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Để tăng sức chống cắt của đất lên đáng kể</label>
+<label><input type="radio" name="q5" value="b"> Để độ cứng ở ứng suất rất nhỏ không về 0</label>
+<label><input type="radio" name="q5" value="c"> Để giá trị E50ref được nhập lớn hơn</label>
+<label><input type="radio" name="q5" value="d"> Để tránh phải nhập mô đun Eur riêng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Số hạng c′cosφ′ có mặt trong cả tử và mẫu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="59616" data-tol="600">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cát $c' = 1$, $\varphi' = 30°$, $E_{50}^{ref} = 30\,000$ kN/m², $m = 0{,}5$, $p_{ref} = 100$. Tính $E_{50}$ (kN/m²) tại $\sigma_3' = 400$ kN/m².</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Thừa số $= \dfrac{200{,}87}{50{,}87} = 3{,}949$; lũy thừa $0{,}5$ rồi nhân $30\,000$ được $59\,616$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2032" data-tol="60">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lớp sét "Sét dẻo mềm" của Đồ án 1 ($c' = 8$, $\varphi' = 20°$) dùng $E_{50}^{ref} = 4\,000$ kN/m², $m = 1$, $p_{ref} = 100$. Tính $E_{50}$ (kN/m²) tại $\sigma_3' = 40$ kN/m².</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Thừa số $= \dfrac{7{,}518 + 40\sin20°}{7{,}518 + 100\sin20°} = 0{,}508$; $m = 1$ nên $E_{50} = 4\,000 \times$ thừa số $= 2\,032$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bỏ qua c′. Muốn độ cứng tăng gấp đôi khi ứng suất hông tăng gấp bốn, số mũ m phải bằng bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> 0,25</label>
+<label><input type="radio" name="q8" value="b"> 1</label>
+<label><input type="radio" name="q8" value="c"> 0,5</label>
+<label><input type="radio" name="q8" value="d"> 2</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giải $4^m = 2$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Độ cứng tăng theo ứng suất với số mũ $m$ (cát khoảng $0{,}5$, sét mềm gần $1$), tính qua thừa số $(c'\cos\varphi' + \sigma'\sin\varphi') / (c'\cos\varphi' + p_{ref}\sin\varphi')$.</li><li>$E_{50}$ và $E_{ur}$ theo $\sigma_3'$, $E_{oed}$ theo $\sigma_1'$ ($\sigma_3' = K_0^{nc}\sigma_1'$ khi nén một chiều, $K_0^{nc} = 1 - \sin\varphi'$); $E^{ref}$ là giá trị tại $p_{ref}$.</li><li>Tỉ số $E_{ur}/E_{50}$ không đổi theo ứng suất; mặc định 3.</li><li>$m$ xác định từ hai thí nghiệm bằng tỉ số logarit; quy đổi $E$ của MC sang $E_{50}^{ref}$ cần ứng suất giữa lớp.</li><li>Nhập $E^{ref}$ đúng ở $p_{ref}$ và đúng đơn vị; sau khi gán vật liệu phải tính lại ứng suất ban đầu.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

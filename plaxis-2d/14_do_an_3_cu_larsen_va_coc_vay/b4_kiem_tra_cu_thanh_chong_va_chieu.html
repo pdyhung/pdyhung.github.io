@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra cừ, thanh chống và chiều sâu ngàm · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch14_du_lieu.js"></script>
+<script defer src="../assets/widgets/ch14_ngam.js"></script>
+<script defer src="../assets/widgets/ch14_chon_cu.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch14_ngam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 14 · Đồ án 3: cừ Larsen và cọc vây · Bài 4</div>
+<h1>Bài 4. Kiểm tra cừ, thanh chống và chiều sâu ngàm <span class="en">(Checking the sheet pile, the strut and the embedment)</span></h1>
+<p class="lead">Chạy xong không có nghĩa là thiết kế xong. Bài này kiểm tra ba thứ phần mềm không tự kiểm: cừ có chảy không, thanh chống có mất ổn định không, và đoạn ngàm có đủ sâu không; cuối cùng là hệ số an toàn đẩy trồi của đáy hố trong bùn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính ứng suất uốn σ = M / W của cừ từ mô men lớn nhất của bộ giải và so với ứng suất cho phép.</li><li>Kiểm tra thanh chống về cường độ và về uốn dọc (Euler).</li><li>Tìm chiều sâu ngàm bằng cân bằng mô men giới hạn (free earth support) với PK.pa, PK.pp và so với đoạn ngàm đã chọn.</li><li>Tính hệ số an toàn đẩy trồi của đáy hố nằm trong bùn su = 18 kN/m² và nhận xét kết quả.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bảng kết quả của bài 3 cho mô men lớn nhất 163 kNm/m. Con số đó có an toàn không? Bạn không thể trả lời nếu chưa biết cừ chịu được bao nhiêu. Kiểm tra bắt đầu bằng việc đặt kết quả cạnh sức chịu, rồi hỏi những câu phần mềm không hỏi hộ: thanh chống có oằn không, cừ có đủ sâu không, đáy hố có trồi không.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Ứng suất trong cừ</h3>
+<p>Bộ giải cho mô men trên mỗi mét tường (kNm/m), $W$ của bảng tra cũng trên mỗi mét (cm³/m), nên ứng suất uốn</p>
+$$\sigma = \frac{M}{W}.$$
+<p>Lấy giá trị lớn nhất theo mọi giai đoạn (bao nội lực), không chỉ giai đoạn cuối. Sách đặt giả định thép có $f_y = 240$ MPa và hệ số $n = 1,5$, nên $\sigma_{cho\ \text{phép}} = f_y/n = 160$ MPa. Hãy thay bằng số của chứng chỉ thép khi làm công trình thật. Kiểm tra này chỉ xét uốn; cừ còn chịu lực dọc từ ma sát và tải thanh chống nhưng ảnh hưởng nhỏ so với uốn.</p>
+<h3>2.2. Thanh chống</h3>
+<p>Lực $N$ từ bộ giải là lực trên mỗi mét tường. Một thanh gánh $L_s$ mét tường nên lực thật là $F = N\,L_s$. Thanh chịu nén nên cần hai kiểm tra: ứng suất nén $F/A$ và lực tới hạn Euler</p>
+$$P_{cr} = \frac{\pi^2 E I_y}{L_b^2},$$
+<p>với $I_y$ là mô men quán tính yếu và $L_b$ là chiều dài tự do. Thanh dài suốt bề rộng hố 24 m dễ oằn hơn nhiều so với tính độ cứng cho thấy, vì độ cứng chỉ cần chiều dài tới trục đối xứng còn oằn cần chiều dài cả thanh nếu không có điểm giữ ở giữa.</p>
+<h3>2.3. Chiều sâu ngàm: cân bằng giới hạn</h3>
+<p>Phương pháp <b>gối tự do</b> <span class="en">(free earth support)</span> coi cừ là vật rắn quay quanh tầng chống. Áp lực chủ động sau cừ tạo mô men gây lật $M_d$; áp lực bị động trước cừ, phần dưới đáy hố, tạo mô men giữ $M_p$:</p>
+$$M_d = \int_0^{L} p_a\,(z - z_s)\,dz,\qquad M_p = \int_{H}^{L} p_p\,(z - z_s)\,dz,\qquad F_p = \frac{M_p}{M_d}.$$
+<p>$p_a$ và $p_p$ lấy từ PK.pa và PK.pp trên ứng suất hữu hiệu, cộng áp lực nước (nước thấm quanh chân cừ giảm tuyến tính như ở Chương 12). Chiều sâu ngàm cần thiết là $d$ nhỏ nhất để $F_p \ge F_p^{yc}$: với $F_p^{yc} = 1$ là trạng thái giới hạn, sách dùng $F_p^{yc} = 1,5$ làm mốc an toàn cho bài luyện tập. Phương pháp này cho chiều sâu; mô men và chuyển vị vẫn phải lấy từ bộ giải.</p>
+<div data-anim="ch14_ngam" data-title="Cân bằng mô men quanh tầng chống: áp lực chủ động và bị động"></div>
+<h3>2.4. Đẩy trồi đáy hố</h3>
+<p>Trong bùn mềm, đáy hố có thể bị đất ngoài hố đẩy trồi lên. Hệ số an toàn sơ bộ (Terzaghi, nền sét $\varphi = 0$):</p>
+$$F_s = \frac{N_c\,s_u}{\sigma_v},\qquad N_c = 5{,}7,$$
+<p>với $\sigma_v$ là ứng suất tổng thẳng đứng ngoài hố tại cao độ đáy hố, kể cả tải $q$. Công thức bỏ qua đoạn cừ ngàm sâu vào sét cứng và các lớp cứng bên dưới (có lợi), nên chỉ là bước sàng lọc: gần ngưỡng thì phải kiểm bằng phân tích chi tiết hơn, ví dụ giảm c–φ trong PLAXIS (Chương 10). Mức yêu cầu thường nằm trong khoảng 1,2–1,5 tùy tiêu chuẩn và tầm quan trọng của hố.</p>
+
+<h2>3. Khám phá: chiều sâu ngàm và chọn cừ</h2>
+<div data-widget="ch14_ngam"  data-title="Chiều sâu ngàm theo cân bằng giới hạn" data-try="trạng thái đầu là Đồ án 3 (đáy −4,5 m, chống −0,75 m, Fp yêu cầu 1,5, Drained). Chuyển sang Undrained (su): ngàm cần thiết nhỏ đi bao nhiêu? Tăng q lên 20 kN/m². Chọn &quot;không chống&quot; và đào 3 m: có đủ 12 m cừ không?"></div>
+<div data-widget="ch14_chon_cu"  data-title="Chọn cừ theo mô men lớn nhất và chuyển vị" data-try="trạng thái đầu là SP-IV (W = 2 270 cm³/m). Giảm W xuống 1 000: ứng suất còn trong giới hạn nhưng chuyển vị thì sao? Cừ nặng hơn hút thêm mô men về phía nó: so sánh M ở W = 1 000 và W = 4 500."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ứng suất trong cừ</div>
+<p>Mô men lớn nhất của bộ giải qua mọi giai đoạn là $M_{max} = 162{,}5$ kNm/m, $W = 2\,270$ cm³/m. Tính $\sigma$ và so với $\sigma_{cho\ \text{phép}} = f_y/n = 240/1{,}5$ MPa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$W = 2\,270\cdot10^{-6} = 0{,}002270$ m³/m.</p><p>$\sigma = M/W = 162{,}5/0{,}002270 = 71\,605$ kN/m² $= 71{,}6$ MPa.</p><p>$\sigma_{cho\ \text{phép}} = 160$ MPa, nên $\sigma/\sigma_{cho\ \text{phép}} = 0{,}45$: cừ dùng chưa tới nửa khả năng uốn. Vì vậy cừ SP-IV không bị khống chế bởi cường độ mà bởi chuyển vị (xem widget chọn cừ).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thanh chống H300</div>
+<p>Lực chống cuối là $N = 77{,}6$ kN/m, bước $L_s = 5$ m, thanh H300 có $A = 118{,}4$ cm² và $I_y = 6\,750$ cm⁴ (lấy theo bảng thép hình, nên kiểm lại theo catalog thực tế). Tính lực trong một thanh, ứng suất nén, và lực Euler khi thanh dài 24 m (không có điểm giữ) và khi có điểm giữ ở giữa ($L_b = 12$ m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F = N L_s = 77{,}6\cdot5 = 388$ kN. Ứng suất nén $F/A = 388/0{,}01184 = 32{,}8$ MPa, nhỏ so với $f_y = 240$ MPa.</p><p>Euler cho thanh dài 24 m: $P_{cr} = \pi^2 E I_y/L_b^2 = 9{,}870\cdot2{,}10\cdot10^{8}\cdot6{,}75\cdot10^{-5}/576 = 243$ kN, <b>nhỏ hơn</b> lực làm việc 388 kN: thanh sẽ oằn dù cường độ còn thừa.</p><p>Có điểm giữ ở giữa ($L_b = 12$ m): $P_{cr} = 972$ kN, gấp 4 lần, hệ số an toàn $2{,}5$. Bài học: độ cứng lò xo không cho biết thanh có ổn định không; hố rộng 24 m cần cột chống giữa hoặc giằng ngang.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chiều sâu ngàm cần thiết</div>
+<p>Hố sâu 4{,}5 m, chống tại −0{,}75 m, địa tầng DA3, $q = 10$ kN/m², mực nước −1 m (hạ tới đáy hố trong hố). Tìm ngàm $d$ theo cân bằng giới hạn với $F_p = 1$ và $F_p = 1{,}5$, rồi so với $d = 7{,}5$ m đang có.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tính $M_d$ và $M_p$ quanh tầng chống với $L = H + d$, bằng PK.pa và PK.pp (hữu hiệu, thêm áp lực nước), rồi tìm $d$ để $M_p/M_d = F_p$. Kết quả (cùng mã với widget):</p><ul><li>$F_p = 1$ (trạng thái giới hạn): $d = 4{,}47$ m.</li><li>$F_p = 1{,}5$: $d = 7{,}38$ m.</li></ul><p>Với $L = 12$ m, $d = 7{,}5$ m: $M_d = 5\,128$ và $M_p = 7\,769$ kNm/m nên $F_p = 1{,}51$. Đoạn ngàm $7{,}5$ m lớn hơn $7{,}38$ m yêu cầu: đạt với biên rất mỏng ($0{,}12$ m). Với biên mỏng như vậy, không nên rút ngắn cừ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đẩy trồi</div>
+<p>Đáy hố −4{,}5 m nằm trong bùn $s_u = 18$ kN/m². Tính $F_s$ với $N_c = 5{,}7$, có và không có tải $q = 10$ kN/m².</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma_v$ tại −4{,}5 m: $10 + 17{,}5\cdot1 + 15{,}5\cdot3{,}5 = 81{,}75$ kN/m² (có $q$), và $71{,}75$ kN/m² (không có $q$).</p><p>$F_s = 5{,}7\cdot18/81{,}75 = 1{,}26$ (có $q$) và $5{,}7\cdot18/71{,}75 = 1{,}43$ (không có $q$).</p><p>Hệ số $1{,}26$ vượt ngưỡng 1,2 nhưng thấp hơn 1,5, và nằm trong khoảng nghi ngờ vì su của bùn còn đáng ngờ (bài 2). Cách nên làm: kiểm tra su, rồi chạy giảm c–φ trong PLAXIS; nếu thiếu, ngàm cừ sâu vào sét cứng, hoặc chia hố thành khoang nhỏ hơn, hoặc gia cố đáy hố.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Vì sao không dùng công xôn</div>
+<p>Với $F_p = 1{,}5$, tìm ngàm cần thiết nếu đào $H = 3$ m (a) công xôn không chống, (b) có chống tại −0{,}75 m. Cừ dài 12 m đủ không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) Công xôn quay quanh một điểm gần chân cừ (tính gần đúng quanh chân): $d = 12{,}5$ m, tức cừ phải dài $15{,}5$ m, vượt 12 m.</p><p>(b) Có chống: $d = 6{,}3$ m, cừ dài $9{,}3$ m, vừa trong 12 m.</p><p>Chỉ một tầng chống ở gần đỉnh giảm chiều sâu ngàm cần thiết gần một nửa. Đó là lý do chống phải được lắp sớm.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kiểm tra bao nội lực của mọi giai đoạn: đỉnh mô men có thể ở giai đoạn trung gian (ví dụ có chống tầng trên đã nhả tải).</li><li>M của bộ giải trên mỗi mét tường; đừng nhân với bề rộng một cây cừ khi chia cho W trên mỗi mét.</li><li>Lực chống là lực trên mỗi mét tường; nhớ nhân bước $L_s$ khi chọn thanh. Với kết quả đọc từ PLAXIS: xem đơn vị lực anchor ở Output (kN hay kN/m) rồi mới nhân Lspacing, đừng nhân theo thói quen.</li><li>Hệ số an toàn đẩy trồi dùng su của bùn, nên chỉ đáng tin bằng su. Kết hợp với bài 2.</li><li>Chiều sâu ngàm tính bằng cân bằng giới hạn là điều kiện cần. Chuyển vị và chân cừ trong PLAXIS vẫn phải kiểm tra riêng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công thức nào tính ứng suất uốn lớn nhất trong cừ?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> σ = M / W</label>
+<label><input type="radio" name="q1" value="b"> σ = M / I</label>
+<label><input type="radio" name="q1" value="c"> σ = N / A</label>
+<label><input type="radio" name="q1" value="d"> σ = M·W</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>W là mô đun chống uốn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Fp = Mp / Md trong phương pháp gối tự do là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tỉ số lực chống chia cho tổng lực chủ động sau cừ</label>
+<label><input type="radio" name="q2" value="b"> Mô men bị động chia mô men chủ động, quanh tầng chống</label>
+<label><input type="radio" name="q2" value="c"> Tỉ số chiều sâu ngàm chia cho chiều sâu đào hố</label>
+<label><input type="radio" name="q2" value="d"> Tỉ số ứng suất trong cừ chia ứng suất cho phép</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mô men quanh tầng chống.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Đẩy trồi đáy hố là hiện tượng nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Nước trong lỗ rỗng thoát hết làm đáy hố nở ra nhiều</label>
+<label><input type="radio" name="q3" value="b"> Cừ bị kéo lên theo khi rút cừ ra khỏi đất nền</label>
+<label><input type="radio" name="q3" value="c"> Đất mềm ở đáy hố bị đẩy trồi vì tải đất ngoài hố quá lớn</label>
+<label><input type="radio" name="q3" value="d"> Thanh chống bị nén mạnh làm đáy hố nâng lên theo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xảy ra ở đất mềm khi đào sâu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="52.9" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men lớn nhất $M = 120$ kNm/m, $W = 2\,270$ cm³/m. Tính $\sigma$ (MPa).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sigma = 120/(2\,270\cdot10^{-6}) = 52{,}9$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.43" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đẩy trồi: $s_u = 18$ kN/m², $N_c = 5{,}7$, ứng suất tổng ở đáy hố ngoài hố $71{,}75$ kN/m² (chưa có $q$). Tính $F_s$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$F_s = 5{,}7\cdot18/71{,}75 = 1{,}43$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Tải q cạnh hố tăng từ 10 lên 20 kN/m². Chiều sâu ngàm cần thiết (Fp = 1,5) thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Giảm, vì tải đè xuống làm đất chặt hơn</label>
+<label><input type="radio" name="q6" value="b"> Không đổi, vì q không tác dụng ở độ sâu ngàm</label>
+<label><input type="radio" name="q6" value="c"> Tăng nhưng chỉ vài centimét</label>
+<label><input type="radio" name="q6" value="d"> Tăng, từ khoảng 7,4 m lên khoảng 8,3 m</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải q tăng áp lực chủ động sau cừ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="388" data-tol="3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lực chống $N = 77{,}6$ kN/m, bước $L_s = 5$ m. Tính lực trong một thanh (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$77{,}6\cdot5 = 388$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="972" data-tol="9.715391832322338">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Thanh chống có $I_y = 6750$ cm⁴, $E = 2{,}1\cdot10^8$ kN/m², chiều dài tự do $12$ m. Tính lực Euler $P_{cr}$ (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P_{cr} = \pi^2\cdot2{,}1\cdot10^8\cdot6{,}75\cdot10^{-5}/144 = 972$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cừ: σ = M / W với M là bao nội lực mọi giai đoạn; SP-IV dùng chưa tới nửa khả năng uốn, nên chuyển vị mới là điều khống chế.</li><li>Thanh chống: lực thật = N × Ls; phải kiểm tra uốn dọc Euler với chiều dài cả thanh, không phải nửa hố.</li><li>Chiều sâu ngàm: cân bằng mô men quanh tầng chống với PK.pa, PK.pp; đoạn ngàm 7,5 m đạt Fp ≈ 1,5 với biên rất mỏng.</li><li>Đẩy trồi: Fs = 5,7·su / σv ≈ 1,26 khi có q: qua ngưỡng tối thiểu nhưng cần kiểm tra thêm vì su của bùn còn đáng ngờ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

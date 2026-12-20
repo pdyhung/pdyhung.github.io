@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khai báo các giai đoạn đào · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch12_du_lieu.js"></script>
+<script defer src="../assets/widgets/ch12_giai_doan.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch12_giai_doan.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Đồ án 1: tường vây, đào hở có hệ chống (Bottom-up) · Bài 5</div>
+<h1>Bài 5. Khai báo các giai đoạn đào <span class="en">(Defining the excavation phases)</span></h1>
+<p class="lead">Hố đào là một chuỗi, không phải một trạng thái. Chuyển vị ở giai đoạn cuối mang theo dấu vết của mọi giai đoạn trước, nên thứ tự đào và lắp chống quyết định kết quả.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Liệt kê đủ 10 giai đoạn của Đồ án 1 và nói được mỗi giai đoạn làm gì.</li><li>Khai báo từng chu kỳ hạ nước, đào, lắp chống trong phần Calculations.</li><li>Tính chiều cao công xôn của tường ở từng giai đoạn.</li><li>Giải thích vì sao chuyển vị phải được cộng dồn và không được tự ý đặt lại về 0 giữa chừng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cùng một hố sâu 13 m, cùng bốn tầng chống. Người A lắp tầng chống ngay khi đào qua tim chống; người B đào thêm vài mét rồi mới lắp. Ở giai đoạn cuối họ có cùng độ sâu và cùng hệ chống, nhưng tường của B đã bị võng trước khi có chống đỡ. Tường không "quên" lịch sử của nó, và mô hình tính theo giai đoạn của bạn cũng phải nhớ.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Chu kỳ của một lần đào</h3>
+<p>Mỗi lần đào lặp lại ba việc theo thứ tự: <b>hạ nước</b> trong hố xuống ngang mức sắp đào, <b>đào</b> tắt các cụm đất, rồi <b>lắp chống</b> tại tim đã định. Mực nước phải hạ trước vì đất ướt không đào được và vì áp lực nước hai phía tường thay đổi theo. Đồ án 1 có năm lần đào (−1,5; −5; −8; −11; −13 m) và bốn lần lắp chống, cộng một giai đoạn đầu đặt tải: 10 giai đoạn.</p>
+<div data-anim="ch12_giai_doan" data-title="Đào và chống từng bước: tường võng dần"></div>
+<table>
+<tr><th>#</th><th>Giai đoạn</th><th>Đáy đào (m)</th><th>Số tầng chống</th><th>Cao công xôn (m)</th><th>w lớn nhất (mm)</th></tr>
+<tr><td>1</td><td>Thi công tường, đặt tải 20 kN/m²</td><td>0,0</td><td>0</td><td>0,0</td><td>0,0</td></tr>
+<tr><td>2</td><td>Hạ nước và đào tới −1,5 m</td><td>1,5</td><td>0</td><td>1,5</td><td>5,1</td></tr>
+<tr><td>3</td><td>Lắp tầng chống 1 tại −1 m</td><td>1,5</td><td>1</td><td>0,5</td><td>5,1</td></tr>
+<tr><td>4</td><td>Hạ nước và đào tới −5 m</td><td>5,0</td><td>1</td><td>4,0</td><td>6,6</td></tr>
+<tr><td>5</td><td>Lắp tầng chống 2 tại −4,5 m</td><td>5,0</td><td>2</td><td>0,5</td><td>6,6</td></tr>
+<tr><td>6</td><td>Hạ nước và đào tới −8 m</td><td>8,0</td><td>2</td><td>3,5</td><td>10,1</td></tr>
+<tr><td>7</td><td>Lắp tầng chống 3 tại −7,5 m</td><td>8,0</td><td>3</td><td>0,5</td><td>10,1</td></tr>
+<tr><td>8</td><td>Hạ nước và đào tới −11 m</td><td>11,0</td><td>3</td><td>3,5</td><td>18,5</td></tr>
+<tr><td>9</td><td>Lắp tầng chống 4 tại −10,5 m</td><td>11,0</td><td>4</td><td>0,5</td><td>18,5</td></tr>
+<tr><td>10</td><td>Hạ nước và đào tới −13 m</td><td>13,0</td><td>4</td><td>2,5</td><td>25,5</td></tr>
+</table>
+<p>Chiều cao công xôn là đoạn tường phía trên đáy đào mà không có chống đỡ nào ở dưới tim chống thấp nhất. Ở giai đoạn 2 chưa có chống nên tường làm việc như công xôn cao 1,5 m. Sau đó, chiều cao này dao động trong khoảng 0,5 đến 4,0 m: ngay sau khi lắp chống chỉ còn nửa mét, còn trước khi lắp tầng kế tiếp thì tim chống nằm cao hơn đáy đào vài mét để máy đào còn chỗ, nhưng không xa hơn mức tường chịu nổi.</p>
+<h3>2.2. Khai báo trong Calculations</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo các giai đoạn của Đồ án 1</div>
+<ol><li>Giai đoạn 1: kiểu <i>Plastic</i>, <i>Staged construction</i>. Kích hoạt tường, mặt tiếp xúc và tải 20 kN/m². Chuyển vị do đặt tường và tải nằm trong giai đoạn này; ta sẽ đặt lại chuyển vị về 0 ở giai đoạn đào đầu tiên.</li><li>Bấm <i>Next</i> để thêm giai đoạn, rồi <i>Define</i>. Để hạ nước: gán mực nước mới cho cụm đất sắp đào (đưa về mức đáy đào theo cách đã chọn ở Chương 9).</li><li>Tắt cụm đất của lần đào tới −1,5 m (nhấp vào cụm, bỏ dấu kiểm). Chọn <i>Reset displacements to zero</i> ở giai đoạn này, vì ta muốn đọc chuyển vị do đào chứ không phải do đặt tường. Tính.</li><li>Thêm giai đoạn: kích hoạt thanh chống tầng 1 tại −1 m. Tính. Rồi lặp: hạ nước, tắt cụm, tính, lắp tầng kế tiếp.</li><li>Không chọn <i>Reset displacements to zero</i> ở các giai đoạn sau; chuyển vị phải cộng dồn.</li></ol>
+</div>
+<p>Kiểu tính <i>Plastic</i> không xét thời gian. Với lớp sét 2 gán Undrained (A), áp lực nước lỗ rỗng dư sinh ra khi dỡ tải không kịp tiêu tán trong cách tính này; còn gán Drained thì coi như đã tiêu tán hết. Hai trạng thái ấy chính là hai đầu mút của lớp sét cố kết khoảng 6 ngày, nên nhớ chạy đối chứng (bài 6 và bài 7 nhắc lại).</p>
+
+<h2>3. Khám phá: đi qua từng giai đoạn</h2>
+<div data-widget="ch12_giai_doan"  data-title="Trình tự Đồ án 1 trên bộ giải Winkler" data-try="trạng thái đầu là giai đoạn cuối. Bấm &quot;Trước&quot; để lùi về giai đoạn 8 rồi 6: chiều cao công xôn và chuyển vị lớn nhất đổi thế nào? Giai đoạn nào lực tầng 1 lớn nhất?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đếm giai đoạn</div>
+<p>Đồ án 1 có $5$ lần đào và $4$ tầng chống. Mỗi tầng chống được lắp ở một giai đoạn riêng, trừ giai đoạn đầu để đặt tải. Có bao nhiêu giai đoạn?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1$ (đặt tải) $+ 5$ (đào) $+ 4$ (lắp chống) $= 10$ giai đoạn. Khớp với bảng. Giai đoạn cuối là lần đào tới đáy; không cần giai đoạn lắp chống thứ năm vì đáy đào đã sâu nhất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Chiều cao công xôn</div>
+<p>Tính chiều cao công xôn khi đào tới $-5$ m (tầng 1 đã lắp tại $-1$ m) và khi đào tới $-13$ m (tầng 4 tại $-10{,}5$ m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đào tới $-5$ m: $5 - 1 = 4{,}0$ m.</p><p>Đào tới $-13$ m: $13 - 10{,}5 = 2{,}5$ m.</p><p>Giai đoạn đào đầu tiên (tới $-1{,}5$ m, chưa có chống) là $1{,}5$ m. Công xôn dài nhất là đoạn đào tới −5 m với 4,0 m; tường võng ở đó khoảng 6,6 mm trong bộ giải trong sách.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hạ nước từng giai đoạn</div>
+<p>Khi đào tới $-8$ m, mực nước trong hố phải hạ tới đâu? Chênh cột nước so với ngoài hố ($-3$ m)?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phải hạ tới ít nhất đáy đào, $-8$ m. Chênh cột nước $= 8 - 3 = 5$ m.</p><p>Ở lần đào đầu tiên (tới $-1{,}5$ m) mực nước ngoài ($-3$ m) nằm sâu hơn đáy đào nên không cần hạ: chênh $= 0$. Chênh cột nước tăng dần tới 10 m ở giai đoạn cuối, kéo theo gradien thoát tăng. Vì vậy nước và đất phải được xét cùng nhau ở mỗi giai đoạn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Vì sao không đặt lại chuyển vị về 0</div>
+<p>Ở giai đoạn cuối, chuyển vị tường tại độ sâu có $w_{max}$ là $25{,}5$ mm. Ở giai đoạn trước đó (đào tới $-11$ m, đã lắp tầng 4) chuyển vị tại cùng độ sâu là $17{,}0$ mm. Nếu bạn chọn Reset displacements to zero ở giai đoạn cuối thì đọc được bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chuyển vị tăng thêm ở giai đoạn cuối chỉ là $25{,}5 - 17{,}0 = 8{,}5$ mm, chỉ bằng khoảng 33 % chuyển vị thật. Lấy con số này làm chuyển vị cuối là đọc thiếu đi gần ba lần.</p><p>Ngược lại, <i>Reset</i> ở đầu chuỗi (sau khi đặt tường) là chủ ý và hợp lý: ta chỉ quan tâm chuyển vị gây ra bởi việc đào.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Lắp tầng 2 trễ một lần đào</div>
+<p>Giả sử tầng 2 không được lắp ngay khi đào tới $-5$ m mà đào luôn tới $-8$ m rồi mới lắp cùng tầng 3. Dùng bộ giải trong sách, so $w_{max}$ khi đào tới $-8$ m và ở giai đoạn cuối.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phương án chuẩn (tầng 2 lắp tại $-4{,}5$ m): $w_{max}$ khi đào tới $-8$ m là $10{,}1$ mm.</p><p>Phương án trễ (đào hở $8 - 1 = 7$ m dưới tầng 1): $w_{max} = 16{,}5$ mm, lớn hơn 1,63 lần. Ở giai đoạn cuối: $30{,}9$ mm so với $25{,}5$ mm.</p><p>Chuyển vị đã xảy ra không bị chống kéo lại hoàn toàn; đất sau tường cũng bị nới lỏng. Đây là lý do thi công không được "tiết kiệm" thời gian lắp chống.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hạ nước trước khi đào, không phải sau.</li><li>Mỗi tầng chống kích hoạt ở một giai đoạn riêng, ngay sau khi đào tới mức dự định; đừng gộp nhiều tầng vào một giai đoạn trừ khi mô phỏng chủ ý.</li><li>Chỉ <i>Reset displacements to zero</i> một lần, ở đầu chuỗi.</li><li>Đặt tên giai đoạn rõ ràng ("Đào tới −8 m", "Lắp tầng 3"): sáu tháng sau bạn sẽ cảm ơn chính mình.</li><li>Một giai đoạn tính không hội tụ thì dừng lại sửa, đừng bỏ qua và tiếp tục.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Thứ tự đúng trong mỗi chu kỳ đào là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Đào, lắp chống, hạ nước</label>
+<label><input type="radio" name="q1" value="b"> Hạ nước, đào, lắp chống</label>
+<label><input type="radio" name="q1" value="c"> Lắp chống, hạ nước, đào</label>
+<label><input type="radio" name="q1" value="d"> Đào, hạ nước, lắp chống</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất ướt không đào được.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đồ án 1 có tất cả bao nhiêu giai đoạn tính (kể cả giai đoạn đặt tải đầu tiên)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1 + 5 + 4 = 10$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao tim tầng chống đặt cao hơn đáy đào một đoạn (trước khi đào tầng kế) chứ không đặt ngay tại đáy đào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Vì thép không chịu được áp lực ở đáy hố</label>
+<label><input type="radio" name="q3" value="b"> Để có chỗ cho máy đào làm việc mà tường vẫn được chống đỡ</label>
+<label><input type="radio" name="q3" value="c"> Vì phần mềm không cho đặt chống ngang đáy đào</label>
+<label><input type="radio" name="q3" value="d"> Vì chống ở đáy đào làm đất bị động mất tác dụng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Công xôn quá ngắn thì không đào được, quá dài thì tường võng nhiều.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chọn Reset displacements to zero ở giai đoạn cuối làm gì sai?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Làm mất kết quả nội lực của tường</label>
+<label><input type="radio" name="q4" value="b"> Làm mô hình không còn hội tụ</label>
+<label><input type="radio" name="q4" value="c"> Chỉ đọc được phần chuyển vị tăng thêm</label>
+<label><input type="radio" name="q4" value="d"> Làm mất mực nước đã hạ trước đó</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chuyển vị phải cộng dồn qua mọi giai đoạn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.5" data-tol="0.05">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều cao công xôn khi đào tới $-11$ m với tầng 3 lắp tại $-7{,}5$ m (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$11 - 7{,}5 = 3{,}5$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Mực nước ngoài hố $-3$ m. Khi đào tới $-8$ m (đã hạ nước tới đáy đào), chênh cột nước hai phía bằng bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8 - 3 = 5$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="18.5" data-tol="0.6">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Theo bộ giải trong sách, $w_{max}$ (mm) khi đào tới $-11$ m (giai đoạn 8)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bảng giai đoạn: $18{,}5$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bạn thấy tường võng rất lớn ở giai đoạn đào tới −8 m. Nguyên nhân hợp lý nhất cần kiểm tra trước?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Hệ số thấm của lớp 5 quá nhỏ</label>
+<label><input type="radio" name="q8" value="b"> Mực nước ngoài hố đặt quá cao</label>
+<label><input type="radio" name="q8" value="c"> Màu hiển thị của chuyển vị chưa chỉnh</label>
+<label><input type="radio" name="q8" value="d"> Tầng chống 2 bị bỏ sót hoặc lắp ở giai đoạn sau</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chống thiếu hoặc lắp trễ làm công xôn dài.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đồ án 1 có 10 giai đoạn: đặt tải, 5 lần đào (−1,5; −5; −8; −11; −13 m) và 4 lần lắp chống.</li><li>Mỗi chu kỳ: hạ nước, đào, lắp chống ngay sau khi đào tới mức dự định.</li><li>Chiều cao công xôn = đáy đào − tim chống thấp nhất; đào quá sâu mới chống thì chuyển vị tăng rõ.</li><li>Chuyển vị cộng dồn: chỉ Reset displacements ở đầu chuỗi.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

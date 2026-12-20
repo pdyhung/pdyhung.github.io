@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Góc giãn nở và cắt kéo · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch05_gian_no.js"></script>
+<script defer src="../assets/widgets/ch05_cat_keo.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch05_hat_gian_no.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Mô hình Mohr–Coulomb · Bài 3</div>
+<h1>Bài 3. Góc giãn nở và cắt kéo <span class="en">(Dilatancy angle and tension cut-off)</span></h1>
+<p class="lead">Hai ô nhỏ trong bảng thông số, góc giãn nở và giới hạn chịu kéo, lại có thể làm kết quả lệch nhiều nhất nếu nhập tùy tiện. Bài này cho bạn cách chọn có lý do.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích góc giãn nở ψ là gì và vì sao đất chặt nở thể tích khi bị cắt.</li><li>Chọn ψ cho cát và sét; giải thích vì sao không bao giờ lấy ψ = φ.</li><li>Hiểu MC cho phép đất chịu kéo c·cotφ và vì sao phải bật giới hạn cắt kéo (tension cut-off).</li><li>Ước lượng độ sâu vết nứt kéo sau tường trong đất dính.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn bóp chặt một nắm cát khô rồi dùng tay cắt trượt nó. Cát chặt bị đẩy phồng lên: các hạt phải leo qua nhau nên thể tích tăng. Cát rời thì ngược lại, xẹp xuống. Ngoài ra, đất ở mặt thoáng sau tường chắn thường nứt thành khe: đất không chịu kéo được. Mô hình MC nếu để mặc định sẽ "quên" cả hai điều này.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Góc giãn nở</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Góc giãn nở</div>
+<p><b>Góc giãn nở</b> <span class="en">(dilatancy angle)</span> $\psi$ đo mức nở thể tích của đất khi chảy dẻo. Với thí nghiệm ba trục nén, biến dạng thể tích dẻo (nén dương) so với biến dạng dọc dẻo là</p>
+$$\frac{d\varepsilon_v^{p}}{d\varepsilon_1^{p}} = -\frac{2\sin\psi}{1-\sin\psi}$$
+<p>Dấu âm: thể tích tăng. $\psi = 0$ nghĩa là chảy dẻo không đổi thể tích.</p>
+</div>
+<p>Hình dung hộp cắt: hộp trên trượt ngang $\Delta u$ thì bị nâng lên $\Delta v = \Delta u\tan\psi$. Góc nâng chính là $\psi$.</p>
+<div data-anim="ch05_hat_gian_no" data-title="Vì sao đất chặt nở thể tích khi cắt"></div>
+<p>Biến dạng thể tích tổng gồm hai phần: phần đàn hồi $(1-2\nu)\varepsilon_1$ (co lại khi nén) và phần dẻo (nở ra nếu $\psi > 0$). Vì vậy đường $\varepsilon_v$–$\varepsilon_1$ của MC co lại một chút rồi nở theo đường thẳng khi đã chảy dẻo, nở mãi không dừng.</p>
+<table>
+<tr><th>Đất</th><th>Chọn ψ</th><th>Lý do</th></tr>
+<tr><td>Cát thạch anh chặt, $\varphi \gt 30^\circ$</td><td>$\psi \approx \varphi - 30^\circ$</td><td>Quy tắc kinh nghiệm, thường dùng trong thực hành</td></tr>
+<tr><td>Cát rời hoặc $\varphi \le 30^\circ$</td><td>$\psi = 0$</td><td>Không nở, hoặc co khi cắt</td></tr>
+<tr><td>Sét, đất dính</td><td>$\psi = 0$</td><td>Gần như không nở khi cắt thoát nước</td></tr>
+<tr><td>Mọi loại đất</td><td>KHÔNG lấy $\psi = \varphi$</td><td>Nở quá lớn, độ bền ảo (xem dưới)</td></tr>
+</table>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<b>Không bao giờ lấy $\psi = \varphi$</b> (dòng chảy liên hợp). Với $\varphi = 35^\circ$ thì $2\sin\psi/(1-\sin\psi) = 2,69$: cứ 1 phần biến dạng dọc dẻo thì thể tích nở gần 2,7 phần, mãi mãi. MC không có giới hạn dừng nở. Hậu quả: nền nở không thực tế, độ bền tăng ảo ở nơi đất bị chặn, và nếu phân tích không thoát nước thì áp lực nước lỗ rỗng âm tăng vô hạn, độ bền lớn vô lý.
+</div>
+
+<h3>2.2. Cắt kéo</h3>
+<p>Đường bền $\tau = c + \sigma\tan\varphi$ kéo dài sang vùng $\sigma < 0$ (kéo) cho đến khi cắt trục $\sigma$ tại $\sigma = -c\cot\varphi$. Nghĩa là MC "tin" đất có thể chịu kéo tới $c\cot\varphi$ — với sét có $c$ lớn, con số này đáng kể. Thực tế đất không chịu kéo (hoặc rất ít), nên mặt thoáng sau tường nứt.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Giới hạn cắt kéo</div>
+<p><b>Giới hạn cắt kéo</b> <span class="en">(tension cut-off)</span> là mặt chảy thứ hai: ứng suất chính nhỏ nhất không được nhỏ hơn $-\sigma_t$ (kéo âm). Trong PLAXIS, tùy chọn <b>Tension cut-off</b> mặc định bật với $\sigma_t = 0$: đất không chịu kéo. Giá trị $\sigma_t$ chỉ có nghĩa khi $\sigma_t \le c\cot\varphi$.</p>
+</div>
+<p>Trong áp lực Rankine chủ động, $p_a = K_a\sigma_v - 2c\sqrt{K_a}$ âm ở gần mặt đất. Phần âm là "kéo" mà đất dính chịu được theo lý thuyết. Nó triệt tiêu ở độ sâu</p>
+$$z_0 = \frac{2c}{\gamma\sqrt{K_a}}$$
+<p>và đó cũng là độ sâu vết nứt kéo nếu nước chui vào. Khi tính áp lực lên tường người ta bỏ phần âm này.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Hai ô cần nhớ trong bộ vật liệu MC</div>
+<ol><li>Mở bộ vật liệu, tab <b>Parameters</b>, nhóm <b>Alternatives</b>/<b>Advanced</b> (bản mới: ô <b>Tension cut-off</b>).</li><li>Giữ hộp <b>Tension cut-off</b> bật và <b>Tensile strength</b> bằng 0 cho hố đào.</li><li>Ô <b>ψ</b> (psi): nhập theo quy tắc ở trên, thường là 0 hoặc $\varphi - 30^\circ$.</li></ol>
+</div>
+
+<h2>3. Khám phá: nở thể tích và vùng chịu kéo</h2>
+<div data-widget="ch05_gian_no"  data-title="Nở thể tích khi nén ba trục" data-try="giữ φ = 35°, đổi ψ từ 0 lên 5° rồi 35°. Đường đỏ nét đứt (ψ = φ) lên cao thế nào so với đường cam? Đổi ε₁ lớn nhất để xem đất nở &quot;mãi mãi&quot;."></div>
+<div data-widget="ch05_cat_keo"  data-title="Vòng Mohr trong vùng kéo" data-try="trạng thái đầu (σ₃ = −5, σ₁ = 5): vòng chưa chạm đường bền MC nhưng đã kéo quá σ_t = 0. Tăng σ_t lên 10 xem trạng thái đổi; thử σ₁ = 30."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn ψ cho các lớp cát</div>
+<p>Chọn $\psi$ cho cát có $\varphi = 35^\circ$, $32^\circ$, $30^\circ$ và $26^\circ$. Đối chiếu với số liệu Đồ án 2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Theo quy tắc $\psi = \max(0, \varphi - 30^\circ)$: $5^\circ$, $2^\circ$, $0^\circ$ và $0^\circ$.</p><p>Trong Đồ án 2, lớp "Cát mịn chặt" ($\varphi = 35^\circ$) dùng $\psi = 5^\circ$, lớp "Cát thô chặt vừa" ($\varphi = 32^\circ$) dùng $\psi = 2^\circ$ và lớp "Cát bụi rời" ($\varphi = 26^\circ$) dùng $\psi = 0$: đúng quy tắc trên.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. ψ ảnh hưởng thể tích bao nhiêu?</div>
+<p>Cát $c = 1$, $\varphi = 35^\circ$, $E = 50\,000$ kN/m², $\nu = 0{,}28$, $\sigma_3 = 100$ kN/m². Nén thoát nước tới $\varepsilon_1 = 5\ \%$. Tính biến dạng thể tích với $\psi = 0$, $5^\circ$ và $35^\circ$ (nở dương).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phần đàn hồi tại điểm chảy: $\varepsilon_{v}^{e} = (1-2\nu)\,\varepsilon_y$, với $\varepsilon_y = q_f/E = 0{,}55\ \%$.</p><p>Phần dẻo: $\varepsilon_v^{p} = -\dfrac{2\sin\psi}{1-\sin\psi}(\varepsilon_1-\varepsilon_y)$. Kết quả:</p><ul><li>$\psi = 0$: $\varepsilon_v = 0{,}24\ \%$ (còn co, không nở).</li><li>$\psi = 5^\circ$: nở $0{,}61\ \%$.</li><li>$\psi = 35^\circ = \varphi$: nở $11{,}7\ \%$, nghĩa là gần $12\ \%$ thể tích: phi thực tế.</li></ul><p>Đáp án $\psi = 5^\circ$ là lượng nở nhỏ và hợp lý của cát chặt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đọc ψ từ số liệu thí nghiệm</div>
+<p>Giai đoạn chảy dẻo của một thí nghiệm ba trục cho $d\varepsilon_v^{p}/d\varepsilon_1^{p} = -0{,}3$. Tính $\psi$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đặt $s = \sin\psi$: $-\dfrac{2s}{1-s} = -0{,}3 \Rightarrow 2s = 0{,}3(1-s) \Rightarrow s = \dfrac{0{,}3}{2{,}3} = 0{,}1304$.</p><p>$\psi = \arcsin(0{,}1304) = 7{,}5^\circ$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Sức chịu kéo ảo của sét</div>
+<p>Lớp "Sét dẻo mềm" của Đồ án 1 có $c = 8$ kN/m², $\varphi = 20^\circ$. MC cho phép chịu kéo tối đa bao nhiêu? Nên nhập giới hạn cắt kéo bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma_{t,max} = c\cot\varphi = 8/\tan 20^\circ = 21{,}98$ kN/m².</p><p>Đó là 1,4 m cột đất ($\gamma = 16$ kN/m³): quá lớn cho một lớp sét mềm. Nên giữ <b>Tension cut-off</b> bật với $\sigma_t = 0$. Đất sau tường khi đó không "dính" vào tường bằng lực kéo.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Độ sâu vết nứt sau tường</div>
+<p>Sét đồng nhất $c = 8$ kN/m², $\varphi = 20^\circ$, $\gamma = 16$ kN/m³, mặt đất không tải, nước ở sâu. Tính độ sâu $z_0$ mà áp lực chủ động Rankine hết âm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_a = \tan^2(45^\circ - 10^\circ) = 0{,}490$, $\sqrt{K_a} = 0{,}700$.</p><p>$z_0 = \dfrac{2\cdot8}{16\cdot0{,}700} = 1{,}43$ m.</p><p>Trong vùng này đất theo lý thuyết bị kéo; thực tế nứt. Bỏ phần "kéo" thì áp lực lên tường lớn hơn so với khi giữ nó: giữ tension cut-off là thiên về an toàn.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không nhập $\psi$ lớn hơn $\varphi$ (vô nghĩa vật lý). Chỉ cần nhớ: cát chặt $\varphi - 30^\circ$, còn lại 0.</li><li>Phân tích không thoát nước với $\psi > 0$ làm độ bền tăng khi biến dạng lớn (do nở thể tích bị chặn). Chương 7 nói chi tiết; nếu nghi ngờ hãy đặt $\psi = 0$.</li><li>Tension cut-off mặc định bật, nhưng đừng chỉnh $\sigma_t$ lớn "cho hội tụ" mà không hiểu: bạn đang cho đất chịu kéo.</li><li>Vết nứt đầy nước làm tăng áp lực lên tường, mô hình không tự tính; kiểm tra bằng tay (Chương 2).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Góc giãn nở ψ mô tả điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Độ dốc đường bền Mohr–Coulomb</label>
+<label><input type="radio" name="q1" value="b"> Độ cứng của đất khi dỡ tải rồi gia tải lại</label>
+<label><input type="radio" name="q1" value="c"> Mức chịu kéo lớn nhất của đất</label>
+<label><input type="radio" name="q1" value="d"> Mức nở thể tích của đất khi chảy dẻo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ψ = 0 là chảy dẻo không đổi thể tích.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cát có $\varphi = 36^\circ$. Theo quy tắc $\varphi - 30^\circ$, nhập $\psi$ bằng bao nhiêu độ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$36 - 30 = 6^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Cát rời có φ = 28°, nhập ψ bằng bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 28°</label>
+<label><input type="radio" name="q3" value="b"> 2°</label>
+<label><input type="radio" name="q3" value="c"> 0°</label>
+<label><input type="radio" name="q3" value="d"> −2°</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>φ nhỏ hơn 30° thì ψ = 0.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="25.73" data-tol="0.3">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đất có $c = 12$ kN/m², $\varphi = 25^\circ$. Sức chịu kéo tối đa theo MC $c\cot\varphi$ (kN/m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12/\tan25^\circ = 25{,}73$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao không lấy ψ = φ?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Vì PLAXIS luôn mất hội tụ khi φ vượt quá 30°</label>
+<label><input type="radio" name="q5" value="b"> Vì khi đó E phải nhập tăng gấp đôi để bù lại</label>
+<label><input type="radio" name="q5" value="c"> Vì góc giãn nở ψ chỉ áp dụng được cho sét</label>
+<label><input type="radio" name="q5" value="d"> Đất nở mãi không dừng, làm độ bền tăng ảo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem phép tính ở Ví dụ 2.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.6" data-tol="0.15">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Trong chảy dẻo, $d\varepsilon_v^{p}/d\varepsilon_1^{p} = -0{,}4$. Tính $\psi$ (độ).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sin\psi = 0{,}4/2{,}4 = 0{,}1667$, $\psi = 9{,}6^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.43" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Sét $c = 15$ kN/m², $\varphi = 18^\circ$, $\gamma = 17$ kN/m³, mặt đất không tải. Tính độ sâu $z_0 = 2c/(\gamma\sqrt{K_a})$ (m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$K_a = 0{,}528$; $z_0 = 30/(17\cdot0{,}727) = 2{,}43$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Hố đào trong sét cứng, c lớn, tắt tension cut-off. Hậu quả hợp lý nhất là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Áp lực lên tường bị đánh giá quá cao do đất bị nén thêm</label>
+<label><input type="radio" name="q8" value="b"> Đất chịu kéo ảo, áp lực lên tường bị đánh giá thấp</label>
+<label><input type="radio" name="q8" value="c"> Hệ số an toàn tổng thể của hố luôn bị giảm đi nhiều</label>
+<label><input type="radio" name="q8" value="d"> Lưới phần tử bắt buộc phải chia mịn hơn gấp đôi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần kéo làm giảm áp lực chủ động.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>ψ là góc nở thể tích khi chảy dẻo: Δv = Δu·tanψ; cát chặt ψ ≈ φ − 30° (≥ 0), cát rời và sét ψ = 0.</li><li>Không bao giờ lấy ψ = φ: đất nở mãi, độ bền ảo.</li><li>MC cho đất chịu kéo tới c·cotφ; giữ tension cut-off bật với σ_t = 0 cho hố đào.</li><li>Độ sâu vết nứt kéo z₀ = 2c/(γ√Ka); áp lực chủ động âm trên độ sâu này bị bỏ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

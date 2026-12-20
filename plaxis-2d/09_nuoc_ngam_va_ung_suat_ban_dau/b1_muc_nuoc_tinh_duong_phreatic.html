@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mực nước tĩnh: đường phreatic · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch09_phreatic.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch09_duong_phreatic.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Nước ngầm và ứng suất ban đầu · Bài 1</div>
+<h1>Bài 1. Mực nước tĩnh: đường phreatic <span class="en">(Static water table: the phreatic line)</span></h1>
+<p class="lead">Áp lực nước quyết định ứng suất hữu hiệu, mà ứng suất hữu hiệu quyết định độ cứng và sức chống cắt của đất. Bài này dạy cách khai báo mực nước đúng, kể cả khi mỗi lớp có một mực nước khác nhau.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu đường mực nước (phreatic line) là nơi áp lực nước lỗ rỗng bằng 0 và áp lực tăng thủy tĩnh phía dưới.</li><li>Phân biệt mực nước chung và mực nước riêng của từng cụm đất (cluster).</li><li>Chọn đúng cách cho lớp sét nằm giữa hai lớp thấm nước: nội suy áp lực nước.</li><li>Tính tay u, σ′v cho nền đồ án 1 và đối chiếu với kết quả PLAXIS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Địa tầng đồ án 1 có mực nước ngầm ở −3 m. Bạn khai báo mực nước ở −3 m rồi tính. Nếu bạn gõ nhầm thành −13 m (mực nước ở đáy hố) thì áp lực nước tại chân tường khác bao nhiêu? Và nếu lớp cát có nước dâng từ xa tới thì sao? Ta bắt đầu từ định nghĩa.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Đường mực nước</div>
+<p><b>Đường mực nước</b> <span class="en">(phreatic line)</span> là đường nối những điểm có áp lực nước lỗ rỗng bằng 0. Phía dưới đường, áp lực nước tăng theo quy luật thủy tĩnh; phía trên đường, sách này coi áp lực nước bằng 0 (không xét lực hút dính).</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Áp lực nước và ứng suất hữu hiệu</div>
+<p>Gọi $z_w$ là độ sâu mực nước, $\gamma_w = 10$ kN/m³:</p>
+$$u = \gamma_w\,(z - z_w)\ \ (z > z_w),\qquad \sigma'_v = \sigma_v - u$$
+<p>Dưới mực nước, đất dùng $\gamma_{sat}$; trên mực nước dùng $\gamma_{unsat}$. Hạ mực nước làm $u$ giảm, và $\sigma'_v$ tăng.</p>
+</div>
+<div data-anim="ch09_duong_phreatic" data-title="Mực nước chung, mực nước riêng và nội suy qua lớp sét"></div>
+<h3>2.1. Mực nước chung và mực nước riêng</h3>
+<p>Mặc định cả mô hình chỉ có một đường, <b>mực nước chung</b> <span class="en">(general phreatic level)</span>. Ở thực tế, các lớp cát thấm nước kẹp giữa lớp sét có thể có cột áp khác nhau: một lớp bị bơm hút thấp xuống, lớp khác có nước áp từ xa tới. Khi đó mỗi cụm đất cần <b>mực nước riêng</b> <span class="en">(cluster phreatic level)</span>. Mỗi lớp tuân theo thủy tĩnh riêng, nên áp lực nước có thể <b>nhảy</b> ở ranh giới lớp.</p>
+<table>
+<tr><th>Lựa chọn cho một cụm đất (8.6)</th><th>Ý nghĩa</th><th>Dùng khi</th></tr>
+<tr><td>General phreatic level</td><td>Dùng đường mực nước chung</td><td>Mặc định, nước thủy tĩnh toàn nền</td></tr>
+<tr><td>Cluster phreatic level</td><td>Dùng mực nước riêng vẽ cho cụm</td><td>Lớp cát có cột áp riêng</td></tr>
+<tr><td>Interpolate from adjacent clusters or lines</td><td>Áp lực nước nội suy tuyến tính theo phương đứng giữa hai lớp kề</td><td>Lớp sét ít thấm nằm giữa hai lớp thấm có cột áp khác nhau</td></tr>
+<tr><td>Cluster dry</td><td>Áp lực nước bằng 0</td><td>Đất đã đào, lớp khô</td></tr>
+<tr><td>User defined pore pressure distribution</td><td>Nhập tay giá trị áp lực nước</td><td>Khi có số đo áp kế</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo mực nước (bản 8.6, bản mới ở Flow conditions)</div>
+<ol><li>Nhập mực nước chung: <code class="menu">Geometry ▸ Phreatic level</code> <span class="muted">(bản mới: <i>Flow conditions › Create water level</i>)</span>, vẽ đường ngang qua toàn bề rộng mô hình.</li><li>Muốn mực nước riêng: chọn cụm đất rồi vẽ đường mực nước khi cụm vẫn đang chọn. Cụm đó chuyển sang Cluster phreatic level.</li><li>Lớp sét giữa hai lớp thấm: nhấp đúp vào cụm, chọn <b>Interpolate from adjacent clusters or lines</b>.</li><li>Bấm <b>Generate water pressures</b> (8.6) rồi mở Output kiểm tra biểu đồ áp lực nước trước khi sang bước tính.</li></ol>
+</div>
+
+<h2>3. Khám phá: một đường nước hay nhiều đường</h2>
+<div data-widget="ch09_phreatic"  data-title="Áp lực nước theo mực nước chung và mực nước riêng" data-try="nhập z = 10 m rồi bật mực nước riêng của lớp cát ở độ sâu 1 m: u thay đổi bao nhiêu? Đổi lớp 2 sang nội suy và đọc u ở z = 4 m."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải câu hỏi Khởi động (ứng suất tại z = 10 m)</div>
+<p>Đồ án 1, mực nước chung −3 m. Tính $\sigma_v$, $u$, $\sigma'_v$ tại độ sâu 10 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lớp 1: $1{,}5\cdot17 = 25{,}5$; lớp 2 khô tới −3 m: $1{,}5\cdot16 = 24{,}0$; lớp 2 bão hòa: $3\cdot16{,}5 = 49{,}5$; lớp 3: $4\cdot19{,}5 = 78{,}0$.</p><p>$\sigma_v = 177{,}0$ kN/m²; $u = 10\,(10-3) = 70{,}0$ kN/m²; $\sigma'_v = 107{,}0$ kN/m².</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ở chân tường</div>
+<p>Cùng nền, tính $u$ và $\sigma'_v$ tại độ sâu 30 m (chân tường). Nếu mực nước đã hạ nhầm xuống −13 m thì $u$ và $\sigma'_v$ ở đó đổi thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mực nước −3 m: $\sigma_v = 575$, $u = 10\,(30-3) = 270$, $\sigma'_v = 305$ kN/m².</p><p>Mực nước −13 m: $u = 10\,(30-13) = 170$ kN/m², $\sigma_v = 566{,}5$, $\sigma'_v = 396{,}5$ kN/m².</p><p>$u$ giảm 100 kN/m², nhưng $\sigma'_v$ tăng 91,5 kN/m² chứ không đúng 100: lớp đất từ −3 m tới −13 m khô đi nên nhẹ hơn một chút. Sai mực nước 10 m là sai áp lực nước cỡ 37 % tại chân tường, đủ làm lệch kết quả cả bài.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lớp cát có mực nước riêng</div>
+<p>Lớp 3 (cát mịn, −6 m tới −14 m) có mực nước riêng ở −1 m (có áp), mực nước chung vẫn −3 m, lớp sét 2 dùng mực nước chung. Tính $u$ tại 10 m và đáy lớp (14 m), so với thủy tĩnh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Riêng lớp 3: $u(10) = 10\,(10-1) = 90$ kN/m² (thủy tĩnh: 70). Tại 14 m: $130$ so với $110$, tức tăng 20 kN/m².</p><p>Tại ranh giới 6 m, $u$ nhảy từ 30 (lớp sét, thủy tĩnh) lên 50 kN/m² (lớp cát). Bước nhảy này vô lý nếu hai lớp thông nhau, nhưng hợp lý khi lớp sét không thấm giữ hai cột áp khác nhau.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nội suy qua lớp sét</div>
+<p>Như Ví dụ 3 nhưng lớp sét 2 chọn Interpolate. Tính $u$ tại −4 m và $\sigma'_v$ tại −10 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Áp lực nước ở đáy lớp 1 (−1,5 m) bằng 0; ở đỉnh lớp 3 (−6 m) bằng 50 kN/m². Nội suy tuyến tính: $u(4) = 0 + (50 - 0)\cdot\dfrac{4-1{,}5}{4{,}5} = 27{,}8$ kN/m², trong khi thủy tĩnh cho 10.</p><p>Tại −10 m: $\sigma_v = 177{,}75$ (lớp sét giờ coi bão hòa cả bề dày), $u = 90$ nên $\sigma'_v = 87{,}75$ kN/m², thấp hơn 107 kN/m² của trường hợp thủy tĩnh.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đường mực nước phải trải hết bề rộng mô hình. Nếu ngắn hơn, phần ngoài đường được kéo dài nằm ngang từ hai đầu.</li><li>Mực nước vẽ xong vẫn chưa đủ: phải bấm Generate water pressures, nếu không áp lực nước còn là giá trị cũ.</li><li>Mực nước riêng chỉ có hiệu lực trong cụm đất được chọn. Kiểm tra bằng cách chọn lại cụm và xem đường mực nước nào được tô nổi, rồi đọc giá trị u trong Output.</li><li>Số liệu mực nước phải có nguồn: hố khoan, áp kế. Một mực nước sai 2 m làm áp lực nước ở chân tường sai 20 kN/m².</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tại đường mực nước (phreatic line), áp lực nước lỗ rỗng bằng bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Bằng γw·1 m</label>
+<label><input type="radio" name="q1" value="b"> Bằng 0</label>
+<label><input type="radio" name="q1" value="c"> Bằng áp suất khí quyển 100 kN/m²</label>
+<label><input type="radio" name="q1" value="d"> Bằng ứng suất tổng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đó là định nghĩa của đường mực nước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lớp sét ít thấm nằm giữa hai lớp cát có cột áp khác nhau thường chọn kiểu áp lực nước nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Cluster dry, áp lực nước bằng 0 trong lớp</label>
+<label><input type="radio" name="q2" value="b"> Interpolate from adjacent clusters or lines</label>
+<label><input type="radio" name="q2" value="c"> General phreatic level, một mực nước chung cho cả nền</label>
+<label><input type="radio" name="q2" value="d"> Gravity loading, tăng ΣMweight từ 0 tới 1</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Áp lực nước biến thiên tuyến tính theo phương đứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Dưới mực nước, đất dùng trọng lượng riêng nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> γunsat</label>
+<label><input type="radio" name="q3" value="b"> γsat</label>
+<label><input type="radio" name="q3" value="c"> γw</label>
+<label><input type="radio" name="q3" value="d"> γd (trọng lượng riêng khô)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>γ′ chỉ dùng khi tính ứng suất hữu hiệu trực tiếp; PLAXIS dùng γsat cộng với áp lực nước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Giữ nguyên σv, áp lực nước u tăng lên thì σ′v thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tăng</label>
+<label><input type="radio" name="q4" value="b"> Không đổi vì σv không đổi</label>
+<label><input type="radio" name="q4" value="c"> Tăng gấp đôi</label>
+<label><input type="radio" name="q4" value="d"> Giảm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>σ′v = σv − u.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="55" data-tol="0.6">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mực nước ở −2,5 m. Tính áp lực nước $u$ (kN/m²) tại độ sâu 8 m.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$u = 10\,(8 - 2{,}5) = 55{,}0$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao có thể có bước nhảy của áp lực nước giữa hai lớp?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Do γsat của hai lớp khác nhau nên ứng suất tổng lệch</label>
+<label><input type="radio" name="q6" value="b"> Do PLAXIS làm tròn số liệu ở ranh giới hai lớp đất kề nhau</label>
+<label><input type="radio" name="q6" value="c"> Do K0 của hai lớp khác nhau nên σ′h bị lệch đi</label>
+<label><input type="radio" name="q6" value="d"> Hai lớp có mực nước riêng, lớp sét giữa chặn nước thông nhau</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bước nhảy xuất hiện khi hai cột áp khác nhau và không có nội suy.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="126" data-tol="1.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đồ án 1: mực nước chung hạ từ −3 m xuống −5 m. Tính $\sigma'_v$ (kN/m²) tại độ sâu 10 m.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sigma_v = 176{,}0$, $u = 10\,(10-5) = 50$, $\sigma'_v = 126{,}0$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="115" data-tol="1.2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lớp cát có mực nước riêng ở −0,5 m. Tính áp lực nước (kN/m²) tại độ sâu 12 m trong lớp đó.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$u = 10\,(12 - 0{,}5) = 115$ kN/m².</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đường mực nước là nơi u = 0; dưới đó u = γw·(z − zw); σ′v = σv − u.</li><li>Mặc định một mực nước chung; mỗi cụm đất có thể có mực nước riêng khi cột áp khác nhau.</li><li>Lớp sét kẹp giữa hai lớp thấm thường dùng Interpolate: u nội suy tuyến tính.</li><li>Hạ mực nước làm σ′v tăng; sai mực nước 1 m là sai 10 kN/m² áp lực nước.</li><li>Luôn bấm Generate water pressures và kiểm tra biểu đồ áp lực nước trước khi tính.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lực thanh chống · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch11_chung.js"></script>
+<script defer src="../assets/widgets/ch11_thanh_chong.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch11_luc_chong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Đọc và kiểm tra kết quả · Bài 3</div>
+<h1>Bài 3. Lực thanh chống <span class="en">(Strut forces)</span></h1>
+<p class="lead">Lực chống trong kết quả tính là kN trên mỗi mét tường. Muốn chọn thép hình và kiểm tra ổn định, phải đổi sang lực trên một thanh.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đổi lực chống từ kN/m sang kN trên một thanh bằng bước chống.</li><li>Đọc lịch sử lực chống qua các giai đoạn và giải thích lực âm.</li><li>Kiểm tra sơ bộ ổn định thanh: độ mảnh, lực tới hạn Euler, giới hạn của Euler.</li><li>Biết khi nào phải chuyển sang tính theo tiêu chuẩn thép.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bảng kết quả ghi tầng chống 3 chịu 380. Nhà thầu cầm bảng và hỏi: "Thanh H400 chịu nổi 380 kN không?". Đơn vị đúng là kN <b>trên mỗi mét</b> tường. Thanh chống đặt cách nhau 5 m, mỗi thanh gánh phần áp lực của 5 m tường, tức 1 901 kN. Nhầm đơn vị ở bước này làm sai lực thiết kế đúng 5 lần.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Lực chống</div>
+<p>Mô hình phẳng chỉ có một "lát" dày 1 m. <b>Thanh chống</b> <span class="en">(strut)</span> được mô hình bằng một lò xo (node-to-node anchor) có độ cứng và lực <b>trên mỗi mét</b> bề rộng. Thực tế các thanh cách nhau $L_s$, nên lực trên một thanh là</p>$$N_{thanh} = N_{kN/m}\cdot L_s$$<p>Độ cứng lò xo cũng được "dàn mỏng" như vậy: $k = \dfrac{EA}{L_s\,(B/2)}$ (kN/m trên mỗi mét tường), với $B/2$ là nửa bề rộng hố vì thanh nối hai tường đối xứng.</p>
+</div>
+<table>
+<tr><th>Tầng</th><th>Độ sâu (m)</th><th>Thép</th><th>Lớn nhất qua các giai đoạn (kN/m)</th><th>Giai đoạn cuối (kN/m)</th><th>Giai đoạn cuối, một thanh (kN)</th></tr>
+<tr><td>1</td><td>−1,0</td><td>H350×350×12×19</td><td>87</td><td>−33</td><td>−164</td></tr>
+<tr><td>2</td><td>−4,5</td><td>H400×400×13×21</td><td>283</td><td>263</td><td>1 317</td></tr>
+<tr><td>3</td><td>−7,5</td><td>H400×400×13×21</td><td>380</td><td>380</td><td>1 901</td></tr>
+<tr><td>4</td><td>−10,5</td><td>H400×400×13×21</td><td>267</td><td>267</td><td>1 333</td></tr>
+</table>
+<p>Hai cột "lớn nhất" và "giai đoạn cuối" khác nhau, và khác nhau nhiều ở tầng 1. Thanh phải được chọn theo giá trị lớn nhất qua các giai đoạn (cột 4), không theo giai đoạn cuối.</p>
+<div data-anim="ch11_luc_chong" data-title="Từ kN/m tới kN trên một thanh và ổn định"></div>
+<h3>Ổn định của thanh chống</h3>
+<p>Thanh chống là cột chịu nén. Thanh dài, nhỏ thường hỏng vì <b>mất ổn định</b> (cong vọt ra ngoài) trước khi thép chảy. Hai đại lượng cần biết:</p>
+<div class="box dinh-ly">
+<div class="box-title">Độ mảnh và lực tới hạn Euler</div>
+$$\lambda = \dfrac{\mu L}{r}, \qquad r = \sqrt{\dfrac{I_y}{A}}, \qquad P_{cr} = \dfrac{\pi^2 E I_y}{(\mu L)^2}$$<p>$L$ là chiều dài giữa hai điểm giữ ngang (giằng, cột chống giữa), $\mu$ là hệ số chiều dài (1 cho hai đầu khớp), $I_y$ là mô men quán tính theo <b>trục yếu</b>. Công thức Euler chỉ đúng khi thanh còn đàn hồi, tức $\lambda \ge \lambda_c = \pi\sqrt{E/f_y}$ (khoảng 94 với $f_y = 235$ N/mm²). Với $\lambda \lt \lambda_c$ thanh phá hoại vì chảy dẻo một phần, và Euler cho kết quả quá lạc quan. Euler cũng không tính mô men do tự trọng, lệch tâm khi lắp, thay đổi nhiệt.</p>
+</div>
+<p>Vì vậy Euler chỉ là kiểm tra <b>sơ bộ</b>. Thiết kế thật phải kiểm theo tiêu chuẩn thép: đường cong ổn định cột, nén cộng uốn, các hệ số điều kiện làm việc, các mối nối.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Từ kết quả tới thép hình (8.6)</div>
+<ol><li>Trong Output, chọn giai đoạn, bấm đúp lên thanh chống (node-to-node anchor) để xem lực dọc, hoặc dùng nút <b>Table</b>.</li><li>Ghi lực của từng tầng ở <b>mọi</b> giai đoạn (đơn vị kN/m) vào bảng tính; lấy giá trị lớn nhất theo tầng.</li><li>Nhân với bước chống $L_s$ để có kN trên một thanh. Nhân thêm hệ số vượt tải theo tiêu chuẩn của bạn.</li><li>Đối chiếu độ cứng: tầng nào cũng phải có $N/k$ (độ co ngắn của lò xo) bằng chuyển vị thêm của tường tại tầng đó kể từ lúc lắp.</li><li>Chọn thép hình, chiều dài giữa các giằng, rồi kiểm tra ổn định theo tiêu chuẩn thép.</li></ol>
+</div>
+
+<h3>Lực chống âm ở tầng 1: thanh muốn rời tường</h3>
+<p>Nhìn cột "giai đoạn cuối" của tầng 1: −33 kN/m, <b>âm</b>. Lịch sử của tầng này qua các giai đoạn đào là 87 → 84 → 9 → −33 kN/m. Lực giảm dần rồi đổi dấu.</p>
+<p>Vì sao? Khi đào sâu, tường xoay quanh các tầng chống phía dưới, phần đỉnh tường nghiêng ngược về phía đất. Điểm chống tầng 1 nằm gần đỉnh nên lùi ra xa hố so với lúc lắp, và lò xo của mô hình bị kéo giãn. Một lò xo đàn hồi hai chiều thì <b>kéo</b> lại tường. Thanh chống thật chỉ chịu nén: nó không giữ được tường mà "muốn rời tường" (hở khe). Con số âm là hiện tượng thật của chuyển vị, nhưng lực kéo thì không có thật.</p>
+<p>Cách xử lý, theo thứ tự:</p>
+<ol><li>Đánh giá độ lớn: lực âm so với các tầng khác nhỏ hay lớn? Ở đây chỉ bằng 9 % tầng 3.</li><li>Chạy lại với thanh chỉ chịu nén: bản 8.6 chọn kiểu vật liệu anchor là Elastoplastic và đặt lực kéo tối đa bằng 0 (tên ô có thể khác theo bản); hoặc bỏ thanh ở giai đoạn đó, như trong Ví dụ 5. Xem tường dịch thêm bao nhiêu và lực chuyển sang tầng khác ra sao.</li><li>Nếu thay đổi nhỏ: coi lực tầng 1 bằng 0 ở giai đoạn đó, ghi chú trong thuyết minh. Nếu thay đổi lớn: xem lại độ cứng, trình tự chống, kích gia tải trước.</li><li>Ngoài hiện trường: dùng kích (gia tải trước) để thanh luôn ép sát tường, và siết nêm khi thấy lực thanh trên giảm theo quan trắc.</li></ol>
+
+<h2>3. Khám phá: lực một thanh và độ mảnh</h2>
+<div data-widget="ch11_thanh_chong" data-da="{&quot;t&quot;:0.8,&quot;Ec&quot;:32500000,&quot;L&quot;:30,&quot;q&quot;:20,&quot;gwl&quot;:3,&quot;dz&quot;:0.5,&quot;B&quot;:32,&quot;H&quot;:13,&quot;Ls&quot;:5,&quot;gEff&quot;:10.42,&quot;sec&quot;:{&quot;H300&quot;:{&quot;ten&quot;:&quot;H300×300×10×15&quot;,&quot;A&quot;:0.01184,&quot;Iy&quot;:6760},&quot;H350&quot;:{&quot;ten&quot;:&quot;H350×350×12×19&quot;,&quot;A&quot;:0.01719,&quot;Iy&quot;:13600},&quot;H400&quot;:{&quot;ten&quot;:&quot;H400×400×13×21&quot;,&quot;A&quot;:0.02187,&quot;Iy&quot;:22400}},&quot;layers&quot;:[{&quot;h&quot;:1.5,&quot;gu&quot;:17,&quot;gs&quot;:19,&quot;c&quot;:1,&quot;phi&quot;:24,&quot;kh&quot;:5000},{&quot;h&quot;:4.5,&quot;gu&quot;:16,&quot;gs&quot;:16.5,&quot;c&quot;:8,&quot;phi&quot;:20,&quot;kh&quot;:5000},{&quot;h&quot;:8,&quot;gu&quot;:18.5,&quot;gs&quot;:19.5,&quot;c&quot;:1,&quot;phi&quot;:30,&quot;kh&quot;:20000},{&quot;h&quot;:18,&quot;gu&quot;:19,&quot;gs&quot;:20,&quot;c&quot;:3,&quot;phi&quot;:31,&quot;kh&quot;:30000},{&quot;h&quot;:18,&quot;gu&quot;:20,&quot;gs&quot;:20.5,&quot;c&quot;:30,&quot;phi&quot;:24,&quot;kh&quot;:40000}],&quot;struts&quot;:[{&quot;z&quot;:1,&quot;k&quot;:45123.75},{&quot;z&quot;:4.5,&quot;k&quot;:57408.75},{&quot;z&quot;:7.5,&quot;k&quot;:57408.75},{&quot;z&quot;:10.5,&quot;k&quot;:57408.75}],&quot;stages&quot;:[{&quot;n&quot;:&quot;Thi công tường, đặt tải 20 kN/m²&quot;,&quot;exc&quot;:0,&quot;z&quot;:[]},{&quot;n&quot;:&quot;Hạ nước và đào tới −1,5 m&quot;,&quot;exc&quot;:1.5,&quot;z&quot;:[]},{&quot;n&quot;:&quot;Lắp tầng chống 1 tại −1 m&quot;,&quot;exc&quot;:1.5,&quot;z&quot;:[1]},{&quot;n&quot;:&quot;Hạ nước và đào tới −5 m&quot;,&quot;exc&quot;:5,&quot;z&quot;:[1]},{&quot;n&quot;:&quot;Lắp tầng chống 2 tại −4,5 m&quot;,&quot;exc&quot;:5,&quot;z&quot;:[1,4.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −8 m&quot;,&quot;exc&quot;:8,&quot;z&quot;:[1,4.5]},{&quot;n&quot;:&quot;Lắp tầng chống 3 tại −7,5 m&quot;,&quot;exc&quot;:8,&quot;z&quot;:[1,4.5,7.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −11 m&quot;,&quot;exc&quot;:11,&quot;z&quot;:[1,4.5,7.5]},{&quot;n&quot;:&quot;Lắp tầng chống 4 tại −10,5 m&quot;,&quot;exc&quot;:11,&quot;z&quot;:[1,4.5,7.5,10.5]},{&quot;n&quot;:&quot;Hạ nước và đào tới −13 m&quot;,&quot;exc&quot;:13,&quot;z&quot;:[1,4.5,7.5,10.5]}]}" data-title="Ổn định thanh chống: Euler và độ mảnh" data-try="đặt L = 32 m (không giằng giữa) để thấy Pcr nhỏ hơn nhiều so với lực thanh, rồi giảm $L$ về 8 m. Đổi tiết diện và để ý điểm vàng so với đường cam (Py = fy·A): khi nào Euler vượt Py thì Euler không còn dùng được."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đổi đơn vị và ứng suất nén</div>
+<p>Giai đoạn cuối đồ án 1: tầng 3 chịu 380 kN/m, thép H400×400×13×21 ($A = 218,7$ cm²), bước chống 5 m. Tính lực một thanh và ứng suất nén.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N_{thanh} = 380{,}1\cdot5 = 1\,901$ kN.</p><p>$\sigma = N/A = 1\,901/0{,}02187 = 86\,900$ kN/m² $= 86{,}9$ N/mm², chỉ bằng 37 % giới hạn chảy 235 N/mm². Về cường độ thanh còn thừa nhiều; câu hỏi thực sự là ổn định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Độ cứng và lực nhất quán với nhau</div>
+<p>Tầng 3 có $k = 57\,409$ kN/m/m. Lực giai đoạn cuối là 380 kN/m. Tường tại −7,5 m dịch thêm bao nhiêu kể từ lúc lắp thanh? So với bảng $w(z)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\Delta w = N/k = 380{,}1/57\,409 = 6{,}62$ mm.</p><p>Bảng $w$: lúc lắp (giai đoạn đào tới −8 m) 10,11 mm, cuối 16,73 mm, hiệu 6,62 mm. Hai số trùng nhau, đúng như định nghĩa của lò xo. Nếu bạn đọc từ PLAXIS mà $N/k$ lệch hẳn chuyển vị thêm của tường tại điểm đó, có thể có sự cố nhập độ cứng ($EA$, bước chống) hoặc thanh bị đặt sai giai đoạn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thanh dài 32 m có giằng và không giằng</div>
+<p>Tầng 3, H400×400×13×21, $I_y = 22\,400$ cm⁴, $r = 10{,}12$ cm, $\mu = 1$. Tính $\lambda$ và $P_{cr}$ khi (a) thanh dài cả bề rộng hố $L = 32$ m, không giằng; (b) có cột chống giữa và giằng ngang cách nhau $L = 8$ m. So với lực thanh 1 901 kN.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $\lambda = 32/0{,}1012 = 316$; $P_{cr} = \pi^2\cdot210\,000\,000\cdot0{,}0002240/32^2 = 453$ kN. Lực thanh 1 901 kN lớn gấp 4,2 lần: thanh mất ổn định.</p><p>(b) $\lambda = 8/0{,}1012 = 79$; $P_{cr} = 7\,254$ kN, gấp 3,8 lần lực thanh.</p><p>Bài học: thanh dài cả bề rộng hố gần như luôn cần <b>cột chống giữa (kingpost) và giằng ngang</b>. Chiều dài tính toán là khoảng cách giữa các điểm giằng, không phải bề rộng hố.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Euler còn dùng được không?</div>
+<p>Với trường hợp (b) ở Ví dụ 3, so $\lambda$ với $\lambda_c$ ($f_y = 235$ N/mm²) và so $P_{cr}$ với lực chảy $P_y = f_yA$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\lambda_c = \pi\sqrt{E/f_y} = 94$. Vì $\lambda = 79 \lt \lambda_c$, thanh ở vùng đàn dẻo.</p><p>$P_y = 235000\cdot0{,}02187 = 5\,139$ kN, nhỏ hơn $P_{cr} = 7\,254$ kN; ứng suất Euler 332 N/mm² vượt giới hạn chảy. Vậy Euler quá lạc quan; khả năng thật nhỏ hơn $P_y$ = 5 139 kN. Tỉ số $P_y/N_{thanh} = 2{,}7$ chỉ là cận trên, phải kiểm tra bằng đường cong cột của tiêu chuẩn thép (có thêm uốn do tự trọng và lệch tâm). Đây là lý do sách nhắc: Euler chỉ để loại phương án sai rõ ràng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thanh tầng 1 rời tường thì sao?</div>
+<p>Chạy lại bộ giải Winkler cho đồ án 1, bỏ tầng chống 1 ở giai đoạn cuối. So chuyển vị, mô men, lực chống các tầng còn lại.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chuyển vị lớn nhất: 25,7 mm (trước đó 25,5 mm, tăng 1,1 %). $M^{+}$: 1 097 kNm/m (trước 1 082).</p><p>Lực chống tầng 2, 3, 4: 223; 378; 278 kN/m (trước 263; 380; 267); tổng 879 kN/m, vẫn bằng hợp lực áp lực ròng.</p><p>Thay đổi nhỏ, nên chấp nhận lực tầng 1 bằng 0 ở giai đoạn cuối và ghi vào thuyết minh. Tầng 1 vẫn cần ở các giai đoạn trước, khi nó chịu 87 kN/m.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Nhớ đổi kN/m sang kN trên thanh: nhân bước chống. Lực kN/m không bao giờ đem so trực tiếp với khả năng của thép hình.</li><li>Dùng giá trị lớn nhất qua mọi giai đoạn (cả giai đoạn tháo chống nếu có), không chỉ giai đoạn cuối.</li><li>Chiều dài tính toán là khoảng cách giữa các giằng theo phương yếu, kể cả khi thanh nằm ngang chịu tự trọng.</li><li>Số liệu $I_y$ trong sách là giá trị tra bảng thép hình, làm tròn; hãy dùng số của nhà sản xuất khi thiết kế.</li><li>Thanh chống còn chịu nhiệt, va chạm thiết bị, lệch tâm khi lắp. Euler không có các thành phần này.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lực chống 250 kN/m trong kết quả có nghĩa gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Lực trên mỗi mét bề rộng tường vuông góc hình vẽ</label>
+<label><input type="radio" name="q1" value="b"> Lực trên mỗi thanh chống đặt ngang qua hố đào</label>
+<label><input type="radio" name="q1" value="c"> Lực trên toàn bộ chiều dài của bức tường vây</label>
+<label><input type="radio" name="q1" value="d"> Lực trên mỗi mét chiều sâu của bức tường vây</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bài toán phẳng chỉ xét lát dày 1 m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1000" data-tol="1">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lực chống 250 kN/m, bước chống 4 m. Lực trên một thanh (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$250\cdot4 = 1000$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Lực chống âm ở một giai đoạn cho biết điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Thanh chống đã bị phá hoại do nén vượt quá khả năng chịu lực của thép</label>
+<label><input type="radio" name="q3" value="b"> Điểm chống lùi xa hố, mô hình kéo tường mà thanh thật không kéo</label>
+<label><input type="radio" name="q3" value="c"> Mô hình đã không hội tụ nên phải bỏ toàn bộ kết quả của nó</label>
+<label><input type="radio" name="q3" value="d"> Đất phía sau tường đang ở trạng thái chủ động hoàn toàn rồi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem phần lực âm ở tầng 1.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao công thức Euler có thể quá lạc quan?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Euler bỏ qua hoàn toàn mô đun đàn hồi của thép</label>
+<label><input type="radio" name="q4" value="b"> Euler chỉ đúng cho thanh chống bằng bê tông cốt thép</label>
+<label><input type="radio" name="q4" value="c"> Euler luôn cho kết quả nhỏ hơn khả năng thực tế của thanh</label>
+<label><input type="radio" name="q4" value="d"> Thanh không quá mảnh chảy dẻo trước khi đạt lực Euler</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>So độ mảnh với giá trị phân ranh.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="67.5" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Thanh H350×350×12×19, $r = 8,89$ cm, dài giữa các giằng 6 m, $\mu = 1$. Độ mảnh $\lambda$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lambda = 6/0{,}0889 = 67{,}5$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4643" data-tol="10">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Thanh H400×400×13×21, $I_y = 22 400$ cm⁴, $E = 210 000 000$ kN/m², $L = 10$ m, $\mu = 1$. Lực Euler $P_{cr}$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P_{cr} = \pi^2\cdot210\,000\,000\cdot0{,}0002240/10^2 = 4\,643$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.23" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tầng 3 có $k = 57 409$ kN/m/m. Khi lực chống tăng thêm 300 kN/m, tường tại tầng đó dịch thêm bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\Delta w = 300/57\,409 = 5{,}23$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Thanh chống 32 m không giằng giữa có P_cr nhỏ hơn lực thanh nhiều lần. Cách khắc phục đúng là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Dùng thép có giới hạn chảy cao hơn cho cả thanh</label>
+<label><input type="radio" name="q8" value="b"> Tăng hệ số vượt tải của lực chống lên thêm nhiều</label>
+<label><input type="radio" name="q8" value="c"> Thêm cột chống giữa và giằng ngang để giảm chiều dài</label>
+<label><input type="radio" name="q8" value="d"> Bỏ kiểm tra vì Euler chỉ là công thức gần đúng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lực Euler không phụ thuộc giới hạn chảy.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Lực chống PLAXIS là kN/m; nhân với bước chống để có lực một thanh. Độ cứng $k = EA/(L_s\,B/2)$ cũng "dàn mỏng" theo cách đó.</li><li>Chọn thanh theo lực lớn nhất qua mọi giai đoạn; kiểm tra $N/k$ bằng chuyển vị thêm của tường.</li><li>Ổn định: độ mảnh $\lambda=\mu L/r$, $P_{cr}=\pi^2EI/(\mu L)^2$; $L$ là khoảng cách giằng; Euler chỉ đúng khi $\lambda\ge\lambda_c$ và chỉ là kiểm tra sơ bộ, phải kiểm tra theo tiêu chuẩn thép.</li><li>Lực âm (tầng 1 giai đoạn cuối): thanh muốn rời tường; chạy lại chỉ chịu nén hoặc bỏ thanh ở giai đoạn đó, nhờ kích gia tải trước ngoài hiện trường.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

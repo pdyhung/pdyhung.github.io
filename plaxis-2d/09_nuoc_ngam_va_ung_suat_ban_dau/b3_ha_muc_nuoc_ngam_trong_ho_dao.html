@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hạ mực nước ngầm trong hố đào · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch09_ap_luc_nuoc.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch09_ha_nuoc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Nước ngầm và ứng suất ban đầu · Bài 3</div>
+<h1>Bài 3. Hạ mực nước ngầm trong hố đào <span class="en">(Lowering the groundwater table in the excavation)</span></h1>
+<p class="lead">Đào dưới mực nước ngầm là phải hạ nước. Bạn học cách mô tả mực nước hạ trong hố bằng cluster dry, mực nước riêng và nội suy, rồi tính áp lực nước hai bên tường.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu vì sao phải hạ mực nước trong hố và nó làm đất thay đổi thế nào.</li><li>Khai báo mực nước mới ở mỗi giai đoạn đào: cụm đã đào là Cluster dry, cụm trong hố có mực nước riêng.</li><li>Tính áp lực nước hai bên tường theo hai cách, thủy tĩnh và tuyến tính quanh chân tường, rồi so sánh hợp lực.</li><li>Biết giếng hạ nước được thay bằng cột áp trong mô hình hai chiều.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đồ án 1 đào tới −13 m trong cát. Nếu để nước dâng ngang đáy hố thì đất sình, máy không đứng được, đáy hố có nguy cơ bị đẩy trồi. Nên người ta hạ nước bằng giếng hoặc hố thu, thường tới thấp hơn đáy đào chừng nửa mét đến một mét. Khi ấy áp lực nước hai bên tường lệch nhau nhiều. Ta tính chính xác lệch bao nhiêu.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hạ nước làm đất thay đổi thế nào</h3>
+<p>Hạ mực nước thì áp lực nước $u$ giảm, ứng suất tổng gần như không đổi, nên ứng suất hữu hiệu $\sigma'_v$ tăng. Trong hố, đất dưới đáy hố cứng hơn và chịu cắt tốt hơn. Ở ngoài hố, nếu mực nước cũng bị kéo xuống thì đất tăng ứng suất hữu hiệu và lún thêm: đây là một nguồn gây lún nhà xung quanh, ngoài chuyển vị do tường.</p>
+<h3>2.2. Khai báo mực nước cho mỗi giai đoạn đào</h3>
+<p>Mỗi giai đoạn đào đổi cả hình học (cụm đất bị tắt) lẫn cột áp, nên áp lực nước phải được tạo lại ở giai đoạn đó. Lỗi hay gặp nhất là đào xong mà mực nước còn nguyên như ban đầu.</p>
+<table>
+<tr><th>Việc</th><th>Cách làm (8.6)</th><th>Ghi chú</th></tr>
+<tr><td>Phần đất đã đào</td><td>Tắt cụm đất (deactivate); cụm không hoạt động được coi là khô</td><td>Cluster dry khi cần đặt tay</td></tr>
+<tr><td>Đất dưới đáy hố, trong hố</td><td>Mực nước riêng của cụm, hạ tới mức mong muốn</td><td>Cluster phreatic level</td></tr>
+<tr><td>Đất ngoài hố, bên tường</td><td>Giữ mực nước chung hoặc mực nước riêng đã hạ một phần</td><td>Cụm bị tường chia cắt</td></tr>
+<tr><td>Đất dưới chân tường</td><td>Interpolate from adjacent clusters or lines hoặc tính Groundwater flow</td><td>Áp lực hai bên gặp nhau ở chân tường</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Mực nước mới cho một giai đoạn đào (8.6)</div>
+<ol><li>Ở giai đoạn đào, chọn cụm đất cần đào rồi tắt nó: bỏ dấu ở mục tương ứng trong Staged construction.</li><li>Chuyển sang chế độ áp lực nước: nút <i>Switch to water pressure mode</i> (8.6, trong cửa sổ Define staged construction). Chọn cụm đất trong hố, vẽ mực nước mới thấp hơn đáy hố.</li><li>Với cụm nằm giữa hai mực nước (đất sát chân tường), chọn <b>Interpolate from adjacent clusters or lines</b>.</li><li>Bấm <b>Generate water pressures</b>, kiểm tra biểu đồ áp lực nước, rồi quay lại tính. Làm lại từng giai đoạn đào.</li></ol>
+</div>
+<h3>2.3. Hai cách tính áp lực nước lên tường</h3>
+<p>Phương án đơn giản là <b>thủy tĩnh</b>: mỗi bên có mực nước và tam giác áp lực riêng. Ở chân tường hai bên đất thông nhau, nên thực tế chỉ có một áp lực chung $u_{toe}$. Với cột nước $h_b = L - z_{\text{ngoài}}$ và $h_f = L - z_{trong}$ (tính từ mực nước tới chân tường), phương án <b>tuyến tính quanh chân tường</b> dùng</p>
+<div class="box dinh-ly">
+<div class="box-title">Áp lực nước chân tường (bộ giải Winkler trong sách)</div>
+$$u_{toe} = \dfrac{2\gamma_w\,h_b\,h_f}{h_b + h_f},\qquad F_{\text{nước}} = \tfrac12\,u_{toe}\,(h_b - h_f)$$
+<p>Áp lực tăng tuyến tính từ 0 tại mực nước tới $u_{toe}$ tại chân tường ở mỗi bên. $u_{toe}$ là trung bình điều hòa của $\gamma_w h_b$ và $\gamma_w h_f$, nên luôn nằm giữa hai giá trị thủy tĩnh.</p>
+</div>
+<div data-anim="ch09_ha_nuoc" data-title="Áp lực nước hai bên tường khi hạ nước"></div>
+<h3>2.4. Giếng hạ nước</h3>
+<p>Giếng hút (giếng kim, giếng sâu) là nguyên nhân của mực nước hạ. Trong mô hình hai chiều phẳng người ta không vẽ từng giếng: cột áp trong hố được đặt bằng đường mực nước riêng ở mức hạ mong muốn, hoặc là biên có cột áp cho trước. Lưu lượng cần bơm lấy từ Bài 2. Một số phiên bản có phần tử giếng riêng trong tính dòng thấm; xem hướng dẫn của phiên bản bạn dùng.</p>
+
+<h2>3. Khám phá: thủy tĩnh hay có dòng thấm</h2>
+<div data-widget="ch09_ap_luc_nuoc"  data-title="Áp lực nước hai bên tường" data-try="trạng thái đầu là giai đoạn cuối của đồ án 1. Đưa mực nước trong hố xuống −14 m (sâu hơn đáy hố 1 m): hợp lực nước đổi thế nào? Tắt dòng thấm để so với thủy tĩnh."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải câu hỏi Khởi động: áp lực ở chân tường</div>
+<p>Giai đoạn cuối của đồ án 1: $L = 30$ m, mực nước ngoài −3 m, đáy hố và mực nước trong hố −13 m. Tính $u_{toe}$ theo hai cách.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$h_b = 27$ m, $h_f = 17$ m.</p><p>Thủy tĩnh: ngoài $10\cdot27 = 270$, trong $10\cdot17 = 170$ kN/m². Hai bên khác nhau 100 kN/m² tại cùng một điểm là vô lý vì đất ở chân tường thông nhau.</p><p>Tuyến tính: $u_{toe} = \dfrac{2\cdot10\cdot27\cdot17}{27 + 17} = 208{,}6$ kN/m², nằm giữa 170 và 270.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hợp lực nước lên tường</div>
+<p>Cùng số liệu. Tính hợp lực nước lên tường (kN/m) theo hai cách.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thủy tĩnh: $\tfrac12\cdot10\,(27^2 - 17^2) = 2\,200$ kN/m.</p><p>Tuyến tính: $\tfrac12\cdot208{,}6\cdot(27 - 17) = 1\,043$ kN/m.</p><p>Có dòng thấm thì hợp lực nước thấp hơn 53 %. Nhưng đừng vội cho đó là có lợi: áp lực nước trong hố ở chân tường tăng từ 170 lên 209 kN/m², làm đất trước tường kém hữu hiệu (ví dụ sau).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Ứng suất hữu hiệu trước tường</div>
+<p>Tính $\sigma'_v$ trong hố ở độ sâu 20 m (cách đáy hố 7 m) theo hai cách. Mực nước trong hố −13 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trọng lượng đất còn lại phía trên điểm tính (từ đáy hố): $\sigma_v = 139{,}5$ kN/m² (cát bão hòa).</p><p>Thủy tĩnh: $u = 10\cdot7 = 70$, $\sigma'_v = 69{,}5$ kN/m².</p><p>Tuyến tính: $u = 208{,}6\cdot7/17 = 85{,}9$, $\sigma'_v = 53{,}6$ kN/m².</p><p>Dòng thấm làm $\sigma'_v$ trước tường giảm 23 %, tức sức kháng bị động giảm theo. Phía sau tường, cũng do $u$ giảm, $\sigma'_v$ tăng và áp lực chủ động tăng. Cả hai đều bất lợi cho tường; hợp lực nước giảm không bù được.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. So sánh hai cách trên đồ án 1</div>
+<p>Chạy bộ giải Winkler trong sách cho giai đoạn đào cuối (−13 m) với áp lực nước thủy tĩnh và với dòng thấm tuyến tính. So chuyển vị và mô men tường.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dòng thấm tuyến tính: chuyển vị lớn nhất 25,5 mm, $M_{max} = 1\,082$ và $M_{min} = -600$ kNm/m.</p><p>Thủy tĩnh: 27,8 mm, $M_{max} = 1\,181$, $M_{min} = -636$ kNm/m.</p><p>Trong bộ giải này, thủy tĩnh cho mô men lớn nhất lớn hơn 9 % và chuyển vị lớn hơn 9 %, vì hợp lực nước lớn hơn. Đây chỉ là kết quả của bộ giải Winkler trong sách. Kết quả PLAXIS của bạn sẽ khác; cùng bậc độ lớn là đạt.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đào xong giai đoạn nào thì phải cập nhật áp lực nước giai đoạn đó. Nếu quên, đất trong hố vẫn có áp lực nước của mực nước cũ, nội lực tường sai rất nhiều.</li><li>Mực nước trong hố nên thấp hơn đáy đào một chút để đáy khô; nhưng hạ quá sâu làm cột nước $h_b - h_f$ tăng, gradien thoát tăng.</li><li>Hạ nước trong hố cũng kéo mực nước ngoài xuống nếu tường không kín (mối nối hở, chân tường lọt vào cát). Kiểm tra bằng Groundwater flow rồi tính lún thêm.</li><li>Áp lực tuyến tính là gần đúng. Đừng dùng nó khi chân tường gần đáy lớp thấm hoặc nền nhiều lớp có k khác nhau nhiều.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cụm đất đã bị đào (không hoạt động) có áp lực nước thế nào trong tính dòng thấm của PLAXIS 8.6?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Giữ nguyên áp lực cũ</label>
+<label><input type="radio" name="q1" value="b"> Khô, áp lực nước bằng 0</label>
+<label><input type="radio" name="q1" value="c"> Bằng áp lực của lớp bên dưới</label>
+<label><input type="radio" name="q1" value="d"> Bằng áp lực khí quyển cộng γw·z</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cụm không hoạt động được coi là khô hoàn toàn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lựa chọn nào dùng cho cụm đất nằm giữa hai mực nước khác nhau, ít thấm?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Cluster dry, coi cụm như đã đào đi</label>
+<label><input type="radio" name="q2" value="b"> General phreatic level, một mực nước chung cho mọi cụm</label>
+<label><input type="radio" name="q2" value="c"> Reset displacements to zero rồi tính lại</label>
+<label><input type="radio" name="q2" value="d"> Interpolate from adjacent clusters or lines</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Áp lực nước nội suy tuyến tính theo phương đứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Hạ mực nước trong hố làm σ′v của đất dưới đáy hố thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Giảm vì đất khô nhẹ hơn</label>
+<label><input type="radio" name="q3" value="b"> Không đổi vì σv không đổi</label>
+<label><input type="radio" name="q3" value="c"> Tăng vì áp lực nước giảm</label>
+<label><input type="radio" name="q3" value="d"> Giảm vì tường bị đẩy vào đất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>σ′v = σv − u, mà u giảm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Hợp lực nước lên tường tính bằng áp lực tuyến tính quanh chân tường so với thủy tĩnh là như thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Lớn hơn, vì có thêm lực thấm tác dụng lên tường</label>
+<label><input type="radio" name="q4" value="b"> Bằng nhau vì hai cách cùng một chênh mực nước</label>
+<label><input type="radio" name="q4" value="c"> Bằng 0 vì áp lực hai bên tường cân bằng nhau</label>
+<label><input type="radio" name="q4" value="d"> Nhỏ hơn, vì u chân tường nằm giữa hai giá trị thủy tĩnh</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chênh cột nước hiệu dụng giảm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="133.3" data-tol="2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>$h_b = 20$ m và $h_f = 10$ m. Tính $u_{toe}$ (kN/m²) theo công thức tuyến tính.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$u_{toe} = 2\cdot10\cdot20\cdot10/30 = 133{,}3$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="667" data-tol="8">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cùng $h_b = 20$ m, $h_f = 10$ m. Tính hợp lực nước $F = \tfrac12 u_{toe}(h_b - h_f)$ (kN/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$F = \tfrac12\cdot133{,}3\cdot10 = 667$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15" data-tol="0.3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mực nước ngoài hạ thêm 1,5 m. Lớp đất tại điểm xét nằm dưới mực nước mới; bỏ qua thay đổi trọng lượng của phần đất vừa khô. $\sigma'_v$ tại điểm đó tăng bao nhiêu kN/m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\Delta\sigma'_v = \gamma_w\Delta h = 10\cdot1{,}5 = 15$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Trong bộ giải Winkler trên đồ án 1, giai đoạn đào cuối, cách nào cho mô men tường lớn hơn?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Dòng thấm tuyến tính, lớn hơn khoảng 9 %</label>
+<label><input type="radio" name="q8" value="b"> Hai cách cho mô men như nhau</label>
+<label><input type="radio" name="q8" value="c"> Thủy tĩnh, lớn hơn khoảng 9 %</label>
+<label><input type="radio" name="q8" value="d"> Thủy tĩnh, nhỏ hơn khoảng 9 %</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hợp lực nước thủy tĩnh lớn hơn nên tường chịu thêm tải.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Hạ nước trong hố làm u giảm, σ′v tăng: đất đáy hố cứng hơn, nhưng đất ngoài hố cũng lún thêm nếu mực nước ngoài bị kéo theo.</li><li>Mỗi giai đoạn đào phải cập nhật mực nước: cụm đã đào là khô, cụm trong hố có mực nước riêng, cụm giữa nội suy.</li><li>Áp lực tuyến tính quanh chân tường: u_toe = 2γw hb hf/(hb + hf); hợp lực nước nhỏ hơn thủy tĩnh nhưng σ′v trước tường giảm.</li><li>Giếng hạ nước trong mô hình 2D được thay bằng cột áp cho trước hoặc mực nước riêng.</li><li>Luôn kiểm tra biểu đồ áp lực nước ở từng giai đoạn trước khi đọc nội lực.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

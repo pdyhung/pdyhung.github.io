@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Điều kiện biên chuyển vị · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch03_bien_chuyen_vi.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch03_bien_chuyen_vi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Rời rạc hóa mô hình · Bài 4</div>
+<h1>Bài 4. Điều kiện biên chuyển vị <span class="en">(Displacement boundary conditions)</span></h1>
+<p class="lead">Một khối đất không bị giữ ở đâu cả sẽ trôi đi mà chẳng biến dạng. Điều kiện biên chuyển vị là chỗ giữ khối đất đứng yên, và chọn sai chỗ giữ sẽ ép đất làm điều nó không làm ngoài đời.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Kể được điều kiện biên chuẩn (Standard fixities) và lý do của từng biên.</li><li>Nhận ra mô hình thiếu biên (chuyển động cứng) hoặc thừa biên (chặn mặt đất).</li><li>Dùng biên đối xứng để dựng nửa mô hình và nối đúng thanh chống.</li><li>Kiểm tra bằng kết quả xem biên bên có đặt đủ xa không.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn bấm Calculate và phần mềm báo lỗi hoặc cho chuyển vị hàng nghìn mét. Mô hình của bạn không có chỗ nào bị giữ lại, nên cả khối đất tịnh tiến hoặc xoay như vật rắn. Điều kiện biên chính là phần “neo” mô hình vào thế giới.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Điều kiện biên chuyển vị</div>
+<p><b>Điều kiện biên</b> <span class="en">(boundary condition)</span> chuyển vị quy định chuyển vị của các nút trên biên: bằng không (cố định) hoặc một giá trị cho trước. Phương không bị quy định thì nút <b>tự do</b> chuyển vị. Cố định cả hai phương gọi là <b>ngàm</b> <span class="en">(fixed)</span>; chỉ cố định phương ngang trên biên đứng gọi là gối <b>con lăn</b> <span class="en">(roller)</span>: đất trượt dọc biên nhưng không đi xuyên qua biên.</p>
+</div>
+<div data-anim="ch03_bien_chuyen_vi" data-title="Giữ khối đất đứng yên"></div>
+<p>Điều kiện biên chuẩn mà PLAXIS đặt bằng nút <b>Standard fixities</b> (8.6):</p>
+<table>
+<tr><th>Biên</th><th>Điều kiện</th><th>Ý nghĩa</th></tr>
+<tr><td>Đáy mô hình</td><td>$u_x=0$, $u_y=0$ (ngàm)</td><td>xem như đặt trên lớp cứng, không chuyển vị</td></tr>
+<tr><td>Hai biên bên</td><td>$u_x=0$, $u_y$ tự do (con lăn)</td><td>đất ở xa không dịch ngang, nhưng vẫn lún theo phương đứng</td></tr>
+<tr><td>Mặt đất</td><td>tự do</td><td>là chỗ ta cần đọc lún và trồi</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Điều kiện biên trong PLAXIS</div>
+<ol><li><code class="menu">Loads ▸ Standard fixities</code> <span class="muted">(bản mới: <i>Model conditions › Deformations (mặc định Normally fixed)</i>)</span>: đặt điều kiện chuẩn ở trên. Nếu ở bản mới tên mục khác, tìm mục điều kiện biến dạng của mô hình.</li><li>Kiểm tra trên hình: đáy có gạch chéo, hai bên có hai gạch đứng song song, mặt đất không có ký hiệu.</li><li>Chỉ khi có lý do mới sửa: biên đối xứng hoặc ép chuyển vị bằng <b>Prescribed displacements</b>.</li></ol>
+</div>
+<p><b>Chặn chuyển động cứng.</b> Trong 2D, một vật rắn có ba chuyển động tự do: tịnh tiến ngang, tịnh tiến đứng và xoay. Điều kiện biên phải chặn cả ba. Chuẩn nói trên chặn cả ba nhờ đáy ngàm. Nếu chỉ chặn hai biên bên theo phương ngang thì khối đất vẫn <b>trôi theo phương đứng</b>; ma trận độ cứng suy biến, phần mềm báo lỗi hoặc cho số vô lý.</p>
+<h3>Biên đối xứng</h3>
+<p>Tại trục đối xứng, chuyển vị ngang bằng không và ứng suất cắt bằng không. Đó cũng là điều kiện của gối con lăn. Cắt mô hình tại trục và đặt biên con lăn ở đó là cách làm chuẩn để dựng nửa mô hình. Thanh chống ngang vốn nối hai tường, nay chỉ còn một tường: thay bằng <b>fixed-end anchor</b> có chiều dài tương đương bằng nửa bề rộng hố (Chương 1 đã nêu; Chương 4 sẽ quy đổi độ cứng).</p>
+
+<h2>3. Khám phá: bật tắt từng biên</h2>
+<div data-widget="ch03_bien_chuyen_vi"  data-title="Biên chuyển vị trên lưới T6" data-try="bắt đầu từ Standard fixities (nx = ny = 4). Tắt biên phải: mô hình có còn chuyển động cứng không? Tắt tiếp ux của đáy. Bật uy ở mặt đất. Đọc ô đánh giá sau mỗi lần."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đếm ẩn bị chặn</div>
+<p>Lưới $4\times4$ ô, tam giác 6 nút, điều kiện Standard fixities. Tính tổng số ẩn, số ẩn bị chặn và số ẩn còn lại.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số nút mỗi phương: $2\cdot4+1=9$, tổng $9\cdot9=81$ nút, 162 ẩn.</p>
+<p>Chuyển vị ngang bị chặn: biên trái 9 nút, biên phải 9 nút, đáy 9 nút trừ 2 góc đã tính: $9+9+7=25$. Chuyển vị đứng bị chặn: chỉ đáy, 9 nút. Tổng bị chặn 34, còn lại $162-34=128$ ẩn. Con số này khớp widget ở trạng thái đầu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Nửa mô hình tiết kiệm bao nhiêu</div>
+<p>Cũng lưới $4\times4$ ô nhưng dựng nửa mô hình đối xứng, chỉ còn 2 ô theo phương ngang trên cùng bề rộng nửa. Tính số ẩn và số ẩn bị chặn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nửa mô hình: $5\cdot9=45$ nút, 90 ẩn. Bị chặn 26 (21 ngang, 5 đứng); còn 64 ẩn.</p>
+<p>So với 128 ẩn ở mô hình đầy đủ cùng kích thước phần tử, nửa mô hình giảm 50 %. Trong một dự án thật, cái ta tiết kiệm không phải số ẩn mà là thời gian tính khi lưới đã mịn, và ta có thể dồn số phần tử đó để làm mịn thêm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Sai biên và hậu quả</div>
+<p>Một bạn quên không bấm Standard fixities rồi chỉ chặn đáy ($u_x=u_y=0$). Một bạn khác chặn thêm cả mặt đất theo phương đứng. Mô hình nào chạy được, và có đúng không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bạn thứ nhất: chặn đáy hai phương đã đủ ba bậc cứng, nhưng hai bên không giữ nên đất ở biên bên có thể giãn ngang tự do; 18 ẩn bị chặn thay vì 34. Mô hình chạy được nhưng đất ngoài hố trượt ngang dễ hơn thật: chuyển vị tường và lún thường lớn quá.</p>
+<p>Bạn thứ hai: chặn mặt đất theo phương đứng làm 9 ẩn đứng bị chặn thêm, đất không thể lún hay trồi. Mô hình có chạy nhưng <b>sai về căn bản</b>: không còn lún mặt đất, đáy hố không trồi. Đây là lỗi nặng nhất vì kết quả trông vẫn bình thường.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đọc kết quả để kiểm tra biên bên</div>
+<p>Dùng PK.fe (đàn hồi, $E=10\,000$ kN/m², tải băng rộng 5 m, mép trái là trục đối xứng, đáy sâu 40 m, lưới T6 $16\times16$). Lún tại biên phải so với lún lớn nhất ở các bề rộng $W=10;20;40;80$ m. Kết luận gì về biên bên?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$W=10$ m: 114,8 mm trên 182,4 mm (62,9 %); $W=20$ m: 35,7 mm trên 146,7 mm (24,3 %); $W=40$ m: 0,5 mm trên 146,2 mm (0,3 %); $W=80$ m: −1,8 mm trên 148,0 mm (−1,2 %).</p>
+<p>Biên con lăn không cho đất dịch ngang nhưng cho đất lún. Nếu tại biên đất vẫn lún đáng kể so với chỗ lún lớn nhất (63 % ở $W=10$ m, 24 % ở 20 m) thì biên đang ép chuyển vị: biên quá gần. Ở $W=40$ m lún tại biên chỉ 0,3 %. Đây là một phép thử nhanh dùng được cho mô hình thật: đọc lún đứng tại hai biên bên và so với lún lớn nhất. Ngưỡng chấp nhận (vài phần trăm) là kinh nghiệm, tùy yêu cầu công trình.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Standard fixities đặt cho mọi đường biên của khung. Nếu bạn vẽ lại khung hoặc đổi kích thước mô hình, đặt lại điều kiện biên.</li><li>Đừng thêm gối cố định cho tường hay đất ở giữa mô hình để “cho ổn định”: nó che lỗi và làm sai kết quả.</li><li>Biên đối xứng chỉ đúng khi mọi thứ đối xứng, kể cả giai đoạn thi công (đào hai bên cùng lúc, lắp chống cùng lúc).</li><li>Muốn ép chuyển vị có kiểm soát (ví dụ mô phỏng thử tải) dùng Prescribed displacements, không dùng biên để làm việc đó.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong Standard fixities, đáy mô hình bị chặn thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Chỉ chặn phương đứng, phương ngang tự do</label>
+<label><input type="radio" name="q1" value="b"> Cả hai phương ngang và đứng</label>
+<label><input type="radio" name="q1" value="c"> Chỉ chặn phương ngang, phương đứng tự do</label>
+<label><input type="radio" name="q1" value="d"> Không bị chặn theo phương nào cả</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đáy là ngàm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong Standard fixities, hai biên bên bị chặn phương nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Phương ngang</label>
+<label><input type="radio" name="q2" value="b"> Phương đứng</label>
+<label><input type="radio" name="q2" value="c"> Cả hai phương</label>
+<label><input type="radio" name="q2" value="d"> Không phương nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất vẫn trượt theo phương đứng dọc biên.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao mặt đất để tự do?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Vì phần mềm không cho phép chặn mặt đất</label>
+<label><input type="radio" name="q3" value="b"> Vì mặt đất luôn nằm dưới nước</label>
+<label><input type="radio" name="q3" value="c"> Vì đó là nơi đất lún hoặc trồi tự nhiên</label>
+<label><input type="radio" name="q3" value="d"> Vì tải trọng sẽ được thay bằng biên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chặn mặt đất là sai.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Điều kiện nào là điều kiện của trục đối xứng?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Chuyển vị đứng và ứng suất cắt bằng không</label>
+<label><input type="radio" name="q4" value="b"> Cả hai chuyển vị đều bị giữ bằng không</label>
+<label><input type="radio" name="q4" value="c"> Chuyển vị tự do cả hai phương, không chặn gì</label>
+<label><input type="radio" name="q4" value="d"> Chuyển vị ngang và ứng suất cắt bằng không</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giống gối con lăn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dựng nửa mô hình thì thanh chống ngang nên mô hình hóa bằng gì?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Node-to-node anchor nối từ tường này sang tường kia</label>
+<label><input type="radio" name="q5" value="b"> Fixed-end anchor dài tương đương nửa bề rộng hố</label>
+<label><input type="radio" name="q5" value="c"> Không cần thanh chống vì đã có trục đối xứng</label>
+<label><input type="radio" name="q5" value="d"> Plate nằm ngang chạy suốt bề rộng nửa hố</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đầu kia nằm ở trục đối xứng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="98" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Lưới T6 $3\times3$ ô, chuẩn Standard fixities. Tổng số ẩn là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(2\cdot3+1)^2=49$ nút, 98 ẩn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lưới T6 $3\times3$ ô, Standard fixities. Có bao nhiêu ẩn bị chặn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Ngang: 7 + 7 + 5 = 19; đứng: đáy 7. Tổng 26.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cũng lưới $3\times3$ nhưng chặn thêm uy ở mặt đất. Có thêm bao nhiêu ẩn bị chặn so với chuẩn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mặt đất có 7 nút, mỗi nút thêm 1 ẩn đứng bị chặn.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Điều kiện biên phải chặn ba chuyển động cứng của khối đất: tịnh tiến ngang, tịnh tiến đứng và xoay.</li><li>Standard fixities: đáy ngàm, hai bên chặn phương ngang, mặt đất tự do.</li><li>Chặn mặt đất hay bỏ biên bên là lỗi làm sai kết quả mà vẫn chạy được.</li><li>Trục đối xứng tương đương biên con lăn; nửa mô hình dùng fixed-end anchor cho thanh chống.</li><li>Kiểm tra biên bên bằng lún đứng tại biên: phải rất nhỏ so với lún lớn nhất.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

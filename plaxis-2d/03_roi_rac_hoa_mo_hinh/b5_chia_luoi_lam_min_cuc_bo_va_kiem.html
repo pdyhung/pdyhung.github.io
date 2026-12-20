@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chia lưới, làm mịn cục bộ và kiểm tra hội tụ lưới · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch03_hoi_tu.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch03_hoi_tu.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Rời rạc hóa mô hình · Bài 5</div>
+<h1>Bài 5. Chia lưới, làm mịn cục bộ và kiểm tra hội tụ lưới <span class="en">(Meshing, local refinement and mesh convergence)</span></h1>
+<p class="lead">Lưới quá thô cho kết quả sai; lưới quá mịn tính cả đêm. Nghề của người dùng PLAXIS là mịn đúng chỗ cần mịn và biết khi nào đã đủ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc được năm mức độ thô tổng thể (Very coarse đến Very fine) và tính kích thước phần tử trung bình.</li><li>Biết dùng Refine line, Refine cluster và hệ số kích thước cục bộ để làm mịn quanh tường và đáy hố.</li><li>Thực hiện kiểm tra hội tụ lưới: chạy ba mức lưới, so đại lượng cần dùng, quyết định khi nào dừng.</li><li>Nhận ra lưới xấu: phần tử quá dài mảnh, nhảy kích thước đột ngột.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn chạy hố đào bằng lưới Medium và ra chuyển vị tường 42 mm. Đồng nghiệp chạy Fine được 51 mm. Con số nào nộp thuyết minh? Không con số nào, cho đến khi bạn biết kết quả có còn thay đổi theo lưới hay không.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Độ thô tổng thể</div>
+<p><b>Độ thô tổng thể</b> <span class="en">(global coarseness)</span> chọn một trong năm mức: Very coarse, Coarse, Medium, Fine, Very fine. PLAXIS tính kích thước phần tử trung bình từ kích thước ngoài của mô hình:</p>$$l_e=\sqrt{\frac{(x_{max}-x_{min})(y_{max}-y_{min})}{n_c}}$$<p>với $n_c$ là hệ số theo mức độ thô.</p>
+</div>
+<table>
+<tr><th>Mức</th><th>$n_c$</th><th>Số phần tử khoảng (theo hướng dẫn bản 8.x)</th></tr>
+<tr><td>Very coarse</td><td>25</td><td>50</td></tr>
+<tr><td>Coarse</td><td>50</td><td>100</td></tr>
+<tr><td>Medium</td><td>100</td><td>250</td></tr>
+<tr><td>Fine</td><td>200</td><td>500</td></tr>
+<tr><td>Very fine</td><td>400</td><td>1000</td></tr>
+</table>
+<p>Số phần tử là con số gần đúng, phụ thuộc hình học của bạn. Bản mới có thể khác chút; hãy đọc số phần tử thật trong cửa sổ thông tin sau khi chia lưới.</p>
+<p>Công thức cho thấy một điều đáng chú ý: $l_e$ phụ thuộc <b>kích thước cả mô hình</b>. Nới biên gấp đôi theo cả hai phương thì phần tử to gấp đôi ở cùng mức. Một mô hình rộng 110 m, sâu 52 m (Bài 3) có $W\cdot D=5 720$ m²: Medium cho $l_e=7,56$ m, Fine cho 5,35 m, Very fine cho 3,78 m. Trong khi tường chỉ dày $0{,}8$ m và mỗi cấp đào cao 2 – 3 m. <b>Lưới toàn cục không đủ mịn quanh tường</b>; phải làm mịn cục bộ.</p>
+<div data-anim="ch03_hoi_tu" data-title="Lưới mịn dần, kết quả đứng yên dần"></div>
+<h3>Làm mịn cục bộ</h3>
+<p>Ứng suất và biến dạng đổi nhanh nhất ở mũi tường, góc hố, đầu và cuối thanh chống, mặt tiếp xúc, mép tải. Ở đó cần phần tử nhỏ. Ở xa hố, đất gần như biến dạng đều nên phần tử to cũng được. Phần mềm cho ba cách:</p>
+<ul><li><b>Refine global</b>: nâng cả mô hình lên một mức (không nên dùng nếu mô hình đã nặng).</li><li><b>Refine cluster / Refine line / Refine around point</b>: làm mịn một vùng đất, một đường (tường, đáy hố), hoặc quanh một điểm (mũi tường).</li><li><b>Hệ số kích thước phần tử cục bộ</b> (nhấp đôi lên điểm hoặc đường): 1 là mặc định, nhỏ hơn 1 là mịn hơn (cận nhập được tùy phiên bản), 0,5 là phần tử nhỏ một nửa.</li></ul>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chia lưới và làm mịn</div>
+<ol><li><code class="menu">Mesh ▸ Global coarseness</code> <span class="muted">(bản mới: <i>Mesh › Generate mesh, ô Element distribution</i>)</span>: chọn mức, ví dụ Medium.</li><li>Chọn các đường tường (và đường đáy hố từng giai đoạn) rồi <code class="menu">Mesh ▸ Refine line</code>. Lặp lại để làm mịn thêm một cấp nữa.</li><li>Chọn điểm mũi tường: <code class="menu">Mesh ▸ Refine around point</code>. Vùng đất quanh hố có thể <code class="menu">Mesh ▸ Refine cluster</code>.</li><li><code class="menu">Mesh ▸ Generate</code>, rồi đọc số phần tử trong cửa sổ thông tin; xem lưới có chuyển kích thước êm không.</li><li>Bấm <b>Update</b> để quay lại. Lưu ý: mọi thay đổi hình học sau đó làm lưới phải chia lại (Bài 1, Chương 1).</li></ol>
+</div>
+<h3>Kiểm tra hội tụ lưới</h3>
+<p><b>Hội tụ lưới</b> <span class="en">(mesh convergence)</span>: chạy cùng một mô hình với các lưới mịn dần, theo dõi <b>đại lượng bạn sẽ dùng</b> (chuyển vị ngang lớn nhất của tường, lún tại một điểm, mô men lớn nhất, lực chống). Khi làm mịn thêm mà đại lượng chỉ đổi vài phần trăm hoặc ít hơn thì lưới đủ cho đại lượng ấy. Mỗi đại lượng hội tụ với tốc độ khác nhau: chuyển vị hội tụ nhanh, mô men và ứng suất chậm hơn.</p>
+
+<h2>3. Khám phá: thử các lưới</h2>
+<div data-widget="ch03_hoi_tu"  data-title="Hội tụ lưới trên bài toán thử" data-try="bắt đầu với T3, n = 8, độ dồn = 1. Tăng n lên 16: lệch giảm bao nhiêu? Đổi sang T6: n nào thì sai lệch đã dưới 1 %? Giữ T3, n = 8 nhưng tăng độ dồn lên 1,8 và so lại. Độ dồn là cách mô phỏng làm mịn cục bộ về phía tải."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kích thước phần tử và hệ số cục bộ</div>
+<p>Mô hình Đồ án 1 rộng 110 m, sâu 52 m, chọn Medium. Muốn phần tử sát tường cỡ 1 m thì hệ số kích thước cục bộ cần bao nhiêu? Tường dày 0,8 m, mỗi cấp đào cao 2–3 m: 1 m đủ chưa?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$l_e=7,56$ m. Muốn $l\approx1$ m cần hệ số $1/7,56=0,13$, nhỏ hơn giới hạn $0{,}2$ của PLAXIS. Dùng đúng $0{,}2$ chỉ được $0{,}2\cdot7,56=1,51$ m. Vì vậy ngoài hệ số cục bộ, nên chuyển toàn cục sang Fine hoặc dựng nửa mô hình rồi mới làm mịn.</p>
+<p>Với Fine: $l_e=5,35$ m, hệ số 0,25 cho 1,34 m. Đó mới là cỡ mịn hợp lý cho tường dày 0,8 m và cấp đào 2–3 m: ít nhất 2–3 phần tử trên mỗi cấp đào.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lưới T3 8 × 8 so với mốc</div>
+<p>Dùng bài toán của widget (tải băng 5 m trên miền 40 × 20 m, đàn hồi). T3 lưới đều $8\times8$ cho lún bao nhiêu, lệch bao nhiêu % so với mốc T6 $16\times16$?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>T3 lưới $8\times8$: $97{,}0$ mm. Mốc T6 $16\times16$: $108{,}5$ mm. Lệch $-10{,}6$ %: lưới T3 quá cứng nên lún thấp hơn. Đây là trạng thái đầu của widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Làm mịn cục bộ có lợi gì</div>
+<p>Giữ nguyên T3 lưới $8\times8$ (cùng số phần tử) nhưng dồn lưới về phía tải với độ dồn 1,8. Kết quả có tốt lên không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Độ dồn 1,8: T3 cho $101{,}1$ mm; mốc cùng độ dồn $108{,}5$ mm; lệch $-6{,}8$ % (so với $-10{,}6$ % khi lưới đều). Số phần tử và số ẩn không đổi, chỉ chuyển phần tử từ vùng xa về vùng gần tải, và sai số giảm. Đó chính là lý do làm mịn cục bộ.</p>
+<p>Nhưng đừng dồn quá mức: phần tử bị kéo dài mảnh sẽ tạo sai số riêng. Quy tắc thực hành: kích thước phần tử đổi từ từ, tỉ lệ cạnh dài / cạnh ngắn của tam giác không quá lớn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Quyết định dừng</div>
+<p>Chạy T6 với lưới $4\times4$, $8\times8$, $12\times12$, $16\times16$ được lún lớn nhất lần lượt 108,64; 108,77; 108,64; 108,52 mm. Với T3 các lưới $4$, $8$, $16$: 81,99; 97,02; 104,11 mm. Lưới nào là đủ? Có thể kết luận gì về T3?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>T6: từ $8$ lên $12$ đổi $0{,}12$ %; từ $12$ lên $16$ đổi $0{,}11$ %. Đã ổn định; lưới $8\times8$ là đủ cho đại lượng này (đổi dưới 1 % khi làm mịn thêm).</p>
+<p>T3: từ $4$ lên $8$ đổi $18{,}3$ %; từ $8$ lên $16$ vẫn đổi $7{,}3$ %. Chưa hội tụ và còn thấp hơn mốc 4,1 %. Dấu hiệu hội tụ là <b>mức thay đổi giữa hai lưới liên tiếp nhỏ</b>, nên chỉ cần quan sát dãy kết quả. Mỗi lần làm mịn thêm, số phần tử tăng nhiều nên thời gian tính tăng lên nhiều lần; hãy cân nhắc giữa độ chính xác và thời gian.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kiểm tra hội tụ phải làm với <b>đại lượng bạn dùng</b>, ở giai đoạn dùng (thường giai đoạn cuối). Hội tụ chuyển vị không bảo đảm hội tụ mô men.</li><li>Không so lưới thô với lưới Very fine rồi kết luận; hãy làm ít nhất ba mức liên tiếp.</li><li>Dẻo hóa và mặt tiếp xúc làm kết quả nhạy với lưới hơn đàn hồi: ví dụ trong sách là đàn hồi nên lưới thật của bạn cần mịn hơn.</li><li>Mỗi lần đổi hình học (thêm đường, đổi giai đoạn đào) lưới phải chia lại; kết quả có thể đổi chút dù thông số không đổi.</li><li>Lưu thông tin lưới (mức thô, hệ số cục bộ, số phần tử) trong thuyết minh để người khác tái tạo.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Kích thước phần tử trung bình của PLAXIS được tính từ đâu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Kích thước ngoài của mô hình và hệ số độ thô tổng thể</label>
+<label><input type="radio" name="q1" value="b"> Chiều dày tường và khoảng cách giữa các thanh chống</label>
+<label><input type="radio" name="q1" value="c"> Số lớp đất và số giai đoạn tính toán thi công</label>
+<label><input type="radio" name="q1" value="d"> Mô đun đàn hồi của lớp đất trên cùng mô hình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Công thức dùng (xmax − xmin)(ymax − ymin) và n_c.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Muốn làm mịn một đường như tường vây, dùng lệnh nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Refine global</label>
+<label><input type="radio" name="q2" value="b"> Reset all</label>
+<label><input type="radio" name="q2" value="c"> Update</label>
+<label><input type="radio" name="q2" value="d"> Refine line</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Refine global làm mịn cả mô hình.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao nới biên mô hình gấp đôi mà vẫn để Medium thì lưới quanh tường thô đi?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Vì mức Medium tự động đổi thành mức Coarse hơn</label>
+<label><input type="radio" name="q3" value="b"> Vì kích thước phần tử trung bình tăng theo mô hình</label>
+<label><input type="radio" name="q3" value="c"> Vì số lớp đất tăng theo nên mỗi lớp bị chia thô hơn</label>
+<label><input type="radio" name="q3" value="d"> Vì phần mềm tự bỏ qua phần tử tường khi nới biên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>l_e tỉ lệ căn bậc hai của diện tích mô hình.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dấu hiệu nào cho thấy lưới đã đủ mịn cho một đại lượng?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Ảnh lưới trông đều, đẹp, ít tam giác méo</label>
+<label><input type="radio" name="q4" value="b"> Làm mịn thêm thì đại lượng chỉ đổi rất ít</label>
+<label><input type="radio" name="q4" value="c"> Số phần tử đã vượt quá một nghìn phần tử</label>
+<label><input type="radio" name="q4" value="d"> Phần mềm không báo lỗi khi tính</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dựa vào dãy kết quả, không dựa vào hình ảnh.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cần so ít nhất bao nhiêu mức lưới để nói có hội tụ hay không?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Một mức</label>
+<label><input type="radio" name="q5" value="b"> Ba mức trở lên</label>
+<label><input type="radio" name="q5" value="c"> Hai mức, nếu chênh nhau lớn</label>
+<label><input type="radio" name="q5" value="d"> Không cần so, chỉ dùng lưới Very fine</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai mức chỉ cho một mức chênh, không thấy được xu hướng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.03">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Mô hình rộng 80 m, sâu 40 m. Kích thước phần tử trung bình ở Fine ($n_c=200$) là bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sqrt{3200/200}=4$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.5" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Phần tử trung bình ở một mức là $l_e=6$ m. Đặt hệ số kích thước cục bộ 0,25 quanh tường thì phần tử có kích thước khoảng bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}25\cdot6=1{,}5$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.3" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lún lớn nhất hai lưới liên tiếp là 52,4 mm và 53,6 mm. Lưới sau thay đổi bao nhiêu % so với lưới trước?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(53{,}6-52{,}4)/52{,}4=2{,}3$ %. Con số quyết định bạn có dừng hay làm mịn thêm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Độ thô tổng thể có năm mức, $l_e=\sqrt{WD/n_c}$; mô hình càng rộng thì phần tử trung bình càng lớn.</li><li>Quanh tường, mũi tường, đáy hố, mặt tiếp xúc phải làm mịn cục bộ (Refine line, Refine around point, hệ số kích thước 0,2 – 5).</li><li>Cùng số phần tử, dồn lưới về nơi biến thiên mạnh giảm sai số mà không tăng số ẩn.</li><li>Hội tụ lưới: ba mức lưới trở lên, so đại lượng bạn dùng; dừng khi chênh lệch giữa hai mức liên tiếp đủ nhỏ.</li><li>Mức “đủ nhỏ” do yêu cầu công trình quyết định; ghi lại cấu hình lưới trong thuyết minh.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

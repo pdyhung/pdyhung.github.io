@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Áp lực chủ động và bị động · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch02_tuong_dich_chuyen.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch02_ap_luc_chu_dong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Cơ học đất cần cho PLAXIS · Bài 3</div>
+<h1>Bài 3. Áp lực chủ động và bị động <span class="en">(Active and passive earth pressure)</span></h1>
+<p class="lead">Tường vây dịch chuyển vào hố: đất sau lưng nới ra, áp lực giảm; đất trước chân tường bị ép, áp lực tăng. Hai giới hạn đó là áp lực chủ động và bị động, các mốc để đọc mọi kết quả PLAXIS.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính $K_a$, $K_p$, áp lực chủ động và bị động theo Rankine, kể cả khi đất có dính.</li><li>Biết Coulomb khác Rankine ở chỗ nào và $R_{inter}$ liên quan thế nào đến góc ma sát tường.</li><li>Biết áp lực chủ động cần chuyển vị nhỏ, áp lực bị động cần chuyển vị lớn gấp nhiều lần.</li><li>Dùng $p_a$, $p_p$ làm mốc để kiểm tra áp lực trong kết quả mô hình.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai người đẩy nhau qua một lò xo. Khi một người lùi lại, lò xo dãn ra và lực giảm đến một mức tối thiểu rồi dừng. Người kia tiến lên, lò xo bị nén và lực tăng đến một mức tối đa. Đất sau và trước tường vây cư xử như vậy: lực nằm giữa hai giới hạn, tùy tường dịch chuyển bao nhiêu.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Áp lực chủ động và bị động Rankine</div>
+<p>Với tường thẳng đứng, nhẵn, mặt đất nằm ngang, đất có $c'$, $\varphi'$:</p>
+$$K_a = \tan^2\!\left(45^\circ - \frac{\varphi'}{2}\right),\qquad K_p = \tan^2\!\left(45^\circ + \frac{\varphi'}{2}\right) = \frac{1}{K_a}$$
+$$p_a = K_a\sigma'_v - 2c'\sqrt{K_a} \ (\ge 0),\qquad p_p = K_p\sigma'_v + 2c'\sqrt{K_p}$$
+<p>Đây là áp lực <b>hữu hiệu</b>; áp lực nước cộng riêng.</p>
+</div>
+<p>Lực dính $c'$ làm áp lực chủ động giảm (đất dính tự đứng được một phần) và làm áp lực bị động tăng. Ở độ sâu nhỏ, $K_a\sigma'_v < 2c'\sqrt{K_a}$ nên $p_a$ âm, tức đất muốn kéo tường. Đất không chịu kéo nên lấy $p_a = 0$. Độ sâu mà $p_a$ chuyển từ âm sang dương là <b>chiều sâu vết nứt kéo</b> <span class="en">(tension crack depth)</span>:</p>
+$$z_0 = \frac{2c'}{\gamma\sqrt{K_a}}$$
+<h3>Coulomb và ma sát giữa đất với tường</h3>
+<p>Rankine coi tường nhẵn ($\delta = 0$). Tường thật có ma sát với đất, góc ma sát tường $\delta$. Coulomb tính đến điều đó. Với tường thẳng đứng, mặt đất nằm ngang:</p>
+$$K_{a,c} = \frac{\cos^2\varphi'}{\cos\delta\left[1+\sqrt{\dfrac{\sin(\varphi'+\delta)\sin\varphi'}{\cos\delta}}\right]^2}$$
+<p>$K_{p,c}$ có dấu trừ trong ngoặc. Ma sát tường làm $K_a$ giảm nhẹ và $K_p$ tăng nhiều. Mặt trượt phẳng của Coulomb đánh giá $K_p$ quá cao khi $\delta$ lớn. Trong PLAXIS, ma sát tường đến từ phần tử tiếp xúc: <b>hệ số suy giảm tiếp xúc</b> <span class="en">(interface strength reduction factor)</span> $R_{inter}$ cho $\tan\delta \approx R_{inter}\tan\varphi'$ (Chương 4).</p>
+<h3>Cần dịch chuyển bao nhiêu mới huy động đủ?</h3>
+<table>
+<tr><th>Loại đất</th><th>Chủ động (y/H)</th><th>Bị động (y/H)</th></tr>
+<tr><td>Cát</td><td>khoảng 0,1 – 0,5 %</td><td>khoảng 1 – 5 %</td></tr>
+<tr><td>Sét</td><td>khoảng 1 – 4 %</td><td>vài phần trăm hoặc hơn</td></tr>
+</table>
+<p>Đây là bậc độ lớn từ kinh nghiệm chung, không phải số liệu thiết kế. Điều cần nhớ: <b>bị động cần chuyển vị lớn gấp cả chục lần chủ động</b>. Trong hố đào, tường chỉ dịch vài chục milimét nên bên chủ động đã gần giới hạn còn bên bị động (trước chân tường) thường mới huy động một phần. Vì vậy không nên dùng $K_p$ đầy đủ khi tính chống chân tường.</p>
+<div data-anim="ch02_ap_luc_chu_dong" data-title="Tường dịch chuyển: áp lực đi từ K0 tới Ka hoặc tới Kp"></div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Kiểm tra áp lực đang huy động trong Output</div>
+<ol><li>Chạy tính toán rồi mở Output. Chọn <code class="menu">Stresses ▸ Plastic points</code> để xem những điểm đất đã chạm điều kiện phá hoại.</li><li>Sau lưng tường cạnh hố, các điểm chủ động thường tập trung thành vùng hình nêm. Trước chân tường, vùng bị động mới chỉ chớm hình thành nếu tường dịch ít.</li><li>Cắt mặt cắt qua lưng tường, đọc $\sigma'_{xx}$ và $\sigma'_{yy}$ ở vài độ sâu rồi chia nhau để ra hệ số đang huy động. So với $K_a$ và $K_p$ từ tính tay.</li></ol>
+</div>
+
+<h2>3. Khám phá: tường dịch chuyển</h2>
+<div data-widget="ch02_tuong_dich_chuyen"  data-title="Hệ số K theo chuyển vị của tường" data-try="kéo y từ +12 mm về 0 rồi xuống −120 mm. Đổi yp/H từ 2 % lên 5 % để xem đất rời cần tường dịch xa hơn bao nhiêu. Đường cong chỉ là mô hình minh họa."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ba mốc áp lực của tường cao 6 m</div>
+<p>Tường cao 6 m, đất rời $\varphi' = 30^\circ$, $\gamma = 18$ kN/m³, mặt đất khô. Tính hợp lực $E = \tfrac12 K\gamma H^2$ cho $K_0$, $K_a$, $K_p$. Nếu tường dịch ra xa đất 12 mm (0,2 % H) và đường cong $K = K_a + (K_0 - K_a)e^{-3y/y_a}$ với $y_a = 12$ mm thì $K$ là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\gamma H^2/2 = 0{,}5\cdot18\cdot36 = 324$.</p>
+<ul><li>Nghỉ: $0{,}5\cdot324 = 162$ kN/m.</li><li>Chủ động: $0{,}333\cdot324 = 108$ kN/m.</li><li>Bị động: $3{,}00\cdot324 = 972$ kN/m, gấp 9 lần chủ động.</li></ul>
+<p>Với $y = y_a$: $K = 0{,}333 + (0{,}50 - 0{,}333)e^{-3} = 0{,}342$, tức đã gần $K_a$; $E = 110{,}7$ kN/m. Số này khớp trạng thái đầu của widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Áp lực chủ động ở đáy hố Đồ án 1</div>
+<p>Sau lưng tường Đồ án 1, tại $z = 13$ m (cát mịn, $c' = 1$ kN/m², $\varphi' = 30^\circ$), mực nước −3 m, tải mặt $q = 20$ kN/m². Tính áp lực ngang tổng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma_v = 255{,}50$, $u = 100$, nên $\sigma'_v = 155{,}50$ kN/m². $K_a = 0{,}333$.</p>
+$$p_a = 0{,}333\cdot 155{,}50 - 2\cdot1\cdot\sqrt{0{,}333} = 50{,}7\ \text{kN/m}^2.$$
+<p>Cộng áp lực nước: $p = 50{,}7 + 100 = 150{,}7$ kN/m². Phần nước chiếm 66 % tổng áp lực, nên hạ nước và ngăn thấm đóng vai trò lớn trong hố đào.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Áp lực bị động 3 m dưới đáy hố</div>
+<p>Trước chân tường, 3 m dưới đáy hố −13 m (1 m cát mịn $\gamma_{sat} = 19,5$, rồi 2 m cát lẫn sét $\gamma_{sat} = 20$, $c' = 3$, $\varphi' = 31^\circ$). Nước trong hố hạ đến đáy hố. Tính $p_p$ hữu hiệu.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nước đứng ở đáy hố nên $\sigma'_v$ trước tường chỉ cộng $\gamma'$: $\sigma'_v = 1\cdot9{,}5 + 2\cdot10 = 29{,}5$ kN/m².</p>
+<p>$K_p(31^\circ) = 3{,}12$, nên $p_p = 3{,}12\cdot29{,}5 + 2\cdot3\sqrt{3{,}12} = 102{,}8$ kN/m².</p>
+<p>Giá trị này là <b>giới hạn</b>. Với tường dịch vài chục mm, thực tế chỉ huy động một phần.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nứt kéo trong bùn sét Đồ án 3 (tổng ứng suất)</div>
+<p>Bùn sét Đồ án 3 có $s_u = 18$ kN/m², phân tích không thoát nước ($\varphi_u = 0$, $K_a = 1$). Mặt đất có $q = 10$ kN/m², mực nước −1 m. Tính áp lực chủ động tổng ở $z = 4{,}5$ m và độ sâu mà áp lực chủ động bằng 0.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với $\varphi_u = 0$: $p_a = \sigma_v - 2s_u$ (ứng suất tổng, đã gồm nước). Tại $z = 4{,}5$ m: $\sigma_v = 81{,}75$ kN/m², nên $p_a = 81{,}75 - 36 = 45{,}75$ kN/m².</p>
+<p>$p_a = 0$ khi $\sigma_v = 2s_u = 36$ kN/m², cho $z_0 \approx 1{,}55$ m. Phía trên độ sâu này có thể xuất hiện vết nứt kéo; nếu nước tràn vào vết nứt thì phải cộng thêm áp lực nước.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Coulomb so với Rankine</div>
+<p>Đất $\varphi' = 30^\circ$, tường có $\delta = 20^\circ$. Tính $K_{a,c}$, $K_{p,c}$ và so với Rankine.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Rankine: $K_a = 0{,}333$, $K_p = 3{,}00$.</p>
+<p>Coulomb: $K_{a,c} = 0{,}297$, giảm 11 %. $K_{p,c} = 6{,}11$, tăng 104 %.</p>
+<p>Bên chủ động chênh nhỏ. Bên bị động chênh rất nhiều và <b>không</b> thiên về an toàn nếu lấy $K_{p,c}$ làm số thiết kế; đó là lý do nên giữ $\delta$ nhỏ khi tính chân tường.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$K_p = 1/K_a$ chỉ đúng với Rankine. Coulomb có $\delta$ thì không còn nghịch đảo nhau.</li><li>$p_a$ âm không phải áp lực âm thật: lấy bằng 0 (hoặc giữ vết nứt kéo) rồi tính tiếp.</li><li>PLAXIS không đòi bạn nhập $K_a$, $K_p$: chúng tự hiện ra từ độ cứng và điều kiện phá hoại. Nên tính chúng bằng tay để biết áp lực trong Output có hợp lý không.</li><li>$R_{inter}$ quá nhỏ làm áp lực bị động giảm, tường ngàm yếu hơn bạn nghĩ.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công thức Rankine cho hệ số áp lực chủ động là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Ka = tan²(45° + φ′/2)</label>
+<label><input type="radio" name="q1" value="b"> Ka = 1 − sinφ′</label>
+<label><input type="radio" name="q1" value="c"> Ka = cosφ′/(1 + sinφ′)²</label>
+<label><input type="radio" name="q1" value="d"> Ka = tan²(45° − φ′/2)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chủ động ứng với áp lực nhỏ nhất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.307" data-tol="0.005">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tính $K_a$ của đất $\varphi' = 32^\circ$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tan^2 29^\circ = 0{,}307$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Muốn huy động hết áp lực đất, trạng thái nào cần chuyển vị tường lớn hơn?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chủ động</label>
+<label><input type="radio" name="q3" value="b"> Hai trạng thái như nhau</label>
+<label><input type="radio" name="q3" value="c"> Bị động</label>
+<label><input type="radio" name="q3" value="d"> Cả hai đều không cần chuyển vị</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bị động thường lớn hơn chủ động cả chục lần.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.46" data-tol="0.03">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tính $K_p$ của đất $\varphi' = 25^\circ$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tan^2 57{,}5^\circ = 2{,}46$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Giảm Rinter của phần tử tiếp xúc quanh tường thì áp lực đất thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Chủ động giảm nhẹ, bị động tăng lên</label>
+<label><input type="radio" name="q5" value="b"> Cả hai đều tăng</label>
+<label><input type="radio" name="q5" value="c"> Cả hai đều không đổi</label>
+<label><input type="radio" name="q5" value="d"> Chủ động tăng nhẹ, bị động giảm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Rinter nhỏ nghĩa là ma sát tường nhỏ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="38.9" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đất $\varphi' = 20^\circ$, $c' = 10$ kN/m², $\gamma = 18$ kN/m³, khô. Tính $p_a$ ở $z = 6$ m (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$K_a = 0{,}490$; $p_a = 0{,}490\cdot108 - 2\cdot10\sqrt{0{,}490} = 38{,}9$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.59" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Với đất ở câu trên, tính chiều sâu vết nứt kéo $z_0 = 2c'/(\gamma\sqrt{K_a})$ (m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$z_0 = 20/(18\cdot0{,}700) = 1{,}59$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tường vây cao 13 m dịch vào hố 10 mm. Nhận định nào hợp lý nhất?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Cả hai bên đều đã đạt tới trạng thái giới hạn</label>
+<label><input type="radio" name="q8" value="b"> Bên bị động đạt giới hạn trước, bên chủ động còn xa giới hạn</label>
+<label><input type="radio" name="q8" value="c"> Chủ động gần đạt giới hạn, bị động mới huy động một phần</label>
+<label><input type="radio" name="q8" value="d"> Cả hai bên vẫn còn ở trạng thái nghỉ như ban đầu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>10 mm chỉ khoảng 0,08 % chiều cao tường.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$K_a = \tan^2(45^\circ - \varphi'/2)$, $K_p = 1/K_a$; đất dính: $p_a = K_a\sigma'_v - 2c'\sqrt{K_a}$, $p_p = K_p\sigma'_v + 2c'\sqrt{K_p}$.</li><li>Ma sát tường $\delta$ (tương ứng $R_{inter}$ trong PLAXIS) làm $K_a$ giảm nhẹ và $K_p$ tăng mạnh.</li><li>Chủ động cần chuyển vị cỡ phần nghìn đến vài phần trăm H; bị động cần gấp nhiều lần.</li><li>Áp lực nước cộng riêng; tính $p_a$, $p_p$ bằng tay để làm mốc đọc Output.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

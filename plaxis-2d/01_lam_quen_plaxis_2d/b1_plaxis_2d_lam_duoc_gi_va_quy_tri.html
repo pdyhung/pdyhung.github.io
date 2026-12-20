@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLAXIS 2D làm được gì và quy trình một bài toán · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch01_quy_trinh.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch01_tu_ho_dao_den_luoi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Làm quen PLAXIS 2D · Bài 1</div>
+<h1>Bài 1. PLAXIS 2D làm được gì và quy trình một bài toán <span class="en">(What PLAXIS 2D does and the workflow)</span></h1>
+<p class="lead">PLAXIS 2D tính đất và kết cấu làm việc cùng nhau. Nó trả lời được những câu mà bảng tính tay không trả lời được, nhưng chỉ đúng khi bạn nhập đúng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Biết PLAXIS 2D giải loại bài toán nào và khi nào tính tay là đủ.</li><li>Hiểu ý tưởng chung: chia nhỏ, ghép lại, giải ra chuyển vị.</li><li>Kể được tám bước của một bài toán, từ khai báo dự án tới kiểm tra kết quả.</li><li>Có thói quen ước lượng trước khi bấm nút tính.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một hố đào sâu 13 m nằm sát nhà dân. Chủ đầu tư hỏi ba câu: tường vây phình vào bao nhiêu, nhà bên cạnh lún bao nhiêu, thanh chống nào chịu lực lớn nhất? Công thức áp lực đất cho bạn <b>lực</b>, nhưng không cho <b>chuyển vị</b>. Đó là lý do người ta dùng phần tử hữu hạn.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">PLAXIS 2D</div>
+<p>PLAXIS 2D là phần mềm <b>phần tử hữu hạn</b> <span class="en">(finite element method)</span> cho bài toán địa kỹ thuật hai chiều: biến dạng, ổn định và dòng thấm trong đất. Đất, tường, thanh chống, nước được tính <b>cùng lúc</b>, nên phần mềm xét được <b>tương tác đất – kết cấu</b> <span class="en">(soil–structure interaction)</span>.</p>
+</div>
+<p>So với các cách tính quen thuộc:</p>
+<table>
+<tr><th>Cách tính</th><th>Cho biết</th><th>Không cho biết</th></tr>
+<tr><td>Áp lực đất Rankine, Coulomb</td><td>Lực giới hạn lên tường, chiều sâu ngàm</td><td>Chuyển vị, lún nhà bên cạnh</td></tr>
+<tr><td>Tường trên gối đàn hồi (Winkler)</td><td>Chuyển vị tường, mô men, lực chống theo giai đoạn</td><td>Lún mặt đất, trồi đáy hố, cơ cấu trượt</td></tr>
+<tr><td>Phần tử hữu hạn (PLAXIS)</td><td>Tất cả các đại lượng trên cùng một mô hình</td><td>Sai số do thông số đất kém: phải tự đánh giá</td></tr>
+</table>
+<div data-anim="ch01_tu_ho_dao_den_luoi" data-title="Từ hố đào thật đến hệ phương trình"></div>
+<div class="box dinh-ly">
+<div class="box-title">Ý tưởng của phần tử hữu hạn</div>
+<p>Vùng đất được chia thành các <b>phần tử</b> <span class="en">(element)</span> tam giác nối với nhau tại các <b>nút</b> <span class="en">(node)</span>. Ghép độ cứng của mọi phần tử, phần mềm giải hệ</p>
+$$\mathbf{K}\,\mathbf{u} = \mathbf{f}$$
+<p>để tìm chuyển vị nút $\mathbf{u}$, rồi suy ra biến dạng, ứng suất, mô men. Đất có lúc chảy dẻo nên $\mathbf{K}$ thay đổi theo tải. Vì thế phần mềm phải chia tải thành nhiều <b>bước tính</b> <span class="en">(calculation step)</span> và lặp trong mỗi bước.</p>
+</div>
+<h3>Tám bước của một bài toán</h3>
+<table>
+<tr><th>Bước</th><th>Việc làm</th><th>Học kỹ ở</th></tr>
+<tr><td>1. Khai báo dự án</td><td>Kiểu mô hình, đơn vị, kích thước</td><td>Chương 1</td></tr>
+<tr><td>2. Vẽ địa tầng</td><td>Các lớp đất, biên mô hình</td><td>Chương 3</td></tr>
+<tr><td>3. Vật liệu</td><td>Thông số đất, tường, thanh chống</td><td>Chương 4–8</td></tr>
+<tr><td>4. Kết cấu, tải</td><td>Tường, chống, mặt tiếp xúc, tải thi công</td><td>Chương 4</td></tr>
+<tr><td>5. Chia lưới</td><td>Độ mịn, làm mịn cục bộ</td><td>Chương 3</td></tr>
+<tr><td>6. Điều kiện ban đầu</td><td>Mực nước, ứng suất trước khi đào</td><td>Chương 9</td></tr>
+<tr><td>7. Tính theo giai đoạn</td><td>Đào, lắp chống, hạ nước, hệ số an toàn</td><td>Chương 10</td></tr>
+<tr><td>8. Đọc và kiểm tra</td><td>Chuyển vị, nội lực, so với tính tay</td><td>Chương 11</td></tr>
+</table>
+
+<h2>3. Khám phá: tám bước và lệnh tương ứng</h2>
+<div data-widget="ch01_quy_trinh"  data-title="Quy trình một bài toán PLAXIS 2D" data-try="bấm lần lượt từ bước 1 đến bước 8. Màu cho biết bước thuộc phần nhập liệu, tính toán hay kết quả. Bước nào bản 8.6 và bản mới đặt ở chỗ khác hẳn nhau?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn công cụ</div>
+<p>Với mỗi việc sau, chọn tính tay, mô hình Winkler hay phần tử hữu hạn: (a) kiểm tra trượt của tường chắn trọng lực cao 3 m; (b) chọn sơ bộ tiết diện thanh chống; (c) dự báo lún căn nhà cách hố đào 5 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>(a) Tính tay: cơ cấu phá hoại rõ, chỉ cần áp lực đất và trọng lượng tường.</li><li>(b) Winkler hoặc biểu đồ áp lực kinh nghiệm: nhanh, đủ cho sơ bộ.</li><li>(c) Phần tử hữu hạn: cần chuyển vị của đất ngoài phạm vi tường.</li></ul>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ước lượng trước khi chạy</div>
+<p>Hố đào sâu $H = 13$ m, hệ chống tốt. Kinh nghiệm cho thấy chuyển vị ngang lớn nhất của tường thường khoảng $0{,}2\%$ đến $0{,}5\%$ chiều sâu đào. Khoảng giá trị mong đợi là bao nhiêu? Kết quả 400 mm có đáng tin?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$0{,}002\cdot13 = 0{,}026$ m và $0{,}005\cdot13 = 0{,}065$ m, tức khoảng <b>26 đến 65 mm</b>.</p><p>Kết quả 400 mm lớn gấp hơn 6 lần cận trên. Trước khi báo cáo, hãy tìm lỗi nhập: sai đơn vị độ cứng tường, quên bật thanh chống, hay mô đun đất quá nhỏ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Xếp lại trình tự</div>
+<p>Một bạn gán vật liệu cho thanh chống sau khi đã chia lưới và tính xong ứng suất ban đầu. Phải làm lại những gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đổi <b>thông số</b> của một vật liệu đã gán thì lưới vẫn dùng được, chỉ cần tính lại các giai đoạn. Nhưng <b>thêm</b> đối tượng hình học (vẽ thêm một thanh chống) làm lưới thay đổi: phải chia lưới, tạo lại áp lực nước, ứng suất ban đầu, rồi tính lại từ đầu. Vì vậy hãy vẽ đủ mọi đối tượng ngay từ bước 4, kể cả những thứ chỉ xuất hiện ở giai đoạn sau.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hình màu đẹp không chứng minh kết quả đúng. Phần mềm vẫn ra hình với số liệu sai.</li><li>Kết quả tốt nhất cũng chỉ tốt bằng thông số đất. Thời gian dành cho hồ sơ địa chất (Chương 8) đáng giá hơn thời gian làm mịn lưới.</li><li>Ghi lại ước lượng tay <b>trước</b> khi chạy. Ước lượng sau khi đã thấy kết quả thường bị kéo theo kết quả.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>PLAXIS 2D giải bài toán bằng phương pháp nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Cân bằng giới hạn</label>
+<label><input type="radio" name="q1" value="b"> Phần tử hữu hạn</label>
+<label><input type="radio" name="q1" value="c"> Đồ giải Culmann</label>
+<label><input type="radio" name="q1" value="d"> Tra bảng áp lực đất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vùng đất được chia thành các phần tử tam giác.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Ẩn số mà hệ phương trình K·u = f giải ra trực tiếp là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Mô men trong tường</label>
+<label><input type="radio" name="q2" value="b"> Ứng suất tại tâm phần tử</label>
+<label><input type="radio" name="q2" value="c"> Chuyển vị tại các nút</label>
+<label><input type="radio" name="q2" value="d"> Hệ số an toàn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ứng suất và nội lực được suy ra sau, từ chuyển vị.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Bước nào đứng ngay trước bước tính theo giai đoạn?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chia lưới phần tử</label>
+<label><input type="radio" name="q3" value="b"> Khai báo điều kiện ban đầu</label>
+<label><input type="radio" name="q3" value="c"> Vẽ tường và thanh chống</label>
+<label><input type="radio" name="q3" value="d"> Đọc chuyển vị tường</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải có mực nước và ứng suất ban đầu rồi mới đào.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đại lượng nào công thức Rankine không cho được?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Áp lực chủ động</label>
+<label><input type="radio" name="q4" value="b"> Chuyển vị ngang của tường</label>
+<label><input type="radio" name="q4" value="c"> Áp lực bị động</label>
+<label><input type="radio" name="q4" value="d"> Chiều sâu ngàm tối thiểu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Rankine chỉ xét trạng thái giới hạn, không có độ cứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao PLAXIS phải chia tải thành nhiều bước tính?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Đất chảy dẻo làm độ cứng thay đổi theo tải</label>
+<label><input type="radio" name="q5" value="b"> Màn hình cần thời gian để vẽ lại hình</label>
+<label><input type="radio" name="q5" value="c"> Lưới phải được chia lại sau mỗi bước</label>
+<label><input type="radio" name="q5" value="d"> Mỗi lớp đất phải được tính riêng ở một bước</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bài toán phi tuyến cần chia nhỏ và lặp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Đã tính xong mới nhớ cần thêm một tầng chống. Phải làm lại từ bước nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Chỉ cần tính lại giai đoạn thi công cuối cùng</label>
+<label><input type="radio" name="q6" value="b"> Chỉ cần đổi thông số vật liệu</label>
+<label><input type="radio" name="q6" value="c"> Không cần làm lại, bấm Update là đủ</label>
+<label><input type="radio" name="q6" value="d"> Vẽ thêm rồi chia lưới và làm lại các bước sau</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thêm đối tượng hình học làm lưới thay đổi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="27" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hố đào sâu 9 m. Lấy chuyển vị tường bằng $0{,}3\%$ chiều sâu đào, chuyển vị mong đợi là bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}003\cdot9000 = 27$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Mô hình cho chuyển vị tường 2 m ở hố sâu 8 m và phần mềm không báo lỗi. Việc nên làm đầu tiên là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Kiểm tra đơn vị và độ cứng của tường, chống</label>
+<label><input type="radio" name="q8" value="b"> Làm mịn lưới thêm một cấp rồi tính lại</label>
+<label><input type="radio" name="q8" value="c"> Ghi kết quả vào thuyết minh kèm cảnh báo</label>
+<label><input type="radio" name="q8" value="d"> Tăng số bước tính tối đa cho giai đoạn cuối</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sai bậc độ lớn gần như luôn do nhập liệu.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>PLAXIS 2D tính đất, kết cấu và nước trong cùng một mô hình, cho cả lực lẫn chuyển vị.</li><li>Nguyên lý: chia vùng đất thành tam giác, ghép lại thành K·u = f, giải theo từng bước vì đất chảy dẻo.</li><li>Tám bước: dự án, địa tầng, vật liệu, kết cấu, lưới, ban đầu, giai đoạn, kiểm tra.</li><li>Luôn ước lượng trước: chuyển vị tường thường khoảng 0,2–0,5 % chiều sâu đào khi hệ chống tốt.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

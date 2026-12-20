@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ số an toàn bằng giảm c và φ · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch10_giam_c_phi.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch10_giam_c_phi_anim.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Tính toán theo giai đoạn · Bài 4</div>
+<h1>Bài 4. Hệ số an toàn bằng giảm c và φ <span class="en">(Factor of safety by phi-c reduction)</span></h1>
+<p class="lead">Phần tử hữu hạn không có "cung trượt" cho trước. Muốn biết hố đào hay mái dốc còn xa trạng thái phá hoại bao nhiêu, ta bóp dần cường độ của đất cho tới khi nó trượt. Hệ số bóp ấy chính là hệ số an toàn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phát biểu định nghĩa ΣMsf: c và tanφ cùng chia cho một hệ số.</li><li>Tính c, φ sau giảm ở một giá trị ΣMsf cho trước.</li><li>Giải thích vì sao ΣMsf lúc trượt bằng hệ số an toàn Bishop trên cùng mái.</li><li>Đọc cơ cấu trượt và đường cong ΣMsf theo chuyển vị.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một mái đào cao 6 m, dốc 45°, trong sét dẻo mềm ($c' = 8$ kN/m², $\varphi' = 20°$, $\gamma = 16{,}5$ kN/m³). Bạn không biết mặt trượt nằm đâu, cũng không muốn thử từng cung. Có cách nào để phần mềm tự tìm mặt trượt nguy hiểm nhất và cho ra một hệ số an toàn?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Ý tưởng giảm cường độ</h3>
+<p>Hệ số an toàn là tỉ số giữa cường độ đất có thể chịu và cường độ cần để vừa đủ cân bằng. Ta giảm dần cường độ đất cho tới khi nó vừa đủ cân bằng, tức sắp trượt: tỉ lệ đã giảm là hệ số an toàn.</p>
+<div class="box dinh-nghia">
+<div class="box-title">ΣMsf</div>
+<p><b>Hệ số giảm cường độ</b> <span class="en">(strength reduction factor)</span> $\Sigma M_{sf}$ bắt đầu từ 1 và tăng dần. Ở mỗi giá trị, phần mềm dùng</p>$$c'_{red} = \dfrac{c'}{\Sigma M_{sf}},\qquad \tan\varphi'_{red} = \dfrac{\tan\varphi'}{\Sigma M_{sf}}$$<p>rồi giải lại bài toán. Khi mô hình không còn cân bằng được, giá trị $\Sigma M_{sf}$ đó là hệ số an toàn $F$.</p>
+</div>
+<p>Giảm $\tan\varphi'$ chứ không giảm $\varphi'$ vì sức chống cắt là $\tau = c' + \sigma'\tan\varphi'$: cả hai số hạng đều chia cho $\Sigma M_{sf}$, nên toàn bộ sức chống cắt giảm đúng $\Sigma M_{sf}$ lần. Góc giãn nở $\psi$ không đổi, trừ khi nó lớn hơn $\varphi'_{red}$. Kết cấu (tường, chống) <b>không</b> bị giảm cường độ; mặt tiếp xúc thì giảm theo đất.</p>
+<div data-anim="ch10_giam_c_phi_anim" data-title="Giảm c–φ cho tới khi mái trượt"></div>
+<h3>2.2. Vì sao ΣMsf bằng hệ số an toàn của Bishop</h3>
+<p>Phương pháp Bishop định nghĩa hệ số an toàn $F$ là số chia cùng lúc cho $c'$ và $\tan\varphi'$ để mặt trượt vừa cân bằng mô men. Đó chính là phép giảm của $\Sigma M_{sf}$. Nếu thay $c'/F$ và $\tan\varphi'/F$ vào bài toán, phương trình Bishop cho hệ số an toàn của đất đã giảm bằng 1. Tổng quát, với đất đã giảm $M$ lần thì $F_{red} = F / M$. Hai phương pháp chỉ khác nhau ở chỗ Bishop chỉ thử cung tròn, còn phần tử hữu hạn tự tìm mặt yếu nhất, nên $\Sigma M_{sf}$ thường bằng hoặc nhỏ hơn $F$ của Bishop.</p>
+<h3>2.3. Đọc kết quả</h3>
+<ul><li><b>Hệ số an toàn</b>: vẽ $\Sigma M_{sf}$ theo chuyển vị của một điểm trên mái (tường, mặt đất sát hố). Đường cong tăng rồi nằm ngang: giá trị tại đoạn phẳng là $F$. Nếu còn dốc, phần mềm hết bước trước khi đất trượt: tăng số bước.</li><li><b>Cơ cấu trượt</b>: xem biến dạng cắt gia tăng (<i>incremental deviatoric strain</i>) hoặc chuyển vị tổng ở bước cuối. Vùng sáng hẹp nối từ đỉnh xuống chân mái là mặt trượt.</li><li><b>Bước tăng</b>: chuẩn 0,1. Nếu 1,1 hội tụ mà 1,2 không thì $F$ nằm giữa 1,1 và 1,2; muốn chính xác hơn, chạy lại từ giai đoạn trước với bước 0,01.</li></ul>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Tính hệ số an toàn (8.6; bản mới gọi kiểu tính này là Safety)</div>
+<ol><li>Chọn giai đoạn cần kiểm tra (ví dụ sau khi đào tới đáy). Thêm một giai đoạn mới <b>Next</b>, Start from phase là giai đoạn ấy.</li><li>Calculation type: <b>Phi/c reduction</b>. Loading input: <b>Incremental multipliers</b>, ΣMsf khởi đầu 1,0, mỗi bước tăng 0,1.</li><li>Không cần Define: giai đoạn này không đổi hình học. Chọn trước một nút trên mái hoặc đỉnh tường để vẽ đường cong.</li><li>Bấm <b>Calculate</b>. Trong Output xem biến dạng cắt gia tăng; trong Curves vẽ ΣMsf theo chuyển vị. Giá trị ở đoạn phẳng là hệ số an toàn.</li></ol>
+</div>
+
+<h2>3. Khám phá: giảm cường độ trên mái dốc</h2>
+<div data-widget="ch10_giam_c_phi"  data-title="Giảm c–φ và hệ số an toàn Bishop" data-try="trạng thái đầu là mái trong bài (H = 6 m, β = 45°) với ΣMsf thử = 1,1. Tăng ΣMsf tới đúng giá trị F ở dòng &quot;đất thật&quot;: F của đất đã giảm có bằng 1 không? Đổi lực dính về 0 và so với tanφ/tanβ."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giảm cường độ ở ΣMsf = 1,1</div>
+<p>Mái trong Khởi động. Tính $c'$ và $\varphi'$ ở $\Sigma M_{sf} = 1{,}1$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$c'_{red} = 8/1{,}1 = 7{,}27$ kN/m².</p><p>$\varphi'_{red} = \arctan\dfrac{\tan20°}{1{,}1} = \arctan\dfrac{0{,}3640}{1{,}1} = 18{,}3°$.</p><p>Chú ý φ′ giảm từ 20° xuống 18,3°, ít hơn tỉ lệ 1,1 vì ta chia $\tan\varphi'$ chứ không chia $\varphi'$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giải câu hỏi Khởi động</div>
+<p>Tìm hệ số an toàn của mái bằng Bishop (bộ giải trong sách), rồi kiểm chứng bằng đất đã giảm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bộ giải Bishop tìm cung nguy hiểm nhất (tâm ở $(−0,37;\ 8,83)$ m, bán kính 8,83 m, gốc tại chân mái) cho $F = 1{,}134$.</p><p>Giảm cường độ đúng $F$ lần: $c'_{red} = 7{,}05$ kN/m², $\varphi'_{red} = 17{,}8°$. Chạy lại Bishop với đất này được $F_{red} = 1{,}000$, tức bằng 1: mái đúng lúc trượt. Ở $\Sigma M_{sf} = 1{,}1$ ta có $F_{red} = 1{,}031 = 1{,}134/1{,}1$ (Ví dụ 1).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đọc đường cong</div>
+<p>Chạy Phi/c reduction với bước 0,1, các bước ΣMsf = 1,0; 1,1 hội tụ, bước 1,2 không hội tụ. Hệ số an toàn nằm ở đâu? Chạy lại với bước 0,01 thì cần dừng ở đâu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F$ nằm trong khoảng $(1{,}1;\ 1{,}2)$. Với bộ giải Bishop trong sách $F = 1{,}134$ nên bước 0,01 sẽ hội tụ tới 1,13 và dừng ở bước kế tiếp 1,14. Kết quả PLAXIS của bạn sẽ khác một chút; cùng khoảng 1,1–1,2 là đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mái cát khô</div>
+<p>Mái vô hạn trong cát khô, $\varphi' = 30°$, $c' = 0$, dốc $\beta = 20°$. Tính hệ số an toàn và giá trị $\varphi'_{red}$ lúc trượt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với $c' = 0$ chỉ còn $\tan\varphi'$ bị chia: mái vô hạn trượt khi $\tan\varphi'_{red} = \tan\beta$, nên $F = \dfrac{\tan\varphi'}{\tan\beta} = \dfrac{0{,}577}{0{,}364} = 1{,}586$. Lúc trượt $\varphi'_{red} = \beta = 20°$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$\Sigma M_{sf}$ chỉ giảm cường độ <b>đất</b>. Hệ số an toàn của hố đào có tường vây không phản ánh việc tường hay thanh chống bị phá hoại: phải kiểm tra bằng nội lực (Chương 11).</li><li>Chạy Phi/c reduction từ giai đoạn đã tính xong, đừng nối tiếp từ một giai đoạn Phi/c reduction khác.</li><li>Mô hình Hardening Soil giữ nguyên độ cứng khi giảm c′ và φ′, nên chuyển vị trong giai đoạn này không có ý nghĩa thiết kế, chỉ dùng để thấy cơ cấu trượt.</li><li>Đường cong chưa phẳng thì chưa đọc F. Đừng lấy giá trị ΣMsf ở bước cuối cùng nếu phần mềm dừng vì hết bước.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi giảm cường độ, hai đại lượng nào của đất được chia cho cùng hệ số ΣMsf?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> c′ và góc ma sát φ′</label>
+<label><input type="radio" name="q1" value="b"> E và lực dính c′</label>
+<label><input type="radio" name="q1" value="c"> tanφ′ và góc giãn nở ψ</label>
+<label><input type="radio" name="q1" value="d"> c′ và tanφ′</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chia tanφ′ để cả hai số hạng của sức chống cắt giảm cùng tỉ lệ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Giá trị ΣMsf bắt đầu từ bao nhiêu trong Phi/c reduction?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 0</label>
+<label><input type="radio" name="q2" value="b"> Bằng hệ số an toàn Bishop</label>
+<label><input type="radio" name="q2" value="c"> 1,5 theo mặc định</label>
+<label><input type="radio" name="q2" value="d"> 1,0 (cường độ nguyên vẹn)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lúc đầu chưa giảm gì.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Kết cấu như tường vây có bị giảm cường độ trong Phi/c reduction không?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Có, tường bị giảm cùng hệ số ΣMsf</label>
+<label><input type="radio" name="q3" value="b"> Có, nhưng chỉ thanh chống bị giảm</label>
+<label><input type="radio" name="q3" value="c"> Không, chỉ đất và mặt tiếp xúc bị giảm</label>
+<label><input type="radio" name="q3" value="d"> Có, nhưng chỉ riêng tường vây và chống bị giảm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ số an toàn tìm được là của đất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.6" data-tol="0.1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đất có $c' = 12$ kN/m². Tính $c'_{red}$ ở $\Sigma M_{sf} = 1{,}25$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12/1{,}25 = 9{,}60$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22.2" data-tol="0.2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đất có $\varphi' = 28°$. Tính $\varphi'_{red}$ ở $\Sigma M_{sf} = 1{,}3$ (độ).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\arctan(\tan28°/1{,}3) = \arctan(0{,}4090) = 22{,}2°$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao hệ số an toàn của Bishop và ΣMsf lúc trượt cho cùng mái có thể giống nhau?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Cả hai đều chia c′ và tanφ′ cho cùng một hệ số</label>
+<label><input type="radio" name="q6" value="b"> Cả hai đều chỉ tính trọng lượng khối trượt</label>
+<label><input type="radio" name="q6" value="c"> Cả hai đều giữ nguyên c′ và chỉ giảm riêng góc φ′</label>
+<label><input type="radio" name="q6" value="d"> Cả hai đều lấy mặt trượt là đường thẳng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đó là cùng một định nghĩa hệ số an toàn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.45" data-tol="0.03">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mái cát khô vô hạn, $c' = 0$, $\varphi' = 34°$, dốc 25°. Tính hệ số an toàn.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$F = \tan34°/\tan25° = 1{,}45$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.28" data-tol="0.03">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Mái đất rời có $c' = 0$, $\varphi' = 25°$. Khi phần tử hữu hạn báo trượt, $\varphi'_{red} = 20°$. Hệ số an toàn $\Sigma M_{sf}$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\Sigma M_{sf} = \tan25°/\tan20° = 1{,}28$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>ΣMsf chia cùng lúc c′ và tanφ′; khi mô hình không còn cân bằng, ΣMsf là hệ số an toàn.</li><li>Với Bishop: đất giảm M lần thì F giảm M lần, nên hai cách cho cùng hệ số cho mặt trượt như nhau.</li><li>Đọc F ở đoạn phẳng của đường ΣMsf–chuyển vị; cơ cấu trượt là vùng biến dạng cắt tập trung.</li><li>Chỉ đất bị giảm cường độ: tường và chống phải kiểm tra riêng bằng nội lực.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

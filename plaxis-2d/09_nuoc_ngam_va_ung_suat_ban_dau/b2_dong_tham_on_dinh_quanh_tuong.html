@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dòng thấm ổn định quanh tường · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch09_tham_tuong.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch09_dong_tham.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Nước ngầm và ứng suất ban đầu · Bài 2</div>
+<h1>Bài 2. Dòng thấm ổn định quanh tường <span class="en">(Steady-state groundwater flow around the wall)</span></h1>
+<p class="lead">Khi mực nước trong hố thấp hơn mực nước ngoài, nước chui qua dưới chân tường. Lượng nước đó quyết định công suất bơm, còn vận tốc của nó ở đáy hố quyết định cát có bị đẩy trồi hay không.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phát biểu bài toán dòng thấm ổn định và các điều kiện biên: biên đóng, cột áp cho trước.</li><li>Đọc lưới dòng quanh chân tường: đường dòng, đường đẳng thế, nơi gradien lớn nhất.</li><li>Tính lưu lượng thấm và gradien thoát; so với gradien tới hạn để có hệ số an toàn chống đẩy trồi.</li><li>Biết khi nào đủ dùng áp lực nước tuyến tính, khi nào phải chạy Groundwater flow.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đồ án 1: hố đào tới −13 m, mực nước ngoài −3 m, trong hố hạ tới đáy hố nên chênh nhau 10 m cột nước. Tường dài 30 m. Hai câu hỏi của người thi công: bơm bao nhiêu mỗi ngày, và cát ở đáy hố có bị nước đẩy lên không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Dòng thấm ổn định</div>
+<p><b>Dòng thấm ổn định</b> <span class="en">(steady-state groundwater flow)</span>: cột áp $h$ tại mỗi điểm không đổi theo thời gian, nên lượng nước vào bằng lượng nước ra. Với đất đồng nhất, đẳng hướng, cột áp thỏa phương trình Laplace, và vận tốc theo định luật Darcy:</p>
+$$\dfrac{\partial^2 h}{\partial x^2} + \dfrac{\partial^2 h}{\partial z^2} = 0,\qquad v = k\,i,\qquad i = -\dfrac{\partial h}{\partial s}$$
+<p>$k$ (m/ngày) là hệ số thấm; $i$ là gradien thủy lực, đại lượng không thứ nguyên.</p>
+</div>
+<div data-anim="ch09_dong_tham" data-title="Nước đi vòng qua chân tường"></div>
+<h3>2.1. Điều kiện biên</h3>
+<table>
+<tr><th>Biên</th><th>Điều kiện</th><th>Ở hố đào</th></tr>
+<tr><td>Cột áp cho trước</td><td>h biết trước (prescribed head)</td><td>Mặt đất ngoài hố (mực nước ngoài), đáy hố (mực nước trong hố)</td></tr>
+<tr><td>Biên đóng</td><td>dòng bằng 0 qua biên (closed flow boundary)</td><td>Đáy lớp thấm, biên xa của mô hình, trục đối xứng, hai mặt tường</td></tr>
+<tr><td>Biên mở</td><td>h bằng mực nước chung</td><td>Biên xa nếu muốn mực nước ngoài giữ nguyên</td></tr>
+</table>
+<p>Tường bê tông coi như không thấm. Nước chỉ đi qua phần đất dưới chân tường, nên chiều sâu chân tường và bề dày lớp thấm quyết định lượng thấm. Trong sách, <b>bộ giải sai phân</b> <span class="en">(finite-difference solver)</span> PK.seep giải bài toán này trên lưới ô vuông 1 m, cho đất đồng nhất một lớp thấm nằm trên lớp không thấm.</p>
+<h3>2.2. Hai con số cần đọc</h3>
+<div class="box dinh-ly">
+<div class="box-title">Gradien thoát và hệ số an toàn chống đẩy trồi</div>
+<p>Nước đi lên sát mặt trong của tường mất một phần cột áp $\Delta h_{\text{còn lại}}$ trên đoạn dài $s$; gradien thoát trung bình và gradien tới hạn là</p>
+$$i_{thoát} \approx \dfrac{\Delta h_{\text{còn lại}}}{s},\qquad i_{cr} = \dfrac{\gamma'}{\gamma_w} = \dfrac{\gamma_{sat} - \gamma_w}{\gamma_w},\qquad F = \dfrac{i_{cr}}{i_{thoát}}$$
+<p>Khi $i_{\text{thoát}}$ tiến tới $i_{cr}$, ứng suất hữu hiệu ở đáy hố tiến tới 0 và cát bị nâng lên (cát sôi). Gradien thật ngay sát chân hố lớn hơn giá trị trung bình, nên cần $F$ đủ lớn.</p>
+</div>
+<p>Lưu lượng cho một bên tường: $q = k\,q_k$ với $q_k$ (đơn vị mét) do bộ giải trả về khi đặt $k = 1$.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Dòng thấm trên PLAXIS (8.6)</div>
+<ol><li>Nhập hệ số thấm cho từng vật liệu: hộp thoại <i>Material sets</i>, thẻ <i>Parameters</i>, các ô <i>k<sub>x</sub></i>, <i>k<sub>y</sub></i> (m/ngày).</li><li>Đặt biên: <code class="menu">Geometry ▸ Closed flow boundary</code> <span class="muted">(bản mới: <i>Flow conditions › đặt biên đóng/biên mở</i>)</span> ở đáy, biên xa, hai mặt tường; các cạnh còn lại có cột áp lấy theo mực nước.</li><li>Ở Generate water pressures chọn <b>Groundwater calculation</b> thay cho Phreatic level. Cụm đất đã đào (không hoạt động) được coi là khô, biên của nó là biên mở.</li><li>Đọc kết quả ở Output: biểu đồ áp lực nước, vận tốc dòng, rồi so với tính tay.</li></ol>
+</div>
+
+<h2>3. Khám phá: lưới dòng quanh tường</h2>
+<div data-widget="ch09_tham_tuong"  data-title="Thấm ổn định quanh chân tường" data-try="trạng thái đầu là đồ án 1. Giảm chân tường từ 27 xuống 22 m rồi đọc lại gradien thoát và hệ số an toàn. Sau đó đưa chân tường về 27 và tăng đáy lớp thấm lên 40 m."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải câu hỏi Khởi động: lưu lượng</div>
+<p>Đồ án 1: nửa bề rộng hố 16 m, chân tường cách mực nước ngoài 27 m, mực nước trong hố hạ 10 m, đáy lớp thấm cách mực nước ngoài 29 m (hết lớp 4). Lấy $k = 1$ m/ngày (giữa 0,8 của lớp 4 và 2 của lớp 3). Tính lưu lượng thấm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bộ giải trong sách cho $q_k = 2{,}09$ m. Một bên tường: $q = 1\cdot2{,}09 = 2{,}09$ m³/ngày cho mỗi mét tường.</p><p>Hố có hai tường dài đối diện; giả sử mỗi tường dài 60 m (số cho ví dụ): $Q = 2\cdot60\cdot2{,}09 = 251$ m³/ngày, tức khoảng 10,5 m³/giờ. Đó là cỡ công suất bơm tối thiểu, chưa kể nước mưa và nước từ đáy.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Gradien thoát và hệ số an toàn</div>
+<p>Cùng hố trên, cát lớp 3 có $\gamma_{sat} = 19,5$ kN/m³ ở đáy hố. Kiểm tra chống đẩy trồi.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$i_{cr} = (19{,}5 - 10)/10 = 0{,}95$.</p><p>Bộ giải cho cột áp ở chân tường $h = -5{,}10$ m (so với mực nước ngoài). Mực nước trong hố ở $-10$ m, nên cột áp còn lại $\Delta h = -5{,}10 + 10 = 4{,}90$ m, trên đoạn $s = 27 - 10 = 17$ m dọc tường:</p><p>$i_{\text{thoát}} = \dfrac{4{,}90}{17} = 0{,}288$; $F = 0{,}95/0{,}288 = 3{,}3$.</p><p>F lớn hơn 1 khá nhiều, nhưng gradien thật ở sát chân hố lớn hơn trung bình, nên không nên chủ quan.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cắt ngắn tường</div>
+<p>Nếu tường chỉ dài 25 m (chân cách mực nước ngoài 22 m), các số liệu đổi thế nào? Lấy $k = 1$ m/ngày.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bộ giải: $q_k = 3{,}39$ m, $h_{toe} = -5{,}25$ m, $i_{\text{thoát}} = (-5{,}25 + 10)/(22 - 10) = 0{,}396$.</p><p>Lưu lượng tăng 62 % và gradien thoát tăng 37 %. Hệ số an toàn còn $0{,}95/0{,}396 = 2{,}4$. Đường thấm càng ngắn thì nước càng dễ qua: kéo dài chân tường là cách hiệu quả nhất để giảm cả hai.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dòng thấm hay công thức tuyến tính?</div>
+<p>So áp lực nước tại chân tường của bộ giải dòng thấm với công thức tuyến tính $u_{toe} = 2\gamma_w h_b h_f/(h_b + h_f)$ của PK.wall, với $h_b = 27$ m, $h_f = 17$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Công thức: $u_{toe} = 2\cdot10\cdot27\cdot17/(27 + 17) = 208{,}6$ kN/m².</p><p>Bộ giải: $u_{toe} = 10\,(27 + -5{,}10) = 219{,}0$ kN/m².</p><p>Chênh nhau 5,0 %: công thức tuyến tính gần đúng tốt cho ước lượng và cho bộ giải Winkler (Bài 3). Khi cần số chính xác (lớp thấm mỏng, chân tường gần đáy lớp thấm), chạy Groundwater flow.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Bộ giải trong sách chỉ có <b>một</b> lớp thấm đồng nhất. Nền thật nhiều lớp có k lệch nhau hàng trăm lần, dòng thấm chủ yếu đi qua lớp thấm nhất; hãy nhập k thật vào PLAXIS.</li><li>Quên đặt biên đóng ở đáy lớp thấm hoặc để biên xa quá gần thì lưu lượng sai nhiều. Biên xa nên cách hố ít nhất vài lần bề rộng hố.</li><li>Chân tường chạm lớp không thấm thì dòng thấm gần như bằng 0; chân tường lọt vào lớp thấm thì phải tính kỹ.</li><li>Gradien thoát lớn nhất nằm sát chân hố, trong một ô lưới: lưới quá thô làm đánh giá thấp. Làm mịn lưới quanh chân tường.</li><li>Số điều kiện an toàn chống đẩy trồi phụ thuộc quy phạm áp dụng; hãy đối chiếu tiêu chuẩn của dự án.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Đáy lớp thấm (tiếp giáp lớp sét rất ít thấm) được mô hình hóa bằng điều kiện biên nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Cột áp bằng mực nước ngoài</label>
+<label><input type="radio" name="q1" value="b"> Biên đóng (dòng bằng 0)</label>
+<label><input type="radio" name="q1" value="c"> Cột áp bằng đáy hố</label>
+<label><input type="radio" name="q1" value="d"> Biên mở tự do</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không có nước đi qua lớp không thấm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Nước thấm quanh tường vây chuyển động như thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Từ phía mực nước cao vòng qua chân tường lên trong hố</label>
+<label><input type="radio" name="q2" value="b"> Xuyên thẳng qua thân tường bê tông rồi vào hố</label>
+<label><input type="radio" name="q2" value="c"> Chỉ đi sát mặt đất từ ngoài vào trong hố</label>
+<label><input type="radio" name="q2" value="d"> Từ trong hố đi xuống chân tường rồi chảy ra ngoài</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dòng chảy từ cột áp cao tới cột áp thấp, tường không thấm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao kéo dài chân tường làm giảm gradien thoát?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Đất ở chân tường chặt hơn nên hệ số thấm k nhỏ đi</label>
+<label><input type="radio" name="q3" value="b"> Mực nước ngoài tự hạ xuống thêm khi tường dài ra</label>
+<label><input type="radio" name="q3" value="c"> Tường dày hơn nên chịu được áp lực lớn hơn</label>
+<label><input type="radio" name="q3" value="d"> Đường thấm dài hơn nên cột áp mất dần trên đoạn dài</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>i = Δh / chiều dài đường thấm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cột áp cho trước ở đáy hố thể hiện điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Mực nước trong hố đã được hạ tới độ sâu đó</label>
+<label><input type="radio" name="q4" value="b"> Cát ở đáy hố đã bị đẩy trồi lên hẳn</label>
+<label><input type="radio" name="q4" value="c"> Tường đã làm việc hết khả năng chịu lực uốn</label>
+<label><input type="radio" name="q4" value="d"> Lưu lượng thấm quanh tường bằng 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đáy hố là biên có cột áp xác định.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.05" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cát có $\gamma_{sat} = 20{,}5$ kN/m³. Tính gradien thủy lực tới hạn $i_{cr}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$i_{cr} = (20{,}5 - 10)/10 = 1{,}05$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.2" data-tol="0.005">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cột áp còn lại dọc mặt trong tường là 3,4 m trên đoạn dài 17 m. Tính gradien thoát trung bình.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$i = 3{,}4/17 = 0{,}2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.15" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bộ giải cho $q/k = 2{,}1$ m. Hệ số thấm $k = 1{,}5$ m/ngày. Lưu lượng thấm một bên tường, m³/ngày trên mỗi mét dài, bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q = 1{,}5\cdot2{,}1 = 3{,}15$ m³/ngày/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Gradien thoát tính được là 0,8 trong khi gradien tới hạn là 0,95. Biện pháp nào đúng hướng nhất?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Hạ thêm mực nước trong hố để thoát nước nhanh</label>
+<label><input type="radio" name="q8" value="b"> Kéo dài chân tường sâu xuống để tăng đường thấm</label>
+<label><input type="radio" name="q8" value="c"> Tăng k của cát bằng cách bơm xả</label>
+<label><input type="radio" name="q8" value="d"> Làm mịn lưới phần tử quanh chân tường rồi tính lại</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hạ nước sâu hơn làm Δh lớn hơn nên i tăng, không giảm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Dòng thấm ổn định: cột áp thỏa phương trình Laplace, vận tốc v = k·i.</li><li>Biên đóng ở đáy lớp thấm, biên xa, tường; cột áp cho trước ở mực nước ngoài và mực nước trong hố.</li><li>Nước đi vòng chân tường; gradien lớn nhất nằm sát chân hố.</li><li>F = i_cr / i_thoát với i_cr = (γsat − γw)/γw; chân tường dài hơn thì F lớn hơn.</li><li>Công thức áp lực tuyến tính quanh chân tường đủ gần đúng để tính tay; cần chính xác thì chạy Groundwater flow.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

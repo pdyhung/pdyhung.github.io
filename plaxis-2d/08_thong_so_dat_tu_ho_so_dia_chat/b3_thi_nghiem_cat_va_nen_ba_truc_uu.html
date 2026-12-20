@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thí nghiệm cắt và nén ba trục UU, CU, CD · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch08_vong_mohr.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_vong_mohr_ba_mau.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thông số đất từ hồ sơ địa chất · Bài 3</div>
+<h1>Bài 3. Thí nghiệm cắt và nén ba trục UU, CU, CD <span class="en">(Direct shear and triaxial tests: UU, CU, CD)</span></h1>
+<p class="lead">Cùng một mẫu sét có thể cho c, φ và su khác nhau tùy thí nghiệm được làm thế nào. Chọn sai loại thí nghiệm cho kiểu phân tích là lỗi thông số phổ biến nhất.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt UU, CU, CD về hai giai đoạn: cố kết và cắt, có thoát nước hay không.</li><li>Dựng ba vòng Mohr và hồi quy c′, φ′ (hoặc c, φ) từ ba mẫu.</li><li>Tính su từ thí nghiệm không thoát nước.</li><li>Chọn đúng bộ (c′, φ′) hay (su, φ = 0) cho Drained, Undrained (A), Undrained (B).</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ba mẫu sét nửa cứng được nén ba trục ở áp lực buồng 100, 200, 300 kN/m². Thí nghiệm nhanh (không cho nước thoát) đo được $\varphi_{cu} = 16^\circ$ theo ứng suất tổng. Thí nghiệm chậm cho $\varphi' = 24^\circ$. Hố đào thực tế dùng con số nào? Câu trả lời tùy bạn tính theo ứng suất tổng hay hữu hiệu, và tùy đất có kịp thoát nước hay không.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Ba kiểu thí nghiệm ba trục</h3>
+<p>Thí nghiệm ba trục có hai giai đoạn: <b>cố kết</b> <span class="en">(consolidation)</span> dưới áp lực buồng $\sigma_3$, rồi <b>cắt</b> <span class="en">(shearing)</span> bằng cách tăng ứng suất đứng cho đến khi mẫu phá hoại. Chữ cái đầu cho biết giai đoạn cố kết có cho nước thoát không, chữ cái sau cho biết giai đoạn cắt:</p>
+<table>
+<tr><th>Kiểu</th><th>Cố kết</th><th>Cắt</th><th>Cho ra</th><th>Dùng cho</th></tr>
+<tr><td><b>UU</b> (không cố kết, không thoát nước)</td><td>Không</td><td>Không thoát nước</td><td>$s_u$ (đất bão hòa: $\varphi_u \approx 0$)</td><td>Undrained (B), sét ngắn hạn</td></tr>
+<tr><td><b>CU</b> (cố kết, không thoát nước, đo $u$)</td><td>Có</td><td>Không thoát nước, đo áp lực nước lỗ rỗng</td><td>$c'$, $\varphi'$ (từ ứng suất hữu hiệu); $c_{cu}$, $\varphi_{cu}$ (tổng)</td><td>Undrained (A); Drained</td></tr>
+<tr><td><b>CD</b> (cố kết, thoát nước)</td><td>Có</td><td>Thoát nước, cắt rất chậm</td><td>$c'$, $\varphi'$ trực tiếp</td><td>Drained, đất cát, sét lâu dài</td></tr>
+</table>
+<p>Thí nghiệm <b>cắt trực tiếp</b> <span class="en">(direct shear)</span> cho một mặt cắt cưỡng bức: đặt ứng suất pháp $\sigma$ rồi đo ứng suất cắt phá hoại $\tau_f$. Nó đơn giản nên rẻ, nhưng không kiểm soát được thoát nước và mặt trượt bị ép phải nằm ngang, nên dùng kết quả như $c'$, $\varphi'$ chậm.</p>
+<h3>2.2. Từ vòng Mohr đến c và φ</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Tiêu chuẩn Mohr–Coulomb</div>
+<p>Đất phá hoại khi vòng Mohr chạm đường thẳng</p>
+$$\tau_f = c' + \sigma'\tan\varphi'$$
+<p>Mỗi mẫu cho một vòng Mohr có đường kính $\sigma'_{1f} - \sigma'_{3}$. Một vòng chỉ cho biết một điểm tiếp xúc, nên cần ít nhất hai mẫu; dùng ba mẫu để kiểm tra độ phân tán.</p>
+</div>
+<div data-anim="ch08_vong_mohr_ba_mau" data-title="Ba vòng Mohr và đường bao"></div>
+<p>Cách vẽ tay chính xác hơn là xét đỉnh vòng. Với mỗi mẫu, đỉnh vòng có tọa độ $s = (\sigma_1 + \sigma_3)/2$ và $t = (\sigma_1 - \sigma_3)/2$. Các đỉnh nằm trên một đường thẳng $t = a + s\tan\alpha$ (đường $K_f$), và hình học của vòng tiếp xúc cho:</p>
+$$\sin\varphi' = \tan\alpha,\qquad c' = \dfrac{a}{\cos\varphi'}$$
+<p>Hồi quy bình phương tối thiểu qua ba điểm cho $a$ và $\tan\alpha$ rồi suy ra $c'$, $\varphi'$. Cách này tránh việc "ướm" đường thẳng bằng mắt mà mỗi người một khác.</p>
+<p>Ở thí nghiệm CU, áp lực nước lỗ rỗng $u$ lúc phá hoại cho ứng suất hữu hiệu $\sigma'_3 = \sigma_3 - u$ và $\sigma'_1 = \sigma_1 - u$. Vòng Mohr hữu hiệu cùng đường kính nhưng dịch sang trái $u$. Đo $u$ nên mới có $c'$, $\varphi'$; bỏ qua $u$ chỉ ra thông số tổng $c_{cu}$, $\varphi_{cu}$ nhỏ hơn.</p>
+<h3>2.3. Chọn thông số theo kiểu phân tích</h3>
+<table>
+<tr><th>Kiểu phân tích PLAXIS</th><th>Thông số độ bền</th><th>Thông số độ cứng</th><th>Lấy từ</th></tr>
+<tr><td>Drained</td><td>$c'$, $\varphi'$</td><td>$E'$, $\nu'$</td><td>CD hoặc CU có đo $u$</td></tr>
+<tr><td>Undrained (A) (8.6: Undrained + $c'$, $\varphi'$)</td><td>$c'$, $\varphi'$ hữu hiệu</td><td>$E'$, $\nu'$ hữu hiệu; PLAXIS tự tính áp lực nước lỗ rỗng</td><td>CU có đo $u$</td></tr>
+<tr><td>Undrained (B) (8.6: Undrained + $s_u$, $\varphi = 0$)</td><td>$c = s_u$, $\varphi = 0$</td><td>$E'$, $\nu'$ hữu hiệu (chỉ kiểu (C) mới dùng $E_u$, $\nu_u \approx 0{,}495$)</td><td>UU, hoặc CU: $s_u$</td></tr>
+</table>
+<p>Vì sao Undrained (A) dùng thông số hữu hiệu mà đất không thoát nước? Vì bộ giải tự tính áp lực nước lỗ rỗng sinh ra khi nén đất; độ bền vẫn do ứng suất hữu hiệu quyết định. Phương án (B) thay bước ấy bằng một giá trị $s_u$ cố định, đơn giản nhưng không phản ánh việc $s_u$ thay đổi theo ứng suất.</p>
+<p class="muted"><b>Material set – Mohr-Coulomb, thẻ Parameters</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>c′ (c_ref)</td><td>30 kN/m² (lớp 5, từ CD hoặc CU có u)</td></tr>
+<tr><td>φ′ (phi)</td><td>24°</td></tr>
+<tr><td>Drainage type</td><td>Drained hoặc Undrained (A)</td></tr>
+<tr><td>Với Undrained (B)</td><td>c = su, φ = 0 (lớp 2: su ≈ 15,7 kN/m²)</td></tr>
+</table>
+
+<h2>3. Khám phá: ba mẫu, hai bộ thông số</h2>
+<div data-widget="ch08_vong_mohr"  data-title="Ba vòng Mohr → c, φ" data-try="trạng thái đầu là thí nghiệm CU có đo u. Đổi sang bộ CD: φ tổng và φ hữu hiệu khác nhau thế nào? Rồi chọn UU và nhận xét độ nghiêng của đường bao."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. UU: su của sét mềm</div>
+<p>Ba mẫu sét mềm lớp 2 làm UU ở $\sigma_3 = 50; 100; 150$ kN/m² phá hoại ở $\sigma_1 = 81; 132; 181$ kN/m². Tính $s_u$ từng mẫu và $\varphi_u$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$s_u = (\sigma_1 - \sigma_3)/2$: $15{,}5$; $16{,}0$; $15{,}5$ kN/m², trung bình 15,7 kN/m².</p>
+<p>Ba vòng có cùng đường kính (gần như), chỉ dịch ngang: đường bao nằm ngang, $\varphi_u \approx 0$. Áp lực buồng không làm mẫu bão hòa khỏe hơn vì nước không thoát, toàn bộ tăng $\sigma_3$ chuyển thành áp lực nước. Giá trị $s_u$ này dùng cho Undrained (B).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. CD: hồi quy c′, φ′</div>
+<p>Ba mẫu sét nửa cứng lớp 5 làm CD, $\sigma_3 = 100; 200; 300$ kN/m² và $\sigma_{1f} = 330; 567; 804$ kN/m². Tìm $c'$ và $\varphi'$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đỉnh vòng $(s, t)$: $(215{,}0;\ 115{,}0)$; $(383{,}5;\ 183{,}5)$; $(552{,}0;\ 252{,}0)$.</p>
+<p>Hồi quy $t = a + s\tan\alpha$ cho $\tan\alpha = 0{,}4065$ và $a = 27{,}60$ kN/m². Suy ra $\varphi' = \arcsin(0{,}4065) = 24{,}0^\circ$ và $c' = a/\cos\varphi' = 30{,}2$ kN/m², khớp lớp 5 của Đồ án 1.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. CU: thông số tổng và hữu hiệu</div>
+<p>Cũng sét lớp 5, thí nghiệm CU có $\sigma_3 = 100; 200; 300$, $\sigma_{1f} = 275; 450; 625$ và $u_f = 40; 85; 130$ kN/m². Tìm $c_{cu}$, $\varphi_{cu}$ (theo tổng) và $c'$, $\varphi'$ (hữu hiệu).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng: các điểm $(s, t) = (187{,}5; 87{,}5)$, $(325; 125)$, $(462{,}5; 162{,}5)$ cho $\varphi_{cu} = 15{,}8^\circ$, $c_{cu} = 37{,}8$ kN/m².</p>
+<p>Hữu hiệu: trừ $u$ khỏi $s$, giữ $t$: $(147{,}5; 87{,}5)$, $(240; 125)$, $(332{,}5; 162{,}5)$ cho $\varphi' = 23{,}9^\circ$ và $c' = 30{,}3$ kN/m². Đúng bộ số của lớp 5 và cùng kết quả trạng thái đầu của minh họa.</p>
+<p>Góc tổng ($15{,}8^\circ$) nhỏ hơn rõ rệt góc hữu hiệu ($23{,}9^\circ$) vì áp lực nước lỗ rỗng tăng theo $\sigma_3$ và làm giảm ứng suất hữu hiệu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cắt trực tiếp trên cát</div>
+<p>Cát lớp 3 cắt trực tiếp: $\sigma = 100; 200; 300$ kN/m², $\tau_f = 59; 117; 174$ kN/m². Tìm $c$ và $\varphi$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hồi quy $\tau_f = c + \sigma\tan\varphi$ trực tiếp trên điểm $(\sigma, \tau_f)$: độ dốc 0{,}5750, suy ra $\varphi = 29{,}9^\circ$ và $c = 1{,}7$ kN/m² (cắt trực tiếp dùng $\tan\varphi$ chứ không dùng $\sin\varphi$ như ở đỉnh vòng Mohr). Với cát, $c \approx 0$; lực dính 1 kN/m² của đồ án chỉ để tránh số 0 trong bộ giải.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Chọn thông số cho hố đào</div>
+<p>Hố đào trong lớp sét nửa cứng, thi công vài tháng, đất thoát nước một phần. Nên nhập thông số nào nếu chạy Drained và nếu chạy Undrained (A)?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cả hai đều dùng ứng suất hữu hiệu: $c' = 30$ kN/m², $\varphi' = 24^\circ$ (từ CD hoặc CU có $u$). Khác nhau ở kiểu thoát nước bạn khai báo cho lớp. Không dùng $c_{cu} = 37{,}8$, $\varphi_{cu} = 15{,}8^\circ$ cho cả hai: đó là thông số tổng, chỉ có nghĩa nếu bạn không để phần mềm tự tính áp lực nước lỗ rỗng.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn hỏi: thí nghiệm này đo ứng suất tổng hay hữu hiệu? Nhập thông số tổng vào kiểu Drained hoặc Undrained (A) là lỗi phổ biến nhất của chương này.</li><li>$s_u$ từ UU thay đổi theo độ sâu (ứng suất lúc lấy mẫu). Một giá trị chung cho cả lớp dày chỉ đúng gần đúng.</li><li>Mẫu sét lấy lên bị nhiễu động làm $s_u$ và độ cứng thấp hơn thật.</li><li>Vòng Mohr trên một mẫu không cho được cả $c$ và $\varphi$. Nếu ba mẫu cho đường bao cắt trục $\tau$ ở giá trị âm, hãy đặt $c' = 0$ chứ không nhập giá trị âm.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mẫu sét bão hòa làm thí nghiệm UU cho kết quả đặc trưng nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Đường bao dốc với φ lớn hơn 30°</label>
+<label><input type="radio" name="q1" value="b"> Chỉ cho c′ mà không cho su</label>
+<label><input type="radio" name="q1" value="c"> Kết quả không phụ thuộc việc nước có thoát hay không</label>
+<label><input type="radio" name="q1" value="d"> Đường bao nằm ngang, φu gần 0, độ bền là su</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nước không thoát nên áp lực buồng chỉ làm tăng u.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thí nghiệm nào đo áp lực nước lỗ rỗng để suy ra c′, φ′ nhanh hơn CD?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> UU thông thường</label>
+<label><input type="radio" name="q2" value="b"> Nén một trục nở hông tự do</label>
+<label><input type="radio" name="q2" value="c"> Cắt cánh hiện trường</label>
+<label><input type="radio" name="q2" value="d"> CU có đo u</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>CD phải cắt rất chậm cho nước thoát.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Tiêu chuẩn Mohr–Coulomb viết theo ứng suất hữu hiệu là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> τf = c′ + σ′·sinφ′</label>
+<label><input type="radio" name="q3" value="b"> τf = σ′/tanφ′ + c′</label>
+<label><input type="radio" name="q3" value="c"> τf = c′ + σ′·tanφ′</label>
+<label><input type="radio" name="q3" value="d"> τf = c′·tanφ′ + σ′</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Độ bền cắt gồm lực dính cộng ma sát tỉ lệ ứng suất pháp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cần số nào cho Undrained (A) trong PLAXIS (8.6: Undrained với c′, φ′)?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> su và φ = 0 từ thí nghiệm UU</label>
+<label><input type="radio" name="q4" value="b"> c, φ tổng từ CU không đo áp lực u</label>
+<label><input type="radio" name="q4" value="c"> c′, φ′ hữu hiệu cùng E′, ν′ hữu hiệu</label>
+<label><input type="radio" name="q4" value="d"> Chỉ γ và su, không cần độ cứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bộ giải tự tính áp lực nước lỗ rỗng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đỉnh vòng Mohr có tọa độ nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> s = σ1 − σ3 và t = (σ1 + σ3)/2</label>
+<label><input type="radio" name="q5" value="b"> s = σ3 và t = σ1</label>
+<label><input type="radio" name="q5" value="c"> s = (σ1 − σ3)/2 và t = (σ1 + σ3)/2</label>
+<label><input type="radio" name="q5" value="d"> s = (σ1 + σ3)/2 và t = (σ1 − σ3)/2</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tâm vòng nằm trên trục hoành, đỉnh cao đúng bằng bán kính.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15.5" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Mẫu UU có $\sigma_3 = 100$ kN/m² và $\sigma_{1f} = 131$ kN/m². Tính $s_u$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$s_u = (131 - 100)/2 = 15{,}5$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cát có $c' = 0$, thí nghiệm CD ở $\sigma_3 = 100$ kN/m² phá hoại khi $\sigma_1 = 300$ kN/m². Tính $\varphi'$ (độ).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sin\varphi' = (\sigma_1 - \sigma_3)/(\sigma_1 + \sigma_3) = 200/400 = 0{,}5$ nên $\varphi' = 30^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>CU cho φcu = 12° (tổng) và φ′ = 24° (hữu hiệu). Chạy phân tích Drained nên nhập gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> φcu = 12° vì nhỏ hơn nên an toàn hơn</label>
+<label><input type="radio" name="q8" value="b"> Lấy trung bình hai giá trị, tức 18°</label>
+<label><input type="radio" name="q8" value="c"> φ′ = 24°, vì Drained dùng ứng suất hữu hiệu</label>
+<label><input type="radio" name="q8" value="d"> φcu = 12° rồi tăng c′ lên để bù lại</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thông số tổng chỉ phù hợp khi không tính áp lực nước.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>UU cho su (φu ≈ 0), CU có đo u cho c′, φ′ và thông số tổng, CD cho c′, φ′ trực tiếp.</li><li>Mỗi mẫu một vòng Mohr; hồi quy đỉnh vòng (s, t): sinφ′ = tanα, c′ = a/cosφ′.</li><li>Drained và Undrained (A) dùng c′, φ′ hữu hiệu; Undrained (B) dùng su, φ = 0.</li><li>Thông số tổng từ CU không đo u không được nhập vào kiểu Drained hay Undrained (A).</li><li>Luôn kiểm tra ứng suất nào được dùng: tổng hay hữu hiệu.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

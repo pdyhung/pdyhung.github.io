@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dựng hình học và gán vật liệu · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch12_du_lieu.js"></script>
+<script defer src="../assets/widgets/ch12_bien_mo_hinh.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch12_dung_hinh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Đồ án 1: tường vây, đào hở có hệ chống (Bottom-up) · Bài 2</div>
+<h1>Bài 2. Dựng hình học và gán vật liệu <span class="en">(Building the geometry and assigning materials)</span></h1>
+<p class="lead">Dựng hình học là chọn cái gì được vẽ và cái gì được bỏ. Bài này đi từng bước từ đường viền đất tới bảng vật liệu, và đặt một câu hỏi về lớp sét mỏng mà tên gọi dễ đánh lừa.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dựng được hình học nửa hố theo đúng thứ tự: đường viền, địa tầng, tường, mặt tiếp xúc, cụm đất đào, thanh chống, tải.</li><li>Chọn kích thước biên mô hình theo quy tắc kinh nghiệm và kiểm tra bằng số.</li><li>Nhập bảng vật liệu của năm lớp đất không sai đơn vị.</li><li>Giải thích vì sao lớp sét dẻo mềm mỏng cần chạy đối chứng giữa Undrained (A) và Drained.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một người mới vẽ mô hình rộng đúng bằng hố đào, sâu đúng bằng chân tường, rồi ngạc nhiên vì chuyển vị tường quá nhỏ và đất không trồi. Nguyên nhân không nằm ở đất: biên mô hình quá gần, nó "ghìm" đất lại. Kích thước mô hình là một thông số thiết kế, không phải chi tiết hình học.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Thứ tự dựng hình</h3>
+<div data-anim="ch12_dung_hinh" data-title="Dựng mô hình nửa hố: biên, địa tầng, tường, mặt tiếp xúc, cụm đào, chống"></div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Dựng hình học Đồ án 1</div>
+<ol><li>Khai báo dự án: <code class="menu">File ▸ General settings</code> <span class="muted">(bản mới: <i>Project properties</i>)</span>, chọn <i>Plane strain</i>, phần tử <i>15-node</i>, đơn vị kN, m, ngày.</li><li>Vẽ đường viền đất (<code class="menu">Geometry ▸ Geometry line</code> <span class="muted">(bản mới: <i>Soil › Create borehole</i>)</span>): nửa hố từ trục đối xứng ra tới biên phải, sâu tới đáy lớp 5.</li><li>Vẽ các đường phân lớp theo cao độ trong bảng địa chất; bản mới nhập năm lớp trong hộp thoại hố khoan.</li><li>Vẽ tường bằng <code class="menu">Geometry ▸ Plate</code> <span class="muted">(bản mới: <i>Structures › Create plate</i>)</span> ở cách trục đối xứng 16 m, từ mặt đất xuống −30 m.</li><li>Gắn <code class="menu">Geometry ▸ Interface</code> <span class="muted">(bản mới: <i>Structures › Create interface</i>)</span> dọc hai mặt tường; phía hố chỉ cần phần dưới đáy hố.</li><li>Chia vùng trong hố thành các cụm đã đào bằng các đường nằm ngang ở −1,5; −5; −8; −11 và −13 m.</li><li>Vẽ bốn thanh chống bằng <code class="menu">Geometry ▸ Fixed-end anchor</code> <span class="muted">(bản mới: <i>Structures › Create fixed-end anchor</i>)</span>, mỗi thanh dài nửa hố; đầu còn lại nằm trên tường.</li><li>Đặt tải dải 20 kN/m² cạnh tường bằng <code class="menu">Loads ▸ Distributed load - load system A</code> <span class="muted">(bản mới: <i>Structures › Create line load</i>)</span>.</li></ol>
+</div>
+<p>Hãy vẽ <b>mọi</b> đối tượng, kể cả những cái chỉ xuất hiện ở giai đoạn sau (thanh chống tầng 4, cụm đào cuối). Thêm hình học sau khi chia lưới buộc phải làm lại lưới và ứng suất ban đầu.</p>
+<h3>2.2. Kích thước biên</h3>
+<p>Biên càng xa, đất càng ít bị biên ảnh hưởng, nhưng mô hình càng lớn. Quy tắc kinh nghiệm dùng trong sách: biên phải cách tường ít nhất $3H$; đáy mô hình sâu hơn chân tường ít nhất $H$. Với $H = 13$ m, ta chọn biên phải cách $4H = 52$ m, nên nửa mô hình rộng $16 + 52 = 68$ m. Đáy lấy hết lớp 5, tức sâu 50 m. Đây là các con số quy ước để nhập; bạn nên chạy thêm một mô hình biên xa hơn để xem chuyển vị tường có đổi đáng kể không.</p>
+<h3>2.3. Vật liệu</h3>
+<p>Đất dùng mô hình Mohr-Coulomb (Chương 5) với các thông số trong bảng ở bài 1. Hai điều cần nhớ khi nhập:</p>
+<ul><li>E′ nhập theo <b>kN/m²</b>: cát chặt vừa $E' = 25\,000$ kN/m², tức 25 MPa. Nhập 25 thì đất mềm hơn 1000 lần.</li>
+<li>Mặt tiếp xúc tường–đất lấy <b>hệ số giảm bền mặt tiếp xúc</b> <span class="en">(interface strength reduction factor)</span> Rinter của từng lớp: $c_i = R_{inter}\,c'$ và $\tan\varphi_i = R_{inter}\tan\varphi'$. Nhờ vậy đất không bám vào tường chặt như trong đất liền khối.</li></ul>
+<table>
+<tr><th>Lớp</th><th>E′ (kN/m²)</th><th>ν′</th><th>c′</th><th>φ′</th><th>ψ</th><th>Rinter</th><th>φ tiếp xúc (độ)</th></tr>
+<tr><td>1. Đất san lấp</td><td>8 000</td><td>0,30</td><td>1</td><td>24</td><td>0</td><td>0,7</td><td>17,3</td></tr>
+<tr><td>2. Sét dẻo mềm</td><td>6 000</td><td>0,35</td><td>8</td><td>20</td><td>0</td><td>0,6</td><td>12,3</td></tr>
+<tr><td>3. Cát mịn chặt vừa</td><td>25 000</td><td>0,30</td><td>1</td><td>30</td><td>0</td><td>0,8</td><td>24,8</td></tr>
+<tr><td>4. Cát lẫn sét, chặt vừa</td><td>35 000</td><td>0,30</td><td>3</td><td>31</td><td>1</td><td>0,8</td><td>25,7</td></tr>
+<tr><td>5. Sét nửa cứng</td><td>45 000</td><td>0,30</td><td>30</td><td>24</td><td>0</td><td>0,7</td><td>17,3</td></tr>
+</table>
+<p class="muted"><b>Material set, lớp 2 "Sét dẻo mềm" (kiểu chính của Đồ án)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Material model</td><td>Mohr-Coulomb</td></tr>
+<tr><td>Material type</td><td>Undrained (A)</td></tr>
+<tr><td>γunsat / γsat</td><td>16,0 / 16,5 kN/m³</td></tr>
+<tr><td>kx = ky</td><td>0,00086 m/ngày</td></tr>
+<tr><td>E′ / ν′</td><td>6 000 kN/m² / 0,35</td></tr>
+<tr><td>c′ / φ′ / ψ</td><td>8 kN/m² / 20° / 0°</td></tr>
+<tr><td>Rinter</td><td>0,6</td></tr>
+</table>
+<h3>2.4. Lớp sét mỏng: gán Undrained hay Drained?</h3>
+<p>Tên "sét" làm ta quen tay chọn Undrained. Nhưng kiểu phân tích phải chọn theo thời gian so với thời gian thoát nước (Chương 7). Lớp 2 chỉ dày 4,5 m và kẹp giữa hai lớp thấm, nên nước thoát về hai phía với quãng đường $H_{dr} = 2{,}25$ m. Với mô đun một chiều $E_{oed} = 9\,630$ kN/m² thì $c_v = k\,E_{oed}/\gamma_w = 0{,}832$ m²/ngày, và độ cố kết gần xong ($T_v = 1$) sau khoảng 6,1 ngày. Mỗi giai đoạn đào kéo dài hàng ngày đến vài tuần, nên lớp này có thể đã thoát nước hẳn khi bạn đào tiếp.</p>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+Bảng số liệu ghi Undrained (A) cho lớp 2 theo thói quen. Vì lớp cố kết nhanh (khoảng 6 ngày), hãy <b>chạy hai lần</b>: một lần Undrained (A), một lần đổi lớp 2 sang Drained (cùng c′, φ′, E′, nên chỉ đổi ô Material type), rồi so chuyển vị, mô men, lực chống và lấy kết quả bất lợi hơn. Bộ giải Winkler trong sách chỉ dùng c′, φ′ nên không phân biệt hai kiểu; sự đối chứng này bạn phải làm trong PLAXIS.
+</div>
+
+<h2>3. Khám phá: biên mô hình đủ xa chưa?</h2>
+<div data-widget="ch12_bien_mo_hinh"  data-title="Kích thước nửa mô hình" data-try="trạng thái đầu là mô hình của Đồ án 1 (biên 52 m = 4H, sâu 50 m). Thu biên phải về 25 m: quy tắc 3H báo gì? Tăng độ sâu đào lên 18 m: điều gì xảy ra với cả hai tỉ số?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kích thước mô hình</div>
+<p>Nửa hố rộng $16$ m, $H = 13$ m, tường dài $30$ m. Biên phải cách tường $4H$, đáy sâu $50$ m. Tính bề rộng và diện tích nửa mô hình, và kiểm tra hai quy tắc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$a = 4H = 52$ m; bề rộng $= 16 + 52 = 68$ m; diện tích $= 68\cdot50 = 3\,400$ m².</p><p>Quy tắc 1: $a/H = 4 \ge 3$, đạt. Quy tắc 2: đáy dưới chân tường $= 50 - 30 = 20$ m, tỉ số với $H$ là $1{,}54 \ge 1$, đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lớp sét có cố kết kịp không</div>
+<p>Tính $E_{oed}$, $c_v$ và thời gian đạt $T_v = 1$ của lớp 2 ($h = 4{,}5$ m, thoát hai mặt, $E' = 6\,000$, $\nu' = 0{,}35$, $k = 8{,}64\cdot10^{-4}$ m/ngày). Nên gán kiểu phân tích nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E_{oed} = E'(1-\nu')/[(1+\nu')(1-2\nu')] = 9\,630$ kN/m².</p><p>$c_v = k\,E_{oed}/\gamma_w = 8{,}64\cdot10^{-4}\cdot9\,630/10 = 0{,}832$ m²/ngày.</p><p>$t = T_v H_{dr}^2/c_v = 1\cdot2{,}25^2/0{,}832 = 6{,}1$ ngày.</p><p>Cố kết xong trong khoảng sáu ngày, ngắn hơn một giai đoạn đào điển hình. Lớp này nhiều khả năng ở trạng thái thoát nước; nhưng nếu đào nhanh, nước dư có thể chưa tiêu tán hết. Không chọn được bằng lý thuyết: chạy cả Drained lẫn Undrained (A), lấy kết quả bất lợi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nhập sai đơn vị E′</div>
+<p>Một bạn nhập $E' = 25$ cho cát lớp 3 vì tưởng đơn vị là MPa, trong khi ô nhập theo kN/m². Đất mềm hơn bao nhiêu lần? Chuyển vị tường thay đổi theo hướng nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giá trị đúng là $25\,000$ kN/m², nhập $25$ thì nhỏ đi $1\,000$ lần. Đất gần như không có độ cứng: tường võng rất lớn, hố đào "chảy" vào, phần mềm có thể báo không hội tụ. Gặp chuyển vị cỡ mét trong một hố 13 m, việc đầu tiên là kiểm tra đơn vị.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mặt tiếp xúc của lớp 2 và lớp 3</div>
+<p>Tính $c_i$ và $\varphi_i$ của mặt tiếp xúc tường–đất ở lớp 2 ($c' = 8$, $\varphi' = 20^\circ$, $R_{inter} = 0{,}6$) và ở lớp 3 ($\varphi' = 30^\circ$, $R_{inter} = 0{,}8$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lớp 2: $c_i = 0{,}6\cdot8 = 4{,}8$ kN/m², $\varphi_i = \arctan(0{,}6\tan20^\circ) = 12{,}3^\circ$.</p><p>Lớp 3: $\varphi_i = \arctan(0{,}8\tan30^\circ) = 24{,}8^\circ$.</p><p>Mặt tiếp xúc luôn yếu hơn đất xung quanh, nên ma sát tường–đất nhỏ hơn φ′. Giá trị gợi ý của Rinter cho đất sét thường nhỏ hơn cho cát, nên mặt tiếp xúc ở lớp sét càng yếu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Vẽ đủ mọi đối tượng trước khi chia lưới. Quên một cụm đào hay một thanh chống là phải làm lại từ lưới.</li><li>Biên quá gần làm chuyển vị nhỏ giả tạo. Nghi ngờ thì nới biên và so chuyển vị tường.</li><li>Đừng đặt kiểu Undrained theo tên đất. Với lớp sét mỏng cố kết nhanh như lớp 2, đối chứng Undrained (A) và Drained là bắt buộc.</li><li>Nhập c′, φ′ cho cả hai kiểu; đừng dùng đồng thời c′, φ′ của (A) và $s_u$ của (B).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dùng lệnh nào để vẽ tường vây chịu uốn?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Fixed-end anchor</label>
+<label><input type="radio" name="q1" value="b"> Interface</label>
+<label><input type="radio" name="q1" value="c"> Geometry line</label>
+<label><input type="radio" name="q1" value="d"> Plate</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tường chịu uốn và dọc trục nên là phần tử tấm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mô hình nửa hố, thanh chống nên dùng loại nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Node-to-node anchor nối hai tường</label>
+<label><input type="radio" name="q2" value="b"> Fixed-end anchor dài nửa hố</label>
+<label><input type="radio" name="q2" value="c"> Plate nằm ngang</label>
+<label><input type="radio" name="q2" value="d"> Geotextile</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đầu còn lại ở trục đối xứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Biên mô hình quá gần tường thường dẫn tới điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chuyển vị tính ra lớn hơn thực tế</label>
+<label><input type="radio" name="q3" value="b"> Chuyển vị không đổi</label>
+<label><input type="radio" name="q3" value="c"> Phần mềm bắt buộc báo lỗi hình học</label>
+<label><input type="radio" name="q3" value="d"> Chuyển vị tính ra nhỏ hơn thực tế</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Biên ngàm giữ đất lại.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Rinter nhỏ hơn 1 nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Mặt tiếp xúc cứng hơn đất xung quanh</label>
+<label><input type="radio" name="q4" value="b"> Mặt tiếp xúc yếu hơn đất xung quanh</label>
+<label><input type="radio" name="q4" value="c"> Tường không thấm nước</label>
+<label><input type="radio" name="q4" value="d"> Đất không có ma sát</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ số nhân vào c′ và tanφ′.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="25.7" data-tol="0.3">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cát lớp 4 của Đồ án 1 có $\varphi' = 31^\circ$ và $R_{inter} = 0{,}8$. Góc ma sát mặt tiếp xúc (độ)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\arctan(0{,}8\tan31^\circ) = 25{,}7^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.1" data-tol="0.2">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tính thời gian (ngày) để lớp sét 2 đạt $T_v = 1$ (thoát hai mặt, dữ liệu như Ví dụ 2).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$t = H_{dr}^2/c_v = 6{,}1$ ngày.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="33654" data-tol="400">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tính $E_{oed}$ của cát lớp 3 ($E' = 25\,000$ kN/m², $\nu' = 0{,}3$) theo kN/m².</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$E_{oed} = 25\,000\cdot0{,}7/(1{,}3\cdot0{,}4) = 33\,654$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lớp sét mỏng cố kết xong trong khoảng sáu ngày, giai đoạn đào kéo dài hai tuần. Cách làm hợp lý nhất?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Chỉ chạy Undrained (A) vì đất tên là sét</label>
+<label><input type="radio" name="q8" value="b"> Chạy cả Undrained (A) và Drained rồi lấy kết quả bất lợi</label>
+<label><input type="radio" name="q8" value="c"> Chỉ chạy Drained rồi bỏ qua kiểu còn lại</label>
+<label><input type="radio" name="q8" value="d"> Dùng su của lớp để chạy Undrained (B) thay cho cả hai</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kiểu phân tích chọn theo Tv, không theo tên đất.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Dựng đủ đối tượng trước khi chia lưới: đường viền, địa tầng, tường, mặt tiếp xúc, cụm đào, chống, tải.</li><li>Biên phải ít nhất 3H, đáy sâu hơn chân tường ít nhất H; Đồ án 1 dùng 4H và sâu 50 m.</li><li>E′ nhập theo kN/m²; mặt tiếp xúc nhân Rinter vào c′ và tanφ′.</li><li>Lớp sét mỏng 4,5 m cố kết trong khoảng 6 ngày: chạy đối chứng Undrained (A) với Drained và lấy kết quả bất lợi hơn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

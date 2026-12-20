@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải trọng thi công bên hố đào · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch04_tai_trong.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch04_tai_trong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Mô hình hóa kết cấu · Bài 6</div>
+<h1>Bài 6. Tải trọng thi công bên hố đào <span class="en">(Construction loads next to the excavation)</span></h1>
+<p class="lead">Đống vật liệu, xe cẩu, nhà bên cạnh: tải mặt đất sát hố đào đẩy ngang lên tường. Bài này cho biết đặt tải thế nào và ước lượng nó mạnh cỡ nào.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chuyển tải thực (xe, vật liệu, nhà lân cận) thành tải phân bố hoặc tải điểm trong mô hình hai chiều.</li><li>Ước lượng áp lực ngang phụ lên tường do tải dải bằng lời giải đàn hồi.</li><li>Nhận ra tải ở xa tường ảnh hưởng nhỏ hơn rất nhiều.</li><li>Đặt tải đúng vị trí, đúng dấu, đúng giai đoạn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trên mặt đất cạnh hố đào có một dải vật liệu xếp cao và một xe cẩu. Bên kia đường là căn nhà năm tầng. Người thiết kế phải trả lời: những thứ đó làm tường chịu thêm bao nhiêu? Đặt tải ở đâu trong mô hình? Có phải mọi tải đều như nhau?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Tải trong mô hình hai chiều</div>
+<ul><li><b>Tải phân bố</b> <span class="en">(distributed load)</span>: kN/m² trên mặt phẳng, đặt trên một đoạn đường thẳng (mặt đất hoặc đáy móng). Dùng cho đống vật liệu, xe, tải tầng của nhà.</li><li><b>Tải điểm</b> <span class="en">(point load)</span>: trong biến dạng phẳng có đơn vị <b>kN/m</b> (lực trên mỗi mét theo phương ngoài mặt phẳng), không phải kN. Cột nhà cách nhau $a$ mét, lực $P$ kN thì quy đổi $P/a$ kN/m.</li></ul>
+</div>
+<p>Dấu: phương $y$ hướng lên, tải đè xuống đất nhập <b>âm</b>. Trong PLAXIS 8.6 dùng <i>Load system A</i> để kích hoạt ở một giai đoạn tính, rồi gỡ khi thi công xong (xem Chương 10).</p>
+<h3>Tải dải ảnh hưởng thế nào lên tường</h3>
+<p>Trong nền đàn hồi, tải dải $q$ trải từ $x_1 = a$ đến $x_2 = a + b$ so với mặt tường gây áp lực ngang phụ tại độ sâu $z$:</p>
+$$\Delta\sigma_h = \dfrac{q}{\pi}\left[\arctan\dfrac{x_2}{z} - \arctan\dfrac{x_1}{z} - \dfrac{x_2\,z}{x_2^2+z^2} + \dfrac{x_1\,z}{x_1^2+z^2}\right]$$
+<p>và độ tăng ứng suất đứng $\Delta\sigma_v$ có cùng dạng nhưng đổi dấu hai số hạng cuối (cộng số hạng $x_2$, trừ số hạng $x_1$). Hai nhận xét quan trọng: tải càng xa tường ($a$ càng lớn) thì $\Delta\sigma_h$ giảm rất nhanh; và tường cứng, không cho đất dịch ngang, nhận khoảng <b>gấp đôi</b> giá trị này (đây là kết quả kinh điển cho tường không chuyển vị). Đây chỉ là ước lượng bậc độ lớn; PLAXIS sẽ cho kết quả khác vì đất có dẻo và tường có chuyển vị.</p>
+<div data-anim="ch04_tai_trong" data-title="Tải dải sát tường và áp lực ngang phụ"></div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đặt tải thi công trong PLAXIS 8.6</div>
+<ol><li>Chọn <code class="menu">Geometry ▸ Distributed load - load system A</code> <span class="muted">(bản mới: <i>Structures › Create line load</i>)</span> rồi bấm vào hai đầu đoạn mặt đất chịu tải.</li><li>Bấm đúp vào tải, nhập giá trị theo phương y là <b>âm</b> (ví dụ −20 kN/m²) cho cả đầu và cuối đoạn.</li><li>Với nhà lân cận có móng sâu, vẽ đoạn tải ở cao độ đáy móng chứ không phải mặt đất.</li><li>Trong Calculations, chỉ kích hoạt tải ở giai đoạn tải thật sự xuất hiện; các giai đoạn trước để tắt.</li></ol>
+</div>
+<p class="muted"><b>Distributed load (Load system A), tải thi công Đồ án 1</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Phương y, đầu và cuối</td><td>−20 kN/m²</td></tr>
+<tr><td>Bề rộng dải</td><td>6 m</td></tr>
+<tr><td>Kích hoạt</td><td>từ giai đoạn đầu tiên (Staged construction)</td></tr>
+</table>
+
+<h2>3. Khám phá: tải dải cạnh tường</h2>
+<div data-widget="ch04_tai_trong"  data-title="Tải dải cạnh tường: Δσv, Δσh và hợp lực" data-try="trạng thái đầu là tải 20 kN/m², rộng 6 m, cách tường 1 m, xem tại z = 3 m, đoạn tường 13 m. Tăng khoảng cách a lên 6 m và so hợp lực ngang với ban đầu."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tải thi công của Đồ án 1</div>
+<p>Tải dải $q = 20$ kN/m², rộng $6$ m, cách tường $a = 1$ m. Tính $\Delta\sigma_h$ tại $z = 3$ m và lực ngang trên đoạn tường $13$ m (tường mềm).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$x_1 = 1$, $x_2 = 7$ m. Tại $z = 3$ m: $\Delta\sigma_h = 4{,}98$ kN/m², còn độ tăng ứng suất đứng dưới mép tường $5{,}77$ kN/m².</p><p>Lấy tích phân theo $z$ từ 0 đến 13 m: $P_h \approx 34{,}5$ kN/m. So với tổng tải $Q = q\,b = 120$ kN/m: tỉ số $0{,}29$. Tường cứng nhận khoảng gấp đôi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dời tải ra xa</div>
+<p>Cùng tải nhưng cách tường $a = 6$ m. Lực ngang trên đoạn tường 13 m giảm còn bao nhiêu phần trăm so với $a = 1$ m?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$P_h(a = 6) \approx 25{,}9$ kN/m, bằng 75 % của $a = 1$ m ($34{,}5$ kN/m). Dời kho vật liệu ra cách tường vài mét là cách rẻ nhất để giảm lực lên tường.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Căn nhà năm tầng</div>
+<p>Nhà năm tầng, mỗi tầng quy đổi khoảng $12$ kN/m² (con số ước lượng thô), tải $q = 60$ kN/m² trên dải rộng $10$ m, cách tường $4$ m. Tính $Q$ và $\Delta\sigma_h$ tại $z = 4$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$Q = 60\cdot10 = 600$ kN/m. $x_1 = 4$, $x_2 = 14$ m: $\Delta\sigma_h(z = 4) = 14{,}19$ kN/m². Lực ngang trên 13 m: $130{,}1$ kN/m, tức 22 % tải của nhà.</p><p>Móng nhà nằm sâu dưới mặt đất thì đặt tải ở đáy móng, độ sâu $z$ tính từ đáy móng; nếu không sẽ đếm sai quãng đường truyền lực.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tải điểm cho cột</div>
+<p>Hàng cột của nhà bên cạnh, mỗi cột $800$ kN, cách nhau $4$ m. Nhập tải điểm bao nhiêu trong PLAXIS?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trong biến dạng phẳng, tải điểm là kN/m: $800/4 = 200$ kN/m. Nếu nhập $800$ thì tải lớn gấp bốn lần thực tế.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tải điểm trong 2D là <b>kN/m</b>. Nhầm với kN là lỗi rất hay gặp.</li><li>Kích hoạt tải đúng giai đoạn và nhớ gỡ khi hết xếp tải; nếu để suốt, tường bị đánh giá quá bất lợi.</li><li>Tải dải rộng là bài toán biến dạng phẳng chuẩn; tải nhỏ cục bộ (bánh xe, chân cẩu) bị 2D "kéo dài" thành dải vô hạn nên thiên về an toàn.</li><li>Công thức đàn hồi trong bài chỉ để ước lượng và kiểm tra kết quả PLAXIS; đừng dùng thay thế phân tích.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong biến dạng phẳng của PLAXIS, tải điểm (point load) có đơn vị gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> kN, tức lực của một tải điểm duy nhất</label>
+<label><input type="radio" name="q1" value="b"> kN/m (lực trên mỗi mét ngoài mặt phẳng)</label>
+<label><input type="radio" name="q1" value="c"> kN/m², tức áp lực phân bố trên mặt đất</label>
+<label><input type="radio" name="q1" value="d"> kNm, tức mô men của tải điểm quanh gốc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mô hình là lát cắt dày 1 m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tải đè xuống đất nhập trong PLAXIS có dấu thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Dương vì là tải nén</label>
+<label><input type="radio" name="q2" value="b"> Âm theo phương y vì trục y hướng lên</label>
+<label><input type="radio" name="q2" value="c"> Luôn dương, hướng do phần mềm quyết định</label>
+<label><input type="radio" name="q2" value="d"> Không có dấu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phương y hướng lên trên.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="200" data-tol="1">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Tải dải $q = 25$ kN/m², rộng $8$ m. Tổng tải trên mỗi mét dài (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$Q = q\,b = 25\cdot8 = 200$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dời kho vật liệu ra xa tường thì áp lực ngang phụ lên tường:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tăng lên</label>
+<label><input type="radio" name="q4" value="b"> Giảm nhanh</label>
+<label><input type="radio" name="q4" value="c"> Không đổi vì tải như cũ</label>
+<label><input type="radio" name="q4" value="d"> Đổi chiều</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Góc nhìn từ tường tới tải nhỏ dần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Nhà lân cận có móng sâu 3 m. Tải của nhà nên đặt ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Ở cao độ đáy móng, nơi lực truyền vào đất</label>
+<label><input type="radio" name="q5" value="b"> Ở mặt đất, vì nhà đứng trên mặt đất</label>
+<label><input type="radio" name="q5" value="c"> Ở cao độ chân tường vây, vì tường chịu tải</label>
+<label><input type="radio" name="q5" value="d"> Ở cao độ mực nước ngầm, nơi đất bão hòa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất phía trên đáy móng không chịu tải trực tiếp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao nên kích hoạt tải thi công ở một giai đoạn riêng?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Để mô phỏng đúng lúc tải xuất hiện và biến mất</label>
+<label><input type="radio" name="q6" value="b"> Vì PLAXIS bắt buộc mỗi tải một giai đoạn riêng</label>
+<label><input type="radio" name="q6" value="c"> Để giảm thời gian tính của toàn bộ mô hình</label>
+<label><input type="radio" name="q6" value="d"> Để tải không làm đất quanh tường bị lún thêm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải chỉ có mặt trong một khoảng thời gian thi công.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="300" data-tol="3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cột $750$ kN, cách nhau $2{,}5$ m. Tải điểm nhập vào PLAXIS (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$750/2{,}5 = 300$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.34" data-tol="0.15">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tải dải $q = 30$ kN/m², cách tường $a = 2$ m, rộng $b = 4$ m. Tính $\Delta\sigma_h$ tại $z = 2$ m theo công thức đàn hồi (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$x_1 = 2$, $x_2 = 6$: $\Delta\sigma_h = \tfrac{30}{\pi}[\arctan3 - \arctan1 - \tfrac{6\cdot2}{40} + \tfrac{2\cdot2}{8}] = 6{,}34$ kN/m².</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tải thi công: tải phân bố (kN/m²) nhập âm theo y; tải điểm trong 2D là kN/m, bằng lực cột chia khoảng cách cột.</li><li>Tải dải càng xa tường càng ít ảnh hưởng; ước lượng đàn hồi cho Δσh, tường cứng nhận khoảng gấp đôi.</li><li>Nhà lân cận có móng sâu: đặt tải ở đáy móng.</li><li>Chỉ kích hoạt tải trong các giai đoạn tải thật sự có mặt.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

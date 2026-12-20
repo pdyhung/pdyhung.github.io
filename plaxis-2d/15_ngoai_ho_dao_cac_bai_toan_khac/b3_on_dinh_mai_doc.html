@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ổn định mái dốc · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch15_tinh.js"></script>
+<script defer src="../assets/widgets/ch15_mai_doc.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch15_mai_doc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 15 · Ngoài hố đào: các bài toán khác · Bài 3</div>
+<h1>Bài 3. Ổn định mái dốc <span class="en">(Slope stability)</span></h1>
+<p class="lead">Mái dốc ổn định hay không là một con số: hệ số an toàn. Cân bằng giới hạn cho nó bằng cung trượt tròn, PLAXIS cho nó bằng cách giảm dần cường độ đất. Hai cách trả lời cùng một câu hỏi và nên cho cùng bậc kết quả.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích định nghĩa hệ số an toàn F là tỉ số giữa cường độ của đất và cường độ cần để mái vừa đủ cân bằng.</li><li>Hiểu phương pháp Bishop và tìm được cung trượt nguy hiểm nhất bằng cách kéo tâm.</li><li>Hiểu Phi-c reduction (ΣMsf) thực chất giảm c và tanφ chia cho cùng một hệ số, và đối chiếu được với Bishop.</li><li>Biết áp lực nước lỗ rỗng làm giảm F thế nào và chạy được Safety trong PLAXIS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở hố đào bạn đã kiểm tra ổn định bằng Safety (Chương 10) mà chưa hỏi nó từ đâu ra. Bài này mở nó ra. Mái dốc 6 m, góc 30°, đất có $c' = 15$ kN/m², $\varphi' = 20^\circ$. Sau mưa lớn, nước lỗ rỗng tăng. Mái còn an toàn không, và cung trượt nguy hiểm nhất nằm ở đâu?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Hệ số an toàn của mái</div>
+<p>$F$ là hệ số mà cường độ chống cắt của đất phải <b>chia cho</b> thì mái đang vừa đủ cân bằng:</p>$$\tau_{\text{cần}} = \frac{c'}{F} + \sigma'\,\frac{\tan\varphi'}{F}$$<p>$F > 1$: còn dự trữ. $F = 1$: sắp trượt. Cả $c'$ và $\tan\varphi'$ chia cùng một hệ số $F$, đây là chìa khóa để hiểu Phi-c reduction ở dưới.</p>
+</div>
+<h3>Cung trượt tròn và phương pháp Bishop</h3>
+<p>Giả sử khối đất trên một cung tròn tâm $O$ bán kính $R$ sẽ quay quanh $O$ để trượt. Chia khối thành các lát đứng. Lát thứ $i$ nặng $W_i$, đáy lát nghiêng góc $\alpha_i$ so với phương ngang, rộng $b_i$. Trọng lượng gây quay là $W_i\sin\alpha_i$; sức chống cắt dọc đáy lát chống lại. Cân bằng mô men quanh $O$, phương pháp Bishop (đơn giản hóa) cho:</p>
+<div class="box dinh-ly">
+<div class="box-title">Bishop đơn giản hóa</div>
+$$F = \frac{\sum \dfrac{c'\,b_i + (W_i - u_i b_i)\tan\varphi'}{m_{\alpha,i}}}{\sum W_i\sin\alpha_i},\qquad m_{\alpha,i} = \cos\alpha_i + \frac{\sin\alpha_i\tan\varphi'}{F}$$<p>$F$ nằm cả hai vế nên giải bằng lặp: đoán $F = 1$, tính vế phải, thay lại, vài vòng là hội tụ. Với áp lực nước, $u_i b_i = r_u W_i$ ($r_u$ là hệ số áp lực nước lỗ rỗng). Tính cho nhiều cung rồi lấy <b>F nhỏ nhất</b>: đó là cung nguy hiểm nhất.</p>
+</div>
+<div data-anim="ch15_mai_doc" data-title="Từ cung trượt, các lát và Bishop đến F nhỏ nhất"></div>
+<h3>Phi-c reduction: để PLAXIS tự tìm cung</h3>
+<p>PLAXIS không giả định cung. Nó giảm dần cường độ đất theo hệ số $\Sigma M_{sf}$:</p>
+$$c_{red} = \frac{c'}{\Sigma M_{sf}},\qquad \tan\varphi_{red} = \frac{\tan\varphi'}{\Sigma M_{sf}}$$
+<p>rồi tính lại cân bằng, tăng $\Sigma M_{sf}$ từng bước cho tới khi không còn cân bằng được. Giá trị $\Sigma M_{sf}$ lúc đó là hệ số an toàn. Cơ cấu trượt tự xuất hiện trong kết quả chuyển vị, không cần chọn cung, nên bắt được cả cơ cấu không tròn.</p>
+<p>Hai phương pháp dùng <b>cùng định nghĩa</b> của $F$ (chia $c'$ và $\tan\varphi'$ cho cùng hệ số). Nếu cho Bishop dùng đất đã giảm $c_{red}$, $\varphi_{red}$ ở đúng $F$ của nó, cung nguy hiểm nhất sẽ cho $F' = 1$. Widget bên dưới cho bạn thấy điều này.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên PLAXIS: hệ số an toàn của mái</div>
+<ol><li>Dựng mái dốc, địa tầng, mực nước ngầm hoặc đường phreatic (Chương 9). Lưới 15 nút, <b>làm mịn</b> quanh chân mái và vùng nghi trượt.</li><li>Giai đoạn đầu: Initial hoặc Gravity loading cho trạng thái ứng suất ban đầu; thêm các giai đoạn đào, đắp (Plastic) nếu mái được tạo bởi thi công.</li><li>Giai đoạn cuối: <code class="menu">Calculate ▸ Phase</code> <span class="muted">(bản mới: <i>Phases</i>)</span> ➜ Calculation type <b>Phi/c reduction</b> (bản mới: <b>Safety</b>). Đặt số bước tối đa đủ lớn (cỡ 100).</li><li>Bản 8.6: trong <code class="menu">Parameters ▸ Multipliers</code> ô Incremental multipliers, Msf = 0,1 là bước đầu; PLAXIS tự điều chỉnh bước sau.</li><li>Chạy xong, vẽ đường ΣMsf theo chuyển vị của một nút ở đỉnh hoặc chân mái (<code class="menu">Curves</code>). Khi đường nằm ngang, ΣMsf ở đó là F.</li><li>Xem Output: chuyển vị tổng hoặc biến dạng cắt tại giai đoạn cuối cho thấy mặt trượt.</li></ol>
+</div>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch15_mai_doc"  data-title="Trượt cung tròn Bishop: kéo tâm, tìm hệ số an toàn nhỏ nhất" data-try="kéo chấm xanh dương (tâm O) trên hình hoặc nhập số: F đổi thế nào? Chọn &quot;Tự tìm cung nguy hiểm nhất&quot;, rồi tăng ru lên 0,3. Ghi lại F nhỏ nhất, so với dòng &quot;Giảm c, tanφ cho F rồi tính lại&quot;."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mái cát khô: nghiệm đóng</div>
+<p>Mái dốc $\beta = 30^\circ$ trên cát khô $c' = 0$, $\varphi' = 35^\circ$. Ước lượng $F$ rồi so với Bishop nhỏ nhất của sách.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cát khô thì mặt trượt nguy hiểm nhất là lớp mỏng sát mặt dốc (mái vô hạn), và $F = \tan\varphi'/\tan\beta = 1{,}213$.</p>
+<p>Bishop nhỏ nhất của sách cho $F = 1{,}224$. Hai số gần nhau, và F không phụ thuộc chiều cao mái: cát khô chỉ cần $\beta < \varphi'$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. F của một cung cho trước</div>
+<p>Mái $H = 6$ m, $\beta = 30^\circ$, $c' = 15$ kN/m², $\varphi' = 20^\circ$, $\gamma = 18$ kN/m³. Gốc tọa độ ở chân mái, trục y hướng lên. Cung có tâm $(2{,}2;\ 11{,}8)$ m và $R = 12$ m. Tính $F$ theo Bishop.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cung đi qua gần chân mái. Chia khối trượt thành 40 lát (bộ tính của sách), mỗi lát tính $W_i$, $\alpha_i$, $m_{\alpha,i}$ rồi lặp: $F = 1 \to \ldots$ hội tụ.</p><p>Kết quả: $F = 1{,}967$. Khối trượt có dạng mặt cong ăn từ đỉnh mái xuống chân mái, giống hình vẽ ở widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Kéo tâm tìm cung nhỏ nhất</div>
+<p>Với đất ở Ví dụ 2, thay vì thử từng tâm, cho bộ tìm cung của sách quét một lưới tâm rồi tinh chỉnh. Cung nguy hiểm nhất ở đâu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bộ tìm trả về $F_{min} = 1{,}966$ với tâm $(2{,}22;\ 11{,}84)$ m, $R = 12{,}05$ m. Cung của Ví dụ 2 gần đúng cung này nên F chỉ cao hơn một chút.</p>
+<p>Điều rút ra: $F$ biến thiên theo tâm một cách trơn, có cực tiểu rõ. Dời tâm sang phải $3$ m (giữ nguyên $R$) thì $F$ tăng lên khoảng 2{,}2$; \text{dời} sang \text{trái} $3$ m \text{thì} $F$ \text{tăng} \text{lên} \text{khoảng} 3{,}2$. Cung xa cung nguy hiểm nhất thì $F$ cao rõ rệt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mưa làm tăng áp lực nước lỗ rỗng</div>
+<p>Cũng mái trên, nhưng sau mưa $r_u = 0{,}3$. Tính lại $F_{min}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F_{min} = 1{,}618$, giảm từ $1{,}966$ tới $18\,\%$. Áp lực nước đẩy hạt đất rời nhau, giảm ứng suất pháp hữu hiệu, nên giảm ma sát. Số hạng $c'b$ không bị ảnh hưởng, vì vậy đất dính ít nhạy với nước hơn đất rời.</p>
+<p>Đây là cơ chế của phần lớn các vụ trượt mái sau mưa lớn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Phi-c reduction trùng với Bishop</div>
+<p>Ở Ví dụ 3, $F_{min} = 1{,}966$. Hãy giảm cường độ như Phi-c reduction rồi cho Bishop tính lại trên cung đó.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$c_{red} = 15/1{,}966 = 7{,}63$ kN/m², $\tan\varphi_{red} = \tan20^\circ/1{,}966$, tức $\varphi_{red} = 10{,}49^\circ$.</p>
+<p>Bishop với đất đã giảm trên cung đó cho $F' = 1{,}000$, bằng 1: mái vừa đủ cân bằng. PLAXIS làm việc này nhưng <b>không cố định cung</b>, nên $\Sigma M_{sf}$ thường lệch Bishop vài phần trăm (hay gặp là thấp hơn một chút). Chênh vài phần trăm là bình thường; chênh 30 % phải kiểm tra lại lưới và điều kiện thấm.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Bishop giả định cung tròn; đất nhiều lớp hoặc có lớp yếu nằm ngang thường cho mặt trượt không tròn. Phi-c reduction bắt được cơ cấu này, tính tay thì cần phương pháp khác.</li><li>Phi-c reduction dùng góc giãn nở $\psi$ của Mohr–Coulomb: $\psi$ quá lớn làm F cao giả. Với đất yếu thường dùng $\psi = 0$.</li><li>Cần đủ số bước tính. Nếu đường ΣMsf chưa nằm ngang thì chưa phải hệ số an toàn.</li><li>Kết quả khác Bishop khi cơ cấu không tròn, khi có kết cấu chống (neo, cọc), hoặc khi lưới quá thô.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>F = 1 có nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mái chắc chắn, không bao giờ trượt</label>
+<label><input type="radio" name="q1" value="b"> Đất đã hoàn toàn mất cường độ cắt</label>
+<label><input type="radio" name="q1" value="c"> Cường độ đất vừa đủ cân bằng, mái sắp trượt</label>
+<label><input type="radio" name="q1" value="d"> Mái an toàn gấp đôi mức cần thiết</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>F = cường độ có / cường độ cần để cân bằng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phi-c reduction giảm những thông số nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> c' và tanφ' chia cùng một hệ số ΣMsf</label>
+<label><input type="radio" name="q2" value="b"> Chỉ c', giữ nguyên φ'</label>
+<label><input type="radio" name="q2" value="c"> Chỉ φ', giữ nguyên c'</label>
+<label><input type="radio" name="q2" value="d"> Mô đun E và hệ số Poisson ν</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đây là định nghĩa F của mái đất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.34" data-tol="0.04">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mái vô hạn cát khô $\varphi' = 32^\circ$, góc dốc $25^\circ$. Tính $F = \tan\varphi'/\tan\beta$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tan32^\circ/\tan25^\circ = 1{,}34$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="21.1" data-tol="0.4">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mái đất có $\varphi' = 30^\circ$ và $F = 1{,}5$. Khi chạy Phi-c reduction tới $\Sigma M_{sf} = 1{,}5$, góc ma sát đã giảm còn bao nhiêu độ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tan\varphi_{red} = \tan30^\circ/1{,}5 = 0{,}385$, $\varphi_{red} = 21{,}1^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sau mưa lớn, áp lực nước lỗ rỗng trong mái tăng. Hệ số an toàn thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Tăng, vì đất nặng hơn khi ngấm nước</label>
+<label><input type="radio" name="q5" value="b"> Không đổi, vì c và φ không đổi</label>
+<label><input type="radio" name="q5" value="c"> Tăng, vì nước bôi trơn các hạt đất</label>
+<label><input type="radio" name="q5" value="d"> Giảm, vì ứng suất hữu hiệu và ma sát giảm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sức chống cắt phụ thuộc ứng suất hữu hiệu σ − u.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.75" data-tol="0.04">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Mái dốc vô hạn, lớp trượt dày $z = 3$ m, $\beta = 20^\circ$, $\gamma = 18$ kN/m³, $c' = 5$ kN/m², $\varphi' = 28^\circ$, không có nước. Tính $F = \dfrac{c' + \gamma z\cos^2\beta\tan\varphi'}{\gamma z\sin\beta\cos\beta}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tử: $5 + 54\cdot\cos^220^\circ\cdot\tan28^\circ = 30{,}35$. Mẫu: $54\cdot\sin20^\circ\cos20^\circ = 17{,}36$. $F = 1{,}75$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.29" data-tol="0.04">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Như câu trước nhưng áp lực nước tại mặt trượt $u = 15$ kN/m². Thay $\gamma z\cos^2\beta$ bằng $\gamma z\cos^2\beta - u$ trong tử. Tính $F$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Ứng suất pháp hữu hiệu giảm $15$ kN/m², ma sát giảm. $F = 1{,}29$, giảm $26\,\%$ so với khi khô.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phi-c reduction cho ΣMsf = 1,25, Bishop (cung tròn) cho 1,32. Nhận xét hợp lý nhất?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Hai kết quả mâu thuẫn, một trong hai chắc chắn sai</label>
+<label><input type="radio" name="q8" value="b"> Phải lấy giá trị lớn hơn vì thiên về an toàn</label>
+<label><input type="radio" name="q8" value="c"> Cùng bậc; PLAXIS tự tìm cơ cấu nên có thể thấp hơn chút</label>
+<label><input type="radio" name="q8" value="d"> PLAXIS sai vì không chọn cung trượt tròn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chênh vài phần trăm là bình thường.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>F là hệ số chia cho cả c′ và tanφ′ để mái vừa đủ cân bằng; F > 1 là an toàn.</li><li>Bishop: F = Σ[(c′b + (W − ub)tanφ′)/mα] / ΣW sinα, lặp vì F nằm cả hai vế; lấy F nhỏ nhất qua mọi cung.</li><li>Áp lực nước lỗ rỗng làm giảm F, nhiều nhất với đất rời.</li><li>Phi-c reduction: giảm c, tanφ cùng hệ số ΣMsf tới khi sụp đổ; ΣMsf lúc đó là F, không cần chọn cung.</li><li>Hai cách phải cùng bậc; lệch lớn thì kiểm tra lưới, thấm, góc giãn nở.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

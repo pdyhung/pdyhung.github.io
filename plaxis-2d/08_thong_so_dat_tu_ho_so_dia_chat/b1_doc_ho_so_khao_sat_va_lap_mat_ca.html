@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đọc hồ sơ khảo sát và lập mặt cắt tính toán · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch08_gop_lop.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_mat_cat_ho_khoan.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thông số đất từ hồ sơ địa chất · Bài 1</div>
+<h1>Bài 1. Đọc hồ sơ khảo sát và lập mặt cắt tính toán <span class="en">(Reading the site investigation and building the design section)</span></h1>
+<p class="lead">Hồ sơ khảo sát có hàng chục trang, nhưng PLAXIS chỉ cần một cột đất vài lớp với mỗi lớp một bộ thông số. Bài này dạy cách rút gọn mà không làm mất điều quan trọng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc được hình trụ hố khoan: lớp, bề dày, mô tả, mẫu, N-SPT, mực nước.</li><li>Lập mặt cắt tính toán từ nhiều hố khoan: lấy trung bình ranh giới, gộp lớp mỏng, giữ lớp yếu.</li><li>Tính giá trị trung bình, độ lệch chuẩn và hệ số biến thiên của một chỉ tiêu.</li><li>Biết khi nào được bỏ một số liệu bất thường và phải ghi lại lý do.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn nhận hồ sơ khảo sát của một hố đào: ba hố khoan, mỗi hố mô tả tám đến mười lớp, hàng trăm kết quả thí nghiệm. Mô hình PLAXIS chỉ có chỗ cho khoảng năm lớp. Gộp thế nào cho gọn mà mô hình vẫn "thấy" lớp bùn yếu mỏng nằm gần mặt đất? Gộp sai một lớp yếu có thể làm chuyển vị tường tính ra nhỏ hơn thực tế vài chục phần trăm.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hồ sơ khảo sát gồm những gì</h3>
+<p>Phần bạn dùng nhiều nhất là <b>hình trụ hố khoan</b> <span class="en">(borehole log)</span>: cột đất vẽ theo độ sâu, bên cạnh ghi mô tả từng lớp, vị trí lấy mẫu, kết quả <b>thí nghiệm xuyên tiêu chuẩn</b> <span class="en">(standard penetration test, SPT)</span> và mực nước. Các bảng khác bổ sung số liệu:</p>
+<table>
+<tr><th>Thành phần hồ sơ</th><th>Cho bạn</th><th>Dùng ở bài</th></tr>
+<tr><td>Hình trụ hố khoan</td><td>Ranh giới lớp, mô tả đất, mực nước lúc khoan</td><td>Bài này</td></tr>
+<tr><td>Bảng chỉ tiêu cơ lý theo mẫu</td><td>γ, w, e, giới hạn Atterberg, nén, cắt</td><td>Bài 2–5</td></tr>
+<tr><td>Bảng N-SPT theo độ sâu</td><td>Độ chặt (cát), độ cứng (sét); ước thông số khi thiếu thí nghiệm</td><td>Bài 7</td></tr>
+<tr><td>Thí nghiệm thấm, bàn nén</td><td>k, mô đun hiện trường</td><td>Bài 4, 6</td></tr>
+</table>
+<h3>2.2. Từ nhiều hố khoan đến một mặt cắt tính toán</h3>
+<p>Mô hình phẳng của PLAXIS tương ứng với <b>một</b> mặt cắt, nhưng hồ sơ có nhiều hố khoan. Cách làm quen thuộc gồm bốn nguyên tắc:</p>
+<ol>
+<li><b>Chọn mặt cắt bất lợi.</b> Cắt qua chỗ gần nhà lân cận hoặc nơi lớp yếu dày nhất, không chọn chỗ đất tốt nhất.</li>
+<li><b>Lấy trung bình ranh giới.</b> Nếu hố khoan cách đều mặt cắt, độ sâu đáy lớp tính toán bằng trung bình độ sâu đáy lớp ở các hố. Hố nằm sát mặt cắt hơn thì cho trọng số lớn hơn.</li>
+<li><b>Gộp lớp mỏng, tính chất gần nhau.</b> Thông số của lớp gộp lấy trung bình theo bề dày:</li>
+</ol>
+$$\bar X = \dfrac{\sum X_i\,h_i}{\sum h_i}$$
+<ol start="4">
+<li><b>Không gộp lớp yếu hoặc lớp thấm quan trọng.</b> Một lớp cát mỏng xen trong sét làm nước thoát nhanh; một lớp bùn mỏng làm tường dễ xoay. Dù mỏng vẫn nên giữ riêng.</li>
+</ol>
+<div data-anim="ch08_mat_cat_ho_khoan" data-title="Từ ba hố khoan đến một mặt cắt tính toán"></div>
+<p>Lý do của nguyên tắc thứ tư: lớp mỏng nhưng yếu hay thấm tốt ảnh hưởng đến <b>cách đất làm việc</b>, chứ không chỉ đến trọng lượng. Trọng lượng thì gộp được, độ cứng và độ thấm thì khó.</p>
+<h3>2.3. Thống kê một chỉ tiêu</h3>
+<p>Mỗi lớp có nhiều giá trị từ nhiều mẫu. Cần ba con số: <b>trung bình</b> <span class="en">(mean)</span> $\bar x$, <b>độ lệch chuẩn</b> <span class="en">(standard deviation)</span> $s$ và <b>hệ số biến thiên</b> <span class="en">(coefficient of variation)</span> $v = s/\bar x$. Hệ số biến thiên càng lớn, lớp càng không đồng nhất và càng cần thận trọng khi lấy một giá trị đại diện.</p>
+$$\bar x = \dfrac{1}{n}\sum x_i, \qquad s = \sqrt{\dfrac{\sum (x_i-\bar x)^2}{n-1}}$$
+<p>Một giá trị lệch hẳn khỏi các giá trị còn lại có thể do lỗi thí nghiệm, nhưng cũng có thể do đất thật sự lẫn cuội hay thấu kính yếu. Chỉ loại bỏ khi tìm được <b>nguyên nhân cụ thể</b> trong nhật ký khoan và ghi lý do vào báo cáo.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Nhập mặt cắt vào PLAXIS</div>
+<ol><li>Mở thẻ <b>Soil</b>, chọn <code class="menu">Geometry ▸ Geometry line</code> <span class="muted">(bản mới: <i>Soil › Create borehole</i>)</span>: ở bản 8.6 bạn vẽ từng ranh giới lớp bằng đường hình học, ở bản mới bạn tạo một hố khoan.</li><li>Nhập cao độ mặt đất và độ sâu đáy các lớp của <b>mặt cắt tính toán</b> (trung bình), không nhập riêng từng hố khoan.</li><li>Đặt <b>Head</b> (mực nước) theo độ sâu quan trắc dài hạn, không theo mực nước ngày khoan.</li><li>Gán vật liệu cho từng lớp ở bài sau (thông số lấy từ các bài 2–7).</li></ol>
+</div>
+
+<h2>3. Khám phá: ba hố khoan thành một mặt cắt</h2>
+<div data-widget="ch08_gop_lop"  data-title="Hố khoan → mặt cắt tính toán" data-try="sửa độ sâu đáy lớp 4 của BK3 từ 31 lên 36 m. Độ lệch giữa các hố tăng thế nào và nhận xét cuối cùng đổi ra sao?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải câu hỏi Khởi động bằng số</div>
+<p>Ba hố khoan của Đồ án 1 có độ sâu đáy bốn lớp đầu (m): BK1: 1,5; 6; 14; 32. BK2: 2; 6,5; 13; 33. BK3: 1; 5,5; 15; 31. Lập các đáy lớp tính toán và nhận xét độ lệch.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trung bình từng cột: $1{,}5$; $6{,}0$; $14{,}0$; $32{,}0$ m. Đúng bằng độ sâu đáy các lớp của Đồ án 1.</p>
+<p>Độ lệch giữa các hố (lớn nhất trừ nhỏ nhất): $1{,}0$; $1{,}0$; $2{,}0$; $2{,}0$ m. Lớp 1 dày chỉ 1,5 m mà lệch 1,0 m, tức 67 % bề dày: đây là chỗ cần thận trọng nhất, nhưng lớp này là đất san lấp nằm ngay mặt, sẽ bị đào đi ở giai đoạn đầu. Lớp 4 dày 18 m, lệch 2,0 m chỉ khoảng 11 %: chấp nhận được.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thống kê N-SPT của lớp 3</div>
+<p>Năm kết quả SPT trong lớp cát mịn (lớp 3): 12; 14; 16; 18; 15. Tính trung bình, độ lệch chuẩn và hệ số biến thiên.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\bar N = 15{,}0$. Các độ lệch: $-3, -1, +1, +3, 0$, tổng bình phương bằng $20$.</p>
+<p>$s = \sqrt{20/4} = 2{,}24$ và $v = 2{,}24/15 = 0{,}15$, tức khoảng 15 %. Lớp khá đồng nhất, dùng $N = 15$ làm giá trị đại diện (khớp dải "12–18" của Đồ án 1).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Một số SPT bất thường</div>
+<p>Lớp 4 có sáu kết quả SPT: 16; 18; 22; 41; 19; 22. Nhật ký khoan ghi "gặp cuội sỏi nhỏ" tại độ sâu của giá trị 41. Chọn N đại diện.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nếu giữ cả sáu số, $\bar N = 23{,}0$. Giá trị 41 kéo trung bình lên vì lớp có cuội, mà cuội chỉ nằm cục bộ quanh mũi xuyên, không đại diện cho cả lớp.</p>
+<p>Có nguyên nhân cụ thể trong nhật ký, nên loại giá trị đó và ghi lý do: $\bar N = 19{,}4$, gần dải "15–25" của lớp 4. Nếu nhật ký không nói gì, đừng tự ý loại: hãy gọi đơn vị khảo sát hỏi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Gộp hai phân lớp thành lớp 4</div>
+<p>Hồ sơ gốc tách lớp cát lẫn sét thành hai phân lớp: 4a dày 6 m ($c = 2,0$, $\varphi = 30,0^\circ$, $\gamma_{sat} = 19,8$) và 4b dày 12 m ($c = 3,5$, $\varphi = 31,5^\circ$, $\gamma_{sat} = 20,1$). Tìm thông số lớp gộp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trọng số là bề dày, tổng $18$ m:</p>
+<p>$c = \dfrac{6\cdot 2 + 12\cdot 3{,}5}{18} = 3{,}0$ kN/m²; $\varphi = \dfrac{6\cdot 30 + 12\cdot 31{,}5}{18} = 31{,}0^\circ$; $\gamma_{sat} = 20{,}0$ kN/m³. Đây chính là bộ số của lớp 4 trong Đồ án 1.</p>
+<p>Với $\varphi$ chênh nhau chỉ $1{,}5^\circ$ thì lấy trung bình bề dày là hợp lý. Nếu hai phân lớp là cát chặt và bùn sét thì <b>không</b> được gộp: trung bình của hai thứ đất khác hẳn không đại diện cho thứ nào.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Mực nước trong hố khoan là mực nước lúc khoan. Mực nước thiết kế phải dựa vào quan trắc nhiều tháng và mùa mưa; Chương 9 sẽ nói kỹ.</li><li>Trung bình độ sâu ranh giới không có nghĩa là trung bình mọi thứ. Lớp yếu chỉ có ở một hố vẫn phải được xét như một phương án.</li><li>Ghi lại mọi giá trị bị loại cùng lý do. Người kiểm tra sau bạn cần biết bạn đã bỏ gì.</li><li>N-SPT chỉ có ý nghĩa khi đã biết loại đất; N của cát và của sét hiểu theo hai cách khác nhau (Bài 7).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hình trụ hố khoan cho biết trực tiếp điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Hệ số thấm đo tại chỗ của từng lớp đất</label>
+<label><input type="radio" name="q1" value="b"> Thứ tự và bề dày, mô tả từng lớp đất</label>
+<label><input type="radio" name="q1" value="c"> Chuyển vị của tường vây sau khi đào xong</label>
+<label><input type="radio" name="q1" value="d"> Hệ số an toàn ổn định của hố đào sâu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hình trụ là bản ghi địa tầng tại một điểm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>N-SPT là số nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Số nhát búa để mũi xuyên ngập 1 m đầu tiên</label>
+<label><input type="radio" name="q2" value="b"> Số nhát búa xuyên ngập 30 cm cuối của đoạn thử</label>
+<label><input type="radio" name="q2" value="c"> Số nhát búa trung bình của cả hố khoan đó</label>
+<label><input type="radio" name="q2" value="d"> Số vòng quay mũi khoan trong một phút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đoạn 15 cm đầu bị bỏ vì còn bùn đáy lỗ khoan.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số biến thiên của một chỉ tiêu là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Giá trị lớn nhất chia giá trị nhỏ nhất</label>
+<label><input type="radio" name="q3" value="b"> Hiệu của trung bình và độ lệch chuẩn</label>
+<label><input type="radio" name="q3" value="c"> Độ lệch chuẩn chia cho số mẫu</label>
+<label><input type="radio" name="q3" value="d"> Độ lệch chuẩn chia cho giá trị trung bình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nó cho biết độ phân tán so với bản thân giá trị.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khi nào nên gộp hai lớp liền kề?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Khi lớp mỏng hơn 5 m, kể cả khi tính chất khác hẳn nhau</label>
+<label><input type="radio" name="q4" value="b"> Khi tính chất gần nhau và lớp không phải lớp yếu hay lớp thấm</label>
+<label><input type="radio" name="q4" value="c"> Khi lớp có N-SPT nhỏ nhất trong hố khoan, cho gọn</label>
+<label><input type="radio" name="q4" value="d"> Mọi trường hợp, vì PLAXIS chỉ cho phép tối đa năm lớp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gộp phải giữ được cách đất làm việc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Một giá trị N = 41 nằm giữa các giá trị 16–22. Việc đầu tiên nên làm là gì?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Lấy luôn giá trị lớn nhất cho an toàn</label>
+<label><input type="radio" name="q5" value="b"> Xem nhật ký khoan có ghi gặp cuội sỏi hay không</label>
+<label><input type="radio" name="q5" value="c"> Xóa mọi số liệu của hố khoan đó</label>
+<label><input type="radio" name="q5" value="d"> Thay bằng trung bình toàn lớp rồi không ghi chú</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ loại khi có nguyên nhân cụ thể và ghi lại.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30.67" data-tol="0.2">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Hai phân lớp đất cùng loại: dày 5 m có $\varphi = 28^\circ$ và dày 10 m có $\varphi = 32^\circ$. Tính $\varphi$ của lớp gộp (độ).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\varphi = (5\cdot28 + 10\cdot32)/15 = 30{,}67^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.17" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Độ sâu đáy lớp 2 tại ba hố khoan là $5{,}5$; $6{,}0$ và $7{,}0$ m. Tính độ sâu đáy lớp 2 của mặt cắt tính toán (m), lấy trung bình cộng.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(5{,}5 + 6{,}0 + 7{,}0)/3 = 6{,}17$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>BK1 cách mặt cắt 4 m, BK3 cách 45 m; chỉ BK3 gặp lớp sét yếu dày 3 m. Cách xử lý hợp lý nhất là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Xét thêm phương án có lớp sét yếu, đề nghị khoan bổ sung</label>
+<label><input type="radio" name="q8" value="b"> Bỏ lớp sét yếu vì chỉ một hố gặp nó</label>
+<label><input type="radio" name="q8" value="c"> Thay bằng lớp đất tốt cùng bề dày cho mô hình đơn giản</label>
+<label><input type="radio" name="q8" value="d"> Chỉ dùng BK3 và bỏ BK1 vì BK3 gặp nhiều lớp hơn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lớp yếu chưa được loại trừ thì chưa được bỏ.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mô hình chỉ có một mặt cắt: lấy trung bình độ sâu ranh giới các hố, ưu tiên hố gần mặt cắt, chọn chỗ bất lợi.</li><li>Gộp lớp mỏng khi tính chất gần nhau, thông số gộp là trung bình theo bề dày; không gộp lớp yếu hay lớp thấm quan trọng.</li><li>Mỗi chỉ tiêu cần trung bình, độ lệch chuẩn và hệ số biến thiên; hệ số lớn nghĩa là lớp không đồng nhất.</li><li>Chỉ loại số liệu bất thường khi có nguyên nhân trong nhật ký, và phải ghi lý do.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

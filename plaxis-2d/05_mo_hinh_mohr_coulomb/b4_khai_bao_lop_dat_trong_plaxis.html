@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khai báo lớp đất trong PLAXIS · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch05_e_do_sau.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch05_e_theo_do_sau.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Mô hình Mohr–Coulomb · Bài 4</div>
+<h1>Bài 4. Khai báo lớp đất trong PLAXIS <span class="en">(Defining soil layers in PLAXIS)</span></h1>
+<p class="lead">Từ bảng số liệu của kỹ sư địa chất đến bộ vật liệu trong PLAXIS còn một đoạn đường: nhập đúng ô, đúng đơn vị, gán đúng lớp, và cho độ cứng tăng theo chiều sâu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo được bộ vật liệu (material set) Mohr–Coulomb và gán cho đúng lớp đất.</li><li>Điền đúng các thẻ General, Parameters, Interfaces, Initial của bộ vật liệu.</li><li>Dùng E_inc và y_ref để độ cứng tăng theo độ sâu và tính được E tại một độ sâu.</li><li>Kiểm tra đơn vị và tính hợp lý của số liệu trước khi bấm tính.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn nhận bảng số liệu năm lớp đất của Đồ án 1. Nhập xong, PLAXIS báo kết quả lạ: lớp sét lún nhanh như cát. Kiểm tra lại thì ô <b>k</b> của sét nhập trong đơn vị m/giây còn các ô khác tính theo ngày. Bài này giúp bạn không mắc kiểu lỗi đó.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Bộ vật liệu và các thẻ của nó</h3>
+<p>PLAXIS tách <b>vật liệu</b> khỏi <b>hình học</b>. Bạn tạo một danh sách bộ vật liệu (<b>material set</b> <span class="en">(material set)</span>) rồi mới gán cho từng lớp đất. Một bộ vật liệu có các thẻ:</p>
+<table>
+<tr><th>Thẻ</th><th>Nội dung</th><th>Ô cần nhập</th></tr>
+<tr><td>General</td><td>Tên, mô hình, kiểu thoát nước, trọng lượng riêng</td><td>Material model, Drainage type, $\gamma_{unsat}$, $\gamma_{sat}$</td></tr>
+<tr><td>Parameters</td><td>Độ cứng và độ bền của mô hình</td><td>$E$, $\nu$, $c$, $\varphi$, $\psi$; $E_{inc}$, $y_{ref}$</td></tr>
+<tr><td>Flow parameters</td><td>Hệ số thấm</td><td>$k_x$, $k_y$ (m/ngày)</td></tr>
+<tr><td>Interfaces</td><td>Mặt tiếp xúc đất – kết cấu</td><td>$R_{inter}$</td></tr>
+<tr><td>Initial</td><td>Tham số ứng suất ban đầu</td><td>Cách tính $K_0$ (xem Chương 9)</td></tr>
+</table>
+<p class="muted"><b>Material set "Sét dẻo mềm" (Đồ án 1), mô hình Mohr-Coulomb</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Material model / Drainage type</td><td>Mohr-Coulomb / Undrained (A)</td></tr>
+<tr><td>γunsat / γsat</td><td>16,0 / 16,5 kN/m³</td></tr>
+<tr><td>E′ / ν′</td><td>6 000 kN/m² / 0,35</td></tr>
+<tr><td>c′ / φ′ / ψ</td><td>8 kN/m² / 20° / 0°</td></tr>
+<tr><td>kx = ky</td><td>0,000864 m/ngày</td></tr>
+<tr><td>Rinter</td><td>0,60</td></tr>
+</table>
+<p>Bảng các lớp của Đồ án 1 (lấy từ số liệu chung của sách) để bạn đối chiếu:</p>
+<table>
+<tr><th>Lớp</th><th>γunsat/γsat</th><th>c</th><th>φ</th><th>ψ</th><th>E</th><th>ν</th><th>Kiểu</th></tr>
+<tr><td>Đất san lấp</td><td>17,0 / 19,0</td><td>1</td><td>24°</td><td>0°</td><td>8 000</td><td>0,30</td><td>Drained</td></tr>
+<tr><td>Sét dẻo mềm</td><td>16,0 / 16,5</td><td>8</td><td>20°</td><td>0°</td><td>6 000</td><td>0,35</td><td>Undrained (A)</td></tr>
+<tr><td>Cát mịn chặt vừa</td><td>18,5 / 19,5</td><td>1</td><td>30°</td><td>0°</td><td>25 000</td><td>0,30</td><td>Drained</td></tr>
+<tr><td>Cát lẫn sét, chặt vừa</td><td>19,0 / 20,0</td><td>3</td><td>31°</td><td>1°</td><td>35 000</td><td>0,30</td><td>Drained</td></tr>
+<tr><td>Sét nửa cứng</td><td>20,0 / 20,5</td><td>30</td><td>24°</td><td>0°</td><td>45 000</td><td>0,30</td><td>Undrained (A)</td></tr>
+</table>
+<h3>2.2. Gán vật liệu</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Gán bộ vật liệu cho lớp đất</div>
+<ol><li>Vẽ xong các đường ranh giới lớp trong hố khoan (bản 8.6: <b>Geometry line</b>; bản mới: Soil › <b>Create borehole</b>).</li><li>Mở bảng vật liệu, tạo bộ vật liệu cho từng lớp.</li><li>Kéo thả (<i>drag and drop</i>) bộ vật liệu từ danh sách lên cụm đất (cluster, bản mới: lớp trong hố khoan) tương ứng.</li><li>Mở lại từng cụm, kiểm tra tên bộ vật liệu hiển thị đúng lớp. Cụm chưa gán sẽ có màu mặc định và không tính được.</li></ol>
+</div>
+<h3>2.3. Độ cứng tăng theo độ sâu</h3>
+<p>Ứng suất hữu hiệu tăng theo độ sâu nên đất cũng cứng lên. MC cho phép mô phỏng gần đúng bằng hai ô trong thẻ Parameters:</p>
+<div class="box dinh-ly">
+<div class="box-title">Độ cứng tăng tuyến tính theo độ sâu</div>
+<p>Với cao độ $y$ (âm dưới mặt đất):</p>
+$$E(y) = E_{ref} + \max(0,\ y_{ref} - y)\,E_{inc}$$
+<p>$E_{ref}$ là giá trị tại cao độ $y_{ref}$ (<b>mức tham chiếu</b> <span class="en">(reference level)</span>), $E_{inc}$ là mức tăng trên mỗi mét sâu thêm (kN/m² mỗi m). Phía trên $y_{ref}$ thì $E = E_{ref}$.</p>
+</div>
+<div data-anim="ch05_e_theo_do_sau" data-title="Từ E hằng số đến E tăng theo độ sâu"></div>
+<p>Có thể tăng $c$ theo độ sâu bằng $c_{inc}$ (hữu ích cho sét cố kết thường), nhưng với cát thường chỉ cần $E_{inc}$. Giá trị $E_{ref}$ phải lấy ở đúng độ sâu của $y_{ref}$, không phải ở mặt đất: nếu số liệu thí nghiệm lấy ở giữa lớp, hãy trừ đi phần tăng.</p>
+<h3>2.4. Mặt tiếp xúc, thấm và kiểu thoát nước</h3>
+<p>Mặt tiếp xúc giữa tường và đất có độ bền nhỏ hơn đất: $c_i = R_{inter}c$ và $\tan\varphi_i = R_{inter}\tan\varphi$. Cát với tường bê tông thường $R_{inter} \approx 0{,}7$ đến $0{,}8$, sét mềm thấp hơn (Chương 4). Hệ số thấm đổi đơn vị: $1\ \mathrm{m/s} = 86\,400\ \mathrm{m/\text{ngày}}$. Kiểu <b>Drained</b> hay <b>Undrained</b> quyết định cách nước lỗ rỗng làm việc (Chương 7); trước hết bạn chỉ cần theo bảng của đồ án.</p>
+
+<h2>3. Khám phá: E tăng theo độ sâu</h2>
+<div data-widget="ch05_e_do_sau"  data-title="Một lớp có E tăng dần" data-try="trạng thái đầu là lớp cát −6 đến −14 m của Đồ án 1, E giữa lớp 25000. Đặt E_inc = 0 để quay về E hằng số. Đưa y_ref xuống −14 m: vì sao E_inc không còn tác dụng trong lớp?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Điền bộ vật liệu cho lớp sét</div>
+<p>Điền bộ vật liệu Mohr–Coulomb cho lớp "Sét dẻo mềm" của Đồ án 1 từ bảng. Chú ý ô nào dễ nhập nhầm đơn vị.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ô khó nhất là hệ số thấm. Số liệu đồ án đã viết sẵn bằng m/ngày: $k = 0,000864$ m/ngày, tương đương $10^{-8}$ m/s. Bảng thí nghiệm thường ghi m/s hoặc cm/s; nhập con số đó vào ô m/ngày thì sét "thấm" nhanh gấp 86 400 lần.</p><p class="muted"><b>Tab Parameters</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>E′</td><td>6 000</td></tr>
+<tr><td>ν′</td><td>0,35</td></tr>
+<tr><td>c′</td><td>8</td></tr>
+<tr><td>φ′</td><td>20</td></tr>
+<tr><td>ψ</td><td>0 (sét)</td></tr>
+</table><p>Kiểm tra nhanh: $\gamma_{sat} = 16,5 > \gamma_{unsat} = 16,0$ đúng thứ tự; nếu hai số này bị đảo, phần mềm vẫn tính nhưng ứng suất ban đầu sai.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tính E tại một độ sâu</div>
+<p>Lớp cát nằm từ −6 m đến −14 m có $E_{ref} = 21\,000$ kN/m² tại $y_{ref} = -6$ m, $E_{inc} = 1000$ kN/m² mỗi m. Tính $E$ tại −6, −10 và −14 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E(-6) = 21\,000$; $E(-10) = 21\,000 + 4\cdot1000 = 25\,000$; $E(-14) = 21\,000 + 8\cdot1000 = 29\,000$ kN/m².</p><p>Giá trị giữa lớp 25 000 bằng đúng $E = 25 000$ hằng số của bảng đồ án, nên mô hình mới không làm "cứng hơn" hay "mềm hơn" trung bình, chỉ phân bố lại: trên mềm hơn, dưới cứng hơn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Độ bền mặt tiếp xúc của lớp san lấp</div>
+<p>Lớp "Đất san lấp" có $c = 1$ kN/m², $\varphi = 24^\circ$, $R_{inter} = 0{,}7$. Tính $c_i$ và $\varphi_i$ của mặt tiếp xúc với tường.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$c_i = 0{,}7\cdot1 = 0{,}7$ kN/m².</p><p>$\varphi_i = \arctan(0{,}7\tan 24^\circ) = \arctan(0{,}312) = 17{,}3^\circ$.</p><p>Chú ý: $R_{inter}$ nhân với $\tan\varphi$, không nhân với $\varphi$ (nhân thẳng sẽ cho 16,8°).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tìm lỗi trong bộ vật liệu</div>
+<p>Một bộ vật liệu cát ghi: $E = 25$ kN/m², $\nu = 0{,}3$, $c = 0$, $\varphi = 30^\circ$, $\psi = 30^\circ$, $k_x = 2 \cdot 10^{-5}$ m/ngày. Tìm các điểm nghi vấn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>$E = 25$: thiếu ba bậc, có thể nhầm MPa (25 MPa $= 25\,000$ kN/m²). Biến dạng sẽ lớn gấp 1000 lần.</li><li>$c = 0$: dễ gây lỗi số trong vùng ứng suất thấp gần mặt đất; nhập 0,2 đến 1 kN/m².</li><li>$\psi = 30^\circ = \varphi$: vi phạm quy tắc, nên $\psi = 0$ (vì $\varphi - 30^\circ = 0$).</li><li>$k_x$ quá nhỏ cho cát (cát thường cỡ 1 đến 10 m/ngày); nghi nhập m/giây hay cm/giây vào ô m/ngày.</li></ul>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đổi thông số của vật liệu đã gán thì lưới vẫn dùng được; nhưng phải tính lại từ ứng suất ban đầu nếu đổi $\gamma$, $K_0$ hoặc mực nước.</li><li>$E_{inc}$ chỉ tác dụng <b>dưới</b> $y_{ref}$. Đặt $y_{ref}$ ở đỉnh lớp (hoặc mặt đất) là cách an toàn.</li><li>Đừng nhập $E_{inc}$ quá lớn: ở đáy lớp sâu $E$ có thể gấp nhiều lần giá trị khảo sát. Luôn in lại $E$ ở đáy lớp.</li><li>Đặt tên bộ vật liệu có số thứ tự lớp (ví dụ <code>L3 cat min</code>) để không gán nhầm. Nên đặt tên không dấu, ngắn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Bộ vật liệu (material set) là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Một đường ranh giới giữa hai lớp đất trong hố khoan</label>
+<label><input type="radio" name="q1" value="b"> Một giai đoạn trong bảng tính các bước đào</label>
+<label><input type="radio" name="q1" value="c"> Một kiểu chia lưới phần tử cho vùng quanh tường</label>
+<label><input type="radio" name="q1" value="d"> Bộ thông số của một loại đất, tạo riêng rồi gán cho lớp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tạo vật liệu trước, gán sau.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cách gán vật liệu cho một lớp đất là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Nhập tên lớp đất vào ô Title của bộ vật liệu</label>
+<label><input type="radio" name="q2" value="b"> Gõ số lớp vào ô Number of intervals</label>
+<label><input type="radio" name="q2" value="c"> PLAXIS tự gán theo màu của cụm đất</label>
+<label><input type="radio" name="q2" value="d"> Kéo thả bộ vật liệu lên cụm đất tương ứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Drag and drop.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.216" data-tol="0.005">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Cát có $k = 2{,}5\cdot10^{-6}$ m/s. Đổi sang m/ngày.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2{,}5\cdot10^{-6}\cdot86\,400 = 0{,}216$ m/ngày.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36000" data-tol="50">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>$E_{ref} = 18\,000$ kN/m² tại mặt đất ($y_{ref} = 0$), $E_{inc} = 1200$ kN/m² mỗi m. Tính $E$ ở độ sâu 15 m (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$E = 18\,000 + 15\cdot1200 = 36\,000$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24.8" data-tol="0.2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cát $\varphi = 30^\circ$, $R_{inter} = 0{,}8$. Tính $\varphi_i$ (độ).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\varphi_i = \arctan(0{,}8\tan30^\circ) = 24{,}8^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>R_inter = 0,7 nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> φ_i = 0,7φ còn c_i giữ nguyên bằng c</label>
+<label><input type="radio" name="q6" value="b"> Tường bị giảm mất 70 % độ cứng uốn</label>
+<label><input type="radio" name="q6" value="c"> Mặt tiếp xúc có bề dày danh nghĩa 0,7 m</label>
+<label><input type="radio" name="q6" value="d"> c_i = 0,7c và tanφ_i = 0,7tanφ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giảm cả lực dính và tan của góc ma sát.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>$E_{ref} = 22\,000$ kN/m² tại $y_{ref} = -4$ m, $E_{inc} = 1500$ kN/m² mỗi m. Ở độ sâu nào (m) $E$ đạt $40\,000$ kN/m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$z = 4 + (40\,000 - 22\,000)/1500 = 16{,}0$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lớp 6–14 m có E_ref = 21000, E_inc = 1000 nhưng y_ref đặt ở −14 m. E trong lớp thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Hằng số 21000, vì cả lớp ở trên y_ref</label>
+<label><input type="radio" name="q8" value="b"> Tăng từ 21000 ở đỉnh tới 29000 ở đáy</label>
+<label><input type="radio" name="q8" value="c"> Giảm từ 29000 ở đỉnh xuống 21000 ở đáy</label>
+<label><input type="radio" name="q8" value="d"> Tăng từ 13000 tới 21000</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phía trên y_ref thì E = E_ref.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tạo bộ vật liệu (General, Parameters, Flow, Interfaces, Initial) rồi kéo thả lên từng lớp.</li><li>E(y) = E_ref + (y_ref − y)·E_inc dưới y_ref; phía trên y_ref thì E = E_ref.</li><li>R_inter nhân vào c và tanφ, không nhân thẳng vào φ.</li><li>Kiểm tra đơn vị (MPa → kN/m², m/s → m/ngày) và thứ tự γunsat < γsat trước khi tính.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

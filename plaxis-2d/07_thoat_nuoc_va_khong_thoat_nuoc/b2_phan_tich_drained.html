@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân tích Drained · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch07_ap_luc_drained.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch07_drained.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Thoát nước và không thoát nước · Bài 2</div>
+<h1>Bài 2. Phân tích Drained <span class="en">(Drained analysis)</span></h1>
+<p class="lead">Phân tích Drained là cách tính đơn giản nhất và đáng tin nhất khi nước kịp thoát: mọi thứ dùng thông số hữu hiệu, áp lực nước chỉ do mực nước quyết định.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu được những gì PLAXIS làm và không làm khi vật liệu đặt ở Drained.</li><li>Tính áp lực chủ động tổng lên tường là phần hữu hiệu cộng áp lực nước.</li><li>Đọc được lộ trình ứng suất khi đào trên mặt phẳng p′–q và liên hệ với áp lực chủ động Rankine.</li><li>Biết khi nào dùng Drained: đất rời, và sét khi xét dài hạn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đào một hố ven sông trong cát. Mỗi khi bạn múc đất, mực nước trong cát tự cân bằng với mực nước ngoài ngay sau đó. Nước không "nhớ" việc bạn vừa dỡ bao nhiêu đất: áp lực nước tại mỗi điểm chỉ phụ thuộc vào độ sâu dưới mực nước. Nếu mô hình phản ánh đúng điều đó thì mọi chuyện trở nên rất gọn. Hãy xem gọn đến mức nào.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Drained trong PLAXIS</div>
+<p>Vật liệu đặt ở kiểu <b>Drained</b> <span class="en">(thoát nước)</span> thì phần mềm:</p>
+<ul><li>không sinh áp lực nước lỗ rỗng thừa: $u$ chỉ lấy từ mực nước (đường phreatic) hoặc từ dòng thấm;</li>
+<li>dùng thông số hữu hiệu: $c'$, $\varphi'$, $\psi$ cho sức chống cắt; $E'$, $\nu'$ cho độ cứng;</li>
+<li>ứng suất hữu hiệu luôn bằng ứng suất tổng trừ áp lực nước hiện có: $\sigma' = \sigma - u$.</li></ul>
+</div>
+<p>Hệ quả cho tính toán rất rõ. Khi tải thay đổi, toàn bộ phần thay đổi đi vào hạt đất, nên sức chống cắt và độ cứng huy động ngay theo ứng suất hữu hiệu mới. Áp lực tổng lên tường chia làm hai phần độc lập:</p>
+$$p_a = \underbrace{\max\!\left(0,\ K_a\sigma'_v - 2c'\sqrt{K_a}\right)}_{\text{hữu hiệu}} + \underbrace{u}_{\text{nước}}$$
+<p>Nước đóng góp đầy đủ vì nước không chịu cắt: áp lực nước lên tường bằng áp lực thủy tĩnh ở mọi hướng, không nhân với hệ số $K_a$ nào cả.</p>
+<h3>Vì sao lộ trình ứng suất gọn</h3>
+<p>Dùng $p' = (\sigma'_1+\sigma'_3)/2$ và $q = (\sigma_1-\sigma_3)/2$ (bán kính vòng Mohr). Chú ý: trong nén ba trục ở Chương 5 và 6, $q$ là <b>cả</b> hiệu $\sigma_1-\sigma_3$, gấp đôi $q$ ở đây. Khi đào, $\sigma'_v$ giữ nguyên còn $\sigma'_h$ giảm một lượng $2x$: $p'$ giảm $x$ và $q$ tăng $x$, nghĩa là đường đi dốc $-1$ trên mặt phẳng $p'$–$q$. Vì Drained không có $\Delta u$, ứng suất hữu hiệu đi đúng như ứng suất tổng, và đường đi chạm đường Mohr–Coulomb đúng tại $K_a$ của Rankine.</p>
+<div data-anim="ch07_drained" data-title="Lộ trình ứng suất khi đào trong cát (Drained)"></div>
+<h3>Khi nào dùng Drained</h3>
+<table>
+<tr><th>Tình huống</th><th>Lý do</th></tr>
+<tr><td>Cát, sỏi, đá nứt nẻ</td><td>k lớn, Tv ≫ 1 ngay trong một giai đoạn thi công (Bài 1)</td></tr>
+<tr><td>Sét, xét dài hạn nhiều năm</td><td>áp lực thừa đã tiêu tán, chỉ còn áp lực thủy tĩnh</td></tr>
+<tr><td>Sét thi công rất chậm</td><td>tải đặt chậm hơn thời gian nước thoát</td></tr>
+<tr><td>Kiểm tra nhanh áp lực lên tường vĩnh cửu</td><td>dài hạn thường bất lợi hơn (Bài 4)</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Gán vật liệu Drained</div>
+<ol><li>Mở bộ vật liệu: <code class="menu">Materials ▸ Soil &amp; interfaces</code> <span class="muted">(bản mới: <i>Soil › Create soil material</i>)</span>.</li><li>Ở thẻ General chọn Material model là Mohr-Coulomb, Drainage type (bản 8.6: Material type) là <b>Drained</b>.</li><li>Nhập trọng lượng riêng và thông số hữu hiệu của đất (bảng dưới). Với đất rời có thể để $c'$ rất nhỏ, ví dụ 1 kN/m².</li><li>Gán vật liệu cho cụm đất bằng kéo thả hoặc chọn cụm rồi chọn vật liệu.</li></ol>
+</div>
+<p class="muted"><b>Soil – General và Parameters (cát mịn chặt vừa, đồ án 1)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Material model</td><td>Mohr-Coulomb</td></tr>
+<tr><td>Drainage type</td><td>Drained</td></tr>
+<tr><td>γunsat / γsat</td><td>18,5 / 19,5 kN/m³</td></tr>
+<tr><td>E′</td><td>25 000 kN/m²</td></tr>
+<tr><td>ν′</td><td>0,3</td></tr>
+<tr><td>c′ (c_ref)</td><td>1 kN/m²</td></tr>
+<tr><td>φ′ (phi)</td><td>30°</td></tr>
+<tr><td>ψ (psi)</td><td>0°</td></tr>
+<tr><td>kx = ky</td><td>2 m/ngày</td></tr>
+</table>
+
+<h2>3. Khám phá: áp lực hữu hiệu và áp lực nước</h2>
+<div data-widget="ch07_ap_luc_drained"  data-title="Áp lực chủ động Drained lên tường" data-try="hạ mực nước từ 3 m xuống 10 m: phần xanh dương biến mất nhưng phần xanh lá có tăng không? Áp lực tổng thay đổi thế nào? Giảm φ′ của lớp 3 xuống 20°."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Áp lực chủ động ở độ sâu 8 m</div>
+<p>Đồ án 1: mực nước ở −3 m, tải mặt $q = 20$ kN/m², độ sâu 8 m thuộc lớp cát có $c' = 1$ kN/m², $\varphi' = 30°$. Tính áp lực chủ động tổng lên tường tại đó.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ứng suất tổng tại 8 m: $\sigma_v = 158$ kN/m². Áp lực nước: $u = 10\,(8-3) = 50$ kN/m². Hữu hiệu: $\sigma'_v = 108$ kN/m².</p>
+<p>$K_a = \tan^2(45°-15°) = 0{,}333$, nên $p'_a = 0{,}333\cdot108 - 2\cdot1\cdot\sqrt{0{,}333} = 34{,}85$ kN/m².</p>
+<p>Tổng: $p_a = 34{,}85 + 50 = 84{,}85$ kN/m². Nước chiếm hơn một nửa. Đây là trạng thái đầu của widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hạ nước làm áp lực lên tường giảm</div>
+<p>Cùng bài trên, hạ mực nước từ −3 m xuống −6 m (hạ nước trong đất lưng tường). Áp lực tổng ở độ sâu 8 m thay đổi bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mực nước −6 m: $u = 10\,(8-6) = 20$ kN/m² và $\sigma'_v = 137$ kN/m² (tăng vì nước không còn đỡ bớt).</p>
+<p>$p'_a = 44{,}35$ kN/m², tổng $= 64{,}35$ kN/m².</p>
+<p>So với 84,85: giảm 20,5 kN/m². Phần hữu hiệu chỉ tăng cỡ $K_a$ lần độ giảm của $u$, nhỏ hơn nhiều so với phần nước mất đi. Đó là lý do hạ nước ngầm quanh hố thường làm giảm tải lên tường, nhưng kéo theo lún nền ở ngoài.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Từ lộ trình p′–q ra áp lực chủ động</div>
+<p>Với cát ở độ sâu 8 m (ví dụ 1), $K_0 = 1-\sin\varphi'$. Tìm điểm xuất phát $(p'_0, q_0)$, bước dỡ ngang $x$ để chạm đường phá hoại, và $\sigma'_h$ khi phá hoại.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_0 = 0{,}50$, $\sigma'_h = 54$ kN/m². $p'_0 = (108 + 54)/2 = 81{,}0$, $q_0 = (108 - 54)/2 = 27{,}0$ kN/m².</p>
+<p>Điều kiện chạm: $q_0 + x = c'\cos\varphi' + (p'_0 - x)\sin\varphi'$, nên $x = (c'\cos\varphi' + p'_0\sin\varphi' - q_0)/(1+\sin\varphi') = 9{,}58$ kN/m².</p>
+<p>$\sigma'_h$ giảm $2x$: $54 - 2\cdot9{,}58 = 34{,}85$ kN/m², đúng bằng $p'_a$ ở Ví dụ 1. Hai cách nhìn cho cùng một kết quả.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Sét dẻo mềm khi tính dài hạn</div>
+<p>Cũng đồ án 1, tại độ sâu 4 m trong lớp sét dẻo mềm ($c' = 8$ kN/m², $\varphi' = 20°$). Tính áp lực chủ động tổng nếu coi sét đã thoát nước hoàn toàn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma_v = 86$, $u = 10$, $\sigma'_v = 76$ kN/m².</p>
+<p>$K_a = 0{,}490$, $p'_a = 0{,}490\cdot76 - 2\cdot8\sqrt{0{,}490} = 26{,}06$ kN/m².</p>
+<p>Tổng: $p_a = 36{,}06$ kN/m². Đây là tính dài hạn; tính ngắn hạn của lớp sét này dùng $s_u$ (Bài 3 và Bài 4).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Drained không có nghĩa nước đứng yên. Nếu có dòng thấm quanh chân tường thì $u$ lấy từ dòng thấm (Chương 9), không phải thủy tĩnh.</li>
+<li>Cát chặt giãn nở khi cắt ($\psi \gt 0$): khi tính Drained thì ổn, nhưng nếu đem sang Undrained thì $\psi \gt 0$ sinh áp lực nước âm quá lớn và cho cường độ ảo. Với Undrained nên đặt $\psi = 0$.</li>
+<li>Chỉ có c′ rất nhỏ ở đất rời: đừng để $c' = 0$ tuyệt đối khi dùng Mohr–Coulomb nếu phần mềm báo lỗi hội tụ; 1 kN/m² là đủ.</li>
+<li>Kết quả Drained cho đất sét ngắn hạn thường quá an toàn về chuyển vị và sai về áp lực nước thừa: đừng dùng khi chưa kiểm Tv.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Với vật liệu Drained trong PLAXIS, áp lực nước lỗ rỗng được lấy từ đâu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mực nước hoặc dòng thấm, không do tải</label>
+<label><input type="radio" name="q1" value="b"> Từ độ giảm thể tích khi đất bị cắt</label>
+<label><input type="radio" name="q1" value="c"> Từ ứng suất tổng chia cho độ rỗng</label>
+<label><input type="radio" name="q1" value="d"> Từ hệ số Poisson không thoát nước</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Drained không sinh áp lực thừa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Bộ thông số nào dùng cho Drained?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> su, φ = 0, Eu, νu</label>
+<label><input type="radio" name="q2" value="b"> c′, φ′, E′, ν′</label>
+<label><input type="radio" name="q2" value="c"> Chỉ su và Eu</label>
+<label><input type="radio" name="q2" value="d"> Chỉ γ và hệ số thấm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Drained dùng thông số hữu hiệu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi đào trong cát (Drained), lộ trình ứng suất dỡ ngang trên mặt phẳng p′–q có đặc điểm gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> p′ không đổi, chỉ có q tăng lên</label>
+<label><input type="radio" name="q3" value="b"> p′ giảm bao nhiêu thì q tăng bấy nhiêu</label>
+<label><input type="radio" name="q3" value="c"> p′ tăng và q giảm cùng một lượng</label>
+<label><input type="radio" name="q3" value="d"> Cả p′ và q đều đứng yên không đổi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>σ′h giảm 2x làm p′ giảm x và q tăng x.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao hạ mực nước sau lưng tường thường làm giảm áp lực tổng lên tường?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Đất trở nên nhẹ hơn khi nước rút đi hết</label>
+<label><input type="radio" name="q4" value="b"> Phần hữu hiệu giảm theo đúng phần nước</label>
+<label><input type="radio" name="q4" value="c"> Nước chỉ tác dụng lên tường khi có dòng thấm</label>
+<label><input type="radio" name="q4" value="d"> Nước mất đi nhiều hơn phần hữu hiệu tăng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hữu hiệu chỉ tăng Ka lần độ giảm của u.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Cát $\varphi' = 30°$, $c' = 0$, $\sigma'_v = 90$ kN/m². Tính áp lực chủ động hữu hiệu (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$K_a = \tan^2 30° = 1/3$, $p'_a = 90/3 = 30$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="58.4" data-tol="0.7">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cát $\varphi' = 32°$, $c' = 0$, $\sigma'_v = 60$ kN/m², $u = 40$ kN/m². Tính áp lực chủ động tổng (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$K_a = 0{,}307$, $p_a = 0{,}307\cdot60 + 40 = 58{,}4$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="42.3" data-tol="0.7">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Sức chống cắt Drained: $c' = 5$ kN/m², $\varphi' = 25°$, ứng suất pháp hữu hiệu trên mặt trượt $\sigma' = 80$ kN/m². Tính $\tau_f$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tau_f = c' + \sigma'\tan\varphi' = 5 + 80\cdot0{,}466 = 42{,}3$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Trường hợp nào nên chọn Drained cho lớp sét?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Mở hố 2 tuần trong sét dày và thấm rất kém</label>
+<label><input type="radio" name="q8" value="b"> Đóng cọc nhanh vào lớp sét mềm bão hòa nước</label>
+<label><input type="radio" name="q8" value="c"> Khi chưa có số liệu nào về thời gian thi công</label>
+<label><input type="radio" name="q8" value="d"> Xét sau nhiều năm, khi áp lực thừa đã tiêu tán</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Drained cần nước kịp thoát.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Drained: không có áp lực nước thừa, mọi thay đổi tải đi vào ứng suất hữu hiệu; dùng c′, φ′, E′, ν′.</li><li>Áp lực tổng lên tường = áp lực chủ động hữu hiệu + áp lực nước thủy tĩnh (hoặc từ dòng thấm).</li><li>Khi đào, đường ứng suất hữu hiệu dốc −1 trên p′–q và chạm đường Mohr–Coulomb đúng ở giá trị Rankine.</li><li>Dùng cho đất rời và cho sét xét dài hạn; không dùng cho sét thi công nhanh.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

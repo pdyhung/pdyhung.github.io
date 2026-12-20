@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ứng suất tổng, áp lực nước và ứng suất hữu hiệu · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch02_ha_nuoc.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch02_nguyen_ly_terzaghi.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Cơ học đất cần cho PLAXIS · Bài 1</div>
+<h1>Bài 1. Ứng suất tổng, áp lực nước và ứng suất hữu hiệu <span class="en">(Total stress, pore water pressure and effective stress)</span></h1>
+<p class="lead">Mọi tính toán về sức chống cắt và độ cứng của đất đều quy về một con số: ứng suất hữu hiệu. Hiểu nó là hiểu vì sao hạ nước ngầm làm nhà bên cạnh lún.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phát biểu và dùng được nguyên lý Terzaghi $\sigma' = \sigma - u$.</li><li>Tính ứng suất tổng, áp lực nước lỗ rỗng và ứng suất hữu hiệu cho nền nhiều lớp có mực nước ngầm.</li><li>Giải thích vì sao hạ mực nước ngầm làm ứng suất hữu hiệu tăng và nền lún.</li><li>Nhận ra ảnh hưởng của dòng thấm lên ứng suất hữu hiệu, tiền đề của bài xói ngầm.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn đứng trên bãi cát ven sông. Chân đứng khô thì cát rắn chắc, nhưng ở chỗ nước đang trào từ dưới lên, cát nhão ra như chất lỏng dù trọng lượng của bạn không đổi. Điều gì đã thay đổi? Không phải tải trên cát mà là <b>phần tải do hạt đất gánh</b>. Phần đó chính là ứng suất hữu hiệu.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ứng suất hữu hiệu</div>
+<p>Đất gồm hạt rắn và nước trong lỗ rỗng. Tải ngoài ở một điểm (ứng suất tổng $\sigma$) được chia cho hai bên: nước lỗ rỗng gánh $u$, bộ khung hạt gánh phần còn lại, gọi là <b>ứng suất hữu hiệu</b> <span class="en">(effective stress)</span>:</p>
+$$\sigma' = \sigma - u$$
+</div>
+<p>Nước không có sức chống cắt, nên chỉ phần $\sigma'$ làm hạt đất ép chặt vào nhau và sinh ma sát. Vì vậy <b>sức chống cắt và độ cứng của đất phụ thuộc $\sigma'$, không phụ thuộc $\sigma$</b>. Đây là lý do mọi mô hình trong PLAXIS (Chương 5, 6) đều viết theo $\sigma'$.</p>
+<h3>Ba đại lượng và cách tính</h3>
+<table>
+<tr><th>Đại lượng</th><th>Công thức (nén dương)</th><th>Ghi chú</th></tr>
+<tr><td>Ứng suất tổng $\sigma_v$</td><td>$\sum \gamma_i h_i$</td><td>Trên mực nước dùng $\gamma_{unsat}$, dưới mực nước dùng $\gamma_{sat}$</td></tr>
+<tr><td>Áp lực nước $u$</td><td>$\gamma_w (z - z_w)$</td><td>Thủy tĩnh; bằng 0 phía trên mực nước; $\gamma_w = 10$ kN/m³</td></tr>
+<tr><td>Ứng suất hữu hiệu $\sigma'_v$</td><td>$\sigma_v - u$</td><td>Dưới mực nước, mỗi mét đất tăng thêm $\gamma' = \gamma_{sat} - \gamma_w$</td></tr>
+</table>
+<p>Dưới mực nước, mỗi mét độ sâu làm $\sigma_v$ tăng $\gamma_{sat}$ còn $u$ tăng $\gamma_w$, nên $\sigma'_v$ tăng $\gamma' = \gamma_{sat} - \gamma_w$, tức trọng lượng đẩy nổi. Đó là lý do cát ngập nước "nhẹ" gần một nửa so với cát khô.</p>
+<div data-anim="ch02_nguyen_ly_terzaghi" data-title="Nước gánh một phần tải, hạt đất gánh phần còn lại"></div>
+<div class="box dinh-ly">
+<div class="box-title">Hạ mực nước ngầm làm đất bị nén thêm</div>
+<p>Hạ mực nước ngầm đi $\Delta z_w$ thì áp lực nước ở mọi điểm bên dưới giảm cỡ $\gamma_w \Delta z_w$, trong khi ứng suất tổng chỉ giảm ít (đất ướt thành đất ẩm, nhẹ hơn một chút). Hiệu của chúng, ứng suất hữu hiệu, <b>tăng</b>. Đất mềm bị nén thêm và lún, kể cả khi không thêm tải nào trên mặt đất. Trong hố đào, việc hạ nước làm lún lan ra ngoài phạm vi tường vây.</p>
+</div>
+<h3>Khi nước chảy: áp lực nước không còn thủy tĩnh</h3>
+<p>Công thức $u = \gamma_w (z - z_w)$ chỉ đúng khi nước đứng yên. Khi có dòng thấm, $u$ lệch khỏi giá trị thủy tĩnh. Nếu nước thấm <b>đi lên</b> với <b>gradien thủy lực</b> <span class="en">(hydraulic gradient)</span> $i$, ứng suất hữu hiệu giảm:</p>
+$$\sigma'_v = (\gamma' - i\,\gamma_w)\, z' \qquad \text{với } z' \text{ là bề dày đất bị dòng thấm xuyên qua}$$
+<p>Khi $i = \gamma'/\gamma_w$ thì $\sigma'_v = 0$: hạt đất không còn ép lên nhau, cát "sôi" lên. Gradien đó gọi là gradien tới hạn $i_c$, sẽ dùng lại ở Bài 6.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đọc ba loại ứng suất trong Output</div>
+<ol><li>Trong <code class="menu">Calculations</code> <span class="muted">(bản mới: <i>Staged construction</i>)</span>, chọn giai đoạn cần xem rồi mở <code class="menu">Output</code>.</li><li>Chọn <code class="menu">Stresses ▸ Effective stresses</code> để xem $\sigma'$; chọn <code class="menu">Stresses ▸ Pore pressures</code> để xem $u$; chọn <code class="menu">Stresses ▸ Total stresses</code> để xem $\sigma$.</li><li>Dùng công cụ cắt mặt cắt thẳng đứng rồi đọc giá trị ở vài độ sâu. So với bảng tính tay: lệch hơn vài phần trăm là có lỗi nhập mực nước hoặc dung trọng.</li><li>Nhớ rằng PLAXIS quy ước <b>nén âm</b>: $\sigma'_v = -88$ kN/m² trong Output ứng với $+88$ khi tính tay.</li></ol>
+</div>
+
+<h2>3. Khám phá: hạ mực nước ngầm trong nền DA1</h2>
+<div data-widget="ch02_ha_nuoc"  data-title="Hạ mực nước ngầm: ứng suất hữu hiệu tăng bao nhiêu và lớp sét lún bao nhiêu" data-try="đổi mực nước mới từ −9 m lên −4 m rồi xuống −15 m. Vùng xanh lá là phần ứng suất hữu hiệu tăng thêm. Thử tăng E_oed của sét lên 30 000 kN/m² và xem lún giảm thế nào."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ba loại ứng suất ở độ sâu 8 m</div>
+<p>Nền Đồ án 1 (san lấp dày 1,5 m $\gamma_{unsat}=17$; sét dày 4,5 m $\gamma_{unsat}=16$, $\gamma_{sat}=16,5$; dưới là cát mịn $\gamma_{sat}=19,5$ kN/m³). Mực nước ngầm ở −3 m. Tính $\sigma_v$, $u$, $\sigma'_v$ tại $z = 8$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cộng theo từng đoạn:</p>
+<ul><li>0 đến −1,5 m (trên mực nước): $1{,}5 \cdot 17 = 25{,}5$.</li><li>−1,5 đến −3 m (sét, trên mực nước): $1{,}5 \cdot 16 = 24$.</li><li>−3 đến −6 m (sét, dưới mực nước): $3 \cdot 16{,}5 = 49{,}5$.</li><li>−6 đến −8 m (cát, dưới mực nước): $2 \cdot 19{,}5 = 39$.</li></ul>
+<p>$\sigma_v = 138{,}0$ kN/m². Áp lực nước: $u = 10\,(8 - 3) = 50{,}0$ kN/m². Do đó</p>
+$$\sigma'_v = 138{,}0 - 50{,}0 = 88{,}0\ \text{kN/m}^2.$$
+<p>Kiểm tra nhanh: $\sigma'_v = 25{,}5 + 24 + 3\cdot6{,}5 + 2\cdot9{,}5 = 88$. Cách này không cần tính $u$ vì đã dùng $\gamma'$ dưới mực nước.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dòng thấm đi lên</div>
+<p>Lớp cát $\gamma_{sat}=19,5$ kN/m³ dày 4 m có dòng thấm đi lên với gradien $i = 0{,}6$. Tính $\sigma'_v$ ở đáy lớp cát và so với nước đứng yên. $i_c$ bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nước đứng yên: $\sigma'_v = \gamma' \cdot 4 = 9{,}5\cdot 4 = 38{,}0$ kN/m².</p>
+<p>Có dòng thấm lên: $\sigma'_v = (\gamma' - i\gamma_w)\cdot 4 = (9{,}5 - 6)\cdot 4 = 14{,}0$ kN/m². Dòng thấm đã lấy đi hơn một nửa ứng suất hữu hiệu.</p>
+<p>Gradien tới hạn $i_c = \gamma'/\gamma_w = 0{,}95$. Với $i = 0{,}6$ mới bằng $63\,\%$ của $i_c$: chưa sôi cát, nhưng dự trữ còn mỏng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hạ nước từ −3 m xuống −9 m</div>
+<p>Hố đào Đồ án 1 hạ mực nước từ −3 m xuống −9 m. Tính độ tăng $\sigma'_v$ tại $z = 12$ m. Độ tăng đó có đúng bằng $\gamma_w \cdot 6 = 60$ kN/m² không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trước khi hạ: $\sigma_v = 216{,}0$, $u = 90{,}0$, nên $\sigma'_v = 126{,}0$ kN/m².</p>
+<p>Sau khi hạ: $\sigma_v = 211{,}5$, $u = 30{,}0$, nên $\sigma'_v = 181{,}5$ kN/m².</p>
+<p>Độ tăng: $55{,}5$ kN/m², <b>nhỏ hơn 60</b>. Đoạn từ −3 đến −9 m chuyển từ $\gamma_{sat}$ sang $\gamma_{unsat}$ nên $\sigma_v$ giảm 4,5 kN/m² và bù bớt một phần.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Lún của lớp sét do hạ nước</div>
+<p>Với việc hạ nước ở Ví dụ 3, ước lượng lún của lớp sét (−1,5 đến −6 m) biết $E_{oed} = 9 630$ kN/m² (suy từ $E = 6000$, $\nu = 0{,}35$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Độ tăng ứng suất hữu hiệu trong sét bằng 0 trên mực nước cũ (−3 m), rồi tăng dần tới khoảng 28,5 kN/m² ở đáy lớp (−6 m). Lấy tích phân số trên các lớp mỏng 1 cm:</p>
+$$s = \int \frac{\Delta\sigma'_v}{E_{oed}}\,dz = 4{,}4\ \text{mm}.$$
+<p>Chỉ riêng lớp sét mềm đã lún 4,4 mm; cát và sét sâu bên dưới cũng bị nén thêm nên tổng lún mặt đất lớn hơn. Đây là kết quả của phép tính tay trong sách, cùng bậc độ lớn với widget phía trên, không phải kết quả PLAXIS.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đừng lấy $\gamma_{sat}$ cho cả lớp khi mực nước nằm giữa lớp. PLAXIS tự tách theo đường mực nước, bạn cũng phải tách như vậy khi tính tay.</li><li>Nén dương (tính tay) và nén âm (PLAXIS) dễ gây nhầm dấu. Luôn so độ lớn trước khi so dấu.</li><li>Áp lực nước thặng dư (Bài 5) và áp lực nước do dòng thấm (Chương 9) không bằng thủy tĩnh. Đừng áp dụng $u = \gamma_w (z - z_w)$ cho chúng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Theo nguyên lý Terzaghi, đại lượng nào quyết định sức chống cắt của đất?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Ứng suất hữu hiệu</label>
+<label><input type="radio" name="q1" value="b"> Ứng suất tổng</label>
+<label><input type="radio" name="q1" value="c"> Áp lực nước lỗ rỗng</label>
+<label><input type="radio" name="q1" value="d"> Dung trọng bão hòa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nước không chịu được cắt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dưới mực nước ngầm, ứng suất hữu hiệu tăng theo độ sâu với tốc độ nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> γsat, như trên mực nước</label>
+<label><input type="radio" name="q2" value="b"> γunsat − γw</label>
+<label><input type="radio" name="q2" value="c"> γ′ = γsat − γw</label>
+<label><input type="radio" name="q2" value="d"> γsat + γw</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ứng suất tổng tăng γsat, áp lực nước tăng γw.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="50" data-tol="0.5">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Mực nước ngầm ở −2,5 m. Áp lực nước thủy tĩnh ở $z = 7{,}5$ m là bao nhiêu kN/m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$u = 10\,(7{,}5 - 2{,}5) = 50$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao hạ mực nước ngầm làm nền lún dù mặt đất không thêm tải?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Áp lực nước giảm làm ứng suất hữu hiệu tăng</label>
+<label><input type="radio" name="q4" value="b"> Ứng suất tổng tăng do đất nặng hơn</label>
+<label><input type="radio" name="q4" value="c"> Hạt đất bị nước hòa tan</label>
+<label><input type="radio" name="q4" value="d"> Nước rút làm tăng áp lực nước lỗ rỗng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ứng suất hữu hiệu bằng tổng trừ nước.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="46" data-tol="0.3">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đất đồng nhất $\gamma_{sat}=19{,}2$ kN/m³, mực nước ngang mặt đất. Tính $\sigma'_v$ tại $z = 5$ m (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sigma'_v = (19{,}2 - 10)\cdot 5 = 46$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Trong Output của PLAXIS, σ′v ở độ sâu 8 m đọc được −88 kN/m². Điều này nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Đất bị kéo 88 kN/m²</label>
+<label><input type="radio" name="q6" value="b"> Nén 88 kN/m² vì PLAXIS quy ước nén âm</label>
+<label><input type="radio" name="q6" value="c"> Ứng suất hữu hiệu âm nên đất mất liên kết</label>
+<label><input type="radio" name="q6" value="d"> Kết quả sai dấu, cần đổi dấu đầu vào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ là quy ước dấu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lớp cát $\gamma_{unsat}=18{,}5$, $\gamma_{sat}=19{,}5$ kN/m³. Hạ mực nước từ −2 m xuống −6 m. Độ tăng $\sigma'_v$ tại $z = 10$ m là bao nhiêu kN/m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\Delta u = -40$, $\Delta\sigma_v = -4\cdot(19{,}5-18{,}5) = -4$. $\Delta\sigma'_v = 40 - 4 = 36$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.5" data-tol="0.2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cát $\gamma' = 9{,}5$ kN/m³ có dòng thấm lên với $i = 0{,}8$. Tính $\sigma'_v$ ở đáy lớp dày 3 m (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(9{,}5 - 8)\cdot 3 = 4{,}5$ kN/m².</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ứng suất hữu hiệu $\sigma' = \sigma - u$ quyết định sức chống cắt và độ cứng của đất.</li><li>Dưới mực nước, $\sigma'_v$ tăng theo $\gamma' = \gamma_{sat} - \gamma_w$.</li><li>Hạ mực nước ngầm làm $\sigma'$ tăng, nền lún, kể cả phía ngoài tường vây.</li><li>Dòng thấm đi lên giảm $\sigma'$; tới $i_c = \gamma'/\gamma_w$ thì $\sigma' = 0$.</li><li>Nén âm trong PLAXIS, nén dương khi tính tay; luôn đối chiếu độ lớn bằng tính tay.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

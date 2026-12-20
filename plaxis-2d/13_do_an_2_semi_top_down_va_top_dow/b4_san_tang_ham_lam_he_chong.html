@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sàn tầng hầm làm hệ chống · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch13_du_lieu.js"></script>
+<script defer src="../assets/widgets/ch13_san_lo_mo.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch13_san_lo_mo.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Đồ án 2: Semi-top-down và Top-down · Bài 4</div>
+<h1>Bài 4. Sàn tầng hầm làm hệ chống <span class="en">(The basement slab as a strut system)</span></h1>
+<p class="lead">Sàn tầng hầm là một tấm bê tông rất lớn, nhưng không đặc: nó chừa lỗ cho đất và vật liệu đi qua. Mô hình 2D phải quy cái sàn có lỗ ấy về một tấm đặc có độ cứng nén thấp hơn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính độ cứng nén tương đương của sàn có lỗ mở: EA = Ec·t·(1 − λ), và hiểu giới hạn của công thức gần đúng này.</li><li>Quy độ cứng sàn về lò xo trên mỗi mét tường và so với thanh chống thép.</li><li>Tìm mặt cắt yếu nhất của sàn và kiểm tra ứng suất ở đó.</li><li>Kiểm tra sơ bộ cột kingpost theo công thức Euler.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Xe tải cần xuống đáy hố, cần cẩu thả thép, thông gió cho người làm việc dưới sàn. Cả ba việc đều cần lỗ mở trên sàn tầng hầm. Mỗi mét vuông lỗ là một mét vuông bê tông không còn chống tường. Mở bao nhiêu thì sàn vẫn chống được, và con số nào đưa vào PLAXIS?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Độ cứng nén tương đương của sàn có lỗ</div>
+<p>Sàn có lỗ mở với <b>tỉ lệ lỗ</b> <span class="en">(opening ratio)</span> $\lambda = A_{\text{lỗ}}/A_{\text{sàn}}$ làm việc như một tấm đặc có</p>
+$$EA_{td}=E_c\,t\,(1-\lambda),\qquad EI_{td}=\dfrac{E_c\,t^3}{12}(1-\lambda)$$
+<p>Đây là <b>gần đúng</b> lấy trung bình theo diện tích. Nó đủ cho mô hình 2D, nhưng không cho biết ứng suất quanh lỗ.</p>
+</div>
+<div data-anim="ch13_san_lo_mo" data-title="Lực nén đi qua sàn có lỗ mở"></div>
+<p>Vì sao gần đúng? Lực nén từ tường không đi qua lỗ mà dồn vào các <b>dải đặc</b> giữa lỗ. Trên mặt cắt đi qua hàng lỗ, bề rộng bê tông còn lại nhỏ hơn $(1-\lambda)$ nhiều. Hai tỉ lệ khác nhau:</p>
+<table>
+<tr><th>Tỉ lệ</th><th>Công thức</th><th>Dùng để</th></tr>
+<tr><td>Theo diện tích λ</td><td>A_lỗ / A_sàn</td><td>Độ cứng trung bình cho mô hình 2D</td></tr>
+<tr><td>Theo mặt cắt yếu nhất λc</td><td>bề rộng lỗ trên mặt cắt / bề rộng sàn</td><td>Kiểm tra ứng suất và cốt thép quanh lỗ</td></tr>
+</table>
+<p>Thông số sàn đưa vào mô hình (Plate trong PLAXIS):</p>
+<p class="muted"><b>Plate properties – sàn B0, B1 (bê tông, 25 cm, lỗ mở 20 %)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>EA</td><td>6 000 000 kN/m (= Ec·t·(1 − λ))</td></tr>
+<tr><td>EI</td><td>31 250 kNm²/m</td></tr>
+<tr><td>d (đường kính tương đương)</td><td>0,25 m (= √(12EI/EA))</td></tr>
+<tr><td>w (trọng lượng)</td><td>5,0 kN/m/m (25 kN/m³ · t · (1 − λ))</td></tr>
+<tr><td>ν</td><td>0,2</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo sàn trong PLAXIS</div>
+<ol><li>Vẽ sàn bằng <code class="menu">Geometry ▸ Plate</code> <span class="muted">(bản mới: <i>Structures › Create plate</i>)</span> nằm ngang từ tường trái sang tường phải, ở cao độ 0 (B0) và −4 m (B1).</li><li>Gán material set Plate với EA, EI như bảng trên. Hai sàn dùng chung một bộ số.</li><li>Liên kết sàn–tường: để sàn <b>truyền nén</b> vào tường. Nối khớp hay ngàm là chi tiết cấu tạo; hãy chạy thử cả hai và xem mô men tường thay đổi bao nhiêu.</li><li>Trong <code class="menu">Staged construction</code> <span class="muted">(bản mới: <i>Staged construction</i>)</span> kích hoạt từng sàn đúng giai đoạn (Bài 5): sàn chưa đổ thì <b>chưa active</b>.</li><li>Kingpost không vẽ trong mô hình phẳng (nó nằm ngoài mặt phẳng này); kiểm tra ngoài bằng tay như Ví dụ 5.</li></ol>
+</div>
+
+<h2>3. Khám phá: lỗ mở và độ cứng sàn</h2>
+<div data-widget="ch13_san_lo_mo"  data-title="Sàn có lỗ mở: λ, mặt cắt yếu nhất và độ cứng" data-try="giữ lỗ 9 × 12 m, hai hàng hai cột (λ = 20 %). Tăng số lỗ mỗi hàng lên 3: λ và độ cứng thay đổi bao nhiêu? So sánh bề rộng còn lại ở mặt cắt yếu nhất với (1 − λ). Mở lỗ thế nào thì λ nhỏ mà mặt cắt yếu nhất vẫn còn nhiều?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Độ cứng tương đương của sàn B0</div>
+<p>Sàn dày $0{,}25$ m, $E_c = 3{,}0\cdot10^{7}$ kN/m², bốn lỗ $9\times12$ m trên mặt bằng $36\times60$ m. Tính $\lambda$, $EA_{td}$, $EI_{td}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_{\text{lỗ}} = 4\cdot9\cdot12 = 432$ m²; $A_{\text{sàn}} = 36\cdot60 = 2\,160$ m²; $\lambda = 0{,}20$.</p><p>$EA_{td} = 3{,}0\cdot10^{7}\cdot0{,}25\cdot0{,}80 = 6\,000\,000$ kN/m.</p><p>$EI_{td} = 3{,}0\cdot10^{7}\cdot0{,}25^3/12\cdot0{,}80 = 31\,250$ kNm²/m, đường kính tương đương $d = \sqrt{12EI/EA} = 0{,}25$ m, đúng bằng bề dày sàn vì cả EA và EI cùng nhân $(1-\lambda)$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lò xo trên mỗi mét tường</div>
+<p>Từ $EA_{td}$ ở Ví dụ 1, tính độ cứng lò xo $k = EA_{td}/(B/2)$ và so với chống thép H400 cách 5 m ($k = 51\,030$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$k = 6\,000\,000/18 = 333\,333$ kN/m/m, gấp $6{,}5$ lần chống thép.</p><p>Vì sao dùng $B/2 = 18$ m chứ không phải $B = 36$ m? Hai tường dịch vào hố cùng lượng $w$, sàn bị nén tổng $2w$ trên chiều dài $B$; mỗi tường "thấy" lò xo $EA/(B/2)$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mặt cắt yếu nhất</div>
+<p>Với bốn lỗ $9\times12$ m xếp hai hàng (theo phương 36 m) hai cột (theo phương 60 m), bề rộng bê tông còn lại ở mặt cắt đi qua một hàng lỗ là bao nhiêu phần trăm? Thay $EA_{td}$ ở mặt cắt đó và so sánh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mặt cắt dọc theo phương 60 m đi qua hai lỗ rộng 12 m: còn $60 - 2\cdot12 = 36$ m bê tông, tức $60\,\%$ bề rộng (so với $80\,\%$ theo diện tích).</p><p>$EA$ ở mặt cắt này $= 3{,}0\cdot10^{7}\cdot0{,}25\cdot0{,}60 = 4\,500\,000$ kN/m, thấp hơn 25 % so với giá trị trung bình dùng trong mô hình.</p><p>Hệ quả: độ cứng trung bình cho chuyển vị tường đủ chính xác, nhưng ứng suất ở mặt cắt này lớn hơn trung bình 1,33 lần.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Ứng suất nén trong sàn B1</div>
+<p>Bộ giải cho lực nén lớn nhất của sàn B1 là $487$ kN/m. Tính ứng suất nén trung bình trên bề rộng còn lại ($1-\lambda$) và trên mặt cắt yếu nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trung bình: $\sigma = N/(t(1-\lambda)) = 487/(0{,}25\cdot0{,}8) = 2\,435$ kN/m², khoảng 2,4 MPa.</p><p>Mặt cắt yếu nhất: $487/(0{,}25\cdot0{,}60) = 3\,247$ kN/m², khoảng 3,2 MPa.</p><p>Cả hai nhỏ hơn nhiều so với cường độ nén của bê tông kết cấu, nhưng sàn mỏng còn có thể mất ổn định trong mặt phẳng và bị uốn do tải thi công; hai điều đó nằm ngoài mô hình phẳng này và cần kiểm tra riêng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Kingpost H350 đỡ hai sàn</div>
+<p>Kingpost thép H350 có $I_y = 13\,600$ cm⁴ (trục yếu), $E_s = 2{,}1\cdot10^{8}$ kN/m². Chiều dài tính toán $L_k = 4$ m (cột chống tạm, hai đầu giữ bởi sàn). Mỗi cột đỡ diện tích $8\times8$ m trên hai sàn, mỗi sàn mang tải thi công $10$ kN/m² và trọng lượng bản thân. Tính tải Euler và tỉ số tải/tải Euler.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$P_{cr} = \pi^2 E_sI/L_k^2 = \pi^2\cdot2{,}1\cdot10^{8}\cdot0{,}00014/16 = 17\,617$ kN.</p><p>Tải: $64\cdot(10 + 25\cdot0{,}25)\cdot2 = 2\,080$ kN. Tỉ số $= 0{,}12$, tức tải chỉ cỡ 12 % tải Euler: dư rất rộng.</p><p>Đây mới chỉ là kiểm tra ổn định lý tưởng; cột còn chịu uốn do lệch tâm khi lắp, nên lệch kingpost là một rủi ro chính của hai biện pháp có sàn. Với top-down, tải thân tòa nhà cộng vào và phép tính này phải làm lại.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dùng λ theo diện tích để kiểm tra ứng suất: sẽ đánh giá thấp ứng suất ở mặt cắt đi qua hàng lỗ.</li><li>Nhập EA của sàn đặc rồi quên lỗ mở: chuyển vị tường nhỏ hơn thực.</li><li>Công thức $EA(1-\lambda)$ chỉ hợp lý khi lỗ nhỏ so với bề rộng; lỗ chiếm hơn một nửa bề rộng sàn thì phải tính mô hình chi tiết.</li><li>Sàn mới đổ chưa đủ cường độ nên $E_c$ nhỏ hơn giá trị cuối; nếu đào tiếp quá sớm, độ cứng thực nhỏ hơn mô hình.</li><li>Nhiều tư vấn còn giảm thêm độ cứng sàn do nứt và từ biến. Sách này giữ nguyên $E_c$ để so sánh ba biện pháp, bạn nên thử giảm để biết độ nhạy.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công thức EA tương đương của sàn có lỗ mở là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Ec · t · (1 − λ)</label>
+<label><input type="radio" name="q1" value="b"> Ec · t · λ</label>
+<label><input type="radio" name="q1" value="c"> Ec · t / (1 − λ)</label>
+<label><input type="radio" name="q1" value="d"> Ec · t · (1 + λ)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lỗ càng nhiều, độ cứng càng thấp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lực nén từ tường đi qua sàn có lỗ như thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Đi thẳng qua các lỗ</label>
+<label><input type="radio" name="q2" value="b"> Chỉ đi theo chu vi sàn</label>
+<label><input type="radio" name="q2" value="c"> Không đi qua sàn mà đi vào kingpost</label>
+<label><input type="radio" name="q2" value="d"> Dồn vào các dải bê tông giữa các lỗ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lỗ không truyền lực.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.111" data-tol="0.005">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt bằng $36\times60$ m, ba lỗ $10\times8$ m. Tính tỉ lệ lỗ $\lambda$ theo diện tích.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\cdot80/2160 = 0{,}111$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao phải kiểm tra riêng ứng suất ở mặt cắt đi qua hàng lỗ?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Bề rộng bê tông còn lại ở đó nhỏ hơn mức trung bình theo diện tích</label>
+<label><input type="radio" name="q4" value="b"> Ở đó sàn dày hơn nên nặng hơn các vùng khác</label>
+<label><input type="radio" name="q4" value="c"> Ở đó sàn không chịu tải thi công nào cả</label>
+<label><input type="radio" name="q4" value="d"> Công thức EA không cho được giá trị trung bình nào của độ cứng sàn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>λc lớn hơn λ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6300000" data-tol="20000">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sàn dày $0{,}30$ m, $E_c = 3{,}0\cdot10^{7}$ kN/m², $\lambda = 0{,}30$. Tính $EA_{td}$ (kN/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\cdot10^{7}\cdot0{,}3\cdot0{,}7 = 6\,300\,000$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="50" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Hai lỗ rộng $15$ m mỗi lỗ theo phương 60 m cùng nằm trên một mặt cắt. Phần trăm bề rộng bê tông còn lại ở mặt cắt đó?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(60 - 30)/60 = 50\,\%$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="250000" data-tol="200">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Sàn $EA_{td} = 4{,}5\cdot10^{6}$ kN/m, hố rộng $B = 36$ m. Tính độ cứng $k$ (kN/m/m).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$k = 4{,}5\cdot10^{6}/18 = 250\,000$ kN/m/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="31320" data-tol="60">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Kingpost có $I = 13\,600$ cm⁴, $L_k = 3$ m, $E_s = 2{,}1\cdot10^{8}$ kN/m². Tính tải Euler $P_{cr}$ (kN).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P_{cr} = \pi^2\cdot2{,}1\cdot10^{8}\cdot1{,}36\cdot10^{-4}/9 = 31\,320$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sàn có lỗ mở: EA = Ec·t·(1 − λ), EI nhân cùng hệ số; λ là tỉ lệ diện tích lỗ.</li><li>Độ cứng lò xo mỗi mét tường k = EA/(B/2); sàn mẫu cứng gấp khoảng 6,5 lần chống thép cách 5 m.</li><li>Lực dồn vào dải đặc: mặt cắt đi qua hàng lỗ còn ít bê tông hơn (1 − λ); kiểm tra ứng suất ở đó.</li><li>Kingpost kiểm tra bằng công thức Euler theo trục yếu và chiều dài tính toán; lệch cột là rủi ro chính.</li><li>Công thức chỉ gần đúng và chỉ hợp lý khi lỗ không quá lớn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

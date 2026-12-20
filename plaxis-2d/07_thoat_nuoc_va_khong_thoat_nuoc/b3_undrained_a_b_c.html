@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undrained A, B, C · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch07_lo_trinh_pq.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch07_undrained_abc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Thoát nước và không thoát nước · Bài 3</div>
+<h1>Bài 3. Undrained A, B, C <span class="en">(Undrained (A), (B) and (C))</span></h1>
+<p class="lead">Khi nước không kịp thoát, phần mềm cho bạn ba cách mô phỏng. Khác nhau ở chỗ: sức chống cắt và độ cứng lấy từ ứng suất hữu hiệu hay từ ứng suất tổng, và nước lỗ rỗng có được tính hay không.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Undrained (A), (B), (C): thông số nhập, cái gì được tính, cái gì bị bỏ qua.</li><li>Tính cường độ không thoát nước của Mohr–Coulomb ở kiểu (A): su = c′cosφ′ + p′0 sinφ′.</li><li>Tính Eu từ E′ và ν′, và hiểu vì sao phần mềm thêm độ cứng cho nước lỗ rỗng.</li><li>Nhận ra vì sao Mohr–Coulomb ở kiểu (A) hay cho su quá lớn với sét mềm cố kết thường.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Phòng thí nghiệm gửi hai bộ số cho cùng một mẫu bùn sét: bộ thứ nhất từ thí nghiệm có đo áp lực nước, cho $c'$ và $\varphi'$ (thông số hữu hiệu); bộ thứ hai từ thí nghiệm cắt nhanh không thoát nước, cho $s_u$ (một con số). Bạn nên nhập bộ nào vào phần mềm cho một hố đào đang mở? Cả hai đều đúng, nhưng chúng dẫn đến ba cách mô phỏng khác nhau, và chọn cách nào thì kết quả khác nhau đáng kể.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Trong tính toán Undrained, phần mềm cộng thêm áp lực nước thừa vào áp lực thủy tĩnh: $u = u_{steady} + u_{excess}$. Để $u_{excess}$ phản ánh đúng việc nước không nén được, nó gán cho nước một <b>độ cứng thể tích</b> <span class="en">(bulk modulus)</span> $K_w/n$ rất lớn so với khung hạt. Ba kiểu khác nhau ở thông số cường độ và độ cứng:</p>
+<table>
+<tr><th></th><th>Cường độ</th><th>Độ cứng</th><th>Áp lực nước thừa</th><th>su</th></tr>
+<tr><td><b>(A)</b></td><td>c′, φ′ (hữu hiệu)</td><td>E′, ν′ (hữu hiệu)</td><td>Có</td><td>Được <b>tính ra</b> từ lộ trình ứng suất</td></tr>
+<tr><td><b>(B)</b></td><td>su nhập, φ = 0</td><td>E′, ν′ (hữu hiệu)</td><td>Có</td><td>Nhập</td></tr>
+<tr><td><b>(C)</b></td><td>su nhập, φ = 0</td><td>Eu, νu ≈ 0,495 (tổng)</td><td>Không (Non-porous)</td><td>Nhập</td></tr>
+</table>
+<p>Bản 8.6 chỉ có ba kiểu Drained, Undrained, Non-porous. Undrained cùng với $c'$, $\varphi'$ là kiểu (A); Undrained cùng với $c = s_u$, $\varphi = 0$ là kiểu (B). Kiểu (C) tương đương dùng Non-porous với thông số tổng.</p>
+<div data-anim="ch07_undrained_abc" data-title="Ba cách mô phỏng không thoát nước"></div>
+<h3>Kiểu (A): su sinh ra từ lộ trình ứng suất</h3>
+<p>Điều kiện phá hoại Mohr–Coulomb viết trên mặt phẳng $p'$–$q$ (với $p' = (\sigma'_1+\sigma'_3)/2$ và $q = (\sigma_1-\sigma_3)/2$) là $q \le c'\cos\varphi' + p'\sin\varphi'$. Khi cắt không thoát nước, thể tích không đổi và áp lực nước thừa hấp thụ phần tăng của ứng suất trung bình, nên $p'$ gần như <b>không đổi</b>. Đất đi thẳng đứng lên và chạm đường phá hoại tại $p' = p'_0$:</p>
+<div class="box dinh-ly">
+<div class="box-title">Cường độ không thoát nước của Mohr–Coulomb ở kiểu (A), biến dạng phẳng</div>
+$$s_u = c'\cos\varphi' + p'_0\sin\varphi',\qquad p'_0 = \dfrac{\sigma'_v + K_0\sigma'_v}{2}$$
+<p>$s_u$ không phải con số nhập: nó phụ thuộc ứng suất hữu hiệu ban đầu, nên tăng theo độ sâu như đất thật. Đó là điểm mạnh của (A). Mặt trái là nó hoàn toàn nhờ $c'$ và $\varphi'$ của Mohr–Coulomb.</p>
+</div>
+<h3>Độ cứng không thoát nước</h3>
+<p>Nước không chịu cắt, nên mô đun cắt $G$ giống nhau trước và sau khi mất khả năng thoát nước. Với $G = E'/(2(1+\nu'))$ và $\nu_u = 0{,}5$ (thể tích không đổi):</p>
+$$E_u = 2G(1+\nu_u) = \dfrac{1{,}5\,E'}{1+\nu'}$$
+<p>$E_u$ lớn hơn $E'$ vì $\nu_u$ lớn hơn $\nu'$. Phần mềm không dùng đúng $\nu_u = 0{,}5$ (khi đó $K_w$ vô cùng lớn và ma trận suy biến) mà dùng $\nu_u \approx 0{,}495$, tương ứng $K_w/n$ vài chục lần $K'$ và hệ số Skempton $B \approx 1$.</p>
+<h3>Kiểu (B) và (C): đặt sát số liệu thí nghiệm</h3>
+<p>Khi có $s_u$ đo đáng tin (cắt cánh, nén không cố kết không thoát nước), nhập thẳng $s_u$ với $\varphi = 0$: cường độ không còn phụ thuộc vào cách Mohr–Coulomb dựng $p'$. Kiểu (B) giữ độ cứng hữu hiệu và vẫn cho áp lực nước thừa. Kiểu (C) bỏ nước ra khỏi bài toán: đất là vật liệu đơn pha với $E_u$ và $\nu_u$, không có $u_{excess}$, nên không đọc được ứng suất hữu hiệu.</p>
+<h3>Vì sao (A) với Mohr–Coulomb hay cho su quá lớn</h3>
+<p>Sét mềm cố kết thường khi bị cắt có xu hướng <b>co thể tích</b>: nếu thoát nước thì thể tích giảm, nên khi không thoát nước áp lực nước thừa tăng thêm và $p'$ <b>giảm</b>, kéo theo $s_u$ giảm. Mohr–Coulomb với $\psi = 0$ không có sự co đó, nên $p'$ giữ nguyên và $s_u = c'\cos\varphi' + p'_0\sin\varphi'$ cao hơn thực tế. Với sét mềm thường chỉ khoảng 0,2 đến 0,3 $\sigma'_v$ trong khi MC cho khoảng một phần ba. Sau khi chạy (A) phải kiểm $s_u$ tính ra so với số liệu thí nghiệm; nếu lớn hơn thì chuyển sang (B).</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chọn kiểu Undrained</div>
+<ol><li>Mở bộ vật liệu: <code class="menu">Materials ▸ Soil &amp; interfaces</code> <span class="muted">(bản mới: <i>Soil › Create soil material</i>)</span>.</li><li><b>Kiểu (A)</b>: Material model Mohr-Coulomb, Drainage type (8.6: Material type) là <b>Undrained</b>; nhập $c'$, $\varphi'$, $E'$, $\nu'$ hữu hiệu và đặt $\psi = 0$.</li><li><b>Kiểu (B)</b>: cũng Undrained nhưng nhập $c = s_u$ và $\varphi = 0$; giữ $E'$, $\nu'$ hữu hiệu.</li><li><b>Kiểu (C)</b>: bản 8.6 chọn <b>Non-porous</b> với $c = s_u$, $\varphi = 0$, $E = E_u$, $\nu = 0{,}495$; bản mới chọn Undrained (C).</li><li>Với (A), (B) kiểm tra áp lực nước thừa sau khi tính: <code class="menu">Output ▸ Stresses ▸ Excess pore pressure</code> <span class="muted">(bản mới: <i>Stresses › Pore pressure › p excess</i>)</span>.</li></ol>
+</div>
+<p class="muted"><b>Bùn sét đồ án 3 theo kiểu (B)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Drainage type</td><td>Undrained (B)</td></tr>
+<tr><td>c (= su)</td><td>18 kN/m²</td></tr>
+<tr><td>φ</td><td>0°</td></tr>
+<tr><td>E′</td><td>3 000 kN/m²</td></tr>
+<tr><td>ν′</td><td>0,35</td></tr>
+</table>
+<p class="muted"><b>Bùn sét đồ án 3 theo kiểu (C)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Drainage type</td><td>Undrained (C) hoặc Non-porous</td></tr>
+<tr><td>c (= su)</td><td>18 kN/m²</td></tr>
+<tr><td>φ</td><td>0°</td></tr>
+<tr><td>Eu</td><td>3 333 kN/m²</td></tr>
+<tr><td>νu</td><td>0,495</td></tr>
+</table>
+
+<h2>3. Khám phá: lộ trình ứng suất và độ cứng</h2>
+<div data-widget="ch07_lo_trinh_pq"  data-title="Drained và Undrained trên mặt phẳng p′–q" data-try="đặt c′ = 0 và φ′ = 25°: su (A) lớn hơn su (B) bao nhiêu lần nếu cắt cánh cho 10 kN/m²? Đổi đường tải sang &quot;Nén&quot; và so với dỡ ngang."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. su của kiểu (A) cho bùn đồ án 3</div>
+<p>Bùn sét đồ án 3 ($c' = 7$ kN/m², $\varphi' = 18°$) tại độ sâu 4,5 m: $\sigma'_v = 46{,}75$ kN/m² (mực nước −1 m, tải mặt 10 kN/m²). Tính $s_u$ theo kiểu (A) và so với $s_u = 18$ kN/m² của hồ sơ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_0 = 1 - \sin18° = 0{,}691$, $\sigma'_h = 32{,}30$ kN/m².</p>
+<p>$p'_0 = (46{,}75 + 32{,}30)/2 = 39{,}53$ kN/m².</p>
+<p>$s_u = 7\cos18° + 39{,}53\sin18° = 18{,}87$ kN/m².</p>
+<p>Tỉ số với hồ sơ: 1,05. Ở đây kiểu (A) và số liệu hồ sơ khớp nhau vì $c'$ khá lớn, nhưng không phải lúc nào cũng vậy (Ví dụ 3). Đây là trạng thái đầu của widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Eu và độ cứng nước lỗ rỗng</div>
+<p>Bùn sét có $E' = 3\,000$ kN/m², $\nu' = 0{,}35$. Tính $E_u$ ($\nu_u = 0{,}5$), môđun khối $K'$ của khung hạt, và với $\nu_u = 0{,}495$ tính $K_w/n$ so với $K'$ và hệ số $B$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E_u = 1{,}5E'/(1+\nu') = 1{,}5\cdot3\,000/1{,}35 = 3\,333$ kN/m², gấp 1,11 lần $E'$.</p>
+<p>$K' = E'/(3(1-2\nu')) = 3\,333$ kN/m².</p>
+<p>Với $\nu_u = 0{,}495$: $E_u = E'(1+\nu_u)/(1+\nu') = 3\,322$, $K_u = E_u/(3(1-2\nu_u)) = 110\,741$ kN/m². Phần của nước: $K_w/n = K_u - K' = 107\,407$, tức 32,2 lần $K'$.</p>
+<p>Hệ số Skempton $B = (K_w/n)/K_u = 0{,}970$: nước nhận 97,0 % phần tăng ứng suất trung bình.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Sét mềm cố kết thường: kiểu (A) quá lớn</div>
+<p>Sét mềm cố kết thường có $c' = 0$, $\varphi' = 25°$, $\sigma'_v = 40$ kN/m². Cắt cánh hiện trường cho $s_u = 10$ kN/m². Kiểu (A) cho $s_u$ bao nhiêu và lệch bao nhiêu phần trăm?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_0 = 0{,}577$, $\sigma'_h = 23{,}10$, $p'_0 = 31{,}55$ kN/m².</p>
+<p>$s_u = 0 + p'_0\sin25° = 13{,}33$ kN/m², tỉ số $s_u/\sigma'_v = 0{,}33$.</p>
+<p>So với 10 kN/m²: lớn hơn 33 %. Dùng (A) với bộ $c'$, $\varphi'$ này sẽ đánh giá quá cao sức chống của đất, tức nghiêng về phía không an toàn. Nên dùng (B) với $s_u = 10$ kN/m².</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Áp lực nước thừa khi tải trung bình tăng</div>
+<p>Ứng suất trung bình tổng tăng nhanh $\Delta p = 30$ kN/m² trên bùn sét ở Ví dụ 2 ($B = 0{,}970$). Tính $\Delta u$ và phần hữu hiệu tăng thêm. Với kiểu (C) thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\Delta u = B\,\Delta p = 0{,}970\cdot30 = 29{,}1$ kN/m².</p>
+<p>Phần hữu hiệu: $\Delta p' = 30 - 29{,}1 = 0{,}9$ kN/m², rất nhỏ: gần như toàn bộ đi vào nước.</p>
+<p>Kiểu (C) không có $u_{excess}$: bạn không đọc được $\Delta u$ hay $\Delta p'$; chỉ có ứng suất tổng và chuyển vị.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dùng (A) với Mohr–Coulomb và đất mềm: so sánh $s_u$ tính ra với số liệu thí nghiệm. Nếu lớn hơn thì chuyển sang (B). Với Hardening Soil thì (A) thường hợp lý hơn vì mô hình có co thể tích.</li>
+<li>Đặt $\psi = 0$ khi dùng (A) và (B). $\psi \gt 0$ khiến đất giãn nở khi cắt, áp lực nước giảm theo, và cường độ tăng không giới hạn.</li>
+<li>Ở (B) và (C), tính ứng suất hữu hiệu không còn ý nghĩa vật lý với cường độ, vì cường độ đã cố định bằng $s_u$. Đừng dùng chúng để kết luận về $p'$.</li>
+<li>Chọn $E_u$ cho kiểu (C): lấy từ nén ba trục không thoát nước hoặc đổi từ $E'$ như trên. Đừng nhập nhầm $E'$ vào ô $E$ của kiểu (C).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Undrained (B) yêu cầu nhập những thông số nào cho cường độ và độ cứng?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> c′ và φ′ hữu hiệu, cùng độ cứng Eu</label>
+<label><input type="radio" name="q1" value="b"> su với φ = 0, và độ cứng Eu, νu</label>
+<label><input type="radio" name="q1" value="c"> su với φ = 0, độ cứng hữu hiệu E′, ν′</label>
+<label><input type="radio" name="q1" value="d"> Chỉ su, không cần nhập độ cứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>B giữ độ cứng hữu hiệu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Kiểu Undrained nào không cho áp lực nước lỗ rỗng thừa?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Kiểu (C), theo ứng suất tổng</label>
+<label><input type="radio" name="q2" value="b"> Kiểu (A), theo ứng suất hữu hiệu</label>
+<label><input type="radio" name="q2" value="c"> Kiểu (B), giữ độ cứng hữu hiệu</label>
+<label><input type="radio" name="q2" value="d"> Cả ba kiểu đều cho áp lực thừa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>C dùng Non-porous.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao Eu lớn hơn E′?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Vì nước lỗ rỗng làm các hạt đất cứng thêm hẳn</label>
+<label><input type="radio" name="q3" value="b"> Vì sức chống cắt su luôn lớn hơn lực dính c′</label>
+<label><input type="radio" name="q3" value="c"> Vì E′ luôn được đo ở mức ứng suất thấp hơn</label>
+<label><input type="radio" name="q3" value="d"> G không đổi, ν tăng lên 0,5 nên E = 2G(1+ν) tăng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Eu = 1,5E′/(1+ν′).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Nguyên nhân chính khiến Mohr–Coulomb ở kiểu (A) cho su quá lớn với sét mềm cố kết thường?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Mô hình dùng E′ chứ không dùng Eu cho độ cứng</label>
+<label><input type="radio" name="q4" value="b"> Không có co thể tích khi cắt nên p′ không giảm</label>
+<label><input type="radio" name="q4" value="c"> K0 luôn bị tính quá nhỏ trong mô hình này</label>
+<label><input type="radio" name="q4" value="d"> Nước lỗ rỗng bị tính hai lần trong phép cộng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất thật co thể tích, sinh thêm áp lực nước.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="31.7" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Kiểu (A): $c' = 10$ kN/m², $\varphi' = 22°$, $p'_0 = 60$ kN/m². Tính $s_u$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$s_u = 10\cos22° + 60\sin22° = 9{,}27 + 22{,}48 = 31{,}7$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9231" data-tol="90">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>$E' = 8000$ kN/m², $\nu' = 0{,}3$. Tính $E_u$ với $\nu_u = 0{,}5$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$E_u = 1{,}5\cdot8000/1{,}3 = 9\,231$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="66.3" data-tol="0.7">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Sét có $\sigma'_v = 80$ kN/m², $\varphi' = 20°$. Tính $p'_0$ với $K_0 = 1 - \sin\varphi'$ (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$K_0 = 0{,}658$, $\sigma'_h = 52{,}64$, $p'_0 = (80 + 52{,}64)/2 = 66{,}3$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Mệnh đề nào đúng về su trong ba kiểu Undrained?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Ở (A) su nhập trực tiếp, ở (B) su tính ra từ p′</label>
+<label><input type="radio" name="q8" value="b"> Ở (C) su tính ra từ ứng suất hữu hiệu của đất</label>
+<label><input type="radio" name="q8" value="c"> Ở (B), (C) su nhập; ở (A) su tính từ c′, φ′, p′0</label>
+<label><input type="radio" name="q8" value="d"> Cả ba kiểu đều tính su từ c′ và φ′ hữu hiệu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ (A) dùng c′, φ′ để sinh su.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>(A): c′, φ′ và độ cứng hữu hiệu, có áp lực nước thừa; su sinh ra từ lộ trình ứng suất. (B): su, φ = 0, độ cứng hữu hiệu, có áp lực nước thừa. (C): su, Eu, νu ≈ 0,495, ứng suất tổng, không có áp lực nước thừa.</li><li>Với biến dạng phẳng, Mohr–Coulomb (A) cho su = c′cosφ′ + p′0 sinφ′ vì p′ gần như không đổi khi không thoát nước.</li><li>Eu = 1,5E′/(1+ν′) (G không đổi, νu = 0,5). Phần mềm thêm Kw/n lớn cho nước (νu ≈ 0,495), B ≈ 1.</li><li>Mohr–Coulomb (A) hay cho su quá lớn với sét mềm cố kết thường: luôn so su tính ra với thí nghiệm, nếu lớn hơn thì dùng (B).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn biên bài toán hố đào · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch03_bien_ho_dao.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch03_bien_ho_dao.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Rời rạc hóa mô hình · Bài 3</div>
+<h1>Bài 3. Chọn biên bài toán hố đào <span class="en">(Choosing the boundaries of an excavation model)</span></h1>
+<p class="lead">Đất ngoài đời kéo dài vô tận, mô hình thì có biên. Biên đặt quá gần làm kết quả sai; đặt quá xa làm máy tính chậm vô ích.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao phải cắt một khối đất hữu hạn khỏi nền vô tận và hậu quả khi cắt sai.</li><li>Tính kích thước mô hình gợi ý từ B, H, chiều dài tường theo quy tắc kinh nghiệm.</li><li>Biết khi nào đặt đáy mô hình tại lớp cứng và khi nào dùng nửa mô hình đối xứng.</li><li>Biết kiểm tra biên đủ xa bằng cách nới biên và so kết quả.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai người cùng mô hình hố đào, người thứ nhất vẽ khối đất rộng 50 m, người thứ hai vẽ 110 m. Hai bên cho lún mặt đất sát hố khác nhau đáng kể. Không ai sai về cách bấm nút: cái khác là chỗ cắt khối đất. Bài này trả lời: <b>cắt ở đâu thì đủ</b>?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Đào hố làm đất chuyển vị ở xung quanh, rồi ảnh hưởng tắt dần khi ra xa. Biên mô hình có chuyển vị bị ép bằng không theo một phương (Bài 4). Nếu biên nằm ở nơi đất vẫn đang chuyển vị đáng kể thì biên “giữ” đất lại, làm mô hình <b>cứng giả</b>: chuyển vị nhỏ hơn thật.</p>
+<div data-anim="ch03_bien_ho_dao" data-title="Từ hố đào thật đến khung mô hình"></div>
+<div class="box dinh-ly">
+<div class="box-title">Quy tắc kinh nghiệm cho khung mô hình</div>
+<p>Gọi $B$ là bề rộng hố, $H$ chiều sâu đào, $L$ chiều dài tường. Điểm khởi đầu thường dùng:</p>
+<ul><li>biên bên cách mép tường mỗi phía $a\,H$, với $a\approx 2$ đến $3$;</li><li>đáy mô hình cách đáy hố khoảng $a\,H$, và cách chân tường ít nhất khoảng $H$;</li><li>nếu có lớp đất rất cứng hay đá ở nông hơn thì đặt đáy ở đó.</li></ul>
+$$W=B+2aH,\qquad D=\max\big(H+aH,\;L+H\big)$$
+<p><b>Đây là kinh nghiệm của người viết sách, không phải tiêu chuẩn.</b> Nó chỉ là điểm xuất phát; phải kiểm tra bằng cách nới biên (xem ví dụ).</p>
+</div>
+<h3>Vì sao đáy khác biên bên?</h3>
+<p>Ở đáy ta ngàm hoàn toàn, nên chuyển vị bằng không đúng ngay tại đó. Trong một khối đàn hồi dày hơn thì độ lún lớn hơn, nên chiều sâu đáy ảnh hưởng đến kết quả nhiều hơn khoảng cách biên bên. Vì vậy hãy đặt đáy ở nơi có lý do vật lý: lớp cứng thật sự (đá, cát chặt, sét cứng) nếu hồ sơ khảo sát cho thấy, và chỉ đặt theo quy tắc khi lớp dưới cùng không có ranh giới rõ.</p>
+<h3>Nửa mô hình đối xứng</h3>
+<p>Hố đào, địa tầng, mực nước và tải đều đối xứng qua trục giữa thì chỉ cần vẽ một nửa và đặt biên con lăn tại trục (Bài 4). Số phần tử giảm gần một nửa. Chỉ làm vậy khi mọi thứ đối xứng; công trình lân cận một bên là hết đối xứng.</p>
+
+<h2>3. Khám phá: nhập hố của bạn, đọc khung mô hình</h2>
+<div data-widget="ch03_bien_ho_dao"  data-title="Kích thước mô hình gợi ý" data-try="trạng thái đầu là hố của Đồ án 1. Đổi a từ 3 xuống 2 rồi xuống 1: biên và độ sâu thay đổi thế nào? Nhập Dc = 15 rồi Dc = 40 và đọc ô ghi chú về đáy."></div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đặt khung mô hình</div>
+<ol><li><code class="menu">Geometry ▸ Geometry line</code> <span class="muted">(bản mới: <i>Soil › Create borehole</i>)</span>: kéo khung đất theo kích thước W × D tính được. Ví dụ Đồ án 1: từ x = −55 đến 55, đáy −52 m.</li><li>Vẽ hố đào và tường nằm giữa khung (hoặc sát trục nếu vẽ nửa mô hình).</li><li>Vẽ các đường chia lớp đất tới tận hai biên và đáy.</li><li><code class="menu">File ▸ General settings</code> <span class="muted">(bản mới: <i>Project properties › Model</i>)</span>: nhập đúng Left, Right, Bottom, Top bằng kích thước khung (xem Bài 3, Chương 1).</li></ol>
+</div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khung mô hình của Đồ án 1</div>
+<p>Hố Đồ án 1: $B=32$ m, $H=13$ m, tường dài $L=30$ m. Tính khung mô hình với $a=3$ và với $a=2$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$a=3$: biên mỗi bên $aH=3\cdot13=39$ m; bề rộng $W=32+2\cdot39=110$ m. Độ sâu: $H+aH=13+39=52$ m và $L+H=43$ m, lấy lớn hơn: $D=52$ m.</p>
+<p>$a=2$: biên $26$ m, $W=84$ m, $H+aH=39$ m nhưng $L+H=43$ m lớn hơn nên $D=43$ m: lúc này chân tường quyết định độ sâu mô hình, không phải $a$.</p>
+<p>Diện tích mô hình giảm từ 5 720 xuống 3 612 m² (giảm 37 %). Nhưng đó là mức tiết kiệm, đừng quên kiểm tra kết quả.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dùng nửa mô hình</div>
+<p>Đồ án 1 đối xứng qua trục giữa hố, $a=3$. Chiều rộng nửa mô hình là bao nhiêu? Kích thước phần tử trung bình ở độ thô Medium (hệ số $n_c=100$) thay đổi thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nửa mô hình rộng $B/2+aH=16+39=55$ m, sâu $52$ m.</p>
+<p>PLAXIS tính kích thước phần tử trung bình $l_e=\sqrt{W\cdot D/n_c}$ (từ kích thước ngoài của mô hình, xem Bài 5). Cả mô hình: $\sqrt{110\cdot52/100}=7,56$ m. Nửa mô hình: $\sqrt{55\cdot52/100}=5,35$ m.</p>
+<p>Với cùng mức Medium, nửa mô hình cho phần tử nhỏ hơn khoảng 29 %: được lưới mịn hơn mà không tốn thêm phần tử. Cả hai đều lớn so với tường dày $0{,}8$ m, nên vẫn cần làm mịn quanh tường (Bài 5).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Có lớp cứng</div>
+<p>Hố Đồ án 3: $B=24$ m, $H=4{,}5$ m, cừ dài $L=12$ m, $a=3$. Hồ sơ khảo sát cho một lớp rất cứng ở độ sâu 15 m. Rồi hỏi tiếp nếu lớp đó nằm ở 10 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Theo quy tắc: $W=24+2\cdot3\cdot4{,}5=51$ m, $D=\max(18,0; 16,5)=18,0$ m.</p>
+<p>Lớp cứng ở 15 m nằm dưới chân cừ (15 > $L+1=13$ m): đặt đáy mô hình ở đó, $D=15$ m, nông hơn quy tắc 3,0 m. Đáy ở đây là ranh giới thật nên tốt hơn.</p>
+<p>Nếu lớp cứng ở 10 m thì ngay trên chân cừ (cừ dài 12 m): cừ sẽ cắm xuyên qua lớp đó. Khi ấy đừng đặt đáy ở 10 m; hãy xem lại hồ sơ và mô hình hóa lớp cứng như một lớp đất có độ cứng lớn, đáy ở sâu hơn chân cừ. Widget cũng bỏ qua Dc và báo như vậy.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nới biên và đọc kết quả</div>
+<p>Dùng bộ giải PK.fe (đàn hồi tuyến tính, $E=10\,000$ kN/m², $\nu=0{,}3$; tải băng $q=100$ kN/m² rộng 5 m, mép trái là trục đối xứng, hai bên trượt, đáy ngàm, lưới T6 $16\times16$ dồn về phía tải). Cho đáy ở $H=10;20;40;80$ m (bề rộng 80 m) và cho bề rộng $W=10;20;40;80;160$ m (đáy 40 m). Nhận xét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đổi độ sâu đáy: lún lớn nhất là 70,9; 108,6; 148,0; 186,1 mm. Mỗi lần gấp đôi độ sâu đáy, lún tăng thêm 38, 39, 38 mm: <b>không hội tụ</b>. Đây là đặc điểm của bài toán biến dạng phẳng đàn hồi trên nền dày: không có giới hạn tự nhiên nên đáy mô hình phải do hiện thực (lớp cứng) quyết định.</p>
+<p>Đổi bề rộng: lún là 182,4; 146,7; 146,2; 148,0; 148,1 mm. Với $W=10$ m (biên bên sát tải) lún lớn hơn mốc 23 %, vì biên con lăn làm tải “lặp lại” qua biên. Từ $W=20$ m trở đi (bằng 4 lần bề rộng tải) lún đã trong phạm vi 1,3 % so với $W=160$ m.</p>
+<p>Cách làm trong thực tế: tạo hai mô hình, một theo quy tắc và một nới biên thêm 30 – 50 %, so chuyển vị tường, lún và nội lực. Nếu chênh nhỏ (ví dụ vài phần trăm) thì biên ban đầu đủ. Mức “nhỏ” bao nhiêu do bạn và hồ sơ quyết định; đây không phải ngưỡng tiêu chuẩn.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kinh nghiệm $a\approx2$–$3$ là điểm xuất phát. Với đất yếu dày, hố rất rộng hoặc có công trình xa, ảnh hưởng còn lan xa hơn.</li><li>Đừng đặt biên bên ngay tại chỗ muốn đọc lún: muốn biết lún tại 40 m cách hố thì biên phải xa hơn nhiều.</li><li>Biên quá xa làm tăng phần tử vô ích; dùng lưới thưa dần ra xa để khắc phục (Bài 5).</li><li>Hố thật có công trình lân cận ở một bên thì mô hình không đối xứng nữa.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Biên mô hình đặt quá gần hố đào gây hậu quả gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mô hình mềm giả, chuyển vị lớn hơn thật</label>
+<label><input type="radio" name="q1" value="b"> Không ảnh hưởng đến kết quả</label>
+<label><input type="radio" name="q1" value="c"> Phần mềm không chia lưới được</label>
+<label><input type="radio" name="q1" value="d"> Mô hình cứng giả, chuyển vị nhỏ hơn thật</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Biên giữ đất lại.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Theo quy tắc kinh nghiệm trong sách, biên bên cách tường mỗi phía khoảng bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 0,5 lần chiều sâu đào</label>
+<label><input type="radio" name="q2" value="b"> 2 đến 3 lần bề rộng hố</label>
+<label><input type="radio" name="q2" value="c"> Bằng đúng chiều dài tường</label>
+<label><input type="radio" name="q2" value="d"> 2 đến 3 lần chiều sâu đào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Là kinh nghiệm, không phải tiêu chuẩn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Có đá cứng ở độ sâu nằm dưới chân tường thì đặt đáy mô hình ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Tại mặt đá</label>
+<label><input type="radio" name="q3" value="b"> Ở độ sâu H + aH theo quy tắc, bất kể đá</label>
+<label><input type="radio" name="q3" value="c"> Ở ngay chân tường</label>
+<label><input type="radio" name="q3" value="d"> Ở sâu gấp đôi mặt đá</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ranh giới thật tốt hơn ranh giới quy ước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Điều kiện nào cho phép chỉ dựng nửa mô hình?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Hố có dạng hình chữ nhật dài và hẹp</label>
+<label><input type="radio" name="q4" value="b"> Hố có hệ chống đầy đủ ở cả bốn phía</label>
+<label><input type="radio" name="q4" value="c"> Chỉ cần hai bức tường vây đối xứng nhau</label>
+<label><input type="radio" name="q4" value="d"> Hố, địa tầng, nước và tải đều đối xứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ cần một thứ lệch là hết đối xứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cách kiểm tra biên đủ xa đáng tin nhất là gì?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Quan sát màu của chuyển vị trên màn hình</label>
+<label><input type="radio" name="q5" value="b"> Nới biên rồi so kết quả hai mô hình</label>
+<label><input type="radio" name="q5" value="c"> Xem phần mềm có báo lỗi hay không</label>
+<label><input type="radio" name="q5" value="d"> Dùng quy tắc kinh nghiệm hai lần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quy tắc chỉ là điểm xuất phát.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="70" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Hố $B=20$ m, $H=10$ m, tường dài $L=22$ m, $a=2{,}5$. Bề rộng mô hình đầy đủ $W$ (m) bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W=B+2aH=20+2\cdot2{,}5\cdot10=70$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="35" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cùng hố ($B=20$, $H=10$, $L=22$, $a=2{,}5$). Độ sâu mô hình theo quy tắc là bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$H+aH=10+25=35$ m; $L+H=32$ m; lấy $D=35$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.66" data-tol="0.03">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Mô hình đầy đủ rộng $W=80$ m, sâu $D=40$ m. Kích thước phần tử trung bình $l_e=\sqrt{WD/n_c}$ ở mức Medium ($n_c=100$) là bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sqrt{3200/100}=5{,}66$ m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Biên quá gần làm mô hình cứng giả; biên quá xa làm mô hình nặng vô ích.</li><li>Điểm xuất phát: biên bên $aH$ mỗi phía, đáy cách đáy hố cỡ $aH$ và sâu hơn chân tường, với $a\approx2$–3 (kinh nghiệm, không phải tiêu chuẩn).</li><li>Có lớp cứng thật thì đặt đáy tại đó; đối xứng thật thì dựng nửa mô hình.</li><li>Luôn kiểm tra bằng cách nới biên và so các đại lượng cần dùng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

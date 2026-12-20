@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dung trọng và chỉ tiêu vật lý · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch08_pha_dat.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_ba_pha.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thông số đất từ hồ sơ địa chất · Bài 2</div>
+<h1>Bài 2. Dung trọng và chỉ tiêu vật lý <span class="en">(Unit weight and physical properties)</span></h1>
+<p class="lead">PLAXIS hỏi hai trọng lượng riêng cho mỗi lớp: một cho đất trên mực nước, một cho đất dưới mực nước. Sơ đồ ba pha giải thích hai con số ấy và cho cách kiểm tra chúng khớp với nhau.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Vẽ được sơ đồ ba pha và đọc ra hạt, nước, khí.</li><li>Tính γd, γunsat, γsat, γ′ từ Gs, e, Sr và ngược lại.</li><li>Biết ô nào của PLAXIS nhận γunsat, ô nào nhận γsat, và vì sao không nhập γ′.</li><li>Kiểm tra sự nhất quán giữa γunsat, γsat, Gs và e của một lớp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Phiếu thí nghiệm của lớp cát ghi γ = 18,5 kN/m³ lấy từ mẫu ống phía trên mực nước. Bạn nhập 18,5 vào cả hai ô γunsat và γsat cho tiện. Kết quả là ứng suất hữu hiệu dưới mực nước bị tính sai bao nhiêu? Muốn trả lời, ta cần hiểu hai con số này sinh ra từ đâu.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Sơ đồ ba pha</h3>
+<p>Đất gồm <b>hạt</b> <span class="en">(solid)</span>, <b>nước</b> <span class="en">(water)</span> và <b>khí</b> <span class="en">(air)</span>. Để tính cho gọn, lấy thể tích hạt $V_s = 1$ thì thể tích lỗ rỗng đúng bằng <b>hệ số rỗng</b> <span class="en">(void ratio)</span> $e$, tổng thể tích $1 + e$. Nước chiếm phần $S_r\,e$ của lỗ rỗng, với <b>độ bão hòa</b> <span class="en">(degree of saturation)</span> $S_r$ từ 0 (đất khô) đến 1 (bão hòa).</p>
+<div data-anim="ch08_ba_pha" data-title="Sơ đồ ba pha: từ thể tích đến dung trọng"></div>
+<div class="box dinh-nghia">
+<div class="box-title">Các dung trọng</div>
+<p>Với $G_s$ là tỷ trọng hạt, $\gamma_w = 10$ kN/m³ (quy ước của sách):</p>
+$$\gamma_d = \dfrac{G_s\gamma_w}{1+e},\qquad \gamma = \dfrac{G_s + S_r e}{1+e}\gamma_w,\qquad \gamma_{sat} = \dfrac{G_s + e}{1+e}\gamma_w$$
+<p>Đất dưới nước chịu đẩy nổi nên $\gamma' = \gamma_{sat} - \gamma_w$. Độ ẩm $w = S_r e/G_s$ và độ rỗng $n = e/(1+e)$.</p>
+</div>
+<p>Vì sao chỉ có hai ô nhập? Trên mực nước ngầm, đất có $S_r$ nào đó (thường 0,6–0,9) nên PLAXIS dùng <b>γunsat</b> bạn nhập. Dưới mực nước, đất bão hòa nên dùng <b>γsat</b>. Phần nước đẩy nổi PLAXIS tự trừ khi tính ứng suất hữu hiệu $\sigma' = \sigma - u$, do đó <b>không</b> nhập $\gamma'$ vào bất kỳ ô nào. Thứ tự luôn là $\gamma_d \lt \gamma_{unsat} \le \gamma_{sat}$.</p>
+<p class="muted"><b>Material set (Mohr-Coulomb) – thẻ General</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>γunsat</td><td>18,5 kN/m³ (đất trên mực nước)</td></tr>
+<tr><td>γsat</td><td>19,5 kN/m³ (đất dưới mực nước)</td></tr>
+<tr><td>Ví dụ lớp 3 Đồ án 1</td><td>cát mịn chặt vừa</td></tr>
+</table>
+
+<h2>3. Khám phá: kéo e và Sr</h2>
+<div data-widget="ch08_pha_dat"  data-title="Sơ đồ ba pha" data-try="giữ Gs = 2,66 và e = 0,747, đưa Sr về 100 % rồi về 0 %. γ chạy từ giá trị nào đến giá trị nào? Tăng e lên 1,2: γd và γsat giảm bao nhiêu?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Hệ số rỗng từ γsat</div>
+<p>Cát mịn lớp 3 có $G_s = 2,66$ và $\gamma_{sat} = 19,5$ kN/m³. Tính $e$, $n$ và $\gamma_d$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Từ $\gamma_{sat}(1+e) = (G_s + e)\gamma_w$ suy ra $e = \dfrac{G_s\gamma_w - \gamma_{sat}}{\gamma_{sat} - \gamma_w} = \dfrac{26{,}6 - 19{,}5}{19{,}5 - 10} = 0{,}747$.</p>
+<p>$n = e/(1+e) = 0{,}428$, tức 42,8 %. $\gamma_d = G_s\gamma_w/(1+e) = 15{,}22$ kN/m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Độ bão hòa của lớp trên mực nước</div>
+<p>Cũng lớp cát đó nhưng đoạn nằm trên mực nước có $\gamma_{unsat} = 18,5$ kN/m³. Tính $S_r$ và độ ẩm $w$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Từ $\gamma(1+e) = (G_s + S_r e)\gamma_w$: $S_r e = \dfrac{18{,}5\cdot1{,}747}{10} - 2{,}66 = 0{,}573$, nên $S_r = 0{,}77$.</p>
+<p>$w = S_r e/G_s = 0{,}215$, tức 21,5 %. $S_r$ gần 0,8 là hợp lý với cát ngay trên mực nước nhờ lực mao dẫn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Sét mềm lớp 2</div>
+<p>Sét dẻo mềm lớp 2 có $G_s = 2,70$, $\gamma_{sat} = 16,5$ và $\gamma_{unsat} = 16$ kN/m³. Tìm $e$, độ ẩm khi bão hòa và $S_r$ ở trạng thái trên mực nước.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$e = \dfrac{27{,}0 - 16{,}5}{16{,}5 - 10} = 1{,}615$. Độ ẩm khi bão hòa $w = e/G_s = 0{,}598$, tức 59,8 %: giá trị điển hình của sét mềm, gần với giới hạn chảy.</p>
+<p>Trên mực nước: $S_r = (\gamma_{unsat}(1+e)/\gamma_w - G_s)/e = 0{,}92$. Sét giữ nước nên ngay trên mực nước vẫn gần bão hòa.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Từ mẫu nguyên dạng đến γ</div>
+<p>Mẫu cát lớp 3 lấy bằng ống thể tích $100$ cm³, khối lượng ướt $185$ g. Cho $g = 10$ m/s². Tính $\gamma$, và nếu sấy khô được bao nhiêu gam?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khối lượng riêng $\rho = 185/100 = 1{,}85$ g/cm³ ứng với $\gamma = \rho g = 18{,}5$ kN/m³ (với $g = 9{,}81$ thì được $18{,}15$; lệch khoảng 2 %, đủ nhỏ để dùng quy ước $\gamma_w = 10$).</p>
+<p>Khối lượng sau sấy bằng khối lượng ướt chia $(1 + w)$ với $w = 0{,}215$ từ Ví dụ 2: $185/1{,}215 = 152{,}2$ g, tức $\gamma_d = 15{,}22$ kN/m³, khớp với Ví dụ 1.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Nhập γ′ thay cho γsat</div>
+<p>Một bạn nhập $\gamma_{sat} = 9,5$ kN/m³ (dung trọng đẩy nổi) cho lớp 3. Ứng suất hữu hiệu thẳng đứng ở độ sâu $10$ m (mực nước ở $-3$ m) bị sai bao nhiêu so với số đúng?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số đúng với $\gamma_{sat} = 19{,}5$: $\sigma'_v = 107{,}0$ kN/m². Với $\gamma_{sat} = 9{,}5$ thì PLAXIS vẫn trừ thêm áp lực nước $u$, nên $\sigma'_v = 67{,}0$ kN/m².</p>
+<p>Chênh $40{,}0$ kN/m², tức 37 % số đúng ở lớp này, và sai lan xuống các lớp dưới. Độ cứng và độ bền phụ thuộc $\sigma'$, nên mọi kết quả tiếp theo sai theo.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>γunsat phải nhỏ hơn hoặc bằng γsat. Nhập ngược là lỗi gõ nhầm hai ô.</li><li>Với lớp luôn nằm dưới mực nước vẫn phải nhập γunsat hợp lý, vì khi hạ nước đất sẽ chuyển sang trạng thái trên mực nước.</li><li>Trọng lượng riêng nước 10 kN/m³; dùng 9,81 trong một ô còn ô khác dùng 10 sẽ làm ứng suất hữu hiệu lệch nhẹ.</li><li>Phiếu thí nghiệm thường ghi g/cm³ hoặc T/m³: nhân 10 để ra kN/m³.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong PLAXIS, γunsat được dùng cho phần đất nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Phần đất bão hòa dưới mực nước ngầm</label>
+<label><input type="radio" name="q1" value="b"> Phần đất nằm trên mực nước ngầm</label>
+<label><input type="radio" name="q1" value="c"> Mọi lớp khi tính ứng suất hữu hiệu</label>
+<label><input type="radio" name="q1" value="d"> Chỉ lớp đất đang được đào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>PLAXIS tự chọn theo vị trí so với mực nước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số rỗng e là tỉ số nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Thể tích lỗ rỗng chia thể tích toàn bộ</label>
+<label><input type="radio" name="q2" value="b"> Thể tích nước chia thể tích hạt</label>
+<label><input type="radio" name="q2" value="c"> Khối lượng nước chia khối lượng hạt</label>
+<label><input type="radio" name="q2" value="d"> Thể tích lỗ rỗng chia thể tích hạt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tỉ số lỗ rỗng chia thể tích toàn bộ là độ rỗng n.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Độ bão hòa Sr = 1 nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Đất không có lỗ rỗng</label>
+<label><input type="radio" name="q3" value="b"> Đất hoàn toàn không chứa nước</label>
+<label><input type="radio" name="q3" value="c"> Hạt đất chiếm hết thể tích</label>
+<label><input type="radio" name="q3" value="d"> Mọi lỗ rỗng chứa đầy nước</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sr là tỉ lệ lỗ rỗng chứa nước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với cùng một đất có 0 < Sr < 1, thứ tự nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> γ tự nhiên lớn hơn γsat lớn hơn γd</label>
+<label><input type="radio" name="q4" value="b"> γd lớn hơn γ tự nhiên lớn hơn γsat</label>
+<label><input type="radio" name="q4" value="c"> γsat nhỏ hơn γd nhỏ hơn γ tự nhiên</label>
+<label><input type="radio" name="q4" value="d"> γd nhỏ hơn γ tự nhiên nhỏ hơn γsat</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thêm nước vào lỗ rỗng chỉ làm đất nặng thêm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao không nhập γ′ = γsat − γw vào ô γsat của PLAXIS?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> γ′ chỉ dùng được cho các lớp đất sét</label>
+<label><input type="radio" name="q5" value="b"> γ′ luôn bằng đúng 10 kN/m³ cho mọi đất</label>
+<label><input type="radio" name="q5" value="c"> PLAXIS tự trừ nước nên nhập γ′ là trừ hai lần</label>
+<label><input type="radio" name="q5" value="d"> PLAXIS không nhận các số nhỏ hơn 15 kN/m³</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ứng suất hữu hiệu bằng ứng suất tổng trừ u, chỉ một lần.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="19.33" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Đất có $G_s = 2{,}68$ và $e = 0{,}80$. Tính $\gamma_{sat}$ (kN/m³).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\gamma_{sat} = (2{,}68 + 0{,}80)\cdot10/1{,}80 = 19{,}33$ kN/m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mẫu đất thể tích $100$ cm³ có khối lượng ướt $190$ g, sau sấy khô còn $160$ g. Với $g = 10$ m/s², tính $\gamma_d$ (kN/m³).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\rho_d = 160/100 = 1{,}6$ g/cm³ nên $\gamma_d = 16{,}0$ kN/m³.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phiếu thí nghiệm sét ghi γsat = 16,5 và γunsat = 17,5 kN/m³. Nhận xét đúng là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Hợp lý vì sét giữ nước nên nặng hơn khi khô</label>
+<label><input type="radio" name="q8" value="b"> Hợp lý nếu mực nước ngầm nằm ở sâu</label>
+<label><input type="radio" name="q8" value="c"> Vô lý vì γunsat không thể lớn hơn γsat</label>
+<label><input type="radio" name="q8" value="d"> Chỉ cần đổi đơn vị là dùng được</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất bão hòa là trạng thái nặng nhất của đất cùng e.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sơ đồ ba pha: hạt (1), lỗ rỗng (e), nước (Sr·e); từ đó có γd, γ, γsat.</li><li>PLAXIS cần γunsat (trên mực nước) và γsat (dưới mực nước); không nhập γ′.</li><li>Thứ tự γd < γunsat ≤ γsat; kiểm tra Sr tính ra phải nằm trong 0–1.</li><li>Đổi đơn vị: g/cm³ hay T/m³ nhân 10 thành kN/m³.</li><li>Sai trọng lượng riêng làm sai ứng suất hữu hiệu, và mọi thông số phụ thuộc ứng suất.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

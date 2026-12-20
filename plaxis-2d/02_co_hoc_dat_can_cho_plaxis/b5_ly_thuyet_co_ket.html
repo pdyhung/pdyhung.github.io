@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lý thuyết cố kết · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch02_co_ket.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch02_co_ket_lo_xo.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Cơ học đất cần cho PLAXIS · Bài 5</div>
+<h1>Bài 5. Lý thuyết cố kết <span class="en">(Consolidation theory)</span></h1>
+<p class="lead">Nén nhanh một lớp sét, nước chưa kịp thoát nên tải dồn vào nước. Sau đó nước rỉ ra từ từ và tải dần chuyển sang hạt đất. Thời gian của quá trình này là lý do hố đào trong sét có "ngắn hạn" và "dài hạn".</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao áp lực nước thặng dư xuất hiện rồi tiêu tán.</li><li>Tính hệ số cố kết $c_v$, nhân tố thời gian $T_v$ và độ cố kết trung bình $U$.</li><li>Xác định chiều dài đường thoát nước $H_{dr}$ và thời gian đạt $U = 90\%$.</li><li>Biết khi nào phải dùng phân tích cố kết (Consolidation) trong PLAXIS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ép một miếng bọt biển đầy nước: nước phun ra từ các mép, miếng bọt biển xẹp dần. Nếu miếng bọt biển rất dày hoặc lỗ rất nhỏ thì nước ra chậm, xẹp lâu. Đất sét là loại "bọt biển" lỗ rất nhỏ nên quá trình này kéo dài từ vài ngày đến nhiều năm.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Áp lực nước lỗ rỗng thặng dư và cố kết</div>
+<p>Khi tăng tải nhanh trên sét bão hòa, lúc đầu nước chịu toàn bộ độ tăng tải: <b>áp lực nước thặng dư</b> <span class="en">(excess pore pressure)</span> $u_0 = \Delta\sigma$ và ứng suất hữu hiệu chưa đổi. Nước chảy ra theo chênh áp lực, $u$ giảm về 0 và $\sigma'$ tăng dần đến $\sigma'_0 + \Delta\sigma$. Quá trình đó là <b>cố kết</b> <span class="en">(consolidation)</span>, kèm theo lún theo thời gian.</p>
+</div>
+<h3>Phương trình Terzaghi một chiều</h3>
+$$\frac{\partial u}{\partial t} = c_v\,\frac{\partial^2 u}{\partial z^2},\qquad c_v = \frac{k\,E_{oed}}{\gamma_w}$$
+<p>$k$ là hệ số thấm (m/ngày), $E_{oed}$ là mô đun nén một chiều (kN/m²), nên $c_v$ có đơn vị m²/ngày. Đất cứng hơn hoặc thấm tốt hơn thì cố kết nhanh hơn. Lời giải chỉ phụ thuộc một số không thứ nguyên, <b>nhân tố thời gian</b> <span class="en">(time factor)</span>:</p>
+$$T_v = \frac{c_v\,t}{H_{dr}^2}$$
+<p>$H_{dr}$ là <b>chiều dài đường thoát nước</b> <span class="en">(drainage path length)</span>: bằng nửa bề dày lớp khi nước thoát cả hai mặt, bằng cả bề dày khi chỉ thoát một mặt. Vì $H_{dr}$ bị bình phương nên <b>thoát một mặt chậm gấp 4 lần thoát hai mặt</b>.</p>
+<table>
+<tr><th>$T_v$</th><th>0,05</th><th>0,1</th><th>0,197</th><th>0,3</th><th>0,848</th><th>1,0</th></tr>
+<tr><td>$U$</td><td>25 %</td><td>36 %</td><td>50 %</td><td>61 %</td><td>90 %</td><td>93,1 %</td></tr>
+</table>
+<p>Hai mốc dễ nhớ: $T_v \approx 0{,}197$ cho $U = 50\%$ và $T_v \approx 0{,}848$ cho $U = 90\%$. Với $U < 60\%$ có $U \approx \sqrt{4T_v/\pi}$: lún tăng theo căn bậc hai của thời gian.</p>
+<div data-anim="ch02_co_ket_lo_xo" data-title="Mô hình xi lanh và lò xo: nước chảy ra, lò xo nhận tải"></div>
+<h3>Trong PLAXIS</h3>
+<p>Phân tích Drained coi nước thoát tức thời; Undrained coi nước không thoát. Giữa hai thái cực đó là phân tích <b>Consolidation</b>, tính $u$ tiêu tán theo thời gian thật dựa trên hệ số thấm của từng lớp. Cần dùng khi thời gian thi công cùng bậc với $t_{90}$ của lớp sét, như trong ví dụ dưới đây.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Một giai đoạn cố kết</div>
+<ol><li>Trong bảng phase, đặt <code class="menu">Calculation type: Consolidation</code> <span class="muted">(bản mới: <i>Phase &gt; Consolidation</i>)</span>.</li><li>Nhập <b>Time interval</b> (ngày) cho giai đoạn. Có thể dùng điều kiện dừng theo áp lực nước thặng dư tối thiểu thay cho thời gian.</li><li>Kiểm tra hệ số thấm $k_x$, $k_y$ của lớp sét trong bộ vật liệu; nếu để mặc định rất lớn, nước thoát tức thời và kết quả như Drained.</li><li>Xem $u$ thặng dư ở Output, đối chiếu với $u_0\,U_z(T_v)$ của bài này tại một vài điểm.</li></ol>
+</div>
+
+<h2>3. Khám phá: đường đẳng thời</h2>
+<div data-widget="ch02_co_ket"  data-title="Đường đẳng thời u/u0 của lớp sét" data-try="trạng thái đầu là sét mềm của Đồ án 1, t = 5 ngày. Đổi thoát nước sang &quot;một mặt&quot; và xem u còn lại trong sét. Rồi tăng t để thấy Tv và U tiến về 1."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thời gian cố kết của sét mềm Đồ án 1</div>
+<p>Sét dày $4,5$ m, $k = 8,64\cdot10^{-4}$ m/ngày, $E_{oed} = 9 630$ kN/m². Phía trên là đất san lấp, phía dưới là cát nên nước thoát hai mặt. Tính $c_v$ và thời gian đạt $U = 90\%$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$c_v = k E_{oed}/\gamma_w = 8{,}64\cdot10^{-4}\cdot9\,630/10 = 0{,}832$ m²/ngày.</p>
+<p>$H_{dr} = 4{,}5/2 = 2{,}25$ m.</p>
+$$t_{90} = \frac{0{,}848\,H_{dr}^2}{c_v} = \frac{0{,}848\cdot5{,}063}{0{,}832} = 5{,}2\ \text{ngày}.$$
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Độ cố kết sau 5 ngày</div>
+<p>Cùng lớp sét ở Ví dụ 1. Tính $T_v$ và $U$ sau $t = 5$ ngày.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$T_v = 0{,}832\cdot5/5{,}063 = 0{,}822$.</p>
+<p>Từ bảng (hoặc công thức đầy đủ) $U = 89{,}3\,\%$. Sau 5 ngày sét đã cố kết gần 90 %; ở trạng thái đầu của widget bạn thấy đúng các số này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Áp lực nước thặng dư giữa lớp</div>
+<p>Nếu lớp sét ở Ví dụ 2 nhận tải đột ngột $\Delta\sigma = 50$ kN/m², áp lực nước thặng dư ở giữa lớp sau 5 ngày là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giữa lớp (cách mặt thoát nước $H_{dr}$) ứng với $Z = z/H_{dr} = 1$. Với $T_v = 0{,}822$ tính chuỗi Fourier ra $u/u_0 = 0{,}168$.</p>
+<p>$u = 50\cdot0{,}168 = 8{,}4$ kN/m². Phần còn lại, $41{,}6$ kN/m², đã chuyển cho hạt đất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thoát nước một mặt</div>
+<p>Nếu lớp sét ở Ví dụ 1 chỉ thoát nước một mặt (dưới là lớp không thấm), thời gian $t_{90}$ là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$H_{dr} = 4{,}5$ m, gấp đôi, nên $t_{90} = 0{,}848\cdot20{,}25/0{,}832 = 20{,}6$ ngày, bằng 4 lần 5{,}2 ngày. Chỉ vì một điều kiện biên mà thời gian chờ tăng 4 lần: khi nhập mô hình hãy kiểm tra biên thoát nước.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Bùn sét Đồ án 3 so với tiến độ</div>
+<p>Bùn sét Đồ án 3 dày $7$ m, $k = 4\cdot10^{-4}$ m/ngày, $E = 3 000$, $\nu = 0,35$. Lấy $E_{oed} = E(1-\nu)/[(1+\nu)(1-2\nu)]$. Tính $t_{90}$ khi thoát hai mặt và một mặt. Hố đào chỉ mất vài tuần: nên dùng phân tích nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E_{oed} = 4\,815$ kN/m²; $c_v = 4\cdot10^{-4}\cdot4\,815/10 = 0{,}193$ m²/ngày.</p>
+<ul><li>Hai mặt: $H_{dr} = 3{,}5$ m, $t_{90} = 54$ ngày.</li><li>Một mặt: $H_{dr} = 7$ m, $t_{90} = 216$ ngày.</li></ul>
+<p>Cả hai đều dài hơn nhiều so với vài tuần đào. Trong thời gian thi công, bùn sét hầu như chưa cố kết, nên kiểm tra ngắn hạn theo $s_u$ (không thoát nước) là phân tích quyết định. Kết quả này tính bằng công thức một chiều trong sách, không phải từ PLAXIS.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dùng $E_{oed}$, không dùng $E$ của mô hình Mohr–Coulomb, để tính $c_v$. Hai mô đun khác nhau nhiều lần.</li><li>$k$ là thông số nhạy nhất, dễ sai cả bậc độ lớn. Kết quả thời gian sai cùng tỉ lệ.</li><li>Công thức một chiều chỉ đúng khi lớp sét rộng so với bề dày. Dòng thấm quanh tường vây là hai chiều (Chương 9).</li><li>Sét có $c_v$ thay đổi khi nén, nên $t_{90}$ tính ở đây chỉ là ước lượng bậc độ lớn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công thức nào đúng cho hệ số cố kết c_v?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> cv = k·γw/Eoed</label>
+<label><input type="radio" name="q1" value="b"> cv = Eoed/(k·γw)</label>
+<label><input type="radio" name="q1" value="c"> cv = k·Eoed/γw</label>
+<label><input type="radio" name="q1" value="d"> cv = k·E/γ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đất cứng và thấm tốt cố kết nhanh.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Giá trị Tv nào ứng với độ cố kết trung bình khoảng 90 %?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 0,197</label>
+<label><input type="radio" name="q2" value="b"> 0,848</label>
+<label><input type="radio" name="q2" value="c"> 0,5</label>
+<label><input type="radio" name="q2" value="d"> 1,5</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai mốc: 0,197 (50 %) và 0,848 (90 %).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.6" data-tol="0.02">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>$c_v = 0{,}5$ m²/ngày, $t = 20$ ngày, $H_{dr} = 2{,}5$ m. Tính $T_v$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$T_v = 0{,}5\cdot20/6{,}25 = 1{,}6$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Giảm một nửa chiều dài đường thoát nước (ví dụ thêm giếng thoát) thì thời gian cố kết đạt cùng độ cố kết thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Giảm còn 1/2</label>
+<label><input type="radio" name="q4" value="b"> Không đổi</label>
+<label><input type="radio" name="q4" value="c"> Giảm còn 1/4</label>
+<label><input type="radio" name="q4" value="d"> Tăng gấp đôi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thời gian tỉ lệ với Hdr bình phương.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="38.2" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>$c_v = 0{,}2$ m²/ngày, $H_{dr} = 3$ m. Tính $t_{90}$ (ngày).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}848\cdot9/0{,}2 = 38{,}2$ ngày.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ngay sau khi đặt tải nhanh lên sét bão hòa, áp lực nước thặng dư xấp xỉ bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Bằng độ tăng ứng suất tổng</label>
+<label><input type="radio" name="q6" value="b"> Bằng 0</label>
+<label><input type="radio" name="q6" value="c"> Bằng một nửa độ tăng ứng suất tổng</label>
+<label><input type="radio" name="q6" value="d"> Bằng ứng suất hữu hiệu ban đầu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nước gánh toàn bộ lúc đầu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="61.3" data-tol="0.7">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>$T_v = 0{,}3$. Độ cố kết trung bình $U$ là bao nhiêu phần trăm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tra bảng hoặc công thức: $U = 61{,}3\,\%$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.1" data-tol="0.005">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Sét có $k = 2\cdot10^{-4}$ m/ngày, $E_{oed} = 5000$ kN/m². Tính $c_v$ (m²/ngày).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$c_v = 2\cdot10^{-4}\cdot5000/10 = 0{,}1$ m²/ngày.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tải đột ngột trên sét bão hòa trước hết do nước gánh ($u_0 = \Delta\sigma$), rồi chuyển dần sang hạt đất khi nước thoát.</li><li>$c_v = kE_{oed}/\gamma_w$; $T_v = c_vt/H_{dr}^2$; $U = 50\%$ ở $T_v \approx 0{,}197$, $U = 90\%$ ở $T_v \approx 0{,}848$.</li><li>Thoát một mặt chậm gấp 4 lần thoát hai mặt.</li><li>Dùng Consolidation trong PLAXIS khi thời gian thi công cùng bậc với $t_{90}$; hệ số thấm phải nhập đúng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

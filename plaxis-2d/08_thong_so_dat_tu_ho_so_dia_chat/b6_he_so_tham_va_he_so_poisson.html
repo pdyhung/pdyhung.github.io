@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ số thấm và hệ số Poisson · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch08_tham_poisson.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_cot_nuoc_giam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Thông số đất từ hồ sơ địa chất · Bài 6</div>
+<h1>Bài 6. Hệ số thấm và hệ số Poisson <span class="en">(Permeability and Poisson ratio)</span></h1>
+<p class="lead">Hệ số thấm đổi theo nhiều bậc từ cát đến sét nên bậc độ lớn quan trọng hơn con số chi tiết. Hệ số Poisson thì ít khi được đo và phải ước từ lý thuyết.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính k từ thí nghiệm cột nước không đổi và cột nước giảm.</li><li>Đổi đơn vị k (cm/s, m/s, m/ngày) và kiểm tra bậc độ lớn theo loại đất.</li><li>Tính kx, ky cho đất phân lớp ngang.</li><li>Ước hệ số Poisson từ K0 và biết khi nào dùng ν′, νu, νur.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Lớp sét có $k = 10^{-8}$ m/s, lớp cát có $k = 2\cdot10^{-5}$ m/s: chênh nhau 2 000 lần. PLAXIS lại muốn $k$ tính bằng <b>m/ngày</b>. Nhập sai đơn vị một lần là sét thành cát hoặc cát thành sét. Kết quả hạ nước và áp lực nước lên tường sai theo, mà mô hình vẫn chạy bình thường.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hệ số thấm và vì sao nó quan trọng</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Định luật Darcy</div>
+<p>Vận tốc thấm $v$ tỉ lệ với gradien thủy lực $i = \Delta h/L$ (độ giảm cột nước trên một đơn vị chiều dài):</p>
+$$v = k\,i$$
+<p>Hệ số tỉ lệ $k$ là <b>hệ số thấm</b> <span class="en">(permeability)</span>.</p>
+</div>
+<p>Hệ số thấm quyết định ba việc trong sách này: đất thoát nước nhanh hay chậm so với tốc độ đào (kiểu phân tích Drained hay Undrained, Chương 7), nước thấm quanh chân tường bao nhiêu (Chương 9) và cố kết mất bao lâu (Chương 10). Thí nghiệm $k$ luôn phân tán hàng bậc, vì chỉ một thấu kính cát mỏng cũng làm nó đổi thật nhiều. Do đó việc cần làm là đúng bậc độ lớn.</p>
+<h3>2.2. Hai thí nghiệm trong phòng</h3>
+<table>
+<tr><th>Thí nghiệm</th><th>Dùng cho</th><th>Công thức</th><th>Ghi chú</th></tr>
+<tr><td>Cột nước không đổi</td><td>Đất rời, thấm tốt</td><td>$k = \dfrac{V L}{A\,h\,t}$</td><td>Đo thể tích $V$ thu được trong thời gian $t$ dưới chênh cột nước $h$ không đổi</td></tr>
+<tr><td>Cột nước giảm</td><td>Đất dính, thấm kém</td><td>$k = \dfrac{a L}{A\,t}\ln\dfrac{h_1}{h_2}$</td><td>Đo thời gian $t$ để cột nước trong ống nhỏ $a$ hạ từ $h_1$ xuống $h_2$</td></tr>
+</table>
+<div data-anim="ch08_cot_nuoc_giam" data-title="Thí nghiệm cột nước giảm: từ Darcy đến công thức"></div>
+<p>Lý do dùng hai cách: đất sét thấm quá chậm, nếu dùng cột nước không đổi thì lượng nước thu được quá nhỏ để đo. Đặt một ống đứng mảnh làm cột nước hạ chậm rồi đo thời gian chính xác hơn nhiều.</p>
+<p>Bậc độ lớn để kiểm tra (chỉ là khoảng tham khảo):</p>
+<table>
+<tr><th>Loại đất</th><th>k (m/s)</th><th>k (m/ngày)</th></tr>
+<tr><td>Cát thô đến trung</td><td>$10^{-4}$ – $10^{-2}$</td><td>9 – 900</td></tr>
+<tr><td>Cát mịn</td><td>$10^{-5}$ – $10^{-4}$</td><td>0,9 – 9</td></tr>
+<tr><td>Bụi, cát bụi</td><td>$10^{-7}$ – $10^{-5}$</td><td>0,009 – 0,9</td></tr>
+<tr><td>Sét</td><td>nhỏ hơn $10^{-8}$</td><td>nhỏ hơn 0,0009</td></tr>
+</table>
+<p>Đổi đơn vị: 1 cm/s $= 10^{-2}$ m/s $= 864$ m/ngày; 1 m/s $= 86\,400$ m/ngày.</p>
+<h3>2.3. Đất phân lớp ngang</h3>
+<p>Khi một lớp gồm nhiều lớp mỏng nằm ngang, nước chảy ngang đi trong lớp thấm tốt, còn nước chảy đứng phải qua cả lớp kém:</p>
+$$k_h = \dfrac{\sum k_i h_i}{\sum h_i},\qquad k_v = \dfrac{\sum h_i}{\sum h_i/k_i}$$
+<p>Vì vậy $k_h \ge k_v$, có khi hơn nhau hàng trăm lần. PLAXIS có hai ô $k_x$ (ngang) và $k_y$ (đứng); lớp có thấu kính cát mỏng nên nhập khác nhau.</p>
+<h3>2.4. Hệ số Poisson</h3>
+<p>Hệ số Poisson $\nu$ là tỉ số biến dạng ngang trên biến dạng đứng. Đo trực tiếp cần cảm biến biến dạng ngang nên hiếm khi có trong hồ sơ. Thường ước từ điều kiện nén một trục: khi đất không nở ngang, đàn hồi cho $K_0 = \nu/(1 - \nu)$, nên</p>
+$$\nu = \dfrac{K_0}{1 + K_0},\qquad K_0 \approx 1 - \sin\varphi'$$
+<p>(công thức Jaky cho đất cố kết thường). Có ba hệ số Poisson dễ nhầm với nhau:</p>
+<table>
+<tr><th>Ký hiệu</th><th>Giá trị thường dùng</th><th>Dùng ở đâu</th></tr>
+<tr><td>$\nu'$</td><td>0,25 – 0,35 (cát); 0,3 – 0,4 (sét)</td><td>Drained và Undrained (A), mô hình Mohr–Coulomb</td></tr>
+<tr><td>$\nu_u$</td><td>khoảng 0,495</td><td>Undrained (C). Không dùng đúng 0,5 vì ma trận độ cứng suy biến</td></tr>
+<tr><td>$\nu_{ur}$</td><td>0,2</td><td>Hardening Soil: dỡ tải, nén lại</td></tr>
+</table>
+<p class="muted"><b>Material set – Parameters / Flow parameters</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>kx, ky</td><td>0,00086 m/ngày (lớp 2, sét mềm); không phải m/s</td></tr>
+<tr><td>ν′ (nu)</td><td>0,35 (lớp 2, Đồ án 1)</td></tr>
+<tr><td>Với lớp có thấu kính cát</td><td>kx = 0,223, ky = 0,00097 (Ví dụ 4)</td></tr>
+</table>
+
+<h2>3. Khám phá: k từ số đo</h2>
+<div data-widget="ch08_tham_poisson"  data-title="Hệ số thấm và ν" data-try="đổi thời gian t từ 4200 s lên 42000 s: k giảm bao nhiêu lần và đường cam dịch sang lớp nào? Chuyển sang cột nước không đổi và so với lớp cát."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cột nước giảm trên sét mềm</div>
+<p>Mẫu sét lớp 2: $L = 4$ cm, $A = 50$ cm²; ống đứng $a = 0{,}5$ cm². Cột nước hạ từ $h_1 = 100$ cm xuống $h_2 = 90$ cm trong $t = 4200$ s. Tính $k$ và so với lớp 2 của Đồ án 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$k = \dfrac{0{,}5\cdot4}{50\cdot4200}\ln\dfrac{100}{90} = 1{,}00\cdot10^{-6}$ cm/s $= 1{,}00\cdot10^{-8}$ m/s.</p>
+<p>Đổi sang m/ngày: $0{,}00 \cdot 86400 = 0{,}00087$ m/ngày, đúng bậc và gần bằng $k = 0{,}00086$ m/ngày của lớp 2.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Cột nước không đổi trên cát</div>
+<p>Mẫu cát lớp 3: $L = 10$ cm, $A = 50$ cm², chênh cột nước $h = 20$ cm. Trong $t = 60$ s thu được $V = 14$ cm³. Tính $k$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$k = \dfrac{V L}{A h t} = \dfrac{14\cdot10}{50\cdot20\cdot60} = 2{,}33\cdot10^{-3}$ cm/s $= 2{,}33\cdot10^{-5}$ m/s $= 2{,}02$ m/ngày, khớp $k = 2$ m/ngày của lớp 3.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đổi đơn vị trong phiếu thí nghiệm</div>
+<p>Phiếu thí nghiệm sét lớp 5 ghi $k = 1{,}0\cdot10^{-7}$ cm/s. Đổi sang m/ngày và so với $k = 0,00009$ của đồ án.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$10^{-7}$ cm/s $= 10^{-9}$ m/s; nhân $86400$ được $0{,}00009$ m/ngày. Đúng bằng $0{,}00009$ của lớp 5 (sét nửa cứng). Nếu quên đổi cm sang m (nhập $0{,}0086$) thì sét thành bụi, thấm nhanh gấp 100 lần.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Sét xen cát mỏng</div>
+<p>Lớp sét mềm dày $4$ m ($k = 0,00086$ m/ngày) xen một lớp cát mỏng dày $0{,}5$ m ($k = 2$ m/ngày). Tính $k_h$ và $k_v$ của cả lớp $4{,}5$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$k_h = (4\cdot0{,}00086 + 0{,}5\cdot2)/4{,}5 = 0{,}223$ m/ngày.</p>
+<p>$k_v = 4{,}5/(4/0{,}00086 + 0{,}5/2) = 0{,}00097$ m/ngày, gần bằng $k$ của sét.</p>
+<p>Tỉ số $k_h/k_v \approx 229$. Lớp cát mỏng làm nước chảy ngang nhanh hơn hẳn nhưng gần như không giúp thoát nước đứng: lý do ta không gộp lớp cát mỏng thành lớp "sét trung bình" ở Bài 1.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Poisson từ K0</div>
+<p>Tính $\nu$ theo $K_0 = 1 - \sin\varphi'$ cho cát lớp 3 ($\varphi' = 30^\circ$) và sét lớp 2 ($\varphi' = 20^\circ$). So với $\nu$ của Đồ án 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lớp 3: $K_0 = 0{,}50$, $\nu = 0{,}333$. Lớp 2: $K_0 = 0{,}658$, $\nu = 0{,}397$.</p>
+<p>Đồ án dùng $\nu = 0{,}30$ cho cát và $0{,}35$ cho sét mềm: thấp hơn một chút. Đó là chuyện bình thường, vì công thức Jaky là cho đất cố kết thường chịu nén lần đầu; đất đã chịu dỡ tải và nén lại có $\nu$ nhỏ hơn. Kết quả chuyển vị ít nhạy với $\nu$ hơn với $E$, nên sai lệch 0,03–0,05 chấp nhận được.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>PLAXIS dùng m/ngày. Phiếu thí nghiệm thường ghi cm/s hoặc m/s: đổi trước khi nhập, rồi so với bảng bậc độ lớn.</li><li>Đừng nhập $\nu = 0{,}5$ hoặc lớn hơn. Với đất không thoát nước kiểu (C) dùng khoảng 0,495.</li><li>Thấu kính cát hay khe nứt có thể làm $k$ hiện trường lớn hơn $k$ thí nghiệm hàng chục lần; hồ sơ cần thí nghiệm thấm hiện trường nếu hạ nước là yếu tố quyết định.</li><li>Đừng nhầm $\nu_{ur}$ (mặc định 0,2) của Hardening Soil với $\nu'$ của Mohr–Coulomb.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Định luật Darcy viết thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> v = k / i</label>
+<label><input type="radio" name="q1" value="b"> v = i / k</label>
+<label><input type="radio" name="q1" value="c"> v = k·i</label>
+<label><input type="radio" name="q1" value="d"> v = k·i²</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vận tốc thấm tỉ lệ bậc nhất với gradien thủy lực.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thí nghiệm nào dùng cho đất rời thấm tốt?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Cột nước không đổi</label>
+<label><input type="radio" name="q2" value="b"> Cột nước giảm</label>
+<label><input type="radio" name="q2" value="c"> Nén một trục</label>
+<label><input type="radio" name="q2" value="d"> Cắt cánh hiện trường</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lượng nước thu đủ lớn để đo.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>1 cm/s bằng bao nhiêu m/ngày?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 8,64</label>
+<label><input type="radio" name="q3" value="b"> 864</label>
+<label><input type="radio" name="q3" value="c"> 8 640</label>
+<label><input type="radio" name="q3" value="d"> 86 400</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>1 cm/s = 0,01 m/s, nhân 86 400.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao bậc độ lớn của k quan trọng hơn con số chi tiết?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Vì k đo phân tán cả bậc và kết quả đổi theo bậc</label>
+<label><input type="radio" name="q4" value="b"> Vì PLAXIS chỉ nhận các giá trị lũy thừa của 10</label>
+<label><input type="radio" name="q4" value="c"> Vì k của mọi loại đất đều cùng một bậc độ lớn</label>
+<label><input type="radio" name="q4" value="d"> Vì k hầu như không ảnh hưởng đến kết quả</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sét và cát chênh nhau hàng nghìn lần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với đất phân lớp ngang, kh so với kv thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> kh lớn hơn kv vì nước ngang chạy theo lớp thấm tốt</label>
+<label><input type="radio" name="q5" value="b"> kh nhỏ hơn kv vì nước đứng đi nhanh hơn nước ngang</label>
+<label><input type="radio" name="q5" value="c"> kh luôn bằng kv, không phụ thuộc phân lớp</label>
+<label><input type="radio" name="q5" value="d"> kh và kv không phụ thuộc vào bề dày các lớp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giống điện trở song song và nối tiếp.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.6" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cột nước không đổi: $V = 20$ cm³, $L = 10$ cm, $A = 50$ cm², $h = 25$ cm, $t = 100$ s. Tính $k$ (đơn vị $10^{-3}$ cm/s).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$k = 20\cdot10/(50\cdot25\cdot100) = 1{,}60\cdot10^{-3}$ cm/s.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.366" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cát có $\varphi' = 25^\circ$. Ước $\nu$ từ $K_0 = 1 - \sin\varphi'$ và $\nu = K_0/(1 + K_0)$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$K_0 = 1 - \sin25^\circ = 0{,}577$, $\nu = 0{,}577/1{,}577 = 0{,}366$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phiếu ghi k = 2·10⁻⁹ m/s cho lớp sét. Giá trị nhập vào PLAXIS (m/ngày) gần nhất là?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> 2·10⁻⁹ (không đổi đơn vị)</label>
+<label><input type="radio" name="q8" value="b"> 1,7·10⁻⁴</label>
+<label><input type="radio" name="q8" value="c"> 2,3·10⁻¹⁴ (chia cho 86 400)</label>
+<label><input type="radio" name="q8" value="d"> 1,7·10⁻² (nhân thêm 100)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhân 86 400 giây mỗi ngày.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Darcy: v = k·i. Cột nước không đổi cho đất rời, cột nước giảm cho đất dính.</li><li>k = V·L/(A·h·t) và k = (a·L)/(A·t)·ln(h1/h2); PLAXIS nhận k theo m/ngày.</li><li>Kiểm tra bậc độ lớn: cát 10⁻⁵ – 10⁻² m/s, bụi 10⁻⁷ – 10⁻⁵, sét nhỏ hơn 10⁻⁸.</li><li>Đất xen lớp mỏng: kh = Σkh/Σh lớn hơn kv = Σh/Σ(h/k); nhập kx khác ky.</li><li>ν ước từ K0 = 1 − sinφ′; dùng ν′ cho Drained, νu ≈ 0,495 cho Undrained (C), νur = 0,2 cho dỡ tải của HS.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

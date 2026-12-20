@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài toán đầu tiên: ứng suất bản thân của nền đất · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch01_cot_dat.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch01_ung_suat_cot.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Làm quen PLAXIS 2D · Bài 5</div>
+<h1>Bài 5. Bài toán đầu tiên: ứng suất bản thân của nền đất <span class="en">(First model: initial stresses in layered ground)</span></h1>
+<p class="lead">Bài đầu tiên không đào gì cả: chỉ một cột đất đứng yên. Nhưng nếu ứng suất ở đây sai thì mọi giai đoạn sau đều sai.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính tay ứng suất tổng, áp lực nước, ứng suất hữu hiệu của nền nhiều lớp.</li><li>Dựng và chạy một mô hình PLAXIS nhỏ từ đầu đến cuối.</li><li>Đọc ứng suất trong Output đúng dấu.</li><li>So sánh hai kết quả và tìm nguyên nhân khi lệch.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Nền có ba lớp, mực nước ở −2 m. Ở độ sâu 10 m, PLAXIS báo ứng suất hữu hiệu đứng −91 kN/m². Dấu âm nghĩa là gì, và con số 91 có đúng không? Bạn có thể tự trả lời trong một phút.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ba loại ứng suất</div>
+<ul><li><b>Ứng suất tổng</b> <span class="en">(total stress)</span> $\sigma_v$: trọng lượng của mọi thứ phía trên.</li><li><b>Áp lực nước lỗ rỗng</b> <span class="en">(pore water pressure)</span> $u$: phần do nước gánh.</li><li><b>Ứng suất hữu hiệu</b> <span class="en">(effective stress)</span> $\sigma'_v = \sigma_v - u$: phần do hạt đất truyền cho nhau.</li></ul>
+</div>
+<div data-anim="ch01_ung_suat_cot" data-title="Đất đè, nước đỡ, phần còn lại do hạt đất chịu"></div>
+<div class="box dinh-ly">
+<div class="box-title">Cách cộng</div>
+$$\sigma_v = q + \sum \gamma_i h_i, \qquad u = \gamma_w (z - z_w), \qquad \sigma'_v = \sigma_v - u$$
+<p>Trên mực nước dùng $\gamma_{unsat}$, dưới mực nước dùng $\gamma_{sat}$; $\gamma_w = 10$ kN/m³; $z_w$ là độ sâu mực nước.</p>
+</div>
+<p>Trong PLAXIS, hai ô <b>trọng lượng riêng trên mực nước</b> <span class="en">(γunsat)</span> và <b>trọng lượng riêng bão hòa</b> <span class="en">(γsat)</span> được chọn <b>tự động</b> theo mực nước bạn vẽ. Phần mềm quy ước <b>nén mang dấu âm</b>; trong sách, khi tính tay ta lấy nén dương.</p>
+<h3>Dựng mô hình cột đất</h3>
+<table>
+<tr><th>Lớp</th><th>Bề dày (m)</th><th>γunsat (kN/m³)</th><th>γsat (kN/m³)</th><th>c′ (kN/m²)</th><th>φ′ (độ)</th><th>E (kN/m²)</th><th>ν</th></tr>
+<tr><td>1. Cát san lấp</td><td>4</td><td>17</td><td>19</td><td>1</td><td>28</td><td>15 000</td><td>0,3</td></tr>
+<tr><td>2. Sét mềm</td><td>6</td><td>16</td><td>16,5</td><td>8</td><td>20</td><td>5 000</td><td>0,35</td></tr>
+<tr><td>3. Cát chặt vừa</td><td>10</td><td>19</td><td>20</td><td>1</td><td>32</td><td>30 000</td><td>0,3</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Từ dự án trống tới ứng suất ban đầu (8.6)</div>
+<ol><li><code class="menu">File ▸ New</code>: Plane strain, 15-Node; Left 0, Right 10, Bottom −20, Top 0; Spacing 1, intervals 10.</li><li><code class="menu">Geometry ▸ Geometry line</code> <span class="muted">(bản mới: <i>Soil › Create borehole</i>)</span>: vẽ khung 10 × 20 m, rồi hai đường ngang ở y = −4 và y = −10.</li><li>Bấm biểu tượng <b>Standard fixities</b>: hai bên trượt đứng, đáy ngàm.</li><li><code class="menu">Materials ▸ Soil &amp; Interfaces</code> <span class="muted">(bản mới: <i>Soil › Show materials</i>)</span>: tạo ba vật liệu Mohr–Coulomb, kiểu Drained, theo bảng trên; kéo thả vào từng lớp.</li><li><code class="menu">Mesh ▸ Generate</code> <span class="muted">(bản mới: <i>Mesh › Generate mesh</i>)</span>: chia lưới Medium.</li><li>Bấm <b>Initial conditions</b>, chấp nhận trọng lượng riêng nước 10 kN/m³; vẽ mực nước (phreatic level) ngang y = −2; bấm <b>Generate water pressures</b>.</li><li>Chuyển sang phần ứng suất, bấm <b>Generate initial stresses</b> (K0-procedure), ΣMweight = 1. Cửa sổ kết quả tự mở.</li></ol>
+</div>
+
+<h2>3. Khám phá: cột đất ba lớp</h2>
+<div data-widget="ch01_cot_dat"  data-title="Ứng suất theo độ sâu" data-try="trạng thái đầu chính là nền ở bảng trên. Đọc ba giá trị ở z = 10 m, rồi hạ mực nước từ 2 m xuống 10 m: ứng suất hữu hiệu tăng hay giảm?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải câu hỏi Khởi động</div>
+<p>Tính $\sigma_v$, $u$, $\sigma'_v$ tại $z = 10$ m của nền trong bảng, mực nước −2 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma_v = 2\cdot17 + 2\cdot19 + 6\cdot16{,}5 = 171$ kN/m².</p><p>$u = 10\cdot(10 - 2) = 80$ kN/m².</p><p>$\sigma'_v = 171 - 80 = 91$ kN/m². Khớp với 91; dấu âm của PLAXIS chỉ có nghĩa là nén.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đáy mô hình</div>
+<p>Tính $\sigma'_v$ tại $z = 20$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma_v = 171 + 10\cdot20 = 371$; $u = 180$; $\sigma'_v = 191$ kN/m².</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hạ mực nước</div>
+<p>Mực nước hạ xuống dưới đáy mô hình (đất vẫn lấy $\gamma_{unsat}$). $\sigma'_v$ tại 10 m thay đổi bao nhiêu? Điều này gây hậu quả gì cho công trình lân cận?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma'_v = 4\cdot17 + 6\cdot16 = 164$ kN/m², tăng $73$ kN/m². Ứng suất hữu hiệu tăng làm đất nén lại: hạ nước ngầm <b>gây lún</b> cho nhà xung quanh, dù chưa đào thêm mét nào.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tìm lỗi</div>
+<p>Một bạn chạy mô hình trên và được $\sigma'_v = 164$ kN/m² tại 10 m thay vì 91. Bạn ấy quên bước nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>164 đúng bằng giá trị của nền khô ở Ví dụ 3. Bạn ấy chưa vẽ mực nước hoặc chưa bấm Generate water pressures, nên phần mềm coi cả nền nằm trên mực nước.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Ứng suất tổng và hữu hiệu nằm ở hai mục khác nhau trong Output. So sánh nhầm mục là lỗi phổ biến nhất của bài này.</li><li>K0 procedure chỉ đúng khi mặt đất và các lớp đều <b>nằm ngang</b>. Mặt đất dốc phải dùng gravity loading (Chương 9).</li><li>Nhập $\gamma_{sat}$ nhỏ hơn $\gamma_{unsat}$ thường là gõ nhầm hai ô.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong PLAXIS, ứng suất −91 kN/m² nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Kéo 91 kN/m²</label>
+<label><input type="radio" name="q1" value="b"> Nén 91 kN/m²</label>
+<label><input type="radio" name="q1" value="c"> Giảm 91 kN/m² so với ban đầu</label>
+<label><input type="radio" name="q1" value="d"> Sai số của phép lặp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>PLAXIS quy ước nén âm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dưới mực nước ngầm, ứng suất tổng được tính bằng trọng lượng riêng nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> γunsat</label>
+<label><input type="radio" name="q2" value="b"> γsat − γw</label>
+<label><input type="radio" name="q2" value="c"> γw</label>
+<label><input type="radio" name="q2" value="d"> γsat</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ứng suất tổng gồm cả nước trong lỗ rỗng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="52" data-tol="0.5">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Nền trong bảng, mực nước −2 m. Tính $\sigma'_v$ tại $z = 4$ m (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot17 + 2\cdot19 - 20 = 52$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="111" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Thêm tải đều rất rộng $q = 20$ kN/m² trên mặt đất, sau khi đất đã cố kết xong. $\sigma'_v$ tại $z = 10$ m bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$91 + 20 = 111$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mực nước ngầm hạ xuống thì ứng suất hữu hiệu ở một điểm bên dưới thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Giảm, vì đất ở trên mực nước trở nên nhẹ hơn</label>
+<label><input type="radio" name="q5" value="b"> Không đổi, vì trọng lượng bản thân đất không đổi</label>
+<label><input type="radio" name="q5" value="c"> Tăng, vì áp lực nước giảm nhiều hơn ứng suất tổng</label>
+<label><input type="radio" name="q5" value="d"> Tăng, vì ứng suất tổng ở điểm đó tăng lên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đây là nguyên nhân gây lún khi hạ nước ngầm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>K0 procedure phù hợp với nền nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Mái dốc có nhiều lớp</label>
+<label><input type="radio" name="q6" value="b"> Nền có sẵn công trình nặng trên mặt</label>
+<label><input type="radio" name="q6" value="c"> Mặt đất nghiêng đều</label>
+<label><input type="radio" name="q6" value="d"> Mặt đất và các lớp nằm ngang</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phương pháp chỉ dùng trọng lượng cột đất thẳng đứng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="144" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đất đồng nhất $\gamma_{unsat} = 18$, $\gamma_{sat} = 20$ kN/m³, mực nước −3 m. Tính $\sigma'_v$ tại $z = 12$ m (kN/m²).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\cdot18 + 9\cdot20 - 90 = 144$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Kết quả σ′v trong mô hình lớn hơn tính tay đúng bằng γw nhân chiều sâu dưới mực nước. Nguyên nhân hợp lý nhất là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Lưới phần tử quá thô ở vùng gần đáy mô hình</label>
+<label><input type="radio" name="q8" value="b"> Nhập nhầm γunsat và γsat cho nhau</label>
+<label><input type="radio" name="q8" value="c"> Hệ số K0 của lớp đất quá lớn</label>
+<label><input type="radio" name="q8" value="d"> Đang đọc ứng suất tổng thay vì hữu hiệu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chênh lệch đúng bằng u.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ứng suất tổng trừ áp lực nước bằng ứng suất hữu hiệu; sức chống cắt và độ cứng của đất phụ thuộc ứng suất hữu hiệu.</li><li>Trên mực nước dùng γunsat, dưới mực nước dùng γsat; PLAXIS tự chọn theo mực nước bạn vẽ.</li><li>PLAXIS quy ước nén âm.</li><li>Hạ mực nước ngầm làm tăng ứng suất hữu hiệu và gây lún.</li><li>Luôn kiểm tra ứng suất ban đầu bằng tay trước khi khai báo giai đoạn đào.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân tích cố kết · PLAXIS 2D cho hố đào sâu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/pk.js"></script>
+<script defer src="../assets/widgets/ch10_co_ket_giai_doan.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch10_co_ket_thoi_gian.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Tính toán theo giai đoạn · Bài 3</div>
+<h1>Bài 3. Phân tích cố kết <span class="en">(Consolidation analysis)</span></h1>
+<p class="lead">Đào đất sét làm áp lực nước lỗ rỗng đổi ngay, rồi nước từ từ thoát đi. Giai đoạn Plastic không có thời gian; giai đoạn Consolidation cho nước đúng khoảng thời gian bạn ghi. Câu hỏi là: khi nào cần cái nào?</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt ba cách coi đất sét trong một giai đoạn: không thoát nước, cố kết có thời gian, thoát nước hoàn toàn.</li><li>Tính c_v, T_v và độ cố kết trung bình U từ k, E_oed, chiều dài thoát nước.</li><li>Chọn kiểu tính cho một giai đoạn theo T_v.</li><li>Khai báo giai đoạn Consolidation với khoảng thời gian (time interval).</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Lớp sét nửa cứng của đồ án 1 dày 18 m, hệ số thấm $k = 0,0000864$ m/ngày. Một giai đoạn đào kéo dài 30 ngày. Có thể coi lớp sét ấy hoàn toàn không thoát nước trong 30 ngày không? Có thể coi nó đã thoát nước hết không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Ba cách xử lý đất sét trong một giai đoạn</h3>
+<p>Khi đào, ứng suất trong đất sét thay đổi. Hạt đất và nước chia nhau phần thay đổi ấy:</p>
+<table>
+<tr><th>Cách xử lý</th><th>Áp lực nước dư</th><th>Dùng khi</th></tr>
+<tr><td>Plastic, <b>Undrained (A)</b></td><td>Sinh ra ngay, chưa tiêu tán</td><td>Giai đoạn rất ngắn so với thời gian cố kết (T_v nhỏ)</td></tr>
+<tr><td><b>Consolidation</b>, có time interval</td><td>Sinh ra rồi tiêu tán đúng khoảng thời gian cho trước</td><td>Thời gian giai đoạn cùng bậc với thời gian cố kết</td></tr>
+<tr><td>Plastic, <b>Drained</b></td><td>Không có (coi như đã tiêu tán hết)</td><td>Giai đoạn rất dài, hoặc lâu dài sau thi công (T_v lớn)</td></tr>
+</table>
+<p>Bản chất là một cuộc đua giữa thời gian thi công và thời gian nước thoát ra khỏi lỗ rỗng. Đất sét thấm kém nên nước thoát chậm: cùng một giai đoạn đào, đất cát gần như luôn drained, đất sét có thể ở bất kỳ trạng thái nào.</p>
+<h3>2.2. Bài toán cố kết một chiều</h3>
+<p>Nước thoát theo phương đứng qua mặt thoát nước. Tốc độ phụ thuộc hệ số cố kết $c_v$ và đường thoát nước dài nhất $H_{dr}$ (bằng cả bề dày nếu thoát một mặt, nửa bề dày nếu thoát hai mặt).</p>
+<div class="box dinh-ly">
+<div class="box-title">Cố kết Terzaghi</div>
+$$c_v = \dfrac{k\,E_{oed}}{\gamma_w},\qquad T_v = \dfrac{c_v\,t}{H_{dr}^{2}},\qquad U = U(T_v)$$
+<p>$U$ là độ cố kết trung bình (0 đến 1): phần áp lực nước dư đã tiêu tán. Với $U$ dưới 0,6 có thể dùng $T_v = \dfrac{\pi}{4}U^2$; $U = 90\,\%$ ứng với $T_v = 0{,}848$. Mô đun $E_{oed}$ lấy từ độ cứng của đất (Chương 5, 6), $\gamma_w = 10$ kN/m³.</p>
+</div>
+<div data-anim="ch10_co_ket_thoi_gian" data-title="Áp lực nước dư tiêu tán theo thời gian"></div>
+<p>Từ $T_v$ suy ra cách chọn: $T_v$ nhỏ hơn khoảng 0,05 ($U$ dưới 25 %) thì Undrained (A) là xấp xỉ chấp nhận được; $T_v$ lớn hơn khoảng 1 ($U$ trên 93 %) thì coi như drained; khoảng giữa phải dùng Consolidation. Đây là quy ước thực hành của sách, không phải tiêu chuẩn.</p>
+<h3>2.3. Khai báo giai đoạn Consolidation</h3>
+<p>Giai đoạn Consolidation nhận thay đổi hình học như Plastic (đào, chống…) nhưng áp dụng chúng dần trong khoảng thời gian cho trước, và giải cả dòng thấm lẫn biến dạng. Đất sét phải có hệ số thấm đúng (Chương 8): sét với $k$ lớn gấp trăm lần thực tế sẽ "cố kết" nhanh một cách giả tạo.</p>
+<p class="muted"><b>Calculations › Parameters (8.6)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Calculation type</td><td>Consolidation</td></tr>
+<tr><td>Loading input</td><td>Staged construction</td></tr>
+<tr><td>Time interval</td><td>30 (ngày)</td></tr>
+<tr><td>Hoặc Loading input</td><td>Minimum pore pressure: chạy đến khi áp lực nước dư còn nhỏ hơn 1 kN/m²</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Giai đoạn có thời gian</div>
+<ol><li>Chọn giai đoạn đào, đặt <b>Calculation type</b> là Consolidation.</li><li>Nhập <b>Time interval</b> bằng thời gian thi công thật của giai đoạn, tính bằng ngày.</li><li>Bấm <b>Define</b>, khai báo thay đổi như giai đoạn Plastic (tắt cụm đất, bật chống…).</li><li>Sau khi tính, so áp lực nước dư ở giữa lớp sét với giá trị tính tay $(1-U)u_0$.</li></ol>
+</div>
+
+<h2>3. Khám phá: thời gian của giai đoạn và độ cố kết</h2>
+<div data-widget="ch10_co_ket_giai_doan"  data-title="Độ cố kết theo thời gian của một giai đoạn" data-try="trạng thái đầu là lớp sét nửa cứng của đồ án 1 (dày 18 m, thoát một mặt) với giai đoạn 30 ngày. Tăng thời gian tới t90, rồi đổi sang thoát hai mặt: t90 giảm mấy lần?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Giải câu hỏi Khởi động</div>
+<p>Lớp sét nửa cứng: $E = 45\,000$ kN/m², $\nu = 0{,}3$, $k = 0,0000864$ m/ngày, dày 18 m, thoát nước một mặt (mặt trên). Tính $c_v$, $T_v$, $U$ sau 30 ngày.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E_{oed} = \dfrac{E(1-\nu)}{(1+\nu)(1-2\nu)} = \dfrac{45000\cdot0{,}7}{1{,}3\cdot0{,}4} = 60\,577$ kN/m². $c_v = \dfrac{k E_{oed}}{\gamma_w} = 0{,}523$ m²/ngày.</p><p>$T_v = \dfrac{c_v t}{H_{dr}^2} = \dfrac{0{,}523\cdot30}{18^2} = 0{,}0485$. $U = \sqrt{4T_v/\pi} = 0{,}248$, tức 24,8 % áp lực dư đã tiêu tán.</p><p>Vậy sau 30 ngày lớp sét mới thoát được khoảng một phần tư: không thể coi là drained, cũng không hẳn undrained ($T_v = 0{,}048$ sát ngưỡng 0,05 (U gần 25 %)). Với bài này nên dùng Consolidation.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thời gian để cố kết 90 %</div>
+<p>Cùng lớp sét ở Ví dụ 1. Tính thời gian để $U = 90\%$ nếu thoát một mặt, và nếu đáy lớp có thêm lớp cát (thoát hai mặt).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Một mặt, $H_{dr} = 18$ m: $t_{90} = \dfrac{0{,}848\cdot18^2}{0{,}523} = 525$ ngày, khoảng 1,4 năm.</p><p>Hai mặt, $H_{dr} = 9$ m: $t_{90} = \dfrac{0{,}848\cdot9^2}{0{,}523} = 131$ ngày. Đường thoát nước giảm một nửa thì thời gian giảm bốn lần, vì $t \sim H_{dr}^2$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khi nào dùng drained?</div>
+<p>Lớp sét dẻo mềm của đồ án 1: $E = 6000$ kN/m², $\nu = 0{,}35$, $k = 0,000864$ m/ngày, dày 4,5 m, nằm giữa lớp san lấp và lớp cát (thoát hai mặt). Giai đoạn kéo dài 10 ngày: chọn kiểu tính nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E_{oed} = 9\,630$ kN/m², $c_v = 0{,}832$ m²/ngày, $H_{dr} = 2{,}25$ m.</p><p>$T_v = \dfrac{0{,}832\cdot10}{2{,}25^2} = 1{,}64$, $U = 0{,}986$: gần như cố kết xong. Giai đoạn 10 ngày không thể xem lớp sét này là undrained: Undrained (A) sẽ cho áp lực nước dư không có thật. Cách hợp lý là Drained, hoặc Consolidation nếu muốn theo dõi áp lực nước.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chờ bao lâu để hết một nửa áp lực dư?</div>
+<p>Với lớp sét nửa cứng thoát một mặt, cần Time interval bao nhiêu ngày để $U = 50\%$?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$T_v = \dfrac{\pi}{4}U^2 = \dfrac{\pi}{4}\cdot0{,}5^2 = 0{,}1963$. $t = \dfrac{T_v H_{dr}^2}{c_v} = \dfrac{0{,}1963\cdot18^2}{0{,}523} = 122$ ngày, hơn bốn tháng. Một giai đoạn đào vài ngày thì áp lực dư vẫn gần như nguyên.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hệ số thấm sai một bậc thì thời gian cố kết sai một bậc. Kiểm tra $k$ của sét trước khi chạy Consolidation (xem lại bảng địa chất ở Chương 8).</li><li>Thời gian cố kết tỉ lệ với bình phương đường thoát nước. Một lớp cát mỏng xen trong sét có thể rút ngắn thời gian rất nhiều: phải có trong mô hình nếu có trong hố khoan.</li><li>Giai đoạn Consolidation dài thì chuyển vị tiếp tục tăng dù không đào thêm: đừng quên cộng thời gian chờ vào tiến độ.</li><li>Công thức Terzaghi là một chiều với tải trải rộng; hố đào có thấm hai chiều quanh tường nên chỉ dùng để chọn kiểu tính và kiểm tra bậc độ lớn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Giai đoạn nào cho phép áp lực nước dư tiêu tán theo thời gian?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Plastic với đất Undrained (A)</label>
+<label><input type="radio" name="q1" value="b"> Plastic với đất Non-porous</label>
+<label><input type="radio" name="q1" value="c"> Consolidation với time interval</label>
+<label><input type="radio" name="q1" value="d"> Phi-c reduction với ΣMsf tăng dần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ giai đoạn Consolidation có thời gian và dòng thấm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đại lượng nào quyết định tốc độ cố kết của lớp sét, ngoài đường thoát nước?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Hệ số cố kết c_v = k·E_oed/γw</label>
+<label><input type="radio" name="q2" value="b"> Góc ma sát trong φ′ của lớp sét</label>
+<label><input type="radio" name="q2" value="c"> Lực dính c′ của lớp sét đang nén</label>
+<label><input type="radio" name="q2" value="d"> Góc giãn nở ψ của lớp sét nén</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>c_v kết hợp độ thấm và độ cứng nén.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Lớp sét dày H thoát nước cả hai mặt có đường thoát nước H_dr bằng bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> H</label>
+<label><input type="radio" name="q3" value="b"> H/2</label>
+<label><input type="radio" name="q3" value="c"> 2H</label>
+<label><input type="radio" name="q3" value="d"> H/4</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nước đi từ giữa lớp ra hai phía.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.16" data-tol="0.003">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Sét có $k = 2\cdot10^{-4}$ m/ngày, $E_{oed} = 8000$ kN/m². Tính $c_v$ (m²/ngày).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$c_v = kE_{oed}/\gamma_w = 2\cdot10^{-4}\cdot8000/10 = 0{,}160$ m²/ngày.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đường thoát nước giảm còn một nửa, các điều kiện khác giữ nguyên. Thời gian cố kết thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Giảm còn một nửa</label>
+<label><input type="radio" name="q5" value="b"> Giảm còn một phần tám</label>
+<label><input type="radio" name="q5" value="c"> Giảm còn một phần tư</label>
+<label><input type="radio" name="q5" value="d"> Không đổi vì c_v không đổi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>T_v tỉ lệ t/H_dr².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.32" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Lớp sét có $c_v = 0{,}4$ m²/ngày, thoát hai mặt, dày 10 m. Tính $T_v$ sau 20 ngày.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$H_{dr} = 5$ m; $T_v = 0{,}4\cdot20/5^2 = 0{,}32$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="56.4" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lớp sét thoát một mặt, $c_v = 0{,}5$ m²/ngày, dày 6 m. Sau 18 ngày, độ cố kết trung bình $U$ là bao nhiêu phần trăm? (dùng $U = \sqrt{4T_v/\pi}$)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$T_v = 0{,}5\cdot18/6^2 = 0{,}25$; $U = \sqrt{4\cdot0{,}25/\pi} = 0{,}564$, tức 56,4 %.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Giai đoạn đào 2 ngày trong lớp sét có t90 khoảng 500 ngày. Cách xử lý hợp lý nhất cho lớp sét ấy là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Plastic, Drained vì giai đoạn đã kết thúc</label>
+<label><input type="radio" name="q8" value="b"> Plastic, Undrained (A) vì T_v rất nhỏ</label>
+<label><input type="radio" name="q8" value="c"> Consolidation với time interval 500 ngày</label>
+<label><input type="radio" name="q8" value="d"> Phi-c reduction để tính áp lực nước</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai ngày so với 500 ngày: nước chưa kịp đi đâu.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đất sét có ba cách xử lý tùy T_v: Undrained (A) khi giai đoạn rất ngắn, Consolidation khi thời gian cùng bậc, Drained khi rất dài.</li><li>c_v = k·E_oed/γw; T_v = c_v·t/H_dr²; U tra từ T_v, với U = 90 % tại T_v = 0,848.</li><li>Thời gian cố kết tỉ lệ với bình phương đường thoát nước và nghịch với độ thấm.</li><li>Giai đoạn Consolidation cần time interval đúng với tiến độ thi công và hệ số thấm đáng tin.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
