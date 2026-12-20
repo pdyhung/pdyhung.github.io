@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính toán nhà cao tầng · Kết cấu thép công trình</title>
+<meta name="claude:search" content="Tính toán nhà cao tầng · Kết cấu thép công trình. Sách giáo khoa tương tác Kết cấu thép công trình dân dụng và công nghiệp bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Thiết kế nhà công nghiệp, nhà nhịp lớn, nhà cao tầng, bể chứa, tháp trụ và kết cấu thép ứng suất trước.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/khung.js"></script>
+<script defer src="../assets/widgets/ch03__lib.js"></script>
+<script defer src="../assets/widgets/ch03_khung_giang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Nhà cao tầng · Bài 4</div>
+<h1>Bài 4. Tính toán nhà cao tầng <span class="en">(Analysis of tall steel buildings)</span></h1>
+<p class="lead">Có tải trọng và hệ chịu lực, bước tiếp theo là tìm nội lực và chuyển vị. Ngày nay mọi nhà cao tầng đều được tính bằng mô hình không gian trên máy tính, nhưng người kỹ sư vẫn cần các phương pháp gần đúng để chọn tiết diện sơ bộ và để biết kết quả máy tính có hợp lý không. Bài này nêu các giả thiết của mô hình tính, trình tự tính chính xác, cách phân tải ngang cho các khung, phương pháp cổng, phương pháp công xôn, kiểm tra chuyển vị và hiệu ứng P–Δ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu được các giả thiết cơ bản của mô hình tính nhà cao tầng, đặc biệt là giả thiết sàn cứng tuyệt đối, và trình tự tính bằng mô hình không gian.</li><li>Dùng được phương pháp cổng, phương pháp công xôn để ước lượng nội lực khung chịu gió; phân được tải ngang cho các khung, giằng song song theo độ cứng.</li><li>Kiểm tra được chuyển vị đỉnh, chuyển vị lệch tầng theo giới hạn minh họa và đánh giá được hiệu ứng P–Δ bằng hệ số độ nhạy θ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một kỹ sư trẻ chạy xong mô hình khung 15 tầng trên phần mềm và báo cáo: mômen chân cột giữa do gió là 12 kN·m. Kỹ sư chủ trì nhìn qua và nói ngay: "Sai. Lực cắt tầng 1 khoảng 400 kN, tầng cao 3,6 m, có năm cột; cột giữa phải gánh cỡ 100 kN, mômen chân cột phải cỡ 150–200 kN·m." Hóa ra khi khai báo, chân cột bị đặt là khớp và dầm được giải phóng mômen ở cả hai đầu.</p>
+<p>Không phải ai cũng nhẩm được như vậy. Nhưng chỉ cần nắm vài giả thiết và hai phương pháp gần đúng trong bài này, bạn sẽ có cùng "con mắt kiểm tra".</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Mô hình và giả thiết tính toán</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Các giả thiết cơ bản của mô hình nhà cao tầng</div>
+<ol><li><b>Sàn cứng tuyệt đối trong mặt phẳng</b> <span class="en">(rigid diaphragm)</span>: mỗi sàn chỉ có ba bậc tự do (hai chuyển vị ngang và một góc xoay quanh trục đứng); mọi cột, khung, giằng ở cùng cao trình bị sàn buộc đi theo. Sàn liên hợp tôn – bê tông liên kết tốt với dầm thép thường thỏa mãn giả thiết này.</li><li><b>Cấu kiện là thanh</b>: cột, dầm, giằng mô hình bằng phần tử thanh đi qua trục; liên kết khai báo đúng thực tế (khớp hoặc cứng); chân cột ngàm hoặc khớp theo cấu tạo chân cột.</li><li><b>Vật liệu đàn hồi tuyến tính</b> dưới tải sử dụng và tải tính toán thông thường; nội lực của các trường hợp tải được cộng tác dụng rồi tổ hợp.</li><li><b>Tải trọng</b> đứng đặt lên dầm hoặc nút; tải ngang (gió, động đất) đặt ở cao trình sàn, tại tâm áp lực (gió) hoặc tâm khối lượng (động đất).</li><li>Với nhà mềm, kể <b>hiệu ứng bậc hai P–Δ</b>.</li></ol>
+</div>
+<p><b>Tính chính xác</b> nghĩa là dựng <b>mô hình không gian</b> <span class="en">(3D model)</span> cả công trình bằng phần mềm phân tích kết cấu theo trình tự:</p>
+<ol><li>Chọn hệ chịu lực và tiết diện sơ bộ (bằng các phương pháp gần đúng dưới đây).</li><li>Dựng mô hình: lưới trục, cột, dầm, giằng, liên kết, gối, sàn cứng; khai báo khối lượng.</li><li>Khai báo các trường hợp tải: tĩnh tải, hoạt tải (có thể theo nhiều sơ đồ chất tải), gió theo các phương, động đất (lực ngang tương đương hoặc phổ phản ứng sau khi phân tích dao động riêng).</li><li>Phân tích, tổ hợp nội lực, kiểm tra bền và ổn định từng cấu kiện, kiểm tra chuyển vị, lệch tầng, chu kỳ dao động.</li><li>Điều chỉnh tiết diện, chạy lại đến khi đạt; cuối cùng thiết kế liên kết.</li></ol>
+<h3>2.2. Phân tải ngang cho các hệ song song</h3>
+<p>Khi tải ngang đi qua tâm cứng (không xoắn), sàn tịnh tiến một đoạn $\Delta$ như nhau cho mọi hệ, nên mỗi hệ nhận lực tỉ lệ độ cứng của nó. Nếu có xoắn, cộng thêm phần do $M_t$ như ở bài trước.</p>
+<p>$$F_i = V\,\frac{K_i}{\sum_j K_j}, \qquad \Delta = \frac{V}{\sum_j K_j}.$$</p>
+<p>Với nhà khung – giằng, một khung và một khoang giằng không có tỷ lệ độ cứng cố định: khung biến dạng kiểu cắt, giằng kiểu uốn, nên tỷ lệ chia lực thay đổi theo chiều cao. Khi đó phải giải chung hai hệ (phần Khám phá).</p>
+<h3>2.3. Phương pháp cổng và phương pháp công xôn</h3>
+<p>Khi khung chịu tải ngang, cột và dầm uốn hình chữ S với <b>điểm uốn</b> <span class="en">(inflection point)</span> gần giữa thanh. Đặt khớp giả định tại đó thì khung nhiều tầng thành tĩnh định, chỉ cần thêm một giả thiết về cách chia lực cắt (phương pháp cổng) hoặc chia lực dọc (phương pháp công xôn) giữa các cột.</p>
+<div class="box dinh-ly">
+<div class="box-title">Phương pháp cổng (khung thấp, nhiều nhịp)</div>
+<p>Khớp ở giữa chiều cao cột và giữa nhịp dầm; khung $n$ nhịp, lực cắt tầng $V$: $$V_{\text{biên}} = \frac{V}{2n}, \qquad V_{\text{giữa}} = \frac{V}{n}, \qquad M_{\text{cột}} = V_c\,\frac{h}{2}.$$ Mômen dầm lấy từ cân bằng nút, lực cắt dầm $V_d = 2M_d/L$, lực dọc cột bằng tổng lực cắt dầm truyền xuống.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Phương pháp công xôn (khung cao, mảnh)</div>
+<p>Khung làm việc như một công xôn: lực dọc cột tỉ lệ với diện tích $A_i$ và khoảng cách $d_i$ tới trọng tâm các cột. Tại mặt cắt qua điểm uốn của tầng (giữa chiều cao tầng), mômen lật $M$ của các lực phía trên gây ra: $$N_i = \frac{M\,A_i\,d_i}{\sum_j A_j\,d_j^2}.$$ Từ $N_i$ suy ra lực cắt dầm, mômen dầm, rồi lực cắt và mômen cột từ cân bằng nút.</p>
+</div>
+<h3>2.4. Kiểm tra chuyển vị và hiệu ứng P–Δ</h3>
+<p>Kiểm tra chuyển vị gồm <b>chuyển vị đỉnh</b> $\Delta$ so với chiều cao nhà $H$ và <b>chuyển vị lệch tầng</b> $\delta_i$ so với chiều cao tầng $h_i$. Trong sách dùng giới hạn minh họa $\Delta \le H/500$; giới hạn lệch tầng phụ thuộc loại vách ngăn, kính bao che và tải trọng (gió hay động đất), lấy theo tiêu chuẩn hiện hành.</p>
+<div class="box dinh-ly">
+<div class="box-title">Hệ số độ nhạy lệch tầng và khuếch đại P–Δ</div>
+<p>$$\theta = \frac{P\,\delta}{V\,h}, \qquad \text{hệ số khuếch đại} \approx \frac{1}{1 - \theta}.$$ $P$: tổng tải đứng từ tầng đang xét trở lên, $\delta$: lệch tầng, $V$: lực cắt tầng, $h$: chiều cao tầng. Khi $\theta$ nhỏ (minh họa $\theta \le 0{,}1$) có thể bỏ qua hiệu ứng bậc hai; khi lớn hơn thì nhân nội lực và chuyển vị do tải ngang với hệ số khuếch đại hoặc phân tích bậc hai; $\theta$ quá lớn nghĩa là tầng quá mềm, phải tăng độ cứng.</p>
+</div>
+<h2>3. Khám phá</h2>
+<div data-widget="khung" data-title="Khung ba tầng, hai nhịp chịu gió: kết quả chính xác để đối chiếu với phương pháp cổng" data-try="đọc lực cắt cột biên và cột giữa tầng 1, so với $V_1/4$ và $V_1/2$ của phương pháp cổng. Tăng $I_c$ cột: chuyển vị đỉnh giảm bao nhiêu? Chọn &quot;Hình dạng biến dạng&quot; để thấy điểm uốn." data-cfg="{&quot;params&quot;:[{&quot;k&quot;:&quot;Fs&quot;,&quot;label&quot;:&quot;Lực gió ở sàn tầng 2, 3: F&quot;,&quot;min&quot;:0,&quot;max&quot;:60,&quot;v&quot;:30,&quot;step&quot;:1,&quot;unit&quot;:&quot;kN&quot;},{&quot;k&quot;:&quot;Fm&quot;,&quot;label&quot;:&quot;Lực gió ở mái F_m&quot;,&quot;min&quot;:0,&quot;max&quot;:40,&quot;v&quot;:15,&quot;step&quot;:1,&quot;unit&quot;:&quot;kN&quot;},{&quot;k&quot;:&quot;Ic&quot;,&quot;label&quot;:&quot;Mômen quán tính cột I_c&quot;,&quot;min&quot;:8000,&quot;max&quot;:60000,&quot;v&quot;:25000,&quot;step&quot;:1000,&quot;unit&quot;:&quot;cm⁴&quot;}],&quot;nodes&quot;:[[0,0],[6,0],[12,0],[0,3.6],[6,3.6],[12,3.6],[0,7.2],[6,7.2],[12,7.2],[0,10.8],[6,10.8],[12,10.8]],&quot;members&quot;:[{&quot;i&quot;:0,&quot;j&quot;:3,&quot;EI&quot;:&quot;2.1*Ic&quot;,&quot;EA&quot;:3130000},{&quot;i&quot;:1,&quot;j&quot;:4,&quot;EI&quot;:&quot;2.1*Ic&quot;,&quot;EA&quot;:3130000},{&quot;i&quot;:2,&quot;j&quot;:5,&quot;EI&quot;:&quot;2.1*Ic&quot;,&quot;EA&quot;:3130000},{&quot;i&quot;:3,&quot;j&quot;:6,&quot;EI&quot;:&quot;2.1*Ic&quot;,&quot;EA&quot;:3130000},{&quot;i&quot;:4,&quot;j&quot;:7,&quot;EI&quot;:&quot;2.1*Ic&quot;,&quot;EA&quot;:3130000},{&quot;i&quot;:5,&quot;j&quot;:8,&quot;EI&quot;:&quot;2.1*Ic&quot;,&quot;EA&quot;:3130000},{&quot;i&quot;:6,&quot;j&quot;:9,&quot;EI&quot;:&quot;2.1*Ic&quot;,&quot;EA&quot;:3130000},{&quot;i&quot;:7,&quot;j&quot;:10,&quot;EI&quot;:&quot;2.1*Ic&quot;,&quot;EA&quot;:3130000},{&quot;i&quot;:8,&quot;j&quot;:11,&quot;EI&quot;:&quot;2.1*Ic&quot;,&quot;EA&quot;:3130000},{&quot;i&quot;:3,&quot;j&quot;:4,&quot;EI&quot;:48300,&quot;EA&quot;:2200000},{&quot;i&quot;:4,&quot;j&quot;:5,&quot;EI&quot;:48300,&quot;EA&quot;:2200000},{&quot;i&quot;:6,&quot;j&quot;:7,&quot;EI&quot;:48300,&quot;EA&quot;:2200000},{&quot;i&quot;:7,&quot;j&quot;:8,&quot;EI&quot;:48300,&quot;EA&quot;:2200000},{&quot;i&quot;:9,&quot;j&quot;:10,&quot;EI&quot;:48300,&quot;EA&quot;:2200000},{&quot;i&quot;:10,&quot;j&quot;:11,&quot;EI&quot;:48300,&quot;EA&quot;:2200000}],&quot;sup&quot;:[{&quot;n&quot;:0,&quot;type&quot;:&quot;fixed&quot;,&quot;dir&quot;:[0,-1]},{&quot;n&quot;:1,&quot;type&quot;:&quot;fixed&quot;,&quot;dir&quot;:[0,-1]},{&quot;n&quot;:2,&quot;type&quot;:&quot;fixed&quot;,&quot;dir&quot;:[0,-1]}],&quot;loads&quot;:[{&quot;t&quot;:&quot;P&quot;,&quot;n&quot;:3,&quot;Fx&quot;:&quot;Fs&quot;},{&quot;t&quot;:&quot;P&quot;,&quot;n&quot;:6,&quot;Fx&quot;:&quot;Fs&quot;},{&quot;t&quot;:&quot;P&quot;,&quot;n&quot;:9,&quot;Fx&quot;:&quot;Fm&quot;}],&quot;diagrams&quot;:[&quot;M&quot;,&quot;def&quot;,&quot;V&quot;,&quot;N&quot;],&quot;diag&quot;:&quot;M&quot;,&quot;reactions&quot;:false,&quot;values&quot;:false,&quot;out&quot;:[[&quot;Lực cắt tầng 1: V₁&quot;,&quot;2*Fs+Fm&quot;,&quot;kN&quot;,1],[&quot;V cột biên trái tầng 1 (cổng: V₁/4)&quot;,&quot;V(0,1.8)&quot;,&quot;kN&quot;,1],[&quot;V cột giữa tầng 1 (cổng: V₁/2)&quot;,&quot;V(1,1.8)&quot;,&quot;kN&quot;,1],[&quot;M chân cột giữa tầng 1&quot;,&quot;abs(M(1,0))&quot;,&quot;kN·m&quot;,1],[&quot;N cột biên trái tầng 1 (công xôn)&quot;,&quot;N(0,1.8)&quot;,&quot;kN&quot;,1],[&quot;Chuyển vị đỉnh Δ&quot;,&quot;D(9,&#x27;x&#x27;)&quot;,&quot;mm&quot;,2],[&quot;Tỷ số H/Δ&quot;,&quot;10800/D(9,&#x27;x&#x27;)&quot;,&quot;&quot;,0]]}"></div>
+<p>Với các cột cùng tiết diện, cột giữa chỉ nhận khoảng 29 kN chứ không phải 37,5 kN như phương pháp cổng giả thiết; còn tổng lực cắt ba cột luôn bằng $V_1 = 75$ kN. Mômen chân cột lớn hơn mômen đỉnh cột vì chân ngàm giữ chặt hơn.</p>
+<div data-widget="ch03_khung_giang" data-title="Khung – giằng: ai gánh lực cắt ở tầng nào?" data-try="ở 12 tầng, đọc tỷ lệ khung/giằng gánh ở tầng 1 và ở tầng trên cùng. Giảm số tầng xuống 4: tương tác thay đổi thế nào? Tăng $A_d$ lên 60 cm²: thanh cam ở các tầng trên có dài ra không?" data-cfg="{&quot;ns&quot;:12,&quot;F&quot;:20,&quot;Ic&quot;:25000,&quot;Ad&quot;:30}"></div>
+<p>Ở các tầng dưới, giằng gánh phần lớn lực cắt. Lên cao, giằng (biến dạng kiểu uốn) muốn lệch nhiều hơn khung (biến dạng kiểu cắt), nên khung giữ giằng lại: ở tầng trên cùng, giằng còn đẩy ngược chiều gió và khung gánh nhiều hơn cả lực cắt tầng. Đó là lý do không thể chia lực cho khung và giằng theo một tỷ lệ độ cứng cố định.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Phương pháp cổng cho khung ba tầng</div>
+<p>Khung hai nhịp 6 m, ba tầng cao 3,6 m, chân ngàm, lực gió 30 kN ở sàn tầng 2 và tầng 3, 15 kN ở mái (khung ở phần Khám phá). Dùng phương pháp cổng tìm lực cắt và mômen cột tầng 1, mômen dầm ở nút biên trái của sàn tầng 2. So sánh với bộ giải.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lực cắt tầng: tầng 3: 15 kN; tầng 2: 45 kN; tầng 1: 75 kN.</p>
+<p>Tầng 1, $n = 2$: cột biên $75/4 = 18{,}75$ kN, cột giữa $75/2 = 37{,}5$ kN. Mômen cột: biên $18{,}75 \cdot 1{,}8 = 33{,}8$ kN·m, giữa $37{,}5 \cdot 1{,}8 = 67{,}5$ kN·m.</p>
+<p>Tầng 2: cột biên $45/4 = 11{,}25$ kN. Nút biên trái sàn tầng 2: $M_d = (18{,}75 \cdot 3{,}6 + 11{,}25 \cdot 3{,}6)/2 = 54$ kN·m.</p>
+<p>Bộ giải (cột $I_c = 25\,000$ cm⁴, dầm $I_b = 23\,000$ cm⁴): lực cắt cột tầng 1 là 23,2; 29,3; 22,5 kN; mômen chân cột giữa 63,1 kN·m, đỉnh cột giữa 42,2 kN·m; chuyển vị đỉnh 9,09 mm. Phương pháp cổng cho đúng tổng lực cắt, đúng bậc độ lớn mômen, nhưng đánh giá quá cao cột giữa khi các cột giống nhau.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Phương pháp công xôn: lực dọc cột biên</div>
+<p>Khung ở Ví dụ 1, ba cột cùng diện tích. Dùng phương pháp công xôn tìm lực dọc cột biên tầng 1. Kiểm tra chuyển vị đỉnh theo giới hạn $H/500$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mặt cắt qua giữa tầng 1 ($z = 1{,}8$ m). Mômen lật của các lực phía trên: $M = 15 \cdot (10{,}8 - 1{,}8) + 30 \cdot (7{,}2 - 1{,}8) + 30 \cdot (3{,}6 - 1{,}8) = 135 + 162 + 54 = 351$ kN·m.</p>
+<p>Trọng tâm các cột ở $x = 6$ m: $d = -6;\ 0;\ 6$ m; $\sum A d^2 = 72A$. Cột biên: $N = 351 \cdot 6A/72A = 29{,}25$ kN (cột đón gió kéo, cột khuất gió nén; cột giữa bằng 0).</p>
+<p>Bộ giải cho 26,0 kN, sai khác khoảng 12%. Chuyển vị đỉnh 9,09 mm so với $H/500 = 10\,800/500 = 21{,}6$ mm: đạt ($H/\Delta \approx 1190$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Có cần kể hiệu ứng P–Δ?</div>
+<p>Một tầng của nhà khung thép cao 3,6 m có tổng tải đứng từ tầng đó trở lên $P = 12\,000$ kN, lực cắt tầng do gió $V = 600$ kN. (a) Lệch tầng tính được $\delta = 9$ mm. (b) Nếu khung mềm hơn và $\delta = 20$ mm thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $\theta = \dfrac{12\,000 \cdot 0{,}009}{600 \cdot 3{,}6} = \dfrac{108}{2160} = 0{,}05 \le 0{,}1$: có thể bỏ qua hiệu ứng P–Δ (theo ngưỡng minh họa).</p>
+<p>(b) $\theta = \dfrac{12\,000 \cdot 0{,}020}{2160} = 0{,}111 > 0{,}1$: phải kể. Hệ số khuếch đại $1/(1 - 0{,}111) = 1{,}125$: nội lực và chuyển vị do gió tăng khoảng 12,5%. Lưu ý $P$ ở đây là tải đứng, không phụ thuộc vào gió: nhà càng nặng, càng mềm thì càng nhạy với P–Δ.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn kiểm tra kết quả phần mềm bằng con số nhẩm: tổng phản lực ngang bằng tổng tải ngang; lực cắt tầng bằng tổng lực phía trên; mômen chân cột cỡ $V_c \cdot (0{,}5\text{–}0{,}7)h$.</li><li>Phương pháp cổng hợp với khung thấp nhiều nhịp; phương pháp công xôn hợp với khung cao, hẹp. Cả hai đều bỏ qua biến dạng thực, chỉ dùng để chọn sơ bộ và kiểm tra.</li><li>Giả thiết sàn cứng không còn đúng với sàn có lỗ mở lớn, mặt bằng dài hẹp hoặc nhà có tầng chuyển; khi đó cần mô hình sàn có biến dạng.</li><li>Khi mô hình khung – giằng, đừng quên khai báo liên kết dầm – cột đúng loại: cùng một nhà, dầm khớp hay dầm cứng làm phân chia lực thay đổi hẳn.</li><li>Giới hạn $H/500$ và ngưỡng $\theta \le 0{,}1$ là giá trị minh họa; thiết kế thật theo TCVN 5575, TCVN 9386 và yêu cầu riêng của công trình.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Giả thiết sàn cứng tuyệt đối trong mặt phẳng nghĩa là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> sàn không võng dưới tải đứng</label>
+<label><input type="radio" name="q1" value="b"> mỗi sàn chỉ tịnh tiến và xoay như một tấm cứng, kéo mọi hệ chịu lực ở cùng cao trình đi theo</label>
+<label><input type="radio" name="q1" value="c"> sàn chịu toàn bộ tải ngang</label>
+<label><input type="radio" name="q1" value="d"> dầm sàn nối cứng với cột</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi sàn có ba bậc tự do trong mặt phẳng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phương pháp công xôn giả thiết lực dọc trong các cột của một tầng</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> bằng nhau</label>
+<label><input type="radio" name="q2" value="b"> tỉ lệ với lực cắt cột</label>
+<label><input type="radio" name="q2" value="c"> tỉ lệ với diện tích cột và khoảng cách từ cột tới trọng tâm các cột</label>
+<label><input type="radio" name="q2" value="d"> bằng không ở cột biên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khung làm việc như một công xôn chịu uốn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số độ nhạy lệch tầng $\theta = P\delta/(Vh)$ lớn nghĩa là</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> tầng nhạy với hiệu ứng P–Δ, phải kể hiệu ứng bậc hai hoặc tăng độ cứng</label>
+<label><input type="radio" name="q3" value="b"> tầng quá cứng</label>
+<label><input type="radio" name="q3" value="c"> tải gió quá nhỏ</label>
+<label><input type="radio" name="q3" value="d"> có thể bỏ qua tải đứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải đứng nhân với lệch tầng tạo mômen phụ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="300" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ba khung song song có độ cứng 20; 40; 60 kN/mm cùng chịu lực ngang 600 kN đi qua tâm cứng. Lực về khung cứng nhất (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$600 \cdot 60/120 = 300$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="45" data-tol="0.05">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khung ba nhịp, tầng cao 3 m, lực cắt tầng 90 kN. Theo phương pháp cổng, mômen ở chân một cột giữa (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$V_{\text{giữa}} = 90/3 = 30$ kN; $M = 30 \cdot 1{,}5 = 45$ kN·m (cột biên: $15 \cdot 1{,}5 = 22{,}5$ kN·m).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Nhà cao 12 m, chuyển vị đỉnh tính được 18 mm. Theo giới hạn minh họa $H/500$, chuyển vị cho phép (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12\,000/500 = 24$ mm $> 18$ mm: đạt.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="58.5" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khung ở Ví dụ 2 nhưng mọi lực gió tăng gấp đôi. Lực dọc cột biên tầng 1 theo phương pháp công xôn (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M = 2 \cdot 351 = 702$ kN·m; $N = 702 \cdot 6/72 = 58{,}5$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.125" data-tol="0.002">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Một tầng cao 4 m có $P = 20\,000$ kN, $V = 800$ kN, lệch tầng 20 mm. Hệ số độ nhạy $\theta$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\theta = 20\,000 \cdot 0{,}02/(800 \cdot 4) = 400/3200 = 0{,}125$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mô hình tính nhà cao tầng: sàn cứng tuyệt đối, cấu kiện thanh, liên kết đúng thực tế, vật liệu đàn hồi; tính chính xác bằng mô hình không gian và lặp chọn tiết diện.</li><li>Ước lượng nhanh: phân tải ngang theo độ cứng $F_i = VK_i/\sum K$; phương pháp cổng ($V/2n$, $V/n$, $M = V_c h/2$) cho khung thấp; phương pháp công xôn ($N_i = M A_i d_i/\sum A d^2$) cho khung cao.</li><li>Kiểm tra chuyển vị đỉnh, lệch tầng (minh họa $H/500$) và hiệu ứng P–Δ qua $\theta = P\delta/(Vh)$, khuếch đại $1/(1-\theta)$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
