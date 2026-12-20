@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gối cứng: 6 bậc tự do của nút · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch04_goi_cung.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Điều kiện biên · Bài 1</div>
+<h1>Bài 1. Gối cứng: 6 bậc tự do của nút <span class="en">(Rigid supports and the six degrees of freedom of a node)</span></h1>
+<p class="lead">Kết cấu chỉ có lời giải khi nó được nối với "mặt đất". Gối là cách bạn nói với phần mềm: nút này không được dịch chuyển hoặc xoay theo hướng nào. Bài này học cách đọc và gán sáu bậc tự do của nút cho gối khớp, gối lăn và ngàm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Liệt kê sáu bậc tự do của một nút và biết bậc nào còn hoạt động trong bài toán phẳng X-Z.</li><li>Gán gối khớp, gối di động và ngàm bằng lệnh Supports; đọc được mã 6 chữ số trong tệp MCT.</li><li>Đếm số phản lực để biết hệ tĩnh định, siêu tĩnh hay biến hình.</li><li>Giải thích vì sao cầu dầm giản đơn có một gối cố định và một gối di động.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một nhịp cầu giản đơn dài 33 m đặt trên hai mố. Bản vẽ ghi: một gối cố định, một gối di động. Sao không làm cả hai cố định cho chắc? Thử tính: nhiệt độ tăng 30 °C, dầm muốn dài ra $\Delta L = \alpha\,\Delta T\,L = 10^{-5}\cdot30\cdot33 = 9{,}9$ mm. Nếu hai đầu bị giữ chặt theo phương dọc, dầm bê tông có $A = 0{,}6$ m² sẽ bị nén một lực $N = EA\alpha\Delta T \approx 5400$ kN. Gối quyết định kết cấu được phép chuyển động thế nào, và vì thế quyết định nội lực.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Bậc tự do của nút</div>
+<p>Mỗi nút trong mô hình không gian có <b>sáu bậc tự do</b> <span class="en">(six degrees of freedom)</span>: ba chuyển vị thẳng $D_x, D_y, D_z$ (dọc theo các trục X, Y, Z) và ba góc xoay $R_x, R_y, R_z$ (quanh các trục đó). Đặt gối là <b>giữ</b> (đặt bằng 0) một số bậc trong sáu bậc này; bậc nào không bị giữ thì nút được tự do dịch chuyển hoặc xoay, và phần mềm sẽ tính chuyển vị đó.</p>
+</div>
+<p>Với bài toán phẳng, bạn chọn kiểu kết cấu ở <code class="menu">Model ▸ Structure Type</code> là <b>X-Z Plane</b>. Khi đó chỉ ba bậc còn ý nghĩa: $D_x$, $D_z$ và $R_y$ (xoay quanh trục Y vuông góc mặt phẳng); các bậc $D_y, R_x, R_z$ được MIDAS khóa tự động. Vì vậy trong tệp MCT của sách, gối khớp ghi <code>111100</code> hay <code>111000</code> đều cho cùng kết quả; sách ghi $D_y$ và $R_x$ cho đầy đủ.</p>
+<p>Ba kiểu gối cơ bản trong bài toán phẳng X-Z:</p>
+<table>
+<tr><th>Kiểu gối</th><th>Bậc bị giữ</th><th>Tick trong hộp thoại Supports</th><th>Mã 6 chữ số (Dx Dy Dz Rx Ry Rz)</th><th>Số phản lực</th></tr>
+<tr><td><b>Gối khớp cố định</b> <span class="en">(pin support)</span></td><td>Dx, Dz</td><td>Dx, Dy, Dz, Rx</td><td><code>111100</code></td><td>2 (Rx, Rz)</td></tr>
+<tr><td><b>Gối di động</b> <span class="en">(roller support)</span></td><td>Dz</td><td>Dy, Dz, Rx</td><td><code>011100</code></td><td>1 (Rz)</td></tr>
+<tr><td><b>Ngàm</b> <span class="en">(fixed support)</span></td><td>Dx, Dz, Ry</td><td>D-All, R-All</td><td><code>111111</code></td><td>3 (Rx, Rz, My)</td></tr>
+<tr><td>Tự do</td><td>không bậc nào</td><td>không tick gì</td><td><code>000000</code></td><td>0</td></tr>
+</table>
+<p>Mã 6 chữ số được đọc từ trái sang phải theo thứ tự $D_x, D_y, D_z, R_x, R_y, R_z$; chữ số 1 nghĩa là bậc đó bị giữ. Ví dụ <code>011100</code>: giữ $D_y, D_z, R_x$, thả $D_x$ và $R_y$ (gối lăn dọc trục X).</p>
+<div class="box dinh-ly">
+<div class="box-title">Đếm phản lực</div>
+<p>Dầm phẳng chịu tải trong mặt phẳng có ba phương trình cân bằng. Gọi $r$ là tổng số phản lực của các gối (không kể phản lực ngoài mặt phẳng). Bậc siêu tĩnh là $n = r - 3$. Nếu $n = 0$ và các gối bố trí hợp lý, hệ tĩnh định; $n > 0$ là siêu tĩnh; $n < 0$ hoặc bố trí sai (ví dụ ba phản lực đồng quy) là hệ biến hình, MIDAS sẽ báo lỗi hoặc cho chuyển vị rất lớn khi phân tích.</p>
+</div>
+<h3>2.1. Lệnh gán gối trong MIDAS/Civil</h3>
+<p>Gối cứng là điều kiện biên gán cho <b>nút</b>: chọn nút trước (bấm chọn hoặc nhập số hiệu), rồi mở <code class="menu">Model ▸ Boundaries ▸ Supports</code>. Các ô chính của hộp thoại:</p>
+<table>
+<tr><th>Ô</th><th>Ý nghĩa</th></tr>
+<tr><td>Boundary Group Name</td><td>Tên nhóm điều kiện biên (mặc định <b>Default</b>); dùng cho phân tích theo giai đoạn ở Bài 5</td></tr>
+<tr><td>Options: Add / Replace / Delete</td><td>Add: cộng thêm bậc bị giữ vào khai báo cũ; Replace: thay hẳn khai báo cũ bằng khai báo mới; Delete: xóa gối của nút đã chọn</td></tr>
+<tr><td>Support Type (Local Direction)</td><td>D-All (giữ mọi chuyển vị thẳng), Dx, Dy, Dz; R-All (giữ mọi góc xoay), Rx, Ry, Rz</td></tr>
+<tr><td>Node Local Axis</td><td>Hệ tọa độ địa phương của nút: dùng khi gối xiên so với trục X, Y, Z tổng thể (mố xiên, gối nghiêng); khai báo ở <code class="menu">Model ▸ Boundaries ▸ Node Local Axis</code> trước khi gán gối</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Gán gối khớp và gối di động cho dầm giản đơn</div>
+<ol><li>Đặt đơn vị kN, m; kiểu kết cấu X-Z Plane.</li><li>Chọn nút 1 (bấm vào nút hoặc gõ <b>1</b> ở ô Node Number).</li><li>Mở <code class="menu">Model ▸ Boundaries ▸ Supports</code>. Đặt Options = Add, tick Dx, Dy, Dz, Rx, bấm <b>Apply</b>: nút 1 thành gối khớp.</li><li>Chọn nút cuối dầm. Tick Dy, Dz, Rx (không tick Dx), bấm <b>Apply</b>: gối di động.</li><li>Muốn sửa kiểu gối đã gán, chọn lại nút, đặt Options = Replace và tick lại; muốn bỏ gối, chọn Delete.</li><li>Kiểm tra bằng hiển thị: bật biểu tượng gối ở thanh Display (mục Boundary) hoặc mở bảng gối trong thẻ Table của menu cây.</li></ol>
+</div>
+
+<h2>3. Khám phá: đổi gối, xem phản lực và biểu đồ M</h2>
+<div data-widget="ch04_goi_cung"  data-title="Chọn kiểu gối hai đầu của dầm một nhịp" data-try="đặt gối trái = Ngàm, gối phải = Gối di động rồi so với Khớp – Gối di động. Đọc mã DOF, phản lực và M. Sau đó thử Tự do ở một đầu và xem chuyện gì xảy ra khi thiếu liên kết."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đếm phản lực</div>
+<p>Cho dầm một nhịp với các cặp gối (trái – phải): Khớp – Lăn; Ngàm – Tự do; Ngàm – Lăn; Khớp – Khớp; Ngàm – Ngàm; Lăn – Lăn. Xác định bậc siêu tĩnh và nhận xét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số phản lực: khớp 2, lăn 1, ngàm 3, tự do 0. Bậc siêu tĩnh $n = r - 3$.</p>
+<table>
+<tr><th>Cặp gối</th><th>r</th><th>n = r − 3</th><th>Nhận xét</th></tr>
+<tr><td>Khớp – Lăn</td><td>3</td><td>0</td><td>Tĩnh định (dầm giản đơn)</td></tr>
+<tr><td>Ngàm – Tự do</td><td>3</td><td>0</td><td>Tĩnh định (công xôn)</td></tr>
+<tr><td>Ngàm – Lăn</td><td>4</td><td>1</td><td>Siêu tĩnh bậc 1</td></tr>
+<tr><td>Khớp – Khớp</td><td>4</td><td>1</td><td>Siêu tĩnh bậc 1 do phương dọc trục (với tải đứng, nội lực như dầm giản đơn)</td></tr>
+<tr><td>Ngàm – Ngàm</td><td>6</td><td>3</td><td>Siêu tĩnh bậc 3 (bậc 2 với tải thuần đứng)</td></tr>
+<tr><td>Lăn – Lăn</td><td>2</td><td>-1</td><td>Biến hình: không giữ được phương dọc trục</td></tr>
+</table>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dầm giản đơn: kiểm tra kết quả</div>
+<p>Dầm giản đơn nhịp 12 m, tải rải đều $q = 20$ kN/m, gối khớp ở nút 1, gối lăn ở nút 13. Tính trước phản lực và mô men giữa nhịp để đối chiếu với MIDAS.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$R = qL/2 = 20\cdot12/2 = 120$ kN mỗi gối; $M_{\max} = qL^2/8 = 20\cdot144/8 = 360$ kN·m. Bộ giải ma trận độ cứng trong sách cho đúng $120$ kN và $360$ kN·m. Tổng phản lực đứng $2\cdot120 = 240$ kN bằng tổng tải $qL = 240$ kN, đó là phép kiểm tra nhanh nhất sau mỗi lần chạy.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Ngàm và gối di động</div>
+<p>Dầm nhịp 8 m, $q = 10$ kN/m, ngàm ở đầu trái, gối lăn ở đầu phải. Tính phản lực, mô men tại ngàm và mô men dương lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dầm siêu tĩnh bậc 1. Lời giải kinh điển: $R_{\text{lăn}} = 3qL/8 = 30$ kN; $R_{\text{ngàm}} = 5qL/8 = 50$ kN; $M_{\text{ngàm}} = -qL^2/8 = -80$ kN·m (căng thớ trên); $M^+_{\max} = 9qL^2/128 = 45$ kN·m ở cách ngàm $5L/8 = 5$ m.</p>
+<p>Bộ giải MK.fem (cùng phương pháp ma trận độ cứng như MIDAS) cho cùng các số này. So với dầm giản đơn cùng nhịp ($M = 80$ kN·m ở giữa nhịp), ngàm làm mô men dương lớn nhất giảm gần một nửa nhưng sinh ra mô men âm 80 kN·m tại ngàm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nhiệt độ và gối cố định kép</div>
+<p>Nhịp dầm bê tông 33 m, $A = 0{,}6$ m², $E = 3\cdot10^7$ kN/m², $\alpha = 10^{-5}$ /°C. Nhiệt độ tăng 30 °C. So sánh hai cách đặt gối: khớp – lăn và khớp – khớp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khớp – lăn: gối lăn cho dầm dãn tự do $\Delta L = 9{,}9$ mm, không phát sinh lực dọc.</p>
+<p>Khớp – khớp: chuyển vị dọc bị chặn hoàn toàn, lực nén dọc $N = EA\alpha\Delta T = 3\cdot10^7\cdot0{,}6\cdot10^{-5}\cdot30 = 5400$ kN. Lực này truyền xuống mố, trụ và rất lớn so với tải ngang thông thường. Đó là lý do cầu dầm đặt <b>một</b> gối cố định và các gối còn lại di động theo phương dọc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Đọc tệp MCT của dầm hai nhịp</div>
+<p>Mở tệp MCT dưới đây và đọc khối *CONSTRAINT. Mỗi nút được gán loại gối nào? Đối chiếu phản lực mong đợi.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khối *CONSTRAINT có ba dòng: <code>1, 111100,</code> (nút 1: gối khớp), <code>6, 011100,</code> (nút 6, giữa hai nhịp: gối lăn) và <code>11, 011100,</code> (nút 11: gối lăn). Đây là dầm liên tục hai nhịp 15 m chịu $q = 20$ kN/m. Với dầm hai nhịp bằng nhau: $R_{\text{đầu}} = 3qL/8 = 112{,}5$ kN, $R_{\text{giữa}} = 10qL/8 = 375$ kN, $M_{\text{giữa}} = -qL^2/8 = -562{,}5$ kN·m. Chạy trong MIDAS rồi so với các số này (tổng phản lực $2\cdot112{,}5 + 375 = 600 = 20\cdot30$).</p>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm hai nhịp 15 + 15 m trên ba gối (Ví dụ 5)</div>
+<p><a href="../assets/mct/ch04_dam_2_nhip_3_goi.mct" download>⬇ Tải ch04_dam_2_nhip_3_goi.mct</a> (52 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 3.0000e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R40x100, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1, 0.4, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 3, 0, 0
+   3, 6, 0, 0
+   4, 9, 0, 0
+   5, 12, 0, 0
+   6, 15, 0, 0
+   7, 18, 0, 0
+   8, 21, 0, 0
+   9, 24, 0, 0
+   10, 27, 0, 0
+   11, 30, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   6, 011100, 
+   11, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   Q, D, Tai rai deu
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to10, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -20, 1, -20, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Thiếu gối hoặc gối bố trí sai là nguyên nhân hàng đầu của thông báo lỗi khi phân tích (ma trận độ cứng suy biến, hệ bất ổn định). Kiểm tra mô hình có đủ liên kết chống cả ba chuyển động cứng: hai tịnh tiến và một xoay.</li><li>Quên gối chống phương dọc (Dx) thì mô hình có thể "trôi" theo trục X; ngược lại, cố định Dx ở mọi gối làm phát sinh lực nhiệt, co ngót rất lớn.</li><li>Options = <b>Add</b> chỉ cộng thêm; nếu muốn đổi từ khớp sang lăn mà vẫn để Add, bậc Dx cũ vẫn còn bị giữ. Hãy dùng <b>Replace</b>.</li><li>Gối gán theo hệ tọa độ địa phương của nút; gối xiên phải gán Node Local Axis trước.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Một nút trong mô hình không gian có bao nhiêu bậc tự do?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 6</label>
+<label><input type="radio" name="q1" value="b"> 3</label>
+<label><input type="radio" name="q1" value="c"> 4</label>
+<label><input type="radio" name="q1" value="d"> 12</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ba chuyển vị thẳng Dx, Dy, Dz và ba góc xoay Rx, Ry, Rz.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mã gối <code>011100</code> trong khối *CONSTRAINT là loại gối nào (bài toán phẳng X-Z)?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Gối di động theo phương X</label>
+<label><input type="radio" name="q2" value="b"> Gối khớp cố định</label>
+<label><input type="radio" name="q2" value="c"> Ngàm</label>
+<label><input type="radio" name="q2" value="d"> Nút tự do</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dx = 0 (thả), Dz giữ, Ry thả: gối lăn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Gối khớp cố định trong bài toán phẳng có bao nhiêu phản lực?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 2 lực (ngang và đứng)</label>
+<label><input type="radio" name="q3" value="b"> 1 lực</label>
+<label><input type="radio" name="q3" value="c"> 3 (2 lực và 1 mô men)</label>
+<label><input type="radio" name="q3" value="d"> 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giữ Dx và Dz, cho phép xoay: hai thành phần lực.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.05">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm ngàm – gối lăn, nhịp 8 m, $q = 10$ kN/m. Phản lực tại gối lăn (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R = 3qL/8 = 3\cdot10\cdot8/8 = 30$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn đổi gối khớp đã gán thành gối lăn trên cùng nút, nên dùng tùy chọn nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Replace</label>
+<label><input type="radio" name="q5" value="b"> Add</label>
+<label><input type="radio" name="q5" value="c"> Delete rồi không làm gì thêm</label>
+<label><input type="radio" name="q5" value="d"> Không đổi được</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Replace thay khai báo cũ; Add chỉ cộng thêm nên Dx vẫn bị giữ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="162" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm giản đơn nhịp 9 m, $q = 16$ kN/m. Mô men giữa nhịp (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M = qL^2/8 = 16\cdot81/8 = 162$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm hai đầu đều là gối khớp cố định (khớp – khớp), nhiệt độ tăng. Điều gì xảy ra?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Phát sinh lực nén dọc trong dầm</label>
+<label><input type="radio" name="q7" value="b"> Dầm dãn tự do</label>
+<label><input type="radio" name="q7" value="c"> Dầm bị cong xuống</label>
+<label><input type="radio" name="q7" value="d"> Không có gì</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chuyển vị dọc bị chặn nên nhiệt độ tăng gây lực nén N = EAαΔT.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3000" data-tol="1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm có $E = 3\cdot10^7$ kN/m², $A = 0{,}5$ m², $\alpha = 10^{-5}$, hai đầu đều cố định theo phương dọc, nhiệt độ tăng 20 °C. Lực nén dọc (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$N = EA\alpha\Delta T = 3\cdot10^7\cdot0{,}5\cdot10^{-5}\cdot20 = 3000$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Nút có sáu bậc tự do Dx, Dy, Dz, Rx, Ry, Rz; gối là việc giữ một số bậc đó. Bài toán phẳng X-Z chỉ dùng Dx, Dz, Ry.</li><li>Gối khớp 111100 (2 phản lực), gối di động 011100 (1 phản lực), ngàm 111111 (3 phản lực); lệnh Model ▸ Boundaries ▸ Supports, chọn Add / Replace / Delete.</li><li>Bậc siêu tĩnh của dầm phẳng là r − 3; thiếu liên kết thì hệ biến hình và phân tích báo lỗi.</li><li>Chỉ nên cố định phương dọc ở một gối của kết cấu nhịp, để nhiệt độ và co ngót không sinh lực lớn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

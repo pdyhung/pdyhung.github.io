@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đọc nội lực dầm chủ và so với hệ số phân bố · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch08_noi_luc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Cầu dầm giản đơn BTCT · Bài 5</div>
+<h1>Bài 5. Đọc nội lực dầm chủ và so với hệ số phân bố <span class="en">(Reading girder internal forces and checking against the distribution factor)</span></h1>
+<p class="lead">Chạy xong phân tích, MIDAS đưa ra hàng chục biểu đồ. Bài này dạy đọc đúng biểu đồ mô men, lực cắt của dầm chủ, tự tính lại bằng đường ảnh hưởng và cho thấy tổ hợp nào bất lợi nhất, rồi đối chiếu hệ số phân bố ngang g.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nắm hoạt tải HL93: xe tải thiết kế, xe hai trục, tải trọng làn và tải người đi bộ.</li><li>Dùng đường ảnh hưởng để đặt xe bất lợi và tính tay mô men, lực cắt; so với biểu đồ của MIDAS.</li><li>Lập tổ hợp TH1, TH2 và chọn tổ hợp bất lợi nhất.</li><li>Đối chiếu hệ số phân bố ngang g giữa mô hình phẳng và lưới dầm.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>MIDAS báo mô men giữa nhịp của tổ hợp TH1 là 12051{,}7 kN·m. Con số đó đến từ đâu? Nó chứa $1{,}25\cdot3480$ kN·m của DC, hoạt tải xe nhân $g$, và còn gì nữa? Bài này tự tính lại từng thành phần để mỗi lần đọc biểu đồ bạn biết nó đúng hay sai.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<table>
+<tr><th>Hoạt tải</th><th>Cấu tạo (một làn)</th><th>Ghi chú</th></tr>
+<tr><td>Xe tải thiết kế (HL93K)</td><td>35 kN; 145 kN cách 4,3 m; 145 kN cách 4,3 đến 9 m</td><td>Khoảng cách hai trục sau chọn bất lợi</td></tr>
+<tr><td>Xe hai trục (HL93M)</td><td>110 kN + 110 kN, cách nhau 1,2 m</td><td></td></tr>
+<tr><td>Tải trọng làn</td><td>9,3 kN/m rải đều trên chiều dài bất lợi</td><td>Không nhân xung kích</td></tr>
+<tr><td>Người đi bộ</td><td>3 kN/m² × 1,5 m = 4,5 kN/m (một lề)</td><td>Hệ số xung kích 1,0</td></tr>
+</table>
+<p>HL93K = xe tải + tải làn; HL93M = xe hai trục + tải làn. Mỗi tổ hợp tính ra hiệu ứng một làn rồi nhân hệ số $g$ của dầm chủ.</p>
+<div class="box dinh-ly">
+<div class="box-title">Đường ảnh hưởng của dầm giản đơn</div>
+<p>Mô men tại mặt cắt cách đầu trái $a$: $\eta_M(x) = \dfrac{x(L-a)}{L}$ khi $x \le a$, $\eta_M(x) = \dfrac{a(L-x)}{L}$ khi $x \ge a$ (tam giác, đỉnh $\dfrac{a(L-a)}{L}$ dưới mặt cắt). Lực cắt tại gối trái: $\eta_V(x) = \dfrac{L-x}{L}$. Hiệu ứng lớn nhất của tải tập trung: $S = \sum P_i\,\eta(x_i)$; của tải rải: $S = w\cdot(\text{diện tích đường ảnh hưởng})$.</p>
+<p>Vì tổng $\sum P\eta$ là hàm tuyến tính từng đoạn của vị trí xe, giá trị lớn nhất xảy ra khi <b>một trục nào đó nằm đúng dưới đỉnh đường ảnh hưởng</b> (hoặc ở đầu dầm). Chỉ cần thử các vị trí ấy.</p>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đọc nội lực dầm chủ</div>
+<ol><li>Khai báo xe: <code class="menu">Load ▸ Moving Load Analysis Data ▸ Vehicles</code> → chọn tiêu chuẩn (Standard) và xe HL-93 tương ứng (xe tải HL-93TRK, xe hai trục HL-93TDM, tải làn). Tên tiêu chuẩn và xe có thể khác giữa các bản.</li><li>Khai báo làn, nhóm hoạt tải di động (Chương 7), rồi chạy <code class="menu">Analysis ▸ Perform Analysis</code>.</li><li>Đọc kết quả hoạt tải: <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code>, chọn trường hợp hoạt tải (ô Load Cases/Combinations), thành phần <b>My</b> (mô men) và <b>Fz</b> (lực cắt), kiểu hiển thị Max hoặc Min.</li><li>Lập tổ hợp: <code class="menu">Results ▸ Load Combinations</code> → Add, nhập hệ số $1{,}25;\ 1{,}5;\ 1{,}75;\ 1{,}75$ theo TH1 hoặc TH2. Biểu đồ của tổ hợp xem như một trường hợp tải.</li></ol>
+</div>
+<p class="muted">MIDAS vẽ biểu đồ mô men về phía thớ chịu kéo. Với dầm giản đơn chịu tải xuống, đường cong nằm phía dưới trục dầm. Dấu của $M$ và $V$ trong bảng phụ thuộc hệ trục địa phương của phần tử; luôn đối chiếu với tính tay trước khi tin dấu.</p>
+
+<h2>3. Khám phá: tổng hợp nội lực theo mặt cắt</h2>
+<div data-widget="ch08_noi_luc"  data-title="Mô men và lực cắt của TH1, TH2 (Bài tập 4)" data-try="kéo thanh mặt cắt x đến 8,1 (một phần tư nhịp) và so M TH1 với giá trị Ví dụ 3. Đổi g (HL93K) từ 0,781 xuống 0,6: tổ hợp bất lợi có đổi không? Đổi nhịp L = 20 m: xe tải hay xe hai trục quyết định?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Nội lực do tĩnh tải</div>
+<p>Dầm 32,4 m chịu DC = 26,52 kN/m và DW = 6,45 kN/m. Tính phản lực gối, mô men giữa nhịp, và M tại L/4.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$R_{DC} = 429{,}62$ kN; $R_{DW} = 104{,}49$ kN. $M_{DC} = 3479{,}95$ kN·m; $M_{DW} = 846{,}37$ kN·m. Tại $a = L/4 = 8{,}1$ m: $M = \dfrac{q\,a(L-a)}{2}$ cho $M_{DC} = 2609{,}97$ và $M_{DW} = 634{,}78$ kN·m, bằng $\dfrac34$ giá trị giữa nhịp. Bộ giải của sách (12 phần tử) xác nhận $M_{DC}$ giữa nhịp và phản lực.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Xếp xe tải thiết kế để M giữa nhịp lớn nhất</div>
+<p>Đặt xe 35–145–145 kN (cách 4,3 m) lên dầm 32,4 m sao cho trục 145 kN thứ nhất nằm đúng giữa nhịp, trục 35 kN lùi 4,3 m. Tính M do xe, rồi hiệu ứng một làn HL93K và M của dầm chủ với g = 0,781.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tung độ đường ảnh hưởng tại giữa nhịp ($a = 16{,}2$ m): đỉnh $\dfrac{16{,}2\cdot16{,}2}{32{,}4} = 8{,}1$; tại hai trục cách $4{,}3$ m: $5{,}95$ và $5{,}95$.</p>
+<p>$M_{xe} = 35\cdot5{,}95 + 145\cdot8{,}1 + 145\cdot5{,}95 = 2245{,}5$ kN·m (bộ giải sách đặt đúng xe vào mô hình và cho 2245{,}5).</p>
+<p>Xung kích: $1{,}25\cdot2245{,}5 = 2806{,}9$; cộng tải làn $1220{,}3$: một làn $4027{,}2$ kN·m. Dầm chủ: $M_{HL93K} = 0{,}781\cdot4027{,}2 = 3145{,}3$ kN·m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tổ hợp TH1 và TH2 giữa nhịp</div>
+<p>Tính M giữa nhịp của HL93M, của người đi bộ, rồi TH1, TH2 và chọn tổ hợp bất lợi.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Xe hai trục: $M = 110\cdot(7{,}8 + 7{,}8) = 1716$ kN·m (xe đặt đối xứng, mỗi trục cách giữa nhịp 0,6 m). $M_{HL93M} = 0{,}781\cdot(1{,}25\cdot1716 + 1220{,}3) = 2628{,}3$ kN·m.</p>
+<p>Người đi bộ: $M = 0{,}898\cdot4{,}5\cdot32{,}4^2/8 = 530{,}3$ kN·m.</p>
+<p>$TH_1 = 1{,}25\cdot3480 + 1{,}5\cdot846{,}4 + 1{,}75\cdot3145{,}3 + 1{,}75\cdot530{,}3 = 12051{,}7$ kN·m.</p>
+<p>$TH_2 = 1{,}25\cdot3480 + 1{,}5\cdot846{,}4 + 1{,}75\cdot2628{,}3 + 1{,}75\cdot530{,}3 = 11147$ kN·m.</p>
+<p>$TH_1$ lớn hơn $904{,}6$ kN·m, nên <b>TH1 (HL93K) bất lợi</b> với mô men giữa nhịp. Ở nhịp ngắn hơn (khoảng dưới 10 m) xe hai trục có thể trội hơn: hãy thử với widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Lực cắt tại gối</div>
+<p>Tính lực cắt gối trái do HL93K (xe tải đặt trục 145 kN thứ nhất trên gối), HL93M và tổ hợp TH1, TH2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đường ảnh hưởng lực cắt gối $\eta_V(x) = (L-x)/L$. Xe tải: $V = 145 + 145\cdot\dfrac{32{,}4-4{,}3}{32{,}4} + 35\cdot\dfrac{32{,}4-8{,}6}{32{,}4} = 296{,}47$ kN. Tải làn $9{,}3\cdot32{,}4/2 = 150{,}66$ kN. $V_{HL93K} = 0{,}781\cdot(1{,}25\cdot296{,}47 + 150{,}66) = 407{,}09$ kN.</p>
+<p>$V_{TH1} = 1{,}25\cdot429{,}62 + 1{,}5\cdot104{,}49 + 1{,}75\cdot407{,}09 + 1{,}75\cdot65{,}46 = 1520{,}74$ kN; $V_{TH2} = 1383{,}14$ kN. Tổ hợp bất lợi về lực cắt gối cũng là TH1.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kiểm tra phản lực: tổng phản lực thẳng đứng của một trường hợp tải phải bằng tổng tải. Làm trước khi đọc mô men.</li><li>Xung kích chỉ nhân với xe; tải làn và tải người không nhân. Nhiều bảng tính bị sai ở chỗ này.</li><li>Khi so với mô hình lưới dầm, MIDAS cho nội lực từng dầm: chia cho hiệu ứng một làn trên dầm đơn để đọc ngược $g$ (Bài 4, Ví dụ 4).</li><li>Mặt cắt bất lợi của lực cắt là mặt cắt sát gối (cách mép gối một khoảng bằng chiều cao có hiệu); biểu đồ MIDAS lấy tại nút nên dùng nút gần gối nhất.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số xung kích 1+IM nhân với thành phần nào của HL93?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Xe tải hoặc xe hai trục</label>
+<label><input type="radio" name="q1" value="b"> Tải trọng làn</label>
+<label><input type="radio" name="q1" value="c"> Tải người đi bộ</label>
+<label><input type="radio" name="q1" value="d"> Tải trọng bản thân</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xung kích chỉ áp dụng cho xe.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mô men giữa nhịp dầm giản đơn lớn nhất khi một trục xe nằm ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Đúng dưới đỉnh đường ảnh hưởng</label>
+<label><input type="radio" name="q2" value="b"> Trên gối</label>
+<label><input type="radio" name="q2" value="c"> Cách đỉnh một phần tư nhịp</label>
+<label><input type="radio" name="q2" value="d"> Tại điểm bất kỳ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giá trị tuyến tính từng đoạn nên cực trị ở khi trục nằm dưới đỉnh.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1220.3" data-tol="0.2">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tải trọng làn 9,3 kN/m trên dầm 32,4 m. Mô men giữa nhịp (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$9{,}3\cdot32{,}4^2/8 = 1220{,}3$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8.1" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tung độ đường ảnh hưởng M giữa nhịp (m) của dầm 32,4 m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$L/4 = 32{,}4/4 = 8{,}1$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="104.49" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Phản lực gối (kN) do DW = 6,45 kN/m, L = 32,4 m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6{,}45\cdot32{,}4/2 = 104{,}49$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2609.97" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>M do tĩnh tải DC tại L/4 (kN·m), DC = 26,52 kN/m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q\,a(L-a)/2 = 26{,}52\cdot8{,}1\cdot24{,}3/2 = 2609{,}9$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12051.7" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>M giữa nhịp của TH1 (kN·m, làm tròn 1)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12051{,}7$ kN·m, xem Ví dụ 3.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Với số liệu bài tập (g = 0,781, nhịp 32,4 m), tổ hợp nào bất lợi nhất về mô men giữa nhịp?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> TH1 (HL93K)</label>
+<label><input type="radio" name="q8" value="b"> TH2 (HL93M)</label>
+<label><input type="radio" name="q8" value="c"> Hai tổ hợp bằng nhau</label>
+<label><input type="radio" name="q8" value="d"> Không so sánh được</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>TH1 = 12 051,7 lớn hơn TH2 = 11 147,0.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>HL93K = xe tải + tải làn; HL93M = xe hai trục + tải làn; xung kích chỉ nhân với xe.</li><li>Dùng đường ảnh hưởng: đặt một trục dưới đỉnh để có M lớn nhất; lực cắt gối lớn nhất khi trục nặng ở trên gối.</li><li>Với dầm 32,4 m: M TH1 giữa nhịp bằng 12 051,7 kN·m, lớn hơn TH2 (11 147,0).</li><li>g đọc ngược = M dầm trong MIDAS / hiệu ứng một làn trên dầm đơn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhóm điều kiện biên theo giai đoạn · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch04_giai_doan.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Điều kiện biên · Bài 5</div>
+<h1>Bài 5. Nhóm điều kiện biên theo giai đoạn <span class="en">(Boundary groups and construction stages)</span></h1>
+<p class="lead">Khi thi công, kết cấu không đứng yên: gối tạm được dựng rồi dỡ, gối chính được lắp sau khi dầm đã chịu một phần tải, khớp tạm được hàn cứng. Mỗi lần điều kiện biên đổi, nội lực cuối cùng cũng đổi. Bài này giới thiệu nhóm điều kiện biên (Boundary Group) và cách kích hoạt chúng theo giai đoạn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu vì sao tính "một lần" cho kết cấu thi công theo giai đoạn cho nội lực sai.</li><li>Biết đặt điều kiện biên vào Boundary Group và kích hoạt nhóm ở từng giai đoạn thi công.</li><li>Phân biệt kích hoạt gối ở vị trí Deformed và Original.</li><li>Tính tay và đối chiếu kết quả hai giai đoạn của dầm hai nhịp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm hai nhịp 30 + 30 m được đúc xong và đặt lên hai mố; trụ giữa chưa xong. Dầm làm việc như một nhịp giản đơn 60 m chịu tĩnh tải giai đoạn 1 ($q_1 = 40$ kN/m), võng $112{,}5$ mm ở giữa. Sau đó trụ giữa hoàn thành, gối giữa được lắp vào đúng chỗ dầm đã võng xuống, rồi đổ lớp phủ ($q_2 = 20$ kN/m). Mô men trên trụ là bao nhiêu? Nếu tính một lần cả hai tải trên dầm liên tục, ta được $-6750$ kN·m (căng thớ trên). Đáp số đúng khác hẳn, vì dầm đã "nhớ" lịch sử thi công.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Nhóm điều kiện biên</div>
+<p><b>Nhóm điều kiện biên</b> <span class="en">(boundary group)</span> là tập hợp các gối, lò xo, liên kết… có chung một tên, để kích hoạt hoặc hủy kích hoạt cùng nhau. Tương tự, kết cấu có nhóm phần tử (<b>nhóm kết cấu</b> <span class="en">(structure group)</span>) và nhóm tải (<b>nhóm tải trọng</b> <span class="en">(load group)</span>). Phân tích theo giai đoạn thi công (<b>Construction Stage</b> <span class="en">(construction stage)</span>) là việc cho từng giai đoạn kích hoạt hoặc hủy các nhóm đó.</p>
+</div>
+<p>Quy trình tổng quát:</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo điều kiện biên theo giai đoạn</div>
+<ol><li>Khi gán gối, lò xo, rigid link… (các lệnh ở <code class="menu">Model ▸ Boundaries</code>), điền tên vào ô <b>Boundary Group Name</b> (mặc định Default). Có thể tạo trước nhóm ở thẻ <b>Group</b> của menu cây (mục Boundary Group, bấm chuột phải để New).</li><li>Tạo nhóm kết cấu (Structure Group) và nhóm tải (Load Group) tương ứng bằng thẻ Group của menu cây.</li><li>Mở <code class="menu">Load ▸ Construction Stage Analysis Data ▸ Define Construction Stage</code> và thêm từng giai đoạn: tên, thời gian, bước phụ.</li><li>Trong mỗi giai đoạn, ở thẻ <b>Element</b> kích hoạt các nhóm kết cấu; ở thẻ <b>Boundary</b> chọn nhóm điều kiện biên để kích hoạt (Activation) hoặc hủy (Deactivation); ở thẻ <b>Load</b> kích hoạt nhóm tải.</li><li>Khi kích hoạt nhóm điều kiện biên, chọn vị trí kích hoạt: <b>Original</b> hoặc <b>Deformed</b> (xem bên dưới).</li><li>Mở <code class="menu">Analysis ▸ Construction Stage Analysis Control Data</code> (ở bản mới thẻ Analysis) để chọn kiểu phân tích, rồi chạy phân tích. Kết quả đọc theo từng giai đoạn bằng hộp chọn giai đoạn trên thanh công cụ kết quả.</li></ol>
+</div>
+<p>Khi một gối được kích hoạt ở giai đoạn sau, nút đã chuyển vị khỏi vị trí ban đầu. Có hai cách hiểu:</p>
+<table>
+<tr><th>Vị trí kích hoạt</th><th>Ý nghĩa</th><th>Hệ quả cho gối</th></tr>
+<tr><td>Deformed</td><td>Gối được gắn vào nút ở vị trí nút đang có (đã võng)</td><td>Phản lực gối bằng 0 lúc mới kích hoạt; gối chỉ nhận phần tải đặt thêm sau đó; nội lực tích lũy giữ nguyên lịch sử</td></tr>
+<tr><td>Original</td><td>Gối được gắn ở vị trí ban đầu (cao độ thiết kế): nút bị "kéo" về vị trí đó</td><td>Gối nhận ngay phản lực do kích đẩy nút về; kết quả cuối giống như dầm liên tục chịu toàn bộ tải</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Dầm hai nhịp thi công gối giữa muộn</div>
+<p>Dầm hai nhịp bằng nhau $L$, giai đoạn 1 chịu $q_1$ trên dầm giản đơn dài $2L$; giai đoạn 2 gắn gối giữa và đặt thêm $q_2$.</p>
+<ul><li>Gối <b>Deformed</b>: $M_{\text{giữa}} = \dfrac{q_1(2L)^2}{8} - \dfrac{q_2L^2}{8}$, $R_{\text{giữa}} = \dfrac{5}{4}q_2L$.</li><li>Gối <b>Original</b>: $M_{\text{giữa}} = -\dfrac{(q_1+q_2)L^2}{8}$, $R_{\text{giữa}} = \dfrac{5}{4}(q_1+q_2)L$ (như tính một lần).</li></ul>
+<p>Chênh lệch phản lực $\dfrac{5}{4}q_1L$ chính là lực kích cần để nâng nút giữa trở về vị trí ban đầu.</p>
+</div>
+<p>Hai điều cần nhớ khi đọc ở MIDAS: (1) kết quả "giai đoạn cuối" là kết quả <b>cộng dồn</b> qua mọi giai đoạn, khác kết quả của phân tích tĩnh thông thường; (2) nếu không dùng phân tích giai đoạn (phân tích tĩnh một lần) thì mọi nhóm đều coi như có mặt ngay từ đầu, tức là giống gối Original.</p>
+
+<h2>3. Khám phá: gối giữa lắp sau</h2>
+<div data-widget="ch04_giai_doan"  data-title="Hai giai đoạn: gối giữa chỉ có ở giai đoạn 2" data-try="đặt vị trí kích hoạt = Deformed, rồi đổi sang Original và xem M gối giữa, phản lực gối giữa. Đặt q1 = 0: kết quả hai chế độ có trùng nhau không? Tăng q1 để xem thiên lệch giữa &quot;theo giai đoạn&quot; và &quot;tính một lần&quot;."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kích hoạt gối giữa kiểu Deformed</div>
+<p>Dầm hai nhịp $L = 30$ m, $EI = 6\cdot10^7$ kN·m². Giai đoạn 1: dầm trên hai mố chịu $q_1 = 40$ kN/m. Giai đoạn 2: gắn gối giữa (Deformed), đặt thêm $q_2 = 20$ kN/m. Tính mô men và phản lực ở gối giữa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giai đoạn 1 (dầm giản đơn 60 m): $M_{\text{giữa}} = q_1(2L)^2/8 = 40\cdot3600/8 = 18000$ kN·m (căng thớ dưới); phản lực gối giữa bằng 0; độ võng $5q_1(2L)^4/(384EI) = 112{,}5$ mm.</p>
+<p>Giai đoạn 2 (dầm liên tục chịu $q_2$): $M_{\text{giữa}} = -q_2L^2/8 = -20\cdot900/8 = -2250$ kN·m; $R_{\text{giữa}} = 5q_2L/4 = 750$ kN.</p>
+<p>Cộng dồn: $M_{\text{giữa}} = 18000 + (-2250) = 15750$ kN·m, tức vẫn là mô men <b>dương</b>, căng thớ dưới tại mặt cắt trụ giữa. Phản lực gối giữa chỉ $750$ kN. Hai kết quả này khác hoàn toàn tính một lần ($-6750$ kN·m, $2250$ kN).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kích hoạt gối kiểu Original</div>
+<p>Với dầm ở Ví dụ 1, gối giữa được kích hoạt ở vị trí Original (kích nâng nút giữa lên cao độ ban đầu). Tính mô men, phản lực và lực kích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nút giữa bị đưa về cao độ ban đầu nên phần tải $q_1$ đã gây võng bị "xóa" bởi lực kích, kết quả cuối giống dầm liên tục chịu $q_1 + q_2 = 60$ kN/m: $M_{\text{giữa}} = -60\cdot900/8 = -6750$ kN·m; $R_{\text{giữa}} = 5\cdot60\cdot30/4 = 2250$ kN.</p>
+<p>Lực kích cần để đưa nút giữa về vị trí cũ (đối với phần $q_1$): $\Delta R = 2250 - 750 = 1500$ kN $= 5q_1L/4 = 1500$ kN. Kích phải thắng độ võng $112{,}5$ mm của giai đoạn 1.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tính tay để đối chiếu</div>
+<p>Hai nhịp $L = 20$ m, $q_1 = 30$ kN/m, $q_2 = 10$ kN/m, $EI = 6\cdot10^7$ kN·m². Gối giữa kích hoạt kiểu Deformed. Tính $M_{\text{giữa}}$, $R_{\text{giữa}}$ (Deformed), $R_{\text{giữa}}$ (Original) và độ võng giai đoạn 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_1 = 30\cdot40^2/8 = 6000$ kN·m; $M_2 = -10\cdot20^2/8 = -500$ kN·m; $M_{\text{giữa}} = 5500$ kN·m.</p>
+<p>$R_{Deformed} = 5q_2L/4 = 5\cdot10\cdot20/4 = 250$ kN; $R_{Original} = 5\cdot40\cdot20/4 = 1000$ kN. Độ võng giai đoạn 1: $5\cdot30\cdot40^4/(384\cdot6\cdot10^7) = 16{,}7$ mm. Bộ giải hai giai đoạn cho đúng các số này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Lập bảng giai đoạn</div>
+<p>Lập bảng giai đoạn thi công để chạy MIDAS cho Ví dụ 1 (hai mố, trụ giữa, hai tải).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>Giai đoạn</th><th>Nhóm kết cấu kích hoạt</th><th>Nhóm điều kiện biên</th><th>Nhóm tải</th></tr>
+<tr><td>CS1: đặt dầm</td><td>Dam (10 phần tử)</td><td>Go_mo: kích hoạt (nút 1 khớp, nút 11 lăn)</td><td>Tai_GD1 (q1 = 40 kN/m)</td></tr>
+<tr><td>CS2: lắp gối giữa, phủ mặt</td><td>Dam (đã có)</td><td>Go_tru: kích hoạt, Position = Deformed</td><td>Tai_GD2 (q2 = 20 kN/m)</td></tr>
+</table>
+<p>Kiểm tra sau khi chạy: tổng phản lực giai đoạn 1 = $40\cdot60 = 2400$ kN; sau CS2, tổng phản lực = $2400 + 20\cdot60 = 3600$ kN. Gối giữa chỉ nhận phần của $q_2$: $750$ kN. Nếu phản lực ở gối giữa ra $2250$ kN, nhiều khả năng Position đang là Original hoặc nhóm gối đã bị kích hoạt ngay ở CS1.</p>
+<p>Có thể dùng tệp MCT của Bài 2 (dầm 20 + 20 m, chưa có gối giữa) để thực hành các bước này, khai báo thêm gối giữa vào nhóm <b>Go_tru</b>.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Điều kiện biên ở mỗi giai đoạn phải đủ để kết cấu <b>ổn định</b> ngay ở giai đoạn đó, nếu không phân tích báo lỗi dù giai đoạn cuối đầy đủ gối.</li><li>Chỉ có phân tích theo giai đoạn thi công mới tận dụng được Boundary Group; phân tích tĩnh thông thường coi mọi nhóm đã kích hoạt từ đầu.</li><li>Đừng đổi tên nhóm sau khi đã khai báo giai đoạn; hãy tạo nhóm trước, rồi gán điều kiện biên, sau cùng mới viết bảng giai đoạn.</li><li>Tên hộp thoại, thẻ và vị trí lệnh có thể khác giữa bản cũ và bản NX; các bước ở trên là trình tự chung. Kiểm tra tên chính xác trong phiên bản bạn dùng.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Boundary Group dùng để làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Gom các điều kiện biên có chung tên để kích hoạt hoặc hủy theo giai đoạn</label>
+<label><input type="radio" name="q1" value="b"> Gán vật liệu cho phần tử</label>
+<label><input type="radio" name="q1" value="c"> Đặt tải cho phần tử</label>
+<label><input type="radio" name="q1" value="d"> Xuất kết quả ra Excel</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhóm điều kiện biên được kích hoạt trong Define Construction Stage.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Loại nhóm nào có thể kích hoạt trong một giai đoạn thi công?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Nhóm kết cấu, nhóm điều kiện biên và nhóm tải</label>
+<label><input type="radio" name="q2" value="b"> Chỉ nhóm kết cấu</label>
+<label><input type="radio" name="q2" value="c"> Chỉ nhóm tải</label>
+<label><input type="radio" name="q2" value="d"> Chỉ nhóm điều kiện biên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi giai đoạn kích hoạt cả ba loại nhóm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5500" data-tol="1">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Hai nhịp 20 m, $q_1 = 30$ kN/m, $q_2 = 10$ kN/m, gối giữa kích hoạt kiểu Deformed. Mô men tại gối giữa sau giai đoạn 2 (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$30\cdot40^2/8 - 10\cdot20^2/8 = 6000 - 500 = 5500$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="250" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với số liệu trên, phản lực gối giữa kiểu Deformed (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R = 5q_2L/4 = 5\cdot10\cdot20/4 = 250$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Kích hoạt gối giữa ở vị trí Original thì kết quả cuối giống trường hợp nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Dầm liên tục chịu toàn bộ tải một lần</label>
+<label><input type="radio" name="q5" value="b"> Dầm giản đơn không có gối giữa</label>
+<label><input type="radio" name="q5" value="c"> Gối giữa có phản lực bằng 0</label>
+<label><input type="radio" name="q5" value="d"> Dầm công xôn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nút bị kéo về vị trí ban đầu nên quá trình võng giai đoạn 1 bị xóa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1000" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cùng số liệu, phản lực gối giữa kiểu Original (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R = 5(q_1+q_2)L/4 = 5\cdot40\cdot20/4 = 1000$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16.7" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Độ võng giữa nhịp ở giai đoạn 1 (dầm giản đơn dài $2L = 40$ m, $q_1 = 30$ kN/m, $EI = 6\cdot10^7$ kN·m²), đơn vị mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5\cdot30\cdot40^4/(384\cdot6\cdot10^7) = 0{,}0167$ m $= 16{,}7$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Kết quả "theo giai đoạn" khác kết quả "tính một lần" chủ yếu vì lý do nào?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Điều kiện biên thay đổi trong lúc thi công nên nội lực tích lũy khác</label>
+<label><input type="radio" name="q8" value="b"> Phần mềm làm tròn số</label>
+<label><input type="radio" name="q8" value="c"> Vật liệu thay đổi</label>
+<label><input type="radio" name="q8" value="d"> Tải trọng lớn hơn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi tải được chịu bởi sơ đồ kết cấu có mặt khi nó tác dụng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Boundary Group gom gối, lò xo, liên kết thành nhóm có tên để kích hoạt hoặc hủy theo giai đoạn thi công; tương tự nhóm kết cấu và nhóm tải.</li><li>Gối kích hoạt ở vị trí Deformed chỉ nhận tải đặt sau đó; ở vị trí Original thì nút bị kéo về cao độ ban đầu, kết quả cuối giống tính một lần.</li><li>Dầm hai nhịp, gối giữa lắp sau: M_giữa = q₁(2L)²/8 − q₂L²/8 (Deformed), −(q₁+q₂)L²/8 (Original).</li><li>Mỗi giai đoạn phải ổn định riêng; kiểm tra tổng phản lực từng giai đoạn bằng tổng tải đã đặt.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

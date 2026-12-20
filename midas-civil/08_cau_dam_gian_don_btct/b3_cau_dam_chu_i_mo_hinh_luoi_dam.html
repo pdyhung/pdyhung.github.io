@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cầu dầm chữ I: mô hình lưới dầm · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch08_cat_ngang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Cầu dầm giản đơn BTCT · Bài 3</div>
+<h1>Bài 3. Cầu dầm chữ I: mô hình lưới dầm <span class="en">(I-girder bridge: grillage model)</span></h1>
+<p class="lead">Bài tập 9 dùng dầm chữ I và bản mặt cầu đổ tại chỗ trên ván khuôn đáy. Kết cấu được dựng không gian: năm dầm dọc, dầm ngang, bản chỉ xuất hiện dưới dạng tải trọng và hệ số liên hợp. Bài này đi từ mặt cắt ngang cầu đến lưới dầm hoàn chỉnh.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc mặt cắt ngang cầu: bề rộng bản, số dầm, khoảng cách dầm, phần hẫng, số làn thiết kế.</li><li>Biết khai báo mặt cắt liên hợp dầm I và bản (các tham số Slab Width, CTC, Egd/Esb, Dgd/Dsb).</li><li>Tính tải bản mặt cầu, ván khuôn đáy trên một dầm chủ và gán thành các trường hợp tải riêng.</li><li>Dựng nhóm kết cấu, nhóm biên và tải trọng cho lưới dầm bằng tệp MCT.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mặt cắt ngang cầu rộng 11,5 m, đặt 5 dầm cách nhau 2,3 m. Hai mép bản nhô ra khỏi dầm biên bao nhiêu? Khổ cầu G7 + 2×1,5 + 2×0,5 m xếp được mấy làn xe? Hai câu hỏi ấy quyết định cả tải trọng bản lẫn vị trí xe khi chất hoạt tải ở Bài 4 và 5.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Bài tập 9 giữ nhịp tính toán $L_{tt} = 32{,}4$ m và khổ cầu như Bài tập 8, chỉ thay mặt cắt dầm bằng chữ I. Vật liệu có ba loại:</p>
+<table>
+<tr><th>Bộ phận</th><th>$f'_c$ (MPa)</th><th>$E_c$ (MPa)</th><th>$\gamma$ (kN/m³)</th></tr>
+<tr><td>Dầm chủ</td><td>40</td><td>39 944</td><td>25</td></tr>
+<tr><td>Bản mặt cầu</td><td>30</td><td>29 440</td><td>24</td></tr>
+<tr><td>Dầm ngang</td><td>28</td><td>26 752</td><td>24</td></tr>
+</table>
+<p>Nguồn ghi hệ số Poisson 0,3 và giãn nở nhiệt $1{,}17\cdot10^{-5}$ cho cả ba.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Mặt cắt liên hợp và các tỉ số</div>
+<p>Khi dầm chủ và bản mặt cầu làm việc chung, MIDAS dùng mặt cắt liên hợp (thẻ Composite của hộp thoại Section). Các tham số chính: <b>bề rộng bản</b> <span class="en">(slab width)</span> $B = 11{,}5$ m, <b>số dầm</b> <span class="en">(girder number)</span> $n = 5$, <b>khoảng cách tim dầm</b> <span class="en">(center-to-center, CTC)</span> $= 2{,}3$ m, <b>chiều dày bản</b> <span class="en">(slab thickness)</span> $t_c = 0{,}2$ m, và hai tỉ số vật liệu dầm/bản:</p>
+$$\frac{E_{gd}}{E_{sb}} = \frac{39\,944}{29\,440} = 1{,}357,\qquad \frac{D_{gd}}{D_{sb}} = \frac{25}{24} = 1{,}042.$$
+<p>$E_{gd}/E_{sb}$ dùng để quy đổi bề rộng bản sang bê tông dầm; $D_{gd}/D_{sb}$ để tính đúng trọng lượng bản.</p>
+</div>
+<p>Với mặt cắt liên hợp, nguồn ghi rõ: <b>không tạo được mặt cắt thay đổi</b>. Đoạn vát gần gối do vậy phải chia thành các phần tử với mặt cắt không đổi từng đoạn (mặt cắt tại gối, mặt cắt vát, mặt cắt giữa nhịp), đúng với dãy chia nút $0{,}3;\ 1{,}2;\ 1{,}5;\ 5{,}4;\ 8{,}1;\ 8{,}1;\ 5{,}4;\ 1{,}5;\ 1{,}2;\ 0{,}3$ m ở Bài 1.</p>
+<p class="muted">Bảng nhập mặt cắt trong bản văn nguồn bị vỡ cột: tỉ số $E_{gd}/E_{sb}$ được ghi 1,27 trong khi tính từ hai giá trị $E$ đã cho là 1,357. Khi nhập số liệu, tính lại tỉ số từ $E$ của chính bạn.</p>
+<p>Cầu dầm I thi công theo giai đoạn nên tải bản không đặt chung với tải dầm. Ở bài tập, các trường hợp tải là:</p>
+<table>
+<tr><th>Trường hợp tải</th><th>Nội dung</th><th>Giá trị trên một dầm chủ</th></tr>
+<tr><td>Tinh tai 1</td><td>Trọng lượng bản thân dầm (Self Weight)</td><td>phần mềm tự tính</td></tr>
+<tr><td>Van khuon</td><td>Tấm ván khuôn đáy bản, rộng 1,7 m dày 0,08 m</td><td>$1{,}7\cdot0{,}08\cdot24 = 3{,}264$ kN/m</td></tr>
+<tr><td>Ban betong</td><td>Bản bê tông mặt cầu dày 0,2 m</td><td>$0{,}2\cdot2{,}3\cdot24 = 11{,}04$ kN/m</td></tr>
+<tr><td>Dam ngang</td><td>Trọng lượng dầm ngang chia đều</td><td>1,68 kN/m (số liệu đề)</td></tr>
+<tr><td>Tinh tai 2</td><td>Lớp phủ, chân lan can, lan can, gờ chắn bánh</td><td>6,45 kN/m</td></tr>
+<tr><td>DUL</td><td>Lực căng cáp (Bài 6)</td><td>theo bó cáp</td></tr>
+</table>
+<p>Lưu ý các tải đầu của bảng thuộc loại $DC$, còn "Tinh tai 2" thuộc $DW$. Mỗi tải được gán cho một <b>nhóm tải</b> (Load Group) riêng để bật tắt theo giai đoạn thi công (Chương 9).</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Nhóm kết cấu, biên và tải</div>
+<ol><li>Tạo nhóm kết cấu: <code class="menu">Group ▸ Define Structure Group</code>: Dam 1, Dam 2, Dam 3, Dam 4, Dam 5, Dam ngang. Gán phần tử: chọn phần tử 100 to 109 rồi kéo vào Dam 1 trên thẻ Group của Tree Menu; làm tương tự với 200 to 209 … 500 to 509.</li><li>Tạo nhóm biên: <code class="menu">Group ▸ Define Boundary Group</code>: <b>Goi</b> và <b>Lien ket</b>.</li><li>Gán điều kiện biên (nhóm Goi): <code class="menu">Model ▸ Boundaries ▸ Supports</code> cho các nút 101, 201, …, 501 (Dx, Dy, Dz) và 109, 209, …, 509 (Dz).</li><li>Gán nhóm Lien ket: <code class="menu">Model ▸ Boundaries ▸ Rigid Link</code> nối nút dầm chủ với nút giả (nút ở giữa dầm ngang) để dầm ngang liên kết đúng cao độ. Nếu dầm ngang nối thẳng vào nút dầm chủ, như tệp MCT của sách, bước này không cần.</li><li>Tạo nhóm tải: <code class="menu">Group ▸ Define Load Group</code>: Ban than, BT Van khuon, BT ban, BT Dam ngang, Tinh tai 2, rồi gán từng tải vào đúng nhóm.</li></ol>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Lưới 5 dầm chủ và 5 vị trí dầm ngang (Bài tập 9; DC, DW và lực P giữa nhịp dầm 3)</div>
+<p><a href="../assets/mct/ch08_luoi_dam_5dam.mct" download>⬇ Tải ch08_luoi_dam_5dam.mct</a> (175 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   0, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C40, 0, 0, , C, NO, 0.05, 2, 3.9944e+007, 0.3, 1.1700e-005, 25, 0
+   2, CONC , C28, 0, 0, , C, NO, 0.05, 2, 2.6752e+007, 0.3, 1.1700e-005, 24, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, DamT, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1.65, 0.919, 0, 0, 0, 0, 0, 0, 0, 0
+   2, DBUSER, DamNgang, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1.2, 0.3, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   100, 0, 0, 0
+   101, 0.3, 0, 0
+   102, 1.5, 0, 0
+   103, 3, 0, 0
+   104, 8.4, 0, 0
+   105, 16.5, 0, 0
+   106, 24.6, 0, 0
+   107, 30, 0, 0
+   108, 31.5, 0, 0
+   109, 32.7, 0, 0
+   110, 33, 0, 0
+   200, 0, 2.3, 0
+   201, 0.3, 2.3, 0
+   202, 1.5, 2.3, 0
+   203, 3, 2.3, 0
+   204, 8.4, 2.3, 0
+   205, 16.5, 2.3, 0
+   206, 24.6, 2.3, 0
+   207, 30, 2.3, 0
+   208, 31.5, 2.3, 0
+   209, 32.7, 2.3, 0
+   210, 33, 2.3, 0
+   300, 0, 4.6, 0
+   301, 0.3, 4.6, 0
+   302, 1.5, 4.6, 0
+   303, 3, 4.6, 0
+   304, 8.4, 4.6, 0
+   305, 16.5, 4.6, 0
+   306, 24.6, 4.6, 0
+   307, 30, 4.6, 0
+   308, 31.5, 4.6, 0
+   309, 32.7, 4.6, 0
+   310, 33, 4.6, 0
+   400, 0, 6.9, 0
+   401, 0.3, 6.9, 0
+   402, 1.5, 6.9, 0
+   403, 3, 6.9, 0
+   404, 8.4, 6.9, 0
+   405, 16.5, 6.9, 0
+   406, 24.6, 6.9, 0
+   407, 30, 6.9, 0
+   408, 31.5, 6.9, 0
+   409, 32.7, 6.9, 0
+   410, 33, 6.9, 0
+   500, 0, 9.2, 0
+   501, 0.3, 9.2, 0
+   502, 1.5, 9.2, 0
+   503, 3, 9.2, 0
+   504, 8.4, 9.2, 0
+   505, 16.5, 9.2, 0
+   506, 24.6, 9.2, 0
+   507, 30, 9.2, 0
+   508, 31.5, 9.2, 0
+   509, 32.7, 9.2, 0
+   510, 33, 9.2, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   100, BEAM, 1, 1, 100, 101, 0, 0
+   101, BEAM, 1, 1, 101, 102, 0, 0
+   102, BEAM, 1, 1, 102, 103, 0, 0
+   103, BEAM, 1, 1, 103, 104, 0, 0
+   104, BEAM, 1, 1, 104, 105, 0, 0
+   105, BEAM, 1, 1, 105, 106, 0, 0
+   106, BEAM, 1, 1, 106, 107, 0, 0
+   107, BEAM, 1, 1, 107, 108, 0, 0
+   108, BEAM, 1, 1, 108, 109, 0, 0
+   109, BEAM, 1, 1, 109, 110, 0, 0
+   200, BEAM, 1, 1, 200, 201, 0, 0
+   201, BEAM, 1, 1, 201, 202, 0, 0
+   202, BEAM, 1, 1, 202, 203, 0, 0
+   203, BEAM, 1, 1, 203, 204, 0, 0
+   204, BEAM, 1, 1, 204, 205, 0, 0
+   205, BEAM, 1, 1, 205, 206, 0, 0
+   206, BEAM, 1, 1, 206, 207, 0, 0
+   207, BEAM, 1, 1, 207, 208, 0, 0
+   208, BEAM, 1, 1, 208, 209, 0, 0
+   209, BEAM, 1, 1, 209, 210, 0, 0
+   300, BEAM, 1, 1, 300, 301, 0, 0
+   301, BEAM, 1, 1, 301, 302, 0, 0
+   302, BEAM, 1, 1, 302, 303, 0, 0
+   303, BEAM, 1, 1, 303, 304, 0, 0
+   304, BEAM, 1, 1, 304, 305, 0, 0
+   305, BEAM, 1, 1, 305, 306, 0, 0
+   306, BEAM, 1, 1, 306, 307, 0, 0
+   307, BEAM, 1, 1, 307, 308, 0, 0
+   308, BEAM, 1, 1, 308, 309, 0, 0
+   309, BEAM, 1, 1, 309, 310, 0, 0
+   400, BEAM, 1, 1, 400, 401, 0, 0
+   401, BEAM, 1, 1, 401, 402, 0, 0
+   402, BEAM, 1, 1, 402, 403, 0, 0
+   403, BEAM, 1, 1, 403, 404, 0, 0
+   404, BEAM, 1, 1, 404, 405, 0, 0
+   405, BEAM, 1, 1, 405, 406, 0, 0
+   406, BEAM, 1, 1, 406, 407, 0, 0
+   407, BEAM, 1, 1, 407, 408, 0, 0
+   408, BEAM, 1, 1, 408, 409, 0, 0
+   409, BEAM, 1, 1, 409, 410, 0, 0
+   500, BEAM, 1, 1, 500, 501, 0, 0
+   501, BEAM, 1, 1, 501, 502, 0, 0
+   502, BEAM, 1, 1, 502, 503, 0, 0
+   503, BEAM, 1, 1, 503, 504, 0, 0
+   504, BEAM, 1, 1, 504, 505, 0, 0
+   505, BEAM, 1, 1, 505, 506, 0, 0
+   506, BEAM, 1, 1, 506, 507, 0, 0
+   507, BEAM, 1, 1, 507, 508, 0, 0
+   508, BEAM, 1, 1, 508, 509, 0, 0
+   509, BEAM, 1, 1, 509, 510, 0, 0
+   601, BEAM, 2, 2, 101, 201, 0, 0
+   602, BEAM, 2, 2, 201, 301, 0, 0
+   603, BEAM, 2, 2, 301, 401, 0, 0
+   604, BEAM, 2, 2, 401, 501, 0, 0
+   605, BEAM, 2, 2, 104, 204, 0, 0
+   606, BEAM, 2, 2, 204, 304, 0, 0
+   607, BEAM, 2, 2, 304, 404, 0, 0
+   608, BEAM, 2, 2, 404, 504, 0, 0
+   609, BEAM, 2, 2, 105, 205, 0, 0
+   610, BEAM, 2, 2, 205, 305, 0, 0
+   611, BEAM, 2, 2, 305, 405, 0, 0
+   612, BEAM, 2, 2, 405, 505, 0, 0
+   613, BEAM, 2, 2, 106, 206, 0, 0
+   614, BEAM, 2, 2, 206, 306, 0, 0
+   615, BEAM, 2, 2, 306, 406, 0, 0
+   616, BEAM, 2, 2, 406, 506, 0, 0
+   617, BEAM, 2, 2, 109, 209, 0, 0
+   618, BEAM, 2, 2, 209, 309, 0, 0
+   619, BEAM, 2, 2, 309, 409, 0, 0
+   620, BEAM, 2, 2, 409, 509, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   101 201 301 401 501, 111000, 
+   109 209 309 409 509, 001000, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   DC, D, Tinh tai giai doan I
+   DW, D, Tinh tai giai doan II
+   P, L, Luc tap trung tai giua nhip dam 3
+*USE-STLD, DC
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   100to109, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -26.52, 1, -26.52, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   200to209, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -26.52, 1, -26.52, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   300to309, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -26.52, 1, -26.52, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   400to409, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -26.52, 1, -26.52, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   500to509, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -26.52, 1, -26.52, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, DW
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   100to109, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -6.45, 1, -6.45, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   200to209, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -6.45, 1, -6.45, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   300to309, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -6.45, 1, -6.45, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   400to409, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -6.45, 1, -6.45, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   500to509, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -6.45, 1, -6.45, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, P
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   305, 0, 0, -100, 0, 0, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>3. Khám phá: mặt cắt ngang cầu và làn xe</h2>
+<div data-widget="ch08_cat_ngang"  data-title="Bố trí dầm, phần hẫng và làn xe" data-try="đổi số dầm từ 5 xuống 4 giữ nguyên B = 11,5: phần hẫng thay đổi thế nào? Giảm bề rộng phần xe chạy w xuống 6,9 m: số làn thiết kế còn bao nhiêu? Tăng chiều dày bản lên 0,25 m xem tải bản trên dầm."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tải bản và ván khuôn trên một dầm</div>
+<p>Bản mặt cầu dày 0,2 m, γ = 24 kN/m³, mỗi dầm đỡ dải bản rộng 2,3 m. Ván khuôn đáy rộng 1,7 m dày 0,08 m, cùng γ. Tính tải trên một dầm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bản: $q_{ban} = 0{,}2\cdot2{,}3\cdot24 = 11{,}04$ kN/m. Ván khuôn: $q_{vk} = 1{,}7\cdot0{,}08\cdot24 = 3{,}264$ kN/m. Khớp với số liệu của bài tập (11,04 và 3,264). Tổng hai tải: $14{,}304$ kN/m; mô men giữa nhịp riêng hai tải này $= 1876{,}97$ kN·m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Phần hẫng và số làn</div>
+<p>Bản rộng 11,5 m, 5 dầm cách nhau 2,3 m, phần xe chạy 7 m, lề bộ hành 1,5 m, lan can 0,5 m. Tính phần hẫng và số làn thiết kế.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bốn khoảng giữa dầm chiếm $4\cdot2{,}3 = 9{,}2$ m nên hai bên hẫng $(11{,}5 - 9{,}2)/2 = 1{,}15$ m. Phần xe chạy 7 m + 2 × (1,5 + 0,5) = 11 m; còn $11{,}5 - 11 = 0{,}5$ m chia cho hai mép bản (0,25 m mỗi bên).</p>
+<p>Số làn thiết kế lấy phần nguyên của $w/3{,}5 = 7/3{,}5 = 2$, tức 2 làn. (Quy định chi tiết xem tiêu chuẩn thiết kế cầu áp dụng cho đồ án.)</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chạy tệp MCT lưới dầm và đọc phản lực</div>
+<p>Chạy ch08_luoi_dam_5dam.mct. Với tải DC, mỗi gối chịu bao nhiêu? Với lực P = 100 kN đặt tại nút 305 (giữa nhịp dầm 3), dầm 3 nhận bao nhiêu phần?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS</div>
+<ol><li>Chạy <code class="menu">Tools ▸ MCT Command Shell</code> → Open → Run. Kiểm tra 55 nút, 70 phần tử.</li><li>Chạy <code class="menu">Analysis ▸ Perform Analysis</code>.</li><li>Đọc <code class="menu">Results ▸ Reactions ▸ Reaction Forces/Moments</code> ở tải DC: các nút 101, 109, 201, 209, … phải bằng nhau.</li><li>Với tải P: cộng phản lực Fz tại 301 và 309 (dầm 3), chia cho 100 kN.</li></ol>
+</div>
+<p>Mỗi dầm chịu $26{,}52\cdot33 = 875{,}16$ kN nên mỗi gối $437{,}58$ kN, tổng 10 gối $4375{,}8$ kN. Với P: tổng 5 dầm phải bằng 100 kN. Nếu cả năm dầm chia đều, mỗi dầm 20%; thực tế dầm giữa nhận nhiều hơn vì tải đặt ngay trên nó. Mô hình lò xo đơn giản của Bài 4 (dầm ngang giữa nhịp trên 5 gối đàn hồi) cho dầm 3 khoảng $26{,}3$%; MIDAS với 5 dầm ngang và độ cứng xoắn sẽ cho giá trị cùng bậc, lệch vài phần trăm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm tra tỉ số vật liệu của mặt cắt liên hợp</div>
+<p>Bản có Ec = 29 440 MPa, dầm Ec = 39 944 MPa, γ lần lượt 24 và 25 kN/m³. Tính hai tỉ số để nhập vào hộp thoại mặt cắt liên hợp và cho biết bề rộng bản quy đổi sang bê tông dầm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E_{gd}/E_{sb} = 39944/29440 = 1{,}357$; $D_{gd}/D_{sb} = 25/24 = 1{,}042$.</p>
+<p>Bản làm bằng bê tông mềm hơn dầm nên khi quy về vật liệu dầm, bề rộng làm việc giảm: $b_{qd} = b / 1{,}357 = 2{,}3/1{,}357 = 1{,}695$ m. Đây là cách phần mềm kể đến sự khác nhau về $E$ khi tính $A$, $I$ của mặt cắt liên hợp; Chương 10 sẽ đi sâu hơn.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hẫng quá lớn so với khoảng cách dầm làm dầm biên chịu tải bản nhiều hơn; kiểm tra bằng widget trước khi chia tải.</li><li>Mặt cắt liên hợp không tạo được mặt cắt thay đổi; nếu cần vát phải chia phần tử và gán mặt cắt từng đoạn.</li><li>Gán đúng nhóm biên: chỉ nhóm "Goi" bị đưa vào điều kiện gối khi phân tích giai đoạn.</li><li>Đặt tên nhóm không dấu, không khoảng trắng thừa để tránh lỗi nhập.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mặt cắt liên hợp dầm I và bản trong MIDAS nằm ở thẻ nào của hộp thoại Section?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Composite</label>
+<label><input type="radio" name="q1" value="b"> Value</label>
+<label><input type="radio" name="q1" value="c"> Tapered</label>
+<label><input type="radio" name="q1" value="d"> DB/User</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt cắt liên hợp khai báo ở thẻ Composite.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tải trọng bản mặt cầu bê tông thuộc loại tải nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> DC (Dead Load of Component and Attachments)</label>
+<label><input type="radio" name="q2" value="b"> DW (lớp phủ)</label>
+<label><input type="radio" name="q2" value="c"> PS (dự ứng lực)</label>
+<label><input type="radio" name="q2" value="d"> LL (hoạt tải)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bản bê tông là cấu kiện: DC.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11.04" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bản dày 0,2 m, mỗi dầm đỡ dải rộng 2,3 m, γ = 24 kN/m³. Tải bản trên một dầm (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}2\cdot2{,}3\cdot24 = 11{,}04$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.264" data-tol="0.005">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ván khuôn đáy rộng 1,7 m dày 0,08 m, γ = 24 kN/m³. Tải trên một dầm (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}7\cdot0{,}08\cdot24 = 3{,}264$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.15" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Bản rộng 11,5 m, 5 dầm cách nhau 2,3 m. Phần hẫng mỗi bên (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(11{,}5-4\cdot2{,}3)/2 = 1{,}15$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Phần xe chạy rộng 10,6 m. Số làn thiết kế = phần nguyên của w/3,5?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10{,}6/3{,}5 = 3{,}03$, lấy 3 làn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.357" data-tol="0.002">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Eg = 39 944 MPa, Es = 29 440 MPa. Tỉ số Egd/Esb (làm tròn 0,001)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$39944/29440 = 1{,}357$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="70" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lưới 5 dầm chủ, 11 nút mỗi dầm, 5 vị trí dầm ngang. Tổng số phần tử?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$50 + 20 = 70$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mặt cắt ngang quyết định phần hẫng, số làn, tải bản trên mỗi dầm.</li><li>Mặt cắt liên hợp cần B, số dầm, CTC, t, và hai tỉ số Egd/Esb, Dgd/Dsb tính từ E, γ thật.</li><li>Mỗi tải (ván khuôn, bản, dầm ngang, DW) là một trường hợp tải gán vào nhóm tải để bật tắt theo giai đoạn.</li><li>Lưới 5 dầm có 55 nút, 70 phần tử; kiểm tra phản lực gối với tính tay.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

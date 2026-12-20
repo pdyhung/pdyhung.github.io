@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sao chép, chia và mở rộng phần tử (Translate, Divide, Extrude) · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch02_extrude.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Mô hình hình học: nút và phần tử · Bài 3</div>
+<h1>Bài 3. Sao chép, chia và mở rộng phần tử (Translate, Divide, Extrude) <span class="en">(Copy, divide and extend elements (Translate, Divide, Extrude))</span></h1>
+<p class="lead">Dầm cầu có chiều dài khác nhau ở từng đoạn, bản mặt cầu gồm hàng chục phần tử giống nhau. Các lệnh Extrude, Translate, Divide, Mirror giúp sinh hàng trăm phần tử chỉ với vài lần nhập số.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo dãy phần tử dầm bằng Extrude Elements với khoảng cách đều và không đều (ký hiệu 2@5, 3@4).</li><li>Dùng Divide Elements chia nhỏ phần tử đã có để lấy nội lực chi tiết.</li><li>Dùng Translate Elements và Mirror Elements để nhân bản và lấy đối xứng; Intersect, Merge Elements để xử lý chỗ giao cắt.</li><li>Đếm đúng số nút, số phần tử, số bậc tự do sau mỗi lệnh.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm liên tục 22 m có hai đoạn 5 m ở đầu và ba đoạn 4 m phía sau, mỗi đoạn là một phần tử. Sau đó bạn nhận thấy cần chia mỗi phần tử làm đôi để đọc mô men ở giữa mỗi đoạn. Bạn sẽ dựng lại từ đầu, hay có lệnh chia ngay trên mô hình đã có? Nếu chia, mô hình có bao nhiêu phần tử và nút?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Các lệnh nằm trong menu <code class="menu">Model ▸ Elements</code>. Hầu hết đều có hai cách nhập khoảng cách: <b>Equal Distance</b> (đều) và <b>Unequal Distance</b> (không đều, gõ dạng <code>2@5, 3@4</code> nghĩa là 2 đoạn 5 m rồi 3 đoạn 4 m).</p>
+<table>
+<tr><th>Lệnh</th><th>Làm gì</th><th>Ví dụ</th></tr>
+<tr><td>Extrude Elements</td><td>Sinh phần tử mới bằng cách dịch: nút thành phần tử đường, phần tử đường thành phần tử mặt, phần tử mặt thành phần tử khối</td><td>Nút đầu dầm thành cả dầm; dầm thành bản mặt cầu</td></tr>
+<tr><td>Translate Elements</td><td>Sao chép hoặc dời phần tử đã chọn (cùng nút) theo khoảng cách đều hoặc không đều</td><td>Nhân dầm chủ thành 4 dầm song song</td></tr>
+<tr><td>Rotate Elements</td><td>Sao chép hoặc xoay phần tử quanh một trục</td><td>Cầu cong, các nhánh của vòm</td></tr>
+<tr><td>Mirror Elements</td><td>Lấy đối xứng qua mặt phẳng</td><td>Nửa kết cấu thành cả kết cấu</td></tr>
+<tr><td>Divide Elements</td><td>Chia phần tử thành nhiều phần tử con, đều hoặc theo tỉ lệ</td><td>Làm mịn lưới để đọc nội lực</td></tr>
+<tr><td>Merge Elements</td><td>Ghép nhiều phần tử cùng vật liệu, mặt cắt, loại thành một</td><td>Giảm số phần tử</td></tr>
+<tr><td>Intersect Elements</td><td>Tự tạo nút và cắt phần tử tại giao điểm</td><td>Dầm ngang cắt dầm dọc</td></tr>
+<tr><td>Change Element Parameters</td><td>Đổi vật liệu, mặt cắt, loại, góc Beta của phần tử đã tạo</td><td>Gán lại mặt cắt</td></tr>
+<tr><td>Compact / Renumber</td><td>Dồn hoặc đánh số lại phần tử</td><td>Sau khi xóa</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Công thức đếm sau Extrude, Divide và Translate</div>
+<p>Dãy $n$ phần tử đường nối tiếp có $n+1$ nút. Chia mỗi phần tử thành $k$ phần: $nk$ phần tử, $nk+1$ nút. Copy một nhóm gồm $a$ nút và $e$ phần tử thêm $c$ lần (không Merge, không nút trùng): $a(c+1)$ nút và $e(c+1)$ phần tử. Extrude đường thành mặt: mỗi phần tử đường dịch $c$ bước tạo $c$ phần tử mặt, số nút $= a(c+1)$.</p>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Dầm 22 m: Extrude rồi Divide</div>
+<ol><li>Tạo nút gốc tại <code>0, 0, 0</code> (Bài 1). Mở <code class="menu">Model ▸ Elements ▸ Extrude Elements</code>.</li><li>Extrude Type = <b>Node → Line Element</b>; Element Type = General beam/column; chọn Material, Section.</li><li>Generation Type = <b>Translate</b>, Translation = <b>Unequal Distance</b>, Axis = x, nhập <code>2@5, 3@4</code>.</li><li>Chọn nút 1 (ô Select), bấm <b>Apply</b>: sinh 5 phần tử, 5 nút mới (6 nút trong mô hình).</li><li>Mở <code class="menu">Model ▸ Elements ▸ Divide Elements</code>, chọn cả 5 phần tử, Element Type = Frame, Equal Distance, Number of Divisions = <code>2</code>, <b>Apply</b>.</li><li>Mở <code class="menu">Model ▸ Elements ▸ Elements Table</code> kiểm tra: 10 phần tử, các cột Node1, Node2 nối tiếp nhau.</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Extrude Elements</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Extrude Type</td><td>Node → Line Element</td></tr>
+<tr><td>Generation Type</td><td>Translate</td></tr>
+<tr><td>Translation</td><td>Unequal Distance</td></tr>
+<tr><td>Axis, Distances</td><td>x, 2@5, 3@4</td></tr>
+</table>
+
+<h2>3. Khám phá: dãy phần tử không đều và Divide</h2>
+<div data-widget="ch02_extrude"  data-title="Extrude và Divide dầm không đều" data-try="giữ nhóm 1 là 2 phần tử 5 m, nhóm 2 là 3 phần tử 4 m, k = 1 rồi k = 2. Sau đó đặt nhóm 2 là 0 phần tử: số nút thay đổi thế nào? Đoán trước công thức rồi đối chiếu bảng."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Extrude không đều</div>
+<p>Nút gốc $(0;0;0)$. Extrude dọc trục X với dãy khoảng cách <code>2@5, 3@4</code>. Có bao nhiêu phần tử, nút? Tọa độ X của các nút?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$2 + 3 = 5$ phần tử, $5 + 1 = 6$ nút, chiều dài $2\cdot5 + 3\cdot4 = 22$ m.</p><p>$X = 0;\;5;\;10;\;14;\;18;\;22$ m (các nút 1 đến 6).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Divide Elements</div>
+<p>Chia mỗi phần tử ở Ví dụ 1 thành 2 phần bằng nhau. Sau đó chia riêng phần tử đầu (5 m) theo tỉ lệ $2:3$ thay vì chia đôi. Cho biết số phần tử, nút và chiều dài các phần tử con.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chia đôi: $5 \cdot 2 = 10$ phần tử, $10 + 1 = 11$ nút. Hai phần tử đầu dài $2{,}5$ m, ba phần tử sau dài $2$ m.</p><p>Chia phần tử 5 m theo tỉ lệ $2:3$: tổng 5 phần, hai phần tử con dài $\dfrac{2}{5}\cdot5 = 2$ m và $\dfrac{3}{5}\cdot5 = 3$ m. Chia không đều vẫn chỉ thêm 1 nút.</p><p>Số bậc tự do dầm phẳng X-Z sau khi chia đôi: $11 \cdot 3 = 33$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lưới dầm: Translate rồi nối ngang</div>
+<p>Dầm chủ gồm 10 phần tử, 11 nút, dài 10 m. Translate Elements Copy 3 lần theo trục Y, $dy = 2{,}5$ m, để có 4 dầm chủ. Sau đó dùng Create Elements nối 11 mặt cắt thành các dầm ngang. Tính tổng số phần tử và số nút.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Copy 3 lần: $4 \cdot 10 = 40$ phần tử dầm dọc, $4 \cdot 11 = 44$ nút.</p><p>Dầm ngang: mỗi mặt cắt (11 mặt cắt) có $4 - 1 = 3$ đoạn giữa 4 nút: $11 \cdot 3 = 33$ phần tử.</p><p>Tổng: $40 + 33 = 73$ phần tử, 44 nút. </p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mirror nửa vòm</div>
+<p>Nửa vòm parabol $z = 0{,}02x(40 - x)$ gồm 5 nút ở $X = 0; 5; 10; 15; 20$ m. Lấy đối xứng qua mặt phẳng $x = 20$ m (Mirror Elements, mặt phẳng y-z), rồi Merge nút. Tính tọa độ nút mới, số nút và số phần tử cuối cùng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tọa độ nửa vòm: $(0;\,0)$, $(5;\,3{,}5)$, $(10;\,6)$, $(15;\,7{,}5)$, $(20;\,8)$.</p><p>Điểm đối xứng $x \to 40 - x$: $(40;\,0)$, $(35;\,3{,}5)$, $(30;\,6)$, $(25;\,7{,}5)$, $(20;\,8)$. Nút ở $x = 20$ trùng nút cũ: Merge còn $5 + 5 - 1 = 9$ nút. Nửa vòm có 4 phần tử, sau Mirror có $4 + 4 = 8$ phần tử.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Intersect Elements</div>
+<p>Xà ngang dài 10 m (từ $(0;0)$ đến $(10;0)$) và cột thẳng đứng dài 6 m (từ $(5;-3)$ đến $(5;3)$) cắt nhau tại $(5;0)$ nhưng chưa có nút chung. Dùng Intersect Elements. Đếm số phần tử và số nút trước và sau.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trước: 2 phần tử, 4 nút (hai nút đầu xà, hai nút đầu cột); hai phần tử xuyên qua nhau mà không nối với nhau.</p><p>Intersect tạo nút tại $(5;0)$ và cắt cả hai phần tử: mỗi phần tử thành 2, được <b>4 phần tử, 5 nút</b>. Bây giờ xà và cột liên kết thật sự ở nút giữa. Nếu quên Intersect, cột chỉ "chạm" xà trên màn hình, mô hình vẫn là hai phần tử rời nhau.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm 22 m, 5 phần tử (2@5, 3@4), q = 10 kN/m, mặt cắt 0,6 × 1,2 m</div>
+<p><a href="../assets/mct/ch02_dam_5_phan_tu.mct" download>⬇ Tải ch02_dam_5_phan_tu.mct</a> (46 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C40, 0, 0, , C, NO, 0.05, 2, 2.9440e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R60x120, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1.2, 0.6, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 5, 0, 0
+   3, 10, 0, 0
+   4, 14, 0, 0
+   5, 18, 0, 0
+   6, 22, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   6, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   BT, D, Trong luong ban than
+   Q, D, Tai rai deu q
+*USE-STLD, BT
+*SELFWEIGHT
+; X, Y, Z, GROUP
+   0, 0, -1, 
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to5, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -10, 1, -10, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đối chiếu số liệu</div>
+<ol><li>Chạy tệp bằng MCT Command Shell, phân tích (<kbd>F5</kbd>).</li><li>Bảng phản lực trường hợp Q: mỗi gối qL/2 = 10·22/2 = 110 kN.</li><li>Mô men tại X = 11 m (giữa phần tử 3): qL²/8 = 605 kN·m. Độ võng nút 3 (X = 10 m) khoảng 11,87 mm.</li><li>Dùng <code class="menu">Model ▸ Elements ▸ Divide Elements</code> chia đôi cả 5 phần tử rồi chạy lại: phản lực và mô men không đổi, bảng nội lực có thêm các điểm.</li></ol>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Divide chỉ làm mịn lưới; không làm thay đổi kết quả của dầm có tải rải đều, vì phần tử dầm đã cho nghiệm chính xác. Chia nhỏ cần thiết khi cần đọc nội lực tại nhiều điểm, đặt tải cục bộ, hoặc dầm thay đổi mặt cắt.</li><li>Dãy <code>2@5, 3@4</code> trong ô nhập: dùng dấu phẩy phân cách, <code>n@d</code> không có khoảng trắng bắt buộc.</li><li>Translate Elements luôn tạo nút mới cho bản sao. Nút trùng ở chỗ nối với phần tử cũ cần Merge Nodes (Bài 1).</li><li>Intersect Elements có thể cắt cả những phần tử mà bạn không muốn nối (hai dầm chéo nhau trong không gian); chọn đúng nhóm phần tử.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dãy khoảng cách 2@5, 3@4 nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 2 đoạn 5 m rồi 3 đoạn 4 m</label>
+<label><input type="radio" name="q1" value="b"> 5 đoạn 2 m rồi 4 đoạn 3 m</label>
+<label><input type="radio" name="q1" value="c"> 2 + 5 + 3 + 4 đoạn</label>
+<label><input type="radio" name="q1" value="d"> Một đoạn 14 m</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>n@d là n đoạn mỗi đoạn dài d.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào chia một phần tử thành nhiều phần tử con?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Divide Elements</label>
+<label><input type="radio" name="q2" value="b"> Merge Elements</label>
+<label><input type="radio" name="q2" value="c"> Mirror Elements</label>
+<label><input type="radio" name="q2" value="d"> Compact Element Numbers</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Divide Elements chia đều hoặc theo tỉ lệ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Extrude nút theo 2@5, 3@4. Tổng chiều dài dầm (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot5 + 3\cdot4 = 22$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cùng dầm trên, chia mỗi phần tử thành 3 phần. Tổng số nút?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5\cdot3 + 1 = 16$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cùng dầm trên, chia mỗi phần tử thành 2. Chiều dài phần tử con của đoạn 4 m (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4/2 = 2$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="73" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm chủ 10 phần tử, 11 nút. Copy thêm 3 lần ra 4 dầm, rồi nối ngang tại 11 mặt cắt. Tổng số phần tử?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$40 + 11\cdot3 = 73$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Extrude đường thành mặt: dầm 10 phần tử dịch 3 bước theo Y. Số phần tử mặt (Plate) tạo ra?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10 \cdot 3 = 30$ phần tử, $11\cdot4 = 44$ nút.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nửa vòm 4 phần tử, 5 nút, Mirror qua nút đỉnh rồi Merge. Tổng số nút?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5 + 5 - 1 = 9$ nút.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Extrude biến nút thành dầm, dầm thành bản; khoảng cách đều hoặc không đều (2@5, 3@4).</li><li>Divide Elements chia nhỏ để đọc nội lực; n phần tử chia k phần thành nk phần tử, nk+1 nút.</li><li>Translate, Rotate, Mirror nhân bản phần tử; nút trùng cần Merge.</li><li>Intersect Elements tự sinh nút tại giao điểm; Merge Elements ghép phần tử thẳng hàng cùng thuộc tính.</li><li>Luôn đối chiếu số nút, số phần tử, tổng chiều dài với phép đếm tay.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân tích phụ thuộc thời gian · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch09_calc.js"></script>
+<script defer src="../assets/widgets/ch09_thoi_gian.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Cầu dầm DƯL và giai đoạn thi công · Bài 5</div>
+<h1>Bài 5. Phân tích phụ thuộc thời gian <span class="en">(Time-dependent analysis: creep, shrinkage, strength gain)</span></h1>
+<p class="lead">Bê tông không đứng yên sau khi đổ: cường độ tăng dần, dưới tải kéo dài nó biến dạng thêm (từ biến), khi mất nước nó co lại (co ngót). Ba hiện tượng này làm lực cáp giảm và dầm võng thêm. MIDAS xét chúng bằng vật liệu phụ thuộc thời gian trong phân tích giai đoạn thi công.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu ba hiện tượng phụ thuộc thời gian: tăng cường độ, từ biến, co ngót, và đại lượng đặc trưng của mỗi hiện tượng.</li><li>Khai báo vật liệu phụ thuộc thời gian theo CEB-FIP và gán cho vật liệu, phần tử.</li><li>Tính tay hệ số từ biến, co ngót và cường độ theo thời gian với công thức CEB-FIP.</li><li>Bật các tùy chọn thời gian trong Construction Stage Analysis Control.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai dầm giống hệt nhau cùng chịu một tải kéo dài. Một dầm đặt ở vùng khô nóng (độ ẩm 50%), dầm kia ở vùng ẩm (90%). Sau hàng chục năm, hệ số từ biến cuối cùng chênh nhau gần 1{,}6 lần (2{,}97 so với 1{,}80). Môi trường quyết định độ lớn của biến dạng theo thời gian, nên MIDAS bắt bạn khai báo độ ẩm và kích thước tiết diện.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<table>
+<tr><th>Hiện tượng</th><th>Đại lượng</th><th>Phụ thuộc vào</th></tr>
+<tr><td><b>Tăng cường độ</b> <span class="en">(strength development)</span></td><td>$f_{cm}(t)$, $E(t)$</td><td>Tuổi, loại xi măng</td></tr>
+<tr><td><b>Từ biến</b> <span class="en">(creep)</span></td><td>Hệ số $\varphi(t,t_0)$: biến dạng thêm / biến dạng đàn hồi</td><td>Độ ẩm, kích thước quy đổi $h$, cường độ, tuổi đặt tải $t_0$</td></tr>
+<tr><td><b>Co ngót</b> <span class="en">(shrinkage)</span></td><td>Biến dạng $\varepsilon_{sh}(t)$ (co ngắn)</td><td>Độ ẩm, $h$, cường độ, tuổi bắt đầu co ngót</td></tr>
+</table>
+<p>MIDAS dùng các công thức của một tiêu chuẩn do bạn chọn (CEB-FIP, ACI, Eurocode…). Bài này dùng CEB-FIP (Model Code 1990) để minh họa. Ký hiệu: $f_{cm} = f_{ck} + 8$ MPa; $t$ tính bằng ngày; $h = 2A_c/u$ (mm) là kích thước quy đổi, $A_c$ diện tích mặt cắt, $u$ chu vi tiếp xúc không khí.</p>
+<div class="box dinh-ly">
+<div class="box-title">Công thức CEB-FIP rút gọn</div>
+<p><b>Cường độ:</b> $f_{cm}(t) = \beta_{cc}(t)\,f_{cm}$, $\ \beta_{cc}(t) = \exp\!\big[s\,(1-\sqrt{28/t})\big]$, với $s = 0{,}25$ cho xi măng thường (N, R), $0{,}20$ cứng nhanh, $0{,}38$ cứng chậm. Mô đun: $E(t) = E_{28}\sqrt{\beta_{cc}(t)}$.</p>
+<p><b>Từ biến:</b> $\varphi(t,t_0) = \varphi_{RH}\,\beta(f_{cm})\,\beta(t_0)\,\beta_c(t-t_0)$ với</p>
+$$\varphi_{RH} = 1+\frac{1-RH/100}{0{,}1\sqrt[3]{h}},\quad \beta(f_{cm}) = \frac{5{,}3}{\sqrt{f_{cm}/10}},\quad \beta(t_0) = \frac{1}{0{,}1+t_0^{0{,}2}},\quad \beta_c = \Big[\frac{t-t_0}{\beta_H + t-t_0}\Big]^{0{,}3}.$$
+<p>$\beta_H = 150\,[1+(1{,}2\,RH/100)^{18}]\,h/100 + 250 \le 1500$.</p>
+<p><b>Co ngót:</b> $\varepsilon_{sh}(t) = \varepsilon_{s}(f_{cm})\,\beta_{RH}\,\beta_s(t-t_s)$ với $\varepsilon_{s} = [160 + 10\beta_{sc}(9 - f_{cm}/10)]\cdot10^{-6}$ ($\beta_{sc} = 5$ cho N, R), $\beta_{RH} = -1{,}55[1-(RH/100)^3]$, $\beta_s = \sqrt{\dfrac{t-t_s}{0{,}035h^2 + t-t_s}}$.</p>
+</div>
+<p>Ba bước khai báo trong MIDAS (theo tài liệu hướng dẫn):</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo vật liệu phụ thuộc thời gian</div>
+<ol><li>Từ biến và co ngót: <code class="menu">Model ▸ Properties ▸ Time Dependent Material (Creep/Shrinkage)</code> → Add. Chọn Code = CEB-FIP và nhập các thông số bên dưới. Bấm Show Graph để xem đồ thị.</li><li>Cường độ theo thời gian: <code class="menu">Model ▸ Properties ▸ Time Dependent Material (Comp. Strength)</code> → Add. Type = Code, Development of Strength = CEB-FIP, nhập cường độ 28 ngày và loại xi măng.</li><li>Gán cho vật liệu: <code class="menu">Model ▸ Properties ▸ Time Dependent Material Link</code>: chọn vật liệu bê tông ở danh sách bên trái, chọn hai thuộc tính vừa tạo ở trên, bấm Apply.</li><li>Gán kích thước quy đổi: <code class="menu">Model ▸ Properties ▸ Change Element Dependent Material Properties</code>: chọn mọi phần tử, mục Notional Size of Member chọn Auto Calculate, Code = CEB-FIP. Cách này tính h từ mặt cắt từng phần tử.</li><li>Bật các tùy chọn thời gian trong <code class="menu">Analysis ▸ Construction Stage Analysis Control</code>: Creep & Shrinkage, Variation of Comp. Strength, Tendon Tension Loss Effect (từ biến, co ngót; co ngắn đàn hồi).</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Time Dependent Material (Creep/Shrinkage): bê tông dầm f’ck 40 MPa</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Name</td><td>CEB-C40</td></tr>
+<tr><td>Code</td><td>CEB-FIP</td></tr>
+<tr><td>Compressive Strength at the age of 28 days</td><td>48000 kN/m² (fcm = fck + 8)</td></tr>
+<tr><td>Relative Humidity (40 – 99)</td><td>70</td></tr>
+<tr><td>Notional Size of Member</td><td>0,15 m (cùng đơn vị chiều dài)</td></tr>
+<tr><td>Type of Cement</td><td>N, R</td></tr>
+<tr><td>Age of Concrete at the Beginning of Shrinkage</td><td>3 ngày</td></tr>
+</table>
+<p class="muted">Tài liệu gốc ghi ô cường độ là "Compressive Strength at the age of 28 days". Với CEB-FIP, MIDAS có thể hiểu đó là cường độ trung bình fcm; hãy đọc chú thích trong hộp thoại bản của bạn để biết nhập fck hay fcm.</p>
+
+<h2>3. Khám phá: đường cong theo thời gian</h2>
+<div data-widget="ch09_thoi_gian"  data-title="Cường độ, từ biến, co ngót theo thời gian" data-try="giữ t0 = 7 ngày, đổi RH từ 70 sang 50 rồi 90: hệ số từ biến cuối cùng thay đổi bao nhiêu? Đặt t = 7 và 28 ngày để đọc fcm(t). Đổi loại xi măng sang cứng chậm (0,38) và quan sát đường xanh lá."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cường độ và mô đun theo tuổi</div>
+<p>Bê tông f’ck = 40 MPa (fcm = 48 MPa), xi măng N, R. Tính fcm và E/E28 lúc 7 ngày.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\beta_{cc}(7) = \exp[0{,}25(1-\sqrt{28/7})] = \exp(-0{,}25) = 0{,}7788$.</p>
+<p>$f_{cm}(7) = 0{,}7788\cdot48 = 37{,}4$ MPa; $E(7)/E_{28} = \sqrt{0{,}7788} = 0{,}882$. Lúc 7 ngày bê tông đã đạt khoảng 78% cường độ 28 ngày nhưng mô đun đã đạt 88%.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hệ số từ biến từ 7 đến 60 ngày</div>
+<p>Dầm có RH = 70%, h = 150 mm, fcm = 48 MPa, chịu tải từ t0 = 7 ngày. Tính φ(60; 7) và φ cuối cùng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$h^{1/3} = 5{,}313$; $\varphi_{RH} = 1 + 0{,}3/(0{,}1\cdot5{,}313) = 1{,}565$; $\beta(f_{cm}) = 5{,}3/\sqrt{4{,}8} = 2{,}419$; $\beta(t_0) = 1/(0{,}1+7^{0{,}2}) = 0{,}635$.</p>
+<p>$\varphi_0 = 1{,}565\cdot2{,}419\cdot0{,}635 = 2{,}402$. $\beta_H = 485$ ngày; $\beta_c(53) = [53/(485+53)]^{0{,}3} = 0{,}499$.</p>
+<p>$\varphi(60;7) = 2{,}402\cdot0{,}499 = 1{,}20$. Sau nhiều năm $\beta_c \to 1$ (hệ số đạt $2{,}39$ lúc 100 năm).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Co ngót</div>
+<p>Cùng dầm trên, xi măng N, R, bắt đầu co ngót lúc ts = 3 ngày. Tính εsh lúc 1000 ngày và εsh cuối cùng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\varepsilon_s = [160 + 10\cdot5\,(9 - 4{,}8)]\cdot10^{-6} = 370\cdot10^{-6}$; $\beta_{RH} = -1{,}55\,(1 - 0{,}7^3) = -1{,}018$.</p>
+<p>$\beta_s(997) = \sqrt{997/(0{,}035\cdot150^2 + 997)} = 0{,}747$, vậy $\varepsilon_{sh}(1000) = -282\cdot10^{-6}$ và $\varepsilon_{sh}(\infty) \approx -373\cdot10^{-6}$ (dấu âm: co ngắn). Với $E_p = 195\,000$ MPa, co ngót làm cáp mất $\approx 195\,000\cdot0{,}000373 = 72{,}7$ MPa ứng suất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mất mát lực căng dài hạn</div>
+<p>Từ Pi = 4380 kN, tính các mất mát co ngót, từ biến, chùng và lực Pe.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>Co ngót: $E_p|\varepsilon_{sh}|A_{ps} = 244$ kN.</li><li>Từ biến: $\dfrac{E_p}{E_c}\varphi\,\sigma_{cgp}A_{ps} = 375$ kN với $\varphi = 2{,}39$.</li><li>Chùng ứng suất: $0{,}025\cdot4380 = 109$ kN.</li></ul>
+<p>Tổng $729$ kN, còn lại $P_e = 3650$ kN (83{,}3% của $P_i$). MIDAS tính các số này theo từng giai đoạn nên kết quả khác chút so với phép tính một bước này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Ảnh hưởng của tuổi đặt tải</div>
+<p>Nếu bản đổ muộn và tải đặt lúc 28 ngày thay vì 7 ngày, hệ số từ biến cuối cùng đổi thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\varphi_\infty(t_0 = 7) = 2{,}39$; $\varphi_\infty(t_0 = 28) = 1{,}84$, giảm 23%. Đặt tải càng muộn, bê tông càng cứng và từ biến càng nhỏ. Vì vậy MIDAS cần biết tuổi bê tông lúc kích hoạt (Bài 4).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Vật liệu phụ thuộc thời gian chỉ có tác dụng khi chạy phân tích giai đoạn thi công và có gán Time Dependent Material Link. Khai báo xong mà không gán thì không có từ biến.</li><li>Dấu và đơn vị: nhập cường độ và kích thước theo hệ đơn vị đang dùng; sai một bậc đơn vị làm hệ số từ biến sai nhiều lần.</li><li>Notional Size phải khớp từng phần tử; dùng Auto Calculate để MIDAS tính từ mặt cắt thay vì một giá trị chung.</li><li>Công thức trong bài là rút gọn để hiểu quy luật. Số liệu thiết kế phải lấy theo tiêu chuẩn của dự án.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hiện tượng nào làm bê tông biến dạng thêm dưới tải kéo dài?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Co ngót</label>
+<label><input type="radio" name="q1" value="b"> Chùng ứng suất</label>
+<label><input type="radio" name="q1" value="c"> Tụt neo</label>
+<label><input type="radio" name="q1" value="d"> Từ biến</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Từ biến là biến dạng tăng dần dưới tải không đổi.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào gán vật liệu phụ thuộc thời gian cho vật liệu bê tông?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Time Dependent Material Link</label>
+<label><input type="radio" name="q2" value="b"> Define Construction Stage</label>
+<label><input type="radio" name="q2" value="c"> Tendon Profile</label>
+<label><input type="radio" name="q2" value="d"> Define Load Group</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Link nối thuộc tính thời gian với vật liệu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Độ ẩm môi trường tăng thì hệ số từ biến cuối cùng thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Tăng</label>
+<label><input type="radio" name="q3" value="b"> Không đổi</label>
+<label><input type="radio" name="q3" value="c"> Giảm</label>
+<label><input type="radio" name="q3" value="d"> Bằng không</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>φ_RH giảm khi RH tăng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>βcc(28) với s = 0,25 bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\exp[0{,}25(1-\sqrt{28/28})] = 1$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="37.4" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>fcm(7) với fcm = 48 MPa, s = 0,25 (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$48\,e^{-0{,}25} = 37{,}4$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.56" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>RH = 70%, h = 150 mm: φ_RH = 1 + (1 − RH/100)/(0,1·h^(1/3)) bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1 + 0{,}3/(0{,}1\cdot5{,}313) = 1{,}56$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="724" data-tol="5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hệ số từ biến cuối cùng 2,39, dầm chịu σ = 10 MPa, Ec = 33 GPa. Biến dạng từ biến thêm (10⁻⁶)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\varepsilon = \varphi\sigma/E_c = 2{,}39\cdot10/33000 = 724\cdot10^{-6}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phân tích dầm có bản đổ muộn cho kết quả từ biến bằng không dù đã khai báo vật liệu CEB-FIP. Nguyên nhân khả dĩ nhất là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> MIDAS không tính từ biến cho cầu</label>
+<label><input type="radio" name="q8" value="b"> Chưa gán Time Dependent Material Link hoặc chưa bật tùy chọn thời gian trong Analysis Control</label>
+<label><input type="radio" name="q8" value="c"> Dầm quá ngắn</label>
+<label><input type="radio" name="q8" value="d"> Đã dùng đơn vị kN</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thiếu liên kết vật liệu hoặc tùy chọn phân tích.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ba hiện tượng theo thời gian: tăng cường độ, từ biến, co ngót; chúng làm giảm lực cáp và tăng võng.</li><li>Khai báo bằng Time Dependent Material (Creep/Shrinkage) và (Comp. Strength), rồi Time Dependent Material Link và Change Element Dependent Material Properties.</li><li>CEB-FIP: từ biến φ phụ thuộc RH, h, fcm, t0; co ngót phụ thuộc RH, h, fcm.</li><li>Bật Creep & Shrinkage và Tendon Tension Loss Effect trong Construction Stage Analysis Control thì MIDAS mới tính ảnh hưởng thời gian.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

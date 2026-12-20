@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đơn vị, hệ tọa độ tổng thể và hệ tọa độ phần tử · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch01_he_toa_do.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Làm quen MIDAS/Civil · Bài 3</div>
+<h1>Bài 3. Đơn vị, hệ tọa độ tổng thể và hệ tọa độ phần tử <span class="en">(Units, global and element coordinate systems)</span></h1>
+<p class="lead">MIDAS báo "My = 125 kN·m" cho một dầm. My là mô men quanh trục y nào? Trả lời được câu này, bạn sẽ đọc đúng mọi kết quả của phần mềm. Bài này nói về đơn vị và các hệ tọa độ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn hệ đơn vị nhất quán và đổi đơn vị vật liệu, tải trọng cho đúng.</li><li>Phân biệt hệ tọa độ tổng thể (GCS), hệ tọa độ phần tử (ECS), hệ tọa độ nút (NCS), hệ tọa độ người dùng (UCS).</li><li>Xác định trục cục bộ x, y, z của phần tử dầm và vai trò của góc Beta.</li><li>Chọn kiểu kết cấu (Structure Type) cho bài toán phẳng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cùng một dầm, dựng theo trục X thì mô men do trọng lực là $M_y$. Xoay dầm sang trục Y, mô men đó vẫn là $M_y$. Vì sao tên không đổi khi dầm đổi hướng? Vì MIDAS báo nội lực theo trục <i>của phần tử</i>, không theo trục tổng thể.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Đơn vị</h3>
+<p>MIDAS không có đơn vị "riêng": mọi số bạn gõ được hiểu theo hệ đơn vị đang chọn ở <code class="menu">Tools ▸ Unit System</code> hoặc trên thanh trạng thái. Đổi hệ đơn vị, MIDAS tự đổi dữ liệu đã nhập. Sách dùng <b>kN, m</b>; khi đó:</p>
+<table>
+<tr><th>Đại lượng</th><th>Đơn vị trong MIDAS</th><th>Đổi từ đơn vị quen dùng</th></tr>
+<tr><td>Mô đun đàn hồi, ứng suất</td><td>kN/m²</td><td>1 MPa = 1000 kN/m²</td></tr>
+<tr><td>Trọng lượng riêng</td><td>kN/m³</td><td>bê tông cốt thép ≈ 24–25; thép 78,5</td></tr>
+<tr><td>Tải phân bố</td><td>kN/m</td><td>1 tf/m = 9,80665 kN/m</td></tr>
+<tr><td>Tải tập trung</td><td>kN</td><td>1 tf = 9,80665 kN</td></tr>
+<tr><td>Mô men</td><td>kN·m</td><td>1 tf·m = 9,80665 kN·m</td></tr>
+<tr><td>Áp lực</td><td>kN/m²</td><td>1 kG/cm² = 98,0665 kN/m²</td></tr>
+</table>
+<h3>2.2. Các hệ tọa độ</h3>
+<table>
+<tr><th>Hệ</th><th>Tên MIDAS</th><th>Dùng để</th></tr>
+<tr><td><b>Hệ tọa độ tổng thể</b> <span class="en">(Global Coordinate System, GCS)</span></td><td>X, Y, Z (chữ hoa), Z hướng lên, tam diện thuận</td><td>Tọa độ nút, chuyển vị nút, phản lực, tải theo phương tổng thể (GX, GY, GZ)</td></tr>
+<tr><td><b>Hệ tọa độ phần tử</b> <span class="en">(Element Coordinate System, ECS)</span></td><td>x, y, z (chữ thường)</td><td>Nội lực phần tử: Fx (lực dọc), Fy, Fz (lực cắt), Mx (xoắn), My, Mz (uốn)</td></tr>
+<tr><td><b>Hệ tọa độ nút</b> <span class="en">(Node Local Axis, NCS)</span></td><td>Gán riêng cho từng nút</td><td>Gối đặt xiên (cầu chéo, gối trên dốc)</td></tr>
+<tr><td><b>Hệ tọa độ người dùng</b> <span class="en">(User Coordinate System, UCS)</span></td><td>Mặt phẳng X-Z, X-Y… hoặc ba điểm</td><td>Vẽ, nhập tọa độ trong một mặt phẳng thuận tiện</td></tr>
+</table>
+<div class="box dinh-nghia">
+<div class="box-title">Trục cục bộ của phần tử dầm</div>
+<ul><li><b>Trục x</b> đi từ nút i đến nút j (nút đầu và nút cuối khi tạo phần tử).</li><li><b>Phần tử không thẳng đứng</b>: khi góc <b>Beta</b> <span class="en">(Beta angle)</span> = 0, trục z nằm trong mặt phẳng thẳng đứng chứa x và hướng lên; y = z × x.</li><li><b>Phần tử thẳng đứng</b> (x song song với Z): Beta đo từ trục X tổng thể đến trục z.</li><li>Beta khác 0: xoay trục y, z quanh x một góc Beta (quy tắc bàn tay phải).</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Hệ quả khi đọc nội lực</div>
+<p>Dầm nằm ngang, Beta = 0, chịu tải trọng lực: trục z hướng lên, uốn xảy ra quanh trục y, nên mô men uốn chính là <b>My</b> và lực cắt là <b>Fz</b>. Mặt cắt chữ I phải đặt bụng theo trục z (mô men quán tính lớn là $I_{yy}$). Xoay Beta = 90° là xoay mặt cắt nằm ngang: dầm mất độ cứng chính.</p>
+</div>
+<h3>2.3. Kiểu kết cấu</h3>
+<p><code class="menu">Model ▸ Structure Type</code> <span class="muted">(bản mới: <i>Structure › Type</i>)</span> chọn 3-D, X-Z Plane, Y-Z Plane, X-Y Plane hoặc Constraint RZ. Chọn <b>X-Z Plane</b> cho khung phẳng, dầm phẳng: MIDAS tự khóa các bậc tự do ngoài mặt phẳng (Dy, Rx, Rz), mô hình gọn và không bị lỗi suy biến. Cũng trong hộp thoại này có ô chuyển trọng lượng bản thân thành khối lượng (dùng cho bài toán động).</p>
+
+<h2>3. Khám phá: trục cục bộ của phần tử</h2>
+<div data-widget="ch01_he_toa_do"  data-title="Hệ tọa độ GCS và trục cục bộ x, y, z của phần tử dầm" data-try="bấm &quot;Dầm dọc X&quot; rồi &quot;Dầm dọc Y&quot;: trục z vẫn hướng lên. Bấm &quot;Cột&quot; và đổi Beta 0 → 90°, xem trục z quay từ X sang Y. Gõ ΔX = 4, ΔZ = 3 cho thanh xiên."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đổi đơn vị vật liệu</div>
+<p>Bê tông có $f'_c = 30$ MPa, $E_c = 29440$ MPa. Nhập vào MIDAS với hệ kN, m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f'_c = 30\cdot1000 = 30000$ kN/m²; $E_c = 29440\cdot1000 = 2{,}944\cdot10^7$ kN/m². Có thể gõ thẳng <code>29440*1000</code> vào ô Elasticity.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đổi tải trọng từ tấn</div>
+<p>Lan can nặng 1,2 tf/m, một xe đúc nặng 2,5 tf. Đổi sang kN.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1{,}2\cdot9{,}80665 = 11{,}77$ kN/m; $2{,}5\cdot9{,}80665 = 24{,}52$ kN. Trong thực hành thường lấy gần đúng 1 tf ≈ 10 kN; khi so kết quả với bảng tính, dùng cùng một hệ số.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Trục cục bộ của cột và thanh xiên</div>
+<p>Cột từ nút (0; 0; 0) đến (0; 0; 4), Beta = 0. Thanh xiên từ (0; 0; 0) đến (4; 0; 3). Xác định trục cục bộ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><b>Cột</b>: x = (0; 0; 1). Phần tử thẳng đứng, Beta = 0 nên z trùng trục X tổng thể: z = (1; 0; 0); y = z × x = (0; −1; 0).</p>
+<p><b>Thanh xiên</b>: chiều dài $\sqrt{4^2 + 3^2} = 5$ m, x = (0,8; 0; 0,6). z nằm trong mặt phẳng đứng chứa x và hướng lên: z = (−0,6; 0; 0,8); y = z × x = (0; 1; 0). Kiểm tra trên widget.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nút i, j và dấu nội lực</div>
+<p>Hai bạn cùng dựng một dầm nằm ngang: bạn A nối nút 1 → 2 (theo +X), bạn B nối 2 → 1. Mô men giữa nhịp do trọng lực có khác dấu không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với B, trục x hướng −X, Beta = 0 nên z vẫn hướng lên, còn y đổi chiều. Mô men căng thớ dưới vẫn cùng dấu với A, nhưng lực cắt Fz đổi dấu và đầu i, j đổi chỗ. Vì thế nên tạo phần tử theo một chiều thống nhất (trái sang phải, dưới lên trên) để bảng kết quả dễ đọc.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Sai đơn vị là lỗi số 1. Nhìn thanh trạng thái trước khi gõ mỗi giá trị vật liệu hay tải.</li><li>Tải theo GZ là phương tổng thể; tải theo LZ là phương cục bộ của phần tử. Với dầm nghiêng, hai cách cho kết quả khác nhau.</li><li>Đổi Beta của dầm chữ I = xoay mặt cắt. Sau khi dựng, bật hiển thị mặt cắt (Hidden) để soát hướng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong MIDAS, trục nào của hệ tọa độ tổng thể hướng lên?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Z</label>
+<label><input type="radio" name="q1" value="b"> Y</label>
+<label><input type="radio" name="q1" value="c"> X</label>
+<label><input type="radio" name="q1" value="d"> Tùy người dùng chọn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>GCS: Z hướng lên, tam diện thuận.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trục x cục bộ của phần tử dầm hướng thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Từ nút i đến nút j</label>
+<label><input type="radio" name="q2" value="b"> Luôn theo trục X tổng thể</label>
+<label><input type="radio" name="q2" value="c"> Theo phương trọng lực</label>
+<label><input type="radio" name="q2" value="d"> Từ nút có số lớn đến nút có số nhỏ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>x đi từ nút đầu đến nút cuối.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm nằm ngang, Beta = 0, chịu trọng lực. Mô men uốn chính trong bảng kết quả là thành phần nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> My</label>
+<label><input type="radio" name="q3" value="b"> Mz</label>
+<label><input type="radio" name="q3" value="c"> Mx</label>
+<label><input type="radio" name="q3" value="d"> Fz</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>z hướng lên, uốn quanh trục y.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="200" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đổi $E = 200000$ MPa của thép sang kN/m² (nhập số theo đơn vị 10⁶ kN/m², ví dụ 2,5·10⁸ thì nhập 250).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$200000$ MPa $= 2\cdot10^8$ kN/m² $= 200\cdot10^6$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24.52" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Xe đúc nặng 2,5 tf. Tải tập trung nhập vào MIDAS là bao nhiêu kN (lấy 1 tf = 9,80665 kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2{,}5\cdot9{,}80665 = 24{,}52$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Khung phẳng nằm trong mặt phẳng X-Z. Nên chọn Structure Type nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> X-Z Plane</label>
+<label><input type="radio" name="q6" value="b"> X-Y Plane</label>
+<label><input type="radio" name="q6" value="c"> Y-Z Plane</label>
+<label><input type="radio" name="q6" value="d"> 3-D bắt buộc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>MIDAS tự khóa các bậc tự do ngoài mặt phẳng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Phần tử từ nút (0; 0; 0) đến nút (6; 8; 0). Chiều dài phần tử (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sqrt{6^2 + 8^2} = 10$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cột thẳng đứng, Beta = 0. Trục z cục bộ trùng với trục nào?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Trục X tổng thể</label>
+<label><input type="radio" name="q8" value="b"> Trục Y tổng thể</label>
+<label><input type="radio" name="q8" value="c"> Trục Z tổng thể</label>
+<label><input type="radio" name="q8" value="d"> Không xác định</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần tử thẳng đứng: Beta đo từ X tổng thể đến z.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mọi số nhập theo hệ đơn vị đang chọn; với kN, m: 1 MPa = 1000 kN/m², 1 tf = 9,80665 kN.</li><li>GCS (X, Y, Z lên) cho tọa độ, chuyển vị, phản lực; ECS (x, y, z) cho nội lực phần tử.</li><li>x đi từ nút i đến j; Beta = 0: z trong mặt phẳng đứng hướng lên (phần tử thẳng đứng: z theo X).</li><li>Dầm nằm ngang chịu trọng lực: mô men là My, lực cắt là Fz.</li><li>Bài toán phẳng chọn Structure Type = X-Z Plane.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tệp dự án, nhập và xuất dữ liệu (MCB, MCT, DXF) · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch01_mct.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Làm quen MIDAS/Civil · Bài 5</div>
+<h1>Bài 5. Tệp dự án, nhập và xuất dữ liệu (MCB, MCT, DXF) <span class="en">(Project files, import and export (MCB, MCT, DXF))</span></h1>
+<p class="lead">Mở thư mục bài tập MIDAS, bạn sẽ thấy cùng một tên mô hình đi kèm nhiều đuôi tệp: .mcb, .bak, .out, .ca1… Tệp nào là mô hình, tệp nào xóa được? Và có cách nào dựng mô hình chỉ bằng một tệp văn bản?</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt các loại tệp của MIDAS/Civil và biết tệp nào cần lưu giữ.</li><li>Hiểu cấu trúc tệp lệnh văn bản MCT và chạy nó bằng MCT Command Shell.</li><li>Nhập, xuất mô hình qua MCT và DXF (AutoCAD).</li><li>Tự sinh một tệp MCT cho dầm giản đơn và đối chiếu kết quả.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Thầy gửi bạn mô hình "Bai 1A". Bạn nhận được 5 tệp: <code>Bai 1A.mcb</code>, <code>Bai 1A.bak</code>, <code>Bai 1A.OUT</code>, <code>Bai 1A.CA1</code> và một video. Gửi lại cho bạn cùng nhóm, bạn chỉ muốn gửi một tệp. Tệp nào?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<table>
+<tr><th>Đuôi tệp</th><th>Nội dung</th><th>Ghi chú</th></tr>
+<tr><td><code>.mcb</code></td><td><b>Mô hình MIDAS/Civil</b> (dạng nhị phân)</td><td>Tệp chính, luôn giữ</td></tr>
+<tr><td><code>.bak</code></td><td>Bản sao lưu tự động lần lưu trước</td><td>Đổi đuôi thành .mcb để khôi phục khi tệp chính hỏng</td></tr>
+<tr><td><code>.out</code></td><td>Nhật ký phân tích dạng văn bản</td><td>Đọc khi phân tích báo lỗi, cảnh báo</td></tr>
+<tr><td><code>.ca1</code>, <code>.ca3</code>…</td><td>Tệp phụ chứa kết quả phân tích</td><td>Có thể xóa; chạy lại phân tích sẽ sinh lại</td></tr>
+<tr><td><code>.mct</code></td><td><b>Tệp lệnh văn bản</b> mô tả toàn bộ mô hình</td><td>Đọc, sửa bằng Notepad; dùng để trao đổi, lưu phiên bản</td></tr>
+<tr><td><code>.mgt</code></td><td>Tệp lệnh văn bản của MIDAS/Gen</td><td>Cú pháp gần giống MCT</td></tr>
+<tr><td><code>.dxf</code></td><td>Hình học dạng AutoCAD</td><td>Nhập lưới đường làm phần tử; xuất hình vẽ</td></tr>
+</table>
+<p>Gửi mô hình chỉ cần tệp <b>.mcb</b>. Muốn gửi sang người dùng phiên bản MIDAS khác, gửi kèm <b>.mct</b>: tệp văn bản ít phụ thuộc phiên bản hơn.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Tệp lệnh MCT</div>
+<p><b>Tệp MCT</b> <span class="en">(MIDAS Command Text)</span> là tệp văn bản: mỗi khối dữ liệu bắt đầu bằng một lệnh có dấu sao (<code>*NODE</code>, <code>*ELEMENT</code>…), dòng bắt đầu bằng dấu chấm phẩy <code>;</code> là chú thích (thường ghi tên các cột), mỗi dòng dữ liệu các giá trị cách nhau bằng dấu phẩy. Tệp kết thúc bằng <code>*ENDDATA</code>.</p>
+</div>
+<table>
+<tr><th>Lệnh</th><th>Cột dữ liệu</th><th>Ví dụ</th></tr>
+<tr><td><code>*UNIT</code></td><td>Lực, chiều dài, nhiệt, nhiệt độ</td><td><code>KN, M, KJ, C</code></td></tr>
+<tr><td><code>*NODE</code></td><td>Số hiệu, X, Y, Z</td><td><code>2, 1, 0, 0</code></td></tr>
+<tr><td><code>*ELEMENT</code></td><td>Số hiệu, kiểu, vật liệu, mặt cắt, nút i, nút j, Beta, kiểu con</td><td><code>1, BEAM, 1, 1, 1, 2, 0, 0</code></td></tr>
+<tr><td><code>*MATERIAL</code></td><td>Số hiệu, loại, tên, …, E, ν, hệ số giãn nở, trọng lượng riêng</td><td>xem tệp mẫu</td></tr>
+<tr><td><code>*SECTION</code></td><td>Số hiệu, kiểu, tên, vị trí trục, …, hình dạng, kích thước</td><td><code>SB</code> = chữ nhật đặc: H, B</td></tr>
+<tr><td><code>*CONSTRAINT</code></td><td>Danh sách nút, mã 6 bậc tự do Dx Dy Dz Rx Ry Rz (1 = giữ)</td><td><code>1, 111100,</code></td></tr>
+<tr><td><code>*STLDCASE</code>, <code>*USE-STLD</code></td><td>Khai báo trường hợp tải; chọn trường hợp để gán tải phía dưới</td><td><code>*USE-STLD, Q</code></td></tr>
+<tr><td><code>*SELFWEIGHT</code>, <code>*CONLOAD</code>, <code>*BEAMLOAD</code></td><td>Trọng lượng bản thân, lực tập trung tại nút, tải trên phần tử dầm</td><td>xem tệp mẫu</td></tr>
+</table>
+<p>Chạy tệp: <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → Open → Run (lệnh được thêm vào mô hình đang mở), hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>. Ngược lại, <code class="menu">File ▸ Export ▸ MIDAS/Civil MCT File</code> ghi mô hình hiện tại ra MCT: cách tốt nhất để học cú pháp là dựng thử một mô hình nhỏ rồi xuất ra xem.</p>
+<p>Nhập hình học từ AutoCAD: vẽ các đường (LINE) theo trục phần tử trên một lớp, lưu DXF, rồi <code class="menu">File ▸ Import ▸ AutoCAD DXF File</code>: mỗi đoạn thẳng thành một phần tử, đầu mút thành nút. Chú ý đơn vị bản vẽ và mặt phẳng (bản vẽ XY của AutoCAD có thể cần xoay sang X-Z).</p>
+
+<h2>3. Khám phá: tự sinh tệp MCT</h2>
+<div data-widget="ch01_mct"  data-title="Sinh tệp MCT cho dầm giản đơn" data-try="đổi nhịp L = 12 và số phần tử n = 6: số dòng *NODE, *ELEMENT thay đổi thế nào? Bấm &quot;Tải tệp .mct&quot;, chạy trong MIDAS và so phản lực, mô men, độ võng với bảng số đo."></div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm giản đơn 10 m, 30×50 cm, q = 10 kN/m (Ví dụ 1, 2 của Bài 1)</div>
+<p><a href="../assets/mct/ch01_dam_gian_don.mct" download>⬇ Tải ch01_dam_gian_don.mct</a> (56 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 2.9440e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R30x50, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.5, 0.3, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1, 0, 0
+   3, 2, 0, 0
+   4, 3, 0, 0
+   5, 4, 0, 0
+   6, 5, 0, 0
+   7, 6, 0, 0
+   8, 7, 0, 0
+   9, 8, 0, 0
+   10, 9, 0, 0
+   11, 10, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   11, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   BT, D, Trong luong ban than
+   Q, D, Tai rai deu q
+*USE-STLD, BT
+*SELFWEIGHT
+; X, Y, Z, GROUP
+   0, 0, -1, 
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to10, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -10, 1, -10, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chạy tệp MCT mẫu và đối chiếu</div>
+<p>Chạy tệp ch01_dam_gian_don.mct trong MIDAS, phân tích, rồi đối chiếu kết quả trường hợp Q.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li><code class="menu">File ▸ New Project</code>, lưu tên <code>Dam10m.mcb</code>.</li><li>Mở <code class="menu">Tools ▸ MCT Command Shell</code> → Open → chọn tệp → Run. Cửa sổ thông báo báo số dòng đã đọc, không lỗi.</li><li>Bật Display số hiệu nút: có 11 nút, 10 phần tử, gối ở nút 1 và nút 11.</li><li>Chạy <code class="menu">Analysis ▸ Perform Analysis</code> (<kbd>F5</kbd>).</li><li><code class="menu">Results ▸ Reactions</code> chọn ST: Q → mỗi gối 50 kN; <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code> thành phần My → 125 kN·m tại giữa nhịp; <code class="menu">Results ▸ Deformations</code> DZ tại nút 6 → khoảng −14,15 mm.</li></ol>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đọc một dòng MCT</div>
+<p>Giải thích dòng <code>11, 011100,</code> trong khối <code>*CONSTRAINT</code> và dòng <code>1to10, BEAM, UNILOAD, GZ, … 0, -10, 1, -10, …</code> trong khối <code>*BEAMLOAD</code>.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nút 11: giữ Dy, Dz, Rx (mã 0-1-1-1-0-0), thả Dx và hai góc xoay Ry, Rz: gối di động. Phần tử 1 đến 10: tải phân bố đều (UNILOAD) theo phương GZ, từ vị trí tương đối 0 với giá trị −10 kN/m đến vị trí 1 với −10 kN/m (dấu âm = hướng xuống).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Sửa MCT để đổi nhịp</div>
+<p>Đổi dầm thành nhịp 12 m bằng cách sửa tệp MCT. Phải sửa những gì, và kết quả mới là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chỉ cần sửa khối <code>*NODE</code>: tọa độ X của nút k thành $1{,}2\,(k-1)$ (hoặc dùng widget với L = 12). Kết quả: $M = 10\cdot12^2/8 = 180$ kN·m, độ võng $29{,}35$ mm (tăng theo $L^4$: $(12/10)^4 \approx 2{,}07$ lần).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chạy MCT trong một mô hình đang có dữ liệu: các nút, phần tử trùng số hiệu sẽ bị ghi đè. Nên chạy trong dự án mới.</li><li>Tệp MCT dùng dấu chấm thập phân và đơn vị khai báo ở <code>*UNIT</code>; tên không dấu để tránh lỗi mã chữ.</li><li>Nếu MIDAS báo lỗi ở một dòng, xuất MCT từ một mô hình nhỏ dựng tay cùng phiên bản để so cột dữ liệu: số cột có thể khác nhau giữa các phiên bản.</li><li>Đừng xóa tệp .mcb khi dọn thư mục; các tệp .ca*, .out có thể xóa.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tệp nào là mô hình chính cần giữ và gửi đi?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> .mcb</label>
+<label><input type="radio" name="q1" value="b"> .out</label>
+<label><input type="radio" name="q1" value="c"> .ca1</label>
+<label><input type="radio" name="q1" value="d"> .bak</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>.mcb là mô hình; .bak là bản sao lưu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong tệp MCT, dòng bắt đầu bằng dấu chấm phẩy (;) là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Chú thích, MIDAS bỏ qua</label>
+<label><input type="radio" name="q2" value="b"> Lệnh xóa dữ liệu</label>
+<label><input type="radio" name="q2" value="c"> Dòng tiêu đề bắt buộc</label>
+<label><input type="radio" name="q2" value="d"> Dòng kết thúc tệp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dòng ; là chú thích.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mã ràng buộc <code>111100</code> giữ những bậc tự do nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Dx, Dy, Dz, Rx</label>
+<label><input type="radio" name="q3" value="b"> Dx, Dz, Ry</label>
+<label><input type="radio" name="q3" value="c"> Cả 6 bậc tự do</label>
+<label><input type="radio" name="q3" value="d"> Ry, Rz</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thứ tự Dx Dy Dz Rx Ry Rz; 1 = giữ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm nhịp 12 m chia 6 phần tử bằng nhau. Khối *NODE có bao nhiêu dòng dữ liệu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>n phần tử thì n + 1 nút.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tệp nào có thể xóa mà không mất mô hình?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> .ca1 và .out</label>
+<label><input type="radio" name="q5" value="b"> .mcb</label>
+<label><input type="radio" name="q5" value="c"> .mct duy nhất của mô hình</label>
+<label><input type="radio" name="q5" value="d"> Không tệp nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tệp kết quả và nhật ký sinh lại khi chạy phân tích.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="180" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 12 m, 30×50 cm, E = 2,944·10⁷ kN/m², q = 10 kN/m. Mô men giữa nhịp (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$10\cdot144/8 = 180$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="29.35" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm ở câu trên: độ võng giữa nhịp do q (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$I = 3{,}125\cdot10^{-3}$ m⁴; $f = 5\cdot10\cdot12^4/(384\cdot2{,}944\cdot10^7\cdot3{,}125\cdot10^{-3})$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bạn chạy MCT vào mô hình đang có 20 nút; tệp MCT khai báo nút 1 đến 11. Điều gì xảy ra?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Nút 1 đến 11 bị ghi đè theo tệp MCT</label>
+<label><input type="radio" name="q8" value="b"> MIDAS tự đánh số lại từ 21</label>
+<label><input type="radio" name="q8" value="c"> MIDAS từ chối chạy</label>
+<label><input type="radio" name="q8" value="d"> Mô hình cũ bị xóa toàn bộ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trùng số hiệu thì dữ liệu mới thay dữ liệu cũ; nên chạy trong dự án mới.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>.mcb là mô hình; .bak sao lưu; .out nhật ký phân tích; .ca* kết quả (xóa được).</li><li>MCT là tệp lệnh văn bản: *LỆNH, dòng ; chú thích, dữ liệu cách nhau dấu phẩy, kết thúc *ENDDATA.</li><li>Chạy MCT bằng Tools > MCT Command Shell hoặc File > Import; xuất bằng File > Export để học cú pháp.</li><li>Nhập hình học từ AutoCAD qua DXF: mỗi LINE thành một phần tử.</li><li>Mỗi chương từ Chương 2 có tệp MCT tải về cho các ví dụ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

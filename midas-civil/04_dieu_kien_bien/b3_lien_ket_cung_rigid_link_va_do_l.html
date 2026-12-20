@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liên kết cứng (Rigid Link) và độ lệch tâm · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch04_rigid_link.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Điều kiện biên · Bài 3</div>
+<h1>Bài 3. Liên kết cứng (Rigid Link) và độ lệch tâm <span class="en">(Rigid links and eccentricity)</span></h1>
+<p class="lead">Trọng tâm dầm chủ và trọng tâm bản mặt cầu không trùng nhau; tim gối nằm cao hơn đỉnh trụ; nút khung có vùng giao nhau cứng. Rigid Link và Beam End Offset là những "cánh tay cứng" cho phép mô hình phản ánh đúng các độ lệch tâm đó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu Rigid Link là ràng buộc: nút phụ (slave) chuyển động như vật rắn cùng nút chính (master).</li><li>Viết được quan hệ chuyển vị giữa nút phụ và nút chính trong mặt phẳng X-Z.</li><li>Tính độ cứng chống uốn tương đương của dầm và bản lệch tâm nối bằng Rigid Link.</li><li>Phân biệt Rigid Link, Elastic Link kiểu Rigid và Beam End Offset; biết dùng khi nào.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm chủ cao 0,9 m nằm dưới bản mặt cầu dày 0,2 m; trọng tâm hai bộ phận cách nhau $e = 0{,}55$ m. Nếu bạn vẽ hai đường thẳng chồng lên nhau trong MIDAS, rồi gán tiết diện, hai phần tử sẽ uốn riêng rẽ, giống hai tấm ván xếp chồng không đóng đinh. Đóng "đinh" bằng Rigid Link thì độ cứng chống uốn tăng lên rất nhiều lần. Con số đó là bao nhiêu và mô hình làm sao?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Rigid Link</div>
+<p><b>Liên kết cứng</b> <span class="en">(rigid link)</span> là ràng buộc giữa một nút chính (<b>master</b> <span class="en">(master node)</span>) và một hay nhiều nút phụ (<b>slave</b> <span class="en">(slave node)</span>): khoảng cách giữa chúng không đổi, nên nút phụ chuyển động như một điểm của vật rắn gắn với nút chính. Nút phụ không có bậc tự do độc lập; ràng buộc làm giảm số ẩn của hệ chứ không thêm độ cứng "mềm" như lò xo.</p>
+</div>
+<p>Trong mặt phẳng X-Z, gọi nút chính có chuyển vị $(u_x, u_z)$ và góc xoay $\theta$ (quanh trục Y), nút phụ cách nút chính $(\Delta x, \Delta z)$. Theo giả thiết góc xoay nhỏ:</p>
+$$u_x^{s} = u_x^{m} + \theta\,\Delta z,\qquad u_z^{s} = u_z^{m} - \theta\,\Delta x,\qquad \theta^{s} = \theta^{m}.$$
+<p>Lệnh <code class="menu">Model ▸ Boundaries ▸ Rigid Link</code>: nhập số hiệu <b>Master Node Number</b>, chọn bậc tự do ràng buộc (DX…RZ trong hệ GCS) hoặc kiểu nhanh trong <b>Typical Types</b>: <b>Rigid Body</b> (cứng hoàn toàn), hoặc <b>Plane X-Y, Y-Z, X-Z</b> (cứng như một tấm trong mặt phẳng đó); chọn các nút phụ (<b>Slave Nodes</b>) rồi Apply. <b>Copy Rigid Link</b> sao chép liên kết đã tạo dọc một trục (<b>Axis</b>) với khoảng cách (<b>Distance</b>) cho trước; các nút ở vị trí cần copy phải có sẵn.</p>
+<table>
+<tr><th>Công cụ</th><th>Bản chất</th><th>Dùng khi</th></tr>
+<tr><td>Rigid Link</td><td>Ràng buộc master – slave, không phải phần tử, không cho nội lực</td><td>Dầm lệch tâm với bản, tim gối cao hơn đỉnh trụ, nối các nút của mặt cắt ngang</td></tr>
+<tr><td>Elastic Link, Link Type = Rigid</td><td>Liên kết hai nút, truyền toàn bộ chuyển vị; có thể đọc lực liên kết</td><td>Cần đọc lực truyền qua liên kết (ví dụ lực xuống gối)</td></tr>
+<tr><td>Beam End Offset</td><td>Đoạn cứng ở đầu phần tử dầm, khai báo bằng khoảng cách ở đầu i, j</td><td>Vùng giao nút cột – dầm rộng, đầu dầm ngàm vào khối cứng</td></tr>
+<tr><td>Phần tử dầm có tiết diện rất lớn</td><td>Phần tử thật, đọc được nội lực</td><td>Khi chương trình hoặc ngữ cảnh không có Rigid Link; cần chọn độ cứng đủ lớn nhưng không quá lớn</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Độ cứng của dầm và bản nối bằng Rigid Link</div>
+<p>Hai cấu kiện song song với độ cứng $E_1A_1,\ E_1I_1$ và $E_2A_2,\ E_2I_2$, trọng tâm cách nhau $e$, nối đủ dày bằng rigid link, làm việc như một cấu kiện có</p>
+$$EI_{td} = E_1I_1 + E_2I_2 + \dfrac{E_1A_1\,E_2A_2}{E_1A_1 + E_2A_2}\,e^2.$$
+<p>Khi cùng vật liệu, $I_{td} = I_1 + I_2 + \dfrac{A_1A_2}{A_1+A_2}e^2$ (định lý trục song song cho hai phần tử). Số hạng cuối là phần "đóng góp của độ lệch tâm"; nếu thiếu rigid link, chỉ còn $E_1I_1 + E_2I_2$.</p>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Nối dầm chủ với bản bằng Rigid Link</div>
+<ol><li>Dựng dầm chủ bằng nút 1 – 13 (trục z = 0) và bản bằng nút 14 – 26 (trục z = 0,55 m).</li><li>Mở <code class="menu">Model ▸ Boundaries ▸ Rigid Link</code>. Master Node Number = <b>1</b>; Typical Types = <b>Rigid Body</b>.</li><li>Chọn nút phụ 14 (nút ngay trên nút 1) rồi bấm <b>Apply</b>.</li><li>Trong mục Copy Rigid Link đặt Axis = x, Distance = <b>12@1</b> (12 khoảng 1 m), bấm Apply: liên kết được nhân ra cho các cặp nút 2–15, 3–16…</li><li>Kiểm tra hiển thị liên kết; chạy phân tích và so độ võng giữa nhịp với giá trị tính tay.</li></ol>
+</div>
+<p>Mô tả hình học trong tệp MCT dưới đây dùng 13 phần tử dầm cứng (tiết diện $3\times3$ m) làm "rigid link" giữa hai hàng nút. Cách này tương đương và cho kết quả ổn định; bạn có thể xóa 13 phần tử đó rồi thay bằng Rigid Link thật theo các bước trên.</p>
+
+<h2>3. Khám phá: dầm và bản lệch tâm</h2>
+<div data-widget="ch04_rigid_link"  data-title="Độ cứng tương đương khi có Rigid Link" data-try="giữ e = 0,55 m rồi tăng dần bề dày bản t từ 0,2 đến 0,4 m, quan sát tỉ số EI có/không link. Sau đó đặt e = 0: Rigid Link không còn tác dụng. Bỏ tick &quot;Có Rigid Link&quot; để xem độ võng khi hai phần tử uốn riêng."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dầm chủ và bản mặt cầu</div>
+<p>Dầm chủ $b\times h = 0{,}4\times0{,}9$ m; bản $B\times t = 2{,}0\times0{,}2$ m; $e = 0{,}55$ m; cùng bê tông $E = 3\cdot10^7$ kN/m²; nhịp 12 m giản đơn, $q = 20$ kN/m đặt trên bản. Tính độ võng giữa nhịp khi không nối và khi nối bằng Rigid Link.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_1 = 0{,}36$ m², $I_1 = 0{,}024300000000000002$ m⁴; $A_2 = 0{,}4$ m², $I_2 = 0{,}0013333$ m⁴.</p>
+<p>Không nối: $I = I_1 + I_2 = 0{,}0256333$ m⁴, nên $f = \dfrac{5qL^4}{384EI} = 7{,}02$ mm.</p>
+<p>Có Rigid Link: $\dfrac{A_1A_2}{A_1+A_2} = 0{,}189$ m², $I_{td} = 0{,}0256333 + 0{,}189\cdot0{,}55^2 = 0{,}0829491$ m⁴, tăng 3{,}24 lần. $f = 2{,}17$ mm.</p>
+<p>Kiểm tra bằng bộ giải: mô hình 48 khoảng (dầm + bản + các thanh cứng đứng) cho $f = 2{,}17$ mm, sai lệch dưới 0,2 %. Mô hình 12 khoảng, đúng như tệp MCT dưới đây, cho $f = 2{,}2$ mm (lệch 1,2 % do lưới thưa).</p>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm chủ + bản nối bằng 13 thanh cứng đứng (Ví dụ 1)</div>
+<p><a href="../assets/mct/ch04_dam_chu_va_ban_rigid.mct" download>⬇ Tải ch04_dam_chu_va_ban_rigid.mct</a> (95 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 3.0000e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, DamChu40x90, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.9, 0.4, 0, 0, 0, 0, 0, 0, 0, 0
+   2, DBUSER, Ban200x20, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.2, 2, 0, 0, 0, 0, 0, 0, 0, 0
+   3, DBUSER, Cung300x300, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1, 0, 0
+   3, 2, 0, 0
+   4, 3, 0, 0
+   5, 4, 0, 0
+   6, 5, 0, 0
+   7, 6, 0, 0
+   8, 7, 0, 0
+   9, 8, 0, 0
+   10, 9, 0, 0
+   11, 10, 0, 0
+   12, 11, 0, 0
+   13, 12, 0, 0
+   14, 0, 0, 0.55
+   15, 1, 0, 0.55
+   16, 2, 0, 0.55
+   17, 3, 0, 0.55
+   18, 4, 0, 0.55
+   19, 5, 0, 0.55
+   20, 6, 0, 0.55
+   21, 7, 0, 0.55
+   22, 8, 0, 0.55
+   23, 9, 0, 0.55
+   24, 10, 0, 0.55
+   25, 11, 0, 0.55
+   26, 12, 0, 0.55
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 1, 1, 11, 12, 0, 0
+   12, BEAM, 1, 1, 12, 13, 0, 0
+   13, BEAM, 1, 2, 14, 15, 0, 0
+   14, BEAM, 1, 2, 15, 16, 0, 0
+   15, BEAM, 1, 2, 16, 17, 0, 0
+   16, BEAM, 1, 2, 17, 18, 0, 0
+   17, BEAM, 1, 2, 18, 19, 0, 0
+   18, BEAM, 1, 2, 19, 20, 0, 0
+   19, BEAM, 1, 2, 20, 21, 0, 0
+   20, BEAM, 1, 2, 21, 22, 0, 0
+   21, BEAM, 1, 2, 22, 23, 0, 0
+   22, BEAM, 1, 2, 23, 24, 0, 0
+   23, BEAM, 1, 2, 24, 25, 0, 0
+   24, BEAM, 1, 2, 25, 26, 0, 0
+   25, BEAM, 1, 3, 1, 14, 0, 0
+   26, BEAM, 1, 3, 2, 15, 0, 0
+   27, BEAM, 1, 3, 3, 16, 0, 0
+   28, BEAM, 1, 3, 4, 17, 0, 0
+   29, BEAM, 1, 3, 5, 18, 0, 0
+   30, BEAM, 1, 3, 6, 19, 0, 0
+   31, BEAM, 1, 3, 7, 20, 0, 0
+   32, BEAM, 1, 3, 8, 21, 0, 0
+   33, BEAM, 1, 3, 9, 22, 0, 0
+   34, BEAM, 1, 3, 10, 23, 0, 0
+   35, BEAM, 1, 3, 11, 24, 0, 0
+   36, BEAM, 1, 3, 12, 25, 0, 0
+   37, BEAM, 1, 3, 13, 26, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   13, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   Q, D, Tai rai deu tren ban
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   13to24, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -20, 1, -20, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vùng cứng đầu dầm</div>
+<p>Công xôn dài 4 m ($EI = 93\,750$ kN·m²) chịu lực $P = 100$ kN ở đầu tự do. Mô hình ngàm vào khối cứng dài $a = 1$ m (Beam End Offset ở đầu i). So độ võng đầu mút với khi không có vùng cứng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đoạn 1 m đầu không biến dạng, chỉ đoạn $\ell = 4 - 1 = 3$ m uốn: $\delta = P\ell^3/(3EI) = 100\cdot27/(3\cdot93750) = 9{,}6$ mm. Không có vùng cứng: $\delta = PL^3/(3EI) = 22{,}76$ mm. Vùng cứng 1 m (chỉ bằng 1/4 chiều dài) làm giảm độ võng 58 %. Mô men tại ngàm không đổi: $PL = 400$ kN·m. Bộ giải với đoạn cứng $E\times1000$ cho đúng các giá trị này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lực ngang đặt cao hơn đỉnh trụ</div>
+<p>Trụ cao 6 m ngàm ở chân. Tim gối nằm cao hơn đỉnh trụ 0,8 m (qua Rigid Link). Lực ngang từ gối 60 kN đặt tại nút gối. Tính mô men tại đỉnh và chân trụ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với Rigid Link, lực 60 kN đặt tại nút gối được dời về đỉnh trụ cùng một mô men $H\cdot e = 60\cdot0{,}8 = 48$ kN·m. Mô men chân trụ $= H(6 + 0{,}8) = 60\cdot6{,}8 = 408$ kN·m. Nếu quên Rigid Link và đặt lực thẳng vào đỉnh trụ, mô men chân chỉ $60\cdot6 = 360$ kN·m, thiếu 12 %. Bộ giải (đoạn 0,8 m là thanh cứng) cho $408$ kN·m ở chân.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chuyển vị của nút phụ</div>
+<p>Nút chính ở đỉnh trụ xoay $\theta = 0{,}002$ rad. Nút phụ ở tim gối cách nút chính 0,8 m theo phương đứng ($\Delta x = 0$, $\Delta z = 0{,}8$ m). Tính chuyển vị thêm theo phương X và Z của nút phụ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\Delta u_x = \theta\,\Delta z = 0{,}002\cdot0{,}8 = 1{,}6$ mm; $\Delta u_z = -\theta\,\Delta x = 0$. Tim gối dịch ngang thêm $1{,}6$ mm so với đỉnh trụ chỉ vì đỉnh trụ xoay. Đây là hiệu ứng mà Rigid Link tự tính và mô hình "tim gối đặt tại đỉnh trụ" sẽ bỏ sót.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Rigid Link là ràng buộc nên <b>không</b> có nội lực riêng. Cần đọc lực truyền qua liên kết thì dùng Elastic Link kiểu Rigid hoặc phần tử dầm cứng, và kiểm tra trong phiên bản bạn dùng.</li><li>Mỗi nút phụ chỉ có một nút chính; không để hai Rigid Link ràng buộc cùng một bậc tự do của một nút phụ (chuỗi ràng buộc vòng làm phân tích báo lỗi).</li><li>Không đặt gối cứng lên nút phụ ở đúng bậc tự do đã bị Rigid Link khống chế.</li><li>Lực dọc trong dầm chủ và bản lúc có Rigid Link là các lực cân bằng nhau (cặp lực dọc cộng mô men $N e$); đừng thiết kế riêng từng phần tử như cấu kiện chịu uốn thuần.</li><li>Dùng thanh cứng thay Rigid Link: chọn độ cứng cỡ $10^3$ lần phần tử xung quanh; lớn hơn nữa gây sai số số học.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Rigid Link ràng buộc nút phụ (slave) với nút nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Nút chính (master)</label>
+<label><input type="radio" name="q1" value="b"> Mặt đất</label>
+<label><input type="radio" name="q1" value="c"> Nút bất kỳ gần nhất</label>
+<label><input type="radio" name="q1" value="d"> Không ràng buộc nút nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nút phụ chuyển động như vật rắn theo nút chính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Beam End Offset dùng để làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Khai báo đoạn cứng ở đầu phần tử dầm, ví dụ vùng giao nút khung</label>
+<label><input type="radio" name="q2" value="b"> Đổi hướng trục z của phần tử</label>
+<label><input type="radio" name="q2" value="c"> Đặt gối cho dầm</label>
+<label><input type="radio" name="q2" value="d"> Giải phóng mô men đầu dầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đoạn cứng ở đầu i hoặc j của phần tử.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.8" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Nút chính xoay $\theta = 0{,}003$ rad. Nút phụ cao hơn nút chính 0,6 m (cùng X). Chuyển vị ngang thêm của nút phụ (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\Delta u_x = \theta\Delta z = 0{,}003\cdot0{,}6 = 0{,}0018$ m $= 1{,}8$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm và bản cùng nhịp nhưng không nối bằng liên kết nào. Độ cứng chống uốn chung bằng?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tổng EI của hai phần tử riêng lẻ</label>
+<label><input type="radio" name="q4" value="b"> EI của dầm cộng số hạng lệch tâm</label>
+<label><input type="radio" name="q4" value="c"> EI của bản</label>
+<label><input type="radio" name="q4" value="d"> Vô cùng lớn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi phần tử uốn riêng: EI₁ + EI₂.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.78" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Công xôn dài 3 m, $EI = 93750$ kN·m², $P = 50$ kN ở đầu mút, đoạn cứng 0,5 m ở gốc. Độ võng đầu mút (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\delta = P(L-a)^3/(3EI) = 50\cdot2{,}5^3/(3\cdot93750) = 2{,}78$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Khi tăng khoảng cách tim $e$ giữa dầm chủ và bản (có Rigid Link), độ cứng tương đương $EI_{td}$ thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Tăng, tỉ lệ với $e^2$ (phần lệch tâm)</label>
+<label><input type="radio" name="q6" value="b"> Không đổi</label>
+<label><input type="radio" name="q6" value="c"> Giảm</label>
+<label><input type="radio" name="q6" value="d"> Tăng tuyến tính theo $e$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Số hạng lệch tâm tỉ lệ với e².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.07" data-tol="0.001">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hai dầm giống nhau, mỗi dầm $I = 0{,}01$ m⁴, $A = 0{,}4$ m², cùng vật liệu, tim cách nhau 0,5 m, nối rigid link. $I_{td}$ (m⁴)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$I_{td} = 0{,}02 + \dfrac{0{,}4\cdot0{,}4}{0{,}8}\cdot0{,}5^2 = 0{,}02 + 0{,}2\cdot0{,}25 = 0{,}07$ m⁴.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="408" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lực ngang $H = 60$ kN đặt tại nút gối cao hơn đỉnh trụ 0,8 m qua Rigid Link; trụ cao 6 m ngàm ở chân. Mô men chân trụ (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M = H(6 + 0{,}8) = 60\cdot6{,}8 = 408$ kN·m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Rigid Link ràng buộc nút phụ theo nút chính như vật rắn: ux_s = ux_m + θΔz, uz_s = uz_m − θΔx, θ_s = θ_m (X-Z).</li><li>Dầm và bản lệch tâm nối bằng Rigid Link có EI_td = EI₁ + EI₂ + (EA₁·EA₂/(EA₁+EA₂))·e²; không nối thì chỉ còn tổng EI.</li><li>Beam End Offset tạo đoạn cứng ở đầu phần tử; đoạn cứng làm giảm độ võng và tăng độ cứng nút.</li><li>Rigid Link không cho nội lực; cần đọc lực truyền thì dùng Elastic Link kiểu Rigid hoặc phần tử dầm cứng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

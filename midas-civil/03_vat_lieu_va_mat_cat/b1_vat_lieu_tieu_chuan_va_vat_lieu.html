@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vật liệu tiêu chuẩn và vật liệu tự định nghĩa · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch03_vat_lieu.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Vật liệu và mặt cắt · Bài 1</div>
+<h1>Bài 1. Vật liệu tiêu chuẩn và vật liệu tự định nghĩa <span class="en">(Standard and user-defined materials)</span></h1>
+<p class="lead">Mỗi phần tử trong mô hình phải "biết" nó làm bằng gì. Vật liệu cho phần mềm bốn con số cốt lõi: E, ν, α, γ. Chọn từ thư viện tiêu chuẩn hay tự nhập, miễn là con số đúng và đúng đơn vị.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt vật liệu chọn theo tiêu chuẩn (DB) và vật liệu tự định nghĩa (User defined).</li><li>Biết bốn thông số vật liệu MIDAS cần: E, ν, α, γ, và đổi đúng sang đơn vị kN, m.</li><li>Tính mô đun đàn hồi bê tông theo công thức tiêu chuẩn và hệ số quy đổi n = Es/Ec.</li><li>Thực hiện thao tác khai báo vật liệu và gán cho phần tử.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cùng một dầm bê tông 30×50 cm, nhịp 10 m, tải 10 kN/m. Nếu ghi vật liệu là C30, độ võng giữa nhịp là <b>15,05 mm</b>; đổi sang C50, độ võng chỉ còn <b>11,66 mm</b>, giảm 22,5%. Một con số trong ô vật liệu làm kết quả thay đổi như vậy. Vậy con số đó lấy từ đâu, và nhập sao cho đúng?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Vật liệu trong mô hình</div>
+<p>Một <b>vật liệu</b> <span class="en">(material)</span> trong MIDAS/Civil là một bộ thuộc tính gắn tên và số hiệu, rồi gán cho phần tử. Với phân tích đàn hồi tuyến tính, bốn thông số quyết định kết quả là <b>mô đun đàn hồi</b> <span class="en">(modulus of elasticity)</span> $E$, <b>hệ số Poisson</b> <span class="en">(Poisson's ratio)</span> $\nu$, <b>hệ số giãn nở nhiệt</b> <span class="en">(thermal coefficient)</span> $\alpha$ và <b>trọng lượng riêng</b> <span class="en">(weight density)</span> $\gamma$.</p>
+</div>
+<p>$E$ đi vào ma trận độ cứng (chuyển vị tỉ lệ nghịch với $E$); $\gamma$ cho tải bản thân; $\alpha$ cho tải nhiệt; $\nu$ chỉ ảnh hưởng phần tử tấm, khối và độ cứng chống cắt. Ba cách đưa vật liệu vào dự án (theo hướng dẫn gốc của MIDAS):</p>
+<table>
+<tr><th>Cách</th><th>Khi dùng</th><th>Lưu ý</th></tr>
+<tr><td>Chọn từ cơ sở dữ liệu (DB) theo tiêu chuẩn</td><td>Có sẵn mác vật liệu của tiêu chuẩn nước ngoài</td><td>E, ν, α, γ điền sẵn theo tiêu chuẩn đó</td></tr>
+<tr><td>Tự định nghĩa (chọn tiêu chuẩn = <code>None</code>)</td><td>Tiêu chuẩn Việt Nam hoặc vật liệu đặc biệt</td><td>Tự nhập từng thông số, tự chịu trách nhiệm về đơn vị</td></tr>
+<tr><td>Nhập (Import) từ dự án khác</td><td>Dùng lại bộ vật liệu của dự án trước</td><td>Bấm Import thay cho Add, chọn tệp .mcb nguồn</td></tr>
+</table>
+<p>Các nhóm tiêu chuẩn trong cơ sở dữ liệu vật liệu của bản MIDAS cũ (tài liệu gốc):</p>
+<table>
+<tr><th>Loại vật liệu</th><th>Tiêu chuẩn có trong DB</th></tr>
+<tr><td>Thép (Steel)</td><td>ASTM, CSA, BS, DIN, EN, JIS, GB, JGJ, JTJ, KS</td></tr>
+<tr><td>Bê tông (Concrete)</td><td>ASTM, CSA, BS, EN, JIS, GB, GB-Civil, KS, KS-Civil</td></tr>
+<tr><td>Cốt thép (Rebar)</td><td>ASTM, CSA, BS, EN, JIS, GB, GB-Civil, KS, KS-Civil</td></tr>
+</table>
+<p>Bản MIDAS mới hơn có thêm nhiều tiêu chuẩn và mác vật liệu; danh sách thay đổi theo phiên bản. Tiêu chuẩn Việt Nam không có trong DB, nên cầu thiết kế theo TCVN hay 22TCN 272-05 thường chọn <code>None</code> rồi tự nhập số.</p>
+
+<h3>Lấy E của bê tông từ đâu</h3>
+<p>Khi tự nhập, $E$ của bê tông tính từ cường độ. Hai công thức hay dùng (cường độ $f'_c$ tính bằng MPa, khối lượng thể tích $\rho$ bằng kg/m³):</p>
+<ul>
+<li>AASHTO LRFD, cũng là công thức của 22TCN 272-05: $E_c = 0{,}043\,\rho^{1{,}5}\sqrt{f'_c}$.</li>
+<li>Eurocode 2: $E_{cm} = 22\,000\left(\dfrac{f_{cm}}{10}\right)^{0{,}3}$ với $f_{cm} = f_{ck} + 8$ MPa.</li>
+</ul>
+<p>Hai công thức cho kết quả khác nhau vài phần trăm: với $f'_c = 30$ MPa, $\rho = 2400$ kg/m³ ra 27691 MPa theo AASHTO, 32837 MPa theo Eurocode 2. Chọn một tiêu chuẩn và dùng thống nhất cho cả dự án.</p>
+<table>
+<tr><th>Vật liệu</th><th>E (MPa)</th><th>ν</th><th>α (×10⁻⁶ /°C)</th><th>γ (kN/m³)</th></tr>
+<tr><td>Bê tông thường</td><td>25 000 đến 40 000 (tính theo công thức)</td><td>0,2</td><td>10</td><td>24 đến 25</td></tr>
+<tr><td>Thép kết cấu</td><td>200 000 (EN: 210 000)</td><td>0,3</td><td>12</td><td>78,5</td></tr>
+<tr><td>Cáp, tao thép DƯL</td><td>khoảng 195 000 (theo catalô)</td><td>0,3</td><td>12</td><td>78,5</td></tr>
+</table>
+<h3>Đơn vị: chỗ hay sai nhất</h3>
+<p>Trong hệ kN, m của sách, ô <i>Modulus of Elasticity</i> nhận <b>kN/m²</b>. Mà 1 MPa = 1000 kN/m², nên $E = 27691$ MPa phải gõ <code>2.769e7</code>. Quên nhân 1000 thì độ võng lớn gấp 1000 lần; nhân nhầm ra 10 000 thì nhỏ đi 10 lần.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo và gán vật liệu</div>
+<ol><li>Mở <code class="menu">Model ▸ Properties ▸ Material</code> <span class="muted">(bản mới: <i>Properties › Material Properties</i>)</span> → bấm <b>Add</b>.</li><li>Ô <b>Name</b>: tên vật liệu (nên ghi mác, ví dụ <code>C30</code>). Ô <b>Type</b>: chọn Concrete, Steel hay loại tự định nghĩa (User Defined).</li><li>Muốn dùng DB: chọn tiêu chuẩn (<b>Standard</b>) rồi chọn mác trong ô <b>DB</b>. Muốn tự nhập: chọn <code>None</code> và gõ bốn thông số ở bảng dưới.</li><li>Bấm <b>OK</b> (hoặc Apply để khai báo tiếp vật liệu khác).</li><li>Gán cho phần tử: chọn phần tử, rồi <b>kéo tên vật liệu từ Tree Menu thả vào vùng mô hình</b>; hoặc sửa cột vật liệu trong bảng phần tử (Table).</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Material Data, chọn None (tự nhập)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Name</td><td>C30</td></tr>
+<tr><td>Modulus of Elasticity</td><td>27691466 kN/m² (viết 2.769e7)</td></tr>
+<tr><td>Poisson's Ratio</td><td>0.2</td></tr>
+<tr><td>Thermal Coefficient</td><td>1.0e-5 (1/°C)</td></tr>
+<tr><td>Weight Density</td><td>25 kN/m³</td></tr>
+</table>
+
+<h2>3. Khám phá: đổi vật liệu, xem độ võng</h2>
+<div data-widget="ch03_vat_lieu"  data-title="Từ cường độ đến E và độ võng" data-try="chọn 'Bê tông, E theo AASHTO', đặt f'c = 30 rồi 50 MPa: E và độ võng thay đổi bao nhiêu? Chuyển sang Thép: độ võng của dầm 30×50 cm là bao nhiêu? Đổi nhịp L và để ý f tăng theo L⁴."></div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Hai dầm giống hệt nhau, khác vật liệu C30 và C50 (Ví dụ 2)</div>
+<p><a href="../assets/mct/ch03_hai_dam_hai_vat_lieu.mct" download>⬇ Tải ch03_hai_dam_hai_vat_lieu.mct</a> (75 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 2.7691e+007, 0.2, 1.0000e-005, 25, 0
+   2, CONC , C50, 0, 0, , C, NO, 0.05, 2, 3.5750e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R30x50, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.5, 0.3, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1, 0, 0
+   3, 2, 0, 0
+   4, 3, 0, 0
+   5, 4, 0, 0
+   6, 5, 0, 0
+   7, 6, 0, 0
+   8, 7, 0, 0
+   9, 8, 0, 0
+   10, 9, 0, 0
+   11, 10, 0, 0
+   12, 0, 0, -3
+   13, 1, 0, -3
+   14, 2, 0, -3
+   15, 3, 0, -3
+   16, 4, 0, -3
+   17, 5, 0, -3
+   18, 6, 0, -3
+   19, 7, 0, -3
+   20, 8, 0, -3
+   21, 9, 0, -3
+   22, 10, 0, -3
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 2, 1, 12, 13, 0, 0
+   12, BEAM, 2, 1, 13, 14, 0, 0
+   13, BEAM, 2, 1, 14, 15, 0, 0
+   14, BEAM, 2, 1, 15, 16, 0, 0
+   15, BEAM, 2, 1, 16, 17, 0, 0
+   16, BEAM, 2, 1, 17, 18, 0, 0
+   17, BEAM, 2, 1, 18, 19, 0, 0
+   18, BEAM, 2, 1, 19, 20, 0, 0
+   19, BEAM, 2, 1, 20, 21, 0, 0
+   20, BEAM, 2, 1, 21, 22, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   11, 011100, 
+   12, 111100, 
+   22, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   Q, D, Tai rai deu 10 kN/m
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to20, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -10, 1, -10, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khai báo bê tông C30 tự định nghĩa</div>
+<p>Dự án dùng bê tông $f'_c = 30$ MPa, $\rho = 2400$ kg/m³, trọng lượng riêng 25 kN/m³. Tính $E$ theo AASHTO rồi ghi các giá trị cần nhập vào MIDAS (kN, m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E_c = 0{,}043\cdot2400^{1{,}5}\sqrt{30} = 27691$ MPa $= 27691466$ kN/m².</p><p>Nhập: Modulus = $2{,}769\cdot10^{7}$ kN/m², Poisson = 0,2, Thermal = $1{,}0\cdot10^{-5}$, Weight Density = 25. Tiêu chuẩn chọn <code>None</code>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. C30 hay C50: độ võng khác nhau bao nhiêu?</div>
+<p>Dầm giản đơn 30×50 cm, nhịp 10 m, $q = 10$ kN/m. So độ võng giữa nhịp khi dùng C30 ($E = 27691$ MPa) và C50 ($E = 35750$ MPa). Chạy thử bằng tệp MCT ở trên.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$I = 0{,}3\cdot0{,}5^3/12 = 3{,}125\cdot10^{-3}$ m⁴. $f = \dfrac{5qL^4}{384EI}$.</p><p>C30: $f = 15{,}05$ mm. C50: $f = 11{,}66$ mm. Độ võng giảm 22,5% vì $E$ tăng 29,1%: $f \sim 1/E$. Trong MIDAS, đọc DZ tại nút 6 (dầm C30) và nút 17 (dầm C50). Nội lực hai dầm như nhau vì dầm tĩnh định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hệ số quy đổi thép - bê tông</div>
+<p>Tính $n = E_s/E_c$ với $E_s = 200\,000$ MPa cho bê tông $f'_c = 30$ MPa và $f'_c = 40$ MPa (theo AASHTO). Hệ số này dùng ở đâu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n_{30} = 200\,000/27691 = 7{,}22$; $n_{40} = 200\,000/31975 = 6{,}25$.</p><p>$n$ dùng để quy đổi diện tích bê tông sang thép tương đương trong mặt cắt liên hợp thép - bê tông (Bài 4): diện tích bê tông chia cho $n$ có độ cứng bằng diện tích bê tông thực.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Giãn nở nhiệt của nhịp 33 m</div>
+<p>Dầm dài 33 m chịu tăng nhiệt đều $\Delta T = 25$ °C, tự do giãn. Tính độ dài tăng thêm nếu là bê tông ($\alpha = 10^{-5}$) và nếu là thép ($\alpha = 1{,}2\cdot10^{-5}$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\Delta L = \alpha\,\Delta T\,L$. Bê tông: $10^{-5}\cdot25\cdot33 = 8{,}25$ mm (đổi từ m ra mm). Thép: $1{,}2\cdot10^{-5}\cdot25\cdot33 = 9{,}90$ mm.</p><p>Chênh nhau 1,65 mm. Chênh lệch này là lý do mặt cắt liên hợp thép - bê tông còn bị ứng suất nhiệt, và là lý do ô $\alpha$ không được bỏ trống khi tính tải nhiệt (Chương 5).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Sai đơn vị của $E$ (MPa gõ vào ô kN/m²) là lỗi hay gặp nhất: nội lực đúng nhưng chuyển vị sai hàng nghìn lần. Với dầm siêu tĩnh, $E$ khác nhau giữa các đoạn còn làm nội lực sai.</li><li>Ô <i>Weight Density</i> là trọng lượng riêng (kN/m³), không phải khối lượng riêng (kg/m³ hay tấn/m³).</li><li>Cốt thép thường không cần khai báo riêng khi dùng mặt cắt đặc; cốt chỉ xuất hiện khi mô hình mặt cắt PSC có cốt (Bài 4).</li><li>Vật liệu mới thêm mà chưa gán cho phần tử nào thì không ảnh hưởng gì; phần tử chưa có vật liệu sẽ gây lỗi khi chạy phân tích.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn dùng vật liệu theo tiêu chuẩn không có trong cơ sở dữ liệu của MIDAS, cách nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Chọn tiêu chuẩn None và tự nhập E, ν, α, γ</label>
+<label><input type="radio" name="q1" value="b"> Không thể khai báo</label>
+<label><input type="radio" name="q1" value="c"> Chọn đại một tiêu chuẩn có sẵn rồi sửa tên vật liệu</label>
+<label><input type="radio" name="q1" value="d"> Nhập E bằng MPa, các ô khác để trống</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>None nghĩa là không theo tiêu chuẩn; người dùng nhập đặc trưng cơ lý.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cách phổ biến để gán vật liệu cho phần tử là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Kéo tên vật liệu từ Tree Menu thả vào phần tử đã chọn</label>
+<label><input type="radio" name="q2" value="b"> Nhập tên vật liệu vào ô Name của nút</label>
+<label><input type="radio" name="q2" value="c"> Gán trong lệnh Perform Analysis</label>
+<label><input type="radio" name="q2" value="d"> Không cần gán, mặc định có vật liệu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Có thể kéo thả hoặc sửa cột vật liệu trong bảng phần tử.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="31975.35" data-tol="5">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bê tông $f'_c = 40$ MPa, $\rho = 2400$ kg/m³. Theo công thức AASHTO $E_c = 0{,}043\rho^{1{,}5}\sqrt{f'_c}$, $E_c$ bằng bao nhiêu MPa?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}043\cdot2400^{1{,}5}\sqrt{40} = 31975$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="32836.57" data-tol="5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Theo Eurocode 2, bê tông $f_{ck} = 30$ MPa có $E_{cm} = 22\,000\,(f_{cm}/10)^{0{,}3}$ với $f_{cm} = f_{ck} + 8$. $E_{cm}$ bằng bao nhiêu MPa?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$f_{cm} = 38$; $22\,000\cdot3{,}8^{0{,}3} = 32837$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.255" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tính $n = E_s/E_c$ với $E_s = 200\,000$ MPa và $E_c = 31975$ MPa (bê tông 40 MPa ở câu trước).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n = 200\,000/31975 = 6{,}25$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="14.4" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Nhịp dài 40 m, $\alpha = 1{,}2\cdot10^{-5}$ (như thép), tăng nhiệt đều 30 °C. Độ dài tăng thêm bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\Delta L = 1{,}2\cdot10^{-5}\cdot30\cdot40 = 0{,}0144$ m $= 14{,}4$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bạn nhập nhầm E lớn hơn đúng 10 lần (2,77e8 thay vì 2,77e7 kN/m²) cho dầm giản đơn. Điều nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Độ võng nhỏ đi 10 lần, phản lực và mô men vẫn đúng</label>
+<label><input type="radio" name="q7" value="b"> Phản lực lớn gấp 10 lần</label>
+<label><input type="radio" name="q7" value="c"> Mô men giữa nhịp nhỏ đi 10 lần</label>
+<label><input type="radio" name="q7" value="d"> Chạy phân tích báo lỗi ngay</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm tĩnh định: nội lực không phụ thuộc E; chuyển vị tỉ lệ nghịch với E.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="76" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm hộp bê tông có diện tích mặt cắt $A = 3{,}04$ m², $\gamma = 25$ kN/m³. Tải bản thân trên mỗi mét dài là bao nhiêu kN/m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$g = \gamma A = 25\cdot3{,}04 = 76{,}0$ kN/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>MIDAS cần bốn thông số: E, ν, α, γ; E đi vào độ cứng, γ cho tải bản thân, α cho tải nhiệt.</li><li>Vật liệu chọn từ DB theo tiêu chuẩn hoặc tự định nghĩa với tiêu chuẩn None; có thể Import từ dự án khác; gán cho phần tử bằng kéo thả.</li><li>E bê tông tính từ cường độ (AASHTO: $0{,}043\rho^{1{,}5}\sqrt{f'_c}$); hệ số $n = E_s/E_c$ dùng cho mặt cắt liên hợp.</li><li>Trong hệ kN, m, E nhập bằng kN/m² = MPa × 1000; sai đơn vị làm chuyển vị sai hàng chục đến hàng nghìn lần.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

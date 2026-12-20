@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Số liệu và mặt cắt dầm thép liên hợp · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch10_mat_cat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Cầu dầm liên hợp thép – BTCT · Bài 1</div>
+<h1>Bài 1. Số liệu và mặt cắt dầm thép liên hợp <span class="en">(Data and cross-section of a composite steel girder)</span></h1>
+<p class="lead">Thép chịu kéo giỏi, bê tông chịu nén giỏi. Dầm liên hợp để hai vật liệu làm việc đúng sở trường: bản bê tông ở trên chịu nén, dầm thép ở dưới chịu kéo. Bài này lập số liệu của cầu giản đơn 32,4 m dùng cho cả chương và tính đặc trưng mặt cắt liên hợp bằng phương pháp quy đổi.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu vì sao bản bê tông và dầm thép phải nối bằng chốt neo mới làm việc chung.</li><li>Tính bề rộng có hiệu của bản và hệ số quy đổi n = Es/Ec (cùng 3n cho tải dài hạn).</li><li>Tính diện tích, vị trí trục trung hòa, mô men quán tính của mặt cắt thép và mặt cắt liên hợp.</li><li>Nhập mặt cắt liên hợp (thẻ Composite) vào MIDAS/Civil.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một dầm thép chữ I cao 1,36 m. Đặt lên trên nó bản bê tông dày 20 cm, rộng hơn 2,5 m, rồi hàn chốt neo nối hai phần với nhau. Khối lượng thép chỉ tăng thêm bản bê tông, mà độ cứng chống uốn của dầm tăng tới <b>2,72 lần</b>. Con số đó từ đâu ra, và MIDAS cần biết gì để tính được nó? Cuối bài bạn sẽ tự tính.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Dầm liên hợp thép – BTCT</div>
+<p><b>Dầm liên hợp</b> <span class="en">(composite girder)</span> gồm dầm thép (thường tiết diện chữ I hoặc hộp) và bản mặt cầu bê tông cốt thép, liên kết bằng các <b>chốt neo</b> <span class="en">(shear connector, stud)</span> hàn lên cánh trên. Chốt neo chịu lực trượt giữa hai vật liệu, nhờ đó chúng cùng biến dạng như một mặt cắt. Với mô men dương, bản bê tông nằm vùng nén, thép nằm vùng kéo: đúng sở trường của từng vật liệu.</p>
+</div>
+<p>Cầu liên hợp thép – BTCT kinh tế ở khoảng nhịp 25 đến 100 m. So với dầm BTCT cùng nhịp, dầm nhẹ hơn, lắp dựng nhanh (ít cần giàn giáo). Cái giá phải trả là việc tính toán phức tạp hơn: mặt cắt thay đổi theo giai đoạn thi công (Bài 3).</p>
+<h3>2.1. Số liệu của ví dụ xuyên suốt</h3>
+<p>Ví dụ lấy từ bài tập cầu dầm liên hợp giản đơn trong tài liệu hướng dẫn: nhịp tính toán 32,4 m, khổ cầu G8 + 2×1,5 + 2×0,5 m (lòng đường 8 m, hai lề bộ hành 1,5 m, hai gờ chắn 0,5 m). Kích thước mặt cắt dầm thép trong tài liệu gốc nằm ở hình vẽ, nên <b>mặt cắt dưới đây do sách đặt</b>.</p>
+<table>
+<tr><th>Hạng mục</th><th>Giá trị</th><th>Ghi chú</th></tr>
+<tr><td>Thép</td><td>f_y = 345 MPa; E_s = 2·10⁵ MPa = 2·10⁸ kN/m²; ν = 0,3; γ = 78,5 kN/m³</td><td>Theo đề bài</td></tr>
+<tr><td>Bê tông bản</td><td>f'c = 30 MPa; E_c = 29 440 MPa = 2,944·10⁷ kN/m²; γ = 24 kN/m³</td><td>Theo đề bài</td></tr>
+<tr><td>Tĩnh tải một dầm chủ</td><td>DC = 17,88 kN/m (giai đoạn I); DW = 5,83 kN/m (giai đoạn II)</td><td>Theo đề bài</td></tr>
+<tr><td>Hoạt tải</td><td>HL93K, HL93M, người đi bộ; hệ số phân bố ngang g = 0,656 (xe), 1,313 (người); 1+IM = 1,25</td><td>Theo đề bài</td></tr>
+<tr><td>Cánh trên</td><td>350 × 25 mm</td><td>Số liệu do sách đặt</td></tr>
+<tr><td>Bụng</td><td>1300 × 16 mm</td><td>Số liệu do sách đặt</td></tr>
+<tr><td>Cánh dưới</td><td>500 × 35 mm</td><td>Số liệu do sách đặt</td></tr>
+<tr><td>Bản bê tông</td><td>dày t_s = 200 mm; khoảng cách dầm S = 2,8 m</td><td>Số liệu do sách đặt</td></tr>
+</table>
+<h3>2.2. Bề rộng có hiệu của bản</h3>
+<p>Ứng suất trong bản không đều trên bề rộng (hiện tượng trễ cắt), nên chỉ một phần bề rộng bản được tính cùng dầm. Theo AASHTO LRFD (4.6.2.6.1), với dầm giữa, bề rộng có hiệu $b_c$ là nhỏ nhất của ba giá trị:</p>
+$$b_c = \min\left\{\frac{L}{4},\; 12\,t_s + \max\left(t_w,\ \frac{b_1}{2}\right),\; S\right\}.$$
+<p>MIDAS không tự tính $b_c$: bạn nhập $b_c$ vào ô <b>Bc</b> của mặt cắt liên hợp.</p>
+<h3>2.3. Quy đổi bản bê tông sang thép</h3>
+<div class="box dinh-ly">
+<div class="box-title">Phương pháp mặt cắt quy đổi</div>
+<p>Hai vật liệu cùng biến dạng tại thớ tiếp giáp nên ứng suất tỉ lệ với mô đun đàn hồi. Chia bề rộng bê tông cho <b>hệ số quy đổi</b> <span class="en">(modular ratio)</span></p>
+$$n = \frac{E_s}{E_c}$$
+<p>ta được một mặt cắt toàn thép tương đương (mặt cắt quy đổi). Tính $A$, trục trung hòa và $I$ của mặt cắt đó như vật liệu đồng nhất; ứng suất trong thép tính trực tiếp, ứng suất trong bê tông bằng ứng suất quy đổi chia cho $n$.</p>
+</div>
+<p>Với $E_s = 2\cdot10^5$ MPa và $E_c = 29\,440$ MPa ta có $n = 6{,}79$. Với <b>tải tác dụng lâu dài</b> (tĩnh tải giai đoạn II) bê tông bị từ biến, mô đun hiệu dụng giảm nên người ta lấy $3n = 20{,}38$ (quy ước của AASHTO), mặt cắt mềm hơn. Tải ngắn hạn như hoạt tải dùng $n$.</p>
+<p>Các công thức tính tay, với các phần tử $i$ (cánh dưới, bụng, cánh trên, bản quy đổi) có diện tích $A_i$, cao độ trọng tâm $y_i$ tính từ mép dưới dầm thép:</p>
+$$A = \sum A_i,\qquad y_b = \frac{\sum A_i y_i}{A},\qquad I = \sum\left(I_i + A_i (y_i - y_b)^2\right).$$
+
+<h3>2.4. Khai báo mặt cắt liên hợp trong MIDAS</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS: mặt cắt liên hợp</div>
+<ol><li>Chọn đơn vị kN, m: <code class="menu">Tools ▸ Unit System</code>.</li><li>Khai báo hai vật liệu: thép (Type = Steel) và bê tông (Type = Concrete) ở <code class="menu">Model ▸ Properties ▸ Material</code> <span class="muted">(bản mới: <i>Properties › Material</i>)</span> (Chương 3).</li><li>Mở <code class="menu">Model ▸ Properties ▸ Section</code> <span class="muted">(bản mới: <i>Properties › Section</i>)</span> → thẻ <b>Composite</b>.</li><li>Chọn <b>Section Type</b> = Steel-I, điền các kích thước theo bảng dưới.</li><li>Ở mục <b>Material</b> chọn vật liệu bê tông cho bản và vật liệu thép cho dầm, rồi bấm <b>Apply</b>.</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Section, thẻ Composite (số liệu do sách đặt, đơn vị m)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Section ID / Name</td><td>1 / Dam32 (tên tự đặt)</td></tr>
+<tr><td>Section Type</td><td>Steel-I</td></tr>
+<tr><td>Girder: Num / CTC</td><td>4 / 2.8</td></tr>
+<tr><td>Slab: Bc (bề rộng có hiệu)</td><td>2.575</td></tr>
+<tr><td>Slab: tc (dày bản)</td><td>0.2</td></tr>
+<tr><td>Slab: Hh (cao vút)</td><td>0 (không có vút)</td></tr>
+<tr><td>Girder: Hw (cao bụng)</td><td>1.3</td></tr>
+<tr><td>Girder: tw</td><td>0.016</td></tr>
+<tr><td>Girder: B1 / tf1 (cánh trên)</td><td>0.35 / 0.025</td></tr>
+<tr><td>Girder: B2 / tf2 (cánh dưới)</td><td>0.5 / 0.035</td></tr>
+</table>
+<p>Ghi chú: các tên ô theo hộp thoại trong tài liệu hướng dẫn (Hw, tw, B1, tf1, B2, tf2, Bc, tc, Hh). Chỉ số 1 là cánh trên, chỉ số 2 là cánh dưới. Sau khi bấm Apply, bạn nên đối chiếu $A$, $I_{yy}$ MIDAS báo với kết quả tính tay dưới đây.</p>
+
+<h2>3. Khám phá: đặc trưng mặt cắt thay đổi thế nào</h2>
+<div data-widget="ch10_mat_cat"  data-title="Mặt cắt dầm thép và mặt cắt liên hợp" data-try="đổi chiều dày bản ts từ 0,2 lên 0,3 m và quan sát I(n); sau đó đổi Ec từ 29 440 xuống 20 000 MPa. Mặt cắt nào nhạy hơn với Ec: liên hợp n hay liên hợp 3n?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Bề rộng có hiệu của bản</div>
+<p>Dầm giữa: $L = 32{,}4$ m, $S = 2{,}8$ m, $t_s = 0{,}2$ m, cánh trên $b_1 = 0{,}35$ m, bụng $t_w = 0{,}016$ m. Tính $b_c$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$L/4 = 8{,}10$ m. $12 t_s + \max(t_w, b_1/2) = 2{,}4 + 0{,}175 = 2{,}575$ m. $S = 2{,}8$ m.</p>
+<p>Nhỏ nhất là $b_c = 2{,}575$ m. Giá trị này nhập vào ô Bc của MIDAS.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đặc trưng của dầm thép (chưa liên hợp)</div>
+<p>Tính $A$, $y_b$, $I$ và mô đun chống uốn thớ dưới $W_b = I/y_b$ của dầm thép trong bảng số liệu.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cánh dưới: $A = 0{,}5\cdot0{,}035 = 0{,}0175$ m², $y = 0{,}0175$ m. Bụng: $A = 0{,}016\cdot1{,}3 = 0{,}0208$ m², $y = 0{,}035 + 0{,}65 = 0{,}685$ m. Cánh trên: $A = 0{,}35\cdot0{,}025 = 0{,}00875$ m², $y = 1{,}335 + 0{,}0125 = 1{,}3475$ m.</p>
+<p>$A = 0{,}04705$ m² $= 471$ cm². $y_b = \dfrac{\sum A_i y_i}{A} = 0{,}5599$ m.</p>
+<p>$I = \sum(I_i + A_i d_i^2) = 0{,}01383$ m⁴; $W_b = I/y_b = 0{,}02471$ m³.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mặt cắt liên hợp ngắn hạn (n)</div>
+<p>Quy đổi bản bê tông sang thép với $n = 6{,}79$ rồi tính lại $y_b$, $I$ và tỉ số $I_n/I_s$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bề rộng quy đổi: $b_c/n = 2{,}575 / 6{,}79 = 0{,}379$ m; diện tích bản quy đổi $A_c = 0{,}0758$ m², trọng tâm ở cao độ $y_c = 1{,}36 + 0{,}1 = 1{,}46$ m.</p>
+<p>$A = 0{,}12286$ m²; $y_b = 1{,}1153$ m (trục trung hòa dâng lên gần cánh trên dầm thép); $I_n = 0{,}03761$ m⁴; $W_b = 0{,}03372$ m³.</p>
+<p>$I_n/I_s = 0{,}03761/0{,}01383 = 2{,}72$. Đây chính là con số ở phần Khởi động.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mặt cắt liên hợp dài hạn (3n)</div>
+<p>Làm lại với $3n = 20{,}38$. So sánh $I$ và $W_b$ với trường hợp $n$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bản quy đổi chỉ còn rộng $0{,}126$ m. Kết quả: $y_b = 0{,}8744$ m; $I_{3n} = 0{,}02724$ m⁴; $W_b = 0{,}03115$ m³.</p>
+<p>$I_{3n}/I_n = 0{,}72$: mặt cắt dài hạn mềm hơn khoảng 28% so với ngắn hạn, còn vẫn cứng gấp 1{,}97 lần dầm thép trần. Thứ tự độ cứng: dầm thép $<$ liên hợp $3n$ $<$ liên hợp $n$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quy đổi phải chia bề rộng bản cho $n$ (không phải nhân). Chia xong, bản quy đổi mỏng hơn, đúng với việc bê tông mềm hơn thép.</li><li>Ô Bc của MIDAS là bề rộng có hiệu <b>một dầm</b>, không phải bề rộng cả mặt cầu.</li><li>Nhập mô đun E của bê tông (kN/m²) và thép trong cùng một hệ đơn vị; nhầm MPa với kN/m² làm $n$ sai 1000 lần (xem lỗi E ở Chương 1).</li><li>Mặt cắt liên hợp chỉ có tác dụng khi chốt neo đủ sức. Khoảng cách chốt neo kiểm tra ở Bài 5.</li><li>Ở vùng mô men âm bản bê tông chịu kéo và nứt, không còn được tính như mặt cắt trên (Bài 4).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Chốt neo trong dầm liên hợp có tác dụng chính là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Chịu mô men uốn thay cho cánh dưới</label>
+<label><input type="radio" name="q1" value="b"> Chịu lực trượt giữa bản bê tông và dầm thép, để hai phần cùng biến dạng</label>
+<label><input type="radio" name="q1" value="c"> Giữ ổn định bụng dầm</label>
+<label><input type="radio" name="q1" value="d"> Chống gỉ cho cánh trên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không có chốt neo, bản trượt trên dầm và hai phần làm việc riêng rẽ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dầm liên hợp giản đơn chịu mô men dương. Bản bê tông chịu loại ứng suất nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Nén</label>
+<label><input type="radio" name="q2" value="b"> Kéo</label>
+<label><input type="radio" name="q2" value="c"> Không chịu ứng suất</label>
+<label><input type="radio" name="q2" value="d"> Uốn xoắn kết hợp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bản nằm phía trên trục trung hòa nên chịu nén.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.79" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Với $E_s = 2\cdot10^5$ MPa và $E_c = 29\,440$ MPa, hệ số quy đổi $n$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n = 200\,000/29\,440 = 6{,}79$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20.38" data-tol="0.02">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với số liệu trên, giá trị $3n$ dùng cho tải dài hạn là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3n = 3\cdot6{,}793 = 20{,}38$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.84" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm giữa $L = 24$ m, $S = 3$ m, $t_s = 0{,}22$ m, $b_1 = 0{,}4$ m, $t_w = 0{,}016$ m. Bề rộng có hiệu $b_c$ (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$L/4 = 6$; $12\cdot0{,}22 + 0{,}2 = 2{,}84$; $S = 3$. Nhỏ nhất: $2{,}84$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.076" data-tol="0.002">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Bản $b_c = 2{,}575$ m, $t_s = 0{,}2$ m, $n = 6{,}79$. Diện tích bản quy đổi sang thép (m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A_c = b_c t_s/n = 2{,}575\cdot0{,}2/6{,}79 = 0{,}0758$ m².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khi $E_c$ giảm (bê tông yếu hơn), mô men quán tính $I$ của mặt cắt liên hợp quy đổi thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Tăng, vì bê tông nhẹ hơn</label>
+<label><input type="radio" name="q7" value="b"> Không đổi</label>
+<label><input type="radio" name="q7" value="c"> Tăng gấp đôi</label>
+<label><input type="radio" name="q7" value="d"> Giảm, vì $n$ tăng làm bản quy đổi mỏng đi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$n = E_s/E_c$ tăng, bề rộng quy đổi $b_c/n$ giảm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.72" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Với mặt cắt của bài, tỉ số $I_n / I_s$ (liên hợp ngắn hạn so với dầm thép) bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$I_n/I_s = 0{,}03761/0{,}01383 = 2{,}72$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Dầm liên hợp = dầm thép + bản BTCT nối bằng chốt neo; mô men dương: bản nén, thép kéo.</li><li>Bề rộng có hiệu $b_c = \min\{L/4,\ 12t_s + \max(t_w, b_1/2),\ S\}$; nhập vào ô Bc của mặt cắt Composite.</li><li>Quy đổi bản sang thép bằng $n = E_s/E_c$ (ngắn hạn) hoặc $3n$ (dài hạn); độ cứng: thép < $3n$ < $n$.</li><li>Tính tay $A$, $y_b$, $I$ rồi đối chiếu với giá trị MIDAS báo sau khi Apply.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

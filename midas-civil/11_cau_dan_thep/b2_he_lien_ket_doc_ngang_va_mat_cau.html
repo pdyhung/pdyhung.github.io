@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ liên kết dọc, ngang và mặt cầu · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch11_dan.js"></script>
+<script defer src="../assets/widgets/ch11_mat_cau.js"></script>
+<script defer src="../assets/widgets/ch11_gio.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Cầu dàn thép · Bài 2</div>
+<h1>Bài 2. Hệ liên kết dọc, ngang và mặt cầu</h1>
+<p class="lead">Hai mặt dàn chủ không đứng một mình: giữa chúng là hệ mặt cầu (dầm dọc, dầm ngang) nhận tải xe và truyền xuống nút dàn, và hệ liên kết dọc, ngang giữ cho cả cầu không bị lật hoặc oằn khi có gió. Bài này tính các lực đó và nêu cách đưa chúng vào MIDAS.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mô tả đường truyền tải: bản mặt cầu → dầm dọc → dầm ngang → nút dàn và quy tải về tải nút.</li><li>Biết vai trò hệ liên kết dọc (trên, dưới), liên kết ngang và cổng cầu; xem hệ liên kết dọc như một dàn phẳng nằm ngang chịu gió.</li><li>Dựng mô hình không gian của dàn: dầm dọc nhả khớp, dầm ngang, hệ liên kết, khai báo làn xe.</li><li>Tính nhanh lực dầm dọc, dầm ngang, lực cánh phụ do gió bằng công thức rồi đối chiếu với kết quả MIDAS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở Bài 1, tải đặt thẳng lên nút dưới của một mặt dàn: 100 kN, 397 kN… Nhưng xe chạy trên bản mặt cầu chứ không chạy trên nút. Tải đã "đi" từ bánh xe đến nút dàn bằng con đường nào, và gió thổi ngang cầu thì cơ cấu nào giữ cho hai mặt dàn khỏi nghiêng? Trả lời được hai câu hỏi này là có thể quy đổi mô hình phẳng của Bài 1 thành mô hình không gian đầy đủ.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hệ mặt cầu và đường truyền tải</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Hệ mặt cầu của cầu dàn</div>
+<p>Gồm bản mặt cầu (bê tông cốt thép liên hợp hoặc bản thép trực hướng), <b>dầm dọc</b> (<b>stringer</b> <span class="en">(stringer)</span>, đặt theo phương cầu, tựa trên dầm ngang) và <b>dầm ngang</b> (<b>dầm ngang</b> <span class="en">(floor beam)</span>, đặt theo phương ngang, tựa trên nút dưới của hai mặt dàn).</p>
+</div>
+<p>Tải trọng đi theo chuỗi: <b>bản → dầm dọc → dầm ngang → nút dàn</b>. Dầm dọc làm việc như dầm giản đơn dài $d$ (khoảng khoang), nhận tải đều $q_s = q\,B/n_s$ ($q$: tải mặt cầu, $B$: khoảng cách hai tim dàn, $n_s$: số dầm dọc) và truyền hai phản lực $q_s d/2$ vào hai dầm ngang kề nhau. Dầm ngang là dầm giản đơn dài $B$ tựa vào hai dàn, nhận từ mỗi dầm dọc một lực $q_s d$ và đẩy xuống mỗi nút một lực</p>
+$$P_{\text{nút}} = \frac{q\,B\,d}{2}.$$
+<p>Đây chính là tải nút $P$ dùng ở Bài 1 (với tải cố định). Với hoạt tải, tải đi qua các dầm này nên đường ảnh hưởng của lực thanh dàn là đường gấp khúc nối các nút (Bài 3).</p>
+
+<h3>2.2. Hệ liên kết dọc, liên kết ngang và cổng cầu</h3>
+<table>
+<tr><th>Hệ</th><th>Tên tiếng Anh</th><th>Nhiệm vụ</th></tr>
+<tr><td>Liên kết dọc trên và dưới</td><td>Upper / lower lateral bracing</td><td>Dàn phẳng nằm ngang nối hai cánh trên (hoặc hai cánh dưới); chịu gió ngang, lực ly tâm, lực lắc xe; giữ ổn định cho cánh nén</td></tr>
+<tr><td>Liên kết ngang</td><td>Cross frame / sway bracing</td><td>Khung ngang giữa hai nút đối diện, giữ nguyên hình dạng mặt cắt ngang, chia tải lệch tâm cho hai dàn</td></tr>
+<tr><td>Cổng cầu</td><td>Portal bracing</td><td>Khung ở đầu cầu, truyền phản lực của hệ liên kết dọc trên xuống gối</td></tr>
+</table>
+<p>Hệ liên kết dọc chịu gió ngang có thể xem như một <b>dàn phẳng nằm ngang</b>: hai cánh của nó chính là hai cánh dàn chủ, cách nhau $B$, chịu tải gió $w$ (kN/m) rải theo nhịp. Cũng như dầm giản đơn:</p>
+$$R = \frac{wL}{2},\qquad M_w = \frac{wL^2}{8},\qquad \Delta N_{c} = \pm\frac{M_w}{B}.$$
+<p>$\Delta N_c$ là lực <b>cộng thêm</b> vào cánh dàn chủ (kéo ở cánh khuất gió, nén ở cánh đón gió). Xiên của hệ liên kết nghiêng một góc $\theta$ so với phương cánh nên lực xiên khoang đầu $D = V/\sin\theta$, $\sin\theta = B/\sqrt{B^2 + d^2}$. Áp lực gió $p$ nhân chiều cao hứng gió $h_w$ cho tải $w = p\,h_w$; chiều cao hứng gió gồm cả bề mặt dàn và mặt cầu. Số liệu $p$, $h_w$ trong sách do sách đặt, khi làm đồ án phải lấy theo tiêu chuẩn tải gió của dự án.</p>
+
+<h3>2.3. Dựng mô hình không gian trong MIDAS</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Trình tự mô hình không gian</div>
+<ol><li>Đặt <b>Structure Type</b> = <i>3-D</i> (<code class="menu">Model ▸ Structure Type</code>).</li><li>Dựng một mặt dàn trong mặt phẳng X–Z như Bài 1, rồi dùng <code class="menu">Model ▸ Elements ▸ Translate Elements</code> (Copy theo phương Y, khoảng cách B) để tạo mặt dàn thứ hai.</li><li>Tạo dầm ngang nối hai nút dưới đối diện bằng <code class="menu">Model ▸ Elements ▸ Create Elements</code> (General beam/column), dầm dọc nối các dầm ngang; mỗi nhóm có mặt cắt riêng (<code class="menu">Model ▸ Properties ▸ Section</code>).</li><li>Cho dầm dọc làm việc như dầm giản đơn: <code class="menu">Model ▸ Boundaries ▸ Beam End Release</code>, nhả mô men quanh trục yếu và mạnh ở cả hai đầu.</li><li>Tạo hệ liên kết dọc (dàn phẳng nằm ngang) và liên kết ngang bằng phần tử Truss nối các nút của hai cánh.</li><li>Đặt gối: <code class="menu">Model ▸ Boundaries ▸ Supports</code> ở nút gối của cả hai dàn (một đầu cố định, một đầu di động).</li><li>Khai báo tải: DW rải đều lên dầm dọc (<code class="menu">Load ▸ Beam Loads ▸ Element</code>); làn xe theo Chương 7, với độ lệch tâm của từng làn so với dầm dọc mà làn đó gán lên.</li></ol>
+</div>
+<p>Theo số liệu bài tập nguồn (khổ G8 + 2×1,5 m): tĩnh tải giai đoạn II rải đều lên một dầm dọc giữa là 12,45 kN/m và lên một dầm dọc lề đi bộ là 8,85 kN/m; làn 1 có độ lệch tâm +2,5 m, làn 2 có −0,5 m (cả hai gán lên dầm dọc giữa), làn 3 có +0,5 m (gán lên dầm dọc lề phải), làn 4 có −0,5 m (dầm dọc lề trái); tải người đi bộ 3 kN/m². Đây là số liệu của bài tập nguồn, sách không suy ra từ công thức nào.</p>
+
+<h2>3. Khám phá: đường truyền tải và gió ngang</h2>
+<div data-widget="ch11_mat_cau"  data-title="Đường truyền tải: dầm dọc → dầm ngang → nút dàn" data-try="Hãy thử: (1) tăng số dầm dọc và quan sát lực lên mỗi dầm dọc giảm nhưng tải nút lên dàn không đổi; (2) tăng khoảng khoang d và xem mô men dầm dọc tăng theo d²; (3) dịch vị trí bánh xe (ô a) đến sát dầm ngang và xem phản lực đầu dầm dọc đổi như thế nào."></div>
+<div data-widget="ch11_gio"  data-title="Hệ liên kết dọc chịu gió ngang như dàn nằm ngang" data-try="Hãy thử: (1) tăng áp lực gió p và xem mô men M gió, lực cánh tăng tỉ lệ thuận; (2) tăng khoảng cách tim hai dàn B và xem lực cánh giảm (cánh tay đòn lớn hơn); (3) so dòng &quot;N cánh&quot; với dòng &quot;Tính tay M/B&quot;."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Quy tải mặt cầu về nút dàn</div>
+<p>Cầu có khoảng khoang d = 6 m, hai dàn cách nhau B = 9 m, 5 dầm dọc, tải mặt cầu quy đổi (DC + DW) q = 14,7 kN/m². Tính tải đều lên một dầm dọc, mô men dầm dọc, mô men dầm ngang và tải nút lên mỗi mặt dàn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$q_s = qB/n_s = 14{,}7\cdot9/5 = 26{,}46$ kN/m. Dầm dọc giản đơn dài 6 m: $M_s = q_s d^2/8 = 119{,}07$ kN·m, phản lực đầu $q_s d/2 = 79{,}38$ kN.</p>
+<p>Mỗi dầm ngang nhận từ mỗi dầm dọc $q_s d = 158{,}76$ kN, tổng 5 lực: phản lực mỗi dàn $\tfrac52\cdot158{,}76 = 396{,}9$ kN. Kiểm tra bằng $qBd/2 = 14{,}7\cdot9\cdot6/2 = 396{,}9$ kN. Mô men dầm ngang lớn nhất ở giữa: $M_f = R\cdot4{,}5 - q_sd\,(3{,}6 + 1{,}8) = 928{,}7$ kN·m.</p>
+<p>So với Bài 1: tải rải DC + DW của một mặt dàn là $20{,}55 + 45{,}65 = 66{,}2$ kN/m, tải nút $66{,}2\cdot6 = 397{,}2$ kN, gần bằng $396{,}9$ kN ở trên, vì $q$ đã chọn để hai số này khớp nhau (cả hai mặt dàn: $132{,}4 = 14{,}7\cdot9$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Quên nhả khớp đầu dầm dọc</div>
+<p>Dầm dọc của Ví dụ 1 (q_s = 26,46 kN/m, d = 6 m) nếu để nối cứng (ngàm) hai đầu vào dầm ngang thì mô men thay đổi thế nào so với giản đơn?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giản đơn: $M_{\text{giữa}} = q_sd^2/8 = 119{,}07$ kN·m. Ngàm hai đầu (MK.fem): mô men đầu $q_sd^2/12 = 79{,}38$ kN·m, mô men giữa nhịp $q_sd^2/24 = 39{,}69$ kN·m, chỉ bằng một phần ba giá trị thật. Dầm ngang thật không đủ cứng chống xoắn để giữ ngàm, nên thiết kế theo mô hình giản đơn. Nếu quên <i>Beam End Release</i>, mô hình sẽ báo mô men giữa nhịp nhỏ hơn thực tế (nguy hiểm) và đầu dầm bị mô men lớn không có thật.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bánh xe lệch tâm trên dầm ngang</div>
+<p>Một trục xe 145 kN (hai bánh 72,5 kN cách nhau 1,8 m) có tim trục cách dàn trái 3,0 m (B = 9 m, tải đặt trực tiếp trên dầm ngang). Tính phản lực truyền vào mỗi dàn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hai bánh cách dàn trái $2{,}1$ m và $3{,}9$ m. Dầm ngang là dầm giản đơn: $R_{\text{trái}} = 72{,}5\,\left(\dfrac{9 - 2{,}1}{9} + \dfrac{9 - 3{,}9}{9}\right) = 96{,}67$ kN, $R_{\text{phải}} = 145 - 96{,}67 = 48{,}33$ kN. Dàn gần xe nhận 66,7% tải trục. Hệ số phân bố ngang $g$ ở Chương 7 chính là tỉ số kiểu này, đo bằng "số làn xe vào một mặt dàn".</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Gió ngang lên hệ liên kết dọc</div>
+<p>Nhịp 48 m, B = 9 m, 8 khoang. Áp lực gió p = 2,4 kN/m² lên chiều cao hứng gió h_w = 4 m; hệ liên kết dọc trên chịu một nửa. Tính w, phản lực đầu, M gió, lực cánh C4 (khoang 4) và xiên đầu dàn bằng tay rồi đối chiếu với MK.fem.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$w = p\,h_w\cdot0{,}5 = 2{,}4\cdot4\cdot0{,}5 = 4{,}80$ kN/m; $R = wL/2 = 115{,}2$ kN; $M_w = wL^2/8 = 1382{,}4$ kN·m.</p>
+<p>Tải nút của hệ liên kết là $wd = 28{,}8$ kN (nút đầu một nửa). Lực cánh khoang 4: lấy mô men đối với nút cánh đón gió tại $x = 18$ m: $M_0 = 115{,}2\cdot18 - 14{,}4\cdot18 - 28{,}8\,(12 + 6) = 1296{,}0$ kN·m, $N_{C4} = M_0/B = 144{,}0$ kN. MK.fem cho $144{,}0$ kN (kéo, cánh khuất gió) và cánh đón gió $N_{G4} = -153{,}6$ kN (nén).</p>
+<p>Xiên đầu: lực cắt khoang 1 là $V = R - wd/2 = 100{,}8$ kN, $\sin\theta = 9/\sqrt{9^2 + 6^2} = 0{,}832$, $|N_{X1}| = V/\sin\theta = 121{,}1$ kN, MK.fem cho $121{,}1$ kN (nén). Hai cách cho cùng số.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thực hành: chạy tệp MCT hệ liên kết dọc</div>
+<p>Chạy ch11_he_lien_ket_gio.mct, đọc phản lực và lực thanh rồi đối chiếu Ví dụ 4.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chạy và đối chiếu</div>
+<ol><li>Tạo mô hình mới, đơn vị kN, m, chạy tệp bằng <code class="menu">Tools ▸ MCT Command Shell</code> (Open, Run). Mô hình 3-D gồm 18 nút (nút 1…9 ở cánh khuất gió y = 0, nút 10…18 ở cánh đón gió y = 9) và 33 phần tử Truss.</li><li>Phân tích (<kbd>F5</kbd>). Mở <code class="menu">Results ▸ Reactions ▸ Reaction Forces/Moments</code> trường hợp W: phản lực FY ở nút 1 (và ở nút 9) bằng 115,2 kN theo chiều +Y, ngược chiều gió (gió đẩy theo −Y).</li><li>Mở <code class="menu">Results ▸ Forces ▸ Truss Forces</code>: phần tử 4 (cánh C4) có N = 144,0 kN, phần tử 12 (cánh G4) có N = -153,6 kN, phần tử 26 (xiên X1) có N = -121,1 kN.</li><li>Đối chiếu với Ví dụ 4. Nếu số khác, kiểm tra lại gối (nút 1 khóa Dx, Dy, Dz; nút 9 khóa Dy, Dz; mọi nút khóa Dz) và đơn vị.</li></ol>
+</div><p>Mọi nút bị khóa chuyển vị Dz và các góc quay vì mô hình chỉ làm việc trong mặt phẳng XY; nếu không khóa, ma trận độ cứng suy biến.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Hệ liên kết dọc chịu gió: dàn nằm ngang 48 m, B = 9 m (Bài 2)</div>
+<p><a href="../assets/mct/ch11_he_lien_ket_gio.mct" download>⬇ Tải ch11_he_lien_ket_gio.mct</a> (86 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   0, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, STEEL, Thep, 0, 0, , C, NO, 0.02, 2, 2.0000e+008, 0.3, 1.1700e-005, 78.5, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, Canh_200x200, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.2, 0.2, 0, 0, 0, 0, 0, 0, 0, 0
+   2, DBUSER, Ngang_120x120, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.12, 0.12, 0, 0, 0, 0, 0, 0, 0, 0
+   3, DBUSER, Xien_120x120, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.12, 0.12, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 6, 0, 0
+   3, 12, 0, 0
+   4, 18, 0, 0
+   5, 24, 0, 0
+   6, 30, 0, 0
+   7, 36, 0, 0
+   8, 42, 0, 0
+   9, 48, 0, 0
+   10, 0, 9, 0
+   11, 6, 9, 0
+   12, 12, 9, 0
+   13, 18, 9, 0
+   14, 24, 9, 0
+   15, 30, 9, 0
+   16, 36, 9, 0
+   17, 42, 9, 0
+   18, 48, 9, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, TRUSS, 1, 1, 1, 2, 0, 0
+   2, TRUSS, 1, 1, 2, 3, 0, 0
+   3, TRUSS, 1, 1, 3, 4, 0, 0
+   4, TRUSS, 1, 1, 4, 5, 0, 0
+   5, TRUSS, 1, 1, 5, 6, 0, 0
+   6, TRUSS, 1, 1, 6, 7, 0, 0
+   7, TRUSS, 1, 1, 7, 8, 0, 0
+   8, TRUSS, 1, 1, 8, 9, 0, 0
+   9, TRUSS, 1, 1, 10, 11, 0, 0
+   10, TRUSS, 1, 1, 11, 12, 0, 0
+   11, TRUSS, 1, 1, 12, 13, 0, 0
+   12, TRUSS, 1, 1, 13, 14, 0, 0
+   13, TRUSS, 1, 1, 14, 15, 0, 0
+   14, TRUSS, 1, 1, 15, 16, 0, 0
+   15, TRUSS, 1, 1, 16, 17, 0, 0
+   16, TRUSS, 1, 1, 17, 18, 0, 0
+   17, TRUSS, 1, 2, 1, 10, 0, 0
+   18, TRUSS, 1, 2, 2, 11, 0, 0
+   19, TRUSS, 1, 2, 3, 12, 0, 0
+   20, TRUSS, 1, 2, 4, 13, 0, 0
+   21, TRUSS, 1, 2, 5, 14, 0, 0
+   22, TRUSS, 1, 2, 6, 15, 0, 0
+   23, TRUSS, 1, 2, 7, 16, 0, 0
+   24, TRUSS, 1, 2, 8, 17, 0, 0
+   25, TRUSS, 1, 2, 9, 18, 0, 0
+   26, TRUSS, 1, 3, 1, 11, 0, 0
+   27, TRUSS, 1, 3, 3, 11, 0, 0
+   28, TRUSS, 1, 3, 3, 13, 0, 0
+   29, TRUSS, 1, 3, 5, 13, 0, 0
+   30, TRUSS, 1, 3, 5, 15, 0, 0
+   31, TRUSS, 1, 3, 7, 15, 0, 0
+   32, TRUSS, 1, 3, 7, 17, 0, 0
+   33, TRUSS, 1, 3, 9, 17, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111111, 
+   9, 011111, 
+   2to8 10to18, 001111, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   W, W, Gio ngang len canh don gio
+*USE-STLD, W
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   10, 0, -14.4, 0, 0, 0, 0, 
+   11to17, 0, -28.8, 0, 0, 0, 0, 
+   18, 0, -14.4, 0, 0, 0, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hệ số phân bố ngang $g$ (mô hình phẳng) và mô hình không gian là hai cách khác nhau; dùng cả hai sẽ tính trùng phần phân bố ngang.</li><li>Dầm dọc phải nhả khớp ở hai đầu; nếu không, mô men giữa nhịp bị thiếu.</li><li>Khi lực gió lớn, cánh nén của dàn chủ nhận thêm $\Delta N_c$ từ hệ liên kết dọc: phải cộng vào tổ hợp có gió.</li><li>Chiều cao hứng gió gồm dàn, mặt cầu, lan can và xe (nếu có); không chỉ riêng chiều cao dàn.</li><li>Số liệu gió, độ lệch tâm làn trong sách là số liệu minh họa của bài tập nguồn hoặc do sách đặt; đồ án thật phải theo tiêu chuẩn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Thứ tự truyền tải đúng từ mặt cầu đến nút dàn là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Bản mặt cầu → dầm ngang → dầm dọc → nút dàn</label>
+<label><input type="radio" name="q1" value="b"> Dầm dọc → bản mặt cầu → nút dàn → dầm ngang</label>
+<label><input type="radio" name="q1" value="c"> Bản mặt cầu → dầm dọc → dầm ngang → nút dàn</label>
+<label><input type="radio" name="q1" value="d"> Bản mặt cầu → nút dàn → dầm dọc → dầm ngang</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm dọc tựa trên dầm ngang, dầm ngang tựa trên nút dàn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dầm dọc trong mô hình MIDAS thường được nhả khớp ở hai đầu (Beam End Release) vì:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Để giảm số phần tử</label>
+<label><input type="radio" name="q2" value="b"> Dầm dọc làm việc như dầm giản đơn tựa trên dầm ngang</label>
+<label><input type="radio" name="q2" value="c"> Để tăng mô men giữa nhịp</label>
+<label><input type="radio" name="q2" value="d"> Vì dàn là hệ tĩnh định</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm ngang không đủ cứng xoắn để tạo ngàm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="240" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>q = 12 kN/m², B = 8 m, d = 5 m. Tải nút lên mỗi mặt dàn P = qBd/2 (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12\cdot8\cdot5/2 = 240$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="75" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>q = 12 kN/m², B = 8 m, 4 dầm dọc, d = 5 m. Mô men giữa nhịp của một dầm dọc (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q_s = 12\cdot8/4 = 24$ kN/m; $M = 24\cdot25/8 = 75$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.5" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Gió p = 2,0 kN/m², chiều cao hứng gió 3,5 m, hệ liên kết dọc nhận một nửa. Tải w (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot3{,}5\cdot0{,}5 = 3{,}5$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="87.5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Với w = 3,5 kN/m, nhịp L = 40 m, B = 8 m, lực cánh phụ do gió giữa nhịp ΔN = M/B (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M_w = 3{,}5\cdot40^2/8 = 700$ kN·m; $700/8 = 87{,}5$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="70.8" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khoang liên kết d = 5 m, B = 8 m, lực cắt ngang khoang đầu V = 60 kN. Lực xiên V/sinθ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sin\theta = 8/\sqrt{8^2 + 5^2} = 0{,}848$; $60/0{,}848 = 70{,}8$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Thông hiểu</span></div>
+<p>Cổng cầu (portal bracing) ở đầu cầu có tác dụng chính là:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Truyền phản lực của hệ liên kết dọc trên xuống gối</label>
+<label><input type="radio" name="q8" value="b"> Chịu hoạt tải xe</label>
+<label><input type="radio" name="q8" value="c"> Thay thế dầm ngang</label>
+<label><input type="radio" name="q8" value="d"> Giảm chiều dài khoang</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gió ngang đi qua liên kết dọc rồi qua cổng xuống bệ gối.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tải mặt cầu đi qua dầm dọc và dầm ngang rồi thành tải nút P = qBd/2 lên mỗi mặt dàn.</li><li>Dầm dọc nhả khớp đầu (giản đơn); quên nhả sẽ làm mô men giữa nhịp bị tính thiếu.</li><li>Hệ liên kết dọc là dàn phẳng nằm ngang: R = wL/2, M = wL²/8, lực cánh phụ = M/B, xiên = V/sinθ.</li><li>Mô hình không gian cho phép MIDAS tự phân bố ngang; mô hình phẳng cần hệ số g.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

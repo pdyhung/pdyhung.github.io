@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cầu dầm chữ T: mô hình và tải trọng · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch08_mat_cat_t.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Cầu dầm giản đơn BTCT · Bài 2</div>
+<h1>Bài 2. Cầu dầm chữ T: mô hình và tải trọng <span class="en">(T-girder bridge: model and loads)</span></h1>
+<p class="lead">Bài tập 4 của giáo trình là cầu dầm giản đơn mặt cắt chữ T, tính theo sơ đồ phẳng. Mọi kết quả đều đến từ vài con số: E, A, I của dầm và hai tĩnh tải DC, DW. Bài này đi từ số liệu đến mô hình và tổ hợp tải.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc và nhập đúng số liệu vật liệu của bê tông dầm (E, hệ số Poisson, giãn nở nhiệt, trọng lượng riêng) trong hệ kN, m.</li><li>Tính đặc trưng hình học A, I, vị trí trục trung hòa của mặt cắt chữ T và đưa vào MIDAS.</li><li>Khai báo các trường hợp tải DC, DW và hiểu hoạt tải HL93K, HL93M, người đi bộ với hệ số phân bố ngang g.</li><li>Lập tổ hợp TH1, TH2 theo trạng thái giới hạn cường độ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đề bài ghi: "Môđun đàn hồi Ec = 39944 MPa". Bạn gõ đúng con số 39944 vào ô <i>Modulus of Elasticity</i> trong khi hệ đơn vị là kN, m. Độ võng giữa nhịp sẽ sai bao nhiêu lần? (Gợi ý: Bài 1 Chương 1 đã có một lỗi tương tự.) Sau bài này bạn tự trả lời được và biết đổi từng số liệu của đề sang đơn vị MIDAS.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Số liệu của Bài tập 4: nhịp tính toán $L_{tt} = 32{,}4$ m; khổ cầu G7 + 2×1,5 + 2×0,5 m (phần xe chạy 7 m, hai lề bộ hành 1,5 m, hai gờ lan can 0,5 m). Bê tông dầm có $f'_c = 40$ MPa.</p>
+<table>
+<tr><th>Số liệu</th><th>Giá trị trong đề</th><th>Giá trị nhập MIDAS (kN, m)</th></tr>
+<tr><td>Môđun đàn hồi $E_c$</td><td>39 944 MPa</td><td>3,9944e7 kN/m² (MPa × 1000)</td></tr>
+<tr><td>Hệ số Poisson $\nu$</td><td>0,3</td><td>0,3</td></tr>
+<tr><td>Hệ số giãn nở nhiệt</td><td>1,17·10⁻⁵</td><td>1,17e-5 (1/°C)</td></tr>
+<tr><td>Trọng lượng riêng $\gamma$</td><td>25 kN/m³</td><td>25</td></tr>
+<tr><td>Tĩnh tải giai đoạn I (DC)</td><td>26,52 kN/m (trên một dầm chủ)</td><td>−26,52 theo phương Z tổng thể</td></tr>
+<tr><td>Tĩnh tải giai đoạn II (DW)</td><td>6,45 kN/m</td><td>−6,45</td></tr>
+</table>
+<p class="muted"><b>Hộp thoại Material Data (Model ▸ Properties ▸ Material), tên C40</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Type of Design</td><td>Concrete → User Defined (nhập tay)</td></tr>
+<tr><td>Modulus of Elasticity</td><td>3.9944e7</td></tr>
+<tr><td>Poisson's Ratio</td><td>0.3</td></tr>
+<tr><td>Thermal Coefficient</td><td>1.17e-5</td></tr>
+<tr><td>Weight Density</td><td>25</td></tr>
+</table>
+<p>Hoạt tải thiết kế của bài tập, kèm hệ số phân bố ngang $g$ và hệ số xung kích $(1+IM)$ do đề cho:</p>
+<table>
+<tr><th>Hoạt tải</th><th>Cấu tạo</th><th>$g$</th><th>$1+IM$</th></tr>
+<tr><td>HL93K</td><td>Xe tải thiết kế + tải trọng làn</td><td>0,781</td><td>1,25</td></tr>
+<tr><td>HL93M</td><td>Xe hai trục thiết kế + tải trọng làn</td><td>0,781</td><td>1,25</td></tr>
+<tr><td>Người</td><td>Tải bộ hành 3 kN/m²</td><td>0,898</td><td>1,0</td></tr>
+</table>
+<div class="box dinh-nghia">
+<div class="box-title">Hệ số phân bố ngang g</div>
+<p>Mô hình phẳng chỉ có một dầm. Phần hoạt tải mà <b>một dầm chủ</b> nhận được bằng $g$ lần hiệu ứng của một làn xe. Với HL93, hiệu ứng một làn = $(1+IM)\cdot$ (xe tải hoặc xe hai trục) + tải trọng làn; hệ số xung kích $1+IM$ chỉ nhân với xe, không nhân với tải làn và tải người.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Tổ hợp theo trạng thái giới hạn cường độ</div>
+<p>Bài tập yêu cầu hai tổ hợp (hệ số nhân ghi trong đề):</p>
+$$TH_1 = 1{,}25\,DC + 1{,}5\,DW + 1{,}75\,HL93K + 1{,}75\,\text{Người},\qquad TH_2 = 1{,}25\,DC + 1{,}5\,DW + 1{,}75\,HL93M + 1{,}75\,\text{Người}.$$
+<p>Tổ hợp nào lớn hơn là tổ hợp bất lợi; bài 5 sẽ so sánh.</p>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Từ số liệu đến mô hình phẳng</div>
+<ol><li>Khai báo vật liệu như bảng trên: <code class="menu">Model ▸ Properties ▸ Material</code> → Add.</li><li>Khai báo mặt cắt: <code class="menu">Model ▸ Properties ▸ Section</code> → Add. Nếu có hình mặt cắt chữ T chuẩn, dùng thẻ <b>PSC</b> (chọn dạng T) và nhập kích thước. Hình dạng phức tạp hơn thì tính A, I bằng <code class="menu">Tools ▸ Section Property Calculator</code> hoặc bằng tay rồi nhập vào thẻ <b>Value</b>: Area, Iyy, các khoảng cách Czp, Czm tới thớ trên, dưới.</li><li> Khai báo trường hợp tải <code class="menu">Load ▸ Static Load Cases</code>: <code>DC</code> kiểu <i>Dead Load of Component and Attachments</i>, <code>DW</code> kiểu <i>Dead Load of Wearing Surfaces and Utilities</i>.</li><li>Gán tải: <code class="menu">Load ▸ Beam Loads ▸ Element</code>, chọn trường hợp DC, Load Type = Uniform Loads, Direction = Global Z, Value = −26.52; làm tương tự cho DW với −6.45. Chọn các phần tử 1 đến 8.</li></ol>
+</div>
+<p class="muted">Tên thẻ của hộp thoại Section khác đôi chút giữa các bản MIDAS; nếu không thấy thẻ PSC, dùng thẻ Value là cách luôn có.</p>
+
+<h2>3. Khám phá: đặc trưng hình học mặt cắt T</h2>
+<div data-widget="ch08_mat_cat_t"  data-title="Mặt cắt T có bầu dưới (số liệu do sách đặt)" data-try="đổi bề rộng sườn bw từ 0,25 lên 0,40 m: tải bản thân γ·A tăng bao nhiêu, và Zb thay đổi thế nào? Cho bb = 0,25 (bằng bw) và tb = 0,1 để gần như bỏ bầu: Zb tụt xuống bao nhiêu?"></div>
+<p>Bản văn của giáo trình chỉ cho hình vẽ mặt cắt, không cho kích thước bằng chữ. Sách này đặt kích thước gần với DC của đề (xem Ví dụ 1) để các bài sau có số liệu chặt chẽ. Với đồ án của bạn, hãy dùng đúng bản vẽ.</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Diện tích, trục trung hòa và I của mặt cắt T</div>
+<p>Mặt cắt: cánh 2,30 × 0,20 m, sườn dày 0,25 m, cao toàn bộ 1,65 m, bầu 0,70 × 0,30 m, vát cánh–sườn 0,20 × 0,20 m và vát sườn–bầu 0,15 × 0,15 m (hai bên). Tính A, yb, I, Zb và so tải bản thân với DC của đề.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Diện tích từng phần ($\text{m}^2$): cánh $0{,}46$; sườn $0{,}25\cdot(1{,}65-0{,}20-0{,}30) = 0{,}288$; bầu $0{,}21$; hai vát trên $0{,}04$; hai vát dưới $0{,}023$. Tổng $A = 1{,}02$ m².</p>
+<p>Lấy mô men tĩnh với đáy: $y_b = 1{,}039$ m, $y_t = 0{,}611$ m. Mô men quán tính (công thức chuyển trục): $I = 0{,}344$ m⁴; $Z_b = I/y_b = 0{,}331$ m³, $Z_t = 0{,}563$ m³.</p>
+<p>Tải bản thân $\gamma A = 25\cdot1{,}02 = 25{,}5$ kN/m, nhỏ hơn DC của đề ($26{,}52$ kN/m) khoảng $1{,}02$ kN/m: phần chênh là mối nối cánh, dầm ngang, bê tông tại đầu dầm (Bài 3 sẽ nói rõ).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Độ võng do DC giữa nhịp</div>
+<p>Với E = 39 944 MPa và I vừa tính, tìm độ võng giữa nhịp do DC = 26,52 kN/m. Nếu nhập E = 39944 (quên nhân 1000) thì độ võng bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$EI = 3{,}9944\cdot10^7\cdot0{,}344 = 13{,}75\cdot10^6$ kN·m².</p>
+<p>$f = \dfrac{5qL^4}{384EI} = \dfrac{5\cdot26{,}52\cdot32{,}4^4}{384\cdot13746707{,}59} = 27{,}68$ mm $\approx L/1170$ (bộ giải của sách xác nhận).</p>
+<p>Nhập sai E nhỏ hơn 1000 lần thì độ võng lớn gấp 1000 lần: $27{,}68$ m, tức hơn 27 m. Con số vô lý này lộ ngay lỗi; còn phản lực và mô men không đổi vì dầm tĩnh định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mô men do tĩnh tải đã nhân hệ số</div>
+<p>Tính tải phân bố tính toán $w_U = 1{,}25,DC + 1{,}5,DW$ và mô men giữa nhịp do riêng tĩnh tải trong TH1, TH2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$w_U = 1{,}25\cdot26{,}52 + 1{,}5\cdot6{,}45 = 42{,}825$ kN/m.</p>
+<p>$M = w_U L^2/8 = 42{,}825\cdot32{,}4^2/8 = 5619{,}5$ kN·m. Kiểm tra theo từng thành phần: $1{,}25\cdot3479{,}95 + 1{,}5\cdot846{,}37 = 5619{,}5$ kN·m. Đây là phần tĩnh tải chung của TH1 và TH2; hoạt tải sẽ được cộng ở Bài 5.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Khai báo trường hợp tải đúng kiểu</div>
+<p>Vì sao phải đặt DC và DW là hai trường hợp tải riêng với kiểu khác nhau, chứ không gộp thành một tải 32,97 kN/m?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(1) Hệ số tải khác nhau: DC nhân 1,25, DW nhân 1,5 trong TH1, TH2; gộp lại sẽ không nhân đúng. (2) DC là bê tông, không đổi; DW (lớp phủ, lan can) có thể thay đổi hoặc phải tính cận trên cận dưới. (3) Bảng kết quả theo từng trường hợp tải cho phép đọc riêng ảnh hưởng của DC và của DW. Tổng $26{,}52 + 6{,}45 = 32{,}97$ kN/m chỉ dùng cho tổ hợp sử dụng không hệ số.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn đổi E sang kN/m² khi dùng hệ kN, m: 1 MPa = 1000 kN/m².</li><li>Giá trị DC của đề đã gồm cả trọng lượng bản thân dầm, mối nối, dầm ngang chia đều cho mỗi dầm. Nếu bật thêm <i>Self Weight</i> trong MIDAS thì phải bỏ phần trọng lượng bản thân ra khỏi DC, tránh tính hai lần.</li><li>Dấu: tải xuống là $-$ theo phương Z tổng thể.</li><li>Hệ số xung kích chỉ nhân với xe tải hoặc xe hai trục.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hệ đơn vị kN, m: Ec = 39 944 MPa nhập vào MIDAS là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 3,9944e7 kN/m²</label>
+<label><input type="radio" name="q1" value="b"> 39 944 kN/m²</label>
+<label><input type="radio" name="q1" value="c"> 3,9944e4 kN/m²</label>
+<label><input type="radio" name="q1" value="d"> 3,9944e10 kN/m²</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>1 MPa = 1000 kN/m²: 39 944 × 1000 = 3,9944e7.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tĩnh tải lớp phủ mặt cầu và lan can thuộc loại tải nào trong MIDAS?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Dead Load of Wearing Surfaces and Utilities (DW)</label>
+<label><input type="radio" name="q2" value="b"> Dead Load of Component and Attachments (DC)</label>
+<label><input type="radio" name="q2" value="c"> Prestress (PS)</label>
+<label><input type="radio" name="q2" value="d"> Live Load (LL)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>DW: lớp phủ và tiện ích.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.04" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt cắt T đơn giản: cánh 2,3 × 0,2 m, sườn 0,4 m, cao 1,65 m. Diện tích A (m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2{,}3\cdot0{,}2 + 0{,}4\cdot(1{,}65-0{,}2) = 0{,}46 + 0{,}58 = 1{,}04$ m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với A = 1,04 m² và γ = 25 kN/m³, tải bản thân (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$25\cdot1{,}04 = 26$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="42.825" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tải tính toán wU = 1,25·DC + 1,5·DW với DC = 26,52, DW = 6,45 (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$33{,}15 + 9{,}675 = 42{,}825$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Hệ số xung kích 1+IM = 1,25 nhân với thành phần nào của HL93K?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Chỉ xe tải thiết kế</label>
+<label><input type="radio" name="q6" value="b"> Chỉ tải trọng làn</label>
+<label><input type="radio" name="q6" value="c"> Cả xe tải và tải trọng làn</label>
+<label><input type="radio" name="q6" value="d"> Chỉ tải người đi bộ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>IM chỉ áp dụng cho xe, không áp dụng cho tải làn và tải người.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5619.5" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mô men giữa nhịp (kN·m) do wU = 42,825 kN/m, Ltt = 32,4 m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$42{,}825\cdot32{,}4^2/8 = 5619{,}5$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="27.7" data-tol="0.15">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Độ võng giữa nhịp (mm) do DC = 26,52 kN/m với EI = 1,3747e7 kN·m², L = 32,4 m? (làm tròn 0,1)</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5qL^4/(384EI) = 27{,}7$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đổi mọi số liệu của đề sang kN, m trước khi nhập: E (MPa × 1000), tải (kN/m).</li><li>A, I, vị trí trục trung hòa của mặt cắt T được lập từ các phần hình chữ nhật và tam giác bằng công thức chuyển trục.</li><li>DC và DW khai báo thành hai trường hợp tải riêng vì hệ số tổ hợp khác nhau (1,25 và 1,5).</li><li>Hoạt tải của một dầm chủ = g × hiệu ứng một làn; xung kích chỉ nhân với xe.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

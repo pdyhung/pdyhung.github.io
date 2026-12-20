@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tìm vị trí xếp tải bất lợi · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch07_hl93.js"></script>
+<script defer src="../assets/widgets/ch07_dah.js"></script>
+<script defer src="../assets/widgets/ch07_xep_tai.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Tải trọng di động và đường ảnh hưởng · Bài 5</div>
+<h1>Bài 5. Tìm vị trí xếp tải bất lợi <span class="en">(Critical load positions)</span></h1>
+<p class="lead">Biết ĐAH rồi, câu hỏi còn lại là: xe đứng ở đâu, tải làn trải ở đâu thì nội lực lớn nhất? MIDAS tự tìm bằng cách thử hàng trăm vị trí; bài này giúp bạn biết nó tìm gì, để kiểm tra được kết quả và gán làn, gán gối đúng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đặt xe và tải làn ở vị trí bất lợi nhất trên ĐAH cho mô men, lực cắt, phản lực.</li><li>Biết khi nào dùng tổ hợp hai xe tải nhân 0,9 và vì sao phải thử cả hai chiều xe.</li><li>Hiểu MIDAS tìm vị trí xếp tải thế nào và các tùy chọn ảnh hưởng đến kết quả (làn, bước dịch xe, gối giữa).</li><li>Kiểm tra vị trí bất lợi do MIDAS tìm được bằng cách đặt tĩnh lên mô hình.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở dầm 80 + 100 + 80 m, bạn cần mô men âm lớn nhất trên gối B. Bạn đặt xe tải chạy qua, MIDAS báo mô men do xe là 2838 kN·m. Nhưng đồng nghiệp đặt hai xe tải cách nhau 15 m thì được 5265 kN·m, gần gấp đôi. Số nào đúng? Cả hai đều đúng, chỉ là bài toán khác nhau: tiêu chuẩn bắt buộc xét cả hai. Hiểu quy tắc xếp tải giúp bạn không bỏ sót trường hợp nào.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Quy tắc đặt tải trên ĐAH</h3>
+<table>
+<tr><th>Việc cần tìm</th><th>Đặt xe (tải tập trung)</th><th>Đặt tải làn</th></tr>
+<tr><td>Cực đại dương của $S$</td><td>Trục nặng 145 kN ở đỉnh phần dương của ĐAH, các trục còn lại nằm trên phần dương</td><td>Trên mọi đoạn ĐAH dương</td></tr>
+<tr><td>Cực tiểu (âm nhất) của $S$</td><td>Trục nặng ở đỉnh phần âm, các trục còn lại nằm trên phần âm</td><td>Trên mọi đoạn ĐAH âm</td></tr>
+<tr><td>Lực cắt dầm giản đơn</td><td>Một trục sát mặt cắt, xe nằm hết về phía có tung độ lớn</td><td>Một phía mặt cắt (phần dương, hoặc phần âm)</td></tr>
+</table>
+<p>Bốn điều cần nhớ:</p>
+<ul><li>Hiệu ứng $S = \sum P_i\,y_i + q\,\omega$: muốn $S$ lớn thì $y_i$ phải lớn ở trục nặng và $\omega$ lớn cho tải làn.</li><li>Xe không đối xứng (trục 35 kN ở một đầu, hai trục 145 kN ở đầu kia) nên phải thử cả hai chiều chạy.</li><li>Trục nằm ngoài cầu không có tung độ, nghĩa là không đóng góp.</li><li>Tải làn rải trên đoạn cùng dấu, không cần phủ hết nhịp: phủ cả đoạn trái dấu làm hiệu ứng giảm đi (Ví dụ 4).</li></ul>
+<h3>2.2. Hai xe tải: mô men âm và phản lực gối giữa</h3>
+<p>Với dầm liên tục, mô men âm trên gối và phản lực gối giữa chịu ảnh hưởng của cả hai nhịp kề. Tiêu chuẩn yêu cầu xét thêm tổ hợp: hai xe tải cùng chiều, cách nhau tối thiểu 15 m (đo từ trục sau 145 kN của xe trước đến trục đầu 35 kN của xe sau), mỗi xe đặt ở một nhịp kề gối, cộng tải làn, rồi nhân $0{,}9$ cho cả hai thành phần. Trong sách này tổ hợp đó gọi là HL93S (xe) và Làn (tải làn); Bài 6 dùng chúng ở tổ hợp TH3.</p>
+<h3>2.3. MIDAS tìm vị trí bất lợi như thế nào</h3>
+<p>MIDAS đặt xe tại hàng loạt vị trí dọc làn, ở mỗi vị trí tính nội lực rồi giữ lại giá trị lớn nhất và nhỏ nhất. Vì vậy kết quả của một Moving Load Case là một bao (max, min), không phải một biểu đồ ứng với một vị trí xe. Các tùy chọn quyết định kết quả:</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS</div>
+<ol><li><code class="menu">Load ▸ Moving Load Analysis Data ▸ Moving Load Cases</code>: chọn <b>Lane List</b> (làn nào được chất tải), số làn chất tải tối thiểu và tối đa (<code>Min/Max Number of Loaded Lanes</code>), hệ số của từng sub-load case. Mô hình phẳng một dầm chỉ cần một làn.</li><li>Gán gối giữa để kích hoạt các quy tắc dầm liên tục: <code class="menu">Load ▸ Moving Load Analysis Data ▸ Lane Support-Negative Moment at Interior Piers</code> cho mô men âm, <code class="menu">… ▸ Lane Support-Reactions at Interior Piers</code> cho phản lực gối giữa; chọn các phần tử hay nút ở gần gối giữa (theo hướng dẫn của MIDAS với tiêu chuẩn AASHTO).</li><li>Vị trí xe không rời rạc theo nút: trong nhóm lệnh <code class="menu">Analysis</code> tìm <b>Moving Load Analysis Control</b> để chỉnh mức chia nhỏ vị trí xe trên mỗi phần tử và cách phân tích. Chia thô thì bỏ lỡ vị trí bất lợi, chia mịn thì chạy lâu hơn.</li><li>Sau khi phân tích: dùng <b>Moving Tracer</b> trong menu Results để xem xe đứng ở đâu khi nội lực đạt cực trị; so sánh với vị trí đặt tay bằng ĐAH.</li></ol>
+</div>
+<p>Ghi chú: tên các hộp thoại và ô nhập có thể khác ít nhiều giữa các phiên bản MIDAS/Civil; tên các lệnh Lane Support lấy từ tài liệu hướng dẫn của MIDAS.</p>
+
+<h2>3. Khám phá: tìm vị trí bất lợi nhất</h2>
+<div data-widget="ch07_xep_tai"  data-title="Vị trí xếp tải bất lợi nhất" data-try="giữ dầm 80 + 100 + 80 m, đại lượng M tại x = 80 m, cực trị nhỏ nhất, xe tải: đọc vị trí xe và ΣP·y. Đổi sang &quot;Hai xe tải cách 15 m&quot;: nội lực tăng bao nhiêu? Kéo thanh &quot;vị trí trục đầu x₀&quot; để thử vị trí khác, so với vị trí bất lợi. Tắt &quot;tải làn&quot; để thấy phần của xe. Thử phản lực gối 2, rồi mô men tại x = 130 m với cực trị lớn nhất."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lực cắt lớn nhất và nhỏ nhất tại L/4</div>
+<p>Dầm giản đơn L = 32,4 m, mặt cắt cách gối trái 8,1 m. Tìm vị trí xe tải (v = 4,3 m) cho lực cắt lớn nhất, nhỏ nhất, rồi cộng tải làn đặt đúng đoạn ĐAH cùng dấu. Chưa nhân g và xung kích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lực cắt lớn nhất (xe chạy sang phải, trục đầu 35 kN ở $x = 16,7$ m). Ba trục nằm hết bên phải mặt cắt, trục 145 kN thứ hai sát mặt cắt:</p>
+<table>
+<tr><th>Trục</th><th>P (kN)</th><th>x (m)</th><th>Tung độ ĐAH</th><th>P·y</th></tr>
+<tr><td>1</td><td>35</td><td>16,70</td><td>0,4845</td><td>16,96</td></tr>
+<tr><td>2</td><td>145</td><td>12,40</td><td>0,6172</td><td>89,49</td></tr>
+<tr><td>3</td><td>145</td><td>8,10</td><td>0,7499</td><td>108,74</td></tr>
+<tr><td></td><td></td><td></td><td>Tổng</td><td><b>215,19</b></td></tr>
+</table>
+<p>Lực cắt do tải làn trên phần dương: $9{,}3\cdot9{,}1125 = 84{,}75$ kN. Tổng: $V_{max} = 215{,}19 + 84{,}75 = 299{,}94$ kN.</p>
+<p>Lực cắt nhỏ nhất (xe chạy sang trái; trục 35 kN đã ra ngoài nhịp, nên không đóng góp, chỉ hai trục 145 kN nằm bên trái mặt cắt):</p>
+<table>
+<tr><th>Trục</th><th>P (kN)</th><th>x (m)</th><th>Tung độ ĐAH</th><th>P·y</th></tr>
+<tr><td>1</td><td>35</td><td>-0,50 (ngoài)</td><td>0,0000</td><td>0,00</td></tr>
+<tr><td>2</td><td>145</td><td>3,80</td><td>-0,1173</td><td>-17,01</td></tr>
+<tr><td>3</td><td>145</td><td>8,10</td><td>-0,2500</td><td>-36,25</td></tr>
+<tr><td></td><td></td><td></td><td>Tổng</td><td><b>-53,26</b></td></tr>
+</table>
+<p>Tải làn trên phần âm: $9{,}3\cdot(-1{,}0125) = -9{,}42$ kN. $V_{min} = -62{,}67$ kN. Cả hai kết quả trùng khớp với bộ giải phần tử hữu hạn. Lực cắt âm nhỏ hơn nhiều lực cắt dương, nhưng vẫn phải kiểm tra vì dấu của lực cắt đổi khi xe đi theo hướng ngược lại.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mô men âm gối B: một xe tải hay hai xe tải?</div>
+<p>Dầm thép liên tục 80 + 100 + 80 m. Tìm mô men âm lớn nhất tại gối B do (a) xe tải + tải làn, (b) xe hai trục + tải làn, (c) hai xe tải cách 15 m nhân 0,9. Nhân xung kích 1,25 cho xe, chưa nhân g.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>ĐAH mô men gối B âm trên $[0; 180]$ m (nhịp 1 và 2). Tải làn đặt đoạn này: $M_{lan} = -8637{,}5$ kN·m.</p>
+<p>(a) Một xe tải ở nhịp giữa, ba trục ở $x = 123,6$; $119,3$ và $115,0$ m, tung độ ĐAH $-8,62$; $-8,76$; $-8,73$. (c) Hai xe tải, mỗi xe ở một nhịp kề gối:</p>
+<table>
+<tr><th>Trục</th><th>P (kN)</th><th>x (m)</th><th>Tung độ ĐAH</th><th>P·y</th></tr>
+<tr><td>1</td><td>35</td><td>137,20</td><td>-7,3052</td><td>-255,68</td></tr>
+<tr><td>2</td><td>145</td><td>132,90</td><td>-7,8468</td><td>-1137,79</td></tr>
+<tr><td>3</td><td>145</td><td>128,60</td><td>-8,2803</td><td>-1200,64</td></tr>
+<tr><td>4</td><td>35</td><td>113,60</td><td>-8,6824</td><td>-303,88</td></tr>
+<tr><td>5</td><td>145</td><td>109,30</td><td>-8,4042</td><td>-1218,60</td></tr>
+<tr><td>6</td><td>145</td><td>105,00</td><td>-7,9170</td><td>-1147,97</td></tr>
+<tr><td></td><td></td><td></td><td>Tổng</td><td><b>-5264,6</b></td></tr>
+</table>
+<p>Các giá trị tung độ nằm gần đỉnh $-8{,}77$ m, hai xe cùng hưởng. Kết quả:</p>
+<table>
+<tr><th>Tổ hợp</th><th>Xe (chưa nhân)</th><th>Công thức</th><th>Mô men (kN·m)</th></tr>
+<tr><td>(a) HL93K</td><td>-2838,1</td><td>1,25·xe + làn</td><td>-12185,1</td></tr>
+<tr><td>(b) HL93M</td><td>-1929,0</td><td>1,25·xe + làn</td><td>-11048,7</td></tr>
+<tr><td>(c) HL93S</td><td>-5264,6</td><td>0,9·(1,25·xe + làn)</td><td><b>-13696,4</b></td></tr>
+</table>
+<p>Tổ hợp (c) lớn hơn (a) khoảng 12,4%: ở gối giữa, hai xe tải quyết định, nên phải khai báo HL93S cho mô men âm và phản lực gối giữa (đó là lý do cần <code class="menu">Lane Support</code>).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Phản lực gối B lớn nhất</div>
+<p>Cũng dầm trên, tìm phản lực gối B lớn nhất do HL93K, HL93M và HL93S (nhân xung kích 1,25 cho xe, chưa nhân g).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>ĐAH phản lực $R_B$ dương trên $[0; 180]$ m, nên tải làn đặt ở hai nhịp đầu: $R_{lan} = 990{,}8$ kN. Xe tải với hai trục 145 kN nằm hai bên gối B (x = 78,0 và 82,3 m, tung độ gần 1): $R_{xe} = 324{,}4$ kN. Hai xe tải (mỗi xe một nhịp kề gối): $629{,}7$ kN. Xe hai trục: $220{,}0$ kN.</p>
+<table>
+<tr><th>Tổ hợp</th><th>Công thức</th><th>Phản lực (kN)</th></tr>
+<tr><td>HL93K</td><td>1,25·324,4 + 990,8</td><td>1396,3</td></tr>
+<tr><td>HL93M</td><td>1,25·220,0 + 990,8</td><td>1265,8</td></tr>
+<tr><td>HL93S</td><td>0,9·(1,25·629,7 + 990,8)</td><td><b>1600,0</b></td></tr>
+</table>
+<p>Một lần nữa HL93S lớn nhất (hơn HL93K 14,6%). Phản lực này cũng là lực nén lên gối và trụ, nên tổ hợp sai sẽ làm gối quá nhỏ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mô men dương giữa nhịp giữa: tải làn chỉ trên nhịp giữa</div>
+<p>Cũng dầm trên, mô men dương lớn nhất tại x = 130 m (giữa nhịp giữa) do xe tải + tải làn. So sánh với cách đặt tải làn phủ kín cả ba nhịp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đoạn ĐAH dương là $[80; 180]$ m. Tải làn chỉ ở đoạn này: $M_{lan} = 9{,}3\cdot706{,}5 = 6570{,}7$ kN·m. Xe tải đặt một trục 145 kN đúng giữa nhịp ($x = 130$ m), trục 145 kN kia cách 4,3 m và trục 35 kN cách 4,3 m về phía đối diện, cả ba nằm trong phần dương: $M_{xe} = 5099{,}4$ kN·m. Tổng, có xung kích: $1{,}25\cdot5099{,}4 + 6570{,}7 = 12944{,}9$ kN·m.</p>
+<p>Nếu đặt tải làn phủ kín cả ba nhịp: $M_{lan} = 3982{,}8$ kN·m (hai nhịp biên làm giảm), tổng chỉ còn 10357,1 kN·m, thấp hơn 2587,8 kN·m so với đúng. Đây là lỗi hay gặp khi gán làn bằng tay trong mô hình tĩnh.</p>
+<p>Xe hai trục cho $1{,}25\cdot3641{,}0 + 6570{,}7 = 11121{,}9$ kN·m, nhỏ hơn, nên HL93K quyết định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thực hành: kiểm tra vị trí bất lợi bằng tải tĩnh trong MIDAS</div>
+<p>Tải tệp ch07_dam_xe_bat_loi.mct, chạy, rồi đối chiếu mô men giữa nhịp và phản lực gối trái với bài toán xe tải chạy trên dầm 32,4 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mô hình có 23 nút và 22 phần tử (lưới 1,62 m cộng hai nút tại các trục xe, $x = 11{,}9$ và $20{,}5$ m). Trường hợp <code>XE</code>: ba lực tập trung 35, 145, 145 kN đặt đúng vị trí bất lợi của xe tải tìm được ở Bài 2 (trục 35 kN ở $x = 20{,}5$ m, hai trục 145 kN ở 16,2 và 11,9 m). Trường hợp <code>LAN</code>: tải làn 9,3 kN/m trên cả nhịp.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS</div>
+<ol><li>Chạy tệp MCT trong dự án mới, bấm <kbd>F5</kbd>.</li><li>Vào <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code>, chọn <b>XE</b>, thành phần <b>My</b>: mô men tại nút 12 (giữa nhịp, $x = 16{,}2$ m) bằng 2245,5 kN·m (độ lớn; dấu tùy quy ước trục). Số này bằng mô men do xe tải ở Bài 2.</li><li>Vào <code class="menu">Results ▸ Reactions ▸ Reaction Forces/Moments</code>, chọn <b>XE</b>: phản lực nút 1 bằng 177,10 kN.</li><li>Chọn <b>LAN</b>: mô men giữa nhịp 1220,3 kN·m, phản lực 150,66 kN. Tổng 3465,8 kN·m là mô men chưa nhân g, xung kích của HL93K.</li><li>Dời lực 145 kN giữa sang vị trí khác (sửa lệnh <kbd>*CONLOAD</kbd> hoặc đổi nút) và chạy lại: mô men giữa nhịp luôn nhỏ hơn 2245,5 kN·m, minh họa vị trí này là bất lợi nhất cho mặt cắt giữa nhịp.</li></ol>
+</div>
+<p>Cũng chính các lực này MIDAS đặt khi bạn chạy Moving Load Case; khác biệt là MIDAS tự dịch xe và giữ lại giá trị lớn nhất.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm 32,4 m: xe tải HL-93 đặt ở vị trí bất lợi cho M giữa nhịp và tải làn tĩnh</div>
+<p><a href="../assets/mct/ch07_dam_xe_bat_loi.mct" download>⬇ Tải ch07_dam_xe_bat_loi.mct</a> (82 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C40, 0, 0, , C, NO, 0.05, 2, 3.9944e+007, 0.3, 1.1700e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, Dam_tuong_duong, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1.8, 0.6, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1.62, 0, 0
+   3, 3.24, 0, 0
+   4, 4.86, 0, 0
+   5, 6.48, 0, 0
+   6, 8.1, 0, 0
+   7, 9.72, 0, 0
+   8, 11.34, 0, 0
+   9, 11.9, 0, 0
+   10, 12.96, 0, 0
+   11, 14.58, 0, 0
+   12, 16.2, 0, 0
+   13, 17.82, 0, 0
+   14, 19.44, 0, 0
+   15, 20.5, 0, 0
+   16, 21.06, 0, 0
+   17, 22.68, 0, 0
+   18, 24.3, 0, 0
+   19, 25.92, 0, 0
+   20, 27.54, 0, 0
+   21, 29.16, 0, 0
+   22, 30.78, 0, 0
+   23, 32.4, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 1, 1, 11, 12, 0, 0
+   12, BEAM, 1, 1, 12, 13, 0, 0
+   13, BEAM, 1, 1, 13, 14, 0, 0
+   14, BEAM, 1, 1, 14, 15, 0, 0
+   15, BEAM, 1, 1, 15, 16, 0, 0
+   16, BEAM, 1, 1, 16, 17, 0, 0
+   17, BEAM, 1, 1, 17, 18, 0, 0
+   18, BEAM, 1, 1, 18, 19, 0, 0
+   19, BEAM, 1, 1, 19, 20, 0, 0
+   20, BEAM, 1, 1, 20, 21, 0, 0
+   21, BEAM, 1, 1, 21, 22, 0, 0
+   22, BEAM, 1, 1, 22, 23, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   23, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   XE, L, Xe tai HL93 dat o vi tri bat loi M giua nhip
+   LAN, L, Tai lan 9.3 kN/m tren ca nhip
+*USE-STLD, XE
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   15, 0, 0, -35, 0, 0, 0, 
+   12, 0, 0, -145, 0, 0, 0, 
+   9, 0, 0, -145, 0, 0, 0, 
+*USE-STLD, LAN
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to22, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -9.3, 1, -9.3, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đừng chốt trước hướng xe hay cự ly trục: thử cả hai chiều và các giá trị $v$ từ 4,3 đến 9 m. Với một xe tải, hai ví dụ trên cho $M$ tại gối B: -2838,1 (v = 4,3 m), -2830,4 (v = 6 m), -2811,7 (v = 9 m); $M$ giữa nhịp giữa: 5099,4, 4984,4, 4788,2 kN·m. Ở đây $v = 4{,}3$ m bất lợi nhất, nhưng điều đó không đúng cho mọi sơ đồ; MIDAS đã xét sẵn khi dùng xe trong cơ sở dữ liệu.</li><li>Tải làn chỉ đặt trên đoạn ĐAH cùng dấu với hiệu ứng cần tìm; đặt trên toàn cầu làm kết quả sai (Ví dụ 4).</li><li>Mô men âm gối giữa và phản lực gối giữa của dầm liên tục: luôn xét thêm tổ hợp hai xe tải × 0,9 (HL93S) và gán Lane Support tương ứng.</li><li>Vị trí xe thực sự rời rạc: nếu mức chia vị trí xe quá thô, MIDAS bỏ lỡ đỉnh ĐAH và cho kết quả nhỏ hơn thật; kiểm tra bằng tay tại một mặt cắt chính.</li><li>Dùng Moving Tracer để xem vị trí xe rồi đối chiếu với ĐAH; nếu xe ở chỗ vô lý (ngoài đỉnh ĐAH), kiểm tra lại làn và chiều xe.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn mô men dương lớn nhất tại một mặt cắt, trục 145 kN nên đặt ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Ở đỉnh phần dương của ĐAH</label>
+<label><input type="radio" name="q1" value="b"> Ở gối</label>
+<label><input type="radio" name="q1" value="c"> Ở đầu cầu</label>
+<label><input type="radio" name="q1" value="d"> Ở đỉnh phần âm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tung độ lớn nhất nhân với trục nặng nhất cho tích lớn nhất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tìm mô men âm lớn nhất (cực tiểu đại số). Tải làn đặt ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Trên các đoạn ĐAH âm</label>
+<label><input type="radio" name="q2" value="b"> Trên các đoạn ĐAH dương</label>
+<label><input type="radio" name="q2" value="c"> Trên cả hai loại đoạn</label>
+<label><input type="radio" name="q2" value="d"> Không cần đặt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đoạn ĐAH dương làm hiệu ứng giảm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi nào dùng tổ hợp hai xe tải cách ≥ 15 m nhân 0,9?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Mô men âm gối giữa và phản lực gối giữa của dầm liên tục</label>
+<label><input type="radio" name="q3" value="b"> Mô men dương giữa nhịp dầm giản đơn</label>
+<label><input type="radio" name="q3" value="c"> Lực cắt tại gối biên dầm giản đơn</label>
+<label><input type="radio" name="q3" value="d"> Độ võng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai nhịp kề cùng có xe làm tăng hiệu ứng ở gối giữa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao phải thử xe chạy theo cả hai chiều?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Xe không đối xứng (trục 35 kN ở một đầu)</label>
+<label><input type="radio" name="q4" value="b"> Vì xe chạy hai chiều thật</label>
+<label><input type="radio" name="q4" value="c"> Để tăng số vị trí</label>
+<label><input type="radio" name="q4" value="d"> Vì tải làn đổi chiều</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đảo chiều xe đổi vị trí trục nhẹ và trục nặng so với đỉnh ĐAH.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="215.2" data-tol="0.3">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 1: lực cắt dương lớn nhất do xe tải tại L/4, dầm 32,4 m (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$35\cdot0{,}4845 + 145\cdot0{,}6172 + 145\cdot0{,}7499 = 215{,}2$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8637" data-tol="6">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 2: độ lớn mô men gối B do tải làn đặt trên đoạn ĐAH âm (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$9{,}3\cdot928{,}8 = 8637$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2588" data-tol="6">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 4: tải làn phủ kín ba nhịp thay vì chỉ nhịp giữa làm mô men giữa nhịp giữa nhỏ đi bao nhiêu (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6570{,}7 - 3982{,}8 = 2587{,}8$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1600" data-tol="2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 3: phản lực gối B theo HL93S, có xung kích 1,25, chưa nhân g (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}9(1{,}25\cdot629{,}7 + 990{,}8) = 1600{,}0$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đặt trục nặng nhất ở đỉnh ĐAH cùng dấu và tải làn trên mọi đoạn ĐAH cùng dấu với hiệu ứng cần tìm.</li><li>Thử cả hai chiều xe; trục ngoài cầu không đóng góp.</li><li>Mô men âm gối giữa và phản lực gối giữa của dầm liên tục lấy thêm HL93S = 0,9 × (hai xe tải + tải làn); khai báo Lane Support trong MIDAS.</li><li>MIDAS tìm vị trí bất lợi bằng cách dịch xe theo bước nhỏ và giữ bao; kiểm tra bằng Moving Tracer và tải tĩnh tại vị trí bất lợi.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phần tử dầm, dàn, tấm và cách chọn loại phần tử · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch02_phan_tu.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Mô hình hình học: nút và phần tử · Bài 2</div>
+<h1>Bài 2. Phần tử dầm, dàn, tấm và cách chọn loại phần tử <span class="en">(Beam, truss and plate elements: choosing the element type)</span></h1>
+<p class="lead">Cùng một sơ đồ hình học, chọn phần tử Truss hay Beam cho kết quả rất khác nhau, nhất là khi có mô men. Chọn loại phần tử là quyết định mô hình hóa quan trọng nhất sau hình học.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt phần tử đường (Truss, Beam), phần tử mặt (Plane Stress, Plate) và phần tử khối (Solid).</li><li>Biết mỗi loại truyền những nội lực nào và vì sao chọn sai sẽ cho kết quả sai.</li><li>Tạo phần tử bằng Create Elements: chọn loại, vật liệu, mặt cắt, hai nút.</li><li>Nhận ra vai trò của khớp ở đầu phần tử (Beam End Release): Beam nhả mô men hai đầu hoạt động như Truss.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai bạn cùng mô hình một giá chữ A: hai thanh thép nối ở đỉnh, chân đặt trên hai gối, đỉnh chịu lực 100 kN. Bạn thứ nhất chọn <b>Truss</b>, bạn thứ hai chọn <b>Beam</b>. Bạn thứ nhất đọc được lực dọc trong thanh và không có mô men nào. Bạn thứ hai thấy cả lực dọc lẫn mô men uốn. Ai đúng? Câu trả lời phụ thuộc vào thực tế liên kết ở đỉnh và ở chân, chứ không phải vào "phần mềm".</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Phần tử và loại phần tử</div>
+<p><b>Phần tử</b> <span class="en">(element)</span> là thành phần của mô hình nối các nút lại, có quy luật biến dạng và ma trận độ cứng riêng. Theo hình học có ba nhóm: phần tử <b>đường</b> <span class="en">(line element)</span> (2 nút: Truss, Beam), phần tử <b>mặt</b> <span class="en">(planar element)</span> (3 hoặc 4 nút: Plane Stress, Plate) và phần tử <b>khối</b> <span class="en">(solid element)</span> (4 đến 8 nút: Solid).</p>
+</div>
+<table>
+<tr><th>Loại (Element Type)</th><th>Nút</th><th>Chịu được</th><th>Dùng cho</th></tr>
+<tr><td>Truss</td><td>2</td><td>Chỉ lực dọc N (kéo, nén); hai đầu coi như khớp</td><td>Thanh dàn, thanh giằng, dây chống</td></tr>
+<tr><td>General beam/column</td><td>2</td><td>N, hai lực cắt, mô men xoắn, hai mô men uốn</td><td>Dầm chủ, xà ngang, cột, thân trụ (mô hình dầm)</td></tr>
+<tr><td>Tapered beam/column</td><td>2</td><td>Như Beam, mặt cắt biến thiên dọc phần tử</td><td>Dầm biến thiên (Chương 3)</td></tr>
+<tr><td>Tension / Hook / Cable</td><td>2</td><td>Chỉ chịu kéo (hoặc có độ dãn ban đầu); dây</td><td>Dây văng, cáp, giằng chỉ chịu kéo</td></tr>
+<tr><td>Compression / Gap</td><td>2</td><td>Chỉ chịu nén hoặc có khe hở trước khi làm việc</td><td>Gối chỉ nén, tiếp xúc</td></tr>
+<tr><td>Plane Stress</td><td>3, 4</td><td>Ứng suất trong mặt phẳng tấm</td><td>Tường, bản thành mỏng chịu tải trong mặt phẳng</td></tr>
+<tr><td>Plate</td><td>3, 4</td><td>Uốn ngoài mặt phẳng (và màng)</td><td>Bản mặt cầu, bản đáy hộp, bản bụng</td></tr>
+<tr><td>Solid</td><td>4 đến 8</td><td>Ứng suất ba chiều</td><td>Mố, đầu neo cáp, nút liên kết lớn</td></tr>
+</table>
+<p>Quy tắc chọn đầu tiên: nếu cấu kiện <b>dài hơn nhiều so với kích thước mặt cắt</b> và chỉ cần nội lực tổng cộng thì dùng phần tử đường. Chọn <b>Truss</b> khi thực tế các đầu thanh là khớp, tải chỉ đặt tại nút (dàn). Chọn <b>Beam</b> khi các đầu nối cứng, hoặc thanh có tải ngang giữa nhịp. Dầm cầu, cột trụ, xà mũ thường là Beam; bản mặt cầu dày 20 đến 30 cm cần xét uốn hai phương thì dùng Plate (Bài 3 Chương 14).</p>
+<div class="box dinh-ly">
+<div class="box-title">Beam nhả mô men ở hai đầu = Truss</div>
+<p>Một phần tử Beam mà cả hai đầu được nhả mô men (Beam End Release, Chương 4) không truyền được mô men uốn, chỉ truyền lực dọc nếu tải đặt tại nút. Khi đó nội lực và chuyển vị bằng đúng mô hình Truss. Ngược lại, Truss không bao giờ có mô men uốn dù gắn vào nút cứng.</p>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Tạo phần tử đường</div>
+<ol><li>Tạo vật liệu và mặt cắt trước (Chương 3). Với tệp MCT của bài, vật liệu và mặt cắt đã có.</li><li>Mở <code class="menu">Model ▸ Elements ▸ Create Elements</code>.</li><li>Chọn <b>Element Type</b> (General beam/column hoặc Truss), <b>Material</b> và <b>Section</b>.</li><li>Mục <b>Orientation</b>: Beta Angle = 0 (hoặc Ref. Point, Ref. Vector); xem lại Bài 3 Chương 1.</li><li>Mục <b>Nodal Connectivity</b>: nhấp hai nút theo thứ tự i rồi j; hoặc nhập số hiệu hai nút vào ô.</li><li>Mở <code class="menu">Model ▸ Elements ▸ Elements Table</code> kiểm tra các cột Type, Material, Property, Angle, Node1, Node2.</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Create Elements (khung tam giác ở Ví dụ 2)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Element Type</td><td>Truss (hoặc General beam/column)</td></tr>
+<tr><td>Material</td><td>1: Thep</td></tr>
+<tr><td>Section</td><td>1: V300</td></tr>
+<tr><td>Nodal Connectivity</td><td>1, 2 rồi 2, 3</td></tr>
+</table>
+
+<h2>3. Khám phá: Truss hay Beam?</h2>
+<div data-widget="ch02_phan_tu"  data-title="Khung tam giác: Truss so với Beam" data-try="đặt Truss, gối khớp: ghi N, M, võng. Chuyển sang Beam, gối khớp, ngàm; rồi bật &quot;nhả mô men ở đỉnh&quot;. Giá trị nào trở lại bằng kết quả Truss? Tăng I lên 10 lần và xem mô men thay đổi thế nào."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn loại phần tử</div>
+<p>Chọn loại phần tử MIDAS cho từng bộ phận: (a) thanh xiên của dàn thép nút hàn chỉ chịu tải tại nút; (b) dầm chủ BTCT; (c) dây văng; (d) bản mặt cầu dày 25 cm chịu bánh xe; (e) mố có khối bê tông lớn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>Bộ phận</th><th>Phần tử</th><th>Lý do</th></tr>
+<tr><td>(a) Thanh xiên dàn</td><td>Truss</td><td>Tải ở nút, nội lực chủ yếu là lực dọc (mô men phụ bỏ qua ở bước đầu)</td></tr>
+<tr><td>(b) Dầm chủ</td><td>General beam/column</td><td>Chịu uốn, cắt, xoắn</td></tr>
+<tr><td>(c) Dây văng</td><td>Tension / Hook / Cable</td><td>Chỉ chịu kéo; phi tuyến do độ võng của dây (Chương 13)</td></tr>
+<tr><td>(d) Bản mặt cầu</td><td>Plate</td><td>Uốn hai phương dưới tải bánh xe</td></tr>
+<tr><td>(e) Mố khối lớn</td><td>Solid</td><td>Ứng suất phân bố ba chiều</td></tr>
+</table>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khung tam giác bằng Truss</div>
+<p>Hai thanh nối ở đỉnh B, chân A $(0;0)$ và C $(8;0)$ đặt trên hai gối khớp, chiều cao $h = 3$ m, lực $P = 100$ kN đặt ở B. Tính lực dọc thanh, phản lực ngang và độ võng ở B với mặt cắt vuông $30\times30$ cm ($A = 900$ cm²), $E = 2{,}1 \cdot 10^8$ kN/m² (thép).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi thanh dài $\sqrt{4^2 + 3^2} = 5$ m, $\sin\theta = 3/5 = 0{,}6$, $\cos\theta = 0{,}8$.</p><p>Cân bằng lực đứng tại B: $2N\sin\theta = P \Rightarrow N = \dfrac{P}{2\sin\theta} = 83{,}33$ kN (nén).</p><p>Phản lực ngang ở mỗi chân $H = N\cos\theta = \dfrac{PL}{4h} = 66{,}67$ kN. Phản lực đứng mỗi chân $50$ kN.</p><p>Độ võng đứng: thanh co $\Delta = \dfrac{NL_t}{EA} = \dfrac{83{,}33\cdot5}{2{,}1\cdot10^8\cdot0{,}09}$, chuyển vị đứng $= \Delta/\sin\theta = 0{,}037$ mm.</p><p>Bộ giải trong sách (MK.fem, phần tử Truss) cho $N = -83{,}33$ kN, $H = 66{,}67$ kN, võng $0{,}037$ mm: trùng với tính tay. Mô hình Truss không cho mô men ($M = 0$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cùng sơ đồ, mô hình Beam</div>
+<p>Giữ nguyên hình học, thay hai thanh bằng phần tử Beam mặt cắt vuông $30\times30$ cm ($A = 900$ cm², $I = 67 500$ cm⁴). Xét gối khớp, gối khớp nhả mô men ở đỉnh, gối ngàm; trước hết chỉ có lực $P$ ở đỉnh, sau đó thêm tải đứng $q = 10$ kN/m trên thanh trái (dài 5 m, tải tính theo chiều dài thanh). So sánh N, mô men lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chỉ có $P$ ở đỉnh:</p><table>
+<tr><th>Mô hình</th><th>N (kN)</th><th>M lớn nhất (kN·m)</th><th>Võng B (mm)</th></tr>
+<tr><td>Truss, gối khớp</td><td>-83,33</td><td>0</td><td>0,037</td></tr>
+<tr><td>Beam, gối khớp</td><td>-83,2</td><td>0,5</td><td>0,037</td></tr>
+<tr><td>Beam, nhả mô men ở đỉnh</td><td>-83,33</td><td>0</td><td>0,037</td></tr>
+<tr><td>Beam, gối ngàm</td><td>-82,8</td><td>0,99</td><td>0,037</td></tr>
+</table><p>Tải chỉ đặt tại nút và thanh ngắn gọn hai đầu: lực dọc gần như không đổi, mô men rất nhỏ. Beam nhả mô men ở đỉnh trùng Truss.</p><p>Thêm $q = 10$ kN/m lên thanh trái (Truss không mô tả được tải này):</p><table>
+<tr><th>Mô hình Beam</th><th>N thanh trái (kN)</th><th>M lớn nhất (kN·m)</th></tr>
+<tr><td>Gối khớp, đỉnh cứng</td><td>-122,33</td><td>19,41</td></tr>
+<tr><td>Gối khớp, nhả mô men ở đỉnh</td><td>-119,17</td><td>25</td></tr>
+<tr><td>Gối ngàm</td><td>-120,38</td><td>22,07</td></tr>
+</table><p>Với đỉnh nhả mô men, thanh trái là dầm giản đơn dài 5 m chịu thành phần vuông góc của tải $q\cos\theta = 8$ kN/m, nên $M = 8\cdot5^2/8 = 25$ kN·m: đúng với kết quả phần mềm. Đây là lý do dàn có tải giữa thanh (trọng lượng bản thân, mặt cầu đặt trực tiếp lên thanh) phải dùng Beam hoặc quy đổi tải về nút.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đếm bậc tự do</div>
+<p>Dầm 10 đoạn gồm 11 nút. Tính tổng số bậc tự do nếu mô hình là: (a) Beam 3D; (b) Truss 3D; (c) Beam phẳng X-Z.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) Beam 3D: $11 \cdot 6 = 66$ bậc. (b) Truss 3D: mỗi nút chỉ 3 chuyển vị thẳng có độ cứng, $11 \cdot 3 = 33$ bậc. (c) Beam phẳng X-Z: $11 \cdot 3 = 33$ bậc.</p><p>Số bậc tự do càng ít thì giải càng nhanh, nhưng mô hình chỉ đúng khi bỏ qua đúng các hiệu ứng không cần.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Khung tam giác bằng Truss (Ví dụ 2)</div>
+<p><a href="../assets/mct/ch02_khung_tam_giac_truss.mct" download>⬇ Tải ch02_khung_tam_giac_truss.mct</a> (34 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, STEEL, Thep, 0, 0, , C, NO, 0.02, 2, 2.1000e+008, 0.3, 1.2000e-005, 78.5, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, V300, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.3, 0.3, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 4, 0, 3
+   3, 8, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, TRUSS, 1, 1, 1, 2, 0, 0
+   2, TRUSS, 1, 1, 2, 3, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1 3, 111100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   P, D, Luc tai dinh
+*USE-STLD, P
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   2, 0, 0, -100, 0, 0, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Khung tam giác bằng Beam, gối khớp (Ví dụ 3)</div>
+<p><a href="../assets/mct/ch02_khung_tam_giac_beam.mct" download>⬇ Tải ch02_khung_tam_giac_beam.mct</a> (39 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, STEEL, Thep, 0, 0, , C, NO, 0.02, 2, 2.1000e+008, 0.3, 1.2000e-005, 78.5, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, V300, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.3, 0.3, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 4, 0, 3
+   3, 8, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1 3, 111100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   P, D, Luc tai dinh
+   Q, D, Tai q tren thanh 1
+*USE-STLD, P
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   2, 0, 0, -100, 0, 0, 0, 
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -10, 1, -10, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đối chiếu</div>
+<ol><li>Chạy từng tệp bằng MCT Command Shell trong một mô hình mới.</li><li>Phân tích (<kbd>F5</kbd>). Mở bảng Truss Force / Beam Force: ghi N, M, so với bảng ở Ví dụ 2 và 3.</li><li>Đổi phần tử 1 và 2 của tệp Beam sang Truss bằng <code class="menu">Model ▸ Elements ▸ Change Element Parameters</code> (Element Type), chạy lại: mô men biến mất.</li></ol>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Phần tử Truss không có mô men: đặt tải phân bố ngang trên Truss hoặc dùng Truss thay dầm sẽ làm mất hẳn ứng xử uốn, mô hình có thể bị chuyển động cứng.</li><li>Nút chỉ gắn phần tử Truss không có độ cứng chống xoay; cần kiểm tra cảnh báo trong cửa sổ thông báo và khóa các bậc xoay thừa nếu có.</li><li>Dàn thực tế có nút hàn hoặc bản mã nhưng độ mảnh lớn vẫn thường mô hình bằng Truss để lấy lực dọc; kiểm tra thêm mô men phụ bằng mô hình Beam khi cần.</li><li>Hiệu quả của khớp thể hiện ở ĐỈNH và ở CHÂN: kiểm tra cả liên kết thực tế lẫn gối đã khai báo.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phần tử nào chỉ truyền lực dọc trục?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Truss</label>
+<label><input type="radio" name="q1" value="b"> General beam/column</label>
+<label><input type="radio" name="q1" value="c"> Plate</label>
+<label><input type="radio" name="q1" value="d"> Solid</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Truss có hai đầu khớp, chỉ có N.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dầm chủ cầu chịu uốn nên mô hình bằng phần tử nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> General beam/column</label>
+<label><input type="radio" name="q2" value="b"> Truss</label>
+<label><input type="radio" name="q2" value="c"> Cable</label>
+<label><input type="radio" name="q2" value="d"> Gap</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Beam chịu N, V, T, M.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bản mặt cầu dày 25 cm chịu tải bánh xe nên chọn phần tử nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Plate</label>
+<label><input type="radio" name="q3" value="b"> Truss</label>
+<label><input type="radio" name="q3" value="c"> Cable</label>
+<label><input type="radio" name="q3" value="d"> General beam/column</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bản uốn hai phương: phần tử mặt dạng Plate.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Beam được nhả mô men ở cả hai đầu, tải chỉ đặt tại nút. Kết quả giống mô hình nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Truss</label>
+<label><input type="radio" name="q4" value="b"> Plate</label>
+<label><input type="radio" name="q4" value="c"> Solid</label>
+<label><input type="radio" name="q4" value="d"> Không giống mô hình nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không truyền mô men: chỉ còn lực dọc như Truss.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="64.03" data-tol="0.05">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Giá chữ A: nhịp 10 m, cao 4 m, lực đỉnh 80 kN, hai gối khớp, hai thanh Truss. Độ lớn lực nén trong thanh (kN, làm tròn 0,01)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sin\theta = 4/\sqrt{5^2+4^2} = 0{,}625$; $N = 80/(2\sin\theta) = 64{,}03$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="50" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cũng giá chữ A trên. Phản lực ngang ở mỗi gối (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$H = PL/(4h) = 80\cdot10/16 = 50$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="33" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 10 đoạn (11 nút) mô hình Truss 3D. Tổng số bậc tự do có độ cứng?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$11 \cdot 3 = 33$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đặt tải phân bố ngang trên phần tử Truss thì sao?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Không mô tả được uốn giữa nhịp, kết quả sai hoặc mô hình mất ổn định</label>
+<label><input type="radio" name="q8" value="b"> Truss tự chuyển thành Beam</label>
+<label><input type="radio" name="q8" value="c"> Chỉ làm lực dọc tăng</label>
+<label><input type="radio" name="q8" value="d"> Không có ảnh hưởng gì</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Truss không có độ cứng uốn.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Phần tử đường (Truss, Beam), mặt (Plane Stress, Plate) và khối (Solid): chọn theo nội lực cần mô tả.</li><li>Truss chỉ có lực dọc; Beam có N, V, T, M; Beam nhả mô men hai đầu hoạt động như Truss.</li><li>Create Elements cần: loại phần tử, vật liệu, mặt cắt, Beta, hai nút i-j.</li><li>Chọn Truss hay Beam là chọn liên kết khớp hay cứng giữa các thanh.</li><li>Số bậc tự do mỗi nút phụ thuộc loại phần tử và kiểu kết cấu (2D/3D).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

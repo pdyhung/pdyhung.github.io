@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lực căng và mất mát ứng suất trong MIDAS · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch09_calc.js"></script>
+<script defer src="../assets/widgets/ch09_mat_mat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Cầu dầm DƯL và giai đoạn thi công · Bài 2</div>
+<h1>Bài 2. Lực căng và mất mát ứng suất trong MIDAS <span class="en">(Jacking force and prestress losses)</span></h1>
+<p class="lead">Kích kéo cáp đến 4687 kN, nhưng khi dầm đi vào khai thác lâu năm, lực còn lại trong cáp chỉ khoảng 3650 kN. Phần mất đi do đâu, và MIDAS đưa những mất mát ấy vào mô hình ở chỗ nào?</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt mất mát tức thời và mất mát theo thời gian của lực căng.</li><li>Tính được mất mát do ma sát, tụt neo và co ngắn đàn hồi cho một bó cáp.</li><li>Biết mỗi mất mát lấy dữ liệu từ ô nào của MIDAS và ở bước phân tích nào được tính.</li><li>Nhập Tendon Prestress Loads với ứng suất kích và chọn đầu kéo.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đo lực trên đồng hồ kích, kỹ thuật viên ghi 4687 kN. Một năm sau, kỹ sư kiểm định đo lại thì lực trong cáp chỉ còn khoảng 3650 kN, tức mất 22,1% so với lúc kéo. Bạn cần biết lực nào dùng cho từng bài toán: kiểm tra ứng suất lúc truyền lực cần lực sau mất mát tức thời, kiểm tra khai thác cần lực sau mất mát dài hạn.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<table>
+<tr><th>Mất mát</th><th>Nguyên nhân</th><th>MIDAS lấy dữ liệu từ đâu</th></tr>
+<tr><td>Ma sát</td><td>Cáp cọ vào ống gen khi uốn cong (μ) và khi lệch hướng tự nhiên (k)</td><td>Curvature và Wobble Friction Factor trong Tendon Property; đầu kéo trong Tendon Prestress Loads</td></tr>
+<tr><td>Tụt neo</td><td>Nêm neo trượt vào vài mm khi nhả kích</td><td>Anchorage Slip trong Tendon Property</td></tr>
+<tr><td>Co ngắn đàn hồi</td><td>Bê tông co ngắn lại khi các bó cáp căng sau làm mất lực của bó đã căng trước</td><td>Tùy chọn Tendon Tension Loss Effect (đàn hồi) trong <code class="menu">Analysis ▸ Construction Stage Analysis Control</code></td></tr>
+<tr><td>Chùng ứng suất</td><td>Thép DƯL giãn dần ứng suất khi giữ biến dạng không đổi</td><td>Relaxation Coefficient trong Tendon Property</td></tr>
+<tr><td>Co ngót, từ biến</td><td>Bê tông ngắn dần theo thời gian dưới tải và khi mất nước</td><td>Vật liệu phụ thuộc thời gian (Bài 5) và tùy chọn Tendon Tension Loss Effect (từ biến, co ngót)</td></tr>
+</table>
+<p>Ba mất mát đầu xảy ra ngay lúc căng cáp, nên tính trước khi truyền lực vào dầm. Hai mất mát cuối tiến triển theo thời gian, MIDAS chỉ tính được khi chạy phân tích theo giai đoạn thi công.</p>
+<div class="box dinh-ly">
+<div class="box-title">Mất mát do ma sát và tụt neo</div>
+<p>Đặt $\lambda = \mu\cdot\dfrac{8f}{L^2} + k$ (1/m). Lực tại mặt cắt cách đầu kích $d$:</p>
+$$P(d) = P_j\,e^{-(\mu\alpha + kd)} = P_j\,e^{-\lambda d}.$$
+<p>Khi nhả kích, cáp tụt vào $\Delta$ ở đầu neo. Ma sát đổi chiều làm lực giảm ở đoạn $x_s$ gần neo, với $x_s$ thỏa mãn</p>
+$$\int_0^{x_s}\bigl[P(d) - P(2x_s - d)\bigr]\,dd = \Delta\cdot E_pA_{ps}.$$
+<p>Gần đúng, với độ dốc ma sát $s = P_j\lambda$ (kN/m): $x_s \approx \sqrt{\Delta E_pA_{ps}/s}$. Lực tại neo mất $P_j - P(2x_s)$.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Co ngắn đàn hồi (N bó căng lần lượt)</div>
+$$\Delta P_{ES} = \frac{N-1}{2N}\cdot\frac{E_p}{E_{ci}}\cdot\sigma_{cgp}\cdot A_{ps},\qquad \sigma_{cgp} = \frac{P}{A} + \frac{Pe^2}{I} - \frac{M_g\,e}{I}.
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Gán lực căng cho cáp</div>
+<ol><li>Chọn <code class="menu">Load ▸ Prestress Loads ▸ Tendon Prestress Loads</code> → Add.</li><li>Load Case Name = DUL (loại tải PS), Load Group Name = DUL1. Chọn bó cáp T30-1 trong danh sách Select Tendon.</li><li>Chọn kiểu nhập là ứng suất kích (Stress) và nhập 1395000000 kN/m² (= 0,75 fpu), hoặc nhập thẳng lực kích.</li><li>Chọn đầu kéo: Begin (đầu nút i), End hoặc Both (hai đầu). Chọn Both thì lực dọc cáp đều hơn.</li><li>Bấm Add/OK. Trong thân dầm, MIDAS tự trừ ma sát và tụt neo theo giá trị đã nhập ở Tendon Property.</li><li>Muốn tính co ngắn đàn hồi, co ngót, từ biến: bật tùy chọn Tendon Tension Loss Effect trong <code class="menu">Analysis ▸ Construction Stage Analysis Control</code> (Bài 4, Bài 5).</li></ol>
+</div>
+
+<h2>3. Khám phá: lực dọc cáp và các mất mát</h2>
+<div data-widget="ch09_mat_mat"  data-title="Lực trong cáp và các mất mát" data-try="bấm đổi μ từ 0,2 sang 0,3: ma sát tăng, vùng ảnh hưởng tụt neo ngắn lại. Đổi Cách kéo sang Hai đầu và xem lực nhỏ nhất dọc cáp thay đổi thế nào. Tăng độ tụt neo lên 12 mm: khi vùng tụt neo lan hết cáp, nhãn đổi thành &quot;hết cáp&quot;."></div>
+<p>Các giá trị dài hạn trong widget là ước lượng sơ bộ bằng công thức CEB-FIP và hệ số chùng 2,5%. MIDAS tính chi tiết hơn: từ biến và co ngót thay đổi theo từng giai đoạn thi công và tuổi bê tông.</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ma sát tại giữa nhịp (kéo một đầu)</div>
+<p>Cáp 30 m, f = 0,75 m, μ = 0,2, k = 0,0007 1/m, Pj = 4687,2 kN. Tính lực tại giữa nhịp sau ma sát.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Góc đổi hướng đến giữa nhịp $\alpha = 8f\,x/L^2 = 8\cdot0{,}75\cdot15/900 = 0{,}100$ rad.</p>
+<p>$\mu\alpha + kx = 0{,}2\cdot0{,}100 + 0{,}0007\cdot15 = 0{,}0305$.</p>
+<p>$P(15) = 4687{,}2\,e^{-0{,}0305} = 4546{,}4$ kN, mất 140{,}8 kN (3{,}0%).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vùng ảnh hưởng của tụt neo</div>
+<p>Với cáp ở Ví dụ 1, độ tụt neo 6 mm, Ep = 195 GPa. Tìm chiều dài vùng bị ảnh hưởng và lực mất tại neo.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E_pA_{ps} = 1{,}95\cdot10^8\cdot 0{,}00336 = 655200$ kN. Độ dốc ma sát $s = P_j\lambda = 4687{,}2\cdot0{,}00203 = 9{,}53$ kN/m.</p>
+<p>Công thức gần đúng: $x_s = \sqrt{0{,}006\cdot655200/9{,}53} = 20{,}3$ m. Giải chính xác bằng tích phân: $x_s = 20{,}7$ m (vùng này vượt quá giữa nhịp 15 m nên tụt neo còn làm giảm lực giữa nhịp).</p>
+<p>Lực tại neo giảm $P_j - P(2x_s) = 379$ kN, tức 8{,}1%.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Co ngắn đàn hồi</div>
+<p>Dầm có N = 2 bó căng lần lượt, E = 33 GPa. Lực qua giữa nhịp sau ma sát và tụt neo là 4441 kN. Tính ứng suất bê tông tại trọng tâm cáp và mất mát co ngắn đàn hồi.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tại giữa nhịp ($e = 0{,}75$ m): $\sigma_{cgp} = \dfrac{P}{A} + \dfrac{Pe^2}{I} - \dfrac{M_ge}{I} = 12539$ kPa $= 12{,}54$ MPa.</p>
+<p>$\Delta P_{ES} = \dfrac{2-1}{2\cdot2}\cdot\dfrac{1{,}95\cdot10^8}{3{,}3\cdot10^7}\cdot12539\cdot0{,}00336 = 62{,}2$ kN.</p>
+<p>Lực sau mất mát tức thời $P_i = 4441 - 62 = 4379$ kN, làm tròn dùng 4380 kN cho các bài sau.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mất mát dài hạn và lực khai thác</div>
+<p>Dầm trên đặt ở độ ẩm 70%, h = 150 mm, f’ck = 40 MPa, đặt tải lúc 7 ngày, hệ số chùng 2,5%. Tính lực cáp dài hạn Pe và tổng mất mát so với Pj.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hệ số từ biến cuối cùng $\varphi_\infty = 2{,}39$, co ngót cuối cùng $\varepsilon_{sh} = 373\cdot10^{-6}$ (Bài 5).</p>
+<ul><li>Co ngót: $E_p\varepsilon_{sh}A_{ps} = 244$ kN.</li><li>Từ biến: $\dfrac{E_p}{E_c}\varphi\sigma_{cgp}A_{ps} = 375$ kN.</li><li>Chùng ứng suất: $0{,}025P_i = 109$ kN.</li></ul>
+<p>$P_e = 4380 - 729 \approx 3650$ kN. Tổng mất mát so với $P_j$: $(4687 - 3650)/4687 = 22{,}1\%$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Kéo một đầu hay hai đầu</div>
+<p>Với cáp ở Ví dụ 1, so lực nhỏ nhất dọc cáp khi kéo một đầu và hai đầu (bỏ qua tụt neo).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Một đầu: lực nhỏ nhất ở đầu xa $P(30) = 4409{,}8$ kN (mất 5{,}9%).</p>
+<p>Hai đầu: mỗi đầu chỉ cần kéo nửa cáp, lực nhỏ nhất ở giữa nhịp $P(15) = 4546{,}4$ kN (mất 3{,}0%). Lực phân bố đều hơn và đối xứng, nên cáp dài thường kéo hai đầu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không tính hai lần: nếu bạn nhập lực kích đã trừ mất mát bằng tay, hãy tắt các mục MIDAS tự tính tương ứng.</li><li>Ứng suất kích cho phép thường không quá 0,75 fpu (tao chùng thấp). Bài tập trong sách dùng 0,75 fpu.</li><li>Hệ số ma sát phụ thuộc loại ống gen và cáp. Lấy theo tiêu chuẩn thiết kế hoặc nhà cung cấp, đừng dùng số sách khi thiết kế thật.</li><li>Độ tụt neo của hệ neo cụ thể do nhà sản xuất cho (thường 3 đến 8 mm).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mất mát nào xảy ra theo thời gian, sau khi đã truyền lực vào dầm?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Ma sát giữa cáp và ống gen</label>
+<label><input type="radio" name="q1" value="b"> Tụt neo</label>
+<label><input type="radio" name="q1" value="c"> Sai số kích đo lực</label>
+<label><input type="radio" name="q1" value="d"> Co ngót và từ biến của bê tông</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ma sát và tụt neo xảy ra ngay lúc căng cáp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số ma sát lắc k trong MIDAS gọi là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Wobble Friction Factor</label>
+<label><input type="radio" name="q2" value="b"> Curvature Friction Factor</label>
+<label><input type="radio" name="q2" value="c"> Relaxation Coefficient</label>
+<label><input type="radio" name="q2" value="d"> Anchorage Slip</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Curvature là ma sát cong μ; Wobble là ma sát lắc k.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn lực dọc cáp đều hơn trên cáp dài, nên chọn kiểu kéo nào trong Tendon Prestress Loads?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Begin</label>
+<label><input type="radio" name="q3" value="b"> End</label>
+<label><input type="radio" name="q3" value="c"> Both (kéo hai đầu)</label>
+<label><input type="radio" name="q3" value="d"> Không ảnh hưởng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kéo hai đầu giảm chiều dài chịu ma sát một nửa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.00258" data-tol="0.00002">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>λ = μ·8f/L² + k với μ = 0,25, f = 0,6 m, L = 24 m, k = 0,0005 1/m. Tính λ (1/m, 5 chữ số lẻ).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lambda = 0{,}25\cdot8\cdot0{,}6/576 + 0{,}0005 = 0{,}00258$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4500.4" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Pj = 4687,2 kN, λ = 0,002033 1/m. Lực cách đầu kích 20 m (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P = 4687{,}2\,e^{-0{,}002033\cdot20} = 4500{,}4$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="67.2" data-tol="0.3">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>N = 3 bó căng lần lượt, Ep/Eci = 6, σcgp = 10 MPa, Aps = 3,36·10⁻³ m². Mất mát co ngắn đàn hồi (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\frac{N-1}{2N} = \frac{2}{6}$; $\Delta P = \frac{2}{6}\cdot6\cdot10000\cdot0{,}00336 = 67{,}2$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22.1" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Pj = 4687 kN, Pe = 3650 kN. Tổng mất mát so với Pj (%)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(4687 - 3650)/4687 = 22{,}1\%$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bạn nhập sẵn lực kích đã trừ ma sát tính tay, nhưng vẫn khai báo hệ số ma sát trong Tendon Property. Hậu quả là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Cáp không có lực</label>
+<label><input type="radio" name="q8" value="b"> Ma sát bị trừ hai lần, lực cáp nhỏ hơn thực tế</label>
+<label><input type="radio" name="q8" value="c"> MIDAS báo lỗi và không chạy</label>
+<label><input type="radio" name="q8" value="d"> Lực cáp lớn hơn thực tế</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>MIDAS tự tính ma sát từ μ và k.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mất mát tức thời: ma sát, tụt neo, co ngắn đàn hồi. Mất mát theo thời gian: co ngót, từ biến, chùng ứng suất.</li><li>Lực dọc cáp theo ma sát: $P(d) = P_je^{-(\mu\alpha + kd)}$.</li><li>Tụt neo chỉ ảnh hưởng một vùng dài $x_s$ gần neo; kéo hai đầu làm lực đều hơn.</li><li>MIDAS lấy μ, k, tụt neo, chùng từ Tendon Property; lấy từ biến, co ngót từ vật liệu phụ thuộc thời gian trong phân tích giai đoạn.</li><li>Dùng Pi (sau tức thời) khi kiểm tra lúc truyền lực và Pe (dài hạn) khi kiểm tra khai thác.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trọng lượng bản thân, tải trọng nút và tải trọng dầm · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch05_dam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Tải trọng tĩnh · Bài 2</div>
+<h1>Bài 2. Trọng lượng bản thân, tải trọng nút và tải trọng dầm <span class="en">(Self weight, nodal loads and beam loads)</span></h1>
+<p class="lead">Ba loại tải chiếm phần lớn thời gian khi mô hình hóa cầu: trọng lượng bản thân do phần mềm tự tính, lực tại nút, và tải trên phần tử dầm. Bài này đi từng lệnh, kèm một tệp MCT để bạn chạy và đối chiếu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Khai báo trọng lượng bản thân (Self Weight) đúng hướng và đúng trường hợp tải.</li><li>Gán tải trọng nút (Nodal Loads) và tải trên phần tử dầm (Element Beam Loads): kiểu tải, hướng, Projection, giá trị tương đối hoặc tuyệt đối.</li><li>Biết khi nào dùng Line Beam Loads và Typical Beam Loads.</li><li>Tự tính phản lực, M, V của vài sơ đồ cơ bản để kiểm tra mô hình.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn dựng xong mô hình một dầm bê tông, chạy phân tích và thấy phản lực gối chỉ bằng đúng tải xe, không hề có phần bê tông nặng hàng chục kN/m. Phần mềm không "quên", chỉ là bạn chưa bảo nó tính bản thân. Cùng ba lệnh tải cơ bản này, bài sau còn những loại tải khác, nhưng nắm được ba lệnh này là đã mô hình hóa được phần lớn tải trọng của một nhịp cầu.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Trọng lượng bản thân và lực khối</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Self Weight</div>
+<p><b>Trọng lượng bản thân</b> <span class="en">(self weight)</span> do MIDAS tự tính từ trọng lượng riêng của vật liệu và diện tích mặt cắt của từng phần tử: $g = \gamma A$. Tải này <b>không có mặc định</b>: phải khai báo bằng lệnh <code class="menu">Load ▸ Self Weight</code>, nếu không chương trình bỏ qua.</p>
+</div>
+<p class="muted"><b>Hộp thoại Self Weight</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Load Case Name</td><td>DC (hoặc "Tinh tai 1")</td></tr>
+<tr><td>Load Group Name</td><td>Ban than (nếu có giai đoạn thi công)</td></tr>
+<tr><td>Self Weight Factor X, Y</td><td>0, 0</td></tr>
+<tr><td>Self Weight Factor Z</td><td>−1 (trục Z hướng lên nên tải hướng xuống)</td></tr>
+</table>
+<p>Hệ số bản thân nhân với trọng lực theo từng phương của hệ tọa độ tổng thể (GCS). Mặc định khi Z hướng lên là $-1$ theo Z và 0 theo hai phương còn lại. Có thể nhập hệ số khác $-1$ để tính thêm hệ số vượt tải, nhưng thông lệ là giữ $-1$ rồi nhân hệ số ở bước tổ hợp. Lệnh gần giống là <b>Nodal Body Forces</b> (lực khối tập trung tại nút do khối lượng gây ra), khai báo tương tự.</p>
+<p>Công thức cho mặt cắt: $g = \gamma A$. Ví dụ bê tông $\gamma = 25$ kN/m³, $A = 0{,}9$ m² cho $g = 22{,}5$ kN/m. Tính tay con số này trước khi chạy để kiểm tra mặt cắt và vật liệu đã gán đúng.</p>
+
+<h3>2.2. Tải trọng nút</h3>
+<p><code class="menu">Load ▸ Nodal Loads</code> gán lực $F_X, F_Y, F_Z$ và mô men $M_X, M_Y, M_Z$ tại các nút đã chọn, theo hệ tọa độ tổng thể. Trong bài toán phẳng X–Z chỉ còn $F_X$, $F_Z$, $M_Y$. Ô <b>Options</b> chọn <b>Add</b> (cộng thêm), <b>Replace</b> (thay) hoặc <b>Delete</b> (xóa) tải đã có của nút trong cùng trường hợp tải.</p>
+<p>Dấu: lực dương theo chiều dương của trục. $F_Z = -100$ là lực 100 kN hướng xuống. Mô men $M_Y$ dương theo quy tắc bàn tay phải quanh trục Y; trong mặt phẳng X–Z nhìn thấy trên màn hình (X sang phải, Z lên) đó là chiều quay <b>cùng chiều kim đồng hồ</b>.</p>
+<p>Lệnh liên quan: <code class="menu">Load ▸ Specified Displacements of Supports</code> gán chuyển vị cưỡng bức (lún gối, xoay gối) theo $D_x, D_y, D_z, R_x, R_y, R_z$. Bài 6 và chương nhiều nhịp sẽ dùng khi xét lún lệch.</p>
+
+<h3>2.3. Tải trọng trên phần tử dầm</h3>
+<p><code class="menu">Load ▸ Element Beam Loads</code> gán tải tập trung hoặc phân bố lên phần tử dầm. Các ô của hộp thoại:</p>
+<table>
+<tr><th>Ô</th><th>Ý nghĩa</th><th>Chọn thế nào</th></tr>
+<tr><td>Load Type</td><td>Kiểu tải</td><td>Uniform Loads (phân bố đều), Concentrated Forces (lực tập trung), Concentrated Moments (mô men tập trung), Uniform Moments; dạng phân bố không đều nhập hai giá trị W1, W2 (hình thang, tam giác)</td></tr>
+<tr><td>Direction</td><td>Hướng tải</td><td>Trục cục bộ x, y, z của phần tử (ECS) hoặc trục X, Y, Z tổng thể (GCS). Tải đứng như xe, lớp phủ: <b>Global Z</b></td></tr>
+<tr><td>Projection</td><td>Cách tính chiều dài</td><td><b>No</b>: tải rải trên toàn chiều dài thật. <b>Yes</b>: cường độ tính trên hình chiếu của phần tử lên mặt phẳng vuông góc phương tải</td></tr>
+<tr><td>Value</td><td>Vị trí và giá trị</td><td><b>Relative</b>: vị trí x1, x2 từ 0 đến 1 (toàn phần tử là 1). <b>Absolute</b>: khoảng cách thật tính theo mét</td></tr>
+<tr><td>Options</td><td>Thêm, thay, xóa</td><td>Add / Replace / Delete</td></tr>
+</table>
+<p>Hai lệnh phụ đáng biết:</p>
+<ul><li><code class="menu">Load ▸ Line Beam Loads</code>: gán một tải trải trên chuỗi nhiều phần tử thẳng hàng. Chọn hai nút để xác định "đường lực" (Nodes for Loading Line); vị trí tải tính theo cả đoạn, không phải từng phần tử.</li><li><code class="menu">Load ▸ Typical Beam Loads</code>: các dạng tải điển hình (đều, tam giác, hình thang) do tải sàn quy về dầm (xem Bài 3).</li></ul>
+<p>Với tải đều lên $n$ phần tử cùng lúc, chọn các phần tử rồi gán một lần; tải được gán cho từng phần tử với cùng giá trị đơn vị trên chiều dài.</p>
+
+<h2>3. Khám phá: biểu đồ M, V của tải trên dầm</h2>
+<div data-widget="ch05_dam"  data-title="Tải trên dầm: phân bố, hình thang, tập trung, mô men" data-try="chọn sơ đồ và kiểu tải, đổi giá trị. Với dầm giản đơn chịu tải đều L = 8 m, q = 20 kN/m, M lớn nhất bao nhiêu? Đổi q phải của hình thang từ 0 lên 20 và theo dõi M, V."></div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm giản đơn 8 m: bản thân, tải đều 20 kN/m và lực tập trung 100 kN</div>
+<p><a href="../assets/mct/ch05_dam_tai.mct" download>⬇ Tải ch05_dam_tai.mct</a> (57 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 2.9440e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R30x60, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.6, 0.3, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1, 0, 0
+   3, 2, 0, 0
+   4, 3, 0, 0
+   5, 4, 0, 0
+   6, 5, 0, 0
+   7, 6, 0, 0
+   8, 7, 0, 0
+   9, 8, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   9, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   BT, D, Trong luong ban than
+   Q, D, Tai phan bo deu 20 kN/m
+   P, L, Luc tap trung 100 kN
+*USE-STLD, BT
+*SELFWEIGHT
+; X, Y, Z, GROUP
+   0, 0, -1, 
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to8, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -20, 1, -20, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, P
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   4, 0, 0, -100, 0, 0, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<p>Chạy tệp trong dự án mới rồi xem phản lực từng trường hợp: BT, Q, P. Trường hợp BT dùng <code>*SELFWEIGHT</code> với hệ số Z = −1.</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khai báo tải trọng bản thân</div>
+<p>Dầm 30×60 cm, γ = 25 kN/m³. Tính g bằng tay, rồi khai báo Self Weight vào trường hợp tải BT.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$g = 25\cdot0{,}3\cdot0{,}6 = 4{,}5$ kN/m; dầm 8 m nặng $36$ kN, mỗi gối nhận một nửa $18$ kN.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li>Tạo trường hợp tải <code>BT</code> (Bài 1).</li><li><code class="menu">Load ▸ Self Weight</code>: Load Case Name = BT.</li><li>Self Weight Factor: X = 0, Y = 0, Z = −1. Bấm <b>Add</b>.</li><li>Sau khi chạy: <code class="menu">Results ▸ Reactions</code> trường hợp BT, tổng phản lực đứng phải bằng trọng lượng dầm.</li></ol>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tải đều trên dầm giản đơn</div>
+<p>Dầm giản đơn L = 8 m chịu tải đều q = 20 kN/m. Tính phản lực, M lớn nhất, V lớn nhất và đọc đối chiếu với widget.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$R = qL/2 = 20\cdot8/2 = 79{,}99999999999818$ kN; $M_{max} = qL^2/8 = 20\cdot64/8 = 159{,}99999999999926$ kN·m ở giữa nhịp; $V_{max} = R = 79{,}99999999999818$ kN ở hai gối.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li>Chọn 8 phần tử (<kbd>Ctrl</kbd> + kéo chọn hoặc gõ <code>1to8</code> ở ô Select Identity).</li><li><code class="menu">Load ▸ Element Beam Loads</code>: Load Case = Q, Options = Add.</li><li>Load Type = Uniform Loads, Direction = Global Z, Projection = No.</li><li>Value = Relative, x1 = 0, x2 = 1, W = −20. Bấm <b>Apply</b>.</li></ol>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tải tam giác</div>
+<p>Dầm giản đơn L = 6 m chịu tải tăng đều từ 0 ở đầu trái đến 30 kN/m ở đầu phải. Tính hai phản lực và mô men lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng tải $W = \dfrac{30\cdot6}{2} = 90$ kN, đặt ở $L/3$ kể từ đầu phải. $R_A = W/3 = 30$ kN, $R_B = 2W/3 = 60$ kN.</p>
+<p>$M_{max} = \dfrac{q_0L^2}{9\sqrt{3}} = \dfrac{30\cdot36}{9\sqrt3} = 69{,}28$ kN·m tại $x = L/\sqrt3 = 3{,}46$ m kể từ đầu trái, không phải giữa nhịp. Trong MIDAS gán tải này bằng Load Type nhập hai giá trị $W_1 = 0$ ở $x_1 = 0$ và $W_2 = -30$ ở $x_2 = 1$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Công xôn và mô men tập trung</div>
+<p>a) Công xôn L = 8 m ngàm bên trái, lực P = 100 kN hướng xuống cách ngàm 3 m. Tính M và V tại ngàm. b) Dầm giản đơn L = 10 m chịu mô men tập trung 60 kN·m cùng chiều kim đồng hồ tại x = 4 m. Tính hai phản lực và M hai bên điểm đặt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>a) $V = P = 100$ kN; $M = -Pa = -100\cdot3 = -300$ kN·m (căng thớ trên).</p>
+<p>b) Mô men cùng chiều kim đồng hồ làm gối trái bị kéo xuống: $R_A = -M_0/L = -6$ kN, $R_B = +M_0/L = 6$ kN. Bên trái điểm đặt $M = R_A\cdot4 = -23{,}99$ kN·m; bên phải $M = 35{,}99$ kN·m: biểu đồ M nhảy đúng một đoạn $M_0 = 60$ tại điểm đặt mô men.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Projection</div>
+<p>Một thanh xiên đi từ (0; 0) đến (4; 3) dài 5 m chịu tải 10 kN/m hướng Global Z. Tổng lực đứng khi Projection = Yes và = No?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Projection = No: tải rải trên chiều dài thật, tổng lực $10\cdot5 = 50$ kN. Projection = Yes: cường độ 10 kN/m tính trên hình chiếu lên mặt phẳng vuông góc phương tải (chiều dài hình chiếu 4 m): $10\cdot4 = 40$ kN. Dùng Yes cho tải tính theo diện tích mặt bằng như tuyết, mưa; dùng No cho tải tính theo chiều dài thanh như bản thân lan can.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dấu và hướng là lỗi phổ biến nhất: tải xuống là $W<0$ (hoặc $F_Z<0$) khi hướng là Global Z. Luôn bật hiển thị tải (Display › Load) để kiểm tra mũi tên.</li><li>Tải đều gán sai nhóm phần tử (thiếu một phần tử) làm phản lực nhỏ hơn dự kiến: so tổng phản lực với tổng tải.</li><li>Chọn Direction là ECS khi tải vuông góc trục thanh (áp lực), GCS khi tải thẳng đứng (trọng lực, xe).</li><li>Options = Add khi gán lần hai vào phần tử cùng trường hợp tải sẽ cộng dồn; Replace để thay.</li><li>Tên chính xác của hộp thoại và vị trí lệnh có thể khác chút ở các bản mới (ribbon). Cách kiểm tra chắc chắn nhất là so phản lực và M với tính tay như trên.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trọng lượng bản thân có tự tính khi chạy phân tích không?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Không, phải khai báo bằng Load > Self Weight</label>
+<label><input type="radio" name="q1" value="b"> Có, luôn tự tính</label>
+<label><input type="radio" name="q1" value="c"> Chỉ tính khi có gối</label>
+<label><input type="radio" name="q1" value="d"> Chỉ tính cho phần tử dàn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không khai báo thì chương trình không tính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tải trọng nút nhập theo hệ tọa độ nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Hệ tọa độ tổng thể (GCS)</label>
+<label><input type="radio" name="q2" value="b"> Hệ tọa độ phần tử (ECS) của phần tử bên cạnh</label>
+<label><input type="radio" name="q2" value="c"> Hệ tọa độ do người dùng đặt mỗi lần</label>
+<label><input type="radio" name="q2" value="d"> Không phụ thuộc hệ tọa độ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nodal Loads nhập FX, FY, FZ, MX, MY, MZ theo GCS.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn gán tải trên nửa trái của một phần tử bằng giá trị tương đối thì nhập x1, x2 là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> x1 = 0, x2 = 0,5</label>
+<label><input type="radio" name="q3" value="b"> x1 = 0,5, x2 = 1</label>
+<label><input type="radio" name="q3" value="c"> x1 = 0, x2 = 1</label>
+<label><input type="radio" name="q3" value="d"> x1 = 1, x2 = 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Relative: 0 là đầu i, 1 là đầu j.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="75" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm giản đơn 10 m chịu tải đều 15 kN/m. Phản lực một gối (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R = qL/2 = 15\cdot10/2 = 75$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22.5" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Mặt cắt 0,9 m², bê tông 25 kN/m³. Trọng lượng bản thân trên 1 m dài (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$g = 25\cdot0{,}9 = 22{,}5$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="60" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm giản đơn 6 m chịu tải tam giác 0 đến 30 kN/m. Phản lực ở đầu có tải lớn (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R_B = 2W/3 = 2\cdot90/3 = 60$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Công xôn ngàm trái, lực P hướng xuống đặt cách ngàm a. Mô men tại ngàm?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> −P·a (căng thớ trên)</label>
+<label><input type="radio" name="q7" value="b"> +P·a (căng thớ dưới)</label>
+<label><input type="radio" name="q7" value="c"> 0</label>
+<label><input type="radio" name="q7" value="d"> P/a</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mô men âm theo quy ước căng thớ dưới là dương.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="40" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Thanh xiên dài 5 m (hình chiếu ngang 4 m), tải 10 kN/m Global Z, Projection = Yes. Tổng lực đứng (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Yes: tính trên hình chiếu 4 m: $10\cdot4 = 40$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Self Weight phải khai báo; Z = −1 khi trục Z hướng lên; $g = \gamma A$.</li><li>Nodal Loads nhập theo GCS: lực dương theo chiều dương của trục; My dương cùng chiều kim đồng hồ trong mặt phẳng X–Z.</li><li>Element Beam Loads có bốn lựa chọn cần xem: Load Type, Direction, Projection, Value (Relative hoặc Absolute).</li><li>Luôn đối chiếu tổng phản lực với tổng tải và M lớn nhất với công thức tay.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

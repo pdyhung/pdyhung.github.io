@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đọc mô men tấm và thiết kế cốt thép · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch14_lib.js"></script>
+<script defer src="../assets/widgets/ch14_wood_armer.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 14 · Bản mặt cầu và phần tử tấm · Bài 4</div>
+<h1>Bài 4. Đọc mô men tấm và thiết kế cốt thép <span class="en">(Reading plate moments and designing reinforcement)</span></h1>
+<p class="lead">Phân tích xong, MIDAS cho ba mô men trên mỗi mét bề rộng tấm: Mxx, Myy và mô men xoắn Mxy. Cốt thép chỉ đặt theo hai phương, nên phải quy mô men xoắn về hai phương đó. Bài này dạy cách đọc kết quả tấm, quy đổi Wood–Armer và tính cốt thép.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Gọi tên và đọc được Mxx, Myy, Mxy, Vxx, Vyy của phần tử tấm trong MIDAS; biết giá trị theo trục địa phương.</li><li>Quy mô men xoắn về hai phương cốt thép bằng công thức Wood–Armer cho lớp dưới và lớp trên.</li><li>Tính As trên 1 m bề rộng từ mô men thiết kế, kiểm tra cốt thép tối thiểu và bước thanh.</li><li>Đối chiếu kết quả tấm với kết quả dải tương đương để phát hiện sai sót mô hình.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>MIDAS báo $M_{xx} = 38$ kN·m/m ở một điểm dưới bánh xe, bản dày 0,2 m. Ứng suất kéo thớ dưới khi bản chưa nứt là $\sigma = 6M/h^2 = 6\cdot38/0{,}2^2 = 5{,}70$ MPa, lớn hơn cường độ kéo uốn $f_r = 0{,}63\sqrt{f'_c} = 3{,}45$ MPa của bê tông $f'_c = 30$ MPa. Bản sẽ nứt, nên cần cốt thép. Nhưng chỉ đặt cốt thép cho 38 kN·m/m có đủ không, khi cùng điểm đó còn có mô men xoắn $M_{xy}$ khác 0?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Nội lực của phần tử tấm</h3>
+<table>
+<tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Đơn vị</th></tr>
+<tr><td>Mxx</td><td>mô men uốn quanh trục $y$ địa phương, gây ứng suất theo phương $x$ địa phương</td><td>kN·m/m</td></tr>
+<tr><td>Myy</td><td>mô men uốn theo phương $y$ địa phương</td><td>kN·m/m</td></tr>
+<tr><td>Mxy</td><td><b>mô men xoắn</b> (twisting) trên 1 m bề rộng</td><td>kN·m/m</td></tr>
+<tr><td>Vxx, Vyy</td><td>lực cắt ngoài mặt phẳng</td><td>kN/m</td></tr>
+<tr><td>Fxx, Fyy, Fxy</td><td>lực màng trong mặt phẳng</td><td>kN/m</td></tr>
+</table>
+<p>Trong MIDAS, các thành phần này xem ở dạng hình ảnh (contour) bằng <code class="menu">Results ▸ Forces ▸ Plate Forces/Moments</code> <span class="muted">(bản mới: <i>Results › Forces › Plate Forces/Moments</i>)</span> và ở dạng bảng bằng <code class="menu">Results ▸ Result Tables ▸ Plate ▸ Force</code>. Bảng có giá trị tại tâm phần tử và tại từng nút của phần tử. Nút dùng chung giữa các phần tử cho các giá trị hơi khác nhau; có thể lấy trung bình nút (average nodal) để vẽ, nhưng khi thiết kế nên dùng giá trị phần tử hoặc kiểm tra cả hai.</p>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+Dấu và phương của Mxx, Myy phụ thuộc trục địa phương (Bài 1) và hướng $z$. Trong sách này quy ước Mxx dương làm căng thớ dưới của bản nằm ngang có $z$ hướng lên. Với phiên bản MIDAS bạn dùng, hãy kiểm tra quy ước dấu bằng một mô hình thử: tấm giản đơn chịu tải xuống phải cho mô men giữa nhịp cùng dấu với quy ước bạn dùng; nếu ngược, đổi dấu khi tính cốt thép.
+</div>
+<h3>2.2. Mô men xoắn và Wood–Armer</h3>
+<p>Một phần tử cốt thép đặt song song hai trục $x$, $y$ chỉ chịu uốn theo phương nó nằm. Mô men xoắn $M_{xy}$ làm xuất hiện thêm lực kéo xiên 45°; muốn dùng cốt hai phương để chịu nó, cộng $|M_{xy}|$ vào cả hai phương. Quy tắc của Wood và Armer (mô men quy đổi để thiết kế, dương = lớp dưới):</p>
+<table>
+<tr><th>Lớp</th><th>Theo x</th><th>Theo y</th></tr>
+<tr><td>Dưới</td><td>$M_x^{*} = M_{xx} + |M_{xy}|$</td><td>$M_y^{*} = M_{yy} + |M_{xy}|$</td></tr>
+<tr><td>Trên (cần khi kết quả âm; lấy độ lớn)</td><td>$M_x^{**} = M_{xx} - |M_{xy}|$</td><td>$M_y^{**} = M_{yy} - |M_{xy}|$</td></tr>
+</table>
+<p>Nếu một mô men quy đổi của lớp dưới âm, đặt nó bằng 0 và phương kia cộng thêm $M_{xy}^2/|M|$ (đối ngẫu với lớp trên). Cụ thể, lớp dưới: nếu $M_x^* < 0$ thì $M_x^* = 0$, $M_y^* = M_{yy} + M_{xy}^2/|M_{xx}|$; nếu $M_y^* < 0$ thì $M_y^* = 0$, $M_x^* = M_{xx} + M_{xy}^2/|M_{yy}|$. Lớp trên làm tương tự với dấu ngược. Mô men xoắn càng lớn thì cốt thép càng tăng; bỏ qua nó là thiên về không an toàn.</p>
+<p>Một số phiên bản MIDAS có sẵn mô men Wood–Armer trong hộp thoại kết quả tấm; nếu không thấy, xuất bảng Mxx, Myy, Mxy ra Excel và tính theo công thức trên.</p>
+<h3>2.3. Từ mô men đến cốt thép</h3>
+<p>Mặt cắt chữ nhật rộng $b = 1000$ mm, chiều cao hữu hiệu $d = h - c - \phi/2$, mô men tính toán $M_u$ (kN·m/m):</p>
+$$A_s = \dfrac{0{,}85 f'_c\,b\,d}{f_y}\left(1 - \sqrt{1 - \dfrac{2M_u}{\varphi\,0{,}85 f'_c\,b\,d^{2}}}\right),\qquad a = \dfrac{A_s f_y}{0{,}85 f'_c\,b}.$$
+<ul><li>Hệ số sức kháng uốn $\varphi = 0{,}9$ (cấu kiện chịu kéo kiểm soát).</li>
+<li><b>Cốt thép tối thiểu</b>: $\varphi M_n \ge \min(1{,}2M_{cr},\,1{,}33M_u)$ và $\ge M_u$, với $M_{cr} = f_r\,bh^2/6$.</li>
+<li><b>Bước thanh tối đa</b> của cốt chính: nhỏ hơn $1{,}5h$ và 450 mm.</li>
+<li><b>Cốt phân bố</b> đặt vuông góc với cốt chính của bản chính theo phương ngang cầu (đặt dọc cầu): $3840/\sqrt{S} \le 67\%$ cốt chính ($S$ tính bằng mm).</li></ul>
+<p>Tất cả công thức trên theo AASHTO LRFD, tương tự 22TCN 272-05; đối chiếu điều khoản và hệ số trong tiêu chuẩn bạn dùng khi thiết kế thật.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đọc nội lực tấm và đưa về cốt thép</div>
+<ol><li>Chạy các trường hợp DC, DW và các trường hợp xe (hoặc tải di động); lập tổ hợp cường độ I: $1{,}25\,DC + 1{,}5\,DW + 1{,}75\,LL(1+IM)$ ở <code class="menu">Results ▸ Combinations</code> <span class="muted">(bản mới: <i>Results › Combinations</i>)</span>.</li><li>Vẽ Mxx và Myy: <code class="menu">Results ▸ Forces ▸ Plate Forces/Moments</code> <span class="muted">(bản mới: <i>Results › Forces › Plate Forces/Moments</i>)</span> → chọn tổ hợp (Max hoặc Min), thành phần Mxx, bật hiển thị bằng contour.</li><li>Xuất bảng tại các phần tử có giá trị lớn nhất: <code class="menu">Results ▸ Result Tables ▸ Plate ▸ Force</code> (Mxx, Myy, Mxy cùng phần tử).</li><li>Tính mô men Wood–Armer và As cho lớp dưới và lớp trên (minh họa dưới đây), mỗi phương một giá trị.</li><li>Kiểm tra: so Mxx lớn nhất dưới bánh với mô men dải tương đương ở Bài 3; lệch quá 30% thì xem lại lưới, trục địa phương và vị trí tải.</li></ol>
+</div>
+
+<h2>3. Khám phá: Wood–Armer và cốt thép</h2>
+<div data-widget="ch14_wood_armer"  data-title="Từ Mxx, Myy, Mxy đến As" data-try="đặt $M_{xy} = 0$ rồi tăng dần đến 9, 20: As của hai lớp tăng thế nào? Đổi dấu Myy (−5) và Mxx (10) với $M_{xy} = 8$ để thấy lớp trên bắt đầu xuất hiện."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cốt thép dải bản ở gối giữa và giữa nhịp</div>
+<p>Từ bài 3, mô men trên 1 m do hoạt tải: $M^+ = 28{,}72$, $M^- = 27{,}72$ kN·m/m; DC, DW tại cùng vị trí: $M^+_{DC}=−0{,}034$, $M^+_{DW}=0{,}457$, $M^-_{DC}=−1{,}565$, $M^-_{DW}=−0{,}835$ kN·m/m. Tính $M_u$ cường độ I và As cho $h = 0{,}2$ m, lớp bảo vệ 40 mm, $\phi16$, $f'_c = 30$ MPa, $f_y = 420$ MPa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_u^+ = 1{,}25\cdot(−0{,}034) + 1{,}5\cdot0{,}457 + 1{,}75\cdot28{,}72 = 50{,}91$ kN·m/m; $M_u^- = −51{,}71$ kN·m/m.</p>
+<p>$d = 200 - 40 - 8 = 152$ mm. Với $M_u = 50{,}91$: $A_s = 933$ mm²/m, $a = 15{,}4$ mm. $A_b(\phi16) = 201{,}1$ mm², bước $= 215$ mm, chọn $\phi16\,a200$. Cốt âm trên gối ($M_u = 51{,}71$): $A_s = 949$ mm²/m, chọn $\phi16\,a200$.</p>
+<p>Kiểm tra: $M_r = 0{,}9\cdot933\cdot420\cdot(152 - 7{,}7)/10^6 = 50{,}91$ kN·m = $M_u$. Hoạt tải chiếm $99$% của $M_u$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mô men Wood–Armer khi có xoắn</div>
+<p>MIDAS cho tại một phần tử $M_{xx} = 38$, $M_{yy} = 12$, $M_{xy} = 9$ kN·m/m (tổ hợp đã nhân hệ số). Tính mô men thiết kế và As lớp dưới ($h = 0{,}2$ m, $\phi16$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lớp dưới: $M_x^* = 38 + 9 = 47$, $M_y^* = 12 + 9 = 21$ kN·m/m. Lớp trên: $38 - 9 = 29 > 0$ nên $M_x^{**} = 0$; $12 - 81/38 = 9{,}87 > 0$ nên $M_y^{**}$ cũng bằng 0: <b>không cần cốt thép lớp trên</b>.</p>
+<p>$A_{s,x} = 858$ mm²/m, $\phi16\,a225$. $A_{s,y}$ từ $M_y^* = 21$: $A_s = 373$, nhưng cốt thép tối thiểu $\min(1{,}2M_{cr},1{,}33M_u) = 27{,}6$ kN·m cho $A_s = 494$ mm²/m; bước $407$ mm vượt giới hạn $1{,}5h = 300$ mm, nên dùng $\phi16\,a300$.</p>
+<p>Nếu bỏ qua xoắn (chỉ dùng $M_{xx} = 38$): $A_{s,x} = 687$ mm²/m, thiếu $25$% so với $858$ mm²/m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khi mô men trên có xuất hiện</div>
+<p>Tại một phần tử $M_{xx} = 10$, $M_{yy} = -5$, $M_{xy} = 8$ kN·m/m. Tìm mô men thiết kế bốn lớp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lớp dưới: $M_x^* = 10 + 8 = 18$; $M_y^* = -5 + 8 = 3 \ge 0$, đều dương.</p>
+<p>Lớp trên: $M_x^{**} = 10 - 8 = 2 > 0$ nên đặt $0$ cho phương $x$ trên, và phương $y$ cộng $M_{xy}^2/|M_{xx}|$: $M_y^{**} = -5 - 64/10 = -11{,}4$. Cần cốt âm theo phương $y$ với $|M| = 11{,}4$ kN·m/m, $A_s = 268$ mm²/m (đã kể cốt thép tối thiểu); lớp trên theo $x$ không cần thêm; lớp dưới theo y chỉ cần cốt tối thiểu ($M^*_y = 3$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cốt thép tối thiểu và cốt phân bố</div>
+<p>Vùng bản có $M_u = 12$ kN·m/m ($h = 0{,}2$ m, $f'_c = 30$ MPa). Cần $A_s$ bao nhiêu? Cốt chính dưới là $A_s = 933$ mm²/m, $S = 2{,}4$ m: tính cốt phân bố dọc cầu.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f_r = 0{,}63\sqrt{30} = 3{,}45$ MPa, $M_{cr} = 3{,}45\cdot1000\cdot200^2/6/10^6 = 23{,}00$ kN·m/m. $1{,}2M_{cr} = 27{,}61$, $1{,}33M_u = 15{,}96$; yêu cầu $M_r \ge \min = 15{,}96$ kN·m/m, lớn hơn $M_u = 12$. $A_s = 282$ mm²/m thay vì 211 mm²/m nếu chỉ theo $M_u$.</p>
+<p>Cốt phân bố: $3840/\sqrt{2400} = 78{,}4\% > 67\%$, lấy $67\%$: $A_s = 0{,}67\cdot933 = 625$ mm²/m. Với $\phi12$ ($113{,}1$ mm²): bước $181$ mm, chọn $\phi12\,a175$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đọc Mxx, Myy theo trục địa phương. Nếu lưới có phần tử xoay trục khác nhau, đổi sang trục chung (hoặc nhập lại lưới thống nhất) trước khi so sánh các phần tử.</li><li>Mô men đỉnh ngay dưới tải tập trung là không đáng tin; hãy dùng áp lực trên vệt bánh và lưới đủ mịn, hoặc lấy trung bình trên bề rộng dải.</li><li>Đừng bỏ $M_{xy}$: ở bản xiên, gần góc, hoặc khi bánh lệch tâm, xoắn rất lớn.</li><li>Mô men trong bảng MIDAS là trên mỗi mét bề rộng; không chia thêm cho bề rộng dải như ở dải tương đương.</li><li>Kết quả cốt thép tính ở đây là lớp chính; bố trí thực còn phải kiểm tra nứt (trạng thái giới hạn sử dụng), mỏi và cắt.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mxy trong kết quả tấm là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mô men xoắn trên 1 m bề rộng</label>
+<label><input type="radio" name="q1" value="b"> Mô men uốn theo phương x</label>
+<label><input type="radio" name="q1" value="c"> Lực cắt</label>
+<label><input type="radio" name="q1" value="d"> Lực màng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mxy là mô men xoắn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mô men Wood–Armer dùng để làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Quy mô men xoắn về hai phương cốt thép</label>
+<label><input type="radio" name="q2" value="b"> Tính mô men cực hạn</label>
+<label><input type="radio" name="q2" value="c"> Tính độ võng</label>
+<label><input type="radio" name="q2" value="d"> Tính lực cắt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cộng |Mxy| vào hai phương.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.7" data-tol="0.02">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men 38 kN·m/m trên bản dày 0,2 m. Ứng suất đàn hồi $6M/h^2$ (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6\cdot38/0{,}04 = 5700$ kPa $= 5{,}7$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.45" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Bê tông $f'_c = 30$ MPa. Cường độ kéo uốn $f_r = 0{,}63\sqrt{f'_c}$ (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}63\sqrt{30} = 3{,}45$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="47" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mxx = 38, Myy = 12, Mxy = 9 kN·m/m. Mô men thiết kế lớp dưới theo x, $M_x^*$ (kN·m/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$38 + |9| = 47$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11.4" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Mxx = 10, Myy = −5, Mxy = 8 kN·m/m. Độ lớn mô men thiết kế lớp trên theo y (kN·m/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M_x - |M_{xy}| = 2 > 0$ nên $M_y^{**} = -5 - 64/10 = -11{,}4$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="933" data-tol="5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bản $h = 0{,}2$ m, cover 40 mm, $\phi16$, $f'_c = 30$ MPa, $f_y = 420$ MPa, $M_u = 50{,}91$ kN·m/m. As cần (mm²/m, làm tròn đến đơn vị)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$d = 152$ mm; $A_s = 933$ mm²/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="200" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cốt chính $A_s = 933$ mm²/m dùng $\phi16$ ($201{,}1$ mm²). Bước thanh tính được (mm, làm tròn xuống bội số 25)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$201{,}1\cdot1000/933 = 215{,}5$ mm, lấy $200$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>MIDAS cho Mxx, Myy, Mxy trên 1 m bề rộng theo trục địa phương của phần tử; xác nhận trục và quy ước dấu trước khi dùng.</li><li>Mô men xoắn được quy về hai phương cốt thép bằng Wood–Armer: cộng $|M_{xy}|$, xử lý riêng khi một phương âm.</li><li>As tính từ $M_u$ trên 1 m; phải kiểm cốt tối thiểu, bước thanh tối đa và cốt phân bố.</li><li>Kết quả tấm cần đối chiếu với dải tương đương để bắt lỗi mô hình.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

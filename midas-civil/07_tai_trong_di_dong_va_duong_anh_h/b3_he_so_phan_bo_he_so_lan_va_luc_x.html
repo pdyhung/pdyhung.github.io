@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ số phân bố, hệ số làn và lực xung kích trong MIDAS · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch07_phan_bo.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Tải trọng di động và đường ảnh hưởng · Bài 3</div>
+<h1>Bài 3. Hệ số phân bố, hệ số làn và lực xung kích trong MIDAS <span class="en">(Distribution factor, multiple presence factor and dynamic allowance in MIDAS)</span></h1>
+<p class="lead">Mô hình một dầm chịu cả bề rộng làn xe, còn dầm thật chỉ nhận một phần. Hệ số phân bố ngang g cho biết phần đó. Cùng với hệ số làn và xung kích, g là ba con số quyết định hoạt tải trên một dầm chủ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu vì sao mô hình phẳng một dầm phải nhân hệ số phân bố ngang g.</li><li>Tính g bằng quy tắc đòn bẩy và công thức AASHTO LRFD cho dầm trong, dầm biên.</li><li>Phân biệt hệ số làn m, hệ số phân bố g và hệ số xung kích (1 + IM), tránh nhân trùng.</li><li>Nhập các hệ số vào Scale Factor của Moving Load Case trong MIDAS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cầu có 5 dầm chủ. Bạn dựng mô hình phẳng một dầm rồi đặt xe HL-93 lên cả làn. Xe nặng 325 kN, hai làn đầy xe; có phải dầm đơn độc ấy chịu hết 650 kN? Rõ ràng không: tải chia cho 5 dầm. Chia thế nào, và con số chia đó nên nhân vào đâu trong MIDAS?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Ba hệ số cùng nhân vào hoạt tải</h3>
+<table>
+<tr><th>Hệ số</th><th>Ký hiệu</th><th>Phản ánh</th><th>Nhân vào</th></tr>
+<tr><td><b>Hệ số phân bố ngang</b> <span class="en">(distribution factor)</span></td><td>g</td><td>Phần hoạt tải của một làn truyền về một dầm chủ</td><td>Xe, tải làn, tải người (mỗi loại có g riêng)</td></tr>
+<tr><td><b>Hệ số làn</b> <span class="en">(multiple presence factor)</span></td><td>m</td><td>Xác suất nhiều làn cùng đầy xe nặng</td><td>Đã gồm trong công thức g của AASHTO; chỉ tự nhân khi dùng quy tắc đòn bẩy</td></tr>
+<tr><td><b>Hệ số xung kích</b> <span class="en">(dynamic load allowance)</span></td><td>1 + IM</td><td>Hiệu ứng động của xe chạy</td><td>Xe tải, xe hai trục; không nhân cho tải làn, tải người</td></tr>
+</table>
+<p>Tải thiết kế trên một dầm chủ khi dùng mô hình một dầm:</p>
+$$\text{HL93K} = g\,[(1+IM)\,\text{xe tải} + \text{tải làn}]$$
+<p>Điều đáng chú ý: hệ số làn m nằm sẵn trong g, nên MIDAS không cần (và không nên) nhân thêm. Nếu bạn đặt hệ số làn của MIDAS khác 1,0 trong khi g đã bao gồm m, tải bị tính hai lần.</p>
+
+<h3>2.2. Dầm biên: quy tắc đòn bẩy</h3>
+<p><b>Quy tắc đòn bẩy</b> <span class="en">(lever rule)</span> coi bản mặt cầu tựa khớp lên các dầm: lấy mô men quanh khớp ở dầm liền kề, tìm phản lực dầm biên. Mỗi vệt bánh mang một nửa trục xe, nên với vệt bánh ở khoảng cách $w$ kể từ dầm biên, dầm kế bên cách $S$:</p>
+$$g_{lever} = m \sum \dfrac{1}{2}\,\dfrac{S - w}{S}\quad(\text{chỉ lấy các bánh có } w < S)$$
+<p>Một làn: $m = 1{,}2$; hai làn: $m = 1{,}0$ (làn thứ hai đặt sát, hai vệt bánh của hai xe kề nhau cách 1,2 m). Bánh ngoài cùng cách mặt đá vỉa 0,6 m.</p>
+<h3>2.3. Dầm trong và dầm biên: công thức AASHTO LRFD</h3>
+<p>Với dầm trong của cầu dầm chủ chịu bản bê tông (kiểu dầm chữ I, T, hộp hở), $S$ tính bằng mm, $L$ nhịp, $t_s$ chiều dày bản và $K_g$ độ cứng dọc dầm:</p>
+$$g_1 = 0{,}06 + \left(\dfrac{S}{4300}\right)^{0{,}4}\left(\dfrac{S}{L}\right)^{0{,}3}\left(\dfrac{K_g}{L t_s^3}\right)^{0{,}1}\quad(\text{một làn})$$
+$$g_2 = 0{,}075 + \left(\dfrac{S}{2900}\right)^{0{,}6}\left(\dfrac{S}{L}\right)^{0{,}2}\left(\dfrac{K_g}{L t_s^3}\right)^{0{,}1}\quad(\text{từ hai làn trở lên})$$
+<p>Dầm biên, hai làn trở lên: $g = e\cdot g_2$ với $e = 0{,}77 + d_e/2800$, trong đó $d_e$ (mm) là khoảng cách từ trục dầm biên đến mặt trong đá vỉa, dương khi đá vỉa nằm ngoài trục dầm. Một làn: dùng quy tắc đòn bẩy. Công thức chỉ đúng khi $1100 \le S \le 4900$, $110 \le t_s \le 300$ mm, $6\,000 \le L \le 73\,000$ mm và có ít nhất 4 dầm; ngoài phạm vi đó dùng đòn bẩy hoặc phân tích lưới dầm (Chương 8). Tỉ số $K_g/(L t_s^3)$ thường nằm quanh 1,0.</p>
+<p>Ghi chú: các công thức trên là dạng tóm tắt của tiêu chuẩn; khi làm đồ án thật, tra đúng bảng của tiêu chuẩn bạn dùng (22TCN 272-05 hoặc TCVN 11823), vì có hệ số hiệu chỉnh theo góc xiên và điều kiện khác.</p>
+<h3>2.4. Nhập các hệ số vào MIDAS</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS</div>
+<ol><li>Với mỗi lớp xe (xe tải, xe hai trục, tải làn, tải người), tạo một sub-load case trong <code class="menu">Load ▸ Moving Load Analysis Data ▸ Moving Load Cases</code>.</li><li>Ô <b>Scale Factor</b> của sub-case xe: nhập g·(1 + IM); của sub-case tải làn: nhập g; của tải người: nhập g người.</li><li>Ô số làn chất tải (Min/Max Number of Loaded Lanes): nhập 1 với mô hình phẳng; hệ số làn của MIDAS để 1,0 vì g đã chứa m.</li><li>Kiểm tra: đặt một xe lên nhịp giản đơn rồi so mô men giữa nhịp trong kết quả với tay tính nhân g·(1 + IM).</li></ol>
+</div>
+
+<h2>3. Khám phá: g của dầm trong và dầm biên</h2>
+<div data-widget="ch07_phan_bo"  data-title="Hệ số phân bố g" data-try="giữ số liệu 5 dầm, S = 2,4 m, L = 32,4 m rồi đổi c từ −0,8 sang +0,5 (đá vỉa lùi ra ngoài): dầm biên nhận tải tăng ra sao? Tăng S từ 2,4 lên 3,6 m: g dầm trong đổi thế nào? Thử đưa L ra ngoài phạm vi 6 đến 73 m và đọc dòng &quot;Phạm vi áp dụng&quot;."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Scale Factor cho HL93K</div>
+<p>Với g = 0,781 và 1 + IM = 1,25, tính Scale Factor của sub-case xe tải và tải làn, tải bánh 145 kN và tải làn tác dụng lên một dầm. Kiểm tra bằng mô men giữa nhịp nhịp 32,4 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Scale Factor xe tải: $0{,}781\cdot1{,}25 = 0{,}97625$. Scale Factor tải làn: $0{,}781$. Tải người: $q = 4{,}5$ kN/m, $g_n = 0{,}898$, hệ số $4{,}5\cdot0{,}898 = 4{,}041$ kN/m.</p>
+<p>Trục 145 kN truyền vào dầm: $145\cdot0{,}97625 = 141{,}56$ kN. Tải làn: $9{,}3\cdot0{,}781 = 7{,}263$ kN/m.</p>
+<p>Kiểm tra: $0{,}97625\cdot2245{,}5 + 0{,}781\cdot1220{,}3 = 3145{,}3$ kN·m, trùng với HL93K ở Bài 2.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dầm biên theo đòn bẩy</div>
+<p>Mặt cắt có 5 dầm, S = 2,4 m, đá vỉa nằm ngoài trục dầm biên 0,5 m (c = 0,5). Tính g của dầm biên theo đòn bẩy cho một làn và hai làn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mặt đá vỉa ở $x = -0{,}5$ m (lấy dầm biên làm gốc). Bánh ngoài cùng cách đá vỉa $0{,}6$ m, nên ở $w_1 = 0{,}10$ m; bánh thứ hai $w_2 = 1{,}90$ m.</p>
+<p>Một làn ($m = 1{,}2$): $g = 1{,}2\cdot\dfrac12\left[\dfrac{2{,}4 - 0{,}10}{2{,}4} + \dfrac{2{,}4 - 1{,}90}{2{,}4}\right] = 0{,}700$.</p>
+<p>Hai làn ($m = 1{,}0$): các bánh của làn hai ở $w = 3{,}10$ và $4{,}90$ m đều vượt $S$, không đóng góp, nên $g = 0{,}583$ nhỏ hơn. Vậy đòn bẩy một làn quyết định: $g_{lever} = 0{,}700$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dầm trong và dầm biên theo công thức</div>
+<p>Cùng mặt cắt Ví dụ 2 (S = 2,4 m, L = 32,4 m, ts = 200 mm, Kg/(L·ts³) = 1,0). Tính g của dầm trong và g cuối cùng của dầm biên.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$g_1 = 0{,}06 + (2400/4300)^{0{,}4}(2400/32400)^{0{,}3} = 0{,}423$; $g_2 = 0{,}075 + (2400/2900)^{0{,}6}(2400/32400)^{0{,}2} = 0{,}605$. Dầm trong lấy $g = \max = 0{,}605$.</p>
+<p>Dầm biên: $d_e = +500$ mm, $e = 0{,}77 + 500/2800 = 0{,}949$, nên $e\,g_2 = 0{,}574$. Đòn bẩy một làn cho $0{,}700$. Lấy lớn nhất: $g_{ngoai} = 0{,}700$.</p>
+<p>Kết quả sát nhau (0,605 và 0,700) là bình thường: người thiết kế thường dùng chung một g lớn nhất cho mọi dầm để dầm giống nhau.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đá vỉa lùi vào trong</div>
+<p>Mặt cắt thật khổ G8 + 2×1,5 + 2×0,5 m có tổng bề rộng 12 m, 5 dầm S = 2,4 m, hẫng 1,2 m mỗi bên. Mặt đá vỉa nằm sau gờ chắn 0,5 m và lề 1,5 m, tức cách mép hẫng 2,0 m. Tính c và g đòn bẩy một làn của dầm biên.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mép hẫng cách dầm biên $1{,}2$ m, đá vỉa cách mép $2{,}0$ m, vậy mặt đá vỉa nằm trong trục dầm biên $2{,}0 - 1{,}2 = 0{,}8$ m: $c = -0{,}8$ m.</p>
+<p>Bánh ngoài cùng ở $w_1 = 0{,}8 + 0{,}6 = 1{,}40$ m, bánh thứ hai ở $3{,}20$ m (vượt $S = 2{,}4$, không đóng góp). $g_{lever} = 1{,}2\cdot\dfrac12\cdot\dfrac{2{,}4 - 1{,}40}{2{,}4} = 0{,}250$.</p>
+<p>Đây là $g$ của dầm biên khi chỉ tính xe trên phần xe chạy; dầm trong nhận 0,605. Dầm biên còn nhận thêm tải người trên lề, tính riêng bằng $g_n$ (số liệu bài tập nguồn: $g_n = 0{,}898$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Xung kích 25% hay 33%</div>
+<p>Mô men giữa nhịp do xe tải trên nhịp 32,4 m là 2245,5 kN·m. Tính phần mô men có xung kích theo 22TCN 272-05 (25%) và theo AASHTO LRFD (33%).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$1{,}25\cdot2245{,}5 = 2806{,}9$ kN·m; $1{,}33\cdot2245{,}5 = 2986{,}5$ kN·m. Chênh lệch $179{,}6$ kN·m (6,4%). Khi nộp hồ sơ, phải dùng đúng tiêu chuẩn của dự án.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không nhân hệ số làn hai lần: g của AASHTO đã chứa m; đòn bẩy thì tự nhân m.</li><li>Không nhân xung kích cho tải làn hoặc tải người đi bộ.</li><li>Số liệu của bài tập nguồn (g = 0,781; 0,784; 0,656; 1,292; 0,901) do người ra đề cho trước, không suy từ công thức ở đây vì thiếu số liệu mặt cắt; hãy xem đó là đầu vào.</li><li>Hệ số phân bố tính theo đơn vị "số làn xe trên một dầm", nên có thể lớn hơn 1 (dầm biên, dàn, tải người lệch sang một phía).</li><li>Mô hình lưới dầm hoặc không gian (Chương 8) tự phân bố ngang theo độ cứng: khi đó không nhân g nữa.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số nào cho biết phần hoạt tải một làn truyền về một dầm chủ?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Hệ số phân bố ngang g</label>
+<label><input type="radio" name="q1" value="b"> Hệ số làn m</label>
+<label><input type="radio" name="q1" value="c"> Hệ số xung kích</label>
+<label><input type="radio" name="q1" value="d"> Hệ số tải γ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>g là hệ số phân bố ngang.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong HL93K, hệ số xung kích nhân vào đâu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Chỉ xe tải</label>
+<label><input type="radio" name="q2" value="b"> Chỉ tải làn</label>
+<label><input type="radio" name="q2" value="c"> Cả xe tải và tải làn</label>
+<label><input type="radio" name="q2" value="d"> Không nhân</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xung kích chỉ áp dụng cho xe, không cho tải làn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dùng công thức g của AASHTO LRFD cho dầm trong. Hệ số làn của MIDAS nên đặt thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 1,0, vì g đã chứa hệ số làn</label>
+<label><input type="radio" name="q3" value="b"> 1,2</label>
+<label><input type="radio" name="q3" value="c"> 0,85</label>
+<label><input type="radio" name="q3" value="d"> 0,65</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tránh tính trùng hệ số làn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.9763" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>g = 0,781 và 1 + IM = 1,25. Scale Factor của sub-case xe tải bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}781\cdot1{,}25 = 0{,}9763$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.7" data-tol="0.002">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Dầm biên, S = 2,4 m, bánh ngoài cùng cách dầm biên 0,1 m về phía trong (w = 0,1), bánh thứ hai w = 1,9 m, một làn m = 1,2. g đòn bẩy bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}2\cdot\tfrac12\,(\tfrac{2{,}3}{2{,}4} + \tfrac{0{,}5}{2{,}4}) = 0{,}700$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.605" data-tol="0.002">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm trong, S = 2,4 m, L = 32,4 m, Kg/(L·ts³) = 1. Hệ số g của hai làn (công thức) bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$g_2 = 0{,}075 + (2400/2900)^{0{,}6}(2400/32400)^{0{,}2} = 0{,}605$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.041" data-tol="0.005">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tải người q = 4,5 kN/m, g người = 0,898. Tải tính cho một dầm (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4{,}5\cdot0{,}898 = 4{,}041$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="179.6" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Xung kích 33% thay cho 25%: mô men xe tải (2245,5 kN·m) nhân xung kích tăng thêm bao nhiêu kN·m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}08\cdot2245{,}5 = 179{,}6$ kN·m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mô hình một dầm phải nhân hệ số phân bố g; mỗi loại tải (xe, làn, người) có g riêng.</li><li>g dầm biên một làn tính bằng quy tắc đòn bẩy (m = 1,2); từ hai làn dùng g = e·g₂; dầm trong lấy max(g₁, g₂).</li><li>Hệ số làn đã nằm trong g của AASHTO; xung kích chỉ nhân cho xe, không cho tải làn, tải người.</li><li>Nhập vào MIDAS qua Scale Factor của từng sub-load case: xe g·(1 + IM), làn g, người gn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

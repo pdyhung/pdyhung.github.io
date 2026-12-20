@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải trọng thi công: xe đúc, bê tông ướt · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch12_lib.js"></script>
+<script defer src="../assets/widgets/ch12_xe_duc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Cầu đúc hẫng cân bằng · Bài 5</div>
+<h1>Bài 5. Tải trọng thi công: xe đúc, bê tông ướt <span class="en">(Construction loads: form traveller and wet concrete)</span></h1>
+<p class="lead">Ngoài bản thân dầm, mỗi giai đoạn đúc hẫng còn có tải của xe đúc và của bê tông ướt, những tải tạm tác dụng ở đầu cánh vươn. Bài này quy chúng thành lực nút và mô men nút, khai báo vào đúng nhóm tải, rồi tính tay ảnh hưởng lên mô men gốc.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Quy tải xe đúc và bê tông ướt về lực và mô men đặt ở nút đầu cánh vươn.</li><li>Khai báo trọng lượng bản thân, tải nút theo nhóm tải ở từng giai đoạn; lấy khối lượng bê tông từ Bill of Material.</li><li>Biết khai báo tĩnh tải giai đoạn 2 và hoạt tải HL-93 (tham khảo Chương 7) cho cầu đúc hẫng.</li><li>Tính mô men gốc trước, trong và sau khi đổ bê tông một đốt, đối chiếu bằng bộ giải.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Xe đúc nặng 800 kN đứng ở đầu cánh, phía trước nó là ván khuôn của đốt đang đổ. Khi bơm bê tông, hơn 700 kN bê tông ướt đổ vào ván khuôn trong vài giờ, chưa có sức cản nào ngoài ván khuôn treo vào dầm. Mô men gốc cánh tăng đột ngột bao nhiêu? Và nếu chỉ khai báo xe đúc là lực 800 kN thẳng đứng ở nút đầu cánh, mô hình đã thiếu thứ gì?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-ly">
+<div class="box-title">Quy tải lệch tâm về nút</div>
+<p>Tải $W$ đặt cách nút một đoạn $c$ (theo phương dọc) tương đương lực $W$ tại nút cộng mô men $W\cdot c$ (cùng chiều quay với mô men của tải gốc). Với cánh vươn bên phải trụ, tải ở ngoài đầu cánh gây mô men theo chiều kim đồng hồ: trong MIDAS (đơn vị kN, m) mô men My dương ở bên phải và âm ở bên trái.</p>
+</div>
+<p>Số liệu của nguồn cho cầu ví dụ: xe đúc nặng 800 kN, mô men 2000 kN·m quanh trục y đặt ở đầu mỗi đốt; tức tâm xe đúc ở trước nút $e = 2000/800 = 2.5$ m. Bê tông ướt của đốt đầu tiên: $F_z = -774{,}8$ kN, $M_y = \pm 774{,}8 \cdot 2{,}5$ kN·m (cánh tay 2,5 m), giá trị lấy từ Bill of Material.</p>
+<table>
+<tr><th>Tải</th><th>Nơi đặt</th><th>Giá trị (theo nguồn)</th><th>Nhóm tải</th></tr>
+<tr><td>Bản thân</td><td>toàn bộ phần tử</td><td>Self Weight Z = −1</td><td>Ban than</td></tr>
+<tr><td>Xe đúc</td><td>nút đầu mỗi đốt đúc</td><td>Fz = −800 kN; My = −2000 (trái), +2000 (phải) kN·m</td><td>XD-K0P1, XD-P1Kk…</td></tr>
+<tr><td>Bê tông ướt</td><td>nút đầu mỗi đốt đúc</td><td>Fz = −774,8; My = ∓774,8·2,5</td><td>BT-P1Kk, BT-P2Kk…</td></tr>
+<tr><td>DƯL</td><td>các bó cáp</td><td>Tendon Prestress Loads</td><td>DUL-…</td></tr>
+<tr><td>Tĩnh tải GĐ2</td><td>toàn bộ phần tử dầm</td><td>Beam Load −7,5 kN/m</td><td>TT Phan 2</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo tải thi công</div>
+<ol><li><code class="menu">Load ▸ Self Weight</code>: Load Case Name = Ban than, Load Group Name = Ban than, Self Weight Factor Z = −1 → Add.</li><li>Chọn giai đoạn CS1 trong thanh Stage, rồi <code class="menu">Load ▸ Nodal Loads</code>: Select Window nút 20, Load Case = XD, Load Group = XD-K0P1, Fz = −800, My = −2000; tiếp nút 24: Fz = −800, My = +2000. Làm tương tự cho trụ thứ hai (nút 57, 61 với nhóm XD-K0P2). Các giai đoạn sau khai báo tương tự theo nút đầu đốt.</li><li>Khối lượng bê tông: <code class="menu">Tools ▸ Bill of Material</code> → bật Beam-Truss Element BOM Type 1 → OK; cột thể tích cho từng phần tử, nhân 25 kN/m³ ra trọng lượng.</li><li>Bê tông ướt: ở giai đoạn đổ, <code class="menu">Load ▸ Nodal Loads</code>: Load Case = BT, Load Group = BT-P1K1, nút đầu đốt trước: Fz = −W, My = ±W·c (dấu theo bảng trên).</li><li>Tĩnh tải GĐ2: chọn mọi phần tử bằng Select Identity (1to72), <code class="menu">Load ▸ Element Beam Loads</code>: Load Case = TT2, Load Group = TT2, Direction = Global Z, w = −7,5 kN/m.</li></ol>
+</div>
+<p>Hoạt tải: <code class="menu">Load ▸ Moving Load Analysis Data ▸ Moving Load Code</code> chọn AASHTO LRFD; làn xe đặt bằng Traffic Line Lanes (lantrai lệch tâm −3,5 m, lanphai +3,5 m, chọn bằng 2 điểm đầu và cuối kết cấu nhịp); xe HL-93TRK và HL-93TDM trong Vehicles với hệ số xung kích Dynamic Load Allowance 25 %; Vehicle Classes; Moving Load Cases MVL, Loading Effect = Independent, số làn tối thiểu 1, tối đa 2. Chi tiết ở Chương 7.</p>
+
+<h2>3. Khám phá: đổ bê tông một đốt</h2>
+<div data-widget="ch12_xe_duc"  data-title="Xe đúc và bê tông ướt quy về nút" data-try="chọn đốt đang đổ Ki (kéo thanh từ 1 đến 12), đọc W, cánh tay c, mô men quy về nút và độ tăng mô men gốc do bê tông ướt. Đặt P = 0 và Mx = 0: phần tăng do xe đúc biến mất, còn lại phần của bê tông ướt. Đốt càng xa trụ thì mô men gốc tăng càng nhiều, vì sao?"></div>
+<p>Tệp MCT dưới đây là mô hình công xôn khi đã đúc 6 đốt (nửa K0 + K1…K6), với ba trường hợp tải G (bản thân), XD (xe đúc ở đầu K6) và BT (bê tông ướt đốt K7). Tải bản thân nhập bằng tải phân bố tính từ diện tích hộp. Nút 1 là tim trụ, ngàm.</p>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Công xôn 6 đốt: bản thân, xe đúc, bê tông ướt K7 (Bài 5)</div>
+<p><a href="../assets/mct/ch12_conson_k6.mct" download>⬇ Tải ch12_conson_k6.mct</a> (70 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C50, 0, 0, , C, NO, 0.05, 2, 3.5700e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, S1_h6p00, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 6, 3.758179, 0, 0, 0, 0, 0, 0, 0, 0
+   2, DBUSER, S2_h5p70, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 5.699515, 3.779627, 0, 0, 0, 0, 0, 0, 0, 0
+   3, DBUSER, S3_h5p27, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 5.266311, 3.813054, 0, 0, 0, 0, 0, 0, 0, 0
+   4, DBUSER, S4_h4p94, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 4.937986, 3.839111, 0, 0, 0, 0, 0, 0, 0, 0
+   5, DBUSER, S5_h4p59, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 4.5942, 3.865006, 0, 0, 0, 0, 0, 0, 0, 0
+   6, DBUSER, S6_h4p28, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 4.283955, 3.884467, 0, 0, 0, 0, 0, 0, 0, 0
+   7, DBUSER, S7_h4p01, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 4.00725, 3.895492, 0, 0, 0, 0, 0, 0, 0, 0
+   8, DBUSER, S8_h3p76, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3.764084, 3.896855, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1.5, 0, 0
+   3, 7, 0, 0
+   4, 10, 0, 0
+   5, 14, 0, 0
+   6, 18, 0, 0
+   7, 22, 0, 0
+   8, 26, 0, 0
+   9, 30, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 2, 2, 3, 0, 0
+   3, BEAM, 1, 3, 3, 4, 0, 0
+   4, BEAM, 1, 4, 4, 5, 0, 0
+   5, BEAM, 1, 5, 5, 6, 0, 0
+   6, BEAM, 1, 6, 6, 7, 0, 0
+   7, BEAM, 1, 7, 7, 8, 0, 0
+   8, BEAM, 1, 8, 8, 9, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111111, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   G, D, Ban than
+   XD, D, Xe duc
+   BT, D, Be tong uot K7
+*USE-STLD, G
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -335.75, 1, -335.75, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   2, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -335.75, 1, -298.039908, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   3, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -298.039908, 1, -279.891877, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   4, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -279.891877, 1, -258.15672, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   5, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -258.15672, 1, -239.05552, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   6, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -239.05552, 1, -222.40913, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   7, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -222.40913, 1, -208.05678, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   8, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -208.05678, 1, -195.856071, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, XD
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   9, 0, 0, -800, 0, 2000, 0, 
+*USE-STLD, BT
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   9, 0, 0, -762.42, 0, 1511.3, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Quy tải xe đúc về nút</div>
+<p>Xe đúc 800 kN, tâm trọng lượng cách nút đầu cánh $e$ về phía trước. Nguồn cho mô men 2000 kN·m. Tính $e$ và giải thích dấu của $M_y$ ở hai phía trụ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$e = M/P = 2000/800 = 2.5$ m. Với cánh phải, tải ở ngoài nút gây mô men chiều kim đồng hồ, nên $M_y = +2000$; với cánh trái, đối xứng nên $M_y = -2000$. Hai giá trị đối dấu giữ cho xe đúc hai bên cân bằng đối với trụ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bê tông ướt đốt K7</div>
+<p>Đã đúc 6 đốt. Đốt K7 dài 4 m (x = 30…34 m) dùng hộp đơn giản hóa của sách. Tính $W$, vị trí trọng tâm so với nút, lực và mô men quy về nút.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tích phân diện tích hộp: $W = 762$ kN. Trọng tâm cách tim trụ $31{,}98$ m, tức cách nút đầu cánh $c = 1{,}98$ m. Lực nút $F_z = -762$ kN, mô men nút $M_y = W\cdot c = 1\,511$ kN·m. Nguồn dùng cánh tay 2,5 m và tải 774,8 kN: cùng cấu trúc, khác số liệu mặt cắt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mô men gốc qua ba trạng thái</div>
+<p>Tính mô men gốc của cánh phải: (a) 6 đốt và xe đúc ở đầu K6; (b) đang đổ K7; (c) K7 đã cứng, xe đúc chuyển sang đầu K7.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $M = -131\,497$ kN·m. (b) thêm bê tông ướt K7: $M = -155\,881$ kN·m, độ lớn tăng $24\,384$ kN·m (đúng bằng $W(30 + c)$ như Bài 3). (c) K7 đã cứng, xe đúc dịch tới $x = 34$ m: $M = -159\,102$ kN·m. Độ lớn (c) hơn (b) khoảng $3\,221$ kN·m, xấp xỉ $800\cdot4 = 3200$: bê tông ướt đã chuyển thành trọng lượng bản thân của K7 (cùng mô men), chỉ còn xe đúc dịch ra xa 4 m. Tổ hợp thi công phải lấy giá trị lớn nhất qua các trạng thái này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tĩnh tải giai đoạn 2 và xung kích</div>
+<p>Tĩnh tải giai đoạn 2 7,5 kN/m trên toàn chiều dài 250 m. Tổng là bao nhiêu? Một trục xe HL-93 145 kN nhân hệ số xung kích 25 % thành bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng tải GĐ2 $= 7{,}5\cdot250 = 1\,875$ kN. Trục 145 kN nhân $1 + 0{,}25$: $145\cdot1{,}25 = 181{,}25$ kN. Hệ số 25 % trong Vehicles áp cho xe tải thiết kế và xe hai trục, không áp cho tải làn.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dấu của mô men nút My đổi ở hai phía trụ. Quên đổi dấu ở nửa trái làm xe đúc hai bên "kéo" cùng một chiều quanh trụ và mô men mất cân bằng sai.</li><li>Bê tông ướt phải được kích hoạt ở ngày đổ (Active Day = 7) và bỏ ở giai đoạn sau, khi đốt đã có tác dụng bằng chính trọng lượng bản thân. Giữ cả hai sẽ đếm trùng tải của đốt đó.</li><li>Trọng lượng tính từ Bill of Material phải khớp với tải bản thân do Self Weight sinh ra (cùng khối lượng riêng 25 kN/m³).</li><li>Xe đúc thực tế còn neo vào đốt đã cứng bằng thanh neo ngược; nguồn mô hình hóa đơn giản bằng lực và mô men ở đầu cánh.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="num" data-answer="2.5" data-tol="0.01">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Xe đúc 800 kN với mô men quy về nút 2000 kN·m. Cánh tay $e$ (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e = M/P = 2000/800 = 2{,}5$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Công cụ nào của MIDAS cho khối lượng bê tông từng phần tử?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Bill of Material</label>
+<label><input type="radio" name="q2" value="b"> Moving Load Code</label>
+<label><input type="radio" name="q2" value="c"> Tendon Profile</label>
+<label><input type="radio" name="q2" value="d"> Mirror</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tools > Bill of Material, Beam-Truss Element BOM Type 1.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tải $W$ đặt cách nút một đoạn $c$ tương đương với gì tại nút?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Lực W và mô men W·c</label>
+<label><input type="radio" name="q3" value="b"> Chỉ lực W</label>
+<label><input type="radio" name="q3" value="c"> Chỉ mô men W·c</label>
+<label><input type="radio" name="q3" value="d"> Hai lực W/2</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dời lực song song: thêm mô men bù.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1875" data-tol="0.1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tổng tĩnh tải giai đoạn 2 (7,5 kN/m) trên 250 m (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$7{,}5 \cdot 250 = 1875$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="762" data-tol="3">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Trọng lượng bê tông ướt đốt K7 theo hộp đơn giản của sách (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W_7 \approx 762$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26000" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Mô men tại gốc tăng thêm do xe đúc ở đầu cánh cách trụ 30 m (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$800\cdot30 + 2000 = 26\,000$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24384" data-tol="20">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mô men tại gốc tăng thêm khi đổ bê tông ướt K7 (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W(30 + c) = 762\cdot(30 + 1{,}98) = 24\,384$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Xe đúc ở cánh trái dùng My âm, thì cánh phải dùng dấu gì để xe đúc đối xứng?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> My dương</label>
+<label><input type="radio" name="q8" value="b"> My âm</label>
+<label><input type="radio" name="q8" value="c"> My bằng 0</label>
+<label><input type="radio" name="q8" value="d"> Tùy đốt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quanh trụ, hai mô men đối dấu.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Xe đúc và bê tông ướt quy về nút bằng lực W và mô men W·c; dấu My đối xứng hai phía trụ.</li><li>Nguồn: xe đúc 800 kN + 2000 kN·m; bê tông ướt lấy từ Bill of Material.</li><li>Mô men gốc tăng thêm bằng tải nhân khoảng cách từ trọng tâm tải đến tim trụ.</li><li>Tĩnh tải GĐ2 (7,5 kN/m) và hoạt tải HL-93 (xung kích 25 %) khai báo như chương trước.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

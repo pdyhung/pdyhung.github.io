@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structure Wizard: dầm, khung, dàn, vòm · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch02_wizard.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Mô hình hình học: nút và phần tử · Bài 4</div>
+<h1>Bài 4. Structure Wizard: dầm, khung, dàn, vòm <span class="en">(Structure Wizard: beams, frames, trusses, arches)</span></h1>
+<p class="lead">Dàn 25 thanh, 14 nút, vòm 9 nút: gõ tay vừa lâu vừa dễ sai số hiệu. Structure Wizard sinh sẵn nút và phần tử từ vài thông số. Bài này học cách dùng và, quan trọng hơn, cách kiểm tra bản sinh ra.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Biết các wizard có sẵn trong Model > Structure Wizard và dữ liệu cần nhập (nhịp, chiều cao, số khoang, vật liệu, mặt cắt, gối).</li><li>Đếm được số nút, số phần tử của dàn Pratt, dàn Warren và vòm; kiểm tra tính tĩnh định m + 3 = 2j.</li><li>Đọc lực dọc dàn do tải nút và đối chiếu bằng phương pháp mặt cắt.</li><li>Biết tọa độ nút của vòm parabol và vòm tròn, và độ chính xác của đa giác thay cho đường cong.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dàn thép nhịp 24 m, cao 4 m, chia 6 khoang, mỗi khoang rộng 4 m, có thanh đứng ở mọi nút và một thanh xiên mỗi khoang. Gõ 14 nút và 25 thanh bằng tay thì dễ nhầm số hiệu. Wizard sinh sẵn chỉ sau vài thao tác, nhưng nó có sinh đúng cái bạn nghĩ không? Muốn biết phải đếm được: bao nhiêu nút, bao nhiêu thanh, và hệ có ổn định hay không.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Structure Wizard là công cụ tự động sinh dữ liệu nút và phần tử từ các thông số hình học nhập vào hộp thoại. Gọi bằng <code class="menu">Model ▸ Structure Wizard</code>, rồi chọn loại kết cấu:</p>
+<table>
+<tr><th>Wizard</th><th>Thông số chính</th><th>Ghi chú</th></tr>
+<tr><td>Beam</td><td>Distance (chiều dài một đoạn), Repeat (số lần lặp), vật liệu, mặt cắt; tùy chọn Auto Boundary Condition</td><td>Dầm: sinh dãy nút và phần tử đều nhau</td></tr>
+<tr><td>Column</td><td>Distance, Repeat, Boundary Condition (Pin, Fix, None)</td><td>Cột, thân trụ</td></tr>
+<tr><td>Frame</td><td>Kích thước và số chia theo từng phương (theo hộp thoại)</td><td>Khung phẳng, khung không gian</td></tr>
+<tr><td>Arch</td><td>Type (dạng đường cong), Number of Segments, Span L, Height H, Boundary Condition</td><td>Vòm: các nút nằm trên đường cong</td></tr>
+<tr><td>Truss</td><td>Type (kiểu dàn), Number of Panels, nhịp, chiều cao; tùy chọn Vertical, End Vertical</td><td>Dàn phẳng</td></tr>
+<tr><td>Plate, Shell</td><td>Dạng (hình chữ nhật, tròn…), kích thước, số chia</td><td>Phần tử mặt</td></tr>
+<tr><td>Cầu chuyên dụng</td><td>Cầu dây văng, cầu treo, cầu đúc hẫng, cầu đúc đẩy, dàn giáo di động</td><td>Học ở Chương 12, 13</td></tr>
+</table>
+<p>Các hộp thoại chia thành thẻ <b>Input/Edit</b> (thông số hình học, vật liệu, mặt cắt) và thẻ <b>Insert</b> (điểm chèn <code>Insert Point</code> và góc xoay quanh X, Y, Z). Hộp Truss còn có ô <b>Apply out-to-out Size</b> (nhập chiều cao từ mặt trên cánh trên đến mặt dưới cánh dưới thay vì giữa hai trục) và <b>Show Dimensions</b> (hiện kích thước đã nhập).</p>
+<div class="box dinh-nghia">
+<div class="box-title">Kiểm tra dàn phẳng tĩnh định</div>
+<p>Dàn phẳng có $j$ nút, $m$ thanh, gối cho $r = 3$ phản lực (khớp cố định 2, gối di động 1). Hệ ổn định và tĩnh định khi $m + r = 2j$, nghĩa là $m + 3 = 2j$. Với $m + 3 > 2j$ dàn siêu tĩnh, $m + 3 < 2j$ là cơ cấu biến hình.</p>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Sinh dàn bằng Structure Wizard</div>
+<ol><li>Mở <code class="menu">Model ▸ Structure Wizard ▸ Truss</code>.</li><li>Thẻ <b>Input/Edit</b>: chọn Type, Number of Panels = <code>6</code>, nhập nhịp <code>24</code> và chiều cao <code>4</code>; chọn Material, Section.</li><li>Tùy chọn <b>Vertical</b> (thanh đứng trung gian) và <b>End Vertical</b> (thanh đứng ở hai đầu).</li><li>Thẻ <b>Insert</b>: Insert Point <code>0, 0, 0</code>, Rotation <code>0, 0, 0</code> (dàn nằm trong mặt X-Z); bấm <b>Apply</b>.</li><li>Kiểm tra: <code class="menu">Model ▸ Elements ▸ Elements Table</code> (đếm phần tử), thanh trạng thái (đếm nút); đặt gối và tải như Chương 4, 5.</li></ol>
+</div>
+<p class="muted"><b>Wizard Truss (dàn Pratt ở Ví dụ 2 và 3)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Number of Panels</td><td>6</td></tr>
+<tr><td>Nhịp L, chiều cao H</td><td>24, 4</td></tr>
+<tr><td>Vertical / End Vertical</td><td>bật cả hai</td></tr>
+<tr><td>Insert Point</td><td>0, 0, 0</td></tr>
+<tr><td>Material, Section</td><td>thép, mặt cắt tùy chọn</td></tr>
+</table>
+<p>Tên kiểu dàn, thứ tự và bố trí các ô nhập khác nhau tùy phiên bản; hãy đọc kỹ nhãn và hình minh họa trong hộp thoại của bản bạn đang dùng. Trong sách, các số đếm bên dưới tính theo kiểu Pratt và Warren định nghĩa ở phần Khám phá.</p>
+
+<h2>3. Khám phá: dàn Pratt, dàn Warren, vòm</h2>
+<div data-widget="ch02_wizard"  data-title="Số nút, số phần tử và nội lực của dàn, vòm" data-try="Pratt, L = 24, H = 4, n = 6, P = 100 kN: ghi số nút, số phần tử, phản lực và lực lớn nhất. Đổi sang Warren, n = 8, rồi vòm parabol n = 8, vòm tròn n = 8: so sánh dài cung."></div>
+<p>Trong sách này, <b>Pratt</b> là dàn có thanh đứng ở mọi nút (kể cả hai đầu), thanh xiên chéo xuống phía giữa nhịp (chịu kéo khi tải trọng lực); <b>Warren</b> là dàn không có thanh đứng, thanh xiên nghiêng đối xứng nhau. Số khoang $n$ với Pratt là số khoang theo phương ngang; với Warren là số thanh xiên.</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Wizard Beam</div>
+<p>Dầm có <b>Distance</b> = 10 m, <b>Repeat</b> = 6. Tính tổng chiều dài, số nút, số phần tử và số bậc tự do (dầm phẳng X-Z).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng dài $10 \cdot 6 = 60$ m; $6$ phần tử; $7$ nút; $7 \cdot 3 = 21$ bậc tự do.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đếm nút, thanh của dàn Pratt</div>
+<p>Dàn Pratt $L = 24$ m, $H = 4$ m, $n = 6$ khoang. Đếm nút và thanh, kiểm tra điều kiện tĩnh định.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nút: đáy $n + 1 = 7$, đỉnh $n + 1 = 7$, tổng $14$ nút.</p><p>Thanh: cánh dưới $6$, cánh trên $6$, thanh đứng $7$, thanh xiên $6$; tổng $25$ thanh (công thức $4n + 1 = 25$).</p><p>Kiểm tra $m + 3 = 25 + 3 = 28$ và $2j = 2\cdot14 = 28$: bằng nhau nên dàn tĩnh định. Dàn Warren $n = 8$ có $9$ nút, $15$ thanh, $15 + 3 = 18$: tĩnh định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nội lực dàn Pratt bằng mặt cắt</div>
+<p>Dàn Pratt ở Ví dụ 2, gối khớp bên trái, gối di động bên phải, tải $P = 100$ kN ở 5 nút đáy trong. Tìm phản lực, lực nén lớn nhất ở cánh trên và lực kéo lớn nhất ở cánh dưới; đối chiếu bộ giải MK.fem.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phản lực: $R = 5\cdot100/2 = 250$ kN.</p><p>Cánh trên giữa nhịp: cắt qua khoang giữa, lấy mô men đối với nút đáy $x = 12$ m: $M = 250\cdot12 - 100\,(8 + 4) = 1800$ kN·m, lực $N = M/H = 1800/4 = 450$ kN (nén).</p><p>Cánh dưới khoang kề giữa: mô men đối với nút đỉnh $x = 8$ m: $250\cdot8 - 100\cdot4 = 1600$ kN·m, $N = 1600/4 = 400$ kN (kéo).</p><p>Thanh xiên đầu dàn: tại nút đỉnh trên gối, thanh đứng nén 250 kN, cân bằng đứng cho thanh xiên chéo 45° chịu kéo $250\sqrt2 = 353{,}55$ kN, nhỏ hơn lực ở cánh. MK.fem cho $R = 250$, nén lớn nhất $450$, kéo lớn nhất $400$ kN: trùng tính tay.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Vòm parabol 8 đoạn</div>
+<p>Vòm parabol nhịp $L = 40$ m, độ cao $H = 8$ m, chia 8 đoạn đều theo trục X: $z = \dfrac{4H}{L^2}x(L-x)$. Tính tọa độ các nút và chiều dài đường gấp khúc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$z = 0{,}02\,x\,(40 - x)$. Với $x = 0; 5; \ldots; 40$: $z = 0;\;3{,}5;\;6;\;7{,}5;\;8;\;7{,}5;\;6;\;3{,}5;\;0$ m.</p><p>Chiều dài đường gấp khúc (tổng 8 dây cung) $= 43{,}877$ m. Chiều dài thật của cung parabol lớn hơn đường gấp khúc một chút; muốn sát hơn cần chia nhiều đoạn hơn. Phương pháp chia theo X (như ví dụ) cho dây cung dài hơn ở chân vòm, nơi độ dốc lớn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Vòm cung tròn qua ba điểm</div>
+<p>Cùng nhịp $L = 40$ m, độ cao $H = 8$ m nhưng đường cong là cung tròn. Tính bán kính, góc ở tâm, chiều dài cung và chiều dài đường gấp khúc 8 đoạn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$R = \dfrac{L^2/4 + H^2}{2H} = \dfrac{400 + 64}{16} = 29$ m. Nửa góc ở tâm $\alpha = \arctan\dfrac{L/2}{R - H} = \arctan\dfrac{20}{21} = 43{,}6^\circ$, góc ở tâm $2\alpha = 87{,}21^\circ$.</p><p>Chiều dài cung $= R\cdot2\alpha = 44{,}139$ m; đường gấp khúc 8 đoạn (chia đều góc) $= 44{,}072$ m, nhỏ hơn cung 0{,}067 m. So với vòm parabol: $43{,}877$ m.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dàn Pratt 24 m, 6 khoang, P = 100 kN ở 5 nút đáy</div>
+<p><a href="../assets/mct/ch02_dan_pratt_24m.mct" download>⬇ Tải ch02_dan_pratt_24m.mct</a> (73 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, STEEL, Thep, 0, 0, , C, NO, 0.02, 2, 2.1000e+008, 0.3, 1.2000e-005, 78.5, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, V200, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.2, 0.2, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 4, 0, 0
+   3, 8, 0, 0
+   4, 12, 0, 0
+   5, 16, 0, 0
+   6, 20, 0, 0
+   7, 24, 0, 0
+   8, 0, 0, 4
+   9, 4, 0, 4
+   10, 8, 0, 4
+   11, 12, 0, 4
+   12, 16, 0, 4
+   13, 20, 0, 4
+   14, 24, 0, 4
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, TRUSS, 1, 1, 1, 2, 0, 0
+   2, TRUSS, 1, 1, 8, 9, 0, 0
+   3, TRUSS, 1, 1, 2, 3, 0, 0
+   4, TRUSS, 1, 1, 9, 10, 0, 0
+   5, TRUSS, 1, 1, 3, 4, 0, 0
+   6, TRUSS, 1, 1, 10, 11, 0, 0
+   7, TRUSS, 1, 1, 4, 5, 0, 0
+   8, TRUSS, 1, 1, 11, 12, 0, 0
+   9, TRUSS, 1, 1, 5, 6, 0, 0
+   10, TRUSS, 1, 1, 12, 13, 0, 0
+   11, TRUSS, 1, 1, 6, 7, 0, 0
+   12, TRUSS, 1, 1, 13, 14, 0, 0
+   13, TRUSS, 1, 1, 1, 8, 0, 0
+   14, TRUSS, 1, 1, 2, 9, 0, 0
+   15, TRUSS, 1, 1, 3, 10, 0, 0
+   16, TRUSS, 1, 1, 4, 11, 0, 0
+   17, TRUSS, 1, 1, 5, 12, 0, 0
+   18, TRUSS, 1, 1, 6, 13, 0, 0
+   19, TRUSS, 1, 1, 7, 14, 0, 0
+   20, TRUSS, 1, 1, 8, 2, 0, 0
+   21, TRUSS, 1, 1, 9, 3, 0, 0
+   22, TRUSS, 1, 1, 10, 4, 0, 0
+   23, TRUSS, 1, 1, 4, 12, 0, 0
+   24, TRUSS, 1, 1, 5, 13, 0, 0
+   25, TRUSS, 1, 1, 6, 14, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   7, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   P, D, Luc P tai cac nut day
+*USE-STLD, P
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   2, 0, 0, -100, 0, 0, 0, 
+   3, 0, 0, -100, 0, 0, 0, 
+   4, 0, 0, -100, 0, 0, 0, 
+   5, 0, 0, -100, 0, 0, 0, 
+   6, 0, 0, -100, 0, 0, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đối chiếu kết quả</div>
+<ol><li>Chạy tệp, phân tích (<kbd>F5</kbd>).</li><li>Mở bảng Truss Force: lực dọc lớn nhất của cánh trên khoảng −450 kN (nén), cánh dưới khoảng +400 kN (kéo).</li><li>Bảng Reaction: phản lực đứng mỗi gối 250 kN. Số nút 14, số phần tử 25.</li></ol>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Wizard chỉ tạo hình học (và gối nếu bật Auto Boundary Condition). Vật liệu, mặt cắt, tải trọng, điều kiện biên còn lại tự khai báo.</li><li>Điểm chèn và góc xoay quyết định dàn nằm trong mặt X-Z hay X-Y. Mặc định trục Z hướng lên: kiểm tra bằng cách xoay hình.</li><li>Kiểu dàn và quy ước số khoang khác nhau giữa các kiểu: sau khi Apply luôn đếm lại nút, thanh và kiểm tra m + 3 = 2j.</li><li>Đa giác không bao giờ trùng đường cong: vòm chia 8 đoạn làm cho dây cung ngắn hơn cung. Muốn nội lực vòm chính xác, chia nhiều đoạn (24 đến 40 đoạn).</li><li>Nếu chọn Auto Boundary Condition cần xem gối đã đặt ở đâu, nhất là khi Insert Point không ở gốc.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tính năng nào sinh sẵn nút và phần tử của dầm, dàn, vòm từ vài thông số?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Structure Wizard</label>
+<label><input type="radio" name="q1" value="b"> MCT Command Shell</label>
+<label><input type="radio" name="q1" value="c"> Divide Elements</label>
+<label><input type="radio" name="q1" value="d"> Bill of Material</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Model > Structure Wizard.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Số khoang (Number of Panels) của dàn là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Số ô giữa các nút theo chiều dài nhịp</label>
+<label><input type="radio" name="q2" value="b"> Số thanh đứng</label>
+<label><input type="radio" name="q2" value="c"> Số gối</label>
+<label><input type="radio" name="q2" value="d"> Số vật liệu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dàn chia nhịp thành n khoang.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dàn phẳng có j nút, m thanh, 3 phản lực gối. Điều kiện tĩnh định ổn định?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> m + 3 = 2j</label>
+<label><input type="radio" name="q3" value="b"> m = j</label>
+<label><input type="radio" name="q3" value="c"> m + 3 = 3j</label>
+<label><input type="radio" name="q3" value="d"> m = 2j + 3</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi nút có 2 phương trình cân bằng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="18" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dàn Pratt n = 8 khoang: tổng số nút (đáy + đỉnh, kể cả hai đầu)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2(n + 1) = 18$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="33" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dàn Pratt n = 8: tổng số thanh?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4n + 1 = 33$; kiểm tra $33 + 3 = 2\cdot18$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="250" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dàn Pratt L = 24 m, 6 khoang, tải P = 100 kN ở mỗi nút đáy trong (5 nút). Phản lực mỗi gối (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5\cdot100/2 = 250$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Vòm parabol nhịp 40 m, độ cao 8 m. Độ cao z tại $x = 10$ m (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$z = 0{,}02\cdot10\cdot30 = 6$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="29" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Vòm cung tròn nhịp 40 m, độ cao 8 m. Bán kính (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R = (400 + 64)/16 = 29$ m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Structure Wizard sinh nút, phần tử cho dầm, cột, khung, dàn, vòm, tấm và các cầu chuyên dụng; chỉ tạo hình học (và có thể cả gối).</li><li>Dàn phẳng tĩnh định: m + 3 = 2j; dùng để kiểm tra số thanh Wizard sinh ra.</li><li>Dàn Pratt n khoang: 2n + 2 nút, 4n + 1 thanh; Warren n thanh xiên: n + 1 nút, 2n − 1 thanh.</li><li>Vòm là đa giác nội tiếp đường cong: R = (L²/4 + H²)/(2H); chia nhiều đoạn để sát đường cong.</li><li>Luôn đếm và đối chiếu nội lực với tính tay (phương pháp mặt cắt).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

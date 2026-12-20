@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vật liệu thay đổi theo thời gian: co ngót, từ biến, cường độ · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch03_theo_thoi_gian.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Vật liệu và mặt cắt · Bài 2</div>
+<h1>Bài 2. Vật liệu thay đổi theo thời gian: co ngót, từ biến, cường độ <span class="en">(Time-dependent material: shrinkage, creep, strength)</span></h1>
+<p class="lead">Bê tông không đứng yên: nó đông cứng thêm, co lại và "chảy" dưới tải kéo dài. Vật liệu ở Bài 1 là ảnh chụp ở một thời điểm; bài này dạy MIDAS "quay phim" nó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt ba hiện tượng theo thời gian của bê tông: tăng cường độ, co ngót, từ biến.</li><li>Đọc đúng các thông số đầu vào: f_cm, độ ẩm RH, kích thước danh định h, loại xi măng, tuổi chịu tải.</li><li>Thực hiện ba bước trong MIDAS: định nghĩa hàm co ngót - từ biến, hàm cường độ, rồi liên kết (Link) vào vật liệu.</li><li>Ước lượng bằng công thức CEB-FIP độ co ngót và hệ số từ biến để kiểm tra kết quả phần mềm.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm hộp bê tông dài 33 m, sau khi đúc không chất thêm gì. Vài năm sau, nó vẫn ngắn đi khoảng <b>13,1 mm</b> chỉ vì mất nước (co ngót). Đó là chưa kể phần từ biến khi dầm chịu dự ứng lực. Với cầu BTCT DƯL, các hiệu ứng này lớn bằng cả hiệu ứng nhiệt (Ví dụ 4 Bài 1 chỉ có 8,25 mm). Phần mềm xét chúng thế nào?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ba hiện tượng theo thời gian</div>
+<ul><li><b>Phát triển cường độ</b> <span class="en">(strength development)</span>: bê tông chưa đủ 28 ngày có $f_c$ và $E$ nhỏ hơn, tăng dần theo tuổi.</li><li><b>Co ngót</b> <span class="en">(shrinkage)</span>: bê tông co thể tích khi mất nước, <b>không cần tải</b>, tạo biến dạng $\varepsilon_{cs}$ (âm).</li><li><b>Từ biến</b> <span class="en">(creep)</span>: biến dạng tăng dần dưới <b>tải không đổi</b>, đo bằng hệ số $\varphi$: biến dạng cuối = $(1+\varphi)$ lần biến dạng đàn hồi.</li></ul>
+</div>
+<p>Công thức chính của CEB-FIP (Model Code 1990), tuổi $t$ tính bằng ngày, $h$ là kích thước danh định tính bằng mm:</p>
+<table>
+<tr><th>Đại lượng</th><th>Công thức</th></tr>
+<tr><td>Phát triển cường độ</td><td>$f_c(t) = \beta_{cc}(t)\,f_{c,28}$, &nbsp; $\beta_{cc}(t) = \exp\left\{s\left[1 - \sqrt{28/t}\right]\right\}$, &nbsp; $s = 0{,}20$ (RS), $0{,}25$ (N, R), $0{,}38$ (SL)</td></tr>
+<tr><td>Mô đun đàn hồi</td><td>$E(t) = E_{28}\sqrt{\beta_{cc}(t)}$</td></tr>
+<tr><td>Co ngót</td><td>$\varepsilon_{cs}(t,t_s) = \varepsilon_{cs0}\,\beta_s(t-t_s)$, &nbsp; $\varepsilon_{cs0} = \left[160 + 10\beta_{sc}\left(9 - \tfrac{f_{cm}}{10}\right)\right]10^{-6}\cdot\beta_{RH}$, &nbsp; $\beta_{RH} = -1{,}55\left[1 - (RH/100)^3\right]$, &nbsp; $\beta_s = \sqrt{\dfrac{t-t_s}{0{,}035h^2 + (t-t_s)}}$</td></tr>
+<tr><td>Từ biến</td><td>$\varphi(t,t_0) = \varphi_0\,\beta_c(t-t_0)$, &nbsp; $\varphi_0 = \varphi_{RH}\,\beta(f_{cm})\,\beta(t_0)$, &nbsp; $\varphi_{RH} = 1 + \dfrac{1 - RH/100}{0{,}46\,(h/100)^{1/3}}$, &nbsp; $\beta(f_{cm}) = \dfrac{5{,}3}{\sqrt{f_{cm}/10}}$, &nbsp; $\beta(t_0) = \dfrac{1}{0{,}1 + t_0^{0{,}2}}$</td></tr>
+</table>
+<p>Với $\beta_{sc} = 8, 5, 4$ ứng với xi măng RS, N/R, SL; $\beta_c(t - t_0) = \left[\dfrac{t - t_0}{\beta_H + t - t_0}\right]^{0{,}3}$ với $\beta_H = 150[1 + (1{,}2\,RH/100)^{18}]\,h/100 + 250 \le 1500$. Tuổi chịu tải $t_0$ còn được hiệu chỉnh theo loại xi măng (phần mềm và widget đều làm việc này). Cường độ trong các công thức co ngót, từ biến là cường độ trung bình $f_{cm}$ (= $f_{ck} + 8$ MPa); sách dùng $f_{cm} = 38$ MPa cho bê tông C30.</p>
+<h3>Kích thước danh định</h3>
+<p>$h = 2A_c/u$, trong đó $A_c$ là diện tích mặt cắt bê tông và $u$ là chu vi tiếp xúc môi trường. Cấu kiện dày (h lớn) khô chậm, co ngót và từ biến phát triển chậm hơn. Dầm hộp có cả mặt trong và mặt ngoài tiếp xúc thì $u$ gồm cả hai.</p>
+
+<h3>Ba bước trong MIDAS</h3>
+<p>Muốn vật liệu có tính năng theo thời gian, cần định nghĩa các hàm đặc trưng rồi gán chúng cho vật liệu (theo hướng dẫn gốc). Vật liệu có cả thuộc tính cơ lý thông thường (Bài 1) lẫn thuộc tính biến đổi theo thời gian.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Gán tính năng theo thời gian cho vật liệu</div>
+<ol><li><b>Hàm co ngót - từ biến:</b> <code class="menu">Model ▸ Properties ▸ Time Dependent Material (Creep/Shrinkage)</code> → Add. Điền các ô ở bảng dưới.</li><li><b>Hàm phát triển cường độ:</b> <code class="menu">Model ▸ Properties ▸ Time Dependent Material (Comp. Strength)</code> → Add. Chọn tiêu chuẩn CEB-FIP, nhập cường độ 28 ngày và loại xi măng; bấm <b>Redraw Graph</b> để xem đường cong cường độ.</li><li><b>Gán vào vật liệu:</b> <code class="menu">Model ▸ Properties ▸ Time Dependent Material Link</code>. Ô <i>Time Dependent Material Type</i>: chọn hàm co ngót - từ biến (và hàm cường độ); ô <i>Select Material to Assign</i>: chọn vật liệu (ví dụ C30); bấm <b>Add/Modify</b>.</li><li>Chạy <b>phân tích giai đoạn thi công</b> có khai báo bước thời gian (Chương 9); hiệu ứng co ngót, từ biến chỉ xuất hiện khi mô hình có thời gian trôi qua giữa các giai đoạn.</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Time Dependent Material (Creep/Shrinkage), tiêu chuẩn CEB-FIP</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Name</td><td>C30_CS</td></tr>
+<tr><td>Code</td><td>CEB-FIP</td></tr>
+<tr><td>Compressive strength of concrete at the age of 28 days</td><td>38 MPa, nhập theo đơn vị của dự án (kN/m²: 38000)</td></tr>
+<tr><td>Relative humidity of ambient environment (40 - 99)</td><td>70</td></tr>
+<tr><td>Notational size of member</td><td>0.3 m (= 2Ac/u, nhập theo m)</td></tr>
+<tr><td>Type of cement</td><td>Normal or rapid hardening cement</td></tr>
+<tr><td>Age of concrete at the beginning of shrinkage</td><td>3 ngày</td></tr>
+</table>
+<p>Ba kiểu xi măng trong hộp thoại: <i>Rigid hardening high strength cement</i> (cường độ cao đông cứng nhanh, RS), <i>Normal or rapid hardening cement</i> (N, R), <i>Slow hardening cement</i> (đông cứng chậm, SL). Phiên bản MIDAS bạn dùng có thể hiểu cường độ 28 ngày là $f_{ck}$ hay $f_{cm}$; đối chiếu với chú giải trong hộp thoại và với hướng dẫn của phiên bản.</p>
+
+<h2>3. Khám phá: đường cong theo tuổi bê tông</h2>
+<div data-widget="ch03_theo_thoi_gian"  data-title="Cường độ, từ biến, co ngót theo tuổi (CEB-FIP)" data-try="đổi RH từ 70 xuống 50 rồi lên 90: từ biến φ và co ngót thay đổi thế nào? Đổi tuổi chịu tải t0 từ 7 lên 60 ngày. Đổi loại xi măng sang RS và so đường cong cường độ."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cường độ ở 7 ngày</div>
+<p>Bê tông C30 ($f_{cm} = 38$ MPa), xi măng thường ($s = 0{,}25$). Tính $\beta_{cc}(7)$ và cường độ ở tuổi 7 ngày.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\beta_{cc}(7) = \exp\{0{,}25[1 - \sqrt{28/7}]\} = \exp(-0{,}25) = 0{,}7788$.</p><p>$f(7) = 0{,}7788\cdot38 = 29{,}6$ MPa, gần 78% cường độ 28 ngày. Cắt ván khuôn hay căng cáp lúc này chỉ được khi đủ cường độ yêu cầu (Chương 9).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mô đun đàn hồi lúc 3 ngày</div>
+<p>Cũng bê tông trên, tính $E(3)/E_{28}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\beta_{cc}(3) = \exp\{0{,}25[1 - \sqrt{28/3}]\} = 0{,}5982$, $E(3)/E_{28} = \sqrt{0{,}5982} = 0{,}773$.</p><p>Ở 3 ngày, E mới đạt khoảng 77% giá trị 28 ngày nên đoạn dầm trẻ biến dạng nhiều hơn tính theo E cuối.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Co ngót của nhịp 33 m</div>
+<p>Dầm hộp C30, RH = 70%, $h = 300$ mm, xi măng thường, bắt đầu co ngót lúc $t_s = 3$ ngày. Tính biến dạng co ngót ở 20 000 ngày (gần như cuối đời) và độ ngắn lại nếu dầm dài 33 m, tự do co.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\beta_{sc} = 5$; $\varepsilon_s = [160 + 10\cdot5\,(9 - 3{,}8)]\cdot10^{-6} = 420\cdot10^{-6}$; $\beta_{RH} = -1{,}55\,[1 - 0{,}7^3] = -1{,}0184$; $\varepsilon_{cs0} = -428\cdot10^{-6}$.</p><p>$\beta_s(19997) = \sqrt{19997/(0{,}035\cdot300^2 + 19997)} = 0{,}9295$. Vậy $\varepsilon_{cs} = -398\cdot10^{-6}$.</p><p>Độ ngắn lại $= 13{,}1$ mm, lớn hơn giãn nở của nhiệt 25°C ở Bài 1 (8{,}25 mm). Với dầm được ngàm chặt, biến dạng này thành lực kéo.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tuổi chịu tải và độ ẩm ảnh hưởng thế nào đến từ biến</div>
+<p>Cùng bê tông ($h = 300$ mm, $f_{cm} = 38$ MPa, xi măng thường). Tính $\varphi$ ở 20 000 ngày khi (a) $t_0 = 7, 28, 60$ ngày với RH = 70%; (b) RH = 50% và 90% với $t_0 = 14$ ngày.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $t_0 = 7$: $\varphi = 2{,}48$; $t_0 = 28$: $1{,}91$; $t_0 = 60$: $1{,}65$. Chịu tải sớm thì từ biến lớn: lúc 7 ngày gấp 1{,}30 lần lúc 28 ngày.</p><p>(b) RH = 50%: $\varphi = 2{,}63$; RH = 90%: $\varphi = 1{,}71$. Khí hậu ẩm thì từ biến và co ngót đều nhỏ hơn. Cần chọn RH đại diện cho nơi xây cầu, không phải số mặc định.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Khai báo xong hàm mà <b>quên Link</b> vào vật liệu thì mô hình chạy bình thường nhưng không có co ngót, từ biến: không có thông báo lỗi.</li><li>Kích thước danh định $h$ nhập đúng theo đơn vị đang dùng (m nếu đơn vị là kN, m). Nhầm mm với m làm kết quả sai gấp bội.</li><li>Một vật liệu dùng cho các cấu kiện dày khác nhau (bản mặt, bụng, đáy hộp) thì nên khai báo các vật liệu "cùng mác, khác h" để mỗi bộ phận có đường cong riêng.</li><li>Các công thức trên là ước lượng; sai số 20 đến 30% là bình thường. Chọn tiêu chuẩn theo hồ sơ thiết kế, không tự trộn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào gán tính năng co ngót, từ biến đã định nghĩa vào một vật liệu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Time Dependent Material Link</label>
+<label><input type="radio" name="q1" value="b"> Time Dependent Material (Comp. Strength)</label>
+<label><input type="radio" name="q1" value="c"> Section Stiffness Scale Factor</label>
+<label><input type="radio" name="q1" value="d"> Tapered Section Group</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Link nối hàm đã định nghĩa với vật liệu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hiệu ứng co ngót, từ biến của MIDAS chủ yếu xuất hiện trong loại phân tích nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Phân tích giai đoạn thi công có bước thời gian</label>
+<label><input type="radio" name="q2" value="b"> Phân tích tĩnh tuyến tính một giai đoạn</label>
+<label><input type="radio" name="q2" value="c"> Phân tích hoạt tải di động</label>
+<label><input type="radio" name="q2" value="d"> Phân tích mặt cắt bằng SPC</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần có sự trôi qua của thời gian giữa các giai đoạn thi công.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.7788" data-tol="0.002">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Xi măng thường ($s = 0{,}25$). Tính $\beta_{cc}(7) = \exp\{s[1 - \sqrt{28/t}]\}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\exp(-0{,}25) = 0{,}7788$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="285.71" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt cắt đặc 0,4 × 1,0 m ($A_c = 0{,}4$ m², chu vi tiếp xúc $u = 2(0{,}4 + 1{,}0)$). Kích thước danh định $h = 2A_c/u$ bằng bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$h = 2\cdot0{,}4/2{,}8 = 0{,}2857$ m $= 285{,}7$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.7735" data-tol="0.005">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với $\beta_{cc}(3) = 0{,}5982$, tỉ số $E(3)/E_{28} = \sqrt{\beta_{cc}}$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sqrt{0{,}5982} = 0{,}773$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Khi độ ẩm tương đối RH của môi trường tăng (các thông số khác giữ nguyên), từ biến và co ngót thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Đều giảm</label>
+<label><input type="radio" name="q6" value="b"> Đều tăng</label>
+<label><input type="radio" name="q6" value="c"> Từ biến tăng, co ngót giảm</label>
+<label><input type="radio" name="q6" value="d"> Không đổi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Môi trường ẩm làm bê tông mất nước chậm: cả hai nhỏ đi.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="19.88" data-tol="0.3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Biến dạng co ngót cuối đời $\varepsilon_{cs} = -398\cdot10^{-6}$. Dầm dài 50 m tự do co sẽ ngắn đi bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}000398\cdot50 = 0{,}0199$ m $= 19{,}9$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.65" data-tol="0.03">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Với bê tông của các ví dụ (RH 70%, $h = 300$ mm, $f_{cm} = 38$), chịu tải từ tuổi 60 ngày, hệ số từ biến cuối đời $\varphi$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Theo công thức CEB-FIP: $\varphi(20\,000; 60) = 1{,}65$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bê tông thay đổi theo thời gian: tăng cường độ ($\beta_{cc}$), co ngót (không cần tải), từ biến (do tải dài hạn).</li><li>Thông số vào: $f_{cm}$, độ ẩm RH, kích thước danh định $h = 2A_c/u$, loại xi măng, tuổi bắt đầu co ngót, tuổi chịu tải.</li><li>MIDAS cần ba bước: hàm co ngót - từ biến, hàm cường độ, rồi Time Dependent Material Link; hiệu ứng chỉ có khi phân tích giai đoạn thi công.</li><li>Tính nhanh bằng CEB-FIP để kiểm tra: co ngót cuối đời cỡ 3 đến 5·10⁻⁴, từ biến cỡ 1,5 đến 3 tùy tuổi chịu tải, độ ẩm, h.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

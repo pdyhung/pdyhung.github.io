@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải trọng dự ứng lực: cáp và lực căng · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch05_dul.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Tải trọng tĩnh · Bài 5</div>
+<h1>Bài 5. Tải trọng dự ứng lực: cáp và lực căng <span class="en">(Prestress loads: tendons and jacking force)</span></h1>
+<p class="lead">Cáp dự ứng lực không phải là một lực đặt vào dầm, mà là một sợi thép căng nằm trong dầm. Có hai cách để MIDAS xử lý nó: quy cáp thành tải tương đương, hoặc khai báo cáp thật với thuộc tính và hình học. Bài này làm rõ từng cách và cho bạn công cụ tự kiểm tra.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Prestress Beam Loads, Pretension Loads và Tendon Prestress Loads.</li><li>Khai báo thuộc tính cáp (Tendon Property) và hình học cáp (Tendon Profile).</li><li>Tính lực căng từ ứng suất căng, và tải tương đương của cáp parabol.</li><li>Ước lượng mất mát do ma sát và biết cách cáp thật tính điều này.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm giản đơn 24 m nặng 32 kN/m, bạn căng một bó cáp 4000 kN, lệch tâm 0,6 m ở giữa nhịp. Mô men do cáp là bao nhiêu và có đủ cân bằng với bản thân dầm không? Nếu bạn tính được $4000\cdot0{,}6 = 2400$ kN·m so với $32\cdot24^2/8 = 2304$ kN·m, bạn đã hiểu nguyên lý của bài này: lực lệch tâm tạo mô men ngược chiều với tải.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Ba cách khai báo dự ứng lực</h3>
+<table>
+<tr><th>Lệnh</th><th>Dùng cho</th><th>Dữ liệu cần nhập</th></tr>
+<tr><td>Prestress Beam Loads (Load > Prestress Loads)</td><td>Dầm có lực căng và độ lệch tâm đã biết, cáp thẳng hoặc đơn giản</td><td>Tension (lực căng), Di, Dm, Dj: độ lệch tâm đầu i, giữa, đầu j</td></tr>
+<tr><td>Pretension Loads</td><td>Phần tử dàn, cáp, thanh chỉ chịu kéo hoặc nén (cáp văng, thanh căng)</td><td>Lực kéo ban đầu của phần tử</td></tr>
+<tr><td>Tendon Prestress Loads</td><td>Dầm bê tông DƯL có hình học cáp, tính ma sát, tụt neo</td><td>Tendon Property, Tendon Profile, rồi ứng suất/lực căng</td></tr>
+</table>
+<p>Với dầm BTCT dự ứng lực nhiều giai đoạn, cách thứ ba là chuẩn: MIDAS tự tính mất mát tức thời và quy cáp về tải tương đương theo từng điểm.</p>
+<h3>2.2. Tendon Property và Tendon Profile</h3>
+<p>Bước một: <code class="menu">Load ▸ Prestress Loads ▸ Tendon Property</code> khai báo vật liệu và đặc trưng cáp.</p>
+<table>
+<tr><th>Ô</th><th>Ý nghĩa</th></tr>
+<tr><td>Tendon Name, Tendon Type</td><td>Tên, kiểu: căng trước (pre-tension), căng sau (post-tension), cáp ngoài</td></tr>
+<tr><td>Material</td><td>Vật liệu cáp đã khai báo (Eps = 197 000 MPa trong bài tập nguồn)</td></tr>
+<tr><td>Total Tendon Area</td><td>Tổng diện tích: nhập theo đường kính và số tao</td></tr>
+<tr><td>Duct Diameter</td><td>Đường kính ống ghen</td></tr>
+<tr><td>Relaxation Coefficient</td><td>Hệ số xét chùng cốt thép</td></tr>
+<tr><td>Ultimate / Yield Strength</td><td>Cường độ bền kéo $f_{pu}$ và giới hạn chảy $f_{py}$</td></tr>
+<tr><td>Curvature Friction Factor, Wobble Friction Factor</td><td>Ma sát cong $mu$ và ma sát lắc (dài) $k$</td></tr>
+<tr><td>Anchorage Slip</td><td>Độ tụt neo</td></tr>
+<tr><td>Bond Type</td><td>Có dính bám (grouted) hoặc không dính bám</td></tr>
+</table>
+<p>Bước hai: <code class="menu">Load ▸ Prestress Loads ▸ Tendon Profile</code> khai báo hình học từng bó. Chuẩn bị bảng toạ độ cáp: hàng là các điểm theo $x$ dọc dầm, cột là $y$, $z$ của từng bó. Các ô chính: Tendon Name, Tendon Property, Assigned Elements (phần tử mà cáp đi qua), Input Type (2D hay 3D), Curve Type (<b>Spline</b> đường cong bậc cao; <b>Round</b> cung tròn tiếp tuyến với các đoạn thẳng), Straight Length of Tendon (đoạn thẳng ở hai đầu), Profile (bảng x, y, z; dấu <b>fix</b> chốt tiếp tuyến), Profile Insertion Point (điểm chèn cáp), x Axis Direction.</p>
+<p>Bước ba: <code class="menu">Load ▸ Prestress Loads ▸ Tendon Prestress Loads</code> nhập lực căng cho từng bó, chọn đầu căng (một đầu hoặc hai đầu) và trường hợp tải PS. MIDAS khi đó tính mất mát do ma sát, tụt neo (với cáp căng sau) rồi quy sang tải tương đương. Mất mát theo thời gian (co ngót, từ biến, chùng) chỉ tính khi có phân tích giai đoạn thi công và phụ thuộc thời gian (Chương 9).</p>
+<h3>2.3. Lực căng và tải tương đương</h3>
+<p>Ứng suất căng thường lấy $f_{pj} \le 0{,}75 f_{pu}$ (tiêu chuẩn cầu theo AASHTO; kiểm tra bản tiêu chuẩn đang dùng). Lực căng một bó $P_j = f_{pj}\,A_{ps}$.</p>
+<p>Cáp parabol đối xứng, lệch tâm $e_m$ giữa nhịp và $e_\text{đ}$ ở hai đầu, độ cao cong $f = e_m - e_\text{đ}$ (lệch tâm đo từ trọng tâm xuống). Tác dụng của cáp lên bê tông tương đương với ba thành phần:</p>
+<ul><li>tải đều hướng lên $w = \dfrac{8Pf}{L^2}$;</li><li>lực nén dọc trục $P$ (thực tế $P\cos\theta$, lấy gần đúng $P$);</li><li>mô men đầu dầm $M = P\,e_\text{đ}$ (cáp ở dưới trọng tâm thì tạo mô men làm căng thớ trên).</li></ul>
+<p>Với dầm giản đơn, mô men tổng giữa nhịp do cáp là $M_p = -P e_m$ (dấu âm: căng thớ trên). Ứng suất giữa nhịp ($+$ kéo, $-$ nén; $W = bh^2/6$ cho mặt cắt chữ nhật):</p>
+$$\sigma_{\text{trên}} = -\frac{P}{A} - \frac{M}{W}, \qquad \sigma_{\text{dưới}} = -\frac{P}{A} + \frac{M}{W}, \qquad M = M_p + M_g.$$
+<h3>2.4. Mất mát do ma sát</h3>
+<p>Lực trong cáp căng từ một đầu giảm theo khoảng cách: $P(x) = P_j\,e^{-(\mu\theta + kx)}$, trong đó $\theta$ là tổng góc đổi hướng của cáp từ đầu căng đến mặt cắt đang xét (rad), $x$ là chiều dài cáp, $\mu$ là ma sát cong, $k$ là ma sát lắc (1/m). Với cáp parabol đối xứng, độ dốc đầu là $4f/L$, tổng góc đổi hướng giữa hai đầu $\theta = 8f/L$.</p>
+
+<h2>3. Khám phá: cáp parabol</h2>
+<div data-widget="ch05_dul"  data-title="Cáp parabol trong dầm giản đơn" data-try="đặt e_m = 0,6 và e_đ = 0: M giữa nhịp do cáp là bao nhiêu? Tăng P hay e_m đến khi σ thớ trên (cáp + bản thân) hết kéo. Đổi μ hoặc k và xem mất mát ma sát."></div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm giản đơn 24 m với cáp quy thành tải tương đương (w = 33,33 kN/m hướng lên, lực nén 4000 kN)</div>
+<p><a href="../assets/mct/ch05_dul_tuong_duong.mct" download>⬇ Tải ch05_dul_tuong_duong.mct</a> (64 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C40, 0, 0, , C, NO, 0.05, 2, 3.3000e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R80x160, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1.6, 0.8, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 2, 0, 0
+   3, 4, 0, 0
+   4, 6, 0, 0
+   5, 8, 0, 0
+   6, 10, 0, 0
+   7, 12, 0, 0
+   8, 14, 0, 0
+   9, 16, 0, 0
+   10, 18, 0, 0
+   11, 20, 0, 0
+   12, 22, 0, 0
+   13, 24, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 1, 1, 11, 12, 0, 0
+   12, BEAM, 1, 1, 12, 13, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   13, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   BT, D, Trong luong ban than
+   DUL, D, Tai tuong duong cua cap P=4000 kN
+*USE-STLD, BT
+*SELFWEIGHT
+; X, Y, Z, GROUP
+   0, 0, -1, 
+*USE-STLD, DUL
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   1, 4000, 0, 0, 0, 0, 0, 
+   13, -4000, 0, 0, 0, 0, 0, 
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to12, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, 33.333333, 1, 33.333333, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<p>Tệp MCT dùng cách quy đổi tay (tải đều hướng lên $w$ và lực dọc) vì lệnh cáp thật không có trong MCT mẫu của sách; cáp thật khai báo bằng giao diện (Ví dụ 4, 5).</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lực căng một bó</div>
+<p>Bó cáp 7 tao 15,2 mm (mỗi tao 140 mm², fpu = 1860 MPa), căng đến 0,75fpu. Tính lực căng một bó và tổng lực của 7 bó trong một dầm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_{ps} = 7\cdot140 = 980$ mm². $f_{pj} = 0{,}75\cdot1860 = 1395$ MPa. $P_j = 1395\cdot980/1000 = 1367{,}1$ kN. Bảy bó: $7\cdot1367{,}1 = 9569{,}7$ kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tải tương đương và ứng suất giữa nhịp</div>
+<p>Dầm giản đơn 24 m, mặt cắt chữ nhật 0,8 × 1,6 m, γ = 25 kN/m³; cáp parabol P = 4000 kN, e_đ = 0, e_m = 0,6 m. Tính tải tương đương, mô men do cáp, do bản thân, và ứng suất thớ trên, dưới giữa nhịp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$w = 8\cdot4000\cdot0{,}6/24^2 = 33{,}33$ kN/m hướng lên. $M_p = -Pe_m = -2400$ kN·m. Bản thân: $g = 25\cdot1{,}28 = 32{,}00000000000001$ kN/m, $M_g = 32\cdot24^2/8 = 2304{,}000000000001$ kN·m. $M = -2400 + 2304{,}000000000001 = -95{,}99999999999909$ kN·m.</p>
+<p>$A = 1{,}28$ m², $W = 0{,}8\cdot1{,}6^2/6 = 0{,}341$ m³. $P/A = 3125$ kPa. Chỉ cáp: $\sigma_{\text{trên}} = 3{,}9$ MPa (kéo), $\sigma_{\text{dưới}} = -10{,}2$ MPa. Cả cáp và bản thân: $\sigma_{\text{trên}} = -2{,}84$ MPa, $\sigma_{\text{dưới}} = -3{,}41$ MPa: cả hai thớ đều nén, mặt cắt không nứt.</p>
+<p>Lưu ý: khi chỉ có cáp (giai đoạn căng, bản thân chưa có tác dụng nếu dầm nằm trên bệ) thớ trên chịu kéo lớn; đó là lý do kiểm tra ứng suất giai đoạn chế tạo.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mất mát do ma sát</div>
+<p>Cáp trong Ví dụ 2 (parabol, e_m = 0,6 m, nhịp 24 m) căng từ một đầu, μ = 0,2, k = 0,00066 /m. Tính tổng góc đổi hướng và phần trăm mất mát đến đầu xa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\theta = 8f/L = 8\cdot0{,}6/24 = 0{,}2$ rad. Chỉ số mũ: $\mu\theta + kL = 0{,}2\cdot0{,}2 + 0{,}00066\cdot24 = 0{,}056$. Mất mát: $1 - e^{-0{,}056} = 5{,}4\%$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tendon Profile cho cáp parabol 32,4 m</div>
+<p>Nhịp tính toán 32,4 m, cáp ở độ cao 1,20 m trên đáy dầm tại hai đầu và 0,20 m giữa nhịp. Lập bảng toạ độ (x, z) và tính mất mát ma sát (μ = 0,2; k = 0,00066).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f = 1{,}00$ m. Toạ độ $z(x) = 1{,}20 - 4f\,t(1-t)$, $t = x/L$:</p>
+<table>
+<tr><th>x (m)</th><th>0</th><th>4,05</th><th>8,10</th><th>12,15</th><th>16,20</th></tr>
+<tr><td>z (m)</td><td>1,20</td><td>0,76</td><td>0,45</td><td>0,26</td><td>0,20</td></tr>
+</table>
+<p>Độ dốc đầu $4f/L = 0{,}123$; $\theta = 8f/L = 0{,}247$ rad. Mất mát đến đầu xa $= 1 - e^{-(0{,}2\cdot0{,}247 + 0{,}00066\cdot32{,}4)} = 6{,}8\%$ nếu căng một đầu; căng hai đầu giảm mất mát tại giữa nhịp còn khoảng một nửa theo mũ.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li>Lệnh <code class="menu">Load ▸ Prestress Loads ▸ Tendon Property</code>: Name = <code>Cap 7T15.2</code>, Type = Post-Tension, nhập diện tích 980 mm², fpu = 1860, μ, k, tụt neo.</li><li><code class="menu">Load ▸ Prestress Loads ▸ Tendon Profile</code>: Add, chọn các phần tử của dầm, Input Type = 2D, Curve Type = Round hoặc Spline.</li><li>Bảng Profile: dán các cặp (x, z) ở trên; y = 0.</li><li><code class="menu">Load ▸ Prestress Loads ▸ Tendon Prestress Loads</code>: Load Case = DUL (kiểu PS), chọn bó, nhập lực căng 1367 kN (hoặc 0,75fpu), chọn căng hai đầu.</li><li>Chạy, xem biểu đồ mô men do DUL: phải gần $-Pe_m$ tại giữa nhịp.</li></ol>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Tụt neo, ước lượng</div>
+<p>Tụt neo 6 mm, Eps = 197 000 MPa, As = 980 mm², cáp thẳng dài 32,4 m. Nếu độ tụt neo ảnh hưởng đều suốt chiều dài thì mất lực bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\Delta P = \dfrac{\Delta}{L}E_{ps}A_{ps} = \dfrac{0{,}006}{32{,}4}\cdot1{,}97\cdot10^8\cdot980\cdot10^{-6} = 35{,}8$ kN, khoảng $2{,}6\%$ của 1367 kN. Thực tế ảnh hưởng chỉ ở đoạn gần neo (chiều dài ảnh hưởng) với mức mất lớn hơn tại đầu neo; MIDAS tự tính từ ma sát và trị số tụt neo.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Khai báo cáp đúng thứ tự: Property, Profile, rồi Prestress Loads. Thiếu bước nào thì bước sau không chọn được.</li><li>Đừng đếm lực cáp hai lần: nếu đã dùng Tendon Prestress Loads thì không thêm Prestress Beam Loads cho cùng bó.</li><li>Tải tương đương ở dầm siêu tĩnh gồm hiệu ứng thứ cấp: ngoài $-Pe$ còn mô men do phản lực gối thừa. MIDAS tính đủ; tính tay chỉ cho kết quả sơ bộ.</li><li>Đơn vị diện tích cáp: nhập đúng m² (hoặc mm² theo ô) và đúng đơn vị lực/ứng suất.</li><li>Giá trị hệ số ma sát, tụt neo lấy theo công nghệ căng và tiêu chuẩn đang áp dụng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào dành cho cáp và thanh chỉ chịu kéo, chỉ cần lực kéo ban đầu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Pretension Loads</label>
+<label><input type="radio" name="q1" value="b"> Prestress Beam Loads</label>
+<label><input type="radio" name="q1" value="c"> Tendon Property</label>
+<label><input type="radio" name="q1" value="d"> Self Weight</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Pretension Loads cho phần tử dàn, cáp, thanh chỉ chịu kéo hoặc nén.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thứ tự khai báo cáp DƯL trong MIDAS?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tendon Property, Tendon Profile, Tendon Prestress Loads</label>
+<label><input type="radio" name="q2" value="b"> Tendon Prestress Loads, Tendon Profile, Tendon Property</label>
+<label><input type="radio" name="q2" value="c"> Tendon Profile, Tendon Prestress Loads, Tendon Property</label>
+<label><input type="radio" name="q2" value="d"> Chỉ cần Tendon Prestress Loads</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Property tạo vật liệu cáp, Profile tạo hình học, cuối cùng mới nhập lực căng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cáp đặt dưới trọng tâm giữa nhịp (lệch tâm dương) tạo mô men thế nào ở dầm giản đơn?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Mô men âm, căng thớ trên</label>
+<label><input type="radio" name="q3" value="b"> Mô men dương, căng thớ dưới</label>
+<label><input type="radio" name="q3" value="c"> Không tạo mô men</label>
+<label><input type="radio" name="q3" value="d"> Chỉ tạo lực cắt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$M_p = -Pe$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1367.1" data-tol="0.2">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Bó 7 tao 15,2 mm (140 mm²/tao), fpu = 1860 MPa, căng 0,75fpu. Lực căng một bó (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$980\cdot1395/1000 = 1367{,}1$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.05">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 20 m, P = 3000 kN, cáp parabol, e_đ = 0, e_m = 0,5 m. Tải tương đương hướng lên (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$w = 8\cdot3000\cdot0{,}5/20^2 = 30$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1500" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cũng cáp đó, độ lớn mô men do cáp giữa nhịp (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$Pe_m = 3000\cdot0{,}5 = 1500$ kN·m; kiểm tra bằng tải tương đương: $wL^2/8 = 30\cdot400/8 = 1500$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.74" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>μ = 0,2; k = 0,00066 /m; θ = 0,25 rad; chiều dài 30 m. Mất mát ma sát đến đầu xa (%)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mũ $= 0{,}2\cdot0{,}25 + 0{,}00066\cdot30 = 0{,}0698$; $1 - e^{-0{,}0698} = 6{,}74\%$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Mất mát nào chỉ được MIDAS tính khi có phân tích giai đoạn thi công, phụ thuộc thời gian?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Co ngót và từ biến của bê tông</label>
+<label><input type="radio" name="q8" value="b"> Ma sát cong</label>
+<label><input type="radio" name="q8" value="c"> Ma sát lắc</label>
+<label><input type="radio" name="q8" value="d"> Tụt neo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mất mát theo thời gian cần Construction Stage và thuộc tính phụ thuộc thời gian (Chương 9).</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ba lệnh dự ứng lực: Prestress Beam Loads (lực và lệch tâm), Pretension Loads (cáp, dàn), Tendon Prestress Loads (cáp thật có hình học).</li><li>Cáp thật: Tendon Property, Tendon Profile, Tendon Prestress Loads; lực căng $P = f_{pj}A_{ps}$ với $f_{pj} \le 0{,}75 f_{pu}$.</li><li>Cáp parabol tương đương tải đều lên $w = 8Pf/L^2$, lực nén $P$ và mô men đầu $Pe_\text{đ}$; M giữa nhịp dầm giản đơn $= -Pe_m$.</li><li>Mất mát ma sát: $P(x) = P_je^{-(\mu\theta + kx)}$; tổng góc cáp parabol $\theta = 8f/L$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

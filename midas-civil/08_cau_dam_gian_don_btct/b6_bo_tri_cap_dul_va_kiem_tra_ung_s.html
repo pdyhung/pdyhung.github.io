@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bố trí cáp DƯL và kiểm tra ứng suất · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch08_cap_dul.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Cầu dầm giản đơn BTCT · Bài 6</div>
+<h1>Bài 6. Bố trí cáp DƯL và kiểm tra ứng suất <span class="en">(Tendon layout and stress check)</span></h1>
+<p class="lead">Dầm giản đơn BTCT của Bài tập 8 là dầm bê tông dự ứng lực: mỗi dầm có 7 bó cáp 7 tao 15,2 mm. Bài này đi từ bảng tọa độ cáp đến lực kéo, độ lệch tâm, rồi kiểm tra ứng suất thớ trên, thớ dưới ở hai giai đoạn: truyền lực và khai thác.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc bảng tọa độ 7 bó cáp, nội suy cao độ trọng tâm cáp và độ lệch tâm $e$ tại mặt cắt bất kỳ.</li><li>Tính lực kéo $P_j$ từ $f_{pj} = 0{,}7 f_{pu}$ và lực còn lại sau mất mát.</li><li>Kiểm tra ứng suất thớ trên, thớ dưới của dầm ở giai đoạn truyền lực và giai đoạn khai thác.</li><li>Biết khai báo cáp trong MIDAS (Tendon Property, Tendon Profile, Tendon Prestress Loads) và dựng mô hình tải tương đương bằng tệp MCT.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm T giản đơn nhịp 32{,}4 m ở Bài 2 có $M_{DC} = 3480$ kN·m ở giữa nhịp. Bê tông chịu kéo kém; nếu chỉ dựa vào cốt thép thường, dầm sẽ nứt rất sớm. Cáp dự ứng lực nén trước vào thớ dưới: nén bao nhiêu thì đủ, mà không làm thớ trên bị kéo quá lớn lúc vừa căng cáp, khi dầm chưa mang tải? Hai yêu cầu ngược chiều ấy là nội dung của việc kiểm tra ứng suất.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Mỗi dầm có 7 bó, mỗi bó 7 tao (<b>tao cáp</b> <span class="en">(strand)</span>) đường kính 15,2 mm, diện tích một tao 140 mm². Cáp có độ tự chùng thấp, $f_{pu} = 1860$ MPa. Nguồn lấy ứng suất kéo $f_{pj} = (0{,}6 \div 0{,}7) f_{pu}$ và chọn $0{,}7 f_{pu} = 1302$ MPa.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Lực kéo và lực còn lại</div>
+<p>Lực kéo một bó: $P_1 = n_s A_{ps} f_{pj} = 7\cdot140\cdot10^{-6}\cdot1302\cdot10^3 = 1275{,}96$ kN. Với $n_b$ bó: $P_j = n_b P_1$. Sau mất mát tức thời $\Delta_i$ (ma sát, tụt neo, co ngắn đàn hồi) còn $P_i = P_j(1 - \Delta_i)$; sau mất mát toàn phần $\Delta_t$ (thêm từ biến, co ngót, chùng cáp) còn $P_e = P_j(1 - \Delta_t)$. Sách đặt $\Delta_i = 10\%$ và $\Delta_t = 20\%$ (số liệu do sách đặt, để minh họa).</p>
+</div>
+<p>Hình dạng cáp là các đoạn thẳng nối tiếp bằng cung tròn, nên nguồn cho dưới dạng <b>bảng tọa độ</b>: hoành độ $x$ dọc dầm (từ đầu dầm, chỉ nửa dầm vì dầm đối xứng) và cao độ $z$ so với đáy dầm. Ví dụ ba bó:</p>
+<table>
+<tr><th>x (mm)</th><th>0</th><th>3 000</th><th>8 400</th><th>16 500</th></tr>
+<tr><td>Bó 1, z (mm)</td><td>1 500</td><td>1 272</td><td>862</td><td>360</td></tr>
+<tr><td>Bó 4, z (mm)</td><td>720</td><td>560</td><td>272</td><td>240</td></tr>
+<tr><td>Bó 7, z (mm)</td><td>200</td><td>120</td><td>120</td><td>120</td></tr>
+</table>
+<p>Trọng tâm bó cáp tại mặt cắt $x$ là trung bình các $z$ của các bó đang xét: $z_c = \dfrac{1}{n_b}\sum z_k$. Độ lệch tâm so với trục trung hòa của mặt cắt (cách đáy $y_b = 1{,}039$ m, xem Bài 2) là $e = y_b - z_c$. Giữa hai điểm của bảng, cáp coi như nội suy tuyến tính (đủ để kiểm tra; MIDAS dùng đường cong thật).</p>
+<div class="box dinh-ly">
+<div class="box-title">Ứng suất thớ do lực nén lệch tâm và mô men</div>
+<p>Quy ước nén âm, kéo dương; mô men $M$ làm căng thớ dưới là dương:
+$$\sigma_{d} = -\frac{P}{A} - \frac{P\,e}{Z_b} + \frac{M}{Z_b},\qquad \sigma_{t} = -\frac{P}{A} + \frac{P\,e}{Z_t} - \frac{M}{Z_t}.$$
+Với mặt cắt của sách $A = 1{,}02$ m², $Z_b = 0{,}3314$ m³, $Z_t = 0{,}5628$ m³. Kết quả theo kN/m² chia $10^3$ để ra MPa.</p>
+</div>
+<p>Kiểm tra hai giai đoạn, mỗi giai đoạn có lực và mô men riêng:</p>
+<table>
+<tr><th>Giai đoạn</th><th>Lực</th><th>Mô men</th><th>Nén cho phép</th><th>Kéo cho phép</th></tr>
+<tr><td>Truyền lực (chế tạo)</td><td>$P_i$</td><td>chỉ $M_{DC}$ (dầm một mình)</td><td>$-0{,}6 f'_{ci} = -19{,}2$ MPa</td><td>$0{,}25\sqrt{f'_{ci}} = 1{,}41$ MPa</td></tr>
+<tr><td>Khai thác</td><td>$P_e$</td><td>DC + DW + HL93K + người đi bộ</td><td>$-0{,}6 f'_c = -24$ MPa</td><td>$0{,}5\sqrt{f'_c} = 3{,}16$ MPa</td></tr>
+</table>
+<p class="muted">Số liệu vật liệu: $f'_c = 40$ MPa, $f'_{ci} = 32$ MPa (số liệu do sách đặt). Các giới hạn trên là giới hạn thường dùng cho dầm kéo sau; làm đồ án phải lấy đúng giới hạn của tiêu chuẩn đang áp dụng. Giai đoạn khai thác ở đây dùng tổ hợp sử dụng $TH_3$ của nguồn: $DC + DW + HL93K + \text{người} + DUL$, hoạt tải đã nhân $g$ và xung kích như Bài 5.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo và kiểm tra cáp DƯL</div>
+<ol><li>Khai báo vật liệu cáp: <code class="menu">Model &amp;gt; Properties &amp;gt; Material</code> → loại thép DƯL (Tendon) theo tiêu chuẩn có sẵn, hoặc nhập tay $f_{pu} = 1860$ MPa.</li><li>Khai báo loại cáp: <code class="menu">Load &amp;gt; Prestress Loads &amp;gt; Tendon Property</code> → Add: chọn Tendon Type (Internal – kéo sau), Material, Total Tendon Area (diện tích cả bó = 7 × 140 = 980 mm²), đường kính ống gen, hệ số ma sát và tụt neo.</li><li>Khai báo đường cáp: <code class="menu">Load &amp;gt; Prestress Loads &amp;gt; Tendon Profile</code> → Add: đặt tên (Bo 1…), chọn Tendon Property, chọn phần tử chứa cáp, nhập các điểm tọa độ lấy từ bảng; đoạn thẳng hay cung tròn chọn theo từng đoạn.</li><li>Gán lực căng: <code class="menu">Load &amp;gt; Prestress Loads &amp;gt; Tendon Prestress Loads</code> → chọn tên cáp, chọn nhập Stress, giá trị $1302$ MPa (đúng $0{,}7 f_{pu}$), kéo một đầu hay hai đầu, trường hợp tải DUL.</li><li>Phân tích rồi xem: <code class="menu">Results &amp;gt; Stresses &amp;gt; Beam Stresses</code>, chọn tổ hợp TH3 hoặc TH4 (có DUL), thành phần Combined để đọc thớ trên và thớ dưới.</li></ol>
+</div>
+<p class="muted">Tên lệnh và nhóm menu của cáp có thể khác giữa các phiên bản MIDAS/Civil; Chương 9 giảng riêng về khai báo cáp và mất mát ứng suất. Hộp thoại chi tiết (ma sát, tụt neo, giai đoạn kéo) xem ở đó.</p>
+<h3>Tải tương đương của cáp</h3>
+<p>Cáp cong tác dụng lên bê tông một tải hướng lên: với cáp dạng parabol có độ võng $f$ so với hai đầu, tải tương đương là $w = \dfrac{8 P f}{L^2}$ hướng lên, cộng lực nén dọc $P$ và mô men $P e_{\text{đầu}}$ ở hai đầu. Trong sách, giữa nhịp $e = 0{,}833$ m, đầu dầm $e = 0{,}281$ m, nên $f = 0{,}551$ m và $w = 8\cdot7145{,}4\cdot0{,}551/32{,}4^2 = 30{,}03$ kN/m. Tệp MCT dưới đây chạy $DC$, $DW$ và tải tương đương này như trường hợp <b>DULTD</b>: mô men giữa nhịp do nó bằng $-P_e f = -3940{,}2$ kN·m (bộ giải của sách xác nhận). Đây chỉ là mô hình gần đúng, không thay cho khai báo Tendon Profile, vì MCT của sách không viết lệnh cáp.</p>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm T phẳng 8 phần tử, DC, DW và tải DUL tương đương (Bài tập 8)</div>
+<p><a href="../assets/mct/ch08_dam_t_dul_tuong_duong.mct" download>⬇ Tải ch08_dam_t_dul_tuong_duong.mct</a> (57 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C40, 0, 0, , C, NO, 0.05, 2, 3.9944e+007, 0.3, 1.1700e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, DamT, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1.65, 0.919, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1.2, 0, 0
+   3, 2.7, 0, 0
+   4, 8.1, 0, 0
+   5, 16.2, 0, 0
+   6, 24.3, 0, 0
+   7, 29.7, 0, 0
+   8, 31.2, 0, 0
+   9, 32.4, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   9, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   DC, D, Tinh tai giai doan I
+   DW, D, Tinh tai giai doan II
+   DULTD, D, Tai tuong duong cua cap DUL
+*USE-STLD, DC
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to8, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -26.52, 1, -26.52, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, DW
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to8, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -6.45, 1, -6.45, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, DULTD
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to8, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, 30.03, 1, 30.03, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>3. Khám phá: cáp, lực kéo và ứng suất</h2>
+<div data-widget="ch08_cap_dul"  data-title="Bảng cáp 7 bó và kiểm tra ứng suất thớ" data-try="để nguyên 7 bó, x = 16,5 m (giữa nhịp): đối chiếu thớ dưới và thớ trên với Ví dụ 3 và 4. Giảm số bó xuống 3: thớ dưới khai thác kéo bao nhiêu MPa so với giới hạn? Đưa x về 0: tại đầu dầm mô men bằng 0, thớ nào gần giới hạn kéo nhất? Tăng mất mát toàn phần lên 35%: thớ dưới thế nào?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lực kéo và lực còn lại</div>
+<p>Bảy bó, mỗi bó 7 tao 140 mm², kéo đến $0{,}7 f_{pu}$ với $f_{pu} = 1860$ MPa. Mất mát tức thời 10%, toàn phần 20%. Tính $P_1$, $P_j$, $P_i$, $P_e$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f_{pj} = 0{,}7\cdot1860 = 1302$ MPa. Diện tích một bó $7\cdot140 = 980$ mm². $P_1 = 980\cdot10^{-6}\cdot1302\cdot10^3 = 1275{,}96$ kN. $P_j = 7\cdot1275{,}96 = 8931{,}72$ kN. $P_i = 0{,}9 P_j = 8038{,}55$ kN; $P_e = 0{,}8 P_j = 7145{,}38$ kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Độ lệch tâm giữa nhịp và ở đầu dầm</div>
+<p>Dùng bảng tọa độ cáp, tính $z_c$ và $e$ của 7 bó tại giữa nhịp ($x = 16500$ mm) và tại đầu dầm ($x = 0$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giữa nhịp, các bó có $z = 360; 240; 240; 240; 120; 120; 120$ mm: $z_c = 205{,}7$ mm $= 0{,}2057$ m. $e = 1{,}0385 - 0{,}2057 = 0{,}8328$ m.</p>
+<p>Đầu dầm ($x = 0$): $z = 1500; 1240; 980; 720; 460; 200; 200$ mm, $z_c = 757{,}1$ mm, $e = 0{,}2814$ m. Cáp dốc lên đầu dầm để $e$ nhỏ, tránh thớ trên bị kéo khi chưa có mô men tĩnh tải đối trọng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Giai đoạn truyền lực, mặt cắt giữa nhịp</div>
+<p>Tại giữa nhịp lúc căng cáp: $P_i = 8038,55$ kN, $e = 0,8328$ m, mô men chỉ do $DC$: $M_{DC} = 3480$ kN·m. Tính ứng suất thớ dưới và thớ trên, so với giới hạn $-19{,}2$ và $+1{,}41$ MPa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma_d = -\dfrac{8038{,}55}{1{,}02} - \dfrac{8038{,}55\cdot0{,}8328}{0{,}3314} + \dfrac{3480}{0{,}3314}$ (kN/m²) $= -17{,}58$ MPa: nén, trong $[-19{,}2;\ 1{,}41]$, đạt.</p>
+<p>$\sigma_t = -\dfrac{P_i}{A} + \dfrac{P_i e}{Z_t} - \dfrac{M_{DC}}{Z_t} = -2{,}17$ MPa: nén nhẹ, đạt. Cáp có $e$ lớn nhưng $M_{DC}$ bù phần lớn mô men ngược của cáp nên thớ trên không bị kéo.</p>
+<p>Ở đầu dầm ($M = 0$, $e = 0{,}281$ m): $\sigma_d = -14{,}71$, $\sigma_t = -3{,}86$ MPa, đạt: nhờ $e$ nhỏ nên thớ trên không bị kéo.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Giai đoạn khai thác, giữa nhịp</div>
+<p>Sau mất mát $P_e = 7145,38$ kN. Mô men khai thác giữa nhịp (DC + DW + HL93K + người đi bộ, đã nhân $g$ và xung kích) là $M_t = 8001,8$ kN·m. Kiểm tra thớ dưới, thớ trên với giới hạn $-24$ và $+3{,}16$ MPa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_t = 3480 + 846{,}4 + 3145{,}3 + 530{,}3 = 8001{,}8$ kN·m (các số của Bài 5, không nhân hệ số tải vì đây là trạng thái sử dụng).</p>
+<p>$\sigma_d = -P_e/A - P_e e/Z_b + M_t/Z_b = -0{,}82$ MPa: nén rất nhỏ, không kéo, trong $[-24;\ 3{,}16]$. $\sigma_t = -10{,}65$ MPa nén, trong giới hạn $-24$ MPa, đạt. Dầm đạt cả hai giai đoạn với 7 bó; thớ dưới gần như không còn nén nên số cáp đã dùng ở mức vừa đủ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Cần tối thiểu mấy bó?</div>
+<p>Giữ 7 tao mỗi bó, lấy lần lượt các bó từ bó 1. Với $n_b = 3, 4, 5, 6, 7$, kiểm tra ứng suất khai thác giữa nhịp. Cần ít nhất mấy bó?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thớ dưới khai thác $\sigma_d$ (MPa): $n_b = 3$: 14,13; $n_b = 4$: 10,67; $n_b = 5$: 6,84; $n_b = 6$: 3,01; $n_b = 7$: -0,82. Giới hạn kéo là $+3{,}16$ MPa nên $n_b = 3, 4, 5$ không đạt (thớ dưới kéo quá giới hạn). Với $n_b = 6$, thớ dưới còn $+3{,}01$ MPa, sát giới hạn nhưng đạt, và các thớ còn lại cũng đạt cả hai giai đoạn. Lưu ý bó 1 đặt cao nên các bó thêm vào sau nằm thấp hơn: độ lệch tâm tăng dần theo $n_b$. Sức kháng uốn cực hạn và cốt thép thường thuộc kiểm toán cường độ, không nằm trong bài này.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hai giai đoạn dùng hai lực khác nhau: $P_i$ lúc truyền lực, $P_e$ lúc khai thác. Nhầm hai lực này là lỗi phổ biến.</li><li>Quy ước dấu: nén âm. MIDAS có thể vẽ ứng suất nén dương hay âm tùy cài đặt; luôn tự kiểm tra bằng một mặt cắt tính tay.</li><li>Bảng tọa độ cáp tính từ đáy dầm, còn $e$ tính từ trục trung hòa: $e = y_b - z_c$. Nhầm hai mốc là sai ngay từ đầu.</li><li>MIDAS tự trừ ma sát và tụt neo; $\Delta_t = 20\%$ ở sách chỉ là số đặt để minh họa, đồ án phải tính từng thành phần.</li><li>Bài này chỉ kiểm tra ứng suất thớ ở trạng thái sử dụng; khả năng chịu uốn, chịu cắt ở trạng thái cường độ phải kiểm riêng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Nguồn lấy ứng suất kéo cáp bằng bao nhiêu f_pu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 0,7</label>
+<label><input type="radio" name="q1" value="b"> 0,3</label>
+<label><input type="radio" name="q1" value="c"> 1,0</label>
+<label><input type="radio" name="q1" value="d"> 0,5</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>fpj = 0,7·1860 = 1302 MPa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Ở giai đoạn truyền lực của dầm đơn, mô men dùng để tính ứng suất gồm gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Chỉ mô men do trọng lượng bản thân dầm</label>
+<label><input type="radio" name="q2" value="b"> Cả hoạt tải HL93</label>
+<label><input type="radio" name="q2" value="c"> Chỉ lớp phủ</label>
+<label><input type="radio" name="q2" value="d"> Không có mô men nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lúc căng cáp dầm chưa mang lớp phủ và hoạt tải.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1275.96" data-tol="0.05">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Lực kéo một bó 7 tao 140 mm² ở 1302 MPa (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$980\cdot10^{-6}\cdot1302\cdot10^3 = 1275{,}96$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="205.7" data-tol="0.2">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Trọng tâm 7 bó cáp tại giữa nhịp cách đáy dầm bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(360 + 3\cdot240 + 3\cdot120)/7 = 205{,}7$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="832.8" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với $y_b = 1{,}0385$ m, độ lệch tâm giữa nhịp (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1038{,}5 - 205{,}7 = 832{,}8$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tăng mất mát toàn phần từ 20% lên 35% thì thớ dưới giai đoạn khai thác thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Bớt nén (kéo hơn)</label>
+<label><input type="radio" name="q6" value="b"> Nén thêm</label>
+<label><input type="radio" name="q6" value="c"> Không đổi</label>
+<label><input type="radio" name="q6" value="d"> Chỉ đổi thớ trên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>P giảm thì phần nén trước ở thớ dưới giảm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-0.82" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Thớ dưới giai đoạn khai thác giữa nhịp, 7 bó (MPa, làm tròn 2)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Xem Ví dụ 4: $-0{,}82$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Số bó tối thiểu (7 tao/bó, lấy từ bó 1) để đạt cả hai giai đoạn giữa nhịp?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Xem Ví dụ 5.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$P_j = n_b n_s A_{ps}\cdot0{,}7 f_{pu}$; còn $P_i$ sau mất mát tức thời, $P_e$ sau mất mát toàn phần.</li><li>Độ lệch tâm $e = y_b - z_c$, $z_c$ là trung bình cao độ các bó (từ đáy dầm), nội suy từ bảng tọa độ.</li><li>Hai giai đoạn: truyền lực ($P_i$, chỉ $M_{DC}$) và khai thác ($P_e$, tổ hợp sử dụng); mỗi giai đoạn kiểm tra thớ trên, thớ dưới.</li><li>MIDAS: Tendon Property → Tendon Profile → Tendon Prestress Loads; xem Beam Stresses theo tổ hợp có DUL.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khai báo giai đoạn thi công (Construction Stage) · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch09_calc.js"></script>
+<script defer src="../assets/widgets/ch09_giai_doan.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Cầu dầm DƯL và giai đoạn thi công · Bài 4</div>
+<h1>Bài 4. Khai báo giai đoạn thi công (Construction Stage) <span class="en">(Defining construction stages)</span></h1>
+<p class="lead">Giai đoạn thi công là đơn vị thời gian của phân tích kết cấu thay đổi. Mỗi giai đoạn nói với MIDAS: lúc này có những nhóm nào, đứng trên gối nào, chịu tải gì, và kéo dài bao lâu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Base Stage, Construction Stage và Post-Construction Stage.</li><li>Khai báo từng giai đoạn bằng Define Construction Stage: thời gian, nhóm kích hoạt, nhóm biên, nhóm tải.</li><li>Đặt tuổi bê tông khi kích hoạt và thời gian chạy hợp lý.</li><li>Tính tay ứng suất giữa nhịp ở vài giai đoạn để đối chiếu kết quả MIDAS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trước đây một kỹ sư muốn kiểm tra dầm lắp ghép phải dựng riêng bốn sơ đồ: dầm trên bệ, dầm sau khi kéo cáp, dầm cộng bản ướt, dầm hoàn thiện, mỗi sơ đồ một mô hình, một lần nhập tải. MIDAS gom bốn bước đó vào một mô hình duy nhất. Điều bạn cần là kể cho nó nghe đúng trình tự thi công.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>MIDAS/Civil có ba loại giai đoạn:</p>
+<table>
+<tr><th>Loại</th><th>Dùng để</th></tr>
+<tr><td><b>Base Stage</b> <span class="en">(giai đoạn cơ sở)</span></td><td>Nơi khai báo mô hình và các giai đoạn khi chưa phân tích thi công; phân tích chung dùng được ở đây.</td></tr>
+<tr><td><b>Construction Stage</b> <span class="en">(giai đoạn thi công)</span></td><td>Phân tích quá trình thi công: bật, tắt nhóm theo từng giai đoạn.</td></tr>
+<tr><td><b>Post-Construction Stage</b> <span class="en">(giai đoạn sau thi công)</span></td><td>Giai đoạn cuối, công trình đã khai thác: dùng cho hoạt tải, phổ phản ứng…</td></tr>
+</table>
+<p>Định nghĩa giai đoạn ở <code class="menu">Load ▸ Construction Stage Analysis Data ▸ Define Construction Stage</code>. Hộp thoại quản lý giai đoạn có các nút Add (thêm vào cuối), Insert Prev, Insert Next, Generate (phát sinh nhiều giai đoạn giống nhau) và Delete.</p>
+<table>
+<tr><th>Phần</th><th>Ô và ý nghĩa</th></tr>
+<tr><td>Stage</td><td>Name, Suffix (hậu tố) và Duration: thời gian của giai đoạn, tính bằng ngày</td></tr>
+<tr><td>Additional Steps</td><td>Các bước phụ chia nhỏ giai đoạn dài; nhập tay hoặc tự phát sinh theo số bước</td></tr>
+<tr><td>Save Results</td><td>Lưu kết quả theo Stage (cuối giai đoạn) hay cả các bước phụ (Additional Steps)</td></tr>
+<tr><td>Element (Activation, Deactivation)</td><td>Nhóm kết cấu bật vào, kèm tuổi bê tông tại lúc bật (Age); nhóm tháo ra, có thể phân phối lại nội lực (Redistribution)</td></tr>
+<tr><td>Boundary</td><td>Nhóm biên bật hoặc tắt; gối theo sơ đồ biến dạng đã có (Deformed) hay sơ đồ ban đầu (Original)</td></tr>
+<tr><td>Load</td><td>Nhóm tải bật hoặc tắt; có thể chọn ngày bật trong giai đoạn nhờ các bước phụ</td></tr>
+</table>
+<p>Sau khi khai báo, thẻ Stage của thanh công cụ cho chọn giai đoạn và xem mô hình ở thời điểm đó. Chạy phân tích: đặt thông số ở <code class="menu">Analysis ▸ Construction Stage Analysis Control</code> (Final Stage, có xét từ biến co ngót, thay đổi cường độ, mất mát lực căng…) rồi bấm <code class="menu">Analysis ▸ Perform Analysis</code>.</p>
+<p>Chuẩn bị trước khi khai báo: danh sách giai đoạn bám theo thi công thực tế, thời gian từng giai đoạn, nhóm bật vào và tuổi của chúng, nhóm gỡ ra, nhóm biên và nhóm tải bật hoặc tắt.</p>
+<h3>Bảng giai đoạn của dầm 30 m</h3>
+<table>
+<tr><th>Giai đoạn</th><th>Duration (ngày)</th><th>Element: kích hoạt</th><th>Boundary</th><th>Load</th></tr>
+<tr><td>CS1</td><td>7</td><td>SG_Dam (tuổi 0)</td><td>BG_Be</td><td>LG_Dam</td></tr>
+<tr><td>CS2</td><td>1</td><td>TG_Cap (lực kích Pi)</td><td>–</td><td>–</td></tr>
+<tr><td>CS3</td><td>52</td><td>–</td><td>bỏ BG_Be; bật BG_Goi (Deformed)</td><td>–</td></tr>
+<tr><td>CS4</td><td>7</td><td>SG_Ban (tuổi 0)</td><td>–</td><td>LG_Ban</td></tr>
+<tr><td>CS5</td><td>23</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>CS6</td><td>10</td><td>–</td><td>–</td><td>LG_DW</td></tr>
+<tr><td>CS7</td><td>9900</td><td>–</td><td>–</td><td>–</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo bảy giai đoạn</div>
+<ol><li>Làm xong nhóm (Bài 3) và cáp (Bài 1, Bài 2).</li><li>Mở <code class="menu">Load ▸ Construction Stage Analysis Data ▸ Define Construction Stage</code> → Add. Name = CS1, Duration = 7. Bấm Additional Steps nếu muốn chia nhỏ; để mặc định cũng được.</li><li>Trong phần Element, Group List chọn SG_Dam, bấm Activation, ô Age nhập 0 (ngày), Add. Trong Boundary chọn BG_Be (Original), Add. Trong Load chọn LG_Dam, Add. Bấm OK.</li><li>Thêm CS2 (Duration = 1): Load chọn nhóm tải của cáp (tải Tendon Prestress, load group DUL1) để căng cáp.</li><li>CS3 (52 ngày): Boundary: Deactivation BG_Be, Activation BG_Goi.</li><li>CS4 (7 ngày): Element Activation SG_Ban với Age = 0; Load Activation LG_Ban.</li><li>CS5 (23 ngày) không có nhóm mới, chỉ chạy thời gian cho bản đủ cường độ. CS6 (10 ngày): Load Activation LG_DW. CS7 (9900 ngày): không có nhóm mới.</li><li>Mở <code class="menu">Analysis ▸ Construction Stage Analysis Control</code>: Final Stage = CS7 (Last Stage), bật các tùy chọn xét thay đổi theo thời gian (Bài 5). Chạy phân tích.</li></ol>
+</div>
+<p class="muted">Dầm này dùng hai nhóm kết cấu (dầm, bản) nên lắp bản vào mô hình bằng nhóm phần tử riêng nối với dầm. Cách khác là khai báo mặt cắt liên hợp đổi theo giai đoạn (Composite Section for C.S. trong nhóm lệnh Construction Stage Analysis Data); hãy xem trợ giúp của bản MIDAS bạn dùng.</p>
+
+<h2>3. Khám phá: dòng thời gian thi công</h2>
+<div data-widget="ch09_giai_doan"  data-title="Dòng thời gian và ứng suất giữa nhịp" data-try="kéo thanh Giai đoạn từ CS1 đến CS7. Quan sát: khi nào cáp xuất hiện, khi nào bản vào, ứng suất thớ dưới giảm dần theo giai đoạn. Đặt Pe = Pi để thấy ảnh hưởng mất mát dài hạn ở CS7."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lập bảng thời gian</div>
+<p>Từ thời gian các giai đoạn trong bảng trên, lập bảng ngày bắt đầu, kết thúc và tổng thời gian.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table><tr><th>Giai đoạn</th><th>Duration</th><th>Từ ngày</th><th>Đến ngày</th></tr><tr><td>CS1</td><td>7</td><td>0</td><td>7</td></tr><tr><td>CS2</td><td>1</td><td>7</td><td>8</td></tr><tr><td>CS3</td><td>52</td><td>8</td><td>60</td></tr><tr><td>CS4</td><td>7</td><td>60</td><td>67</td></tr><tr><td>CS5</td><td>23</td><td>67</td><td>90</td></tr><tr><td>CS6</td><td>10</td><td>90</td><td>100</td></tr><tr><td>CS7</td><td>9900</td><td>100</td><td>10000</td></tr></table>
+<p>Tổng thời gian $= 10000$ ngày (khoảng 27 năm). Ngày cuối của giai đoạn trước là ngày đầu của giai đoạn sau; dầm đúc lúc ngày 0 nên khi căng cáp (ngày 7) bê tông có tuổi 7 ngày, và khi đổ bản (ngày 60) dầm có tuổi 60 ngày.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ứng suất giữa nhịp sau khi căng cáp (CS2)</div>
+<p>Mặt cắt dầm: A = 0,60 m², I = 0,24 m⁴, trọng tâm cách đáy 0,90 m (cách đỉnh 0,70 m). Pi = 4380 kN, em = 0,75 m, g = 15 kN/m. Tính ứng suất thớ trên, thớ dưới.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$Z_b = I/y_b = 0{,}2667$ m³, $Z_t = I/y_t = 0{,}3429$ m³; $M_g = 1687{,}5$ kN·m; $P_ie_m = 3285{,}0$ kN·m.</p>
+<p>Thớ dưới: $\sigma_b = -\dfrac{P_i}{A} - \dfrac{P_ie_m}{Z_b} + \dfrac{M_g}{Z_b} = -7300 - 12319 + 6328 = -13291$ kPa $= -13{,}29$ MPa.</p>
+<p>Thớ trên: $\sigma_t = -7300 + 9581 - 4922 = -2641$ kPa $= -2{,}64$ MPa (nén là âm).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Ứng suất sau khi đổ bản ướt (CS4)</div>
+<p>Bản ướt (12,5 kN/m) đặt lên dầm khi chưa liên hợp. Tính ứng suất thớ trên và thớ dưới dầm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_{\text{bản}} = 12{,}5\cdot30^2/8 = 1406{,}25$ kN·m, chỉ do mặt cắt dầm chịu. Thớ dưới: $\sigma_b = -13{,}29 + \dfrac{1406{,}25}{0{,}2667}\cdot10^{-3} = -8{,}02$ MPa; thớ trên: $-2{,}64 - \dfrac{1406{,}25}{0{,}3429}\cdot10^{-3} = -6{,}74$ MPa.</p>
+<p>Nén thớ trên tăng mạnh vì đổ bản làm dầm võng xuống, thớ dưới giảm nén. Ở giai đoạn này bản chưa có độ cứng nên ứng suất bản bằng không.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm tra giới hạn lúc căng cáp</div>
+<p>Lúc căng cáp (7 ngày), cường độ đặc trưng bê tông gần đúng là 29,4 MPa. Giới hạn nén 0,6f’ci. Dầm có đạt không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cường độ trung bình lúc 7 ngày $f_{cm}(7) = 37{,}4$ MPa (CEB-FIP, Bài 5), trừ 8 MPa được $f_{ci}' \approx 29{,}4$ MPa.</p>
+<p>Giới hạn nén $0{,}6\cdot29{,}4 = 17{,}6$ MPa; ứng suất nén lớn nhất ở thớ dưới là $13{,}29$ MPa $< 17{,}6$ MPa: đạt. Thớ trên chịu nén $2{,}64$ MPa nên không có kéo: đạt. Đây là lý do cần chọn lực kích và tuổi căng cáp: căng quá sớm thì cường độ chưa đủ để chịu nén ở thớ dưới.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Gối bị bỏ ở giai đoạn sau thì phản lực chuyển sang gối mới theo sơ đồ biến dạng (Deformed); chọn Original khi cần đưa kết cấu về sơ đồ ban đầu (ví dụ sau khi cẩu lắp).</li><li>Tuổi (Age) khi kích hoạt quyết định cường độ và từ biến của phần tử. Đặt sai tuổi (ví dụ 28 ngày trong khi vừa đổ) làm lệch kết quả theo thời gian.</li><li>Giai đoạn có thời gian bằng 0 vẫn tính ứng suất nhưng không có từ biến, co ngót.</li><li>Giai đoạn cuối đã chọn ở Analysis Control phải đúng; chọn thiếu thì các giai đoạn sau bị bỏ.</li><li>Hoạt tải chỉ tính ở Post-Construction Stage (sau CS cuối).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Giai đoạn nào dùng cho hoạt tải và phổ phản ứng sau khi xây xong?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Base Stage</label>
+<label><input type="radio" name="q1" value="b"> Construction Stage</label>
+<label><input type="radio" name="q1" value="c"> Additional Step</label>
+<label><input type="radio" name="q1" value="d"> Post-Construction Stage</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Công trình đã khai thác.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Muốn thêm một giai đoạn vào sau giai đoạn đang chọn, bấm nút nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Insert Next</label>
+<label><input type="radio" name="q2" value="b"> Add</label>
+<label><input type="radio" name="q2" value="c"> Generate</label>
+<label><input type="radio" name="q2" value="d"> Delete</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Insert Next thêm vào sau giai đoạn đang chọn; Add thêm vào cuối danh sách.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Ô Age khi kích hoạt nhóm kết cấu nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Tuổi thọ của cầu</label>
+<label><input type="radio" name="q3" value="b"> Thời gian giai đoạn</label>
+<label><input type="radio" name="q3" value="c"> Tuổi của bê tông tại lúc nhóm được bật</label>
+<label><input type="radio" name="q3" value="d"> Số ngày bảo dưỡng tối đa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tuổi quyết định cường độ và từ biến.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="100" data-tol="0">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Các giai đoạn kéo dài 7, 1, 52, 7, 23, 10, 9900 ngày. Cầu có tuổi bao nhiêu ngày khi kết thúc CS6?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$7 + 1 + 52 + 7 + 23 + 10 = 100$ ngày.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13.29" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với dầm trong bài, ứng suất nén thớ dưới lúc căng cáp (MPa, giá trị dương)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Xem Ví dụ 2: $13{,}29$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1406.25" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Mô men do bản ướt 12,5 kN/m trên nhịp 30 m (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12{,}5\cdot900/8 = 1406{,}25$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Giới hạn nén 0,6f’c với f’c = 40 MPa (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}6\cdot40 = 24$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bản mặt cầu đổ ở CS4. Nên coi bản làm việc liên hợp với dầm từ lúc nào?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Ngay lúc đổ, vì đã có bê tông</label>
+<label><input type="radio" name="q8" value="b"> Sau khi bản đủ cường độ (từ CS5), không phải lúc còn ướt</label>
+<label><input type="radio" name="q8" value="c"> Chỉ khi có hoạt tải</label>
+<label><input type="radio" name="q8" value="d"> Không bao giờ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bản ướt chỉ là tải đặt lên dầm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ba loại giai đoạn: Base, Construction, Post-Construction. Giai đoạn thi công định nghĩa bằng Define Construction Stage.</li><li>Mỗi giai đoạn khai báo Duration, nhóm kết cấu kích hoạt (kèm Age), nhóm biên và nhóm tải.</li><li>Ứng suất giữa nhịp tính chồng lên theo từng giai đoạn: tải gây ra trên mặt cắt có mặt lúc đó (dầm, hoặc liên hợp sau khi bản đủ cường độ).</li><li>Analysis Control chọn giai đoạn cuối và các hiệu ứng phụ thuộc thời gian trước khi chạy phân tích.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng kết quả và xuất sang Excel · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch06_lib.js"></script>
+<script defer src="../assets/widgets/ch06_bang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Phân tích và đọc kết quả: khung phẳng · Bài 4</div>
+<h1>Bài 4. Bảng kết quả và xuất sang Excel <span class="en">(Result tables and export to Excel)</span></h1>
+<p class="lead">Biểu đồ để nhìn, bảng số để tính. Muốn lập bảng nội lực cho thuyết minh, kiểm tra tổ hợp hay tính cốt thép bằng bảng tính, bạn cần đưa kết quả MIDAS ra Excel. Bài này chỉ cách làm và cách tránh các sai sót khi đọc bảng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mở các bảng kết quả trong Results ▸ Result Tables (phản lực, chuyển vị, nội lực phần tử).</li><li>Sao chép bảng sang Excel và dựng công thức kiểm tra lại tổ hợp.</li><li>Biết xuất kết quả dạng văn bản (Text Output) và hình biểu đồ sang Word.</li><li>Nhận biết hạn chế của bảng chỉ liệt kê đầu phần tử và chuyển đổi đơn vị khi đọc bảng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Thuyết minh tính toán thường cần một bảng nội lực với hàng chục dòng. Chép từng số từ biểu đồ vừa lâu, vừa dễ sai. MIDAS có sẵn bảng số cho mọi kết quả; chỉ cần một thao tác sao chép là dữ liệu nằm trong Excel. Nhưng bảng cũng có bẫy: nếu chỉ đọc các dòng của hai đầu phần tử, bạn có thể bỏ sót mô men lớn nhất ở giữa nhịp.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>MIDAS cho bốn kiểu xuất kết quả:</p>
+<table>
+<tr><th>Kiểu</th><th>Lệnh</th><th>Dùng khi</th></tr>
+<tr><td><b>Bảng số</b> <span class="en">(result table)</span></td><td><code class="menu">Results ▸ Result Tables ▸ …</code> <span class="muted">(bản mới: <i>Results › Result Tables</i>)</span></td><td>Cần số liệu để tính tiếp: phản lực, chuyển vị, nội lực, ứng suất</td></tr>
+<tr><td><b>Tệp văn bản</b> <span class="en">(text output)</span></td><td><code class="menu">Results ▸ Text Output</code></td><td>Cần bản in dạng tệp văn bản: theo tổ hợp, theo mặt cắt, giá trị lớn nhất và nhỏ nhất</td></tr>
+<tr><td>Hình ảnh</td><td><code class="menu">File ▸ Graphic Files</code></td><td>Lưu hình mô hình, biểu đồ thành tệp ảnh để dán vào Word</td></tr>
+<tr><td>Bản in</td><td><code class="menu">File ▸ Print</code></td><td>In trực tiếp; cửa sổ mô hình in ở dạng vector, hình 3D in ở dạng ảnh</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Xuất bảng sang Excel</div>
+<ol><li>Mở bảng: <code class="menu">Results ▸ Result Tables ▸ Beam ▸ Force</code> <span class="muted">(bản mới: <i>Results › Result Tables</i>)</span> (nội lực phần tử), <code class="menu">Results ▸ Result Tables ▸ Reaction</code> (phản lực) hoặc <code class="menu">Results ▸ Result Tables ▸ Displacement</code>. Hộp thoại hỏi chọn <i>Load Cases/Combinations</i>; chọn BT, TT, TH rồi OK.</li><li>Bảng hiện ra với các cột: Elem (số phần tử), Load (trường hợp tải), Part (đầu <code>I[1]</code> hay <code>J[2]</code>), Axial, Shear-z, Moment-y… Có thể sắp xếp cột, lọc theo số phần tử.</li><li>Chọn toàn bộ ô (nhấp góc trên trái bảng), bấm <kbd>Ctrl</kbd>+<kbd>C</kbd></li><li>Mở Excel, nhấp ô A1, bấm <kbd>Ctrl</kbd>+<kbd>V</kbd>. Tên cột và số được dán vào từng ô riêng. (Chuột phải vào bảng còn có lệnh xuất trực tiếp sang Excel; tên lệnh tùy phiên bản.)</li><li>Muốn đưa biểu đồ sang Word: hiển thị biểu đồ cần lấy, dùng <code class="menu">File ▸ Graphic Files</code> lưu thành ảnh rồi chèn vào tệp Word.</li></ol>
+</div>
+<p>Nên nhớ ba điều khi dùng bảng: (i) bảng nội lực phần tử mặc định chỉ liệt kê mặt cắt hai đầu I và J của mỗi phần tử, muốn mặt cắt giữa phải chọn tùy chọn vị trí mặt cắt (nếu hộp thoại có) hoặc chia nhỏ phần tử; (ii) đơn vị bảng theo <i>Unit System</i> hiện hành (kN, m trong sách này); (iii) tổ hợp tuyến tính (kiểu Add) có thể tự dựng lại trong Excel, còn Envelope thì không (phải lấy max, min).</p>
+<p>Trong Excel, ví dụ cột F là Moment-y: tìm mô men lớn nhất theo trị tuyệt đối bằng <code>=MAX(MAX(F2:F9),-MIN(F2:F9))</code>; tổng phản lực bằng <code>=SUM(...)</code>.</p>
+
+<h2>3. Khám phá: bảng nội lực của khung 1A</h2>
+<div data-widget="ch06_bang"  data-title="Bảng nội lực phần tử và tệp sao chép sang Excel" data-try="đổi γ1, γ2 và xem cột Moment-y của TH đổi theo. Lọc &quot;Tất cả&quot;, sắp xếp theo |My| giảm dần, tìm dòng có mô men lớn nhất. Bấm &quot;Sao chép&quot; rồi dán vào Excel thử."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thực hành: xuất bảng nội lực tổ hợp TH</div>
+<p>Trên MIDAS (đã chạy khung 1A và tạo TH), mở bảng nội lực phần tử, lọc tổ hợp TH rồi đưa sang Excel. Kết quả cần thấy?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chọn <code>TH(CB)</code> trong hộp thoại của <code class="menu">Results ▸ Result Tables ▸ Beam ▸ Force</code>. Bảng gồm 8 dòng (4 phần tử, mỗi phần tử hai đầu); giá trị phải trùng bảng sau (kN, kN·m; dấu của Shear-z và Moment-y có thể ngược theo quy ước của phiên bản):</p>
+<table>
+<tr><th>Elem</th><th>Load</th><th>Part</th><th>Axial</th><th>Shear-z</th><th>Moment-y</th></tr>
+<tr><td>1</td><td>TH</td><td>I</td><td>-10,563</td><td>2,344</td><td>-4,576</td></tr>
+<tr><td>1</td><td>TH</td><td>J</td><td>-6,963</td><td>2,344</td><td>2,457</td></tr>
+<tr><td>2</td><td>TH</td><td>I</td><td>-5,156</td><td>6,963</td><td>2,457</td></tr>
+<tr><td>2</td><td>TH</td><td>J</td><td>-5,156</td><td>-2,637</td><td>6,784</td></tr>
+<tr><td>3</td><td>TH</td><td>I</td><td>-5,156</td><td>-2,637</td><td>6,784</td></tr>
+<tr><td>3</td><td>TH</td><td>J</td><td>-5,156</td><td>-12,237</td><td>-8,090</td></tr>
+<tr><td>4</td><td>TH</td><td>I</td><td>-12,237</td><td>5,156</td><td>-8,090</td></tr>
+<tr><td>4</td><td>TH</td><td>J</td><td>-15,837</td><td>5,156</td><td>7,377</td></tr>
+</table>
+<p>Dòng có |Moment-y| lớn nhất: phần tử $3$, đầu $J$, $|M| = 8{,}090$ kN·m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dựng lại tổ hợp trong Excel</div>
+<p>Bảng xuất cho BT, TT và TH ở phần tử 2, đầu I. Chứng tỏ TH đúng bằng 1,25·BT + 1,5·TT bằng công thức Excel.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Từ bảng: $M_{BT} = -0{,}847$, $M_{TT} = 2{,}344$, $M_{TH} = 2{,}457$ kN·m. Nếu BT ở ô <code>F2</code>, TT ở <code>F3</code>: công thức <code>=1.25*F2+1.5*F3</code> cho $1{,}25\cdot-0{,}847 + 1{,}5\cdot2{,}344 = 2{,}457$ kN·m, bằng $M_{TH}$. Kiểm tra này loại trừ lỗi quên hoặc nhầm hệ số khi tạo tổ hợp trong MIDAS.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bỏ sót mô men giữa nhịp</div>
+<p>Dầm 6 m ngàm hai đầu chịu $q = 10$ kN/m, mô hình bằng một phần tử duy nhất. Bảng chỉ liệt kê hai đầu phần tử. Mô men dương lớn nhất bị bỏ sót là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hai đầu: $M_I = M_J = qL^2/12 = 30{,}000$ kN·m (căng thớ trên). Bảng chỉ có hai dòng này, nên dễ kết luận $|M|_{max} = 30{,}000$ và không có mô men dương.</p>
+<p>Thực tế giữa nhịp có $M = qL^2/24 = 15{,}000$ kN·m căng thớ dưới (bộ giải xác nhận $15{,}000$). Đó là mô men để tính cốt thép dưới. Cách xử lý: chia dầm thành nhiều phần tử (ví dụ mỗi 1 m, có thêm dòng cho từng nút), hoặc chọn thêm mặt cắt giữa phần tử khi xuất bảng, hoặc đọc thêm biểu đồ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đơn vị và tổng phản lực trong bảng</div>
+<p>Bảng phản lực trường hợp BT (khung 1A) cho $R_z$ hai chân. (a) Tổng bằng bao nhiêu và có hợp lý không? (b) Mô men chân trái của TH là 4,576 kN·m; nếu Excel nhận bảng theo N và mm thì con số là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $R_{z1} + R_{z5} = 5{,}760 + 5{,}760 = 11{,}520$ kN. Khối lượng bản thân tính tay: $24\,(2\cdot0{,}04\cdot3 + 0{,}06\cdot4) = 11{,}520$ kN. Trùng, bảng hợp lý. Dùng <code>=SUM(...)</code> trong Excel là cách kiểm tra nhanh nhất.</p>
+<p>(b) $1$ kN·m $= 10^6$ N·mm, nên $4{,}576$ kN·m $= 4576104$ N·mm. Luôn kiểm tra thanh đơn vị trước khi sao chép: nếu bảng Excel trộn dữ liệu kN, m với N, mm thì sai $10^6$ lần mà vẫn trông giống số liệu thật.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Số thập phân khi dán vào Excel phụ thuộc cài đặt vùng (dấu chấm hoặc dấu phẩy). Nếu số bị dán thành văn bản, đổi định dạng ô hoặc dùng <i>Text to Columns</i>.</li><li>Chọn đúng tổ hợp trong hộp thoại trước khi xuất; bảng có thể chứa nhiều trường hợp tải cùng lúc, cột <i>Load</i> cho biết dòng nào thuộc trường hợp nào.</li><li>Bảng đầu phần tử không thay cho biểu đồ: cực trị giữa nhịp có thể không nằm trong bảng.</li><li>Dữ liệu dán là số tĩnh, không tự cập nhật khi mô hình đổi: sau khi sửa mô hình phải xuất lại.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào tạo kết quả dạng tệp văn bản theo tổ hợp, theo mặt cắt?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Results ▸ Text Output</label>
+<label><input type="radio" name="q1" value="b"> File ▸ Graphic Files</label>
+<label><input type="radio" name="q1" value="c"> Model ▸ Check Structure Data</label>
+<label><input type="radio" name="q1" value="d"> Mode ▸ Preprocess</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Text Output cho kết quả dạng văn bản.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Muốn lưu biểu đồ thành ảnh để dán vào Word, dùng lệnh nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> File ▸ Graphic Files</label>
+<label><input type="radio" name="q2" value="b"> Results ▸ Combinations</label>
+<label><input type="radio" name="q2" value="c"> Analysis ▸ Perform Analysis</label>
+<label><input type="radio" name="q2" value="d"> Tools ▸ MCT Command Shell</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>File ▸ Graphic Files lưu hình ra tệp đồ họa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cột "Part" trong bảng nội lực phần tử có nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Đầu I hoặc đầu J của phần tử</label>
+<label><input type="radio" name="q3" value="b"> Phần trăm tải</label>
+<label><input type="radio" name="q3" value="c"> Số hiệu mặt cắt</label>
+<label><input type="radio" name="q3" value="d"> Số hiệu nút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Part cho biết mặt cắt ở đầu I hay J.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.457" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>M_BT = -0,847 kN·m, M_TT = 2,344 kN·m. Moment-y của TH = 1,25·BT + 1,5·TT (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Dùng công thức Excel =1.25*BT+1.5*TT.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm ngàm hai đầu, L = 6 m, q = 10 kN/m. Mô men ở hai đầu (độ lớn, kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$qL^2/12 = 10\cdot36/12 = 30$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cùng dầm đó, mô men dương lớn nhất giữa nhịp (kN·m), nếu bảng chỉ liệt kê hai đầu thì bị bỏ sót?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$qL^2/24 = 15$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4576000" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đổi 4,576 kN·m sang N·mm (viết số, đơn vị N·mm, dạng 4576000)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1$ kN·m $=10^6$ N·mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Excel tính TH khác TH của MIDAS 20%. Việc đầu tiên nên kiểm tra là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Hệ số và trường hợp tải trong hộp thoại Combinations</label>
+<label><input type="radio" name="q8" value="b"> Phiên bản Excel</label>
+<label><input type="radio" name="q8" value="c"> Màu hiển thị biểu đồ</label>
+<label><input type="radio" name="q8" value="d"> Số nút của mô hình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tổ hợp Add là tuyến tính: lệch thường do hệ số hoặc thiếu trường hợp tải.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bảng kết quả ở Results ▸ Result Tables (Reaction, Displacement, Beam ▸ Force); Ctrl+C rồi dán vào Excel; hình ảnh qua File ▸ Graphic Files; văn bản qua Text Output.</li><li>Tổ hợp kiểu Add dựng lại được trong Excel bằng công thức tuyến tính; dùng để bắt lỗi hệ số.</li><li>Bảng nội lực phần tử chỉ liệt kê đầu I và J: có thể bỏ sót mô men giữa nhịp; chia nhỏ phần tử hoặc chọn thêm mặt cắt.</li><li>Luôn kiểm tra đơn vị và tổng phản lực (SUM) trước khi dùng số.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổ hợp hoạt tải với tĩnh tải · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch07_hl93.js"></script>
+<script defer src="../assets/widgets/ch07_to_hop.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Tải trọng di động và đường ảnh hưởng · Bài 6</div>
+<h1>Bài 6. Tổ hợp hoạt tải với tĩnh tải <span class="en">(Combining live load with dead load)</span></h1>
+<p class="lead">Hoạt tải chỉ là một phần của nội lực thiết kế. Bài cuối của chương gom tĩnh tải giai đoạn I, giai đoạn II, hoạt tải HL93K, HL93M, HL93S và đoàn người vào các tổ hợp TH1, TH2, TH3, rồi lấy bao để tìm tổ hợp bất lợi nhất, đúng như yêu cầu của các bài tập nguồn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết tổ hợp cường độ I và sử dụng I của cầu dầm: hệ số của DC, DW, hoạt tải, người đi bộ.</li><li>Tính tổ hợp TH1, TH2 (và TH3 cho dầm liên tục) bằng tay và đối chiếu với bộ giải.</li><li>Tạo tổ hợp (Load Combination) và bao (Envelope) trong MIDAS, đọc nội lực tổ hợp.</li><li>Tìm tổ hợp bất lợi nhất theo từng mặt cắt và từng loại nội lực.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm giản đơn 32,4 m có mô men giữa nhịp do tĩnh tải DC là 3480 kN·m, do DW 846 kN·m, còn hoạt tải HL93K chỉ 3145 kN·m. Hoạt tải nhỏ hơn tĩnh tải, vậy có thể bỏ qua kiểm tra chi tiết hoạt tải? Không: hệ số tải của hoạt tải (1,75) lớn hơn của tĩnh tải (1,25 và 1,5), và hoạt tải còn là phần thay đổi dấu, thay đổi vị trí. Hãy xem từng thành phần đóng góp bao nhiêu vào tổ hợp.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hệ số tải của các trạng thái giới hạn</h3>
+<table>
+<tr><th>Tải trọng</th><th>Ký hiệu</th><th>Cường độ I</th><th>Sử dụng I</th></tr>
+<tr><td>Tĩnh tải kết cấu (giai đoạn I)</td><td>DC</td><td>1,25 (0,90 khi làm giảm hiệu ứng)</td><td>1,0</td></tr>
+<tr><td>Tĩnh tải lớp phủ, tiện ích (giai đoạn II)</td><td>DW</td><td>1,5 (0,65 khi làm giảm hiệu ứng)</td><td>1,0</td></tr>
+<tr><td>Hoạt tải xe (đã nhân xung kích)</td><td>LL</td><td>1,75</td><td>1,0</td></tr>
+<tr><td>Người đi bộ</td><td>PL</td><td>1,75</td><td>1,0</td></tr>
+</table>
+<p>Các tổ hợp của bài tập nguồn dùng đúng các hệ số cường độ I:</p>
+$$TH1 = 1{,}25\,DC + 1{,}5\,DW + 1{,}75\,HL93K + 1{,}75\,\text{Người}$$
+$$TH2 = 1{,}25\,DC + 1{,}5\,DW + 1{,}75\,HL93M + 1{,}75\,\text{Người}$$
+<p>Với dầm liên tục (mô men âm gối giữa, phản lực gối giữa) thêm tổ hợp hai xe tải:</p>
+$$TH3 = 1{,}25\,DC + 1{,}5\,DW + 1{,}968\,HL93S + 1{,}57\,\text{Làn} + 1{,}75\,\text{Người}$$
+<p>Hệ số $1{,}968 = 0{,}9\cdot1{,}25\cdot1{,}75$ gồm hệ số 0,9 của quy tắc hai xe, xung kích 1,25 và hệ số tải 1,75; $1{,}57 = 0{,}9\cdot1{,}75$ (chính xác $1{,}575$ và $1{,}96875$; nguồn làm tròn). Ở đây HL93S là hiệu ứng thô của hai xe tải (đã nhân hệ số phân bố g, chưa nhân xung kích), Làn là hiệu ứng thô của tải làn (đã nhân g). Vì hệ số xung kích nằm trong hệ số tổ hợp, đừng nhân xung kích thêm vào Scale Factor của trường hợp tải ở TH3.</p>
+<h3>2.2. Cách tìm tổ hợp bất lợi</h3>
+<p>Mỗi tổ hợp cho một giá trị lớn nhất và nhỏ nhất tại từng mặt cắt. Bất lợi nhất là bao của tất cả các tổ hợp: với mỗi mặt cắt và mỗi loại nội lực, lấy giá trị lớn nhất (đại số) và nhỏ nhất của các tổ hợp. Đại lượng nào có bao lớn hơn sẽ quyết định kích thước và cốt thép. Hoạt tải di động trong MIDAS tự mang theo cặp (max, min); phần tĩnh tải chỉ có một giá trị.</p>
+<p>Trạng thái sử dụng (hệ số 1,0) dùng để kiểm tra ứng suất, nứt, độ võng; với kết cấu BTCT thường, giá trị này thấp hơn cường độ khoảng 1,5 lần, nên đọc kỹ tổ hợp nào đang được xem.</p>
+<h3>2.3. Tạo tổ hợp trong MIDAS</h3>
+
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS</div>
+<ol><li>Hoạt tải di động đã được khai báo ở các bài trước (HL93K, HL93M; và HL93S, Làn nếu dầm liên tục), tĩnh tải DC, DW và người đi bộ là các trường hợp tải thường.</li><li>Vào <code class="menu">Results ▸ Combinations</code>, thẻ <b>General</b> (Load Combination). Trong <b>Load Combination List</b> bấm vào ô trống, gõ tên <code>TH1</code>, kiểu <b>Active</b> (hoặc <b>Strength</b> tùy phiên bản), loại tổ hợp <b>Add</b> (cộng đại số).</li><li>Ở bảng bên phải, chọn từng trường hợp tải trong ô <b>Load Cases</b>, nhập hệ số vào ô <b>Factor</b>: DC 1.25, DW 1.5, HL93K 1.75, Người 1.75. Hoạt tải di động xuất hiện kèm ký hiệu loại tải (thường là <code>MV</code>) và khi xem kết quả sẽ có hai đầu (max, min).</li><li>Tạo tương tự <code>TH2</code> (thay HL93K bằng HL93M) và với dầm liên tục thêm <code>TH3</code> (DC 1.25, DW 1.5, HL93S 1.968, Làn 1.57, Người 1.75).</li><li>Tạo tổ hợp bao: tên <code>BAO</code>, loại <b>Envelope</b>; trong bảng chọn TH1, TH2, TH3 với hệ số 1. Xem kết quả tổ hợp bao qua <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code>: chọn <code>BAO</code> trong ô Load Cases/Combinations để được biểu đồ bao lớn nhất và nhỏ nhất.</li></ol>
+</div>
+
+<p>Ghi chú: một số phiên bản MIDAS tách tổ hợp theo mục đích (General, Concrete Design, Steel Design…) và đặt tên thẻ khác nhau; luôn xem lại bảng hệ số sau khi tạo và kiểm tra bằng một mặt cắt tính tay như Ví dụ 1.</p>
+
+<h2>3. Khám phá: tổ hợp trên toàn nhịp</h2>
+<div data-widget="ch07_to_hop"  data-title="Tổ hợp hoạt tải với tĩnh tải" data-try="giữ số liệu dầm 32,4 m, M, x = 16,2 m: đọc DC, DW, HL93K, người và TH1, TH2. Đổi sang lực cắt V và kéo mặt cắt về gối. Đặt γLL = 1 và γDC = γDW = 1: đọc giá trị trạng thái sử dụng. Giảm L còn 10 m: TH nào quyết định?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tổ hợp TH1 và TH2 tại giữa nhịp dầm giản đơn 32,4 m</div>
+<p>Số liệu Bài 4 của nguồn: DC = 26,52 kN/m, DW = 6,45 kN/m, g = 0,781 (xe), 1 + IM = 1,25, người: q = 4,5 kN/m, g = 0,898. Tính mô men giữa nhịp của các thành phần và TH1, TH2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mô men do tải đều: $M_{DC} = 26{,}52\cdot32{,}4^2/8 = 3480{,}0$ kN·m; $M_{DW} = 6{,}45\cdot32{,}4^2/8 = 846{,}4$ kN·m; người: $0{,}898\cdot4{,}5\cdot32{,}4^2/8 = 530{,}3$ kN·m. Hoạt tải (Bài 2): $HL93K = 3145{,}3$ và $HL93M = 2628{,}3$ kN·m.</p>
+<table>
+<tr><th>Thành phần</th><th>Hiệu ứng (kN·m)</th><th>Hệ số</th><th>TH1</th><th>TH2</th></tr>
+<tr><td>DC</td><td>3480,0</td><td>1,25</td><td>4349,9</td><td>4349,9</td></tr>
+<tr><td>DW</td><td>846,4</td><td>1,5</td><td>1269,6</td><td>1269,6</td></tr>
+<tr><td>HL93K / HL93M</td><td>3145,3 / 2628,3</td><td>1,75</td><td>5504,2</td><td>4599,6</td></tr>
+<tr><td>Người</td><td>530,3</td><td>1,75</td><td>928,0</td><td>928,0</td></tr>
+<tr><td><b>Tổng</b></td><td></td><td></td><td><b>12051,7</b></td><td><b>11147,0</b></td></tr>
+</table>
+<p>TH1 lớn hơn TH2 904,6 kN·m (8,1%), nên TH1 (xe tải) quyết định tại giữa nhịp. Hoạt tải chiếm 53% tổ hợp. Bộ giải của widget cho cùng số.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bao nội lực dọc dầm: mô men và lực cắt</div>
+<p>Cũng dầm trên, lập bảng thành phần và TH1, TH2 (giá trị lớn nhất) tại gối, L/4 và giữa nhịp cho M và V. Tổ hợp nào quyết định?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>Mặt cắt</th><th>DC</th><th>DW</th><th>HL93K</th><th>HL93M</th><th>Người</th><th>TH1</th><th>TH2</th><th>Quyết định</th></tr>
+<tr><td>M tại gối</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>0,0</td><td>TH1</td></tr>
+<tr><td>M tại L/4</td><td>2610,0</td><td>634,8</td><td>2416,7</td><td>1987,4</td><td>397,7</td><td>9139,8</td><td>8388,5</td><td>TH1</td></tr>
+<tr><td>M giữa nhịp</td><td>3480,0</td><td>846,4</td><td>3145,3</td><td>2628,3</td><td>530,3</td><td>12051,7</td><td>11147,0</td><td>TH1</td></tr>
+<tr><td>V tại gối</td><td>429,6</td><td>104,5</td><td>407,1</td><td>328,5</td><td>65,5</td><td>1520,7</td><td>1383,1</td><td>TH1</td></tr>
+<tr><td>V tại L/4</td><td>214,8</td><td>52,2</td><td>276,3</td><td>223,3</td><td>36,8</td><td>894,8</td><td>802,1</td><td>TH1</td></tr>
+<tr><td>V giữa nhịp</td><td>0,0</td><td>0,0</td><td>160,2</td><td>132,8</td><td>16,4</td><td>309,0</td><td>261,1</td><td>TH1</td></tr>
+</table>
+<p>Đơn vị kN·m (M) hoặc kN (V). Tại mọi mặt cắt xe tải (TH1) lớn hơn xe hai trục (TH2) vì nhịp dài. Ở nhịp ngắn (khoảng 10 m) tình thế đảo ngược: xem Bài 2. Lực cắt giữa nhịp do tĩnh tải bằng 0 nhưng hoạt tải vẫn đổi dấu, nên $V$ giữa nhịp có cả giá trị dương và âm: tổ hợp cho cặp (max, min) = $(309{,}0; -309{,}0)$ kN. Mô men tại gối bằng 0 ở mọi tổ hợp.</p>
+<p>Giá trị V lớn nhất ở gối: $V = 1520{,}7$ kN (TH1); đó là giá trị dùng cho kiểm tra cắt tại gối và thiết kế gối cầu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Trạng thái sử dụng</div>
+<p>Tính mô men giữa nhịp ở trạng thái sử dụng (mọi hệ số bằng 1,0) với HL93K cho dầm Ví dụ 1 và so với TH1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_{sd} = M_{DC} + M_{DW} + HL93K + \text{Người} = 3480{,}0 + 846{,}4 + 3145{,}3 + 530{,}3 = 8001{,}8$ kN·m.</p>
+<p>Tỉ số $TH1/M_{sd} = 1{,}506$: ở trạng thái sử dụng, mô men thấp hơn cường độ khoảng 1/3. Dùng $M_{sd}$ để kiểm tra ứng suất thớ và nứt (Chương 8, 9), dùng TH1 để kiểm tra khả năng chịu lực.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dầm thép liên tục 80 + 100 + 80 m: TH1, TH2, TH3</div>
+<p>Số liệu Bài 12 của nguồn: DC = 26,87 kN/m, DW = 5,99 kN/m, g (xe) = 0,901, g (người) = 1,625; sách đặt thêm q người = 4,5 kN/m. Tính TH1, TH2, TH3 cho mô men âm tại gối B và mô men dương giữa nhịp giữa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Các hiệu ứng thô lấy từ Bài 4 và 5 (mô men do tải đều dùng diện tích ĐAH hoặc công thức ba mô men):</p>
+<table>
+<tr><th>Thành phần (kN·m)</th><th>Gối B (nhỏ nhất)</th><th>Giữa nhịp giữa (lớn nhất)</th></tr>
+<tr><td>DC</td><td>-22080,1</td><td>11507,4</td></tr>
+<tr><td>DW</td><td>-4922,2</td><td>2565,3</td></tr>
+<tr><td>HL93K (g, xung kích 1,25)</td><td>-10978,8</td><td>11663,4</td></tr>
+<tr><td>HL93M (g, xung kích 1,25)</td><td>-9954,9</td><td>10020,9</td></tr>
+<tr><td>HL93S × 0,9, đủ hệ số (g)</td><td>-12340,4</td><td>(không dùng)</td></tr>
+<tr><td>Người (g, q × diện tích ĐAH cùng dấu)</td><td>-6791,6</td><td>5166,4</td></tr>
+<tr><td><b>TH1</b></td><td><b>-66081,7</b></td><td><b>47684,3</b></td></tr>
+<tr><td><b>TH2</b></td><td><b>-64289,8</b></td><td><b>44809,9</b></td></tr>
+<tr><td><b>TH3</b></td><td><b>-68464,5</b></td><td>(không dùng)</td></tr>
+</table>
+<p>Tại gối B tất cả đều âm, tổ hợp có độ lớn lớn nhất là TH3: $|TH3| = 68464{,}5$ kN·m, lớn hơn TH1 3,6%. Vậy mô men âm thiết kế tại gối B lấy theo TH3, còn giữa nhịp giữa chỉ cần TH1. Mô men tĩnh tải DC và DW chiếm tỉ trọng lớn: giá trị tĩnh tải của gối B là $1{,}25\cdot(-22080) + 1{,}5\cdot(-4922) = -34983$ kN·m.</p>
+<p>Kiểm tra TH3: $1{,}25DC + 1{,}5DW + 1{,}75\,HL93S_{(\text{đủ hệ số, ×0,9})} + 1{,}75\,\text{Người}$ cho cùng kết quả -68464,5 kN·m, tức hệ số 1,968 và 1,57 chỉ là cách chia nhỏ của $0{,}9\cdot1{,}25\cdot1{,}75$ và $0{,}9\cdot1{,}75$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thực hành: kiểm tra tổ hợp bằng tải tĩnh trong MIDAS</div>
+<p>Tải tệp ch07_dam_to_hop.mct, chạy, tạo TH1, TH2 rồi so với bảng ở Ví dụ 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mô hình dầm 32,4 m có 24 nút, 23 phần tử (lưới 1,62 m cộng các nút tại trục xe). Năm trường hợp tải: <code>DC</code> 26,52 kN/m, <code>DW</code> 6,45 kN/m, <code>NG</code> (người, đã nhân g) 4,041 kN/m, <code>LLK</code> và <code>LLM</code>. Hai trường hợp cuối là HL93K và HL93M ở dạng <b>tải tĩnh</b>: các trục xe đã đặt đúng vị trí bất lợi (Bài 5), đã nhân $g(1+IM)$ = 0,9763; tải làn đã nhân $g$ = 7,263 kN/m. Moving Load Case không có trong MCT nên mô hình này thay nó bằng tải tĩnh tại vị trí bất lợi.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS</div>
+<ol><li>Chạy tệp MCT trong dự án mới, bấm <kbd>F5</kbd>.</li><li>Vào <code class="menu">Results ▸ Combinations</code>, tạo <code>TH1</code> = 1.25·DC + 1.5·DW + 1.75·LLK + 1.75·NG; <code>TH2</code> = 1.25·DC + 1.5·DW + 1.75·LLM + 1.75·NG; tạo <code>BAO</code> kiểu Envelope gồm TH1 và TH2 hệ số 1.</li><li>Vào <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code>, chọn TH1, thành phần <b>My</b>: tại nút 13 (giữa nhịp) mô men bằng 12051,7 kN·m; chọn TH2: 11147,0 kN·m. Chọn <code>BAO</code> để xem bao.</li><li>So sánh với bảng Ví dụ 1; chênh lệch dưới 0,1% là bình thường (làm tròn).</li></ol>
+</div>
+<p>Đây là cách kiểm tra độc lập khi bạn nghi ngờ Scale Factor hoặc hệ số trong tổ hợp: so một mặt cắt giữa nhịp với kết quả tải tĩnh tương đương. Nhớ rằng nó chỉ đúng tại mặt cắt mà các lực xe được đặt cho; mặt cắt khác cần vị trí xe khác.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm 32,4 m: DC, DW, người và HL93K, HL93M tĩnh tương đương để kiểm tra tổ hợp</div>
+<p><a href="../assets/mct/ch07_dam_to_hop.mct" download>⬇ Tải ch07_dam_to_hop.mct</a> (106 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C40, 0, 0, , C, NO, 0.05, 2, 3.9944e+007, 0.3, 1.1700e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, Dam_tuong_duong, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1.8, 0.6, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1.62, 0, 0
+   3, 3.24, 0, 0
+   4, 4.86, 0, 0
+   5, 6.48, 0, 0
+   6, 8.1, 0, 0
+   7, 9.72, 0, 0
+   8, 11.34, 0, 0
+   9, 11.9, 0, 0
+   10, 12.96, 0, 0
+   11, 14.58, 0, 0
+   12, 15, 0, 0
+   13, 16.2, 0, 0
+   14, 17.82, 0, 0
+   15, 19.44, 0, 0
+   16, 20.5, 0, 0
+   17, 21.06, 0, 0
+   18, 22.68, 0, 0
+   19, 24.3, 0, 0
+   20, 25.92, 0, 0
+   21, 27.54, 0, 0
+   22, 29.16, 0, 0
+   23, 30.78, 0, 0
+   24, 32.4, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 1, 1, 11, 12, 0, 0
+   12, BEAM, 1, 1, 12, 13, 0, 0
+   13, BEAM, 1, 1, 13, 14, 0, 0
+   14, BEAM, 1, 1, 14, 15, 0, 0
+   15, BEAM, 1, 1, 15, 16, 0, 0
+   16, BEAM, 1, 1, 16, 17, 0, 0
+   17, BEAM, 1, 1, 17, 18, 0, 0
+   18, BEAM, 1, 1, 18, 19, 0, 0
+   19, BEAM, 1, 1, 19, 20, 0, 0
+   20, BEAM, 1, 1, 20, 21, 0, 0
+   21, BEAM, 1, 1, 21, 22, 0, 0
+   22, BEAM, 1, 1, 22, 23, 0, 0
+   23, BEAM, 1, 1, 23, 24, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   24, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   DC, D, Tinh tai giai doan I
+   DW, D, Tinh tai giai doan II
+   NG, L, Nguoi di bo da nhan g
+   LLK, L, HL93K tinh: xe tai x g x 1.25 + lan x g
+   LLM, L, HL93M tinh: xe 2 truc x g x 1.25 + lan x g
+*USE-STLD, DC
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to23, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -26.52, 1, -26.52, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, DW
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to23, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -6.45, 1, -6.45, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, NG
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to23, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -4.041, 1, -4.041, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, LLK
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   16, 0, 0, -34.16875, 0, 0, 0, 
+   13, 0, 0, -141.55625, 0, 0, 0, 
+   9, 0, 0, -141.55625, 0, 0, 0, 
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to23, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -7.2633, 1, -7.2633, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, LLM
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   12, 0, 0, -107.3875, 0, 0, 0, 
+   13, 0, 0, -107.3875, 0, 0, 0, 
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to23, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -7.2633, 1, -7.2633, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Nhân g và xung kích đúng chỗ: g cho cả xe lẫn làn, xung kích chỉ cho xe (và ở TH3, xung kích nằm trong hệ số 1,968). Nhân hai lần là lỗi phổ biến nhất.</li><li>Người đi bộ có hệ số phân bố riêng, và đoàn người chỉ đặt trên đoạn ĐAH cùng dấu giống tải làn.</li><li>Nếu tĩnh tải làm giảm hiệu ứng (ví dụ phản lực thẳng đứng tại gối biên khi hoạt tải gây nhấc dầm), dùng hệ số nhỏ của tĩnh tải (DC 0,9; DW 0,65) khi tìm giá trị nhỏ nhất.</li><li>Tổ hợp MIDAS có kiểu <b>Add</b> (cộng), <b>Envelope</b> (bao), <b>ABS</b>, <b>SRSS</b>. Dùng Add cho TH1, TH2, TH3 và Envelope để lấy bao; dùng nhầm kiểu là đọc kết quả sai.</li><li>Đừng so sánh số của tổ hợp cường độ I với giới hạn sử dụng: hệ số khác nhau (1,25/1,5/1,75 so với 1,0).</li><li>Ba số thiết kế quan trọng thường quên: mô men âm tại gối giữa (TH3), phản lực gối giữa (TH3), lực cắt lớn nhất ở gối biên (TH1).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số tải của hoạt tải xe trong tổ hợp cường độ I là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 1,75</label>
+<label><input type="radio" name="q1" value="b"> 1,25</label>
+<label><input type="radio" name="q1" value="c"> 1,5</label>
+<label><input type="radio" name="q1" value="d"> 1,0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>LL: 1,75; DC: 1,25; DW: 1,5.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Kiểu tổ hợp nào dùng để lấy bao của TH1, TH2, TH3?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Envelope</label>
+<label><input type="radio" name="q2" value="b"> Add</label>
+<label><input type="radio" name="q2" value="c"> SRSS</label>
+<label><input type="radio" name="q2" value="d"> ABS</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Envelope giữ lại giá trị lớn nhất và nhỏ nhất của các tổ hợp thành phần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Hệ số 1,968 của HL93S trong TH3 gồm những gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 0,9 × 1,25 (xung kích) × 1,75</label>
+<label><input type="radio" name="q3" value="b"> 1,25 × 1,5</label>
+<label><input type="radio" name="q3" value="c"> 0,9 × 1,75</label>
+<label><input type="radio" name="q3" value="d"> 1,25 + 1,5</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>0,9·1,25·1,75 = 1,96875.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men âm gối giữa của dầm liên tục thường do tổ hợp nào quyết định?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> TH3: hai xe tải và tải làn × 0,9</label>
+<label><input type="radio" name="q4" value="b"> TH2: xe hai trục</label>
+<label><input type="radio" name="q4" value="c"> TH1 luôn luôn</label>
+<label><input type="radio" name="q4" value="d"> Tải người</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai nhịp kề cùng có xe: như Ví dụ 4.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12051.7" data-tol="1">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 32,4 m: TH1 giữa nhịp, với số liệu của Ví dụ 1 (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}25\cdot3480{,}0 + 1{,}5\cdot846{,}4 + 1{,}75\cdot3145{,}3 + 1{,}75\cdot530{,}3 = 12051{,}7$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8001.8" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cũng dầm trên, mô men giữa nhịp ở trạng thái sử dụng với HL93K (hệ số 1,0), kN·m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3480{,}0 + 846{,}4 + 3145{,}3 + 530{,}3 = 8001{,}8$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1521" data-tol="1.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lực cắt lớn nhất tại gối theo TH1 của dầm 32,4 m (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Theo bảng Ví dụ 2: 1520{,}7 kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="68465" data-tol="8">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 80 + 100 + 80 m, tại gối B: độ lớn mô men TH3 (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$|TH3| = 68464{,}5$ kN·m (Ví dụ 4).</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>TH1 = 1,25DC + 1,5DW + 1,75HL93K + 1,75Người; TH2 thay HL93K bằng HL93M; TH3 (dầm liên tục) dùng 1,968 HL93S + 1,57 Làn.</li><li>Mỗi tổ hợp và mỗi loại nội lực có cặp (max, min); bất lợi nhất là bao các tổ hợp.</li><li>Trong MIDAS tạo tổ hợp bằng Results > Combinations, kiểu Add cho từng tổ hợp, Envelope cho bao.</li><li>Kiểm tra mô hình bằng một mặt cắt tính tay hoặc bằng tải tĩnh tương đương tại vị trí bất lợi.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

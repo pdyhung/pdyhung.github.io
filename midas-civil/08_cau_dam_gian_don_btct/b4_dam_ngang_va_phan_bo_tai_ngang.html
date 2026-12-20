@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dầm ngang và phân bố tải ngang · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch08_luoi_dam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Cầu dầm giản đơn BTCT · Bài 4</div>
+<h1>Bài 4. Dầm ngang và phân bố tải ngang <span class="en">(Cross beams and transverse load distribution)</span></h1>
+<p class="lead">Một xe lệch tâm đặt lên cầu năm dầm: dầm nào chịu nhiều nhất, và nhiều hơn dầm giữa bao nhiêu? Câu trả lời nằm ở độ cứng của dầm ngang so với dầm chủ. Bài này dựng mô hình đơn giản để hiểu hệ số phân bố ngang g, rồi cho thấy lưới dầm trong MIDAS làm việc đó thế nào.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu vai trò của dầm ngang và vì sao tải lệch tâm được chia cho các dầm chủ.</li><li>Dùng công thức Courbon cho dầm ngang cứng vô cùng và hiểu khi nào kết quả lệch so với dầm ngang đàn hồi.</li><li>Tính hệ số phân bố ngang g của dầm biên cho một và hai làn xe, kèm hệ số làn.</li><li>Biết cách suy ra g từ kết quả mô hình lưới dầm của MIDAS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một lực 1 đơn vị đặt ngay trên dầm biên ($x = +4{,}6$ m so với tim cầu). Nếu cả năm dầm nhận tải đều nhau, mỗi dầm $20\%$ và dầm biên không bị thiệt. Thực tế dầm biên nhận bao nhiêu? Con số $60\%$ hay $65{,}4\%$? Hai kết quả khác nhau cho hai giả thiết khác nhau về dầm ngang; bài này giải thích từng giả thiết.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Dầm ngang (và bản mặt cầu) nối các dầm chủ lại. Khi tải đặt lệch, dầm ngang uốn và truyền một phần tải sang dầm bên cạnh. Coi mỗi dầm chủ là một <b>gối đàn hồi</b> của dầm ngang. Với tải đặt giữa nhịp, độ cứng của gối bằng độ cứng uốn dầm chủ:</p>
+$$k = \frac{48\,E_b I_b}{L^3} = \frac{48\cdot3{,}9944\cdot10^7\cdot0{,}344}{32{,}4^3} = 19400{,}1\ \text{kN/m}.$$
+<div class="box dinh-ly">
+<div class="box-title">Công thức Courbon (dầm ngang cứng vô cùng)</div>
+<p>Nếu dầm ngang coi như tuyệt đối cứng, mặt cắt ngang quay như một vật rắn; dầm thứ $i$ ở tọa độ $x_i$ (đo từ tim cầu) nhận</p>
+$$R_i = P\left(\frac{1}{n} + \frac{e\,x_i}{\sum x_j^2}\right),$$
+<p>với $n$ là số dầm, $e$ là độ lệch tâm của hợp lực $P$. Năm dầm cách nhau $2{,}3$ m: $\sum x_j^2 = 2(4{,}6^2 + 2{,}3^2) = 52{,}9$ m².</p>
+</div>
+<p>Công thức Courbon là <b>giới hạn trên về độ cứng</b> của dầm ngang. Nếu dầm ngang mềm hơn, phản lực tập trung hơn vào dầm gần tải. Hệ số phân bố cho một làn:</p>
+$$g = m\sum_{\text{bánh}} \frac{P_{bánh}}{P_{xe}}\,R_i(\text{bánh}),$$
+<p>trong đó $m$ là <b>hệ số làn</b> (một làn: $1{,}20$; hai làn: $1{,}00$; ba làn: $0{,}85$; bốn làn trở lên: $0{,}65$) và $g$ nhân với hiệu ứng một làn trên dầm đơn.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Suy ra g từ lưới dầm</div>
+<ol><li>Dựng lưới dầm như Bài 3 (dầm ngang ở 5 vị trí).</li><li>Khai báo làn xe lệch tâm: <code class="menu">Load ▸ Moving Load Analysis Data ▸ Traffic Line Lanes</code> (Chương 7), chọn cách chia tải theo phần tử dầm và đặt độ lệch tâm của làn.</li><li>Chạy phân tích; với mỗi dầm chủ đọc <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code> hoặc bảng nội lực phần tử, thành phần My ở giữa nhịp.</li><li>Tính $g = M_{\text{dầm}}/M_{\text{một}\ \text{làn}}$, trong đó $M_{\text{một}\ \text{làn}}$ là mô men của một làn đặt trên dầm đơn nhịp 32,4 m (Bài 5).</li></ol>
+</div>
+
+<h2>3. Khám phá: chia tải cho năm dầm</h2>
+<div data-widget="ch08_luoi_dam"  data-title="Dầm ngang trên các gối đàn hồi" data-try="bắt đầu với một lực tại e = 4,6 m. Giảm I dầm ngang từ 0,0432 xuống 0,004: dầm biên nhận thêm hay bớt? Tăng lên 0,6 và so với vạch cam Courbon. Đổi sang &quot;Trục xe&quot; rồi kéo e từ 0 đến 3 m: dầm nào đạt giá trị lớn nhất?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Courbon cho dầm biên</div>
+<p>Lực P = 1 đặt trên dầm biên (e = 4,6 m), 5 dầm cách nhau 2,3 m. Tính phản lực của từng dầm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$x_i = -4{,}6;\ -2{,}3;\ 0;\ 2{,}3;\ 4{,}6$ m, $\sum x^2 = 52{,}9$. Dầm biên ($x = 4{,}6$): $R = \dfrac15 + \dfrac{4{,}6\cdot4{,}6}{52{,}9} = 0{,}6$. Lần lượt các dầm: $-0{,}2;\ 0;\ 0{,}2;\ 0{,}4;\ 0{,}6$. Tổng $= 1$. Dầm 1 nhận phản lực <b>âm</b> ($-0{,}2$): dầm xa tải bị "kéo xuống", tức gối chịu nhổ. Bộ giải của sách (dầm ngang $E I$ rất lớn) cho $-0{,}2;\ 0;\ 0{,}2;\ 0{,}4;\ 0{,}6$, trùng công thức.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ảnh hưởng độ cứng dầm ngang</div>
+<p>Với cùng lực P = 1 tại e = 4,6 m, thay I dầm ngang 0,0432 m⁴ lần lượt bằng 0,00432, 0,0432 và 0,432 m⁴. Phần của dầm biên (dầm 5) bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table class="tbl"><thead><tr><th>$I_c$ (m⁴)</th><th>Dầm 1</th><th>Dầm 3</th><th>Dầm 5 (biên)</th></tr></thead><tbody>
+<tr><td>0,00432</td><td>-0{,}027</td><td>-0{,}001</td><td>0{,}816</td></tr>
+<tr><td>0,0432</td><td>-0{,}151</td><td>0{,}146</td><td>0{,}654</td></tr>
+<tr><td>0,432</td><td>-0{,}194</td><td>0{,}193</td><td>0{,}606</td></tr>
+<tr><td>vô cùng (Courbon)</td><td>-0{,}2</td><td>0{,}2</td><td>0{,}6</td></tr></tbody></table>
+<p>Dầm ngang càng mềm, dầm biên càng nhận nhiều (tải tập trung ở dầm gần lực) và dầm xa bị nhổ ít hơn. Dầm ngang càng cứng, kết quả tiến về Courbon.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hệ số g của dầm biên cho một và hai làn</div>
+<p>Xe có hai bánh cách nhau 1,8 m, bánh ngoài cách đá vỉa 0,6 m (toạ độ bánh 2,9 và 1,1 m so với tim cầu). Làn thứ hai nằm sát bên: bánh cách bánh làn kia 1,2 m (toạ độ −0,1 và −1,9 m). Dầm ngang I = 0,0432 m⁴. Tính g của dầm biên.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mô hình dầm ngang trên 5 gối đàn hồi (bộ giải $E I$ hữu hạn). <b>Một làn</b>: mỗi bánh $0{,}5P$; phần của dầm biên $0{,}343$; nhân hệ số làn 1,2: $g_1 = 0{,}411$. <b>Hai làn</b> (bốn bánh, mỗi bánh $0{,}5P$): tổng phản lực của dầm biên $0{,}415$ lần $P$ một xe; hệ số làn 1,00: $g_2 = 0{,}415$. Giá trị bất lợi $g = 0{,}415$.</p>
+<p>Con số này nhỏ hơn nhiều so với $g = 0{,}781$ của đề: mô hình lò xo một dầm ngang chỉ là mô hình giảng dạy; $g$ thực phụ thuộc mạnh vào độ cứng bản, số dầm ngang, bố trí bánh xe và cách tiêu chuẩn quy định. Đồ án phải dùng $g$ theo tiêu chuẩn hoặc mô hình lưới dầm đầy đủ; trong sách này $g = 0{,}781$ và $0{,}898$ là <b>số liệu cho trước</b> của bài tập.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Suy ra g từ kết quả MIDAS</div>
+<p>MIDAS (lưới dầm, HL93K đã xếp lệch tâm) báo mô men giữa nhịp của dầm biên là 3145,3 kN·m. Hiệu ứng một làn HL93K trên dầm đơn nhịp 32,4 m (xung kích 1,25 cho xe, tải làn 9,3 kN/m) là bao nhiêu và g bằng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Xe tải đặt bất lợi: $M_{xe} = 2245{,}5$ kN·m (Bài 5 chỉ rõ cách đặt). Tải làn: $M_{\text{làn}} = 9{,}3\cdot32{,}4^2/8 = 1220{,}3$ kN·m. Một làn có xung kích: $1{,}25\cdot2245{,}5 + 1220{,}3 = 4027{,}2$ kN·m.</p>
+<p>$g = M_{\text{dầm}}/M_{\text{một}\ \text{làn}} = 3145{,}3/4027{,}2 = 0{,}781$. Đây đúng là cách đối chiếu: hệ số $0{,}781$ của đề có thể "đọc ngược" từ mô hình lưới dầm.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hệ số làn $m$ đã gồm khả năng nhiều làn không cùng đầy xe; không nhân thêm lần nữa.</li><li>Không cộng hệ số $g$ của một và hai làn: chọn trường hợp lớn nhất.</li><li>Phản lực âm ở dầm xa tải là bình thường khi dầm ngang cứng; phải có gối chịu nhổ hoặc đủ tải thường xuyên.</li><li>Mô hình lưới dầm của MIDAS còn kể độ cứng xoắn của dầm chủ và cả bản nếu có; kết quả khác mô hình lò xo giảng dạy ở bài này.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công thức Courbon áp dụng cho dầm ngang có độ cứng nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Cứng vô cùng</label>
+<label><input type="radio" name="q1" value="b"> Bằng không</label>
+<label><input type="radio" name="q1" value="c"> Bằng độ cứng dầm chủ</label>
+<label><input type="radio" name="q1" value="d"> Bất kỳ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Courbon coi mặt cắt ngang quay như vật rắn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số làn m khi có hai làn xe cùng chất tải là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 1,00</label>
+<label><input type="radio" name="q2" value="b"> 1,20</label>
+<label><input type="radio" name="q2" value="c"> 0,85</label>
+<label><input type="radio" name="q2" value="d"> 0,65</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Một làn 1,20; hai làn 1,00; ba làn 0,85.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="52.9" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>5 dầm cách nhau 2,3 m. Σx² (m²) tính từ tim cầu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2(4{,}6^2 + 2{,}3^2) = 52{,}9$ m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.6" data-tol="0.002">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Courbon, lực P = 1 đặt tại e = 4,6 m. Phần của dầm biên?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}2 + 4{,}6^2/52{,}9 = 0{,}6$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.2" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Courbon, lực đặt tại tim cầu (e = 0), 5 dầm. Phần của dầm giữa?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e = 0$ nên mỗi dầm $1/5 = 0{,}2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm ngang càng mềm thì dầm gần tải thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Nhận nhiều tải hơn</label>
+<label><input type="radio" name="q6" value="b"> Nhận ít tải hơn</label>
+<label><input type="radio" name="q6" value="c"> Không đổi</label>
+<label><input type="radio" name="q6" value="d"> Luôn nhận đúng 20%</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm ngang mềm truyền ít tải sang dầm xa, nên dầm gần tải nhận nhiều hơn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.411" data-tol="0.002">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Một làn: phần dầm biên của hai bánh (mỗi bánh 0,5) là 0,3426. Hệ số làn 1,2: g (làm tròn 0,001)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$g = 1{,}2\cdot0{,}3426 = 0{,}411$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.781" data-tol="0.002">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Hiệu ứng một làn trên dầm đơn là 4027,2 kN·m; MIDAS báo dầm biên 3145,3 kN·m. g (làm tròn 0,001)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3145{,}3/4027{,}2 = 0{,}781$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Dầm ngang truyền tải lệch tâm sang các dầm chủ; độ cứng của nó quyết định mức chia.</li><li>Courbon: R_i = P(1/n + e·x_i/Σx²) cho dầm ngang cứng vô cùng; dầm mềm hơn cho dầm gần tải nhận nhiều hơn.</li><li>g = m × Σ(phần bánh × hệ số dầm); lấy trường hợp một làn, hai làn lớn nhất.</li><li>Từ lưới dầm, g = M dầm / M một làn trên dầm đơn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

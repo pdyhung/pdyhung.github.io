@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết quả: nội lực theo giai đoạn và độ vồng · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch12_lib.js"></script>
+<script defer src="../assets/widgets/ch12_vong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Cầu đúc hẫng cân bằng · Bài 6</div>
+<h1>Bài 6. Kết quả: nội lực theo giai đoạn và độ vồng <span class="en">(Results: forces by stage and camber)</span></h1>
+<p class="lead">Chạy xong phân tích thi công, câu hỏi còn lại là đọc gì và tin gì. Bài này chỉ cách xem biểu đồ mô men theo giai đoạn, kiểm tra ứng suất ở gốc cánh vươn, tính độ vồng thi công và so sánh mô men sau hợp long với mô men đúc hẫng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Xem nội lực và chuyển vị theo từng giai đoạn thi công trong MIDAS (Stage, Step, thành phần tải).</li><li>Tính ứng suất thớ trên, thớ dưới tại gốc cánh vươn từ mô men bản thân, DƯL và lực nén tổng.</li><li>Ước lượng độ vồng thi công từ chuyển vị bản thân, DƯL và hệ số từ biến.</li><li>Phân biệt mô men của giai đoạn đúc hẫng (tĩnh định) với mô men sau hợp long (siêu tĩnh).</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm đúc hẫng được đổ khi còn "mềm" theo thời gian: mỗi đốt biến dạng dưới trọng lượng của nó và của các đốt sau. Nếu cứ đổ bê tông theo cao độ thiết kế, đến khi hai cánh gặp nhau ở giữa nhịp, đầu cánh đã võng xuống hàng chục centimet và không khớp được. Vì vậy người thi công đặt ván khuôn cao hơn thiết kế một đoạn gọi là độ vồng thi công. Bài này tìm con số đó từ kết quả tính, theo cách đơn giản có thể kiểm tay.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đọc kết quả theo giai đoạn</div>
+<ol><li><code class="menu">Results ▸ Forces ▸ Beam Diagrams</code>: ở khung Load Cases/Combinations chọn thành phần tải thi công (Dead Load (CS), Tendon Primary (CS), Tendon Secondary (CS), Creep, Shrinkage, Summation (CS); tên thay đổi ít nhiều theo phiên bản), chọn Stage (ví dụ CS12) và Step (Last hoặc ngày cụ thể), chọn thành phần My, bật Display Type như Contour hoặc Value.</li><li><code class="menu">Results ▸ Deformations ▸ Displacement Contour</code> hoặc Deformed Shape: DZ tại nút đầu cánh mỗi giai đoạn.</li><li>Ứng suất: <code class="menu">Results ▸ Stresses ▸ Beam Stresses</code> (với mặt cắt PSC có thể xem riêng ứng suất tại các điểm góc hộp); chọn Combined hoặc Axial/Bending để tách thành phần.</li><li>Độ vồng: xuất chuyển vị tại nút đầu từng đốt theo giai đoạn, cộng với phần từ biến dự báo; MIDAS có tiện ích camber trong phần kết quả thi công, tên và vị trí lệnh khác nhau giữa các phiên bản nên xem trợ giúp phiên bản đang dùng.</li></ol>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Ứng suất ở gốc cánh vươn</div>
+<p>Mặt cắt gốc có diện tích $A$, mô men quán tính $I$, cách thớ trên $y_t$, thớ dưới $y_b$. Lực nén DƯL tổng $N = \sum P$ (kéo dương). Với mô men ròng $M$ (dương khi căng thớ dưới):</p>
+$$\sigma_{\text{trên}} = -\dfrac{N}{A} - \dfrac{M\,y_t}{I},\qquad \sigma_{\text{dưới}} = -\dfrac{N}{A} + \dfrac{M\,y_b}{I}.$$
+<p>Ở cánh vươn $M < 0$: thớ trên chịu kéo do bản thân, DƯL đối kháng bằng lực nén $N$ và mô men dương $P\,e$.</p>
+</div>
+<p>Độ vồng: chuyển vị đầu cánh tính bằng tích phân $\delta = \int M(x)\,(x_{tip}-x)/(EI)\,dx$ cho từng thành phần tải (bản thân: âm, DƯL: dương). Nhân với $(1+\varphi)$ để xét từ biến dài hạn một cách thô, rồi lấy giá trị đảo dấu làm độ vồng đặt: $f_{\text{vồng}} = -(\delta_g + \delta_p)(1+\varphi)$. Cách tính này chỉ để ước lượng; thiết kế thật dùng kết quả MIDAS có thời gian.</p>
+
+<h2>3. Khám phá: nội lực và độ vồng theo số đốt</h2>
+<div data-widget="ch12_vong"  data-title="M, ứng suất gốc và độ vồng khi đúc k đốt" data-try="kéo k từ 1 đến 12 với 2 bó cáp mỗi đốt, lực 2350 kN: M gốc ròng thay đổi thế nào? Giảm số bó xuống 1 mỗi đốt: thớ trên gốc có bị kéo không? Đổi φ từ 1,5 sang 2,5: độ vồng cần đặt tăng bao nhiêu?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. M gốc theo số đốt</div>
+<p>Lập bảng $M$ tại tim trụ do bản thân sau $k = 2, 4, 6, 8, 10, 12$ đốt, nhận xét dạng quan hệ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>k</th><th>2</th><th>4</th><th>6</th><th>8</th><th>10</th><th>12</th></tr>
+<tr><td>M gốc (kN·m)</td><td>−27 929</td><td>−62 251</td><td>−105 497</td><td>−156 035</td><td>−213 586</td><td>−279 103</td></tr>
+</table><p>Từ $k = 6$ lên $k = 12$ cánh vươn dài từ 30 m lên 54 m (gấp 1,8 lần) còn $M$ tăng 2,6 lần: nhanh hơn tỉ lệ thuận nhưng chậm hơn bậc hai ($1{,}8^2 = 3{,}2$) vì các đốt xa trụ thấp và nhẹ hơn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ứng suất ở gốc sau 12 đốt</div>
+<p>Sau 12 đốt, mỗi đốt neo 2 bó, lực hữu hiệu 2350 kN. Bó đi qua mặt cắt gốc ở độ cao cách mặt trên 0,2 m. Dùng $A = 13{,}43$ m², $I = 67{,}65$ m⁴, $y_t = 3{,}07$ m, $y_b = 2{,}93$ m. Tính ứng suất thớ trên, thớ dưới.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N = -2\cdot2350\cdot12 = -56\,400$ kN, $-N/A = -4{,}20$ MPa. Mô men: bản thân $M_g = -279\,103$ kN·m, DƯL $M_p = +162\,088$ kN·m (mỗi bó có tay đòn $y_t - 0{,}2$), ròng $M = -117\,015$ kN·m. $\sigma_{\text{trên}} = 1{,}12$ MPa (kéo nhẹ), $\sigma_{\text{dưới}} = -9{,}26$ MPa (nén). Thớ trên còn kéo: cần thêm bó hoặc kiểm tra theo giới hạn kéo của tiêu chuẩn; thực tế còn bê tông ướt và xe đúc cộng thêm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Độ vồng đặt ở đầu cánh</div>
+<p>Với cùng cáp, hệ số từ biến $\varphi = 1{,}5$, tính chuyển vị đầu cánh do bản thân, do DƯL và độ vồng cần đặt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bản thân: $\delta_g = -143{,}5$ mm (bộ giải phần tử hữu hạn cho $-144{,}2$ mm). DƯL: $\delta_p = +108{,}1$ mm. Tổng $-35{,}4$ mm. Nhân $(1 + 1{,}5)$: $-88{,}6$ mm. Độ vồng đặt $= +88{,}6$ mm (nâng ván khuôn đầu cánh lên so với cao độ thiết kế).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Sau hợp long: mô men của tĩnh tải GĐ2</div>
+<p>Khung cầu hoàn thiện (liền khối với hai trụ) chịu tĩnh tải GĐ2 7,5 kN/m. Mô men sát trụ phía nhịp biên và tại giữa nhịp giữa là bao nhiêu? So với mô men đúc hẫng (khoảng 279 000 kN·m)?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bộ giải khung của sách (tệp MCT ở Bài 2, tải GĐ2 thay cho bản thân): $M_{\text{trụ}} = -7\,651$ kN·m, $M_{\text{giữa}\ \text{nhịp}} = +2\,193$ kN·m. Rất nhỏ so với mô men đúc hẫng, vì GĐ2 chỉ là 7,5 kN/m so với bản thân hơn 200 kN/m ở gần trụ. Mô men đúc hẫng đã "đóng băng" vào kết cấu khi hợp long: hợp long chỉ chia phần tải sau đó theo sơ đồ liên tục.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn chọn đúng Stage và Step khi xem kết quả: Step "Last" của CS12 khác Step ở ngày 7 của cùng giai đoạn (khi bê tông ướt chưa có tác dụng).</li><li>Thành phần Tendon Secondary (CS) chỉ có sau hợp long (kết cấu siêu tĩnh); trong giai đoạn đúc hẫng, DƯL chỉ có phần Primary.</li><li>Độ vồng đặt ở xưởng gồm cả độ vồng trước hợp long và độ vồng dài hạn sau; sai số ở từ biến (φ, độ ẩm, tuổi bê tông) ảnh hưởng nhiều nhất.</li><li>Độ vồng hợp long cần cho hai cánh gặp nhau: chênh cao độ ở hai đầu đốt hợp long vượt dung sai thì phải điều chỉnh bằng tải tạm (nước, đối trọng) trước khi đổ.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi xem biểu đồ mô men theo giai đoạn, cần chọn thêm gì ngoài trường hợp tải?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Stage và Step</label>
+<label><input type="radio" name="q1" value="b"> Chỉ đơn vị</label>
+<label><input type="radio" name="q1" value="c"> Chỉ mặt cắt</label>
+<label><input type="radio" name="q1" value="d"> Số tao cáp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kết quả thi công phụ thuộc giai đoạn và bước thời gian.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Độ vồng thi công đặt ván khuôn so với cao độ thiết kế như thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Cao hơn, bằng độ võng dự báo</label>
+<label><input type="radio" name="q2" value="b"> Thấp hơn</label>
+<label><input type="radio" name="q2" value="c"> Bằng nhau</label>
+<label><input type="radio" name="q2" value="d"> Chỉ phụ thuộc xe đúc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đặt cao để sau khi võng thì đạt cao độ thiết kế.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="279103" data-tol="250">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men gốc do bản thân sau 12 đốt (kN·m, lấy độ lớn)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M = -279\,103$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="162088" data-tol="5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men DƯL tại gốc sau 12 đốt (24 bó × 2350 kN, tay đòn trung bình ở gốc 2,87 m): chọn đáp số gần nhất là (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bộ giải: $M_p = 162\,088$ kN·m (tay đòn theo vị trí neo của từng bó, có tính đến $y_t - 0{,}2$ tại gốc).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.2" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ứng suất nén đều $-N/A$ ở gốc sau 12 đốt (MPa; N = 56 400 kN, A = 13,43 m², nén lấy dương)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$56400/13{,}43 = 4\,200$ kN/m² $= 4{,}20$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="88.6" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Độ vồng cần đặt ở đầu cánh sau 12 đốt với φ = 1,5 (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$-(\text{δ}_g + \text{δ}_p)(1+\text{φ}) = 88{,}6$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-9.26" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ứng suất thớ dưới ở gốc sau 12 đốt (MPa, nén âm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$-9{,}26$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Sau hợp long, Tendon Secondary (CS) xuất hiện vì sao?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Kết cấu thành siêu tĩnh, DƯL gây phản lực và mô men thứ cấp</label>
+<label><input type="radio" name="q8" value="b"> Do xe đúc</label>
+<label><input type="radio" name="q8" value="c"> Do co ngót</label>
+<label><input type="radio" name="q8" value="d"> Do tải HL-93</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cáp trong kết cấu siêu tĩnh sinh mô men thứ cấp do hạn chế biến dạng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Chọn Stage và Step đúng khi đọc kết quả thi công; thành phần Primary/Secondary của DƯL khác nhau.</li><li>M gốc cánh vươn tăng gần theo bình phương chiều dài; DƯL đặt phía trên cho mô men dương đối kháng.</li><li>Ứng suất gốc $\sigma = -N/A \mp M y/I$; kiểm tra cả hai thớ ở từng giai đoạn.</li><li>Độ vồng đặt $= -(\delta_g + \delta_p)(1+\varphi)$ (ước lượng); sau hợp long mô men mới chia theo sơ đồ liên tục.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chạy phân tích và đọc thông báo lỗi · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch06_lib.js"></script>
+<script defer src="../assets/widgets/ch06_cokau.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Phân tích và đọc kết quả: khung phẳng · Bài 1</div>
+<h1>Bài 1. Chạy phân tích và đọc thông báo lỗi <span class="en">(Running the analysis and reading messages)</span></h1>
+<p class="lead">Bấm F5 là xong? Với mô hình đúng thì đúng là gần xong. Với mô hình sai, MIDAS không giải được hoặc giải ra những con số vô nghĩa. Bài này dạy bạn chạy phân tích, đọc cửa sổ thông báo và biết khung của mình có giải được hay không trước khi bấm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chạy phân tích tĩnh tuyến tính bằng Analysis ▸ Perform Analysis (F5) và biết MIDAS chuyển sang chế độ hậu xử lý.</li><li>Đọc cửa sổ thông báo (Message Window) để phát hiện cảnh báo và lỗi.</li><li>Tính bậc siêu tĩnh n = r − 3 − h của khung phẳng để biết khung có phải cơ cấu hay không.</li><li>Nhận ra hai lỗi nhập liệu hay gặp: thiếu liên kết gối và sai đơn vị mô đun E.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn dựng khung cổng gồm hai cột và một dầm, đặt hai gối cố định ở chân cột, rồi gán thêm hai khớp ở hai đầu dầm cho giống "sơ đồ khớp". Bấm F5, MIDAS không cho ra biểu đồ nào mà hiện một thông báo đỏ. Khung này có gì sai? Cuối bài bạn sẽ chứng minh bằng một phép đếm đơn giản rằng khung đó là một <b>cơ cấu</b> (biến hình) và không phần mềm nào giải được.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Việc chạy phân tích là bước cuối của giai đoạn tiền xử lý. Mô hình cần đủ ba thứ: hình học (nút, phần tử), vật liệu và mặt cắt, liên kết và tải trọng. Thiếu một trong số đó, MIDAS dừng và báo.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chạy phân tích</div>
+<ol><li>Kiểm tra số liệu: <code class="menu">Model ▸ Check Structure Data</code> <span class="muted">(bản mới: <i>Model › Check Structure Data</i>)</span> có các mục <i>Check &amp; Remove Duplicate Elements</i> (loại phần tử trùng chồng lên nhau) và <i>Check Element Local Axis</i> (xem trục địa phương).</li><li>Chọn phương pháp giải ở <code class="menu">Analysis ▸ Analysis Options</code>: mặc định là phương pháp đa mặt trận (multi-frontal), lựa chọn còn lại là Skyline. Với khung nhỏ hai cách cho cùng kết quả.</li><li>Các tham số chung nằm ở <code class="menu">Analysis ▸ Main Control Data</code> (ví dụ tự động thêm liên kết xoay cho phần tử dàn, phần tử phẳng, phần tử khối).</li><li>Chạy: <code class="menu">Analysis ▸ Perform Analysis</code> <span class="muted">(bản mới: <i>Analysis › Perform</i>)</span> hoặc phím <kbd>F5</kbd>. Mặc định đó là phân tích tĩnh tuyến tính, đúng với khung của chương này.</li><li>Đọc cửa sổ thông báo (Message Window ở đáy màn hình, có thẻ Command Message và Analysis Message): kết thúc bình thường thì MIDAS tự chuyển sang chế độ hậu xử lý; có lỗi thì ở nguyên chế độ tiền xử lý.</li></ol>
+</div>
+<p>Chế độ có thể đổi tay bằng menu <i>Mode</i> hoặc thanh công cụ (đã gặp ở Chương 1): khi mô hình đang ở hậu xử lý, muốn sửa phải quay về tiền xử lý, kết quả cũ bị xóa.</p>
+<p>Điều kiện để một khung phẳng giải được là nó phải <b>bất biến hình</b> và đủ liên kết với nền. Có thể kiểm tra nhanh bằng phép đếm bậc tự do:</p>
+<div class="box dinh-ly">
+<div class="box-title">Bậc siêu tĩnh của khung phẳng dạng cây</div>
+<p>Khung phẳng không có vòng kín (cột và dầm nối thành cây), có tổng cộng $r$ <b>liên kết gối</b> <span class="en">(support reactions)</span> và $h$ khớp (mỗi khớp trong thanh là một "giải phóng mô men", tức bỏ một liên kết):</p>
+$$n = r - 3 - h.$$
+<ul><li>$n < 0$: thiếu liên kết, kết cấu là <b>cơ cấu</b>; ma trận độ cứng suy biến, MIDAS không giải được.</li><li>$n = 0$: <b>tĩnh định</b> <span class="en">(statically determinate)</span>; chỉ cần ba phương trình cân bằng.</li><li>$n > 0$: <b>siêu tĩnh</b> <span class="en">(statically indeterminate)</span> bậc $n$; nội lực phụ thuộc độ cứng $EI$, $EA$ (phần mềm giải bằng ma trận độ cứng).</li></ul>
+<p>Điều kiện $n \ge 0$ là điều kiện cần. Còn cần các liên kết không đặt "xấu" (ví dụ cả ba liên kết cùng song song). Trong bài này: ngàm cho $3$ liên kết, gối cố định $2$, gối con lăn $1$.</p>
+</div>
+<table>
+<tr><th>Thông báo / hiện tượng</th><th>Nguyên nhân thường gặp</th><th>Xử lý</th></tr>
+<tr><td>Báo ma trận độ cứng kỳ dị (singular, unstable)</td><td>Thiếu gối, khớp quá nhiều, nút bị bỏ rời, phần tử chưa nối với nút kia</td><td>Đếm n = r − 3 − h; bật hiển thị gối và khớp; <code class="menu">Model ▸ Check Structure Data</code></td></tr>
+<tr><td>Cảnh báo bậc tự do không có độ cứng</td><td>Nút giữa hai đầu khớp, hoặc nút chỉ nối bằng phần tử dàn</td><td>Cho nút một liên kết xoay hoặc bỏ khớp thừa</td></tr>
+<tr><td>Phần tử không có mặt cắt hoặc vật liệu</td><td>Quên gán hoặc gán số hiệu không tồn tại</td><td>Mở bảng phần tử (Table), đối chiếu cột Material, Property</td></tr>
+<tr><td>Chạy xong nhưng chuyển vị rất lớn hoặc rất nhỏ</td><td>Sai đơn vị E, I hoặc kích thước mặt cắt</td><td>Kiểm tra Unit System, nhập E theo kN/m²</td></tr>
+<tr><td>Phản lực toàn bằng 0</td><td>Chưa chọn đúng trường hợp tải hoặc chưa gán tải</td><td>Đổi Load Cases/Combinations trong hộp thoại kết quả</td></tr>
+</table>
+<p>Bảng trên chỉ ghi dạng thông báo. Câu chữ chính xác của từng thông báo phụ thuộc phiên bản MIDAS, nên gặp thông báo lạ hãy đọc kỹ số hiệu nút hoặc phần tử mà nó nêu rồi kiểm tra đúng chỗ đó.</p>
+
+<h2>3. Khám phá: khung này giải được không?</h2>
+<div data-widget="ch06_cokau"  data-title="Đếm liên kết và dự đoán thông báo khi bấm F5" data-try="chọn &quot;Gối cố định&quot; cho cả hai chân cột rồi tích lần lượt hai khớp ở đầu dầm trái và phải. n đổi thế nào, khi nào khung biến thành cơ cấu? Thử thêm khớp giữa dầm khi hai chân là ngàm."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chạy phân tích và đọc kết quả đầu tiên</div>
+<p>Khung cổng 1A (số liệu do sách đặt, theo bài tập nguồn): nhịp 4 m, cột cao 3 m, cột 20×20 cm, dầm 20×30 cm, bê tông $E = 29440$ MPa, $\gamma = 24$ kN/m³, ngàm hai chân. Tải TT: $q = 2$ kN/m trên dầm và $P = 5$ kN ngang tại nút 2. Chạy phân tích trên MIDAS và nêu kết quả cần thấy.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tệp MCT của khung này có ở Bài 2. Sau khi chạy tệp MCT:</p>
+<ol><li>Đơn vị kN, m; kiểu kết cấu X-Z Plane. Kiểm tra bằng bảng nút và bảng phần tử: 5 nút, 4 phần tử (cột 1, dầm 2 và 3, cột 4).</li><li>Bấm <kbd>F5</kbd>. Cửa sổ thông báo kết thúc bình thường và màn hình chuyển sang hậu xử lý.</li><li>Kết quả cần thấy (trường hợp TT): chuyển vị ngang nút 2 khoảng $1{,}705$ mm; tổng phản lực đứng $8{,}00$ kN, đúng bằng $q\cdot L = 2\cdot4$ (phần P không có thành phần đứng).</li></ol>
+<p>Nếu hai con số này đúng, mô hình đã sẵn sàng cho các bài sau.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đếm liên kết bốn khung</div>
+<p>Cho khung cổng như trên với các kiểu gối và khớp ở bảng sau. Tính $n$ và kết luận.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dùng $n = r - 3 - h$:</p><table>
+<tr><th>Sơ đồ</th><th>r</th><th>h</th><th>n = r − 3 − h</th><th>Kết luận</th></tr>
+<tr><td>Ngàm – ngàm, không khớp</td><td>6</td><td>0</td><td>3</td><td>siêu tĩnh bậc 3</td></tr>
+<tr><td>Gối cố định – gối cố định, không khớp</td><td>4</td><td>0</td><td>1</td><td>siêu tĩnh bậc 1</td></tr>
+<tr><td>Gối cố định – gối cố định, khớp giữa dầm</td><td>4</td><td>1</td><td>0</td><td>tĩnh định</td></tr>
+<tr><td>Gối cố định – gối cố định, khớp hai đầu dầm</td><td>4</td><td>2</td><td>-1</td><td>cơ cấu</td></tr>
+</table><p>Hàng cuối chính là khung ở phần Khởi động: $n = -1$, kết cấu là cơ cấu. MIDAS không giải được, và đó là lỗi của mô hình chứ không phải của phần mềm. Cách sửa: bỏ một khớp, hoặc đổi một chân cột thành ngàm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khung ba khớp: kiểm tra lực đẩy ngang</div>
+<p>Khung gối cố định – gối cố định có khớp giữa dầm, tải $q = 2$ kN/m trên dầm dài 4 m, cột cao 3 m. Tính lực đẩy ngang $H$ ở mỗi chân cột bằng tay rồi so với bộ giải.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n = 4 - 3 - 1 = 0$: khung ba khớp, tĩnh định. Phản lực đứng mỗi gối $V = qL/2 = 4$ kN. Mô men của nửa khung trái đối với khớp giữa dầm bằng 0:</p>
+$$V\cdot\dfrac L2 - H\,h - q\dfrac{L}{2}\cdot\dfrac L4 = 0 \;\Rightarrow\; H = \dfrac{qL^2}{8h} = \dfrac{2\cdot16}{8\cdot3} = 1{,}333\ \text{kN}.$$
+<p>Bộ giải cho $H = 1{,}333$ kN. Đáp số trùng vì kết cấu tĩnh định: $H$ không phụ thuộc $E$, $I$ của mặt cắt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nhập $E$ theo MPa trong hệ kN, m</div>
+<p>Ở Ví dụ 1, người dùng gõ $E = 29440$ (con số theo MPa) trong khi hệ đơn vị là kN, m. Chuyển vị ngang nút 2 sẽ thế nào, còn nội lực thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đúng ra $E = 29440$ MPa $= 2{,}944\cdot10^7$ kN/m². Gõ nhầm thì $E$ nhỏ đi $1000$ lần, nên chuyển vị lớn gấp $1000$ lần: $1705{,}22$ mm thay vì $1{,}705$ mm (tỉ số $1000$).</p>
+<p>Khung này siêu tĩnh nhưng mọi phần tử cùng nhân hệ số $E$ như nhau nên tỉ lệ độ cứng giữa các phần tử không đổi: phản lực và nội lực gần như không đổi. Vì thế lỗi đơn vị $E$ chỉ lộ ra khi nhìn <b>chuyển vị</b>. Đừng kết luận mô hình đúng chỉ vì biểu đồ mô men trông hợp lý.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không có thông báo lỗi chưa có nghĩa là mô hình đúng. MIDAS chỉ báo lỗi toán học (cơ cấu, thiếu số liệu), không báo lỗi kỹ thuật (sai đơn vị, sai tải).</li><li>Trước khi bấm F5: đếm $n = r-3-h$, kiểm tra Unit System, bật hiển thị gối và tải để nhìn bằng mắt.</li><li>Khớp (Beam End Release) làm mất liên kết xoay: quá nhiều khớp là nguyên nhân phổ biến của lỗi "singular".</li><li>Sau khi sửa mô hình phải chạy lại F5; kết quả cũ không tự cập nhật.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phím nào chạy phân tích trong MIDAS/Civil?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> F5</label>
+<label><input type="radio" name="q1" value="b"> F2</label>
+<label><input type="radio" name="q1" value="c"> Ctrl+F5</label>
+<label><input type="radio" name="q1" value="d"> F9</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Analysis ▸ Perform Analysis, phím F5.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phân tích mặc định của MIDAS/Civil, nếu không chọn gì khác, là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tĩnh tuyến tính</label>
+<label><input type="radio" name="q2" value="b"> Động lực học</label>
+<label><input type="radio" name="q2" value="c"> Phi tuyến hình học</label>
+<label><input type="radio" name="q2" value="d"> Thủy nhiệt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặc định là phân tích tĩnh tuyến tính.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khung cổng hai chân là ngàm (r = 6) và có 1 khớp trong dầm. Bậc siêu tĩnh n bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n = 6 - 3 - 1 = 2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khung có n = −1 thì khi bấm F5 sẽ xảy ra điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> MIDAS báo ma trận độ cứng kỳ dị, không cho kết quả</label>
+<label><input type="radio" name="q4" value="b"> MIDAS giải được với chuyển vị rất lớn</label>
+<label><input type="radio" name="q4" value="c"> MIDAS tự thêm gối</label>
+<label><input type="radio" name="q4" value="d"> MIDAS chỉ thiếu tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>n < 0 là cơ cấu: thiếu liên kết.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.333" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khung ba khớp: q = 2 kN/m trên dầm dài L = 4 m, cột cao h = 3 m. Lực đẩy ngang H ở mỗi chân (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$H = qL^2/(8h) = 32/24 = 1{,}333$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Gõ E = 29440 trong hệ kN, m cho khung bê tông. Dấu hiệu nào dễ thấy nhất?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Chuyển vị lớn gấp khoảng 1000 lần dự kiến</label>
+<label><input type="radio" name="q6" value="b"> Phản lực bằng 0</label>
+<label><input type="radio" name="q6" value="c"> MIDAS không chạy được</label>
+<label><input type="radio" name="q6" value="d"> Thiếu cảnh báo về gối</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chuyển vị tỉ lệ nghịch với E.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khung có một chân ngàm (3), một chân gối cố định (2) và 2 khớp trong dầm. Bậc siêu tĩnh n?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n = 5 - 3 - 2 = 0$: tĩnh định.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Muốn kiểm tra có hai phần tử trùng vị trí không (do vẽ chồng), dùng lệnh nào?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Model ▸ Check Structure Data ▸ Check & Remove Duplicate Elements</label>
+<label><input type="radio" name="q8" value="b"> Results ▸ Reactions</label>
+<label><input type="radio" name="q8" value="c"> Analysis ▸ Main Control Data</label>
+<label><input type="radio" name="q8" value="d"> File ▸ Export</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Check Structure Data có sẵn công cụ tìm và xóa phần tử trùng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Chạy phân tích: Analysis ▸ Perform Analysis (F5); thành công thì MIDAS chuyển sang hậu xử lý; sửa mô hình phải quay về tiền xử lý.</li><li>Khung phẳng dạng cây: n = r − 3 − h; n < 0 là cơ cấu (MIDAS báo kỳ dị), n = 0 tĩnh định, n > 0 siêu tĩnh.</li><li>Cửa sổ thông báo chỉ bắt lỗi toán học; lỗi đơn vị và lỗi tải phải tự kiểm tra bằng chuyển vị và tổng phản lực.</li><li>Kết cấu tĩnh định có nội lực không phụ thuộc E, I; chuyển vị luôn phụ thuộc.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

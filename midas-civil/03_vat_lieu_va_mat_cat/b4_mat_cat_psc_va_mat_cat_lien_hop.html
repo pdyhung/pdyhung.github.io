@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mặt cắt PSC và mặt cắt liên hợp · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch03_lien_hop.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Vật liệu và mặt cắt · Bài 4</div>
+<h1>Bài 4. Mặt cắt PSC và mặt cắt liên hợp <span class="en">(PSC sections and composite sections)</span></h1>
+<p class="lead">Dầm cầu hiếm khi là một khối bê tông đặc. Dầm hộp, dầm I DƯL, dầm thép liên hợp với bản mặt cầu: MIDAS có thẻ riêng cho từng loại. Bài này dạy chọn đúng thẻ, nhập đúng thông số và hiểu mặt cắt liên hợp quy đổi hoạt động ra sao.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn đúng dạng mặt cắt PSC (1CELL, nCELL, I, TEE...) và hiểu Joint On/Off, Outer/Inner, Mesh Size, kiểm tra cắt.</li><li>Khai báo cốt thép thường trong mặt cắt PSC và biết khi nào nó ảnh hưởng đến độ cứng.</li><li>Hiểu mặt cắt liên hợp quy đổi: n = Es/Ec, bề rộng quy đổi bs/n, trục trung hòa, ứng suất.</li><li>Phân biệt tác dụng ngắn hạn (n) và dài hạn (3n) lên mặt cắt liên hợp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm thép I cao 1,1 m, cánh dưới 400 × 30 mm. Khi đổ thêm bản bê tông trên đỉnh và cho hai bộ phận làm việc cùng nhau, mô men quán tính tăng từ 5,61·10⁻³ lên 18,52·10⁻³ m⁴, tức gấp 3,3 lần. Cùng mô men 3000 kN·m, ứng suất kéo ở cánh dưới giảm từ 231 xuống 154 MPa. Làm sao mô hình hóa một mặt cắt gồm hai vật liệu khác nhau chỉ bằng một mặt cắt?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>Mặt cắt PSC</h3>
+<p>Thẻ <b>PSC</b> cung cấp các dạng mặt cắt điển hình của dầm bê tông cốt thép dự ứng lực (tài liệu gốc): hộp một ngăn (<code>1CELL</code>), hai ngăn (<code>2CELL</code>), ba ngăn (<code>3CELL</code>), nhiều ngăn (<code>nCELL</code>, <code>nCELL2</code>), <code>I</code>, chữ <code>TEE</code>, bản (<code>PLAT</code>), và các dạng nửa mặt cắt, mặt cắt giữa (<code>HALF</code>, <code>MID</code>). Cách nhập chung:</p>
+<table>
+<tr><th>Mục</th><th>Ý nghĩa</th></tr>
+<tr><td>Section Type</td><td>Chọn dạng mặt cắt (1CELL, I, TEE...)</td></tr>
+<tr><td>Joint On/Off</td><td>Đánh dấu các điểm khống chế cần dùng: JO1, JO2... bao ngoài, JI1, JI2... bao trong (theo hình minh họa)</td></tr>
+<tr><td>Outer / Inner</td><td>Nhập kích thước đường bao ngoài và bao trong (lỗ rỗng) theo hình minh họa</td></tr>
+<tr><td>Mesh Size for Stiff. Calc.</td><td>Kích thước lưới tính độ cứng, nhất là hằng số xoắn $J$: lưới càng nhỏ càng chính xác, càng chậm</td></tr>
+<tr><td>Shear Check (Z1, Z2, Z3)</td><td>Vị trí kiểm tra ứng suất cắt: Z1 và Z3 tính từ trọng tâm đến mép dưới bản cánh và mép trên bản đáy, nhập tay hoặc Auto (đỉnh và đáy dầm)</td></tr>
+<tr><td>Web thick</td><td>Tổng bề dày bản bụng, dùng khi kiểm tra cắt</td></tr>
+</table>
+<p>Mặt cắt PSC có thể mô hình đủ cốt thép thường (tài liệu gốc), gồm hai loại:</p>
+<ul>
+<li><b>Cốt dọc:</b> đường kính (<i>Dia.</i>), số thanh (<i>Number</i>), điểm chuẩn và khoảng cách theo trục $y$ (<i>Ref.Y</i>, <i>Y</i>) và trục $z$ (<i>Ref.Z</i>, <i>Z</i>), khoảng cách ngang giữa các thanh (<i>Spacing</i>). Khi <i>Ref.Z</i> là Top, chiều dương hướng xuống; khi là Bottom, chiều dương hướng lên.</li>
+<li><b>Cốt chịu cắt và xoắn:</b> cốt đai (<i>Pitch</i>, góc nghiêng, diện tích tổng <i>Aw</i>), cốt xiên, cốt chống xoắn (<i>Awt</i>, <i>Alt</i>), ứng suất trước <i>Pe</i>. Có tùy chọn hai đầu i, j cùng cốt thép.</li>
+</ul>
+<p>Cốt thép chỉ tham gia độ cứng mặt cắt nếu bạn bật tùy chọn <b>Consider Reinforcement for Section Stiffness Calculation</b> trong <code class="menu">Analysis ▸ Main Control Data</code>. Khi bật, cốt còn hạn chế co ngót và từ biến của bê tông (Bài 2).</p>
+
+<h3>Mặt cắt liên hợp</h3>
+<p>Thẻ <b>Composite</b> hỗ trợ năm kiểu (tài liệu gốc): <code>Steel Box</code>, <code>Steel I</code>, <code>Composite I</code> (dầm I thép + bản bê tông), <code>Composite T</code> và <code>User</code>. Với dầm thép liên hợp bản bê tông cốt thép (cầu hay gặp), các nhóm thông số:</p>
+<table>
+<tr><th>Nhóm</th><th>Ý nghĩa</th></tr>
+<tr><td>Slab width</td><td>Bề rộng bản mặt cầu tính cho mặt cắt</td></tr>
+<tr><td>Girder: Num, CTC</td><td>Số dầm dọc và khoảng cách tim - tim các dầm</td></tr>
+<tr><td>Slab</td><td>Kích thước bản bê tông trên dầm I (dày, vút...)</td></tr>
+<tr><td>Girder</td><td>Kích thước dầm I (cánh trên, cánh dưới, bụng) theo hình minh họa</td></tr>
+<tr><td>Material</td><td>Hệ số quy đổi vật liệu (tỉ số mô đun đàn hồi) giữa thép và bê tông</td></tr>
+</table>
+<p>Nguyên lý: bê tông và thép khác mô đun $E$ nên không cộng thẳng diện tích. Thay bản bê tông bằng <b>bản thép tương đương</b>: cùng chiều cao, bề rộng chia cho $n$ với</p>
+$$n = \dfrac{E_s}{E_c}, \qquad b_{\text{tđ}} = \dfrac{b_s}{n}.$$
+<p>Rồi tính $A$, trục trung hòa, $I$ của mặt cắt quy đổi như một mặt cắt thép. Ứng suất: thép $\sigma_s = M\,y/I$; bê tông $\sigma_c = M\,y/(n\,I)$ (chia cho $n$ vì $E_c$ nhỏ hơn). Hệ số $n$ phụ thuộc thời gian tác dụng của tải: ngắn hạn dùng $n = E_s/E_c$; tải dài hạn (tĩnh tải) bê tông từ biến nên mềm hơn, nhiều tiêu chuẩn (như AASHTO) dùng <b>3n</b>.</p>
+<p>MIDAS còn cho định nghĩa mặt cắt liên hợp theo giai đoạn thi công (dầm thép chịu tải trọng bản ướt trước khi bản đông cứng, rồi cả mặt cắt liên hợp chịu các tải sau); phần này thuộc Chương 10.</p>
+
+<h2>3. Khám phá: mặt cắt liên hợp quy đổi</h2>
+<div data-widget="ch03_lien_hop"  data-title="Dầm thép - bản bê tông: n, trục trung hòa, ứng suất" data-try="chọn Ngắn hạn rồi Dài hạn (3n): trục trung hòa dịch về phía nào? Tăng bề rộng bs từ 2000 lên 3000 mm, đổi Ec từ 33000 xuống 28000 MPa. Đặt M âm và xem thớ nào chịu kéo."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mặt cắt liên hợp ngắn hạn</div>
+<p>Bản bê tông $2000\times200$ mm ($E_c = 33\,000$ MPa), bản đặt cao hơn cánh trên dầm thép 50 mm (phần vút không tính vào độ cứng). Dầm thép: cánh trên $300\times20$, bụng $14\times1000$, cánh dưới $400\times30$ mm. Tính $n$, $A$ quy đổi, trục trung hòa và $I$ khi chịu tải ngắn hạn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$n = 200\,000/33\,000 = 6{,}06$; bản quy đổi rộng $2000/n = 330$ mm.</p><p>$A_{\text{thép}} = 0{,}0320$ m²; $A_{quy \text{đổi}} = 0{,}0980$ m². Trục trung hòa cách đáy dầm thép $0{,}9494$ m (dầm thép riêng: $0{,}4325$ m).</p><p>$I_{quy \text{đổi}} = 0{,}01852$ m⁴, gấp 3{,}30 lần dầm thép riêng ($0{,}00561$ m⁴).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ứng suất do M = 3000 kN·m</div>
+<p>Với mặt cắt ở Ví dụ 1, mô men $M = 3000$ kN·m (căng thớ dưới). Tính ứng suất ở đỉnh bản bê tông, cánh trên thép và cánh dưới thép. So với dầm thép đứng riêng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đỉnh bản cách trục $0{,}3506$ m: $\sigma_c = -3000\cdot0{,}3506/(6{,}06\cdot0{,}01852)/1000 = -9{,}37$ MPa (nén).</p><p>Cánh trên thép cách trục $0{,}1006$ m: $\sigma = -16{,}3$ MPa. Cánh dưới: $\sigma = 3000\cdot0{,}9494/0{,}01852/1000 = 153{,}8$ MPa (kéo).</p><p>Dầm thép riêng: $\sigma_b = 3000\cdot0{,}4325/0{,}00561/1000 = 231{,}4$ MPa. Liên hợp giảm ứng suất kéo 34%.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Ảnh hưởng của tải dài hạn (3n)</div>
+<p>Cũng mặt cắt đó, tính lại với $3n$ và so sánh $y$ (trục trung hòa), $I$ và ứng suất dưới cánh dưới thép khi $M = 3000$ kN·m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$3n = 18{,}18$; bản quy đổi chỉ rộng $2000/3n = 110$ mm. Trục trung hòa $y = 0{,}7452$ m (hạ từ $0{,}949$ m, về phía thép). $I = 0{,}01336$ m⁴, gấp 2{,}38 lần dầm thép.</p><p>$\sigma_b = 167{,}3$ MPa (so với $153{,}8$ ngắn hạn) và cánh trên thép nén $68{,}4$ MPa (so với $16{,}3$). Dài hạn, thép gánh nhiều hơn vì bản bê tông mềm đi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Khai báo trong MIDAS</div>
+<p>Khai báo mặt cắt liên hợp của Ví dụ 1 trong MIDAS (bản $2000\times200$ mm, một dầm).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li>Mở <code class="menu">Model ▸ Properties ▸ Section</code> <span class="muted">(bản mới: <i>Properties › Section Properties</i>)</span> → <b>Add</b> → thẻ <b>Composite</b>.</li><li>Chọn kiểu <b>Composite I</b>; đặt tên <code>LH_I</code>.</li><li>Nhập các nhóm thông số: Slab width = 2.0 m, Girder Num = 1, kích thước bản: dày 0.2 m (phần vút 0.05 m nếu hộp thoại có ô riêng; không tính vào độ cứng).</li><li>Nhập dầm I theo hình minh họa: cánh trên 0.3 × 0.02, bụng 0.014 × 1.0, cánh dưới 0.4 × 0.03 (m).</li><li>Ở nhóm <b>Material</b> nhập hệ số quy đổi n = 6,06 (tỉ số mô đun đàn hồi). Bấm <b>Show Calculation Result</b> và so I với 0,01852 m⁴ của sách.</li></ol>
+</div>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chọn đúng dạng PSC trước khi nhập kích thước; đổi dạng sau khi nhập làm các ô kích thước đổi ý nghĩa. Soát lại hình minh họa của dạng mới.</li><li>Cốt thép trong mặt cắt PSC không tự tăng độ cứng: phải bật tùy chọn xét cốt thép ở Main Control Data (cốt chỉ xét để tính độ cứng và ràng buộc co ngót, từ biến).</li><li>Bề rộng bản cho mặt cắt liên hợp phải là <b>bề rộng hữu hiệu</b> theo tiêu chuẩn, không phải bề rộng mặt cầu.</li><li>Vút (đệm) giữa bản và cánh dầm thường không tính vào mặt cắt tính toán. Không nhập vào chiều dày bản.</li><li>Hệ số $n$ theo tải ngắn hạn hay dài hạn khác nhau; mô hình thi công theo giai đoạn thường dùng các mặt cắt khác nhau cho từng giai đoạn (Chương 10).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dầm hộp bê tông DƯL một ngăn dùng thẻ nào và dạng nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Thẻ PSC, dạng 1CELL</label>
+<label><input type="radio" name="q1" value="b"> Thẻ Value, dạng General</label>
+<label><input type="radio" name="q1" value="c"> Thẻ Tapered, dạng I</label>
+<label><input type="radio" name="q1" value="d"> Thẻ DB/User, dạng Pipe</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>1CELL là hộp một ngăn trong thẻ PSC.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong mặt cắt liên hợp quy đổi, bản bê tông được thay bằng gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Bản thép tương đương rộng bs/n</label>
+<label><input type="radio" name="q2" value="b"> Bản thép rộng bs·n</label>
+<label><input type="radio" name="q2" value="c"> Bản bê tông rộng bs/n²</label>
+<label><input type="radio" name="q2" value="d"> Bỏ hẳn bản bê tông</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Độ cứng bản bê tông bằng 1/n độ cứng bản thép cùng kích thước.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="360" data-tol="0.5">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>$E_s = 200\,000$ MPa, $E_c = 30\,000$ MPa. Bản rộng 2400 mm. Bề rộng bản thép tương đương $b_s/n$ bằng bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n = 200\,000/30\,000 = 6{,}667$; $2400/6{,}667 = 360$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chuyển từ tải ngắn hạn (n) sang tải dài hạn (3n), trục trung hòa của mặt cắt liên hợp dịch về đâu?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Về phía dầm thép (xuống dưới)</label>
+<label><input type="radio" name="q4" value="b"> Về phía bản bê tông (lên trên)</label>
+<label><input type="radio" name="q4" value="c"> Không đổi</label>
+<label><input type="radio" name="q4" value="d"> Trùng với đỉnh bản</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bản bê tông quy đổi hẹp hơn nên trọng tâm hạ xuống.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.303" data-tol="0.03">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với số liệu của Ví dụ 1 (tải ngắn hạn), tỉ số $I_{quy \text{đổi}}/I_{\text{dầm} \text{thép}}$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}01852/0{,}00561 = 3{,}30$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="102.517" data-tol="0.3">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Với mặt cắt của Ví dụ 1, mô men $M = 2000$ kN·m (ngắn hạn). Ứng suất kéo ở cánh dưới thép bằng bao nhiêu MPa?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sigma_b = M y/I = 2000\cdot0{,}9494/0{,}01852/1000 = 102{,}5$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="68.448" data-tol="0.3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cũng mặt cắt đó, tải dài hạn (3n), $M = 3000$ kN·m. Độ lớn ứng suất nén ở cánh trên thép (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$|\sigma| = 3000\cdot0{,}3048/0{,}01336/1000 = 68{,}4$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cốt thép thường khai báo trong mặt cắt PSC nhưng độ cứng của mặt cắt vẫn như không có cốt. Nguyên nhân?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Chưa bật tùy chọn xét cốt thép trong Main Control Data</label>
+<label><input type="radio" name="q8" value="b"> Cốt chỉ dùng cho tải nhiệt</label>
+<label><input type="radio" name="q8" value="c"> MIDAS bỏ qua cốt thép dọc</label>
+<label><input type="radio" name="q8" value="d"> Phải nhập cốt ở thẻ Value</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần chọn Consider Reinforcement for Section Stiffness Calculation.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mặt cắt PSC có sẵn nhiều dạng (1CELL, nCELL, I, TEE...); nhập theo Joint On/Off, Outer/Inner; Mesh Size ảnh hưởng độ chính xác của J.</li><li>Cốt thép thường trong mặt cắt PSC chỉ ảnh hưởng độ cứng khi bật tùy chọn xét cốt thép ở Main Control Data.</li><li>Mặt cắt liên hợp quy đổi bản bê tông thành thép tương đương rộng bs/n, với n = Es/Ec; dài hạn lấy 3n.</li><li>Liên hợp tăng mạnh độ cứng và giảm ứng suất thép; trục trung hòa dịch xuống khi chuyển sang dài hạn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

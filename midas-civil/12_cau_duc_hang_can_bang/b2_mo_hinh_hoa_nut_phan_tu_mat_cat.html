@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình hóa: nút, phần tử, mặt cắt thay đổi · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch12_lib.js"></script>
+<script defer src="../assets/widgets/ch12_luoi_dot.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Cầu đúc hẫng cân bằng · Bài 2</div>
+<h1>Bài 2. Mô hình hóa: nút, phần tử, mặt cắt thay đổi <span class="en">(Modelling: nodes, elements and tapered sections)</span></h1>
+<p class="lead">Một chuỗi khoảng cách, một lệnh Extrude và một lệnh Mirror đủ để tạo cả mô hình 250 m. Bài này lập lưới nút của cầu ví dụ, cách gán mặt cắt thay đổi theo từng đốt và các điều kiện biên cho trụ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Lập chuỗi khoảng cách nút cho nửa cầu bằng cú pháp n@khoảng cách và đọc ra số hiệu nút, phần tử.</li><li>Tạo mô hình bằng Create Nodes, Extrude Elements và Mirror; hiểu quy ước số hiệu sau khi Mirror.</li><li>Gán mặt cắt thay đổi bằng Tapered Section Group, gán gối và liên kết cứng cho trụ.</li><li>Tải và chạy tệp MCT của khung cầu hoàn thiện, đối chiếu với kết quả tính trong sách.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cầu dài 250 m, có đốt dài 1 m, 1,5 m, 3 m, 4 m, 5,5 m. Gõ từng nút bằng tay thì dễ nhầm, còn sinh ra từ một dòng "2@1, 3@4, …" thì kiểm tra được ngay: cộng các số, được 125 m thì đúng một nửa. Ý tưởng của bài: để máy làm phần lặp lại, người làm mô hình tập trung vào việc đặt số hiệu có ý nghĩa.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Nửa trái của cầu, từ đầu cầu đến giữa nhịp giữa, chia theo thứ tự sau (nguồn dùng chuỗi này trong lệnh Extrude Elements):</p>
+<table>
+<tr><th>Đoạn</th><th>Khoảng cách (m)</th><th>Phần tử</th><th>Nhóm</th></tr>
+<tr><td>Đà giáo đầu cầu</td><td>2@1, 3@4</td><td>1–5</td><td>Da giao1 (14 m)</td></tr>
+<tr><td>Hợp long biên</td><td>2@1</td><td>6–7</td><td>Hop long1 (2 m)</td></tr>
+<tr><td>Đốt K12…K2</td><td>11@4</td><td>8–18</td><td>P1K12…P1K2</td></tr>
+<tr><td>Đốt K1</td><td>3</td><td>19</td><td>P1K1</td></tr>
+<tr><td>Đốt trên trụ K0</td><td>5,5; 1,5; 1,5; 5,5</td><td>20–23</td><td>K0P1 (14 m, tim trụ giữa 21 và 22)</td></tr>
+<tr><td>Đốt K1 phía giữa nhịp</td><td>3</td><td>24</td><td>P2K1</td></tr>
+<tr><td>Đốt K2…K12</td><td>11@4</td><td>25–35</td><td>P2K2…P2K12</td></tr>
+<tr><td>Nửa hợp long giữa</td><td>1</td><td>36</td><td>Hop long2 (một nửa)</td></tr>
+</table>
+<p>Tổng khoảng cách là $125$ m $= 250/2$; nút thứ 22 nằm ở $x = 70$ m, đó là tim trụ thứ nhất. Mỗi phần tử $e$ nối nút $e$ với nút $e+1$, nên phần tử 21 và 22 cùng gặp nhau ở nút 22.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Tạo nửa cầu rồi Mirror</div>
+<ol><li>Bật Front View, Auto Fitting, Node Snap, Element Snap.</li><li>Tạo nút gốc: <code class="menu">Model ▸ Nodes ▸ Create Nodes</code> → Coordinates (0, 0, 0) → Apply.</li><li>Sinh dầm: <code class="menu">Model ▸ Elements ▸ Extrude Elements</code> → chọn nút vừa tạo (Select All), Extrude Type = Node → Line Element, Element Type = Beam, Material = vật liệu dầm, Section = mặt cắt giữa nhịp, Generation Type = Translate, Translation = Unequal Distance, Axis = x, Distance = <code>2@1, 3@4, 2@1, 11@4, 3, 5.5, 1.5, 1.5, 5.5, 3, 11@4, 1</code> → Apply.</li><li>Sinh thân trụ: chọn nút 22 (tim trụ), Extrude lần nữa với Material = vật liệu trụ, Section = Than tru, Axis = z, Distance = <code>-6, -1.5, -10.5</code> (tổng 18 m xuống).</li><li>Lấy đối xứng: <code class="menu">Model ▸ Elements ▸ Mirror</code> → Select All, Mode = Copy, Reflection = y-z plane với x = 125, bật Reverse Element Local → Apply.</li></ol>
+</div>
+<p>Sau Mirror (trong mô hình của sách): nút $j = 1…36$ sinh nút đối xứng $37 + j$ (nút 37 ở $x = 125$ m, nút 38 là đầu cầu bên phải), phần tử $e = 1…35$ sinh phần tử $36 + e$ và phần tử 36 sinh phần tử 72; tim trụ thứ hai là nút 59. Khi số hiệu có quy luật, việc chọn bằng lệnh Select Identity (biểu tượng trên thanh công cụ) gọn hơn nhiều so với chọn bằng chuột.</p>
+
+<h3>Mặt cắt thay đổi và điều kiện biên</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Mặt cắt thay đổi, gối, liên kết</div>
+<ol><li>Chọn phần tử bằng số hiệu (Select Identity) rồi kéo thả mặt cắt thay đổi: phần tử 8–20 và nửa kia đối xứng dùng mặt cắt "Giua nhip - Tai tru"; phần tử 23–35 và nửa kia dùng "Tai tru - Giua nhip"; hai phần tử 21–22 sát tim trụ dùng mặt cắt "Tai tru" (không đổi).</li><li><code class="menu">Model ▸ Properties ▸ Tapered Section Group</code> → Group Name = Nhip1, Element List = 8to20, Section Shape Variation → z-Axis = Polynomial, bậc 2 → Add. Lặp lại cho Nhip2, Nhip3, Nhip4. Chọn cả bốn nhóm (Ctrl+Shift), New Start Section Number = 101, bật Use New Section Number Suffix → Apply. MIDAS sinh các mặt cắt 101, 102, … cho từng phần tử.</li><li><code class="menu">Model ▸ Group ▸ Define Boundary Group</code> → tạo BL (gối trái), BR (gối phải), Pier (trụ).</li><li><code class="menu">Model ▸ Boundaries ▸ Supports</code>: gối đầu cầu giữ Dy, Dz, Rx, Rz; chân trụ giữ D-ALL và R-ALL.</li><li>Trong giai đoạn thi công, trụ nối với dầm bằng liên kết cứng: <code class="menu">Model ▸ Boundaries ▸ Elastic Link</code> → Rigid Type, hai nút (đỉnh trụ và nút dầm), Copy Elastic Link với Distance theo trục x để lặp sang trụ thứ hai.</li></ol>
+</div>
+
+<h2>3. Khám phá: lưới nút</h2>
+<div data-widget="ch12_luoi_dot"  data-title="Chia đốt nửa cầu" data-try="giữ các giá trị ban đầu, đọc chuỗi khoảng cách ở dưới hình, so với chuỗi trong nguồn. Đổi số đốt n sang 10, Ls sang 3 m và xem tổng chiều dài tới giữa nhịp thay đổi thế nào; nút tim trụ nằm ở số hiệu nào?"></div>
+<p>Tệp MCT dưới đây dựng khung cầu hoàn thiện theo đúng số hiệu nút và phần tử ở trên, dùng hộp tương đương hình chữ nhật (cùng chiều cao, cùng $I$ với hộp thật). Tải bản thân khai báo bằng tải phân bố BEAMLOAD tính từ diện tích hộp thật, nên trọng lượng đúng.</p>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Khung cầu hoàn thiện 70+110+70 m, 78 phần tử (Bài 2, 6)</div>
+<p><a href="../assets/mct/ch12_khung_cau_hoan_thien.mct" download>⬇ Tải ch12_khung_cau_hoan_thien.mct</a> (282 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C50, 0, 0, , C, NO, 0.05, 2, 3.5700e+007, 0.2, 1.0000e-005, 25, 0
+   2, CONC , C30, 0, 0, , C, NO, 0.05, 2, 2.7700e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, H3p00_1, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3, 3.79023, 0, 0, 0, 0, 0, 0, 0, 0
+   2, DBUSER, H3p01_2, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3.009433, 3.793277, 0, 0, 0, 0, 0, 0, 0, 0
+   3, DBUSER, H3p05_3, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3.051358, 3.806078, 0, 0, 0, 0, 0, 0, 0, 0
+   4, DBUSER, H3p13_4, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3.126823, 3.82627, 0, 0, 0, 0, 0, 0, 0, 0
+   5, DBUSER, H3p24_5, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3.235828, 3.849715, 0, 0, 0, 0, 0, 0, 0, 0
+   6, DBUSER, H3p38_6, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3.378374, 3.87182, 0, 0, 0, 0, 0, 0, 0, 0
+   7, DBUSER, H3p55_7, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3.554459, 3.888499, 0, 0, 0, 0, 0, 0, 0, 0
+   8, DBUSER, H3p76_8, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3.764084, 3.896855, 0, 0, 0, 0, 0, 0, 0, 0
+   9, DBUSER, H4p01_9, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 4.00725, 3.895492, 0, 0, 0, 0, 0, 0, 0, 0
+   10, DBUSER, H4p28_10, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 4.283955, 3.884467, 0, 0, 0, 0, 0, 0, 0, 0
+   11, DBUSER, H4p59_11, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 4.5942, 3.865006, 0, 0, 0, 0, 0, 0, 0, 0
+   12, DBUSER, H4p94_12, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 4.937986, 3.839111, 0, 0, 0, 0, 0, 0, 0, 0
+   13, DBUSER, H5p27_13, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 5.266311, 3.813054, 0, 0, 0, 0, 0, 0, 0, 0
+   14, DBUSER, H5p70_14, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 5.699515, 3.779627, 0, 0, 0, 0, 0, 0, 0, 0
+   15, DBUSER, H6p00_15, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 6, 3.758179, 0, 0, 0, 0, 0, 0, 0, 0
+   16, DBUSER, Than_tru, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3, 6, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1, 0, 0
+   3, 2, 0, 0
+   4, 6, 0, 0
+   5, 10, 0, 0
+   6, 14, 0, 0
+   7, 15, 0, 0
+   8, 16, 0, 0
+   9, 20, 0, 0
+   10, 24, 0, 0
+   11, 28, 0, 0
+   12, 32, 0, 0
+   13, 36, 0, 0
+   14, 40, 0, 0
+   15, 44, 0, 0
+   16, 48, 0, 0
+   17, 52, 0, 0
+   18, 56, 0, 0
+   19, 60, 0, 0
+   20, 63, 0, 0
+   21, 68.5, 0, 0
+   22, 70, 0, 0
+   23, 71.5, 0, 0
+   24, 77, 0, 0
+   25, 80, 0, 0
+   26, 84, 0, 0
+   27, 88, 0, 0
+   28, 92, 0, 0
+   29, 96, 0, 0
+   30, 100, 0, 0
+   31, 104, 0, 0
+   32, 108, 0, 0
+   33, 112, 0, 0
+   34, 116, 0, 0
+   35, 120, 0, 0
+   36, 124, 0, 0
+   37, 125, 0, 0
+   38, 250, 0, 0
+   39, 249, 0, 0
+   40, 248, 0, 0
+   41, 244, 0, 0
+   42, 240, 0, 0
+   43, 236, 0, 0
+   44, 235, 0, 0
+   45, 234, 0, 0
+   46, 230, 0, 0
+   47, 226, 0, 0
+   48, 222, 0, 0
+   49, 218, 0, 0
+   50, 214, 0, 0
+   51, 210, 0, 0
+   52, 206, 0, 0
+   53, 202, 0, 0
+   54, 198, 0, 0
+   55, 194, 0, 0
+   56, 190, 0, 0
+   57, 187, 0, 0
+   58, 181.5, 0, 0
+   59, 180, 0, 0
+   60, 178.5, 0, 0
+   61, 173, 0, 0
+   62, 170, 0, 0
+   63, 166, 0, 0
+   64, 162, 0, 0
+   65, 158, 0, 0
+   66, 154, 0, 0
+   67, 150, 0, 0
+   68, 146, 0, 0
+   69, 142, 0, 0
+   70, 138, 0, 0
+   71, 134, 0, 0
+   72, 130, 0, 0
+   73, 126, 0, 0
+   74, 70, 0, -6
+   75, 70, 0, -7.5
+   76, 70, 0, -18
+   77, 180, 0, -6
+   78, 180, 0, -7.5
+   79, 180, 0, -18
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 2, 8, 9, 0, 0
+   9, BEAM, 1, 3, 9, 10, 0, 0
+   10, BEAM, 1, 4, 10, 11, 0, 0
+   11, BEAM, 1, 5, 11, 12, 0, 0
+   12, BEAM, 1, 6, 12, 13, 0, 0
+   13, BEAM, 1, 7, 13, 14, 0, 0
+   14, BEAM, 1, 8, 14, 15, 0, 0
+   15, BEAM, 1, 9, 15, 16, 0, 0
+   16, BEAM, 1, 10, 16, 17, 0, 0
+   17, BEAM, 1, 11, 17, 18, 0, 0
+   18, BEAM, 1, 12, 18, 19, 0, 0
+   19, BEAM, 1, 13, 19, 20, 0, 0
+   20, BEAM, 1, 14, 20, 21, 0, 0
+   21, BEAM, 1, 15, 21, 22, 0, 0
+   22, BEAM, 1, 15, 22, 23, 0, 0
+   23, BEAM, 1, 14, 23, 24, 0, 0
+   24, BEAM, 1, 13, 24, 25, 0, 0
+   25, BEAM, 1, 12, 25, 26, 0, 0
+   26, BEAM, 1, 11, 26, 27, 0, 0
+   27, BEAM, 1, 10, 27, 28, 0, 0
+   28, BEAM, 1, 9, 28, 29, 0, 0
+   29, BEAM, 1, 8, 29, 30, 0, 0
+   30, BEAM, 1, 7, 30, 31, 0, 0
+   31, BEAM, 1, 6, 31, 32, 0, 0
+   32, BEAM, 1, 5, 32, 33, 0, 0
+   33, BEAM, 1, 4, 33, 34, 0, 0
+   34, BEAM, 1, 3, 34, 35, 0, 0
+   35, BEAM, 1, 2, 35, 36, 0, 0
+   36, BEAM, 1, 1, 36, 37, 0, 0
+   37, BEAM, 1, 1, 38, 39, 0, 0
+   38, BEAM, 1, 1, 39, 40, 0, 0
+   39, BEAM, 1, 1, 40, 41, 0, 0
+   40, BEAM, 1, 1, 41, 42, 0, 0
+   41, BEAM, 1, 1, 42, 43, 0, 0
+   42, BEAM, 1, 1, 43, 44, 0, 0
+   43, BEAM, 1, 1, 44, 45, 0, 0
+   44, BEAM, 1, 2, 45, 46, 0, 0
+   45, BEAM, 1, 3, 46, 47, 0, 0
+   46, BEAM, 1, 4, 47, 48, 0, 0
+   47, BEAM, 1, 5, 48, 49, 0, 0
+   48, BEAM, 1, 6, 49, 50, 0, 0
+   49, BEAM, 1, 7, 50, 51, 0, 0
+   50, BEAM, 1, 8, 51, 52, 0, 0
+   51, BEAM, 1, 9, 52, 53, 0, 0
+   52, BEAM, 1, 10, 53, 54, 0, 0
+   53, BEAM, 1, 11, 54, 55, 0, 0
+   54, BEAM, 1, 12, 55, 56, 0, 0
+   55, BEAM, 1, 13, 56, 57, 0, 0
+   56, BEAM, 1, 14, 57, 58, 0, 0
+   57, BEAM, 1, 15, 58, 59, 0, 0
+   58, BEAM, 1, 15, 59, 60, 0, 0
+   59, BEAM, 1, 14, 60, 61, 0, 0
+   60, BEAM, 1, 13, 61, 62, 0, 0
+   61, BEAM, 1, 12, 62, 63, 0, 0
+   62, BEAM, 1, 11, 63, 64, 0, 0
+   63, BEAM, 1, 10, 64, 65, 0, 0
+   64, BEAM, 1, 9, 65, 66, 0, 0
+   65, BEAM, 1, 8, 66, 67, 0, 0
+   66, BEAM, 1, 7, 67, 68, 0, 0
+   67, BEAM, 1, 6, 68, 69, 0, 0
+   68, BEAM, 1, 5, 69, 70, 0, 0
+   69, BEAM, 1, 4, 70, 71, 0, 0
+   70, BEAM, 1, 3, 71, 72, 0, 0
+   71, BEAM, 1, 2, 72, 73, 0, 0
+   72, BEAM, 1, 1, 73, 37, 0, 0
+   73, BEAM, 2, 16, 22, 74, 0, 0
+   74, BEAM, 2, 16, 74, 75, 0, 0
+   75, BEAM, 2, 16, 75, 76, 0, 0
+   76, BEAM, 2, 16, 59, 77, 0, 0
+   77, BEAM, 2, 16, 77, 78, 0, 0
+   78, BEAM, 2, 16, 78, 79, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   38, 011100, 
+   76, 111111, 
+   79, 111111, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   G, D, Ban than hop va tru
+*USE-STLD, G
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   2, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   3, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   4, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   5, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   6, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   7, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.177104, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   8, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.177104, 1, -163.429385, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   9, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -163.429385, 1, -166.364771, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   10, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -166.364771, 1, -171.015418, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   11, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -171.015418, 1, -177.431853, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   12, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -177.431853, 1, -185.682978, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   13, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -185.682978, 1, -195.856071, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   14, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -195.856071, 1, -208.05678, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   15, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -208.05678, 1, -222.40913, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   16, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -222.40913, 1, -239.05552, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   17, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -239.05552, 1, -258.15672, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   18, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -258.15672, 1, -279.891877, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   19, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -279.891877, 1, -298.039908, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   20, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -298.039908, 1, -335.75, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   21, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -335.75, 1, -335.75, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   22, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -335.75, 1, -335.75, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   23, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -335.75, 1, -298.039908, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   24, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -298.039908, 1, -279.891877, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   25, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -279.891877, 1, -258.15672, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   26, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -258.15672, 1, -239.05552, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   27, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -239.05552, 1, -222.40913, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   28, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -222.40913, 1, -208.05678, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   29, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -208.05678, 1, -195.856071, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   30, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -195.856071, 1, -185.682978, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   31, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -185.682978, 1, -177.431853, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   32, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -177.431853, 1, -171.015418, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   33, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -171.015418, 1, -166.364771, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   34, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -166.364771, 1, -163.429385, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   35, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -163.429385, 1, -162.177104, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   36, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.177104, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   37, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   38, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   39, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   40, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   41, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   42, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   43, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.125, 1, -162.177104, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   44, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.177104, 1, -163.429385, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   45, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -163.429385, 1, -166.364771, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   46, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -166.364771, 1, -171.015418, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   47, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -171.015418, 1, -177.431853, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   48, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -177.431853, 1, -185.682978, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   49, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -185.682978, 1, -195.856071, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   50, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -195.856071, 1, -208.05678, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   51, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -208.05678, 1, -222.40913, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   52, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -222.40913, 1, -239.05552, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   53, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -239.05552, 1, -258.15672, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   54, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -258.15672, 1, -279.891877, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   55, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -279.891877, 1, -298.039908, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   56, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -298.039908, 1, -335.75, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   57, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -335.75, 1, -335.75, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   58, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -335.75, 1, -335.75, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   59, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -335.75, 1, -298.039908, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   60, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -298.039908, 1, -279.891877, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   61, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -279.891877, 1, -258.15672, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   62, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -258.15672, 1, -239.05552, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   63, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -239.05552, 1, -222.40913, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   64, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -222.40913, 1, -208.05678, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   65, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -208.05678, 1, -195.856071, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   66, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -195.856071, 1, -185.682978, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   67, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -185.682978, 1, -177.431853, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   68, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -177.431853, 1, -171.015418, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   69, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -171.015418, 1, -166.364771, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   70, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -166.364771, 1, -163.429385, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   71, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -163.429385, 1, -162.177104, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   72, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -162.177104, 1, -162.125, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   73, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -450, 1, -450, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   74, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -450, 1, -450, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   75, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -450, 1, -450, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   76, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -450, 1, -450, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   77, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -450, 1, -450, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   78, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -450, 1, -450, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<p class="muted">Chỉ dùng để học và đối chiếu: mặt cắt chữ nhật tương đương có cùng $I$ nhưng khác diện tích, không dùng kiểm tra ứng suất. Mặt cắt PSC thật dựng bằng giao diện (Bài 1).</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Số nút và phần tử</div>
+<p>Mô hình nửa trái có bao nhiêu nút, bao nhiêu phần tử dầm? Toàn cầu sau Mirror có bao nhiêu nút, phần tử (kể cả thân trụ chia 3 đoạn mỗi trụ)?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chuỗi khoảng cách có $2+3+2+11+6+11+1 = 36$ khoảng, nên 36 phần tử và 37 nút. Mirror sinh thêm 36 nút mới (nút 37 nằm trên trục đối xứng nên không nhân đôi): dầm có $37 + 36 = 73$ nút và $36 + 36 = 72$ phần tử. Mỗi trụ có 3 phần tử và 3 nút mới: toàn cầu $73 + 6 = 79$ nút, $72 + 6 = 78$ phần tử.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vị trí các nút chính</div>
+<p>Dùng chuỗi khoảng cách tính tọa độ nút 8 (đầu đoạn K12 phía đà giáo), nút 20 (mép trái K0) và nút 22 (tim trụ).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nút 8 nằm sau đà giáo 14 m và hợp long 2 m: $x_8 = 16$ m. Nút 20 nằm sau 11 đốt 4 m và đốt K1 dài 3 m: $x_{20} = 16 + 44 + 3 = 63$ m. Nút 22: $x_{22} = 63 + 5{,}5 + 1{,}5 = 70$ m. Kiểm tra: $70 - 63 = 7$ m là nửa đốt K0 (14 m).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Gán mặt cắt cho nhóm phần tử</div>
+<p>Danh sách <code>8to20</code> gồm bao nhiêu phần tử và dài bao nhiêu mét?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Có $20 - 8 + 1 = 13$ phần tử: 11 phần tử 4 m (8–18), phần tử K1 dài 3 m (19) và phần tử 20 dài 5,5 m (thuộc K0). Tổng $44 + 3 + 5{,}5 = 52{,}5$ m, từ nút 8 ($x = 16$ m) đến nút 21 ($x = 68{,}5$ m). Hai phần tử 21–22 (mỗi phần tử 1,5 m quanh tim trụ) giữ mặt cắt "Tai tru" không đổi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chạy tệp MCT và đối chiếu</div>
+<p>Chạy tệp ch12_khung_cau_hoan_thien.mct, phân tích, rồi kiểm tra tổng phản lực đứng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li><code class="menu">File ▸ New Project</code>, lưu tên <code>Duc_hang.mcb</code>.</li><li>Mở <code class="menu">Tools ▸ MCT Command Shell</code> → Open → chọn tệp → Run. Mô hình có 79 nút, 78 phần tử.</li><li>Chạy <code class="menu">Analysis ▸ Perform Analysis</code> (<kbd>F5</kbd>).</li><li>Tổng phản lực <code class="menu">Results ▸ Reactions ▸ Reaction Forces/Moments</code> trường hợp G: 69 502 kN.</li></ol>
+</div><p>Tải thẳng đứng: dầm hộp $53\,302$ kN + hai trụ $16\,200$ kN (mỗi trụ $25\cdot18\cdot18 = 8100$ kN) $= 69\,502$ kN. Tổng bốn phản lực đứng phải bằng số này; bộ giải của sách cho đúng như vậy.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Sau Mirror, nhớ bật Reverse Element Local: nếu không, trục địa phương của nửa phải bị lật, mặt cắt thay đổi và nội lực đọc sai dấu.</li><li>Số hiệu nút, phần tử đặt có quy luật (đốt k phía trái, đốt k phía phải) giúp gán nhóm nhanh. Đừng đổi thứ tự lệnh sau khi đã ghi số hiệu vào bản vẽ.</li><li>Mặt cắt chữ nhật tương đương trong tệp MCT chỉ để minh họa lệnh; mặt cắt PSC thay đổi phải dựng bằng giao diện.</li><li>Khi dùng Tapered Section Group, MIDAS tạo mặt cắt mới (101, 102…); xóa nhóm mà không xóa mặt cắt sinh ra sẽ để lại mặt cắt thừa trong cây Works.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="num" data-answer="36" data-tol="0">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dãy <code>2@1, 3@4, 2@1, 11@4, 3, 5.5, 1.5, 1.5, 5.5, 3, 11@4, 1</code> có bao nhiêu khoảng (số phần tử của nửa mô hình)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cộng số khoảng: 2 + 3 + 2 + 11 + 6 + 11 + 1 = 36.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="125" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tổng chiều dài của dãy khoảng cách ở câu trên (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tổng 125 m = nửa chiều dài cầu 250 m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Lệnh Mirror với Reflection = y-z plane, x = 125 dùng để làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Tạo nửa phải đối xứng qua mặt phẳng x = 125 m</label>
+<label><input type="radio" name="q3" value="b"> Quay mô hình quanh trục z</label>
+<label><input type="radio" name="q3" value="c"> Đổi hướng trục địa phương của một phần tử</label>
+<label><input type="radio" name="q3" value="d"> Di chuyển nút gốc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt phẳng y-z cắt trục x tại 125 m, là mặt đối xứng của cầu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Nút nào nằm ở tim trụ thứ nhất (x = 70 m) theo chuỗi khoảng cách?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$x_{22} = 70$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chọn phần tử nhanh theo số hiệu như 8to20 dùng lệnh nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Select Identity</label>
+<label><input type="radio" name="q5" value="b"> Select Window</label>
+<label><input type="radio" name="q5" value="c"> Zoom Fit</label>
+<label><input type="radio" name="q5" value="d"> Node Snap</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Select Identity nhận danh sách 8to20, 1,3,5…</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="78" data-tol="0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Toàn cầu sau Mirror, kể cả hai thân trụ chia 3 đoạn, có bao nhiêu phần tử?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>72 phần tử dầm + 6 phần tử trụ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="52.5" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Danh sách <code>8to20</code> gồm 11 phần tử 4 m, một phần tử 3 m và một phần tử 5,5 m. Tổng chiều dài (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$44 + 3 + 5{,}5 = 52{,}5$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nếu quên bật Reverse Element Local khi Mirror thì hậu quả là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Trục địa phương nửa phải bị lật, đọc nội lực và mặt cắt thay đổi sai</label>
+<label><input type="radio" name="q8" value="b"> Không có hậu quả nào</label>
+<label><input type="radio" name="q8" value="c"> Nút bị xóa</label>
+<label><input type="radio" name="q8" value="d"> Gối bị mất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hướng I→J của phần tử đổi, ảnh hưởng mặt cắt thay đổi và dấu nội lực.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Chuỗi khoảng cách n@d sinh lưới nút nửa cầu; cộng lại phải bằng nửa chiều dài (125 m).</li><li>Create Nodes → Extrude Elements → Mirror: tạo mô hình đối xứng, nhớ Reverse Element Local.</li><li>Mặt cắt thay đổi tạo bằng Tapered Section Group (đa thức bậc 2), hai phần tử sát tim trụ giữ mặt cắt không đổi.</li><li>Tệp MCT khung cầu hoàn thiện đối chiếu: 79 nút, 78 phần tử, tải bản thân bằng tải phân bố.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

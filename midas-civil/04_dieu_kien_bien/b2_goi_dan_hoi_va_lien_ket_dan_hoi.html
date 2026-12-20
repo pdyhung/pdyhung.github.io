@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gối đàn hồi và liên kết đàn hồi · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch04_goi_lo_xo.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Điều kiện biên · Bài 2</div>
+<h1>Bài 2. Gối đàn hồi và liên kết đàn hồi <span class="en">(Elastic supports and elastic links)</span></h1>
+<p class="lead">Gối cao su cho dầm xoay và trượt một chút; đầu trụ cao là lò xo chịu nén và uốn; nền đất lún dưới móng. Không có gối nào hoàn toàn "cứng" hay hoàn toàn "tự do". Bài này học cách mô hình hóa chúng bằng lò xo (Point Spring, General Spring, Surface Spring) và Elastic Link.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt gối đàn hồi (nối nút với "mặt đất") và liên kết đàn hồi (nối hai nút trong kết cấu).</li><li>Tính được độ cứng lò xo của gối cao su, trụ cầu và hai lò xo mắc nối tiếp.</li><li>Gán Point Spring Support và Elastic Link, hiểu các ô SDx…SRz.</li><li>Thấy ảnh hưởng của độ cứng gối lên phản lực và mô men của dầm liên tục.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm liên tục hai nhịp 20 + 20 m đặt lên ba gối. Nếu coi gối giữa là cứng tuyệt đối, phản lực ở đó là $1{,}25qL = 500$ kN. Nhưng thực tế gối giữa đặt trên trụ cao, có lún, có biến dạng nén; nó là một "lò xo" có độ cứng hữu hạn. Lò xo mềm thì gối giữa gánh ít hơn, dầm phải gánh nhiều hơn ở giữa nhịp. Mềm đến mức nào thì hết "xem như cứng"? Bài này trả lời.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Gối đàn hồi và liên kết đàn hồi</div>
+<p><b>Gối đàn hồi</b> <span class="en">(spring support)</span> nối một nút của kết cấu với nền bằng một lò xo có độ cứng $k$: lực phản lực tỉ lệ với chuyển vị, $R = k\,\delta$. <b>Liên kết đàn hồi</b> <span class="en">(elastic link)</span> cũng là lò xo nhưng nối <b>hai nút</b> của mô hình với nhau, lực truyền giữa hai nút tỉ lệ với chuyển vị tương đối của chúng.</p>
+</div>
+<p>Nhóm lệnh trong MIDAS/Civil (đều ở menu <code class="menu">Model ▸ Boundaries</code>):</p>
+<table>
+<tr><th>Lệnh</th><th>Dùng cho</th><th>Độ cứng khai báo</th></tr>
+<tr><td>Point Spring Supports</td><td>Gối cao su, đà giáo, trụ, cọc mô hình bằng một lò xo tại nút</td><td>SDx, SDy, SDz (kN/m); SRx, SRy, SRz (kN·m/rad), theo hệ tọa độ địa phương của nút</td></tr>
+<tr><td>Define General Spring Type, General Spring Supports</td><td>Gối đàn hồi tổng quát; một loại lò xo khai báo một lần rồi gán cho nhiều nút (ví dụ ma trận độ cứng 6×6 của nhóm cọc)</td><td>Các thành phần độ cứng, kể cả các hệ số ghép</td></tr>
+<tr><td>Surface Spring Support</td><td>Mặt tiếp xúc với đất nền: móng băng, móng bè, hầm</td><td>Độ cứng nền theo diện tích (kN/m³)</td></tr>
+<tr><td>Elastic Link</td><td>Nối hai nút: gối cao su giữa dầm và xà mũ, liên kết chỉ chịu kéo hay chỉ chịu nén</td><td>Link Type: General, Rigid, Tens.-only, Comp.-only; SDx…SRz; góc Beta</td></tr>
+</table>
+<p>Công thức độ cứng hay gặp trong cầu (đơn vị kN, m):</p>
+<table>
+<tr><th>Bộ phận</th><th>Độ cứng</th><th>Ghi chú</th></tr>
+<tr><td>Gối cao su, phương ngang</td><td>$k_h = dfrac{G A}{h_{rt}}$</td><td>$G$ mô đun trượt cao su, $A$ diện tích gối, $h_{rt}$ tổng chiều dày các lớp cao su</td></tr>
+<tr><td>Trụ công xôn, phương ngang</td><td>$k_h = dfrac{3EI}{H^3}$</td><td>Lực ngang đặt ở đỉnh trụ cao $H$</td></tr>
+<tr><td>Trụ, phương đứng</td><td>$k_v = dfrac{EA}{H}$</td><td>Biến dạng dọc trục của trụ</td></tr>
+<tr><td>Hai lò xo nối tiếp</td><td>$k = dfrac{k_1 k_2}{k_1 + k_2}$</td><td>Ví dụ gối cao su đặt trên trụ: lực đi qua cả hai</td></tr>
+</table>
+<p>Quy tắc kinh nghiệm: lò xo càng cứng càng gần gối cứng. Nhưng đừng gán $k = 10^{12}$ cho "chắc"; độ cứng chênh nhau quá nhiều bậc làm ma trận xấu số, kết quả nhiễu. Thường chọn $k$ lớn hơn độ cứng của kết cấu chừng $10^3$ đến $10^4$ lần là đủ, hoặc dùng gối cứng thật khi không cần lò xo.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Gán gối lò xo cho nút giữa của dầm hai nhịp</div>
+<ol><li>Dùng mô hình ở tệp MCT của Ví dụ 4 (dầm 20 + 20 m, chưa có gối giữa).</li><li>Chọn nút 6 (nút giữa).</li><li>Mở <code class="menu">Model ▸ Boundaries ▸ Point Spring Supports</code>. Đặt Options = Add.</li><li>Ở phần Point Spring (Local Direction) nhập <b>SDz = 20000</b> (kN/m); để các ô khác bằng 0.</li><li>Bấm <b>Apply</b>. Hiển thị lò xo ở nút 6 xác nhận gán xong.</li><li>Chạy phân tích (<kbd>F5</kbd>) rồi xem phản lực ở <code class="menu">Results ▸ Reactions ▸ Reaction Forces/Moments</code>: nút 6 có Fz xấp xỉ 442,6 kN.</li></ol>
+</div>
+<p>Với liên kết đàn hồi: mở <code class="menu">Model ▸ Boundaries ▸ Elastic Link</code>, chọn Link Type, nhập SDx…SRz, rồi bấm hai nút cần nối (ô <b>2 Nodes</b>). Gối cao su giữa dầm và xà mũ thường tạo bằng hai nút trùng vị trí (một nút ở đáy dầm, một ở đỉnh xà mũ) nối bằng Elastic Link; dạng <b>Rigid</b> truyền toàn bộ chuyển vị như nối cứng.</p>
+
+<h2>3. Khám phá: độ cứng gối giữa quyết định phản lực</h2>
+<div data-widget="ch04_goi_lo_xo"  data-title="Dầm hai nhịp có gối giữa là lò xo" data-try="giữ k = 20 000 kN/m rồi tăng dần lên 1 000 000 và bật &quot;gối cứng&quot;: phản lực gối giữa tiến dần đến 500 kN và M tại gối giữa tiến đến −1000 kN·m. Chọn &quot;Trụ chịu nén&quot; và nhập A, H, E của trụ để xem độ cứng thực tế của một trụ đặc."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Độ cứng ngang của gối cao su</div>
+<p>Gối cao su hình chữ nhật $0{,}4 \times 0{,}5$ m, $G = 1{,}0$ MPa, tổng chiều dày các lớp cao su $h_{rt} = 0{,}06$ m. Tính độ cứng ngang $k_h$ (kN/m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đổi $G = 1{,}0$ MPa $= 1000$ kN/m². $A = 0{,}4\cdot0{,}5 = 0{,}2$ m². $k_h = GA/h_{rt} = 1000\cdot0{,}2/0{,}06 = 3333{,}33$ kN/m. Nghĩa là lực ngang 100 kN làm gối trượt $100/3333{,}33 = 30$ mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Độ cứng của trụ tròn</div>
+<p>Trụ bê tông tròn đường kính 1,2 m cao 8 m, $E = 3\cdot10^7$ kN/m². Tính độ cứng ngang (công xôn) và độ cứng đứng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$I = \pi D^4/64 = 0{,}102$ m⁴; $A = \pi D^2/4 = 1{,}131$ m².</p>
+<p>$k_h = 3EI/H^3 = 3\cdot3\cdot10^7\cdot0{,}102/8^3 \approx 17892$ kN/m.</p>
+<p>$k_v = EA/H = 3\cdot10^7\cdot1{,}131/8 \approx 4241150$ kN/m.</p>
+<p>Độ cứng đứng lớn gấp khoảng $237$ lần độ cứng ngang: trụ chống nén rất cứng nhưng chịu lực ngang thì mềm. Đó là lý do lực ngang thường phân phối giữa các trụ theo độ cứng ngang.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Gối cao su đặt trên trụ</div>
+<p>Lực ngang truyền từ dầm qua gối cao su ($k_1 = 3333,33$ kN/m) xuống trụ công xôn ($k_2 = 17892$ kN/m, Ví dụ 2). Độ cứng ngang tương đương của cả hệ là bao nhiêu và cái nào quyết định?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hai lò xo mắc nối tiếp: $k = \dfrac{k_1k_2}{k_1+k_2} = \dfrac{3333{,}33\cdot17892}{3333{,}33+17892} \approx 2810$ kN/m. Kết quả nhỏ hơn cả hai thành phần và gần với lò xo mềm hơn (gối cao su). Khi mô hình hóa một lực ngang đặt lên dầm, phải kể cả hai, nếu chỉ cho trụ cứng tuyệt đối thì chuyển vị ngang của dầm bị đánh giá quá thấp.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dầm liên tục có gối giữa là lò xo</div>
+<p>Dầm hai nhịp bằng nhau $L = 20$ m, $EI = 3456000$ kN·m² (tiết diện $0{,}8\times1{,}2$ m, $E = 3\cdot10^7$), $q = 20$ kN/m. Gối đầu là khớp và lăn; gối giữa là lò xo $k = 20,000$ kN/m. Tính phản lực gối giữa, độ lún gối và so với trường hợp gối cứng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bỏ gối giữa, dầm giản đơn dài $2L = 40$ m có độ võng giữa $\delta_0 = \dfrac{5q(2L)^4}{384EI} = 192{,}9$ mm. Độ mềm của dầm tại điểm giữa dưới lực đơn vị: $f = \dfrac{(2L)^3}{48EI} = 0{,}39\cdot10^{-3}$ m/kN. Lò xo mềm: $1/k = 0{,}05\cdot10^{-3}$ m/kN. Điều kiện tương thích $\delta_0 - Rf = R/k$ cho</p>
+$$R = \dfrac{\delta_0}{f + 1/k} = \dfrac{0{,}193}{0{,}386\cdot10^{-3} + 0{,}05\cdot10^{-3}} = 442{,}6\ \text{kN}.$$
+<p>Gối lún $R/k = 22{,}1$ mm. Bộ giải trong sách cho đúng $442{,}6$ kN và $M_{\text{giữa}} = -426{,}3$ kN·m. So với gối cứng ($R = 500$ kN, $M = -1000$ kN·m): lò xo nhận chỉ $89\%$ phản lực, mô men âm trên gối giảm hơn một nửa.</p>
+<table>
+<tr><th>k (kN/m)</th><th>R gối giữa (kN)</th><th>Lún gối (mm)</th><th>M tại gối giữa (kN·m)</th></tr>
+<tr><td>1 000</td><td>139,2</td><td>139,2</td><td>2608</td></tr>
+<tr><td>10 000</td><td>397,1</td><td>39,7</td><td>29,2</td></tr>
+<tr><td>20 000</td><td>442,6</td><td>22,1</td><td>-426,3</td></tr>
+<tr><td>100 000</td><td>487,4</td><td>4,9</td><td>-873,7</td></tr>
+<tr><td>1 000 000</td><td>498,7</td><td>0,5</td><td>-987,1</td></tr>
+<tr><td>∞ (gối cứng)</td><td>500</td><td>0</td><td>-1000</td></tr>
+</table>
+<p>Từ $k \approx 10^6$ kN/m (50 lần lớn hơn ví dụ), kết quả khác gối cứng chưa đến 0,3 %. Đáp số cho tệp MCT bên dưới (chưa có gối giữa, bạn tự thêm lò xo):</p>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm hai nhịp 20 + 20 m, chưa có gối giữa (Ví dụ 4, thêm lò xo bằng Point Spring)</div>
+<p><a href="../assets/mct/ch04_dam_2_nhip_chua_co_goi_giua.mct" download>⬇ Tải ch04_dam_2_nhip_chua_co_goi_giua.mct</a> (51 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 3.0000e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R80x120, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1.2, 0.8, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 4, 0, 0
+   3, 8, 0, 0
+   4, 12, 0, 0
+   5, 16, 0, 0
+   6, 20, 0, 0
+   7, 24, 0, 0
+   8, 28, 0, 0
+   9, 32, 0, 0
+   10, 36, 0, 0
+   11, 40, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   11, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   Q, D, Tai rai deu
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to10, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -20, 1, -20, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Độ cứng lò xo nhập theo <b>hệ tọa độ địa phương của nút</b>. Nếu nút có Node Local Axis xoay, SDx không còn là phương X tổng thể.</li><li>Đơn vị của SD là lực trên chiều dài (kN/m); của SR là mô men trên góc xoay (kN·m/rad). Nhầm giữa kN/m và kN/mm làm sai 1000 lần.</li><li>Đừng chồng gối cứng và lò xo lên cùng một bậc tự do của một nút: gối cứng "thắng", lò xo vô tác dụng.</li><li>Phản lực tại lò xo là $k\times$ chuyển vị; muốn kiểm tra, so tích này với phản lực MIDAS báo.</li><li>Hộp thoại có thể khác chút giữa các phiên bản; bản mới còn cho chọn lò xo chỉ chịu kéo hoặc chỉ chịu nén. Kiểm tra trong phiên bản bạn dùng.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Các ô SDx, SDy, SDz và SRx, SRy, SRz của Point Spring Supports nhập đại lượng gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Độ cứng lò xo (SD: kN/m, SR: kN·m/rad)</label>
+<label><input type="radio" name="q1" value="b"> Chuyển vị cưỡng bức</label>
+<label><input type="radio" name="q1" value="c"> Lực tác dụng lên nút</label>
+<label><input type="radio" name="q1" value="d"> Hệ số giảm tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>SD: độ cứng chuyển vị; SR: độ cứng chống xoay.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Surface Spring Support thường dùng cho trường hợp nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Mặt tiếp xúc với đất nền như móng bè, móng băng, hầm</label>
+<label><input type="radio" name="q2" value="b"> Gối cao su dưới dầm</label>
+<label><input type="radio" name="q2" value="c"> Nối hai nút trong dầm</label>
+<label><input type="radio" name="q2" value="d"> Gán tải áp lực</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gối đàn hồi theo mặt cho nền đất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36000" data-tol="1">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Trụ công xôn có $E = 3\cdot10^7$ kN/m², $I = 0{,}05$ m⁴, $H = 5$ m. Độ cứng ngang $3EI/H^3$ (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$k = 3\cdot3\cdot10^7\cdot0{,}05/125 = 36000$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2400" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Hai lò xo nối tiếp có độ cứng 4000 và 6000 kN/m. Độ cứng tương đương (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$k = 4000\cdot6000/(4000+6000) = 2400$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Elastic Link khác Point Spring ở điểm nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Elastic Link nối hai nút trong kết cấu, Point Spring nối một nút với nền</label>
+<label><input type="radio" name="q5" value="b"> Elastic Link chỉ dùng cho tấm</label>
+<label><input type="radio" name="q5" value="c"> Point Spring chỉ có ở phân tích động</label>
+<label><input type="radio" name="q5" value="d"> Không khác</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Elastic Link có hai nút (2 Nodes).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Trụ có $A = 2$ m², $H = 10$ m, $E = 3\cdot10^7$ kN/m². Độ cứng đứng $EA/H$ (MN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$EA/H = 3\cdot10^7\cdot2/10 = 6\cdot10^6$ kN/m $= 6$ MN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tăng dần độ cứng lò xo của gối giữa dầm hai nhịp lên rất lớn thì phản lực gối giữa tiến tới giá trị nào?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> 1,25qL (như gối cứng)</label>
+<label><input type="radio" name="q7" value="b"> 0</label>
+<label><input type="radio" name="q7" value="c"> qL/2</label>
+<label><input type="radio" name="q7" value="d"> qL</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gối cứng của dầm hai nhịp bằng nhau: R = 5qL/4.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="375" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm hai nhịp bằng nhau $L = 15$ m, $q = 20$ kN/m, gối giữa cứng. Phản lực gối giữa (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R = 5qL/4 = 5\cdot20\cdot15/4 = 375$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Gối đàn hồi (Point Spring, General Spring, Surface Spring) nối nút với nền; Elastic Link nối hai nút. Độ cứng SD tính bằng kN/m, SR bằng kN·m/rad.</li><li>Công thức thường dùng: gối cao su GA/h, trụ công xôn 3EI/H³, trụ chịu nén EA/H; các lò xo nối tiếp cộng nghịch đảo.</li><li>Gối giữa càng cứng thì nhận càng nhiều phản lực và mô men âm trên gối càng lớn; từ k lớn hơn độ cứng dầm vài trăm lần thì coi như gối cứng.</li><li>Không đặt k quá lớn một cách tùy tiện; dùng gối cứng thật khi không cần biến dạng gối.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

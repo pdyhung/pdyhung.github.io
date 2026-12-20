@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết quả theo giai đoạn: ứng suất, độ vồng · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch09_calc.js"></script>
+<script defer src="../assets/widgets/ch09_giai_doan.js"></script>
+<script defer src="../assets/widgets/ch09_vong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Cầu dầm DƯL và giai đoạn thi công · Bài 6</div>
+<h1>Bài 6. Kết quả theo giai đoạn: ứng suất, độ vồng <span class="en">(Stage results: stresses and camber)</span></h1>
+<p class="lead">Phân tích xong, MIDAS cho ra hàng nghìn con số. Bài này chỉ cách đọc đúng những số quan trọng nhất của dầm DƯL: ứng suất các thớ ở từng giai đoạn, và độ vồng hoặc độ võng theo thời gian, rồi đối chiếu với tính tay.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn đúng giai đoạn (Stage/Step) và trường hợp tải khi xem kết quả trên MIDAS.</li><li>Đọc ứng suất thớ trên, thớ dưới theo giai đoạn và so với giới hạn cho phép.</li><li>Hiểu vì sao dầm DƯL vồng lên lúc căng cáp rồi võng dần theo thời gian.</li><li>Kiểm tra kết quả MIDAS bằng phép tính tay: mô men, ứng suất, độ vồng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm 30 m vừa kéo cáp, người ta thấy giữa nhịp vồng lên 18{,}9 mm so với ván khuôn. Hai tháng sau, trước khi đổ bản, độ vồng tăng lên 34{,}4 mm. Sau mấy chục năm, dầm lại võng xuống 8{,}6 mm so với đường thẳng. Phần mềm báo đúng chuyển vị ấy khi bạn hiểu từng thành phần của nó: cáp đẩy lên, tải đè xuống, từ biến khuếch đại cả hai.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>Chọn kết quả theo giai đoạn</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đọc kết quả theo giai đoạn</div>
+<ol><li>Chạy phân tích (<kbd>F5</kbd>). Thanh công cụ có thẻ Stage: chọn giai đoạn cần xem (CS1 đến CS7) và bước (Step) trong giai đoạn.</li><li>Biểu đồ nội lực: <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code>. Chọn trường hợp tải (các mục của giai đoạn thi công như Dead Load, Tendon Primary, Creep Primary, Shrinkage Primary, Summation; tên chính xác tùy phiên bản), chọn thành phần Mz.</li><li>Ứng suất: <code class="menu">Results ▸ Stresses ▸ Beam Stresses</code>. Chọn thành phần ứng suất tổng hợp (Combined) để xem thớ trên và thớ dưới; bảng số liệu ở <code class="menu">Results ▸ Result Tables ▸ Beam ▸ Stress</code>.</li><li>Chuyển vị: <code class="menu">Results ▸ Deformations ▸ Deformed Shape</code> (hoặc Displacement Contour), chọn giai đoạn và trường hợp tải; đọc Dz tại nút giữa nhịp.</li><li>So sánh các giai đoạn: lần lượt đổi Stage và ghi lại ứng suất thớ trên, thớ dưới tại phần tử giữa nhịp. Lập bảng như bảng ở Ví dụ 1.</li></ol>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Ứng suất tại thớ y (nén là âm)</div>
+$$\sigma(y) = -\frac{P}{A} + \frac{P\,e\,y}{I} - \frac{M\,y}{I},$$
+<p>với $y$ đo lên trên từ trọng tâm, $P$ lực nén của cáp lệch tâm $e$ phía dưới trọng tâm, $M$ mô men uốn dương (căng thớ dưới) do tải. Tải thêm vào sau khi bản đủ cường độ chịu bởi mặt cắt liên hợp (A, I, trọng tâm mới); tải trước đó chịu bởi mặt cắt dầm.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Độ vồng giữa nhịp do cáp parabol</div>
+<p>Cáp parabol với $e_0 = 0$ gây độ vồng (lên) và tải bản thân gây độ võng (xuống):</p>
+$$\delta_P = \frac{5Pf\,L^2}{48\,EI},\qquad \delta_g = \frac{5\,g\,L^4}{384\,EI}.$$
+<p>Do từ biến, độ vồng thực tế theo thời gian gần đúng bằng $(1+\varphi)$ lần độ vồng đàn hồi của tải dài hạn, trừ phần cáp mất lực.</p>
+</div>
+<p>Giới hạn ứng suất dùng trong sách (số do sách đặt cho bài tập): nén $\le 0{,}6f'_c$, kéo $\le 0{,}25\sqrt{f'_c}$ (MPa). Tiêu chuẩn thật (22TCN 272-05, AASHTO LRFD, TCVN 11823) có giới hạn riêng cho từng trạng thái, phải tra lại khi thiết kế.</p>
+
+<h2>3. Khám phá: ứng suất và độ vồng</h2>
+<div data-widget="ch09_giai_doan"  data-title="Ứng suất giữa nhịp theo giai đoạn" data-try="dừng ở CS2, CS4, CS6, CS7 và ghi lại ứng suất thớ dưới. So với Ví dụ 1. Giảm Pi xuống 3500 và quan sát giới hạn nén, rồi tăng dw lên 10 kN/m để xem thớ dưới ở CS6."></div>
+<div data-widget="ch09_vong"  data-title="Độ vồng giữa nhịp theo thời gian" data-try="ba đường xanh lá, xanh dương, đỏ là hình dạng dầm lúc căng cáp, trước đổ bản và dài hạn (phóng đại). Tăng em lên 0,8: vồng ban đầu tăng bao nhiêu? Giảm Pe còn 3000: dầm võng thêm?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Bảng ứng suất giữa nhịp theo giai đoạn</div>
+<p>Dầm 30 m (A = 0,60 m², I = 0,24 m⁴), bản 2,5 × 0,2 m đổ sau, Pi = 4380 kN, Pe = 3650 kN, em = 0,75 m. Lập bảng ứng suất (MPa) thớ trên dầm, thớ dưới dầm và thớ trên bản sau mỗi giai đoạn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<table>
+<tr><th>Giai đoạn</th><th>Thớ trên dầm</th><th>Thớ dưới dầm</th><th>Thớ trên bản</th></tr>
+<tr><td>CS1</td><td>0</td><td>0</td><td>–</td></tr>
+<tr><td>CS2</td><td>-2,64</td><td>-13,29</td><td>–</td></tr>
+<tr><td>CS3</td><td>-2,64</td><td>-13,29</td><td>–</td></tr>
+<tr><td>CS4</td><td>-6,74</td><td>-8,02</td><td>–</td></tr>
+<tr><td>CS5</td><td>-6,74</td><td>-8,02</td><td>–</td></tr>
+<tr><td>CS6</td><td>-7,11</td><td>-6,65</td><td>-0,58</td></tr>
+<tr><td>CS7</td><td>-7,10</td><td>-3,52</td><td>-0,96</td></tr>
+</table>
+<p>Giải thích: CS2 là cáp cộng bản thân dầm (Bài 4, Ví dụ 2). CS4 cộng bản ướt trên mặt cắt dầm. CS6 cộng lớp phủ $4$ kN/m trên mặt cắt liên hợp. CS7 trừ phần cáp mất lực $P_i - P_e = 730$ kN, tác dụng lên mặt cắt liên hợp.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đặc trưng mặt cắt liên hợp và ứng suất CS6</div>
+<p>Tính A, trọng tâm, I của mặt cắt dầm + bản (cùng mô đun đàn hồi), rồi ứng suất do lớp phủ 4 kN/m ở thớ dưới dầm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bản: $A_s = 2{,}5\cdot0{,}2 = 0{,}5$ m², trọng tâm cách đáy dầm $1{,}6 + 0{,}1 = 1{,}7$ m. $A_c = 0{,}6 + 0{,}5 = 1{,}10$ m²; $y_b = (0{,}6\cdot0{,}9 + 0{,}5\cdot1{,}7)/1{,}1 = 1{,}2636$ m.</p>
+<p>$I_c = 0{,}24 + 0{,}6(0{,}3636)^2 + \dfrac{2{,}5\cdot0{,}2^3}{12} + 0{,}5(1{,}7 - 1{,}2636)^2 = 0{,}4162$ m⁴.</p>
+<p>$M_{DW} = 4\cdot900/8 = 450$ kN·m; ứng suất thớ dưới do $M_{DW}$ trên mặt cắt liên hợp: $+\dfrac{450\cdot1{,}2636}{0{,}4162} = +1{,}366$ MPa; vậy $\sigma_b$(CS6) $= -8{,}02 + 1{,}37 = -6{,}65$ MPa. Khớp bảng ở Ví dụ 1.</p>
+<p>Chạy tệp MCT của Bài 1 và đối chiếu mô men giữa nhịp: BT $1687{,}5$, BAN $1406{,}25$, DW $450$, DUL $-3285$ kN·m (mô men sơ cấp của cáp, dầm tĩnh định nên không có mô men thứ cấp).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Kiểm tra khai thác với hoạt tải</div>
+<p>Khi dầm đã khai thác (CS7), hoạt tải sinh mô men M_LL = 1500 kN·m giữa nhịp (lấy từ Chương 7). Kiểm tra ứng suất thớ dưới với giới hạn kéo.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mặt cắt liên hợp: $\sigma_b^{LL} = +\dfrac{1500\cdot1{,}2636}{0{,}4162} = 4{,}55$ MPa (kéo). Ứng suất thớ dưới tổng: $-3{,}52 + 4{,}55 = 1{,}03$ MPa.</p>
+<p>Giới hạn kéo $0{,}25\sqrt{40} = 1{,}58$ MPa. Đạt: ứng suất kéo nhỏ hơn giới hạn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Độ vồng theo thời gian</div>
+<p>Từ Pi = 4380 kN, Pe = 3650 kN, φ(60; 7) = 1,20, φ(∞; 7) = 2,39. Tính độ vồng giữa nhịp lúc căng cáp, lúc 60 ngày và dài hạn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lúc căng cáp: $\delta_P = 38{,}9$ mm, $\delta_g = 20{,}0$ mm, độ vồng ròng $= 18{,}9$ mm. Bộ giải MK.fem cho cùng giá trị 18{,}9 mm khi đặt tải cân bằng $w - g$ (Bài 1).</p>
+<p>Lúc 60 ngày, lực cáp còn $\lambda P_i$ ($\lambda = 1 - (1 - P_e/P_i)\varphi(60)/\varphi(\infty)$), độ vồng ròng nhân $(1+\varphi) = 2{,}20$: $34{,}4$ mm.</p>
+<p>Dài hạn: $(1+\varphi_\infty)(\delta_P P_e/P_i - \delta_g)$, trừ thêm độ võng do bản ($16{,}6$ mm) và lớp phủ ($3{,}1$ mm) nhân hệ số từ biến tương ứng, được $-8{,}6$ mm (âm = võng xuống). Dầm đi từ vồng lên sang võng xuống, nên khi đặt cao độ đáy ván khuôn phải tính đến độ vồng thi công này.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn xem ứng suất theo giai đoạn chứ không chỉ giai đoạn cuối: giai đoạn truyền lực thường là giai đoạn nén cao nhất ở thớ dưới và kéo nguy hiểm ở thớ trên.</li><li>Ở dầm siêu tĩnh (Chương 12) cáp còn tạo mô men thứ cấp; dầm giản đơn trong bài này không có.</li><li>Ứng suất trên mặt cắt liên hợp phải cộng đúng thứ tự: tải trước khi liên hợp vào mặt cắt dầm, tải sau vào mặt cắt liên hợp.</li><li>Độ vồng tính gần đúng bằng hệ số (1+φ) chỉ để kiểm tra; con số thi công lấy từ phân tích MIDAS có từ biến theo giai đoạn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn xem ứng suất thớ trên, thớ dưới của dầm trong MIDAS, dùng lệnh nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Model > Group > Define Load Group</label>
+<label><input type="radio" name="q1" value="b"> Load > Prestress Loads > Tendon Profile</label>
+<label><input type="radio" name="q1" value="c"> Analysis > Perform Analysis</label>
+<label><input type="radio" name="q1" value="d"> Results > Stresses > Beam Stresses</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Beam Stresses hiển thị ứng suất theo thớ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Ứng suất nén có dấu thế nào trong sách này?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Âm</label>
+<label><input type="radio" name="q2" value="b"> Dương</label>
+<label><input type="radio" name="q2" value="c"> Không dấu</label>
+<label><input type="radio" name="q2" value="d"> Luôn bằng không</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nén âm, kéo dương.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Giai đoạn nào thường là nguy hiểm nhất ở thớ dưới của dầm lúc truyền lực?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Cuối cùng khi đã khai thác</label>
+<label><input type="radio" name="q3" value="b"> Khi đổ bản</label>
+<label><input type="radio" name="q3" value="c"> Ngay sau khi căng cáp, lúc chưa có tải bản và lớp phủ</label>
+<label><input type="radio" name="q3" value="d"> Không có giai đoạn nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lực P lớn nhất, tải ngoài còn nhỏ nhất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13.29" data-tol="0.02">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ứng suất thớ dưới của dầm ngay sau khi căng cáp (MPa, lấy trị tuyệt đối)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Xem Bài 4, Ví dụ 2: $13{,}29$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1597.5" data-tol="0.2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tải cáp w = 29,2 kN/m và tải bản thân g = 15 kN/m. Mô men giữa nhịp ròng (kN·m, trị tuyệt đối), L = 30 m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$|15-29{,}2|\cdot900/8 = 1597{,}5$ kN·m (căng thớ trên).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.55" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Ứng suất thớ dưới do M_LL = 1500 kN·m trên mặt cắt liên hợp (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1500\cdot1{,}2636/0{,}4162 = 4{,}55$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="38.9" data-tol="0.3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Độ vồng đàn hồi do cáp δP = 5Pf·L²/(48EI) với P = 4380 kN, f = 0,75 m, L = 30 m, EI = 7,92·10⁶ kN·m². Tính δP (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5\cdot4380\cdot0{,}75\cdot900/(48\cdot7{,}92\cdot10^6) = 38{,}9$ mm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm vồng lên 19 mm lúc căng cáp nhưng dài hạn võng xuống 9 mm. Giải thích hợp lý nhất?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> MIDAS tính sai dấu chuyển vị</label>
+<label><input type="radio" name="q8" value="b"> Lực cáp giảm theo thời gian và từ biến làm tải bản, lớp phủ gây võng lớn hơn phần vồng</label>
+<label><input type="radio" name="q8" value="c"> Cáp bị đứt</label>
+<label><input type="radio" name="q8" value="d"> Dầm dài ra</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mất mát lực căng và từ biến làm đổi dấu độ vồng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Chọn giai đoạn trên thẻ Stage rồi mới đọc ứng suất, chuyển vị; so cả CS truyền lực và CS dài hạn.</li><li>Ứng suất chồng theo thứ tự: tải trước liên hợp trên mặt cắt dầm, tải sau trên mặt cắt liên hợp, thêm mất mát cáp dài hạn.</li><li>Cáp parabol gây vồng $\delta_P = 5Pf L^2/(48EI)$; từ biến và mất mát lực làm vồng giảm, dầm có thể võng xuống.</li><li>Tệp MCT tải cân bằng và công thức tay là cách nhanh để kiểm tra kết quả phần mềm.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

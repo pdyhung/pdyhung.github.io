@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sectional Property Calculator và hệ số độ cứng · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch03_spc_poly.js"></script>
+<script defer src="../assets/widgets/ch03_he_so_do_cung.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Vật liệu và mặt cắt · Bài 6</div>
+<h1>Bài 6. Sectional Property Calculator và hệ số độ cứng <span class="en">(Sectional Property Calculator and stiffness scale factors)</span></h1>
+<p class="lead">Hai việc cuối của chương: mặt cắt hình dạng bất kỳ mà MIDAS không có sẵn thì tính ở đâu, và khi dầm đã nứt thì độ cứng thật sự nhỏ hơn mặt cắt nguyên, phần mềm cho giảm độ cứng bằng cách nào.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nắm quy trình dùng Sectional Property Calculator (SPC): vẽ hoặc nhập DXF, sinh mặt cắt, tính đặc trưng, xuất tệp .sec, nhập vào MIDAS.</li><li>Hiểu cách tính A, trọng tâm, I của đa giác bất kỳ và tự kiểm tra kết quả SPC.</li><li>Dùng Section Stiffness Scale Factor để giảm độ cứng vùng nứt và hiểu ảnh hưởng đến nội lực dầm liên tục.</li><li>Biết hệ số này còn ảnh hưởng ứng suất khi bật tùy chọn tương ứng ở Main Control Data.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm liên tục hai nhịp, mỗi nhịp 30 m, tải 40 kN/m. Tính theo mặt cắt nguyên, mô men gối giữa là $qL^2/8 = $ <b>4500 kN·m</b>. Nhưng vùng gối chịu mô men âm, bê tông nứt, độ cứng giảm. Nếu cho độ cứng $I_{yy}$ vùng gối (mỗi bên 6 m) còn một nửa, mô men gối chỉ còn <b>3571 kN·m</b>, còn mô men dương giữa nhịp tăng từ 2531 lên 2892 kN·m. Cốt thép thiết kế theo số nào thì đúng?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>Sectional Property Calculator (SPC)</h3>
+<p>Khi mặt cắt quá phức tạp so với các dạng có sẵn (dầm hộp cánh vát, mặt cắt có nhiều lỗ, mặt cắt từ bản vẽ), dùng chương trình đi kèm: SPC, mở bằng <code class="menu">Tools ▸ Sectional Property Calculator</code>. SPC vẽ hoặc đọc đường bao từ tệp DXF của AutoCAD, chia lưới phần tử hữu hạn, tính các đặc trưng hình học (kể cả hằng số xoắn $J$, tính bằng giải bài toán xoắn trên lưới nên cần lưới đủ mịn), rồi xuất tệp mặt cắt cho MIDAS đọc (theo hướng dẫn gốc).</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Quy trình dùng SPC</div>
+<ol><li>Chọn đơn vị và thiết lập cho mặt cắt mới.</li><li>Vẽ sơ họa mặt cắt bằng công cụ vẽ của SPC, hoặc nhập từ DXF (cách thường dùng: <code>File &gt; Import &gt; AutoCAD DXF</code>). Hộp thoại DXF có <i>Translation</i> (dịch theo x, y), <i>Rotation</i> (quay quanh trục z), <i>Activate the imported only</i> (chỉ kích hoạt phần vừa nhập).</li><li>Phát sinh mặt cắt: <code>Model &gt; Section &gt; Generate Section</code>; chọn các vùng và nhập thông số.</li><li>Tính đặc trưng: <code>Property &gt; Calculate Property</code>. Đặt <i>Mesh Size</i> (mật độ lưới); tùy chọn <i>Pause after Each Calc.</i> để xem lưới, <i>Re-calculate</i> để tính lại.</li><li>Lưu theo định dạng MIDAS Section File (<code>*.sec</code>) ở lệnh <code>Model &gt; Section &gt; Export</code> (một tệp .sec chứa được nhiều mặt cắt).</li><li>Trong MIDAS: <code class="menu">Model ▸ Properties ▸ Section</code> <span class="muted">(bản mới: <i>Properties › Section Properties</i>)</span> → Add → thẻ <b>Value</b>, chọn kiểu <b>General Section</b> và bấm nhập tệp <code>*.sec</code>.</li></ol>
+</div>
+<p>Menu của SPC là của bản cũ ghi trong tài liệu gốc; tên và vị trí lệnh trong bản mới có thể khác chút. Ý tưởng không đổi.</p>
+<h3>SPC tính đặc trưng thế nào</h3>
+<p>Với đa giác có các đỉnh $(x_i; y_i)$ (đi ngược chiều kim đồng hồ), công thức Green cho:</p>
+$$A = \dfrac12\sum c_i,\quad \int y\,dA = \dfrac16\sum (y_i + y_{i+1})\,c_i,\quad \int y^2dA = \dfrac1{12}\sum (y_i^2 + y_iy_{i+1} + y_{i+1}^2)\,c_i,$$
+<p>với $c_i = x_i y_{i+1} - x_{i+1} y_i$. Rồi $y_b = \int y\,dA/A$ và $I_{yy} = \int y^2dA - A\,y_b^2$. Phần rỗng là đa giác ngược chiều, lấy dấu âm. Đây là cách widget bên dưới tính.</p>
+
+<h2>3. Khám phá: mặt cắt đa giác</h2>
+<div data-widget="ch03_spc_poly"  data-title="Mặt cắt đa giác bất kỳ: hộp cánh vát và dầm I có vút" data-try="đặt bw = bb (bụng thẳng đứng) rồi so với hộp ở widget Bài 3. Đổi bb từ 350 xuống 250: trọng tâm y_b thay đổi thế nào? Chuyển sang dầm I có vút, tăng vút v từ 12 lên 25."></div>
+
+<h3>Hệ số tỷ lệ độ cứng mặt cắt</h3>
+<p>Trong một số trạng thái tải trọng và thi công, mặt cắt xuất hiện vết nứt nên độ cứng giảm. MIDAS cho phép nhân độ cứng với một <b>hệ số tỷ lệ</b>, gán cho các nhóm (tài liệu gốc): <code class="menu">Model ▸ Properties ▸ Section Stiffness Scale Factor</code>. Hộp thoại cho nhập hệ số cho diện tích, diện tích cắt và các mô men quán tính (Area, Asy, Asz, Ixx, Iyy, Izz); mỗi nhóm phần tử một bộ hệ số. Hệ số này tính cả khi tìm nội lực, chuyển vị. Muốn tính cả khi tính ứng suất, bật <b>Consider Section Stiffness Scale Factor for Stress Calculation</b> trong <code class="menu">Analysis ▸ Main Control Data</code>.</p>
+<p>Giá trị hệ số do kỹ sư chọn theo tiêu chuẩn và phân tích (ví dụ nhiều tiêu chuẩn cho $I_{eff}$ trong khoảng 0,35 đến 0,7 $I_g$ tùy cấu kiện và mức nứt; sách dùng 0,5 làm ví dụ). Với dầm siêu tĩnh, giảm độ cứng ở một vùng làm nội lực <b>dồn sang phần còn cứng</b>.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Gán hệ số tỷ lệ độ cứng</div>
+<ol><li>Chọn nhóm (Group) chứa các phần tử vùng gối (tạo nhóm bằng Tree Menu, thẻ Group).</li><li>Mở <code class="menu">Model ▸ Properties ▸ Section Stiffness Scale Factor</code>.</li><li>Chọn nhóm, nhập hệ số cho <b>Iyy</b> (ví dụ 0.5); các hệ số khác để 1 nếu không cần.</li><li>Bấm <b>Add</b>; kiểm tra danh sách hệ số.</li><li>Bật tùy chọn xét hệ số trong ứng suất ở <code class="menu">Analysis ▸ Main Control Data</code> nếu cần, rồi chạy phân tích.</li></ol>
+</div>
+<div data-widget="ch03_he_so_do_cung"  data-title="Dầm 2 nhịp, vùng gối giảm độ cứng" data-try="đặt hệ số Iyy = 0,5, chiều dài vùng a = 6 m: M gối giảm, M dương tăng. Tăng a lên 30 m (cả dầm): M gối trở về qL²/8 nhưng võng tăng gấp đôi. Đặt hệ số = 0,3 và so."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dầm hộp cánh vát bằng đa giác</div>
+<p>Dầm hộp một ngăn: bản mặt rộng $B = 800$ cm, dày 25 cm; đỉnh hộp rộng $b_w = 500$ cm, đáy rộng $b_b = 350$ cm; $H = 200$ cm; bản đáy dày 22 cm; bụng nghiêng dày ngang 40 cm. Tính $A$, $y_b$, $I_{yy}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đa giác ngoài 8 đỉnh trừ lỗ rỗng 4 đỉnh (công thức Green): $A = 4{,}159$ m², $y_b = 1{,}2380$ m, $y_t = 0{,}7620$ m, $I_{yy} = 2{,}2027$ m⁴, $I_{zz} = 16{,}727$ m⁴.</p><p>$W_b = 1{,}779$, $W_t = 2{,}890$ m³. Đặt vào MIDAS ở thẻ Value (General Section) với các số này và các kích thước chỉ để vẽ. Trọng tâm cao hơn nhiều so với đáy vì bản mặt rộng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra công thức đa giác</div>
+<p>Cho $B = b_w = b_b = 400$ cm (hộp thẳng đứng, bản mặt không có cánh hẫng), $t_1 = 25$, $t_2 = 22$, bụng dày 40 cm, $H = 200$ cm. So kết quả đa giác với công thức chữ nhật ghép của Bài 3.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đa giác: $A = 3{,}1040$ m², $y_b = 1{,}02366$ m, $I_{yy} = 1{,}70874$ m⁴.</p><p>Chữ nhật ghép (ngoài trừ lỗ): $A = 3{,}1040$ m², $y_b = 1{,}02366$ m, $I_{yy} = 1{,}70874$ m⁴. Hai cách trùng nhau đến chữ số cuối. Mỗi lần dùng SPC hay công cụ mới, nên thử trước một mặt cắt có đáp số biết trước như vậy.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Vùng gối giảm độ cứng</div>
+<p>Dầm 2 nhịp bằng nhau $L = 30$ m, $q = 40$ kN/m, $EI$ không đổi. Cho $I_{yy}$ giảm còn 0,5 trong vùng 6 m mỗi bên gối giữa. So mô men gối, mô men dương lớn nhất trong nhịp và độ võng giữa nhịp 1 với trường hợp không giảm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không giảm (nghiệm ba mô men): $M_{\text{gối}} = -qL^2/8 = -4500$ kN·m; $M^+_{max} = 9qL^2/128 = 2531{,}2$ kN·m; võng giữa nhịp 1 $= 10{,}23$ mm.</p><p>Giảm vùng gối: $M_{\text{gối}} = -3571$ kN·m (giảm 21%); $M^+_{max} = 2892$ kN·m (tăng 14%); võng $12{,}82$ mm. Cả hai trường hợp đều cân bằng tĩnh; chỉ cách phân bố mô men giữa gối và nhịp thay đổi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Giảm độ cứng cả dầm</div>
+<p>Cùng dầm trên nhưng $I_{yy}$ giảm còn 0,5 trên <b>toàn dầm</b> (vùng giảm dài 30 m). Nội lực và độ võng thay đổi thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mô men gối $-4500$ kN·m như cũ: khi mọi phần tử đều giảm cùng tỉ lệ thì phân bố nội lực của dầm siêu tĩnh không đổi (nội lực chỉ phụ thuộc <i>tỉ số</i> độ cứng).</p><p>Độ võng giữa nhịp: $20{,}45$ mm, gấp 2{,}00 lần $10{,}23$ mm ($f \sim 1/EI$).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hằng số xoắn $J$ do SPC tính phụ thuộc lưới: đổi Mesh Size nhỏ dần đến khi $J$ không đổi nữa. Widget chỉ cho $J$ xấp xỉ thành mỏng.</li><li>Mặt cắt nhập từ DXF cần đường bao kín, không giao nhau, không có đoạn thừa; đơn vị bản vẽ phải khớp đơn vị SPC.</li><li>Sau khi nhập tệp .sec ở thẻ Value, kiểm tra lại A, $I_{yy}$ với số đã tính ở SPC; nhầm trục $y$, $z$ giữa hai chương trình là lỗi dễ gặp.</li><li>Hệ số tỷ lệ độ cứng không phải là cách tính vết nứt chính xác. Nó là giả định của kỹ sư; kết quả phải được cân nhắc cùng kiểm tra bằng tiêu chuẩn.</li><li>Không bật tùy chọn xét hệ số cho ứng suất thì ứng suất vẫn tính theo mặt cắt nguyên dù nội lực đã dùng độ cứng giảm.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>SPC xuất mặt cắt thành tệp có định dạng nào để MIDAS đọc?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> MIDAS Section File (.sec)</label>
+<label><input type="radio" name="q1" value="b"> .mcb</label>
+<label><input type="radio" name="q1" value="c"> .out</label>
+<label><input type="radio" name="q1" value="d"> .xls</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tệp .sec, một tệp có thể chứa nhiều mặt cắt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mặt cắt nhập từ tệp .sec được khai báo trong MIDAS ở thẻ và kiểu nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Thẻ Value, kiểu General Section</label>
+<label><input type="radio" name="q2" value="b"> Thẻ PSC, kiểu 1CELL</label>
+<label><input type="radio" name="q2" value="c"> Thẻ Tapered, kiểu Linear</label>
+<label><input type="radio" name="q2" value="d"> Thẻ Composite, kiểu Steel I</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt cắt dạng tùy ý từ SPC nhập ở Value (General Section).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.104" data-tol="0.005">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm hộp thẳng đứng $B = b_w = b_b = 400$ cm, $t_1 = 25$, $t_2 = 22$, bụng 40 cm, $H = 200$ cm. Diện tích mặt cắt bằng bao nhiêu m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4\cdot2 - 3{,}2\cdot1{,}53 = 3{,}104$ m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2160" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm liên tục 2 nhịp bằng nhau, mỗi nhịp 24 m, tải 30 kN/m, EI không đổi. Độ lớn mô men gối giữa (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$qL^2/8 = 30\cdot24^2/8 = 2160$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3570.97" data-tol="5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm 2 nhịp ở Ví dụ 3, vùng gối giảm còn 0,5 Iyy mỗi bên 6 m: độ lớn mô men gối là bao nhiêu kN·m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Giải bằng ma trận độ cứng: $M_{\text{gối}} = -3571$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Giảm độ cứng vùng gối của dầm liên tục (nứt vùng mô men âm). Mô men dương giữa nhịp thay đổi thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Tăng</label>
+<label><input type="radio" name="q6" value="b"> Giảm</label>
+<label><input type="radio" name="q6" value="c"> Không đổi</label>
+<label><input type="radio" name="q6" value="d"> Đổi dấu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nội lực chuyển sang phần còn cứng: mô men gối giảm, mô men nhịp tăng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Giảm Iyy còn 0,5 trên toàn dầm liên tục 2 nhịp. Độ võng giữa nhịp sau/độ võng trước bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Nội lực không đổi; $f \sim 1/EI$ nên tỉ số $= 2{,}00$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đã gán hệ số tỷ lệ độ cứng nhưng ứng suất vẫn theo mặt cắt nguyên. Cần bật gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Consider Section Stiffness Scale Factor for Stress Calculation trong Main Control Data</label>
+<label><input type="radio" name="q8" value="b"> Convert Tapered Section</label>
+<label><input type="radio" name="q8" value="c"> Time Dependent Material Link</label>
+<label><input type="radio" name="q8" value="d"> Show Calculation Result</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tùy chọn này làm hệ số có hiệu lực khi tính ứng suất.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>SPC tính đặc trưng mặt cắt bất kỳ: vẽ hoặc nhập DXF, sinh mặt cắt, tính (Mesh Size), xuất .sec, nhập vào MIDAS ở thẻ Value (General Section).</li><li>Đặc trưng của đa giác tính bằng công thức Green; kiểm tra bằng một mặt cắt có đáp số biết trước.</li><li>Section Stiffness Scale Factor nhân độ cứng theo nhóm để mô phỏng vùng nứt; dầm siêu tĩnh dồn nội lực sang vùng cứng, độ võng tăng.</li><li>Bật Consider Section Stiffness Scale Factor for Stress Calculation nếu muốn xét hệ số khi tính ứng suất.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

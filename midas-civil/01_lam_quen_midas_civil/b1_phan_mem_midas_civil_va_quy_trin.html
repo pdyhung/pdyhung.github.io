@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phần mềm MIDAS/Civil và quy trình một bài toán · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch01_quy_trinh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Làm quen MIDAS/Civil · Bài 1</div>
+<h1>Bài 1. Phần mềm MIDAS/Civil và quy trình một bài toán <span class="en">(MIDAS/Civil and the workflow of an analysis)</span></h1>
+<p class="lead">Phần mềm không thiết kế cầu thay bạn. Nó giải rất nhanh một hệ phương trình mà bạn lập ra bằng các thao tác nhập liệu. Bài này cho bạn cái nhìn tổng thể: MIDAS/Civil làm được gì, và một bài toán đi qua những bước nào.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Biết MIDAS/Civil là gì và dùng cho những bài toán nào trong thiết kế cầu.</li><li>Hiểu nguyên lý phần tử hữu hạn đằng sau mỗi mô hình: nút, phần tử, ma trận độ cứng.</li><li>Nắm quy trình ba giai đoạn: tiền xử lý, phân tích, hậu xử lý.</li><li>Biết tự kiểm tra kết quả phần mềm bằng một phép tính tay đơn giản.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một bạn sinh viên dựng xong mô hình dầm 10 m, bấm chạy, phần mềm báo độ võng giữa nhịp <b>14153,08 mm</b>. Dầm bê tông 30×50 cm, tải 10 kN/m. Con số đó có tin được không? Nếu không tự ước lượng được kết quả, bạn sẽ không biết phần mềm đúng hay mình đã nhập sai. Cuối bài bạn sẽ tìm ra lỗi trong mô hình này.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">MIDAS/Civil</div>
+<p><b>MIDAS/Civil</b> <span class="en">(MIDAS/Civil)</span> là phần mềm phân tích kết cấu theo <b>phương pháp phần tử hữu hạn</b> <span class="en">(finite element method, FEM)</span> của hãng MIDAS IT (Hàn Quốc), viết riêng cho công trình cầu và hạ tầng giao thông. Cùng họ có MIDAS/Gen (nhà dân dụng), MIDAS FEA (phân tích chi tiết), MIDAS GTS (địa kỹ thuật). Bản mới mang tên Civil NX, giao diện ribbon.</p>
+</div>
+<p>Những bài toán cầu mà MIDAS/Civil giải được, cũng là trình tự của sách này:</p>
+<table>
+<tr><th>Nhóm bài toán</th><th>Ví dụ</th><th>Chương</th></tr>
+<tr><td>Tĩnh tuyến tính</td><td>Khung, dầm, dàn dưới tĩnh tải</td><td>5, 6</td></tr>
+<tr><td>Hoạt tải di động</td><td>Xe HL-93 chạy trên cầu, <b>đường ảnh hưởng</b> <span class="en">(influence line)</span>, bao nội lực</td><td>7, 8</td></tr>
+<tr><td>Thi công theo giai đoạn</td><td>Dầm DƯL, đúc hẫng, liên hợp: kết cấu thay đổi theo thời gian</td><td>9, 10, 12</td></tr>
+<tr><td>Phụ thuộc thời gian</td><td>Co ngót, từ biến, mất mát ứng suất cáp</td><td>3, 9</td></tr>
+<tr><td>Phi tuyến hình học, ổn định</td><td>Cầu dây văng, vòm, tháp mảnh</td><td>13</td></tr>
+<tr><td>Động lực học</td><td>Dao động riêng, phổ phản ứng động đất</td><td>13</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Nguyên lý: phần mềm giải hệ K·d = F</div>
+<p>Mô hình chia kết cấu thành các <b>nút</b> <span class="en">(node)</span> nối với nhau bằng các <b>phần tử</b> <span class="en">(element)</span>. Mỗi phần tử có <b>ma trận độ cứng</b> <span class="en">(stiffness matrix)</span> lập từ vật liệu ($E$) và mặt cắt ($A$, $I$). Phần mềm ghép chúng thành hệ phương trình</p>
+$$\mathbf{K}\,\mathbf{d} = \mathbf{F},$$
+<p>giải ra <b>chuyển vị nút</b> <span class="en">(nodal displacement)</span> $\mathbf{d}$, rồi suy ra nội lực từng phần tử và phản lực gối. Mọi dữ liệu bạn nhập đều đi vào $\mathbf{K}$ (hình học, vật liệu, mặt cắt, gối) hoặc $\mathbf{F}$ (tải trọng).</p>
+</div>
+<p>Từ đó có ba giai đoạn làm việc:</p>
+<table>
+<tr><th>Giai đoạn</th><th>Việc làm</th><th>Kết quả</th></tr>
+<tr><td><b>Tiền xử lý</b> <span class="en">(pre-processing)</span></td><td>Khai báo đơn vị, vật liệu, mặt cắt, nút, phần tử, gối, tải trọng</td><td>Mô hình: dữ liệu để lập K và F</td></tr>
+<tr><td><b>Phân tích</b> <span class="en">(analysis)</span></td><td>Chạy lệnh <code class="menu">Analysis ▸ Perform Analysis</code> <span class="muted">(bản mới: <i>Analysis › Perform</i>)</span> (phím <kbd>F5</kbd>)</td><td>Chuyển vị, nội lực, phản lực cho từng trường hợp tải</td></tr>
+<tr><td><b>Hậu xử lý</b> <span class="en">(post-processing)</span></td><td>Lập tổ hợp, xem biểu đồ, bảng, kiểm tra, xuất báo cáo</td><td>Số liệu dùng cho thiết kế</td></tr>
+</table>
+<p>MIDAS tách rõ hai chế độ. Chạy phân tích xong, mô hình bị khóa (chế độ hậu xử lý). Muốn sửa mô hình phải về chế độ tiền xử lý (<code class="menu">Mode ▸ Preprocess Mode</code>, hoặc bấm biểu tượng ổ khóa); khi đó kết quả cũ bị xóa và phải chạy lại.</p>
+
+<h2>3. Khám phá: mười bước của một bài toán</h2>
+<div data-widget="ch01_quy_trinh"  data-title="Quy trình mô hình hóa trên MIDAS/Civil" data-try="bấm lần lượt từ bước 1 đến bước 10, đọc lệnh ở menu cũ và ribbon bản mới. Bước nào tạo dữ liệu cho K, bước nào cho F?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lập kế hoạch mô hình</div>
+<p>Cần phân tích một dầm bê tông giản đơn nhịp 10 m, mặt cắt 30×50 cm, chịu tải rải đều 10 kN/m. Liệt kê dữ liệu cần nhập theo từng bước.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Đơn vị kN, m; kiểu kết cấu <code class="menu">Model ▸ Structure Type</code> = X-Z Plane (bài toán phẳng).</li><li>Vật liệu bê tông: $E = 2{,}944\cdot10^7$ kN/m², $\nu = 0{,}2$, $\gamma = 25$ kN/m³.</li><li>Mặt cắt chữ nhật đặc: $H = 0{,}5$ m, $B = 0{,}3$ m.</li><li>11 nút cách nhau 1 m trên trục X, 10 phần tử dầm.</li><li>Gối: nút 1 cố định (Dx, Dz), nút 11 di động (Dz).</li><li>Trường hợp tải Q: tải phân bố $-10$ kN/m theo phương Z trên các phần tử 1 đến 10.</li><li>Chạy phân tích, đọc phản lực, mô men, độ võng, so với tính tay.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kết quả mong đợi để kiểm tra</div>
+<p>Với dầm ở Ví dụ 1 (chỉ xét tải Q), tính trước phản lực, mô men giữa nhịp và độ võng giữa nhịp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$I = \dfrac{0{,}3\cdot0{,}5^3}{12} = 3{,}125\cdot10^{-3}$ m⁴.</p>
+<p>$R = \dfrac{qL}{2} = \dfrac{10\cdot10}{2} = 50$ kN; $M = \dfrac{qL^2}{8} = 125$ kN·m.</p>
+<p>$f = \dfrac{5qL^4}{384EI} = \dfrac{5\cdot10\cdot10^4}{384\cdot2{,}944\cdot10^7\cdot3{,}125\cdot10^{-3}} = 14{,}15$ mm.</p>
+<p>Bộ giải trong sách (cùng phương pháp ma trận độ cứng như MIDAS, 10 phần tử) cho đúng các giá trị này. Kết quả MIDAS phải trùng, chỉ lệch ở chữ số làm tròn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tìm lỗi của bài Khởi động</div>
+<p>Mô hình ở phần Khởi động cho độ võng 14153,08 mm, hệ đơn vị là kN, m. Lỗi nằm ở đâu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Độ võng lớn gấp $1000$ lần giá trị đúng $14{,}15$ mm. Độ võng tỉ lệ nghịch với $E$, nên $E$ đã bị nhập nhỏ đi 1000 lần: gõ $E = 29440$ (con số theo MPa) trong khi hệ đơn vị đang là kN/m². Đúng phải là $29440$ MPa $= 2{,}944\cdot10^7$ kN/m².</p>
+<p>Chú ý: phản lực và mô men của dầm tĩnh định <b>không đổi</b> khi $E$ sai, nên chỉ nhìn biểu đồ mô men sẽ không thấy lỗi. Luôn kiểm tra cả chuyển vị.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Phần mềm chỉ giải đúng mô hình bạn nhập. Sai đơn vị, thiếu gối, tải sai dấu là ba lỗi phổ biến nhất.</li><li>Luôn có một con số kiểm tra: tổng phản lực đứng bằng tổng tải đứng; mô men của sơ đồ đơn giản gần công thức tay.</li><li>Với kết cấu tĩnh định, nội lực không phụ thuộc $E$, $I$; với kết cấu siêu tĩnh, nội lực phụ thuộc tỉ lệ độ cứng giữa các phần tử.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>MIDAS/Civil giải bài toán kết cấu theo phương pháp nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Phương pháp phần tử hữu hạn (ma trận độ cứng)</label>
+<label><input type="radio" name="q1" value="b"> Phương pháp lực thuần túy</label>
+<label><input type="radio" name="q1" value="c"> Phương pháp đồ giải</label>
+<label><input type="radio" name="q1" value="d"> Tra bảng nội lực có sẵn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mô hình gồm nút và phần tử, phần mềm lập và giải K·d = F.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khai báo gối và tải trọng thuộc giai đoạn nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tiền xử lý</label>
+<label><input type="radio" name="q2" value="b"> Phân tích</label>
+<label><input type="radio" name="q2" value="c"> Hậu xử lý</label>
+<label><input type="radio" name="q2" value="d"> Thiết kế</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mọi dữ liệu mô hình đều nhập ở tiền xử lý.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dữ liệu nào đi vào vế phải F của hệ K·d = F?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Tải trọng</label>
+<label><input type="radio" name="q3" value="b"> Mô đun đàn hồi</label>
+<label><input type="radio" name="q3" value="c"> Mô men quán tính mặt cắt</label>
+<label><input type="radio" name="q3" value="d"> Tọa độ nút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>E, I, tọa độ, gối tạo nên K; tải trọng tạo nên F.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="125" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm giản đơn nhịp 10 m chịu tải rải đều 10 kN/m. Mô men lớn nhất (kN·m) mà MIDAS phải báo là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M = qL^2/8 = 10\cdot100/8 = 125$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đã chạy phân tích xong, muốn sửa tọa độ một nút thì phải làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Chuyển về chế độ tiền xử lý; kết quả cũ bị xóa</label>
+<label><input type="radio" name="q5" value="b"> Sửa trực tiếp, kết quả tự cập nhật</label>
+<label><input type="radio" name="q5" value="c"> Không sửa được, phải tạo tệp mới</label>
+<label><input type="radio" name="q5" value="d"> Chạy lại phân tích trước rồi sửa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mô hình bị khóa trong chế độ hậu xử lý.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.75" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm bê tông 30×50 cm, γ = 25 kN/m³. Trọng lượng bản thân trên 1 m dài (kN/m) mà lệnh Self Weight tạo ra là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$g = 25\cdot0{,}3\cdot0{,}5 = 3{,}75$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Nhập E = 29440 trong hệ đơn vị kN, m (ý định là 29440 MPa). Kết quả nào của dầm giản đơn bị sai?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Độ võng (lớn gấp 1000 lần)</label>
+<label><input type="radio" name="q7" value="b"> Phản lực gối</label>
+<label><input type="radio" name="q7" value="c"> Mô men giữa nhịp</label>
+<label><input type="radio" name="q7" value="d"> Lực cắt ở gối</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm tĩnh định: nội lực không phụ thuộc E; chuyển vị tỉ lệ nghịch với E.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="330" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cầu 4 nhịp giản đơn, mỗi nhịp 33 m, tải rải đều 20 kN/m trên mỗi dầm. Phản lực một gối của một dầm (kN) là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mỗi nhịp làm việc độc lập: $R = qL/2 = 20\cdot33/2 = 330$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>MIDAS/Civil là phần mềm phần tử hữu hạn chuyên cho cầu: tĩnh, hoạt tải di động, thi công theo giai đoạn, phụ thuộc thời gian, phi tuyến, động lực.</li><li>Mọi mô hình quy về hệ K·d = F: hình học, vật liệu, mặt cắt, gối tạo K; tải trọng tạo F.</li><li>Ba giai đoạn: tiền xử lý → phân tích (F5) → hậu xử lý; sửa mô hình phải về chế độ tiền xử lý.</li><li>Luôn tính trước vài con số kiểm tra (tổng phản lực, qL²/8, độ võng) để phát hiện lỗi nhập liệu.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

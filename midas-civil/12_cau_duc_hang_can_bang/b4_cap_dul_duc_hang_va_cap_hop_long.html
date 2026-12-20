@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cáp DƯL đúc hẫng và cáp hợp long · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch12_lib.js"></script>
+<script defer src="../assets/widgets/ch12_cap_dul.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Cầu đúc hẫng cân bằng · Bài 4</div>
+<h1>Bài 4. Cáp DƯL đúc hẫng và cáp hợp long <span class="en">(Cantilever tendons and closure tendons)</span></h1>
+<p class="lead">Cáp DƯL của cầu đúc hẫng có hai họ: cáp trên chạy qua đỉnh trụ chịu mô men âm của cánh vươn, cáp dưới nối hai cánh sau khi hợp long để chịu mô men dương. Bài này khai báo đặc trưng cáp, tọa độ cáp trong MIDAS và tính lực kích, tổn hao ma sát, tụt neo.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt cáp trên (cáp công xôn) và cáp dưới (cáp hợp long, cáp liên tục).</li><li>Khai báo Tendon Property: số tao, đường kính ống, cường độ, hệ số ma sát, tụt neo; nhập Tendon Profile dạng 2D.</li><li>Tính lực kích, tổn hao do ma sát và chiều dài ảnh hưởng của tụt neo.</li><li>Ước lượng mô men do một cặp cáp trên gây ra tại gốc cánh vươn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mỗi lần đúc xong một đốt, thợ căng cặp cáp neo ở đầu đốt đó. Cáp trên nằm sát mặt bản trên, càng gần trụ càng có nhiều cáp đi qua. Hỏi: lực kéo ở đầu kích là 2616 kN thì đến đầu xa của bó dài 30 m còn lại bao nhiêu? Mất mát nằm ở đâu: ống cáp cong và lực ma sát, hay chỉ vì cáp dài? Phần tính dưới đây trả lời bằng công thức và widget.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Theo nguồn, cầu ví dụ dùng hai loại bó cáp (tao 12,7 mm, diện tích một tao 98,7 mm²):</p>
+<table>
+<tr><th>Bó</th><th>Số tao</th><th>Ống gen</th><th>Vai trò</th></tr>
+<tr><td>TOP (cáp trên)</td><td>19</td><td>0,097 m</td><td>Chịu mô men âm của cánh vươn; TC1…TC10 và TC10R</td></tr>
+<tr><td>BOTTOM (cáp dưới)</td><td>25</td><td>0,107 m</td><td>Liên tục hóa kết cấu sau hợp long</td></tr>
+</table>
+<p class="muted"><b>Hộp thoại Tendon Property, theo nguồn</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Tendon Type</td><td>Internal (Post-Tension)</td></tr>
+<tr><td>Ultimate Strength</td><td>1860000 kN/m² (1860 MPa)</td></tr>
+<tr><td>Yield Strength</td><td>1670000 kN/m² (1670 MPa)</td></tr>
+<tr><td>Curvature Friction Factor μ</td><td>0,2</td></tr>
+<tr><td>Wobble Friction Factor k</td><td>0,001 (1/m)</td></tr>
+<tr><td>Anchorage Slip, Begin / End</td><td>0,006 m / 0,006 m</td></tr>
+<tr><td>Bond Type</td><td>Bonded</td></tr>
+</table>
+<p class="muted">Bản văn nguồn đảo hai nhãn cường độ (ghi giới hạn chảy 1860000, giới hạn bền 1670000); đúng là cường độ giới hạn $f_{pu} = 1860$ MPa và giới hạn chảy $f_{py} = 1670$ MPa. Đơn vị kN, m: nhập 1860000 kN/m².</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo cáp DƯL</div>
+<ol><li><code class="menu">Load ▸ Prestress Loads ▸ Tendon Property</code> → Add: Tendon Name = TOP, Tendon Type = Internal (Post-Tension), Material = vật liệu thép DƯL, Total Tendon Area: nhập diện tích hoặc dùng nút chọn đường kính tao 12,7 mm và số tao 19; Duct Diameter = 0,097; các hệ số theo bảng trên. Bấm Add rồi tạo tiếp BOTTOM với 25 tao và ống 0,107.</li><li><code class="menu">Load ▸ Prestress Loads ▸ Tendon Profile</code> → Tendon Name = P1TC1R, Tendon Property = TOP, Assigned Element = phần tử của đốt (ví dụ 20–23 cho K0 phía phải trụ 1), Input Type = 2D, Curve Type = Round, Straight Length Begin = End = 0; nhập bảng điểm (x, z, R) của cáp, R = 15 m ở các điểm uốn.</li><li>Kích hoạt đúng nhóm kết cấu của đốt trước khi nhập profile: bó chỉ gán được cho phần tử đang active trong màn hình làm việc.</li><li>Tải căng cáp: <code class="menu">Load ▸ Prestress Loads ▸ Tendon Prestress Loads</code> (tên hộp thoại có thể khác chút giữa các phiên bản): chọn tên bó, Load Case = DUL, Load Group = DUL-P1K1, Stress (kN/m²) hoặc Force, kiểu căng Begin/End/Both, và Grouting ở giai đoạn hợp lý.</li></ol>
+</div>
+<p>Tọa độ cáp trong nguồn (ví dụ TC1 phía trái trụ): các điểm $(x; z)$ = $(4{,}119; -0{,}125)$, $(5{,}15; -0{,}16)$, $(6{,}45; -0{,}25)$ và các điểm cao hơn ($z = 2{,}56$ m) ở đầu neo, nối bằng cung tròn $R = 15$ m. Cáp nâng từ vị trí neo (thấp, giữa mặt cắt) lên sát bản trên, để mô men do cáp có tay đòn lớn nhất ở phần gần trụ. Bản văn nguồn lẫn cột, cần đối chiếu bản vẽ khi nhập.</p>
+<div class="box dinh-ly">
+<div class="box-title">Lực kích, hao ma sát và tụt neo</div>
+<p>Lực ở đầu kích: $P_j = A_{ps}\cdot 0{,}75 f_{pu}$ (hệ số kích $0{,}75$). Ma sát (ma sát cong $\mu$ và ma sát lắc $k$) làm giảm ứng suất theo khoảng cách $x$ từ đầu kích:</p>
+$$\sigma(x) = \sigma_j\, e^{-(\mu\alpha\,x/L + k x)},$$
+<p>với $\alpha$ là tổng góc lệch của bó dài $L$. Khi neo tụt $\Delta$, ứng suất giảm trong đoạn dài $x_{set}$ tính từ đầu kích; xấp xỉ độ dốc ma sát không đổi $g = (\sigma_j - \sigma_L)/L$:</p>
+$$x_{set} = \sqrt{\dfrac{\Delta\, E_p}{g}},\qquad \Delta\sigma_{\text{đầu kích}} = 2\,g\,x_{set}.$$
+</div>
+
+<h2>3. Khám phá: lực trong bó cáp</h2>
+<div data-widget="ch12_cap_dul"  data-title="Hao ma sát và tụt neo của một bó cáp" data-try="giữ n = 19, L = 30 m, α = 20°, μ = 0,2, k = 0,001, Δ = 6 mm và ghi các số đo. Sau đó đặt μ = 0 (hoặc α = 0): hao ma sát còn bao nhiêu? Tăng Δ lên 12 mm: chiều dài ảnh hưởng thay đổi thế nào, và khi nào nó vượt chiều dài cáp?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lực kích hai loại bó</div>
+<p>Tính $A_{ps}$ và lực kích $P_j$ của bó TOP (19 tao) và BOTTOM (25 tao), $f_{pu} = 1860$ MPa, hệ số kích 0,75.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>TOP: $A_{ps} = 19 \cdot 98{,}7 = 1\,875{,}3$ mm², $P_j = 0{,}75\cdot1860\cdot1\,875{,}3/1000 = 2\,616$ kN. BOTTOM: $A_{ps} = 25\cdot98{,}7 = 2\,467{,}5$ mm², $P_j = 3\,442$ kN. Ứng suất kích $0{,}75\cdot1860 = 1395$ MPa.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hao ma sát</div>
+<p>Bó TOP dài $L = 30$ m, tổng góc lệch $\alpha = 20^\circ$, $\mu = 0{,}2$, $k = 0{,}001$ 1/m. Tính lực còn lại ở đầu xa và phần trăm hao.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\mu\alpha = 0{,}2\cdot0{,}3491 = 0{,}0698$; $kL = 0{,}001\cdot30 = 0{,}03$. $e^{-0{,}0998} = 0{,}9050$. $P(L) = 0{,}9050\cdot2\,616 = 2\,368$ kN, hao 9,5 %.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chiều dài ảnh hưởng của tụt neo</div>
+<p>Với số liệu Ví dụ 2, tụt neo 6 mm, $E_p = 195000$ MPa. Tính $x_{set}$ và lực ở đầu kích sau tụt neo.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Độ dốc $g = (1395 - \sigma_L)/30 = 4{,}42$ MPa/m. $\Delta E_p = 0{,}006\cdot195000 = 1170$ MPa·m. $x_{set} = \sqrt{1170/g} = 16{,}27$ m $< 30$ m, nên chỉ một phần cáp bị ảnh hưởng. Lực đầu kích sau tụt neo $= 2\,346$ kN ($-270$ kN).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mô men do một cặp cáp trên tại gốc</div>
+<p>Hai bó cáp trên neo ở đầu K12, lực hữu hiệu mỗi bó 2350 kN, bó đi qua mặt cắt gốc ở độ cao cách mặt trên 0,2 m. Tính mô men DƯL tại gốc (mặt cắt tại tim trụ, $y_t = 3{,}07$ m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Độ lệch tâm $e = y_t - 0{,}2 = 2{,}87$ m. $M_{ps} = 2\cdot2350\cdot2{,}87 = 13\,507$ kN·m, mô men dương (căng thớ dưới), chống lại mô men âm của tải bản thân. Mười hai cặp cáp (một cặp mỗi đốt): lực tổng $2\cdot2350\cdot12 = 56\,400$ kN.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Nhập cường độ cáp theo kN/m²: 1860000, không phải 1860. Sai đơn vị làm lực kích nhỏ đi một nghìn lần.</li><li>Hai hệ số ma sát có hai nhãn dễ lẫn: "Curvature" là μ (ma sát cong), "Wobble" là k (ma sát lắc, 1/m).</li><li>Tụt neo trong MIDAS nhập theo m (0,006), không phải mm.</li><li>Cáp phải gán cho phần tử đã active trong giai đoạn căng; nếu tendon đi qua phần tử chưa được kích hoạt thì tải DƯL của giai đoạn đó bị bỏ qua.</li><li>Cáp hợp long dưới (BOTTOM) chỉ có tác dụng sau khi hợp long và khi đã căng; phân tích trước hợp long không được tính chúng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="num" data-answer="2467.5" data-tol="0.1">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Diện tích bó 25 tao 12,7 mm (mỗi tao 98,7 mm²), đơn vị mm²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$25 \cdot 98{,}7 = 2467{,}5$ mm².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cáp nào chịu mô men dương sau hợp long?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Cáp dưới (BOTTOM)</label>
+<label><input type="radio" name="q2" value="b"> Cáp trên đỉnh trụ</label>
+<label><input type="radio" name="q2" value="c"> Cốt thép thường</label>
+<label><input type="radio" name="q2" value="d"> Dây neo xe đúc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cáp dưới liên tục hóa các cánh vươn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Trong MIDAS, hệ số "Wobble Friction Factor" ứng với ký hiệu nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> k (ma sát lắc, 1/m)</label>
+<label><input type="radio" name="q3" value="b"> μ (ma sát cong)</label>
+<label><input type="radio" name="q3" value="c"> α (góc lệch)</label>
+<label><input type="radio" name="q3" value="d"> Δ (tụt neo)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Curvature = μ, Wobble = k.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2616" data-tol="1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Lực kích bó 19 tao ở hệ số kích 0,75 (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}75\cdot1860\cdot1875{,}3/1000 \approx 2\,616$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2368" data-tol="2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Bó 19 tao, $L = 30$ m, $\alpha = 20^\circ$, $\mu = 0{,}2$, $k = 0{,}001$: lực còn ở đầu xa (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P_j e^{-0{,}0998} = 2\,368$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16.3" data-tol="0.2">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cùng bó trên, tụt neo 6 mm, $E_p = 195000$ MPa: chiều dài ảnh hưởng $x_{set}$ (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$x_{set} = \sqrt{\Delta E_p/g} = 16{,}3$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13489" data-tol="10">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hai bó, lực hữu hiệu mỗi bó 2350 kN, độ lệch tâm 2,87 m: mô men DƯL (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot2350\cdot2{,}87 = 13\,489$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nhập tụt neo 6 mm vào MIDAS ở đơn vị kN, m. Giá trị đúng là?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> 0.006</label>
+<label><input type="radio" name="q8" value="b"> 6</label>
+<label><input type="radio" name="q8" value="c"> 0.6</label>
+<label><input type="radio" name="q8" value="d"> 6000</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đơn vị chiều dài là m: 6 mm = 0,006 m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cáp trên (TOP, 19 tao) chống mô men âm của cánh vươn; cáp dưới (BOTTOM, 25 tao) liên tục hóa sau hợp long.</li><li>Lực kích $P_j = A_{ps}\cdot0{,}75f_{pu}$; ứng suất giảm theo $e^{-(\mu\alpha x/L + kx)}$.</li><li>Tụt neo ảnh hưởng một đoạn $x_{set} = \sqrt{\Delta E_p/g}$ từ đầu kích.</li><li>Đơn vị MIDAS: kN, m — cường độ nhập 1860000, tụt neo 0,006.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

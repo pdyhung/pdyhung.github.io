@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình dàn giản đơn và dàn liên tục · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch11_dan.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Cầu dàn thép · Bài 1</div>
+<h1>Bài 1. Mô hình dàn giản đơn và dàn liên tục</h1>
+<p class="lead">Một dàn thép là tập hợp thanh thẳng nối với nhau tại các nút. Bài này dạy cách dựng mô hình một mặt dàn trong MIDAS/Civil: chọn sơ đồ, đặt nút, tạo phần tử Truss, gán vật liệu thép, mặt cắt, gối và tải nút. Sau đó mở rộng sang dàn liên tục.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Gọi tên các thanh dàn (cánh trên, cánh dưới, xiên, đứng) và phân biệt dàn Warren, Pratt.</li><li>Kiểm tra tính tĩnh định của dàn bằng công thức m + r = 2j và tính nhẩm lực thanh bằng mặt cắt Ritter.</li><li>Dựng mô hình dàn giản đơn trong MIDAS: Structure Type X–Z, phần tử Truss, vật liệu STEEL, gối và tải nút.</li><li>Hiểu vì sao dàn liên tục khác dàn giản đơn (siêu tĩnh, nội lực đổi dấu ở gối giữa) và dựng mô hình của nó.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cầu dàn thép nhịp 48 m trong chương này có 16 nút và 29 thanh. Nếu gõ từng nút và từng thanh bằng tay thì mất cả buổi và rất dễ nối sai. Vì sao mô hình lại gọn khi nhìn như hình vẽ bên dưới, và lực trong từng thanh có thể kiểm tra bằng một phép tính tay đơn giản? Cuối bài bạn sẽ có tệp MCT của dàn, chạy được ngay trong MIDAS và đối chiếu được với số liệu tự tính.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Tên gọi và các sơ đồ dàn</h3>
+<p>Điểm gặp nhau của các thanh gọi là <b>nút dàn</b> <span class="en">(panel point / joint)</span>; đoạn dàn giữa hai nút liên tiếp của cánh là <b>khoang</b> <span class="en">(panel)</span>. Các thanh gồm:</p>
+<table>
+<tr><th>Thanh</th><th>Tên tiếng Anh</th><th>Vai trò</th></tr>
+<tr><td>Cánh trên</td><td>Top chord</td><td>Cùng cánh dưới tạo cặp ngẫu lực chịu mô men uốn của cả dàn; với tải hướng xuống thì cánh trên nén</td></tr>
+<tr><td>Cánh dưới</td><td>Bottom chord</td><td>Với dàn giản đơn chịu kéo; ở dàn liên tục có thể nén gần gối giữa</td></tr>
+<tr><td>Thanh xiên</td><td>Diagonal</td><td>Chịu lực cắt của dàn; kéo hoặc nén tùy sơ đồ và vị trí tải</td></tr>
+<tr><td>Thanh đứng</td><td>Vertical (hoặc hanger, thanh treo)</td><td>Truyền tải từ mặt cầu lên dàn hoặc giữ ổn định nút cánh</td></tr>
+</table>
+<p>Ba sơ đồ thường gặp: <b>Warren</b> (xiên nghiêng xen kẽ, dạng hình tam giác đều; mỗi khoang có một xiên nên nội lực xiên đổi dấu qua từng khoang), <b>Pratt</b> (xiên dốc xuống về phía giữa nhịp nên chịu kéo dưới tải thẳng đứng, thanh đứng chịu nén) và <b>Howe</b> (ngược lại với Pratt: xiên chịu nén, đứng chịu kéo). Sách dùng dàn Warren có thanh đứng và dàn Pratt để so sánh.</p>
+
+<h3>2.2. Dàn lý tưởng và điều kiện tĩnh định</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Dàn lý tưởng</div>
+<p>Các thanh nối khớp lý tưởng với nhau tại nút, tải trọng chỉ đặt tại nút. Khi đó mỗi thanh chỉ chịu <b>lực dọc trục</b> N (kéo dương, nén âm), không có mô men và lực cắt.</p>
+</div>
+<p>Gọi $j$ là số nút, $m$ số thanh, $r$ số thành phần phản lực gối (gối cố định có 2, gối di động có 1). Dàn phẳng ổn định về hình học và tĩnh định khi</p>
+$$m + r = 2j.$$
+<p>Nếu $m + r &gt; 2j$ dàn siêu tĩnh (bậc $m + r - 2j$), nếu nhỏ hơn thì biến hình. Lực thanh của dàn tĩnh định tính được bằng <b>phương pháp mặt cắt Ritter</b>: cắt dàn qua ba thanh, lấy mô men đối với giao điểm của hai thanh để tìm lực thanh thứ ba. Chẳng hạn lực cánh dưới trong khoang cắt bằng $N = M_0/h$, với $M_0$ là mô men uốn của dầm giản đơn tương đương tại nút trên đối diện (cánh tay đòn bằng chiều cao dàn $h$).</p>
+
+<h3>2.3. Dàn giản đơn và dàn liên tục</h3>
+<p>Dàn giản đơn có một gối cố định và một gối di động, tính bằng cân bằng tĩnh học. Dàn liên tục đặt trên từ ba gối trở lên: mô men uốn tương đương đổi dấu tại gối giữa, nên cánh trên gần gối chịu <b>kéo</b> và cánh dưới chịu <b>nén</b> (ngược với giữa nhịp). Đây là lý do dàn liên tục cần kiểm tra ổn định cả hai cánh và nội lực thanh xiên, thanh đứng gần gối thường lớn hơn. Dàn liên tục siêu tĩnh, lực thanh phụ thuộc độ cứng (diện tích) của các thanh; phản lực gối giữa của dàn không bằng đúng phản lực của dầm liên tục tương đương.</p>
+
+<h3>2.4. Dựng mô hình trong MIDAS/Civil</h3>
+<p>Một mặt dàn phẳng được mô hình trong mặt phẳng $X$–$Z$ ($x$ dọc cầu, $z$ hướng lên). Phần tử mặc định là <b>Truss</b> (chỉ chịu lực dọc). Nếu muốn xét nút cứng thật (bản mã dày, thanh đi liền), dùng <i>General beam/column</i> thay thế; kết quả lực dọc gần như giống nhau, nhưng có thêm mô men phụ.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Trình tự dựng mô hình dàn</div>
+<ol><li>Chọn mặt phẳng làm việc: <code class="menu">Model ▸ Structure Type</code>, đặt <b>Structure Type</b> = <i>X-Z Plane</i>.</li><li>Khai báo vật liệu thép: <code class="menu">Model ▸ Properties ▸ Material</code> (bảng giá trị bên dưới). Trong tệp MCT, vật liệu ghi kiểu STEEL.</li><li>Khai báo mặt cắt cho từng nhóm thanh: <code class="menu">Model ▸ Properties ▸ Section</code>. Với phần tử Truss chỉ diện tích A có tác dụng; có thể dùng thẻ <i>Value</i> nhập A trực tiếp.</li><li>Tạo nút bằng <code class="menu">Model ▸ Nodes ▸ Create Nodes</code> (nút dưới rồi nút trên, dùng <i>Copy</i> khi có khoảng cách đều) và thanh bằng <code class="menu">Model ▸ Elements ▸ Create Elements</code>, <b>Element Type</b> = <i>Truss</i>.</li><li>Gán gối: <code class="menu">Model ▸ Boundaries ▸ Supports</code> (một gối khóa Dx, Dz; gối còn lại chỉ khóa Dz).</li><li>Khai báo trường hợp tải <code class="menu">Load ▸ Static Load Cases</code> rồi gán tải nút <code class="menu">Load ▸ Nodal Loads</code> tại các nút dưới (chỗ dầm ngang truyền tải vào dàn).</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Material Data (số liệu của bài tập nguồn)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Type of Design</td><td>User Defined</td></tr>
+<tr><td>Name</td><td>Thep</td></tr>
+<tr><td>Modulus of Elasticity</td><td>2e8 kN/m²</td></tr>
+<tr><td>Poisson's Ratio</td><td>0,3</td></tr>
+<tr><td>Thermal Coefficient</td><td>1,17e-5 /°C</td></tr>
+<tr><td>Weight Density</td><td>78,5 kN/m³</td></tr>
+</table>
+<p>Tải đưa vào dàn thường là <b>tải nút</b>: tĩnh tải bản mặt cầu, dầm dọc, dầm ngang đã quy về nút (xem Bài 2). Nên đặt tải quy ra nút đúng chỗ dầm ngang tựa vào dàn, để lực dọc thanh không bị lẫn mô men uốn cục bộ.</p>
+
+<h2>3. Khám phá: lực thanh theo sơ đồ và tải nút</h2>
+<div data-widget="ch11_dan"  data-title="Dàn Warren / Pratt chịu tải nút: kéo, nén từng thanh" data-try="Hãy thử: (1) giữ Warren, tăng tải nút P gấp đôi và xem mọi lực dọc thay đổi theo tỉ lệ; (2) đổi sang Pratt và quan sát thanh xiên chuyển sang chịu kéo, thanh đứng chuyển sang chịu nén; (3) tăng chiều cao h và xem lực cánh giảm tỉ lệ nghịch với h; (4) chọn thanh D4 rồi so số liệu với dòng &quot;Tính tay&quot;."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dàn có tĩnh định không?</div>
+<p>Đếm số nút, số thanh để kiểm tra dàn Warren 8 khoang (L = 48 m) và dàn liên tục 2 nhịp 12 khoang. Dàn liên tục có gối ở các nút dưới 1, 7, 13 (gối đầu cố định, hai gối còn lại di động).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dàn giản đơn: số nút $j = 9 + 7 = 16$ (9 nút dưới, 7 nút trên), số thanh $m = 8 + 6 + 8 + 7 = 29$ (cánh dưới, cánh trên, xiên, đứng), phản lực $r = 2 + 1 = 3$. Ta có $m + r = 32 = 2j = 32$: <b>tĩnh định</b>.</p>
+<p>Dàn liên tục: $j = 13 + 11 = 24$, $m = 12 + 10 + 12 + 11 = 45$, $r = 2 + 1 + 1 = 4$. $m + r = 49$ còn $2j = 48$, vậy dàn siêu tĩnh <b>bậc 1</b>. Gối thừa cho một ẩn số: nên MIDAS cần đúng độ cứng (diện tích thanh) để giải.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tính tay lực thanh dàn Warren</div>
+<p>Dàn Warren L = 48 m, 8 khoang d = 6 m, h = 8 m, tải thẳng đứng P = 100 kN tại mỗi nút dưới giữa (nút đầu P/2 = 50 kN). Tính phản lực, lực thanh cánh dưới D4 (x = 18…24 m), cánh trên T3 (x = 18…24 m) và xiên đầu dàn X1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><b>Phản lực.</b> Tổng tải $8P = 800$ kN, mỗi gối $R = 400$ kN.</p>
+<p><b>Cánh dưới D4.</b> Cắt dàn qua khoang 4, cắt ba thanh: cánh dưới D4, xiên X4 và cánh trên T3. Xiên X4 và cánh trên T3 gặp nhau tại nút trên $x = 18$ m, lấy mô men đối với nút đó: mô men tương đương $M_0(18) = 400\cdot18 - 50\cdot18 - 100\,(12 + 6) = 4500$ kN·m, vậy $N_{D4} = M_0/h = 4500/8 = 562{,}5$ kN (kéo).</p>
+<p><b>Cánh trên T3.</b> Lấy mô men đối với nút dưới $x = 24$ m, nơi X4 và D4 gặp nhau: $M_0(24) = 400\cdot24 - 50\cdot24 - 100\,(18 + 12 + 6) = 4800$ kN·m, $N_{T3} = -M_0/h = -600{,}0$ kN (nén).</p>
+<p><b>Xiên X1.</b> Thanh dốc 8 m trên 6 m, dài $\sqrt{6^2 + 8^2} = 10$ m. Thành phần đứng của lực thanh bằng phản lực trừ tải nút đầu: $400 - 50 = 350$ kN, nên $N_{X1} = -350\cdot10/8 = -437{,}5$ kN (nén). Cả ba kết quả trùng lời giải ma trận độ cứng của MK.fem (và của MIDAS).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thực hành: chạy tệp MCT dàn giản đơn</div>
+<p>Tải tệp ch11_dan_gian_don.mct bên dưới, chạy trong MIDAS, rồi đối chiếu phản lực và lực thanh với bảng số.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Chạy và đối chiếu</div>
+<ol><li>Tạo mô hình mới (<kbd>Ctrl</kbd>+<kbd>N</kbd>), đặt đơn vị <b>kN, m</b>. Mở <code class="menu">Tools ▸ MCT Command Shell</code>, <b>Open</b> chọn tệp rồi <b>Run</b>.</li><li>Kiểm tra mô hình: 16 nút, 29 phần tử Truss; nút dưới 1…9, nút trên 10…16; gối ở nút 1 (Dx, Dz) và nút 9 (Dz).</li><li>Chạy phân tích: <code class="menu">Analysis ▸ Perform Analysis</code> (phím <kbd>F5</kbd>).</li><li>Mở <code class="menu">Results ▸ Reactions ▸ Reaction Forces/Moments</code>, chọn trường hợp <b>P100</b>: phản lực mỗi gối FZ = 400 kN.</li><li>Mở <code class="menu">Results ▸ Forces ▸ Truss Forces</code> (Truss Forces) cho trường hợp P100: phần tử 4 (D4) có N = 562,5 kN, phần tử 11 (T3) có N = -600,0 kN, phần tử 15 (X1) có N = -437,5 kN.</li></ol>
+</div><p>Trường hợp tải <b>DC</b> (20,55 kN/m quy ra nút) cho phản lực 493,2 kN; <b>DW</b> (45,65 kN/m) cho 1095,6 kN. Ngoài ra tệp có chín trường hợp <b>U1…U9</b> (lực đơn vị 1 kN ở từng nút dưới), dùng ở Bài 3.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dàn Warren giản đơn 48 m, 8 khoang (Bài 1, 3, 4)</div>
+<p><a href="../assets/mct/ch11_dan_gian_don.mct" download>⬇ Tải ch11_dan_gian_don.mct</a> (138 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, STEEL, Thep, 0, 0, , C, NO, 0.02, 2, 2.0000e+008, 0.3, 1.1700e-005, 78.5, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, Canh_200x200, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.2, 0.2, 0, 0, 0, 0, 0, 0, 0, 0
+   2, DBUSER, Xien_160x160, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.16, 0.16, 0, 0, 0, 0, 0, 0, 0, 0
+   3, DBUSER, Dung_120x120, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.12, 0.12, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 6, 0, 0
+   3, 12, 0, 0
+   4, 18, 0, 0
+   5, 24, 0, 0
+   6, 30, 0, 0
+   7, 36, 0, 0
+   8, 42, 0, 0
+   9, 48, 0, 0
+   10, 6, 0, 8
+   11, 12, 0, 8
+   12, 18, 0, 8
+   13, 24, 0, 8
+   14, 30, 0, 8
+   15, 36, 0, 8
+   16, 42, 0, 8
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, TRUSS, 1, 1, 1, 2, 0, 0
+   2, TRUSS, 1, 1, 2, 3, 0, 0
+   3, TRUSS, 1, 1, 3, 4, 0, 0
+   4, TRUSS, 1, 1, 4, 5, 0, 0
+   5, TRUSS, 1, 1, 5, 6, 0, 0
+   6, TRUSS, 1, 1, 6, 7, 0, 0
+   7, TRUSS, 1, 1, 7, 8, 0, 0
+   8, TRUSS, 1, 1, 8, 9, 0, 0
+   9, TRUSS, 1, 1, 10, 11, 0, 0
+   10, TRUSS, 1, 1, 11, 12, 0, 0
+   11, TRUSS, 1, 1, 12, 13, 0, 0
+   12, TRUSS, 1, 1, 13, 14, 0, 0
+   13, TRUSS, 1, 1, 14, 15, 0, 0
+   14, TRUSS, 1, 1, 15, 16, 0, 0
+   15, TRUSS, 1, 2, 1, 10, 0, 0
+   16, TRUSS, 1, 2, 10, 3, 0, 0
+   17, TRUSS, 1, 2, 3, 12, 0, 0
+   18, TRUSS, 1, 2, 12, 5, 0, 0
+   19, TRUSS, 1, 2, 5, 14, 0, 0
+   20, TRUSS, 1, 2, 14, 7, 0, 0
+   21, TRUSS, 1, 2, 7, 16, 0, 0
+   22, TRUSS, 1, 2, 16, 9, 0, 0
+   23, TRUSS, 1, 3, 2, 10, 0, 0
+   24, TRUSS, 1, 3, 3, 11, 0, 0
+   25, TRUSS, 1, 3, 4, 12, 0, 0
+   26, TRUSS, 1, 3, 5, 13, 0, 0
+   27, TRUSS, 1, 3, 6, 14, 0, 0
+   28, TRUSS, 1, 3, 7, 15, 0, 0
+   29, TRUSS, 1, 3, 8, 16, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   9, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   DC, D, Tinh tai giai doan I
+   DW, D, Tinh tai giai doan II
+   P100, L, Tai nut 100 kN
+   U1, L, Luc don vi 1 kN tai nut 1
+   U2, L, Luc don vi 1 kN tai nut 2
+   U3, L, Luc don vi 1 kN tai nut 3
+   U4, L, Luc don vi 1 kN tai nut 4
+   U5, L, Luc don vi 1 kN tai nut 5
+   U6, L, Luc don vi 1 kN tai nut 6
+   U7, L, Luc don vi 1 kN tai nut 7
+   U8, L, Luc don vi 1 kN tai nut 8
+   U9, L, Luc don vi 1 kN tai nut 9
+*USE-STLD, DC
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   1, 0, 0, -61.65, 0, 0, 0, 
+   2to8, 0, 0, -123.3, 0, 0, 0, 
+   9, 0, 0, -61.65, 0, 0, 0, 
+*USE-STLD, DW
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   1, 0, 0, -136.95, 0, 0, 0, 
+   2to8, 0, 0, -273.9, 0, 0, 0, 
+   9, 0, 0, -136.95, 0, 0, 0, 
+*USE-STLD, P100
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   1, 0, 0, -50, 0, 0, 0, 
+   2to8, 0, 0, -100, 0, 0, 0, 
+   9, 0, 0, -50, 0, 0, 0, 
+*USE-STLD, U1
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   1, 0, 0, -1, 0, 0, 0, 
+*USE-STLD, U2
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   2, 0, 0, -1, 0, 0, 0, 
+*USE-STLD, U3
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   3, 0, 0, -1, 0, 0, 0, 
+*USE-STLD, U4
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   4, 0, 0, -1, 0, 0, 0, 
+*USE-STLD, U5
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   5, 0, 0, -1, 0, 0, 0, 
+*USE-STLD, U6
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   6, 0, 0, -1, 0, 0, 0, 
+*USE-STLD, U7
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   7, 0, 0, -1, 0, 0, 0, 
+*USE-STLD, U8
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   8, 0, 0, -1, 0, 0, 0, 
+*USE-STLD, U9
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   9, 0, 0, -1, 0, 0, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dàn liên tục hai nhịp 36 m</div>
+<p>Dàn Warren liên tục 2 × 36 m (12 khoang, h = 8 m) chịu DC + DW = 66,2 kN/m. So phản lực gối giữa với dầm liên tục hai nhịp bằng nhau và đọc nội lực cánh gần gối giữa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dầm liên tục 2 nhịp đều chịu tải rải đều q cho phản lực gối giữa $R_B = \tfrac{5}{4}qL = 1{,}25\cdot66{,}2\cdot36 = 2979{,}0$ kN, gối đầu $\tfrac38 qL = 893{,}7$ kN. Dàn liên tục (giải bằng ma trận độ cứng với diện tích thanh của sách): $R_B = 2823{,}6$ kN, gối đầu $971{,}4$ kN. Chênh lệch $5{,}2\%$ là vì độ cứng của dàn không phải độ cứng dầm đồng nhất và có biến dạng cắt qua thanh xiên.</p>
+<p>Lực cánh: cánh trên sát gối giữa $N_{T5} = 991$ kN (kéo, mô men âm), cánh dưới giữa nhịp biên $N_{D3} = 845$ kN (kéo); cánh dưới ở gối giữa $N_{D6} = -81$ kN. Dấu ngược nhau giữa gối và nhịp là đặc điểm của dàn liên tục.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Warren hay Pratt?</div>
+<p>Cùng L = 48 m, h = 8 m, P = 100 kN mỗi nút. So lực thanh xiên X3 (khoang 3) của hai sơ đồ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Warren: $N_{X3} = -187{,}5$ kN (nén). Pratt: $N_{X3} = 187{,}5$ kN (kéo). Hai sơ đồ cho lực xiên cùng độ lớn nhưng khác dấu ở nửa nhịp trái: Pratt giữ cho mọi xiên (trừ trụ đầu) chịu kéo, thanh đứng chịu nén (ngắn, ít lo oằn), còn Warren có xiên xen kẽ kéo và nén. Vì thanh nén dài dễ mất ổn định nên Pratt hợp với nhịp lớn hơn.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dàn Warren liên tục 2 × 36 m (Bài 1)</div>
+<p><a href="../assets/mct/ch11_dan_lien_tuc.mct" download>⬇ Tải ch11_dan_lien_tuc.mct</a> (111 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, STEEL, Thep, 0, 0, , C, NO, 0.02, 2, 2.0000e+008, 0.3, 1.1700e-005, 78.5, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, Canh_200x200, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.2, 0.2, 0, 0, 0, 0, 0, 0, 0, 0
+   2, DBUSER, Xien_160x160, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.16, 0.16, 0, 0, 0, 0, 0, 0, 0, 0
+   3, DBUSER, Dung_120x120, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.12, 0.12, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 6, 0, 0
+   3, 12, 0, 0
+   4, 18, 0, 0
+   5, 24, 0, 0
+   6, 30, 0, 0
+   7, 36, 0, 0
+   8, 42, 0, 0
+   9, 48, 0, 0
+   10, 54, 0, 0
+   11, 60, 0, 0
+   12, 66, 0, 0
+   13, 72, 0, 0
+   14, 6, 0, 8
+   15, 12, 0, 8
+   16, 18, 0, 8
+   17, 24, 0, 8
+   18, 30, 0, 8
+   19, 36, 0, 8
+   20, 42, 0, 8
+   21, 48, 0, 8
+   22, 54, 0, 8
+   23, 60, 0, 8
+   24, 66, 0, 8
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, TRUSS, 1, 1, 1, 2, 0, 0
+   2, TRUSS, 1, 1, 2, 3, 0, 0
+   3, TRUSS, 1, 1, 3, 4, 0, 0
+   4, TRUSS, 1, 1, 4, 5, 0, 0
+   5, TRUSS, 1, 1, 5, 6, 0, 0
+   6, TRUSS, 1, 1, 6, 7, 0, 0
+   7, TRUSS, 1, 1, 7, 8, 0, 0
+   8, TRUSS, 1, 1, 8, 9, 0, 0
+   9, TRUSS, 1, 1, 9, 10, 0, 0
+   10, TRUSS, 1, 1, 10, 11, 0, 0
+   11, TRUSS, 1, 1, 11, 12, 0, 0
+   12, TRUSS, 1, 1, 12, 13, 0, 0
+   13, TRUSS, 1, 1, 14, 15, 0, 0
+   14, TRUSS, 1, 1, 15, 16, 0, 0
+   15, TRUSS, 1, 1, 16, 17, 0, 0
+   16, TRUSS, 1, 1, 17, 18, 0, 0
+   17, TRUSS, 1, 1, 18, 19, 0, 0
+   18, TRUSS, 1, 1, 19, 20, 0, 0
+   19, TRUSS, 1, 1, 20, 21, 0, 0
+   20, TRUSS, 1, 1, 21, 22, 0, 0
+   21, TRUSS, 1, 1, 22, 23, 0, 0
+   22, TRUSS, 1, 1, 23, 24, 0, 0
+   23, TRUSS, 1, 2, 1, 14, 0, 0
+   24, TRUSS, 1, 2, 14, 3, 0, 0
+   25, TRUSS, 1, 2, 3, 16, 0, 0
+   26, TRUSS, 1, 2, 16, 5, 0, 0
+   27, TRUSS, 1, 2, 5, 18, 0, 0
+   28, TRUSS, 1, 2, 18, 7, 0, 0
+   29, TRUSS, 1, 2, 7, 20, 0, 0
+   30, TRUSS, 1, 2, 20, 9, 0, 0
+   31, TRUSS, 1, 2, 9, 22, 0, 0
+   32, TRUSS, 1, 2, 22, 11, 0, 0
+   33, TRUSS, 1, 2, 11, 24, 0, 0
+   34, TRUSS, 1, 2, 24, 13, 0, 0
+   35, TRUSS, 1, 3, 2, 14, 0, 0
+   36, TRUSS, 1, 3, 3, 15, 0, 0
+   37, TRUSS, 1, 3, 4, 16, 0, 0
+   38, TRUSS, 1, 3, 5, 17, 0, 0
+   39, TRUSS, 1, 3, 6, 18, 0, 0
+   40, TRUSS, 1, 3, 7, 19, 0, 0
+   41, TRUSS, 1, 3, 8, 20, 0, 0
+   42, TRUSS, 1, 3, 9, 21, 0, 0
+   43, TRUSS, 1, 3, 10, 22, 0, 0
+   44, TRUSS, 1, 3, 11, 23, 0, 0
+   45, TRUSS, 1, 3, 12, 24, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   7, 011100, 
+   13, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   DC, D, Tinh tai giai doan I
+   DW, D, Tinh tai giai doan II
+*USE-STLD, DC
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   1, 0, 0, -61.65, 0, 0, 0, 
+   2to12, 0, 0, -123.3, 0, 0, 0, 
+   13, 0, 0, -61.65, 0, 0, 0, 
+*USE-STLD, DW
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   1, 0, 0, -136.95, 0, 0, 0, 
+   2to12, 0, 0, -273.9, 0, 0, 0, 
+   13, 0, 0, -136.95, 0, 0, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Nhập đúng đơn vị kN, m trước khi chạy MCT; số liệu đưa vào là E = 2·10<sup>8</sup> kN/m².</li><li>Tệp MCT dùng tiết diện chữ nhật đặc có <i>cùng diện tích A</i> với thanh thật (chỉ A có tác dụng với phần tử Truss). Nếu đổi sang General beam/column, cần nhập đúng mô men quán tính của mặt cắt hộp, chữ H thật.</li><li>Tính tay dàn là cách rẻ nhất để bắt lỗi nối thanh: chỉ cần so phản lực và lực một cánh dưới, một cánh trên.</li><li>Dàn liên tục siêu tĩnh: đổi diện tích thanh thì lực thanh đổi theo. Dàn giản đơn thì không.</li><li>Nút dàn thực là bản mã bu lông hoặc hàn, chiều dài thanh tính tới tâm nút (đồng quy trục); lệch tâm sẽ sinh mô men phụ mà phần tử Truss không thấy.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong mô hình dàn lý tưởng, mỗi thanh chịu loại nội lực nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Lực dọc và mô men uốn</label>
+<label><input type="radio" name="q1" value="b"> Chỉ lực dọc trục</label>
+<label><input type="radio" name="q1" value="c"> Chỉ mô men uốn</label>
+<label><input type="radio" name="q1" value="d"> Lực cắt và mô men xoắn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nút khớp lý tưởng, tải chỉ đặt tại nút nên thanh chỉ chịu kéo hoặc nén.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong dàn Pratt chịu tải thẳng đứng hướng xuống, các thanh xiên (trừ trụ đầu dàn) chịu:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Kéo</label>
+<label><input type="radio" name="q2" value="b"> Nén</label>
+<label><input type="radio" name="q2" value="c"> Uốn</label>
+<label><input type="radio" name="q2" value="d"> Không chịu lực</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xiên dốc xuống về phía giữa nhịp nên chịu kéo; thanh đứng chịu nén.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dàn phẳng có 9 nút, được đỡ bằng một gối cố định và một gối di động (r = 3). Số thanh để dàn tĩnh định là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$m = 2j - r = 18 - 3 = 15$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="400" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dàn Warren 8 khoang chịu tải nút P = 100 kN ở mỗi nút dưới giữa, nút đầu 50 kN. Phản lực mỗi gối (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tổng tải $7\cdot100 + 2\cdot50 = 800$ kN, mỗi gối 400 kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="675" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Dàn Warren (L = 48 m, h = 8 m, 8 khoang) chịu P = 120 kN mỗi nút. Lực cánh dưới D4 (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Lực tỉ lệ thuận với tải: $562{,}5\cdot1{,}2 = 675{,}0$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="450" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cùng dàn và tải P = 100 kN nhưng nâng chiều cao dàn lên h = 10 m (nút trên vẫn cùng vị trí x). Lực cánh dưới D4 (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$N = M_0/h$ với $M_0 = 4500$ kN·m không đổi: $4500/10 = 450$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Trong dàn liên tục nhiều nhịp chịu tải thẳng đứng hướng xuống, cánh dưới ở gần gối giữa thường chịu:</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Kéo giống giữa nhịp</label>
+<label><input type="radio" name="q7" value="b"> Không chịu lực</label>
+<label><input type="radio" name="q7" value="c"> Chỉ chịu uốn</label>
+<label><input type="radio" name="q7" value="d"> Nén</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mô men âm ở gối giữa: cánh trên kéo, cánh dưới nén.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dàn có 14 nút, 26 thanh và 4 thành phần phản lực gối. Bậc siêu tĩnh của dàn là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$m + r - 2j = 26 + 4 - 28 = 2$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Dàn lý tưởng chỉ chịu lực dọc; tĩnh định khi m + r = 2j, tính tay bằng mặt cắt Ritter (N = M₀/h với cánh).</li><li>Warren có xiên xen kẽ kéo/nén; Pratt có xiên kéo, đứng nén. Dàn liên tục siêu tĩnh, nội lực cánh đổi dấu ở gối giữa.</li><li>Mô hình MIDAS: Structure Type X–Z, vật liệu STEEL, phần tử Truss, gối, tải nút đặt ở nút dưới.</li><li>Luôn đối chiếu phản lực và lực một vài thanh với tính tay trước khi tin vào kết quả.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nút: tạo, sao chép, chia và gộp nút · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch02_luoi_nut.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Mô hình hình học: nút và phần tử · Bài 1</div>
+<h1>Bài 1. Nút: tạo, sao chép, chia và gộp nút <span class="en">(Nodes: create, copy, divide and merge)</span></h1>
+<p class="lead">Mọi mô hình MIDAS bắt đầu từ các nút. Nút đặt sai chỗ, thiếu, hoặc hai nút trùng nhau mà không gộp sẽ làm cả mô hình sai theo. Bài này học cách đặt nút nhanh bằng lệnh thay vì gõ từng điểm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu nút là gì, mỗi nút mang những bậc tự do nào.</li><li>Tạo nút bằng Create Nodes, sao chép đều bằng Translate Nodes, chèn thêm nút bằng Divide Nodes.</li><li>Gộp nút trùng bằng Merge Nodes và hiểu vì sao nút trùng làm hỏng mô hình.</li><li>Dùng Rotate Nodes cho trục cong và đọc, sửa tọa độ qua bảng nút.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm cầu dài 24 m cần có nút cách nhau 6 m. Riêng đoạn đầu dài 6 m, bạn muốn mịn hơn: cứ 1,5 m một nút để theo dõi nội lực gần gối. Gõ tay tọa độ từng nút là 8 nút, với cầu dài hàng trăm mét sẽ là hàng trăm nút. Cách làm đúng là đặt một nút gốc rồi sao chép đều và chia đoạn. Hãy nghĩ trước: sau khi làm xong, mô hình có đúng bao nhiêu nút?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Nút</div>
+<p><b>Nút</b> <span class="en">(node)</span> là điểm có tọa độ $(X;\,Y;\,Z)$ trong hệ tọa độ tổng thể GCS. Các phần tử nối với nhau qua nút; chuyển vị nút là ẩn số của bài toán. Mỗi nút trong không gian có 6 <b>bậc tự do</b> <span class="en">(degrees of freedom, DOF)</span>: 3 chuyển vị thẳng $D_x, D_y, D_z$ và 3 góc xoay $R_x, R_y, R_z$. Với kết cấu phẳng X-Z chỉ dùng $D_x$, $D_z$, $R_y$.</p>
+</div>
+<p>Các lệnh làm việc với nút nằm trong menu <code class="menu">Model ▸ Nodes</code>:</p>
+<table>
+<tr><th>Lệnh</th><th>Tác dụng</th><th>Khi nào dùng</th></tr>
+<tr><td>Create Nodes</td><td>Đặt một nút tại tọa độ gõ vào; ô <b>Copy</b> tạo luôn nhiều nút cách đều</td><td>Nút gốc, nút đầu dầm</td></tr>
+<tr><td>Translate Nodes</td><td>Sao chép (Copy) hoặc dời (Move) nút đã chọn theo khoảng cách đều hoặc không đều</td><td>Dãy nút dọc cầu, nút các trụ</td></tr>
+<tr><td>Rotate Nodes</td><td>Sao chép hoặc xoay nút quanh một trục, góc cho trước</td><td>Trục cầu cong, vòm</td></tr>
+<tr><td>Mirror Nodes</td><td>Lấy đối xứng nút qua một mặt phẳng</td><td>Kết cấu đối xứng, một nửa vòm</td></tr>
+<tr><td>Divide Nodes</td><td>Tạo nút mới trên đoạn thẳng nối hai nút, chia đều hoặc theo tỉ lệ</td><td>Làm mịn lưới nút</td></tr>
+<tr><td>Merge Nodes</td><td>Gộp các nút ở gần nhau (trong dung sai) thành một nút</td><td>Xử lý nút trùng sau khi copy</td></tr>
+<tr><td>Compact / Renumber</td><td>Dồn số hiệu bị hở, hoặc đánh số lại nút</td><td>Sau khi xóa nhiều nút</td></tr>
+<tr><td>Nodes Table</td><td>Bảng số hiệu và tọa độ nút, sửa trực tiếp được</td><td>Sửa hàng loạt, kiểm tra</td></tr>
+</table>
+<p>Ở hộp thoại Create Nodes và Translate Nodes có ba ô lựa chọn hay gặp. <b>Start Node Number</b> quy định số hiệu nút kế tiếp (nhỏ nhất chưa dùng, lớn nhất đã dùng cộng 1, hoặc tự đặt). <b>Merge Duplicate Nodes</b> tự gộp các nút trùng ngay khi tạo. <b>Intersect Frame Elements</b> tự cắt phần tử tại nút nằm trên nó.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Tạo nút cho dầm 24 m (cách làm ở Khởi động)</div>
+<ol><li>Mở <code class="menu">Model ▸ Nodes ▸ Create Nodes</code>, nhập gốc <code>0, 0, 0</code> vào ô Coordinates (x, y, z), bấm <b>Apply</b>: có nút 1.</li><li>Mở <code class="menu">Model ▸ Nodes ▸ Translate Nodes</code>, chọn nút 1 (ô Select hoặc nhấp trên màn hình).</li><li>Mode = <b>Copy</b>, Translation = <b>Equal Distance</b>, dx, dy, dz = <code>6, 0, 0</code>, Number of Times = <code>4</code>, <b>Apply</b>: có thêm các nút 2 đến 5.</li><li>Mở <code class="menu">Model ▸ Nodes ▸ Divide Nodes</code>, chọn hai nút 1 và 2, chia <b>Equal Distance</b>, Number of Divisions = <code>4</code>, <b>Apply</b>: có thêm các nút 6, 7, 8.</li><li>Mở <code class="menu">Model ▸ Nodes ▸ Nodes Table</code> để kiểm tra bảng tọa độ. Cột Z đổi được trực tiếp như bảng Excel.</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Translate Nodes</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Mode</td><td>Copy</td></tr>
+<tr><td>Translation</td><td>Equal Distance</td></tr>
+<tr><td>dx, dy, dz</td><td>6, 0, 0</td></tr>
+<tr><td>Number of Times</td><td>4</td></tr>
+<tr><td>Merge Duplicate Nodes</td><td>bật (khuyên dùng)</td></tr>
+</table>
+<div class="box dinh-nghia">
+<div class="box-title">Nút trùng và Merge</div>
+<p>Hai nút ở cùng một tọa độ nhưng mang hai số hiệu khác nhau gọi là <b>nút trùng</b> <span class="en">(duplicate nodes)</span>. Phần tử nối vào nút này không liên hệ với phần tử nối vào nút kia, dù nhìn trên màn hình chúng chạm nhau. <b>Merge Nodes</b> <span class="en">(Merge Nodes)</span> gộp hai nút thành một nếu khoảng cách giữa chúng nhỏ hơn ô <b>Tolerance</b> (dung sai) nhập vào.</p>
+</div>
+
+<h2>3. Khám phá: sinh nút, chia đoạn và gộp nút trùng</h2>
+<div data-widget="ch02_luoi_nut"  data-title="Bộ sinh lưới nút" data-try="chọn Translate rồi đổi dx, số lần copy, đọc bảng *NODE ở dưới hình. Chuyển sang Divide Nodes với hai nút cách 6 m, chia 4 đoạn. Cuối cùng bật nút trùng với độ lệch 0,5 mm và Tolerance 1 mm, rồi tăng độ lệch lên 3 mm: nút thừa có được gộp không?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dãy nút của dầm 24 m</div>
+<p>Nút gốc ở $(0;0;0)$. Dùng Translate Nodes dịch đều $dx = 6$ m, copy 4 lần. Cho biết số hiệu và tọa độ X các nút.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nút 1 là nút gốc, mỗi lần copy tạo một nút, nên có $1 + 4 = 5$ nút, số hiệu 1 đến 5.</p><p>$X = 0;\;6;\;12;\;18;\;24$ m, nút cuối ở $6 \cdot 4 = 24$ m.</p><p>Con số cần nhớ: <b>số lần copy bằng số đoạn</b>, số nút bằng số đoạn cộng 1.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Chia đoạn đầu dầm bằng Divide Nodes</div>
+<p>Chia đoạn giữa nút 1 và nút 2 (dài 6 m) thành 4 phần bằng nhau. Sau đó chia một đoạn 6 m khác theo tỉ lệ 1 : 2 : 3. Tính vị trí các nút mới và tổng số nút của mô hình ở Ví dụ 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chia 4 phần bằng nhau: bước $6/4 = 1{,}5$ m, ba nút mới tại $X = 1{,}5;\;3;\;4{,}5$ m. Số hiệu mới là 6, 7, 8.</p><p>Chia 1 : 2 : 3 trên đoạn 6 m: tổng $1+2+3 = 6$ phần, mỗi phần 1 m, hai nút mới cách đầu đoạn $1$ m và $1 + 2 = 3$ m.</p><p>Tổng số nút ở Ví dụ 1 sau khi chia: $5 + 3 = 8$ nút. Đó là đáp số của câu hỏi Khởi động.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nút trùng khi copy dầm</div>
+<p>Dầm gồm 11 nút (10 đoạn, 10 m). Copy cả dầm dịch $dx = 10$ m để nối thành dầm 20 m, <b>không</b> bật Merge. Có bao nhiêu nút, bao nhiêu bậc tự do (dầm phẳng X-Z, 3 bậc mỗi nút)? Sau Merge thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Copy 11 nút tạo thêm 11 nút: tổng $22$ nút, $66 = 22 \cdot 3$ bậc tự do. Nút cuối dầm thứ nhất (X = 10) và nút đầu dầm thứ hai (X = 10) trùng nhau.</p><p>Hai nút này độc lập, nên hai dầm không liên kết với nhau: mô hình gồm hai dầm rời. Khi chạy phân tích, phần mềm thường báo ma trận độ cứng kỳ dị hoặc cho kết quả vô nghĩa.</p><p>Sau Merge còn $22 - 1 = 21$ nút, $63 = 21 \cdot 3$ bậc tự do, là dầm liên tục 20 m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Nút trên trục cong bằng Rotate Nodes</div>
+<p>Trục cầu cong bán kính $R = 100$ m, tâm ở gốc tọa độ, trong mặt bằng X-Y. Nút đầu ở $(100;0;0)$. Dùng Rotate Nodes quanh trục Z, góc 15°, copy 4 lần. Tính tọa độ nút thứ năm và khoảng cách hai nút liên tiếp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nút sinh ra sau $k$ lần quay: $X = R\cos(15k^\circ)$, $Y = R\sin(15k^\circ)$.</p><table>
+<tr><th>Nút</th><th>Góc</th><th>X (m)</th><th>Y (m)</th></tr>
+<tr><td>1</td><td>0°</td><td>100</td><td>0</td></tr>
+<tr><td>2</td><td>15°</td><td>96,59</td><td>25,88</td></tr>
+<tr><td>3</td><td>30°</td><td>86,6</td><td>50</td></tr>
+<tr><td>4</td><td>45°</td><td>70,71</td><td>70,71</td></tr>
+<tr><td>5</td><td>60°</td><td>50</td><td>86,6</td></tr>
+</table><p>Nút thứ năm ở góc $60^\circ$: $(50;\;86{,}6)$. Khoảng cách hai nút liên tiếp là dây cung $2R\sin(7{,}5^\circ) = 26{,}105$ m, nhỏ hơn cung $100 \cdot 15^\circ \cdot \pi/180 = 26{,}18$ m. Trục cong được xấp xỉ bằng đa giác nội tiếp; nút càng dày càng sát đường cong.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Các nút của Ví dụ 1 và Ví dụ 2 (nút 1 đến 8)</div>
+<p><a href="../assets/mct/ch02_luoi_nut.mct" download>⬇ Tải ch02_luoi_nut.mct</a> (29 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 6, 0, 0
+   3, 12, 0, 0
+   4, 18, 0, 0
+   5, 24, 0, 0
+   6, 1.5, 0, 0
+   7, 3, 0, 0
+   8, 4.5, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+*ENDDATA
+</pre>
+</details>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Kiểm tra bằng tệp MCT</div>
+<ol><li>Chạy tệp trên bằng MCT Command Shell như ở Bài 5 Chương 1.</li><li>Mở <code class="menu">Model ▸ Nodes ▸ Nodes Table</code>: có 8 dòng, nút 6, 7, 8 có X = 1,5; 3; 4,5.</li><li>Thử: chọn nút 5, <code class="menu">Model ▸ Nodes ▸ Translate Nodes</code> Copy với <code>dx = 0</code>, tắt Merge Duplicate Nodes. Số nút tăng thành 9, nút 9 trùng nút 5. Chạy <code class="menu">Model ▸ Nodes ▸ Merge Nodes</code> để gộp lại.</li></ol>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Sao chép xong luôn kiểm tra nút trùng ở chỗ nối hai nhóm nút. Số nút trong Nodes Table cho biết ngay.</li><li>Merge với Tolerance quá lớn sẽ gộp nhầm hai nút thật sự gần nhau (như hai nút cách 5 cm ở đầu dầm công xôn). Chọn dung sai nhỏ hơn khoảng cách nút ngắn nhất.</li><li>Move khác Copy: Move dời nút, nút cũ biến mất, các phần tử đã gắn vào nút bị kéo theo.</li><li>Hàm lượng giác trong ô nhập dùng độ; số thập phân dùng dấu chấm.</li><li>Số hiệu nút chỉ là nhãn. Hở số hiệu (do xóa nút) không làm sai kết quả, nhưng nên Compact cho bảng gọn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn tạo thêm nút trên đoạn thẳng giữa hai nút đã có, chia đều thành nhiều phần, dùng lệnh nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Divide Nodes</label>
+<label><input type="radio" name="q1" value="b"> Merge Nodes</label>
+<label><input type="radio" name="q1" value="c"> Mirror Nodes</label>
+<label><input type="radio" name="q1" value="d"> Compact Node Numbers</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Divide Nodes sinh nút mới trên đoạn nối hai nút.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mô hình phẳng X-Z mỗi nút có bao nhiêu bậc tự do hoạt động?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 3 (Dx, Dz, Ry)</label>
+<label><input type="radio" name="q2" value="b"> 2</label>
+<label><input type="radio" name="q2" value="c"> 4</label>
+<label><input type="radio" name="q2" value="d"> 6</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt phẳng X-Z dùng Dx, Dz và góc xoay quanh trục Y.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mục đích của Merge Nodes?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Gộp các nút gần nhau trong dung sai thành một nút</label>
+<label><input type="radio" name="q3" value="b"> Xóa mọi nút không có phần tử</label>
+<label><input type="radio" name="q3" value="c"> Nhân đôi nút</label>
+<label><input type="radio" name="q3" value="d"> Đổi số hiệu nút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Merge xử lý nút trùng để phần tử được nối với nhau.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Translate Nodes Copy đều, dx = 6 m, Number of Times = 4 từ nút gốc X = 0. Tọa độ X của nút cuối (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4 \cdot 6 = 24$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.6" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dùng Divide Nodes chia đoạn dài 8 m giữa hai nút thành 5 phần bằng nhau. Khoảng cách hai nút kề (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8/5 = 1{,}6$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 30 m, nút cách đều 2,5 m (kể cả hai đầu). Tổng số nút?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Số đoạn $30/2{,}5 = 12$, số nút $12 + 1 = 13$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="21" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hai nhóm, mỗi nhóm 11 nút, nút cuối nhóm thứ nhất trùng nút đầu nhóm thứ hai và đã Merge. Số nút còn lại?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$22 - 1 = 21$ nút.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26.11" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Trục cong R = 100 m, quay 15° mỗi lần. Khoảng cách giữa hai nút kề (m, làm tròn 0,01)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2R\sin 7{,}5^\circ = 26{,}11$ m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Nút có tọa độ trong GCS; kết cấu phẳng X-Z mỗi nút dùng 3 bậc tự do.</li><li>Create Nodes đặt nút gốc, Translate Nodes (Copy, Equal Distance) tạo dãy nút; số lần copy bằng số đoạn.</li><li>Divide Nodes chèn nút trên đoạn nối hai nút; Rotate Nodes dùng cho trục cong.</li><li>Nút trùng làm hai phần tử không liên kết: dùng Merge Nodes với Tolerance thích hợp hoặc bật Merge Duplicate Nodes khi tạo.</li><li>Nodes Table cho xem và sửa tọa độ hàng loạt.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

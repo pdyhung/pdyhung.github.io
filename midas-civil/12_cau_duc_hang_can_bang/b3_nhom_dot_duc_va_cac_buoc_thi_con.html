@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhóm đốt đúc và các bước thi công · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch12_lib.js"></script>
+<script defer src="../assets/widgets/ch12_dot_duc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Cầu đúc hẫng cân bằng · Bài 3</div>
+<h1>Bài 3. Nhóm đốt đúc và các bước thi công <span class="en">(Element groups and construction stages)</span></h1>
+<p class="lead">Trong phân tích thi công, mô hình không tồn tại "một lần": phần tử được kích hoạt dần, tải gắn vào đúng thời điểm. Nhóm kết cấu, nhóm biên và nhóm tải là ba công cụ để mô tả điều đó. Bài này xây ba loại nhóm cho cầu ví dụ, rồi khai báo 17 giai đoạn thi công.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt nhóm kết cấu (Structure Group), nhóm biên (Boundary Group) và nhóm tải (Load Group), nêu quy tắc đặt tên.</li><li>Lập bảng giai đoạn: thời gian một đốt, các bước hợp long và giai đoạn dài hạn.</li><li>Khai báo Define Construction Stage và Compose Construction Stage (Element, Boundary, Load).</li><li>Tính tay mô men tại gốc công xôn theo số đốt đã đúc, kể cả xe đúc và bê tông ướt, và so sánh với kết quả bộ giải.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hãy tưởng tượng quay phim quá trình đúc: ngày 0 chỉ có trụ và đốt K0; ngày 12 có K1; ngày 24 có K2… MIDAS cũng "quay phim" như vậy, mỗi giai đoạn là một khung hình. Để mỗi khung hình biết đốt nào đang tồn tại, đốt nào còn là bê tông ướt, xe đúc đứng ở đâu, ta phải đặt tên cho từng nhóm đốt từ đầu. Đặt nhóm càng gọn, khai báo giai đoạn càng nhanh.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ba loại nhóm</div>
+<p><b>Nhóm kết cấu</b> <span class="en">(Structure Group)</span> chứa nút và phần tử (đốt đúc, trụ), kích hoạt hoặc bỏ đi theo giai đoạn. <b>Nhóm biên</b> <span class="en">(Boundary Group)</span> chứa gối, liên kết cứng, kích hoạt hoặc bỏ theo giai đoạn. <b>Nhóm tải</b> <span class="en">(Load Group)</span> chứa tải tác dụng lên đốt, kích hoạt theo ngày cụ thể trong giai đoạn.</p>
+</div>
+<p>Các nhóm kết cấu của cầu ví dụ, khai báo bằng <code class="menu">Model ▸ Group ▸ Define Structure Group</code> (<kbd>Ctrl</kbd>+<kbd>F1</kbd>); tên có đuôi số (Suffix 1to12) để MIDAS sinh liền một loạt:</p>
+<table>
+<tr><th>Nhóm</th><th>Số nhóm</th><th>Phần tử</th><th>Ý nghĩa</th></tr>
+<tr><td>Tru1, Tru2</td><td>2</td><td>thân trụ</td><td>Trụ thứ nhất, thứ hai</td></tr>
+<tr><td>K0P1, K0P2</td><td>2</td><td>20–23 và 56–59</td><td>Đốt K0 trên mỗi trụ</td></tr>
+<tr><td>P1K1…P1K12</td><td>12</td><td>K1: 19, 24 … K12: 8, 35</td><td>Cặp đốt thứ k trên trụ 1 (hai phía)</td></tr>
+<tr><td>P2K1…P2K12</td><td>12</td><td>K1: 55, 60 … K12: 44, 71</td><td>Cặp đốt thứ k trên trụ 2</td></tr>
+<tr><td>Hop long1, 2, 3</td><td>3</td><td>6–7; 36 và 72; 42–43</td><td>Hợp long biên trái, giữa, biên phải</td></tr>
+<tr><td>Da giao1, 2</td><td>2</td><td>1–5; 37–41</td><td>Đoạn đúc trên đà giáo hai đầu</td></tr>
+</table>
+<p>Quy tắc đặt tên nhóm tải: số nhóm tải tối thiểu bằng số loại tải nhân với số nhóm kết cấu mà tải đó tác dụng lên. Cầu ví dụ có 14 cụm tên (nguồn): Ban than (1), BT-P1K và BT-P2K (12 + 12, bê tông ướt), BT-Hop long (3), XD-K0P (2), XD-P1K và XD-P2K (11 + 11, xe đúc), XD-Hop long (3), DUL-K0P (2), DUL-P1K và DUL-P2K (12 + 12), DUL-Hop long (3), TT Thoi gian (1), TT Phan 2 (1): tổng 86 nhóm.</p>
+
+<h3>Giai đoạn thi công</h3>
+<p>Một đốt cần thời gian: <b>7 ngày</b> di chuyển xe đúc, lắp ván khuôn, cốt thép, ống cáp; <b>5 ngày</b> để bê tông đông cứng đủ cường độ căng cáp. Vậy một đốt là $7 + 5 = 12$ ngày. Mỗi giai đoạn đúc hẫng ghi thêm một bước thời gian (Additional Steps, ngày 7: lúc đổ bê tông) để tải bê tông ướt tác dụng đúng thời điểm.</p>
+<table>
+<tr><th>Giai đoạn</th><th>Nội dung</th><th>Duration (ngày)</th><th>Additional Steps</th></tr>
+<tr><td>CS1</td><td>Trụ, K0 và xe đúc K0; đổ K1</td><td>12</td><td>7</td></tr>
+<tr><td>CS2…CS12</td><td>Căng cáp K(i−1), dỡ xe đúc, đúc K(i)</td><td>12 mỗi giai đoạn</td><td>7</td></tr>
+<tr><td>CS13…CS15</td><td>Hợp long (theo thứ tự biên, giữa, biên)</td><td>30 mỗi giai đoạn</td><td>20</td></tr>
+<tr><td>CS16</td><td>Tháo xe đúc, đặt tĩnh tải GĐ2 (theo trình tự thông thường)</td><td>0</td><td>—</td></tr>
+<tr><td>CS17</td><td>Giai đoạn dài hạn: co ngót, từ biến</td><td>10000</td><td>—</td></tr>
+</table>
+<p class="muted">Nguồn nêu thời gian từng giai đoạn nhưng minh họa nội dung CS13–CS17 chỉ bằng hình; nội dung ở bảng là trình tự hợp long thông thường, cần kiểm tra lại với thiết kế thật.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo giai đoạn thi công</div>
+<ol><li><code class="menu">Load ▸ Construction Stage Analysis Data ▸ Define Construction Stage</code> → Add: Name = CS, Suffix = 1to12, Duration = 12; ở Additional Steps nhập Day = 7 rồi bấm Add; bật Save Result → Stage và Additional Steps.</li><li>Tạo tiếp CS13, CS14, CS15 với Duration = 30, Additional Steps Day = 20; CS16 Duration = 0; CS17 Duration = 10000.</li><li>Chọn CS1 → Compose Construction Stage. Thẻ Element: Group List = Tru1, Tru2 (Activation, Age = 100); K0P1, K0P2 (Age = 15). Thẻ Boundary: Group List = Pier, Activation → Support/Spring Position → Original. Thẻ Load: Ban than, DUL-K0P1/2, XD-K0P1/2 với Active Day = First; BT-P1K1 và BT-P2K1 với Active Day = 7.</li><li>CS2…CS12: thẻ Element kích hoạt phần tử của đốt đã đổ ở bước trước (Age = 5); thẻ Boundary để trống; thẻ Load: bỏ xe đúc và bê tông ướt của đốt trước (Deactivate), kích hoạt xe đúc trên đốt hiện tại, kích hoạt DUL của đốt trước, kích hoạt bê tông ướt đốt hiện tại ở ngày 7.</li><li>CS13…CS17: kích hoạt đốt hợp long và các nhóm DUL-Hop long tương ứng, bỏ xe đúc; gán gối biên sau khi hợp long; CS17 để thời gian chạy tới 10000 ngày.</li></ol>
+</div>
+
+<h2>3. Khám phá: đúc từng đốt</h2>
+<div data-widget="ch12_dot_duc"  data-title="Mô men gốc công xôn tăng khi đúc thêm đốt" data-try="bấm &quot;Đúc đốt tiếp&quot; từ k = 0 đến 12 và đọc M gốc do bản thân. Bật/tắt xe đúc và bê tông ướt: M gốc tăng thêm bao nhiêu ở k = 6? Bật &quot;Lệch một đốt&quot;: mô men mất cân bằng lên trụ là bao nhiêu và cần chống bằng gì khi thi công?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tính thời gian thi công</div>
+<p>Tính thời gian từ CS1 đến CS15 và đến hết CS17.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đúc hẫng: $12 \times 12 = 144$ ngày. Ba bước hợp long $3 \times 30 = 90$ ngày. Hết CS15: $144 + 90 = 234$ ngày, khoảng 7,7 tháng. CS17 tiếp tục 10000 ngày $\approx 27{,}4$ năm để theo dõi từ biến, co ngót đến cuối đời khai thác.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. M gốc do bản thân sau 6 đốt (tính tay và bộ giải)</div>
+<p>Với trọng lượng và trọng tâm từng đoạn (Bài 1), tính mô men tại tim trụ của cánh phải sau khi đúc 6 đốt (nửa K0 + K1…K6).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cộng $W_i c_i$ của nửa K0 và sáu đốt: $\sum W_i c_i \approx 105\,405$ kN·m, mô men âm (căng thớ trên). Bộ giải MK.fem cho $M = -105\,497$ kN·m, lệch dưới 0,4 % (tải trong bộ giải tính theo diện tích hai đầu phần tử). Ba đốt: $M = -43\,815$ kN·m; mười hai đốt: $M = -279\,103$ kN·m, gấp khoảng 2,6 lần so với 6 đốt vì cánh vươn gấp đôi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Xe đúc và bê tông ướt khi đúc đốt K7</div>
+<p>Đã đúc 6 đốt (đầu cánh cách tim trụ 30 m). Xe đúc: lực 800 kN, mô men 2000 kN·m đặt ở đầu cánh. Bê tông ướt đốt K7 quy về nút. Tính phần tăng M gốc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Xe đúc: $\Delta M = 800 \cdot 30 + 2000 = 26\,000$ kN·m (nguồn đặt mô men 2000 kN·m, tương ứng xe đúc lệch 2,5 m so với nút).</p><p>Bê tông ướt K7 (4 m): $W = 762$ kN, tâm cách đầu cánh $1{,}98$ m, quy về nút: lực $W$ và mô men $W\cdot c = 1\,511$ kN·m. Mô men tại gốc tăng thêm $W(30 + c) = 24\,384$ kN·m. Tổng (6 đốt + xe đúc + bê tông ướt) $M = -155\,881$ kN·m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mất cân bằng một đốt</div>
+<p>Một phía của trụ đã đúc K7 (có xe đúc ở đầu), phía kia mới có 6 đốt. Mô men mất cân bằng truyền xuống trụ là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$|M_{7}| - |M_{6}|$ với xe đúc ở đầu mỗi cánh $= 27\,605$ kN·m. Đây là mô men trụ phải chịu thêm trong tổ hợp thi công; vì vậy trình tự đúc luôn tính chênh lệch tối đa một đốt giữa hai phía và quy định chặt về thời gian giữa hai lần đổ bê tông.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Đặt tên nhóm tải</div>
+<p>Mỗi trụ có 12 đốt mỗi phía. Xe đúc dịch sang đốt kế tiếp sau mỗi đốt. Cần bao nhiêu nhóm BT-P1K và XD-P1K cho một trụ?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bê tông ướt: đốt nào cũng được đổ, nên cần 12 nhóm BT-P1K1…12. Xe đúc: K1…K11 mỗi đốt cần một nhóm XD-P1K; đốt K12 là đốt cuối, xe đúc tháo ở giai đoạn hợp long và thuộc nhóm XD-Hop long. Vậy 12 nhóm BT và 11 nhóm XD cho mỗi trụ, đúng bảng đã đặt.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tải xe đúc và bê tông ướt chỉ tác dụng lên đốt khi đốt đang ở trạng thái thi công; DƯL chỉ có tác dụng khi đốt đã được kích hoạt. Quên bỏ xe đúc của đốt trước là lỗi thường gặp nhất, làm M gốc lớn hơn thực tế.</li><li>Khai báo nhóm tải <i>trước</i> khi gán tải cho giai đoạn; tải đã gán mà không thuộc nhóm nào sẽ không bao giờ được kích hoạt.</li><li>Tuổi bê tông (Age) khi kích hoạt ảnh hưởng hàm từ biến và cường độ; nhập sai sẽ làm đổi độ vồng. Sách ghi tuổi theo nguồn: 100 ngày cho trụ, 15 ngày cho K0.</li><li>Giai đoạn cuối với Duration rất dài chỉ để xem từ biến lâu dài, không dùng để kiểm tra thi công.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="num" data-answer="12" data-tol="0">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Một đốt đúc cần 7 ngày dựng xe đúc, ván khuôn, cốt thép và 5 ngày để bê tông đông cứng. Bao nhiêu ngày mỗi đốt?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$7 + 5 = 12$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="144" data-tol="0">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Thời gian đúc hẫng 12 đốt (ngày)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12 \cdot 12 = 144$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tải xe đúc của đốt trước phải làm gì khi chuyển sang giai đoạn kế?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Deactivate (bỏ) trong giai đoạn kế</label>
+<label><input type="radio" name="q3" value="b"> Giữ nguyên đến hết cầu</label>
+<label><input type="radio" name="q3" value="c"> Nhân đôi</label>
+<label><input type="radio" name="q3" value="d"> Chuyển thành tải phân bố</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xe đúc dịch sang đốt mới nên tải cũ phải bỏ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Nhóm nào dùng để kích hoạt gối cứng của trụ trong CS1?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Boundary Group "Pier"</label>
+<label><input type="radio" name="q4" value="b"> Structure Group "Tru"</label>
+<label><input type="radio" name="q4" value="c"> Load Group "Ban than"</label>
+<label><input type="radio" name="q4" value="d"> Tapered Group</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gối thuộc nhóm biên, kích hoạt ở thẻ Boundary.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="43815" data-tol="250">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>M gốc do bản thân của một cánh sau 3 đốt (kN·m, lấy độ lớn)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bộ giải: $M = -43\,815$ kN·m, độ lớn $43\,815$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26000" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đã đúc 6 đốt, xe đúc 800 kN và mô men 2000 kN·m ở đầu cánh cách trụ 30 m. Mô men tăng thêm tại gốc do xe đúc (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$800 \cdot 30 + 2000 = 26\,000$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="86" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Số nhóm tải tối thiểu theo bảng nguồn của cầu ví dụ (tổng 14 cụm tên)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>1 + 12 + 12 + 3 + 2 + 11 + 11 + 3 + 2 + 12 + 12 + 3 + 1 + 1 = 86.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Giai đoạn cuối CS17 có Duration = 10000 ngày để làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Xét co ngót, từ biến dài hạn</label>
+<label><input type="radio" name="q8" value="b"> Đúc đốt hợp long cuối</label>
+<label><input type="radio" name="q8" value="c"> Dỡ xe đúc</label>
+<label><input type="radio" name="q8" value="d"> Đặt hoạt tải HL-93</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khoảng 27 năm: xem biến dạng và mất mát DƯL theo thời gian.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ba loại nhóm: kết cấu (đốt, trụ), biên (gối, liên kết), tải (bản thân, xe đúc, bê tông ướt, DƯL, GĐ2).</li><li>Một đốt mất 12 ngày: 7 ngày chuẩn bị + 5 ngày đông cứng; đúc hẫng 12 đốt mất 144 ngày.</li><li>Mỗi giai đoạn khai báo ba việc: phần tử kích hoạt, điều kiện biên, tải tác dụng.</li><li>M gốc công xôn tăng nhanh theo số đốt; xe đúc và bê tông ướt làm tăng thêm, lệch một đốt tạo mô men mất cân bằng lên trụ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

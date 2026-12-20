@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lưới định vị, nhập từ AutoCAD và lệnh MCT · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch02_dxf.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Mô hình hình học: nút và phần tử · Bài 5</div>
+<h1>Bài 5. Lưới định vị, nhập từ AutoCAD và lệnh MCT <span class="en">(Grids, importing from AutoCAD and MCT commands)</span></h1>
+<p class="lead">Mô hình hình học thường có sẵn dưới dạng bản vẽ AutoCAD, hoặc cần dựng lại hàng trăm lần với số liệu hơi khác. Ba công cụ giúp việc đó: lưới định vị để nhấp chuột chính xác, nhập DXF để dùng bản vẽ có sẵn, và tệp MCT để dựng mô hình bằng văn bản.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Thiết lập lưới điểm và lưới đường (Point Grid, Line Grid) và dùng chúng để bắt điểm khi vẽ.</li><li>Nhập bản vẽ AutoCAD (*.DXF) vào MIDAS với đúng tỉ lệ, góc xoay và điểm chèn.</li><li>Hiểu cấu trúc *NODE, *ELEMENT, *CONSTRAINT của tệp MCT và dựng mô hình bằng tệp văn bản.</li><li>Kiểm tra mô hình nhập vào bằng phản lực tổng và số nút, số phần tử.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Thiết kế viên gửi bạn bản vẽ AutoCAD của khung cổng: vẽ trên mặt phẳng X-Y, đơn vị mm, cao 5000, rộng 8000. Bạn nhập vào MIDAS và thấy khung dài 8000 m nằm bẹt trên mặt bằng. Có hai chỗ sai, và cả hai đều sửa được bằng đúng một hộp thoại. Chúng là gì?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p><b>Lưới định vị.</b> Để vẽ trực tiếp trên màn hình, MIDAS cho hai loại lưới trong menu <code class="menu">Model ▸ Grids</code>: <b>lưới điểm</b> <span class="en">(point grid)</span> (<code class="menu">Define Point Grid</code>) khai báo bước $dx$, $dy$ và biên hình chữ nhật $(x_1, y_1, x_2, y_2)$; <b>lưới đường</b> <span class="en">(line grid)</span> (<code class="menu">Define Line Grid</code>) khai báo từng đường theo phương x và y nên khoảng cách linh hoạt hơn, nhưng khai báo nhiều việc hơn. Khi bật chức năng bắt điểm (snap) trên thanh công cụ, con trỏ nhảy đến điểm lưới gần nhất.</p>
+<p><b>Nhập DXF.</b> Bản vẽ AutoCAD thường ở mặt phẳng X-Y; mô hình cầu trong MIDAS thường đứng trong mặt X-Z. Hộp thoại <code class="menu">File ▸ Import ▸ AutoCAD DXF File</code> có các nhóm ô sau:</p>
+<table>
+<tr><th>Ô</th><th>Ý nghĩa</th></tr>
+<tr><td>DXF File Name</td><td>Đường dẫn tệp .dxf</td></tr>
+<tr><td>Selected Layers</td><td>Lớp (layer) chứa mô hình; chỉ chọn lớp cần nhập</td></tr>
+<tr><td>Import</td><td>Chỉ nhập nút, hay nút và phần tử; mỗi đoạn LINE thành một phần tử</td></tr>
+<tr><td>Numbering</td><td>Cách đánh số nút, phần tử</td></tr>
+<tr><td>Properties</td><td>Loại phần tử, vật liệu, mặt cắt gán cho phần tử nhập</td></tr>
+<tr><td>Scale and Origin</td><td>Tỉ lệ phóng (đổi mm sang m) và điểm chèn trong GCS</td></tr>
+<tr><td>Rotation Angle</td><td>Góc xoay mô hình quanh trục; xoay 90° quanh X đưa bản vẽ X-Y thành mô hình X-Z</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Nhập khung từ AutoCAD</div>
+<ol><li>Trong AutoCAD: vẽ mỗi thanh bằng một đoạn LINE trên một lớp riêng (ví dụ lớp THEP), xóa chữ, kích thước, đường phụ. Lưu <b>*.DXF</b>.</li><li>Trong MIDAS: <code class="menu">File ▸ Import ▸ AutoCAD DXF File</code>, chọn tệp và lớp.</li><li>Scale = <code>0.001</code> nếu bản vẽ đơn vị mm và mô hình đơn vị m.</li><li>Rotation: quanh trục X, <code>90°</code>; điểm chèn <code>0, 0, 0</code>.</li><li>Gán <b>Properties</b>: General beam/column, vật liệu, mặt cắt. Bấm <b>OK</b>.</li><li>Kiểm tra bằng <code class="menu">Model ▸ Nodes ▸ Nodes Table</code> và <code class="menu">Model ▸ Elements ▸ Elements Table</code>; chạy <code class="menu">Model ▸ Nodes ▸ Merge Nodes</code> và Intersect nếu cần.</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Import AutoCAD DXF (khung cổng của Khởi động)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Scale</td><td>0.001 (mm → m)</td></tr>
+<tr><td>Rotation Angle (quanh X)</td><td>90°</td></tr>
+<tr><td>Origin</td><td>0, 0, 0</td></tr>
+<tr><td>Import</td><td>Node + Element</td></tr>
+<tr><td>Properties</td><td>Beam, C30, R40x60</td></tr>
+</table>
+<p><b>Tệp MCT.</b> Tệp văn bản chứa toàn bộ dữ liệu mô hình; nhập bằng <code class="menu">Tools ▸ MCT Command Shell</code> hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code> (xem Bài 5 Chương 1). Ba khối hình học là:</p>
+<table>
+<tr><th>Lệnh</th><th>Cột</th><th>Ý nghĩa</th></tr>
+<tr><td><code>*NODE</code></td><td>iNO, X, Y, Z</td><td>Số hiệu và tọa độ nút (m)</td></tr>
+<tr><td><code>*ELEMENT</code></td><td>iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB</td><td>Loại phần tử (BEAM, TRUSS), vật liệu, mặt cắt, hai nút, góc Beta</td></tr>
+<tr><td><code>*CONSTRAINT</code></td><td>NODE_LIST, Dx Dy Dz Rx Ry Rz, GROUP</td><td>Danh sách nút và 6 số 0/1 (1 = giữ chặt)</td></tr>
+</table>
+<p>Danh sách nút ghi cách nhau bằng khoảng trắng (<code>1 4</code>) hoặc dạng khoảng <code>1to5</code>. Ưu điểm của MCT: tạo bằng bảng tính hoặc đoạn mã, so sánh được hai phiên bản, lưu vào quản lý phiên bản; nhược điểm là sai một cột là báo lỗi cả khối.</p>
+
+<h2>3. Khám phá: tỉ lệ, góc xoay, điểm chèn và bắt lưới</h2>
+<div data-widget="ch02_dxf"  data-title="Biến đổi tọa độ khi nhập DXF và bắt điểm lưới" data-try="đặt Scale m → m rồi mm → m: đọc tọa độ điểm 3. Đặt Rotation = 0: Z còn bao nhiêu, Y bao nhiêu? Quay về 90° rồi đổi điểm chèn X = 10. Dưới cùng, thử lưới 2 × 2 với điểm nhấp (3,3; 4,6)."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khung cổng nhập từ DXF</div>
+<p>Bản vẽ gồm 5 điểm (mm): $(0;0)$, $(0;5000)$, $(8000;5000)$, $(8000;0)$, $(4000;5000)$. Nhập với Scale $0{,}001$, xoay $90^\circ$ quanh X, điểm chèn gốc. Tính tọa độ GCS của các nút.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi điểm $(x;y)$ đổi thành $(X;Y;Z) = (0{,}001x;\; 0{,}001y\cos90^\circ;\; 0{,}001y\sin90^\circ)$.</p><table>
+<tr><th>Điểm</th><th>CAD (mm)</th><th>GCS (m)</th></tr>
+<tr><td>1</td><td>(0; 0)</td><td>(0; 0; 0)</td></tr>
+<tr><td>2</td><td>(0; 5000)</td><td>(0; 0; 5)</td></tr>
+<tr><td>3</td><td>(8000; 5000)</td><td>(8; 0; 5)</td></tr>
+<tr><td>4</td><td>(8000; 0)</td><td>(8; 0; 0)</td></tr>
+<tr><td>5</td><td>(4000; 5000)</td><td>(4; 0; 5)</td></tr>
+</table><p>Khung cao 5 m, rộng 8 m, nằm trong mặt phẳng X-Z đúng với Structure Type X-Z.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hai lỗi của câu Khởi động</div>
+<p>Nếu nhập với Scale 1 và xoay 0°, điểm số 3 đi đến đâu? Vì sao mô hình "dài 8000 m nằm bẹt"?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Scale 1: $X = 8000$ m (thay vì 8 m, gấp 1000 lần). Xoay $0^\circ$: $Y = 5000\cos0^\circ$, $Z = 0$: khung nằm trong mặt phẳng X-Y (nằm bẹt), $(8000;\;5000;\;0)$ m. Sửa: Scale $0{,}001$ và xoay $90^\circ$ quanh X: $(8;\;0;\;5)$ m. Quên Scale là lỗi tỉ lệ 1000; quên xoay là lỗi mặt phẳng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bắt điểm lưới</div>
+<p>Point Grid có $dx = dz = 2$ m. Nhấp tại $(3{,}3;\,4{,}6)$ khi bật snap. MIDAS đặt nút ở đâu và sai lệch so với điểm nhấp là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Điểm lưới gần nhất: $X = 2\cdot\text{round}(3{,}3/2) = 4$, $Z = 2\cdot\text{round}(4{,}6/2) = 4$. Sai lệch $\sqrt{0{,}7^2 + 0{,}6^2} = 0{,}922$ m. Lưới bắt điểm chỉ phù hợp khi nút nằm đúng điểm lưới; còn lại phải gõ tọa độ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Khung cổng bằng MCT và kiểm tra phản lực</div>
+<p>Khung ở Ví dụ 1, ngàm tại nút 1 và 4, mặt cắt $40\times60$ cm, $E = 3\cdot10^7$ kN/m². Trường hợp W: lực ngang 20 kN tại nút 2. Trường hợp Q: tải đều 15 kN/m trên hai đoạn xà (8 m). Kiểm tra tổng phản lực.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng phản lực ngang của W phải bằng $-20$ kN; phần mềm cho -10{,}05 và -9{,}95 kN (tổng $-20$). Cột có cùng độ cứng nhưng xà có độ cứng dọc hữu hạn nên hai cột không chia đúng một nửa mỗi bên.</p><p>Tổng phản lực đứng của Q: $15\cdot8 = 120$ kN; bộ giải cho 120 kN.</p>
+</details>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Khung cổng 5 nút (theo thứ tự điểm DXF của Ví dụ 1)</div>
+<p><a href="../assets/mct/ch02_khung_cong.mct" download>⬇ Tải ch02_khung_cong.mct</a> (43 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 3.0000e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R40x60, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.6, 0.4, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 0, 0, 5
+   3, 8, 0, 5
+   4, 8, 0, 0
+   5, 4, 0, 5
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 5, 0, 0
+   3, BEAM, 1, 1, 5, 3, 0, 0
+   4, BEAM, 1, 1, 3, 4, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1 4, 111111, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   W, W, Luc ngang tai nut 2
+   Q, D, Tai rai deu tren xa
+*USE-STLD, W
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   2, 20, 0, 0, 0, 0, 0, 
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   2 3, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -15, 1, -15, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Kiểm tra mô hình</div>
+<ol><li>Chạy tệp bằng MCT Command Shell.</li><li>Mở bảng nút: 5 nút, nút 2 ở (0; 0; 5); bảng phần tử: 4 phần tử, phần tử 2 nối nút 2 và 5.</li><li>Phân tích, xem Reaction: tổng Fx trường hợp W bằng −20; tổng Fz trường hợp Q bằng 120.</li><li>Xuất lại <code class="menu">File ▸ Export ▸ MIDAS/Civil MCT File</code> rồi mở bằng Notepad: so sánh với tệp gốc để học thêm các cột mà MIDAS tự thêm.</li></ol>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn kiểm tra kích thước tổng thể ngay sau khi nhập (thanh trạng thái hoặc Nodes Table): sai tỉ lệ và sai mặt phẳng là hai lỗi thường gặp nhất.</li><li>Đường thẳng của bản vẽ giao nhau không có nút chung thì phần tử không liên kết; dùng Intersect Elements và Merge Nodes.</li><li>AutoCAD không phải lúc nào cũng vẽ đúng thứ tự i → j mong muốn; Beta có thể phải chỉnh lại (Bài 2).</li><li>Số hiệu trong MCT phải liên tục và khớp: phần tử không được tham chiếu nút chưa khai báo.</li><li>MCT đọc dấu chấm làm dấu thập phân; trong mô hình đơn vị m, kN.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lưới nào cho khoảng cách các đường thay đổi tùy ý?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Line Grid</label>
+<label><input type="radio" name="q1" value="b"> Point Grid</label>
+<label><input type="radio" name="q1" value="c"> Cả hai đều cố định</label>
+<label><input type="radio" name="q1" value="d"> Không có lưới nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Line Grid khai báo từng đường theo x, y.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mỗi đoạn LINE trong DXF khi nhập có thể trở thành gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Một phần tử</label>
+<label><input type="radio" name="q2" value="b"> Một vật liệu</label>
+<label><input type="radio" name="q2" value="c"> Một mặt cắt</label>
+<label><input type="radio" name="q2" value="d"> Một trường hợp tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tùy chọn nhập nút và phần tử.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bản vẽ X-Y cần thành mô hình trong mặt X-Z. Xoay thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 90° quanh trục X</label>
+<label><input type="radio" name="q3" value="b"> 90° quanh trục Z</label>
+<label><input type="radio" name="q3" value="c"> 180° quanh Y</label>
+<label><input type="radio" name="q3" value="d"> Không cần xoay</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xoay 90° quanh X đưa Y thành Z.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.2" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Bản vẽ mm, điểm có $y = 4200$. Scale 0,001, xoay 90° quanh X, điểm chèn Z = 0. Tọa độ Z của nút (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$Z = 0{,}001\cdot4200\cdot\sin90^\circ = 4{,}2$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16.5" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Điểm có $x = 6500$ mm, Scale 0,001, điểm chèn X = 10 m. Tọa độ X (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$X = 6{,}5 + 10 = 16{,}5$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Point Grid dx = dz = 2,5 m. Nhấp tại (6,1; 3,9). Z của điểm lưới bắt được (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3{,}9/2{,}5 = 1{,}56$, làm tròn thành 2, nên $Z = 2\cdot2{,}5 = 5$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="120" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khung cổng nhịp 8 m, tải đều 15 kN/m trên toàn xà. Tổng phản lực đứng hai chân (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$15\cdot8 = 120$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Trong *CONSTRAINT, chuỗi 111111 nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Ngàm: giữ chặt cả 6 bậc tự do</label>
+<label><input type="radio" name="q8" value="b"> Khớp: chỉ giữ chuyển vị thẳng</label>
+<label><input type="radio" name="q8" value="c"> Gối di động theo X</label>
+<label><input type="radio" name="q8" value="d"> Nút tự do</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dx Dy Dz Rx Ry Rz đều bằng 1.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Point Grid và Line Grid giúp bắt điểm khi vẽ; chỉ phù hợp nút nằm trên lưới.</li><li>Nhập DXF: chọn layer, Scale (mm → m), Rotation quanh X 90°, điểm chèn; kiểm tra kích thước sau khi nhập.</li><li>Tệp MCT mô tả mô hình bằng văn bản: *NODE, *ELEMENT, *CONSTRAINT…; sai một cột là lỗi khối.</li><li>Kiểm tra mô hình bằng số nút, số phần tử, tổng phản lực so với tổng tải.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

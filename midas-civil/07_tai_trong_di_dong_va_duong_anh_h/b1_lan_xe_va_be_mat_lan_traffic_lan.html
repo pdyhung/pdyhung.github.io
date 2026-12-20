@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Làn xe và bề mặt làn (Traffic Lane, Lane Surface) · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch07_lan_xe.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Tải trọng di động và đường ảnh hưởng · Bài 1</div>
+<h1>Bài 1. Làn xe và bề mặt làn (Traffic Lane, Lane Surface) <span class="en">(Traffic lanes and lane surfaces)</span></h1>
+<p class="lead">MIDAS không tự biết xe chạy ở đâu trên cầu. Trước khi đặt xe lên, bạn phải chỉ cho phần mềm những "đường ray" mà xe được phép chạy: làn nằm dọc các phần tử nào, lệch trục bao nhiêu, rộng bao nhiêu và xe chạy theo chiều nào.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính số làn thiết kế và hệ số làn m từ bề rộng phần xe chạy.</li><li>Phân biệt làn đường (Traffic Line Lane, gán cho phần tử dầm) và mặt làn (Traffic Surface Lane, gán cho phần tử tấm).</li><li>Khai báo đúng các ô chính của làn: Eccentricity, Wheel Spacing, Vehicular Load Distribution, chiều chạy.</li><li>Nắm trình tự khai báo hoạt tải di động trong MIDAS/Civil.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cầu có khổ G8 + 2×1,5 + 2×0,5 m, nghĩa là phần xe chạy rộng 8 m, hai lề bộ hành mỗi bên 1,5 m, hai gờ chắn mỗi bên 0,5 m. Trên 8 m đó xếp được mấy làn xe thiết kế? Và với mô hình chỉ có một trục dầm, xe "chạy" trên trục ấy bằng cách nào? Cuối bài bạn sẽ trả lời được cả hai câu và khai báo được làn cho dầm 32,4 m dùng suốt chương này.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Trình tự khai báo hoạt tải di động</h3>
+<p>Khác với tải tĩnh (gán thẳng vào nút, phần tử), hoạt tải di động phải khai báo gián tiếp qua nhiều lớp dữ liệu. Thứ tự dưới đây cũng là thứ tự menu ở mục Moving Load Analysis Data:</p>
+<table>
+<tr><th>Bước</th><th>Việc làm</th><th>Lệnh trong MIDAS</th></tr>
+<tr><td>1</td><td>Chọn tiêu chuẩn (AASHTO LRFD cho xe HL-93)</td><td><code class="menu">Load ▸ Moving Load Code</code></td></tr>
+<tr><td>2</td><td>Khai báo làn xe (dầm) hoặc mặt làn (tấm)</td><td><code class="menu">Load ▸ Moving Load Analysis Data ▸ Traffic Line Lanes</code> và <code class="menu">… ▸ Traffic Surface Lanes</code></td></tr>
+<tr><td>3</td><td>Khai báo xe: lấy từ cơ sở dữ liệu chuẩn hoặc tự nhập</td><td><code class="menu">Load ▸ Moving Load Analysis Data ▸ Vehicles</code></td></tr>
+<tr><td>4</td><td>Gom các xe tác dụng đồng thời thành lớp xe</td><td><code class="menu">… ▸ Vehicle Classes</code></td></tr>
+<tr><td>5</td><td>Gán gối giữa của dầm liên tục (mô men âm, phản lực gối giữa)</td><td><code class="menu">… ▸ Lane Supports</code></td></tr>
+<tr><td>6</td><td>Tạo trường hợp tải di động: chọn làn, lớp xe, hệ số</td><td><code class="menu">… ▸ Moving Load Cases</code></td></tr>
+</table>
+<p>Sau đó chạy <code class="menu">Analysis ▸ Perform Analysis</code> (phím <kbd>F5</kbd>). MIDAS tự xếp xe vào mọi vị trí dọc làn rồi giữ lại giá trị lớn nhất và nhỏ nhất, nên kết quả của một trường hợp tải di động là một cặp bao (max, min), không phải một biểu đồ duy nhất.</p>
+<p>Các bước 3 đến 6 là nội dung Bài 2, 3 và 5. Bài này tập trung vào bước 2: làn.</p>
+
+<h3>2.2. Số làn thiết kế và hệ số làn</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Làn thiết kế (design lane)</div>
+<p>Theo <b>AASHTO LRFD</b> <span class="en">(AASHTO LRFD Bridge Design Specifications)</span> và các tiêu chuẩn Việt Nam xây dựng theo nó (22TCN 272-05), số làn thiết kế bằng phần nguyên của $B/3{,}6$ với $B$ là bề rộng phần xe chạy giữa hai đá vỉa. Mỗi làn rộng 3,6 m; xe chiếm bề rộng chất tải 3,0 m, hai vệt bánh cách nhau 1,8 m (<b>cự ly bánh xe</b> <span class="en">(wheel spacing)</span>).</p>
+$$N = \left\lfloor \dfrac{B}{3{,}6} \right\rfloor$$
+</div>
+<p>Khi nhiều làn cùng có xe, khả năng cả hai làn đầy xe nặng cùng lúc thấp hơn một làn đơn. Tiêu chuẩn phản ánh điều đó bằng <b>hệ số làn</b> <span class="en">(multiple presence factor)</span> $m$ nhân vào hiệu ứng tải:</p>
+<table>
+<tr><th>Số làn chất tải</th><th>1</th><th>2</th><th>3</th><th>Từ 4 trở lên</th></tr>
+<tr><td>Hệ số m</td><td>1,20</td><td>1,00</td><td>0,85</td><td>0,65</td></tr>
+</table>
+<p>Hệ số 1,20 cho một làn không có nghĩa tải tăng: nó bù cho việc các công thức phân bố ngang được hiệu chỉnh với hai làn. Vị trí xe trong làn phải để tim bất kỳ bánh nào cách mặt đá vỉa tối thiểu 0,6 m khi tính các bộ phận ngoài bản hẫng (0,3 m khi tính bản hẫng).</p>
+
+<h3>2.3. Làn đường: Traffic Line Lane</h3>
+<p><b>Làn đường</b> <span class="en">(traffic line lane)</span> dùng khi mô hình là dầm (phần tử BEAM): xe được xem như chạy dọc một đường chuẩn, chính là trục các phần tử dầm mà bạn chọn. Các ô chính trong hộp thoại (tên ô có thể khác đôi chút giữa các phiên bản):</p>
+<table>
+<tr><th>Ô</th><th>Ý nghĩa</th><th>Dùng thế nào</th></tr>
+<tr><td>Lane Name</td><td>Tên làn</td><td>Đặt tên có nghĩa: Lan1, Lan2</td></tr>
+<tr><td><b>Eccentricity</b> <span class="en">(Eccentricity)</span> (độ lệch tâm)</td><td>Khoảng cách từ trục phần tử đến tim làn, đo ngang</td><td>Mô hình một dầm: 0. Lưới dầm, mô hình không gian: bằng khoảng cách thật tim làn tới trục dầm</td></tr>
+<tr><td>Wheel Spacing</td><td>Cự ly hai vệt bánh</td><td>1,8 m cho HL-93</td></tr>
+<tr><td>Vehicular Load Distribution</td><td>Cách truyền lực bánh xe vào kết cấu</td><td>Lane Elements: tải đặt thẳng lên phần tử làn. Cross Beam: truyền qua dầm ngang tới các dầm chủ</td></tr>
+<tr><td>Moving</td><td>Chiều xe chạy</td><td>Forward, Backward hoặc Both (xe chạy cả hai chiều; nên chọn Both để bắt được vị trí bất lợi)</td></tr>
+<tr><td>Selection</td><td>Cách chọn phần tử làn</td><td>2 Points (hai nút đầu, cuối) hoặc Picking (chọn từng phần tử)</td></tr>
+</table>
+<p>Với bài toán phẳng (mô hình một dầm), độ lệch tâm bằng 0 và việc chia tải theo bề ngang cầu được thay bằng hệ số phân bố $g$ (Bài 3). Với lưới dầm hay mô hình không gian, độ lệch tâm quyết định xe nằm gần dầm nào, nên phải nhập thật.</p>
+
+<h3>2.4. Mặt làn: Traffic Surface Lane</h3>
+<p>Khi mặt cầu mô hình bằng phần tử tấm (PLATE), xe không chạy trên một đường mà trên một dải mặt. <b>Mặt làn</b> <span class="en">(traffic surface lane)</span> khai báo bằng đường tim làn (chuỗi điểm hoặc nút) và bề rộng làn; MIDAS tự tìm các nút, phần tử tấm nằm dưới vệt bánh xe để chia lực. Dùng khi cần xét bản mặt cầu, tải cục bộ hoặc cầu bản (Chương 14).</p>
+<p>Làn nên liên tục, chạy từ đầu đến cuối cầu theo đúng hướng tuyến. Một làn bị đứt đoạn sẽ làm xe "biến mất" ở chỗ đứt.</p>
+
+<h2>3. Khám phá: bố trí làn trên mặt cắt ngang</h2>
+<div data-widget="ch07_lan_xe"  data-title="Làn xe trên mặt cắt ngang" data-try="đặt B = 8 m, n = 2 làn rồi tăng B lên 11 m: số làn tối đa và hệ số m đổi thế nào? Đổi khoảng d để sát làn vào một bên và quan sát khoảng cách từ bánh xe đến đá vỉa so với mức 0,6 m. Dời trục dầm sang một bên để thấy độ lệch tâm Eccentricity đổi theo."></div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm T giản đơn 32,4 m: DC, DW và lực đơn vị (20 phần tử)</div>
+<p><a href="../assets/mct/ch07_dam_32m4.mct" download>⬇ Tải ch07_dam_32m4.mct</a> (81 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C40, 0, 0, , C, NO, 0.05, 2, 3.9944e+007, 0.3, 1.1700e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, Dam_tuong_duong, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 1.8, 0.6, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1.62, 0, 0
+   3, 3.24, 0, 0
+   4, 4.86, 0, 0
+   5, 6.48, 0, 0
+   6, 8.1, 0, 0
+   7, 9.72, 0, 0
+   8, 11.34, 0, 0
+   9, 12.96, 0, 0
+   10, 14.58, 0, 0
+   11, 16.2, 0, 0
+   12, 17.82, 0, 0
+   13, 19.44, 0, 0
+   14, 21.06, 0, 0
+   15, 22.68, 0, 0
+   16, 24.3, 0, 0
+   17, 25.92, 0, 0
+   18, 27.54, 0, 0
+   19, 29.16, 0, 0
+   20, 30.78, 0, 0
+   21, 32.4, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 1, 1, 11, 12, 0, 0
+   12, BEAM, 1, 1, 12, 13, 0, 0
+   13, BEAM, 1, 1, 13, 14, 0, 0
+   14, BEAM, 1, 1, 14, 15, 0, 0
+   15, BEAM, 1, 1, 15, 16, 0, 0
+   16, BEAM, 1, 1, 16, 17, 0, 0
+   17, BEAM, 1, 1, 17, 18, 0, 0
+   18, BEAM, 1, 1, 18, 19, 0, 0
+   19, BEAM, 1, 1, 19, 20, 0, 0
+   20, BEAM, 1, 1, 20, 21, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   21, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   DC, D, Tinh tai giai doan I
+   DW, D, Tinh tai giai doan II
+   P1, L, Luc don vi giua nhip
+*USE-STLD, DC
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to20, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -26.52, 1, -26.52, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, DW
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to20, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -6.45, 1, -6.45, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, P1
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   11, 0, 0, -1, 0, 0, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Số làn và hệ số làn</div>
+<p>Tính số làn thiết kế và hệ số làn m (khi chất đủ tất cả làn) cho các cầu có bề rộng phần xe chạy B = 7 m, 8 m, 11 m và 14,5 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N = \lfloor B/3{,}6 \rfloor$:</p>
+<ul><li>$B = 7$: $7/3{,}6 = 1{,}94$, vậy $N = 1$ làn, $m = 1{,}20$ (chỉ chất được một làn).</li><li>$B = 8$: $8/3{,}6 = 2{,}22$, $N = 2$ làn, $m = 1{,}00$.</li><li>$B = 11$: $11/3{,}6 = 3{,}06$, $N = 3$ làn, $m = 0{,}85$.</li><li>$B = 14{,}5$: $14{,}5/3{,}6 = 4{,}03$, $N = 4$ làn, $m = 0{,}65$.</li></ul>
+<p>Chú ý $B = 10{,}8$ m cho đúng $N = 3$ làn (3 × 3,6 = 10,8). Khi lập trình, cộng một sai số nhỏ trước khi lấy phần nguyên để tránh lỗi làm tròn số thực.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đặt hai làn trên phần xe chạy 8 m</div>
+<p>Phần xe chạy rộng 8 m, đặt 2 làn thiết kế sát nhau và căn giữa. Tính bề rộng thừa, khoảng cách từ tim làn đến đá vỉa và khoảng cách từ bánh xe ngoài cùng đến đá vỉa. Có đạt yêu cầu 0,6 m không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hai làn chiếm $2\cdot3{,}6 = 7{,}2$ m, thừa $8 - 7{,}2 = 0{,}8$ m, mỗi bên $d = 0{,}4$ m.</p>
+<p>Tim làn 1 cách đá vỉa trái $0{,}4 + 1{,}8 = 2{,}2$ m; tim làn 2 cách $0{,}4 + 5{,}4 = 5{,}8$ m. So với trục cầu (cách mép $4{,}0$ m), hai tim làn lệch $\mp1{,}8$ m.</p>
+<p>Bánh xe ngoài cùng cách đá vỉa $0{,}4 + 0{,}9 = 1{,}3$ m, lớn hơn 0,6 m: đạt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Độ lệch tâm với trục dầm không ở giữa</div>
+<p>Mô hình không gian có dầm D2 nằm cách đá vỉa trái 5,0 m (phần xe chạy 8 m, hai làn đặt sát đá vỉa trái, d = 0). Tính độ lệch tâm của từng làn so với trục D2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với $d = 0$: tim làn 1 cách đá vỉa trái $1{,}8$ m, tim làn 2 cách $5{,}4$ m.</p>
+<p>Độ lệch so với D2 (cách $5{,}0$ m): làn 1: $1{,}8 - 5{,}0 = -3{,}2$ m (làn nằm bên trái dầm 3,2 m); làn 2: $5{,}4 - 5{,}0 = 0{,}4$ m (làn nằm bên phải dầm 0,4 m).</p>
+<p>Trong MIDAS, dấu của Eccentricity tính theo chiều tuyến của làn (làn đi từ nút đầu đến nút cuối); hãy quy ước một phía là dương rồi kiểm tra bằng cách bật hiển thị làn trong cửa sổ mô hình.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Khai báo làn cho dầm 32,4 m (thực hành)</div>
+<p>Tải tệp ch07_dam_32m4.mct ở trên, chạy trong MIDAS, rồi khai báo một làn chạy dọc cả 20 phần tử.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li>Chạy tệp MCT: <code class="menu">Tools ▸ MCT Command Shell</code> → Open → Run. Mô hình có 21 nút, 20 phần tử, hai gối ở nút 1 và nút 21.</li><li>Mở <code class="menu">Load ▸ Moving Load Code</code>, chọn <b>AASHTO LRFD</b>.</li><li>Mở <code class="menu">Load ▸ Moving Load Analysis Data ▸ Traffic Line Lanes</code>, bấm <b>Add</b>.</li><li>Nhập các ô:<p class="muted"><b>Hộp thoại Traffic Line Lane</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Lane Name</td><td>Lan1</td></tr>
+<tr><td>Eccentricity</td><td>0</td></tr>
+<tr><td>Wheel Spacing</td><td>1.8</td></tr>
+<tr><td>Moving</td><td>Both</td></tr>
+<tr><td>Selection</td><td>2 Points hoặc Picking (chọn phần tử 1 đến 20)</td></tr>
+</table></li><li>Bấm <b>OK</b>. Làn hiện thành đường màu dọc theo dầm; kiểm tra mũi tên chỉ chiều và số phần tử được chọn. Sau bước này làn mới chỉ là "đường ray"; xe được đặt lên ở Bài 2.</li></ol>
+</div>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chọn <b>Moving = Both</b> hoặc khai báo hai làn ngược chiều, vì xe tải HL-93 không đối xứng: 35 kN đi trước và 35 kN đi sau cho hiệu ứng khác nhau.</li><li>Làn đứt đoạn hoặc chọn phần tử không nối tiếp làm xe dừng giữa chừng và kết quả thấp hơn thực tế mà không có thông báo lỗi.</li><li>Số làn chất tải không được vượt phần nguyên của $B/3{,}6$; sơ đồ nhiều làn phải áp dụng hệ số làn $m$.</li><li>Mô hình một dầm: không nhập độ lệch tâm để "cho đúng hình học", vì phần chia ngang đã nằm trong hệ số $g$; nhập thêm sẽ tính chia tải hai lần.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mô hình bản mặt cầu bằng phần tử tấm thì dùng loại làn nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Traffic Surface Lane (mặt làn)</label>
+<label><input type="radio" name="q1" value="b"> Traffic Line Lane (làn đường)</label>
+<label><input type="radio" name="q1" value="c"> Lane Support</label>
+<label><input type="radio" name="q1" value="d"> Vehicle Class</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt làn gán cho phần tử tấm; làn đường gán cho phần tử dầm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mỗi làn thiết kế rộng bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 3,6 m</label>
+<label><input type="radio" name="q2" value="b"> 3,0 m</label>
+<label><input type="radio" name="q2" value="c"> 2,75 m</label>
+<label><input type="radio" name="q2" value="d"> 4,2 m</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Làn thiết kế 3,6 m; vệt chất tải của xe rộng 3,0 m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Phần xe chạy rộng B = 11,5 m. Số làn thiết kế là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\lfloor 11{,}5/3{,}6 \rfloor = \lfloor 3{,}19\rfloor = 3$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chất xe lên hai làn thì hệ số làn m bằng bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> 1,00</label>
+<label><input type="radio" name="q4" value="b"> 1,20</label>
+<label><input type="radio" name="q4" value="c"> 0,85</label>
+<label><input type="radio" name="q4" value="d"> 0,65</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>m = 1,20 (một làn); 1,00 (hai làn); 0,85 (ba làn); 0,65 (từ bốn làn).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mô hình chỉ có một trục dầm (bài toán phẳng). Độ lệch tâm Eccentricity nên nhập thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> 0, vì việc chia ngang đã nằm trong hệ số phân bố g</label>
+<label><input type="radio" name="q5" value="b"> Bằng khoảng cách tim làn đến mép cầu</label>
+<label><input type="radio" name="q5" value="c"> Bằng nửa bề rộng cầu</label>
+<label><input type="radio" name="q5" value="d"> Bằng 1,8 m</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhập độ lệch tâm thật sẽ làm chia tải ngang hai lần.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.3" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>B = 8 m, hai làn căn giữa. Khoảng cách (m) từ bánh xe ngoài cùng đến đá vỉa là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bề rộng thừa $0{,}8$ m, mỗi bên $0{,}4$ m, cộng $0{,}9$ m từ mép làn tới bánh: $1{,}3$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>B = 10,8 m, 3 làn sát đá vỉa trái (d = 0). Tim làn 3 cách đá vỉa trái bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot3{,}6 + 1{,}8 = 9{,}0$ m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Xe HL-93 không đối xứng (35 kN đi trước, hai trục 145 kN đi sau). Cần chọn Moving thế nào để bắt vị trí bất lợi cho dầm?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Both (hai chiều)</label>
+<label><input type="radio" name="q8" value="b"> Forward</label>
+<label><input type="radio" name="q8" value="c"> Backward</label>
+<label><input type="radio" name="q8" value="d"> Không cần chọn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Với xe không đối xứng và dầm liên tục, hiệu ứng phụ thuộc chiều đi nên xét cả hai.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Số làn thiết kế N = [B/3,6]; hệ số làn m = 1,20 / 1,00 / 0,85 / 0,65 cho 1 / 2 / 3 / từ 4 làn.</li><li>Traffic Line Lane cho phần tử dầm, Traffic Surface Lane cho phần tử tấm; làn phải liên tục và chọn Moving = Both.</li><li>Mô hình một dầm: Eccentricity = 0 và dùng hệ số phân bố g; mô hình lưới, không gian: nhập độ lệch tâm thật.</li><li>Trình tự: chọn tiêu chuẩn → làn → xe → lớp xe → gối giữa → trường hợp tải di động → chạy phân tích.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

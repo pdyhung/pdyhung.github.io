@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Số liệu, sơ đồ và mặt cắt hộp thay đổi · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch12_lib.js"></script>
+<script defer src="../assets/widgets/ch12_mat_cat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Cầu đúc hẫng cân bằng · Bài 1</div>
+<h1>Bài 1. Số liệu, sơ đồ và mặt cắt hộp thay đổi <span class="en">(Data, layout and the variable-depth box section)</span></h1>
+<p class="lead">Trước khi chạm vào MIDAS, người làm mô hình phải nắm rõ cầu: sơ đồ nhịp, mặt cắt hộp, cách chiều cao hộp thay đổi từ trụ ra giữa nhịp. Bài này gom các số liệu của cầu ví dụ 70+110+70 m và cách khai báo vật liệu, mặt cắt tương ứng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mô tả sơ đồ cầu đúc hẫng cân bằng ba nhịp và vai trò của đốt K0, các đốt K1…K12, đốt hợp long.</li><li>Giải thích vì sao chiều cao hộp lớn ở trụ, nhỏ ở giữa nhịp và tính được chiều cao theo parabol bậc hai.</li><li>Khai báo vật liệu (kèm co ngót, từ biến) và mặt cắt PSC, mặt cắt thay đổi trong MIDAS/Civil.</li><li>Tính trọng lượng một đốt và mô men của nó đối với tim trụ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Người ta dựng cầu vượt sông rộng 110 m mà không đóng đà giáo giữa dòng: từ đỉnh trụ, hai cánh dầm vươn ra hai phía, mỗi lần đúc thêm một đốt dài 3–4 m. Cánh vươn dài 55 m phải tự đỡ mình. Câu hỏi: dầm ở chân cánh (sát trụ) chịu mô men lớn thế nào so với đầu cánh, và vì sao thân hộp ở trụ cao gấp đôi giữa nhịp? Bài này trả lời bằng số liệu cụ thể.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Cầu đúc hẫng cân bằng</div>
+<p>Cầu <b>đúc hẫng cân bằng</b> <span class="en">(balanced cantilever bridge)</span> xây dầm hộp bê tông cốt thép dự ứng lực từ đỉnh trụ ra hai phía đối xứng. Mỗi <b>đốt đúc</b> <span class="en">(segment)</span> được đổ tại chỗ trong <b>xe đúc</b> <span class="en">(form traveller)</span>, đủ cường độ thì căng cáp DƯL, xe đúc dịch đi và đúc đốt kế tiếp. Hai cánh vươn từ hai trụ liền kề gặp nhau ở <b>đốt hợp long</b> <span class="en">(closure segment)</span> giữa nhịp.</p>
+</div>
+<p>Cầu ví dụ của chương (theo nguồn: sơ đồ 68+110+68 m; chuỗi khoảng cách trong nguồn cho đoạn từ nút gối đến tim trụ là 70 m, sách theo chuỗi khoảng cách nên mô hình dài 250 m):</p>
+<table>
+<tr><th>Thành phần</th><th>Số liệu</th><th>Ghi chú</th></tr>
+<tr><td>Sơ đồ nhịp</td><td>70 + 110 + 70 m</td><td>Tổng chiều dài mô hình 250 m, đối xứng quanh x = 125 m</td></tr>
+<tr><td>Đốt trên trụ K0</td><td>14 m (7 m mỗi phía tim trụ)</td><td>Đúc trên đà giáo hoặc giá treo, ngàm vào trụ</td></tr>
+<tr><td>Đốt đúc hẫng</td><td>12 đốt mỗi phía: K1 = 3 m, K2…K12 = 4 m</td><td>Cánh vươn dài 7 + 3 + 44 = 54 m kể từ tim trụ</td></tr>
+<tr><td>Đốt hợp long</td><td>2 m giữa nhịp giữa; 2 m ở mỗi nhịp biên</td><td>Mô hình nửa nhịp chỉ có nửa đốt 1 m</td></tr>
+<tr><td>Đoạn đúc trên đà giáo</td><td>14 m ở mỗi đầu cầu</td><td>Nối với cánh vươn qua đốt hợp long biên</td></tr>
+<tr><td>Bê tông</td><td>Dầm C50 (nguồn ghi C5000, kN/m²); trụ C30</td><td>Thép DƯL: tao 12,7 mm</td></tr>
+</table>
+<p>Mặt cắt hộp rộng 10,5 m ở mặt trên, đáy hộp rộng 5,5 m. Chiều cao hộp (theo bảng mặt cắt của nguồn): tại trụ $h_0 = 0{,}25 + 0{,}25 + 5{,}5 = 6{,}0$ m, giữa nhịp $h_1 = 0{,}25 + 0{,}25 + 2{,}5 = 3{,}0$ m.</p>
+<div class="box dinh-ly">
+<div class="box-title">Chiều cao parabol và tỉ lệ h/L</div>
+<p>Nguồn chọn chiều cao thay đổi theo đa thức bậc 2. Tính từ mép đoạn đặc $x_0 = 1{,}5$ m (cách tim trụ) đến giữa nhịp $x = L_c = 55$ m, sách dùng</p>
+$$h(x) = h_1 + (h_0 - h_1)\left(1 - \dfrac{x - x_0}{L_c - x_0}\right)^{2}.$$
+<p>Đường đáy dầm nằm ngang (tiếp tuyến bằng 0) ở giữa nhịp và dốc nhất ở gần trụ. Tỉ lệ thường dùng: $h_0/L \approx 1/16$ đến $1/20$, $h_1/L \approx 1/35$ đến $1/50$, với $L$ là nhịp giữa.</p>
+</div>
+<p>Vì sao phải thay đổi? Mô men uốn của cánh vươn tăng nhanh về phía trụ (gần như tỉ lệ với bình phương chiều dài cánh vì phần lớn tải là tải rải của chính dầm), nên mặt cắt gần trụ cần cao để có cánh tay đòn nội lực lớn; giữa nhịp mô men nhỏ, hộp thấp cho nhẹ. Đây cũng là lý do trọng lượng đốt giảm dần ra phía đầu cánh.</p>
+
+<h3>Khai báo vật liệu và mặt cắt trong MIDAS</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Vật liệu, co ngót và từ biến</div>
+<ol><li>Chọn đơn vị: <code class="menu">Tools ▸ Unit System</code> → Length = m, Force = kN.</li><li>Vật liệu: <code class="menu">Model ▸ Properties ▸ Material</code> → Add → Type of Design = Concrete, Standard chọn theo tiêu chuẩn hoặc None (tự nhập E). Tạo hai vật liệu: bê tông dầm (C5000 theo nguồn, f'c = 50 MPa) và bê tông trụ (C3000).</li><li>Co ngót, từ biến: <code class="menu">Model ▸ Properties ▸ Time Dependent Material (Creep/Shrink)</code> → Add, đặt tên trùng vật liệu, Code = CEB-FIP, cường độ 28 ngày, độ ẩm 70 %, kích thước danh định, loại xi măng, tuổi bắt đầu co ngót 3 ngày.</li><li>Cường độ phát triển theo thời gian: <code class="menu">Model ▸ Properties ▸ Time Dependent Material (Comp. Strength)</code> → Add, Type = Code, CEB-FIP.</li><li>Gán các hàm thời gian cho vật liệu: <code class="menu">Model ▸ Properties ▸ Time Dependent Material Link</code>: chọn Creep/Shrink và Comp. Strength, chuyển vật liệu sang ô Selected Materials.</li></ol>
+</div>
+<p class="muted"><b>Hộp thoại Time Dependent Material (Creep/Shrink), theo nguồn</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Name</td><td>C5000</td></tr>
+<tr><td>Code</td><td>CEB-FIP</td></tr>
+<tr><td>Compressive strength at 28 days</td><td>50000 kN/m²</td></tr>
+<tr><td>Relative humidity</td><td>70 %</td></tr>
+<tr><td>Notional size of member</td><td>1 m</td></tr>
+<tr><td>Type of cement</td><td>N, R</td></tr>
+<tr><td>Age of concrete at beginning of shrinkage</td><td>3 ngày</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo mặt cắt</div>
+<ol><li>Mặt cắt trụ: <code class="menu">Model ▸ Properties ▸ Section</code> → thẻ DB/User, dạng hộp chữ nhật rỗng, Name = Than tru, nhập H = 3, B = 7,5, a = 1, b = 0,75.</li><li>Mặt cắt dầm: thẻ PSC → loại hộp một ngăn (1 Cell). Tạo hai mặt cắt "Tai tru" (h = 6,0 m) và "Giua nhip" (h = 3,0 m), bật Joint On/Off ở JI1 và JI5, nhập các kích thước HO, BO, HI, BI (bảng dưới).</li><li>Mặt cắt thay đổi: thẻ Tapered → loại PSC, Size-I và Size-J chọn hai mặt cắt trên, y/z Axis Variation = Linear, Offset = Center-Top. Tạo hai mặt cắt: "Tai tru - Giua nhip" và "Giua nhip - Tai tru" (đổi chỗ I, J).</li></ol>
+</div>
+<table>
+<tr><th>Thông số</th><th>Tại trụ (m)</th><th>Giữa nhịp (m)</th></tr>
+<tr><td>HO1, HO2, HO3 (cao ngoài)</td><td>0,25; 0,25; 5,5</td><td>0,25; 0,25; 2,5</td></tr>
+<tr><td>HI1, HI2, HI3 (cao trong)</td><td>0,25; 0,25; 4,6</td><td>0,25; 0,25; 1,9</td></tr>
+<tr><td>HI4, HI5</td><td>0,3; 0,6</td><td>0,3; 0,3</td></tr>
+<tr><td>BI1, BI3 (nửa rộng trong)</td><td>2,25; 2,25</td><td>2,25; 2,25</td></tr>
+</table>
+<p class="muted">Bảng trích từ nguồn; bản văn gốc vỡ cột nên các ô BO cần đối chiếu với bản vẽ khi nhập thật. Tổng chiều cao: $0{,}25 + 0{,}25 + 5{,}5 = 6{,}0$ m và $0{,}25 + 0{,}25 + 4{,}6 + 0{,}3 + 0{,}6 = 6{,}0$ m: hai cách cộng cho cùng kết quả.</p>
+
+<h2>3. Khám phá: chiều cao từng đốt</h2>
+<div data-widget="ch12_mat_cat"  data-title="Mặt cắt hộp thay đổi theo parabol" data-try="đặt n = 1 (đường thẳng) rồi n = 2, n = 3: đáy dầm gần trụ thay đổi thế nào? Kéo thanh &quot;Đốt xem K&quot; từ 1 đến 12 và ghi lại chiều cao, diện tích, trọng lượng đốt. Đổi nhịp giữa L: tỉ lệ L/h thay đổi ra sao? Hộp trong widget là hộp đơn giản hóa của sách (cánh trên 0,30 m, cánh dưới 0,80 → 0,25 m, sườn 0,60 → 0,40 m), không phải số liệu thiết kế thật."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chiều cao tại một mặt cắt</div>
+<p>Tính chiều cao hộp tại mặt cắt cách tim trụ x = 30 m với $h_0 = 6$ m, $h_1 = 3$ m, $L_c = 55$ m, $x_0 = 1{,}5$ m, bậc 2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$u = \dfrac{30 - 1{,}5}{55 - 1{,}5} = 0{,}5327$, $(1-u)^2 = 0{,}2185$.</p><p>$h(30) = 3 + 3\cdot0{,}2185 = 3{,}655$ m. Mặt cắt cách trụ gần nửa chiều dài cánh nhưng vẫn cao hơn giữa nhịp 22 %, vì đường cong dốc ở gần trụ rồi thoải dần.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra tỉ lệ h/L</div>
+<p>Nhịp giữa $L = 110$ m, $h_0 = 6$ m, $h_1 = 3$ m. Tính $L/h$ tại trụ và giữa nhịp, nhận xét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$L/h_0 = 110/6 = 18{,}33$, nghĩa là $h_0 \approx L/18{,}3$ (trong khoảng $L/16$ đến $L/20$). $L/h_1 = 110/3 = 36{,}67$, tức $h_1 \approx L/36{,}7$, hơi cao hơn mức thường dùng $L/40$ đến $L/50$ nhưng chấp nhận được khi cần giảm ứng suất giữa nhịp.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Trọng lượng và mô men của đốt K1, K12</div>
+<p>Với hộp đơn giản hóa của sách, dùng $\gamma = 25$ kN/m³, tính trọng lượng đốt K1 (3 m, x = 7…10 m) và K12 (4 m, x = 50…54 m), cùng mô men của mỗi đốt đối với tim trụ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tích phân diện tích hộp trên chiều dài đốt (Simpson 40 điểm trong thư viện của sách): $W_1 = 866$ kN, trọng tâm cách tim trụ $8{,}48$ m; $W_{12} = 651$ kN, trọng tâm $52{,}00$ m.</p><p>Mô men đối với tim trụ: $M_1 = 7\,352$ kN·m, $M_{12} = 33\,832$ kN·m. Đốt K12 nhẹ hơn K1 khoảng 25 % nhưng mô men lớn hơn 4,6 lần, vì cánh tay đòn dài hơn. Ví dụ trong nguồn dùng tải bê tông ướt 774,8 kN cho một đốt đầu; con số của sách khác vì mặt cắt hộp ở đây là số liệu đơn giản do sách đặt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm tra chia đốt</div>
+<p>Kiểm tra tổng chiều dài cánh vươn nửa nhịp giữa: nửa K0 + K1 + 11 đốt K2…K12 + nửa đốt hợp long. Có bằng 55 m không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$7 + 3 + 11\cdot4 + 1 = 55$ m $= L/2$. Đúng với nhịp 110 m. Mỗi đốt đúc trong 12 ngày (bài 3), nên một cánh 12 đốt mất $12 \cdot 12 = 144$ ngày, khoảng 4,7 tháng chỉ cho phần đúc hẫng.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Thứ tự I, J của mặt cắt thay đổi quyết định hướng đường cong. Nguồn tạo hai mặt cắt, "Tai tru - Giua nhip" và "Giua nhip - Tai tru", và gán đúng loại cho từng phía của trụ. Sau khi tạo, hãy xem Section Properties của một phần tử gần trụ và một phần tử giữa nhịp để chắc chiều cao đúng hướng.</li><li>Đơn vị Time Dependent Material phải cùng hệ kN, m: cường độ 50 MPa nhập là 50000 kN/m².</li><li>Hộp thoại PSC có nhiều kích thước; nhập sai một ô (ví dụ HI3) vẫn vẽ ra hình hợp lệ nhưng diện tích sai. Luôn đối chiếu chiều cao tổng và diện tích với bản vẽ.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao hộp ở trụ cao hơn giữa nhịp trong cầu đúc hẫng?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mô men uốn ở gần trụ lớn nhất</label>
+<label><input type="radio" name="q1" value="b"> Để dễ bố trí xe đúc</label>
+<label><input type="radio" name="q1" value="c"> Giữa nhịp không có lực cắt</label>
+<label><input type="radio" name="q1" value="d"> Chỉ vì mỹ quan</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cánh vươn chịu mô men âm lớn nhất tại gốc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đốt hợp long có chức năng gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Nối hai cánh vươn, biến kết cấu thành liên tục</label>
+<label><input type="radio" name="q2" value="b"> Đặt xe đúc</label>
+<label><input type="radio" name="q2" value="c"> Neo cáp ngoài</label>
+<label><input type="radio" name="q2" value="d"> Làm gối di động</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đốt hợp long đúc cuối cùng, khép hai cánh.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.284" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều cao hộp (m) tại mặt cắt cách tim trụ 20 m với $h_0 = 6$, $h_1 = 3$, $x_0 = 1{,}5$, $L_c = 55$, bậc 2?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$u = 18{,}5/53{,}5 = 0{,}3458$; $h = 3 + 3\cdot(1-0{,}3458)^2 = 4{,}284$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="18.33" data-tol="0.02">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cầu có nhịp giữa 110 m, hộp cao 6 m ở trụ. Tỉ số $L/h_0$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$110/6 = 18{,}33$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Trong MIDAS, hộp thay đổi từ mặt cắt "Tai tru" đến "Giua nhip" tạo ở thẻ nào của hộp thoại Section?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Tapered</label>
+<label><input type="radio" name="q5" value="b"> DB/User</label>
+<label><input type="radio" name="q5" value="c"> Value</label>
+<label><input type="radio" name="q5" value="d"> Composite</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thẻ Tapered cho phép chọn Size-I, Size-J và dạng biến thiên.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="651" data-tol="8">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Trọng lượng đốt K12 trong hộp đơn giản hóa của sách (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tích phân diện tích trên 50…54 m rồi nhân $\gamma = 25$: $W_{12} \approx 651$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7352" data-tol="40">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mô men đối với tim trụ của đốt K1 (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W_1 c_1 = 866\cdot8{,}48 \approx 7\,352$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="55" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cánh vươn gồm nửa K0 (7 m), K1 = 3 m, 11 đốt 4 m và nửa hợp long 1 m. Chiều dài từ tim trụ đến giữa nhịp (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$7 + 3 + 44 + 1 = 55$ m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cầu đúc hẫng cân bằng: các đốt đúc đối xứng từ đỉnh trụ, hợp long ở giữa nhịp.</li><li>Chiều cao hộp lớn ở trụ ($\approx L/18$), nhỏ giữa nhịp ($\approx L/37$), biến thiên parabol bậc 2.</li><li>Vật liệu cần cả hàm co ngót, từ biến và phát triển cường độ theo thời gian.</li><li>Mặt cắt thay đổi tạo bằng thẻ Tapered từ hai mặt cắt PSC; kiểm tra lại chiều cao sau khi gán.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

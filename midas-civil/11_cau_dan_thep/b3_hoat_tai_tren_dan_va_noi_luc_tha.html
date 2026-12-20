@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoạt tải trên dàn và nội lực thanh · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch11_dan.js"></script>
+<script defer src="../assets/widgets/ch11_dah.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Cầu dàn thép · Bài 3</div>
+<h1>Bài 3. Hoạt tải trên dàn và nội lực thanh</h1>
+<p class="lead">Xe chạy qua cầu dàn làm lực trong từng thanh thay đổi liên tục, nên phải tìm vị trí xe bất lợi nhất cho từng thanh. Công cụ gọn nhất là đường ảnh hưởng (ĐAH) của lực thanh: biết ĐAH, đặt xe vào đỉnh, đặt tải làn vào phần cùng dấu, là ra lực lớn nhất.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Vẽ ĐAH lực thanh cánh dưới và thanh xiên của dàn từ công thức mặt cắt và từ lực đơn vị.</li><li>Xếp xe tải HL-93, xe hai trục và tải làn lên ĐAH để tìm lực lớn nhất và nhỏ nhất.</li><li>Tổ hợp HL93K, HL93M, tải người và tĩnh tải thành TH1, TH2 theo số liệu bài tập nguồn.</li><li>Biết cách tạo ĐAH và hoạt tải di động trong MIDAS cho cầu dàn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dàn nhịp 48 m có 29 thanh. Với mỗi thanh, xe đứng ở đâu thì thanh chịu lực lớn nhất, và lúc đó thanh kéo hay nén? Không ai muốn thử hàng nghìn vị trí xe bằng tay. ĐAH cho câu trả lời bằng một hình vẽ: đỉnh ĐAH là chỗ đặt trục nặng nhất.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. ĐAH lực thanh dàn</h3>
+<div class="box dinh-nghia">
+<div class="box-title">ĐAH lực dọc thanh dàn</div>
+<p><b>Đường ảnh hưởng</b> <span class="en">(influence line)</span> của lực dọc $N$ trong một thanh là đồ thị của $N$ khi một lực đơn vị $P = 1$ (hướng xuống) đi qua các nút dưới của dàn. Vì tải truyền vào dàn qua dầm dọc và dầm ngang nên ĐAH là <b>đường gấp khúc nối tung độ tại các nút</b>.</p>
+</div>
+<p>Với cánh dưới $D_k$ trong khoang chứa tâm mô men $x_c$ (nút trên mà xiên và cánh trên cùng đi qua), ĐAH bằng ĐAH mô men dầm giản đơn tại $x_c$ chia cho $h$:</p>
+$$y(x) = \begin{cases} \dfrac{x\,(L - x_c)}{L\,h} & x \le x_c \\[2mm] \dfrac{x_c\,(L - x)}{L\,h} & x \ge x_c \end{cases}\qquad y_{max} = \frac{x_c\,(L - x_c)}{L\,h}.$$
+<p>Thanh cánh dưới giản đơn có ĐAH một dấu (dương, kéo), cánh trên ngược lại (âm, nén). Thanh xiên và thanh đứng có ĐAH <b>hai dấu</b> vì lực cắt của khoang đổi dấu khi lực đơn vị đi qua khoang đó; chúng có cả lực kéo lớn nhất lẫn lực nén lớn nhất.</p>
+
+<h3>2.2. Hoạt tải HL-93 và tổ hợp</h3>
+<table>
+<tr><th>Tải</th><th>Giá trị</th><th>Hệ số nhân</th></tr>
+<tr><td>Xe tải thiết kế HL93K (xe + làn)</td><td>35 + 145 + 145 kN, cách nhau 4,3 m và 4,3…9 m</td><td>g · (1 + IM) cho xe, g cho tải làn</td></tr>
+<tr><td>Xe hai trục HL93M (xe + làn)</td><td>110 + 110 kN, cách nhau 1,2 m</td><td>g · (1 + IM) cho xe, g cho tải làn</td></tr>
+<tr><td>Tải làn</td><td>9,3 kN/m rải đều</td><td>g (không nhân xung kích)</td></tr>
+<tr><td>Người đi bộ</td><td>3 kN/m² × bề rộng lề</td><td>g người (không xung kích)</td></tr>
+</table>
+<p>Số liệu của bài tập nguồn: $g = 1{,}292$, $1 + IM = 1{,}25$ cho xe, tải người $q_n = 4{,}5$ kN/m (3 kN/m² × lề 1,5 m) với hệ số phân bố $g_n = 1{,}5$ (số liệu do sách đặt). Các tổ hợp:</p>
+$$TH1 = 1{,}25\,DC + 1{,}5\,DW + 1{,}75\,HL93K + 1{,}75\,Người,\quad TH2 = \text{như TH1 nhưng thay HL93K bằng HL93M}.$$
+<p>Mỗi thanh có <b>hai</b> giá trị cực trị (lớn nhất và nhỏ nhất): $S_{max} = g\,[(1+IM)\,P_{xe,max} + q_{\text{làn}} A^+]$ và $S_{min} = g\,[(1+IM)\,P_{xe,min} + q_{\text{làn}} A^-]$, với $A^{\pm}$ là diện tích phần dương, phần âm của ĐAH.</p>
+
+<h3>2.3. Làm trên MIDAS/Civil</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Trình tự trên MIDAS</div>
+<ol><li>Đường ảnh hưởng bằng tải đơn vị: chạy tệp ch11_dan_gian_don.mct của Bài 1; tệp có sẵn chín trường hợp <b>U1…U9</b> (lực 1 kN lần lượt tại 9 nút dưới). Với từng thanh, đọc lực dọc ở từng trường hợp U (<code class="menu">Results ▸ Forces ▸ Truss Forces</code> hoặc <code class="menu">Results ▸ Result Tables ▸ Truss ▸ Force</code>): chín giá trị đó là tung độ ĐAH.</li><li>Hoạt tải di động: khai báo làn, xe, lớp xe và trường hợp tải di động như Chương 7 (<code class="menu">Load ▸ Moving Load Code</code>, <code class="menu">Load ▸ Moving Load Analysis Data ▸ Traffic Line Lanes</code>…). Làn gán lên các phần tử dầm mà xe chạy trên đó (dầm dọc ở mô hình không gian).</li><li>Hệ số của sub-case: xe nhân g·(1 + IM), làn nhân g, người nhân g người, giống Chương 7.</li><li>Sau khi phân tích, đọc bao nội lực thanh dàn: max/min của trường hợp tải di động ở bảng Truss Force. Xem vị trí xe khi đạt cực trị bằng <b>Moving Tracer</b> trong menu Results; tên lệnh đổi theo phiên bản, nếu không thấy đúng chữ thì tìm hai từ khóa Influence và Moving Tracer.</li></ol>
+</div>
+
+<h2>3. Khám phá: ĐAH và vị trí xếp xe bất lợi</h2>
+<div data-widget="ch11_dah"  data-title="ĐAH lực thanh dàn và xe bất lợi" data-try="Hãy thử: (1) chọn cánh dưới D4, xem ĐAH một dấu, đỉnh ở nút x = 18 m; chuyển sang &quot;nhỏ nhất&quot; và thấy giá trị 0; (2) chọn xiên X2 (ĐAH hai dấu), tìm lực lớn nhất rồi nhỏ nhất và xem xe đặt ở đâu; (3) đổi xe sang hai trục rồi tăng cự ly trục sau; (4) đổi sang dàn Pratt và so ĐAH của cùng thanh xiên."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. ĐAH cánh dưới D4 từ công thức</div>
+<p>Dàn Warren L = 48 m, h = 8 m, d = 6 m. Tính tung độ ĐAH của cánh dưới D4 (x = 18…24 m) tại các nút dưới.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Xiên khoang 4 là X4 nối nút trên $x = 18$ m với nút dưới $x = 24$ m; xiên và cánh trên T3 gặp nhau tại nút trên $x_c = 18$ m. $y_{max} = 18\cdot30/(48\cdot8) = 1{,}406$ tại $x = 18$ m. Các tung độ tại nút $x = 0, 6, 12, \dots, 48$ là</p>
+<p>$0{,}000$, $0{,}469$, $0{,}937$, $1{,}406$, $1{,}125$, $0{,}844$, $0{,}562$, $0{,}281$, $0{,}000$.</p>
+<p>Kiểm tra bằng lực đơn vị đặt lần lượt vào từng nút (chín bài toán, tương ứng chín trường hợp U1…U9 trong MCT): kết quả MK.fem trùng công thức ở cả chín nút.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lực lớn nhất của D4 do HL93K</div>
+<p>Tính lực kéo lớn nhất trong D4 do HL93K (xe tải v = 4,3 m cộng tải làn), với g = 1,292 và 1 + IM = 1,25.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Diện tích phần dương của ĐAH: tam giác đáy 48 m, cao $1{,}406$: $A^+ = \tfrac12\cdot48\cdot1{,}406 = 33{,}75$ m. Tải làn: $9{,}3\cdot33{,}75 = 313{,}9$ kN.</p>
+<p>Xe tải: đặt trục 145 kN thứ nhất ở đỉnh ĐAH ($x = 18$ m), trục 35 kN ở $x = 13{,}7$ m (tung độ $1{,}070$), trục 145 kN thứ hai ở $x = 22{,}3$ m (tung độ $1{,}205$): $35\cdot1{,}070 + 145\cdot1{,}406 + 145\cdot1{,}205 = 416{,}0$ kN (quét cả hai chiều xe trong MK.fem).</p>
+<p>$HL93K_{max} = 1{,}292\,(1{,}25\cdot416{,}0 + 313{,}9) = 1077{,}4$ kN. Xe hai trục chỉ cho $303{,}2$ kN (nhỏ hơn xe tải) nên HL93M bé hơn: $895{,}2$ kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tổ hợp TH1 cho cánh dưới D4</div>
+<p>Tải DC = 20,55 kN/m, DW = 45,65 kN/m (một mặt dàn), tải người 4,5 kN/m với g người 1,5. Tính lực DC, DW, người và TH1 lớn nhất của D4.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>ĐAH có $A^+ = 33{,}75$ m, nên $N_{DC} = 20{,}55\cdot33{,}75 = 693{,}6$ kN, $N_{DW} = 45{,}65\cdot33{,}75 = 1540{,}7$ kN, người: $4{,}5\cdot1{,}5\cdot33{,}75 = 227{,}8$ kN.</p>
+<p>$TH1 = 1{,}25\cdot693{,}6 + 1{,}5\cdot1540{,}7 + 1{,}75\cdot1077{,}4 + 1{,}75\cdot227{,}8 = 5462$ kN (kéo). TH2 (HL93M): $5143$ kN. Tĩnh tải chiếm $58\%$ của TH1.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thanh xiên có ĐAH hai dấu</div>
+<p>Xét xiên X2 (nối nút trên x = 6 m với nút dưới x = 12 m). Tính bao lực do tĩnh tải và HL93K; xem nó có đổi dấu không.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>ĐAH của X2 có phần dương diện tích $A^+ = 19{,}29$ m và phần âm $A^- = -0{,}54$ m (từ các tung độ tại nút: $0{,}000$, $-0{,}156$, $0{,}937$, $0{,}781$, $0{,}625$, $0{,}469$, $0{,}312$, $0{,}156$, $0{,}000$).</p>
+<p>$N_{DC} = 385{,}3$, $N_{DW} = 855{,}9$ kN (kéo). HL93K: lớn nhất $684{,}9$ kN, nhỏ nhất $-53{,}4$ kN (nén). TH1: lớn nhất $3192$ kN, nhỏ nhất $1666$ kN. Vì tĩnh tải kéo lớn nên X2 vẫn kéo ở mọi tổ hợp; thanh X4 thì khác: TH1 từ $1141$ đến $-168$ kN, đổi dấu, phải kiểm tra cả kéo lẫn nén và mối nối.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Phản lực gối A lớn nhất</div>
+<p>Tính phản lực lớn nhất tại gối A của dàn 48 m do HL93K và tổ hợp TH1 (người: 4,5 kN/m, g = 1,5).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>ĐAH phản lực A: $y = 1 - x/L$, diện tích $A^+ = 24$ m. Xe tải: trục 145 kN ngoài cùng sát gối, các trục khác ở các tung độ $1 - x/L$: $305{,}4$ kN. Tải làn: $9{,}3\cdot24 = 223{,}2$ kN. $HL93K_{R} = 1{,}292\,(1{,}25\cdot305{,}4 + 223{,}2) = 781{,}6$ kN.</p>
+<p>Người: $4{,}5\cdot1{,}5\cdot24 = 162{,}0$ kN. $DC = 20{,}55\cdot24 = 493{,}2$, $DW = 45{,}65\cdot24 = 1095{,}6$ kN. $TH1_R = 1{,}25\cdot493{,}2 + 1{,}5\cdot1095{,}6 + 1{,}75\cdot781{,}6 + 1{,}75\cdot162{,}0 = 3911$ kN, dùng để chọn gối cầu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>ĐAH tuyến tính từng khoang chỉ đúng khi tải truyền qua dầm dọc, dầm ngang vào nút dàn. Nếu đặt tải thẳng lên một thanh cánh thì thanh đó còn chịu uốn cục bộ, mô hình Truss không thấy.</li><li>Không nhân xung kích cho tải làn và tải người.</li><li>Xét đủ hai chiều xe và cự ly trục sau từ 4,3 đến 9 m; với thanh có ĐAH hai dấu xét cả lực kéo lớn nhất và lực nén lớn nhất.</li><li>Giá trị nhỏ nhất của cánh dưới giản đơn bằng 0 (hoạt tải không làm nén cánh dưới), nên $S_{min}$ chỉ là tĩnh tải cộng người.</li><li>Số $g$, $g_n$ là số liệu của bài tập nguồn; đồ án thật phải tính theo tiêu chuẩn.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>ĐAH lực dọc của thanh cánh dưới trong dàn giản đơn chịu tải thẳng đứng có dạng:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Hai dấu, tam giác đối xứng</label>
+<label><input type="radio" name="q1" value="b"> Đường thẳng song song trục</label>
+<label><input type="radio" name="q1" value="c"> Parabol</label>
+<label><input type="radio" name="q1" value="d"> Đường gấp khúc một dấu (dương)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ĐAH cánh dưới = ĐAH mô men chia cho h, luôn dương.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số xung kích (1 + IM) được nhân vào:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Cả xe, tải làn và người</label>
+<label><input type="radio" name="q2" value="b"> Chỉ tải làn</label>
+<label><input type="radio" name="q2" value="c"> Xe tải hoặc xe hai trục, không nhân vào tải làn và người</label>
+<label><input type="radio" name="q2" value="d"> Chỉ tĩnh tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải làn và tải người không có xung kích.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.875" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dàn L = 40 m, h = 5 m. Cánh dưới có tâm mô men ở x_c = 15 m. Tung độ lớn nhất của ĐAH?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$y_{max} = 15\cdot25/(40\cdot5) = 1{,}875$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="37.5" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với ĐAH trên (tam giác đáy 40 m, cao 1,875), diện tích A⁺ (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A^+ = \tfrac12\cdot40\cdot1{,}875 = 37{,}5$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="348.75" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tải làn 9,3 kN/m rải trên toàn A⁺ = 37,5 m. Lực do tải làn (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$9{,}3\cdot37{,}5 = 348{,}75$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="632.5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>g = 1,1; xe cho 300 kN; tải làn cho 200 kN; 1 + IM = 1,25. HL93K = g·[(1+IM)·xe + làn] (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}1\,(375 + 200) = 632{,}5$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Thanh xiên có ĐAH hai dấu thì cần tính:</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Chỉ lực lớn nhất</label>
+<label><input type="radio" name="q7" value="b"> Cả lực lớn nhất (kéo) lẫn nhỏ nhất (nén), đặt tải làn trên từng đoạn cùng dấu</label>
+<label><input type="radio" name="q7" value="c"> Chỉ lực do tĩnh tải</label>
+<label><input type="radio" name="q7" value="d"> Không cần tính hoạt tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xiên đổi dấu khi lực đi qua khoang: bao gồm hai cực trị.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1387.5" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>DC = 100 kN, DW = 200 kN, HL93K = 500 kN, người = 50 kN. TH1 = 1,25DC + 1,5DW + 1,75HL93K + 1,75·Người (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$125 + 300 + 875 + 87{,}5 = 1387{,}5$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>ĐAH lực thanh dàn là đường gấp khúc nối các tung độ tại nút; cánh dưới có tung độ lớn nhất x_c(L − x_c)/(L·h).</li><li>Lực lớn nhất = trục nặng ở đỉnh ĐAH + tải làn trên phần dương; lực nhỏ nhất dùng phần âm.</li><li>Xung kích chỉ nhân với xe; HL93K và HL93M, người và tĩnh tải ghép thành TH1, TH2.</li><li>MIDAS: dùng các trường hợp lực đơn vị để lấy ĐAH, hoặc moving load với bao max/min.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

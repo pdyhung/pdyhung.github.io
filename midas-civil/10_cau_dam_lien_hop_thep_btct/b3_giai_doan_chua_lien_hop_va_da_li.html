@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giai đoạn chưa liên hợp và đã liên hợp · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch10_mat_cat.js"></script>
+<script defer src="../assets/widgets/ch10_giai_doan.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Cầu dầm liên hợp thép – BTCT · Bài 3</div>
+<h1>Bài 3. Giai đoạn chưa liên hợp và đã liên hợp <span class="en">(Non-composite and composite stages)</span></h1>
+<p class="lead">Bản bê tông vừa đổ còn ướt, chưa cứng, nên chưa thể cùng chịu lực với dầm thép: lúc đó dầm thép chịu một mình. Chỉ khi bê tông đủ cường độ mới có mặt cắt liên hợp. Ứng suất vì thế phải cộng dồn theo từng giai đoạn, không thể gộp mọi tải lên mặt cắt liên hợp.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt ba trạng thái làm việc: dầm thép, liên hợp dài hạn (3n), liên hợp ngắn hạn (n).</li><li>Cộng dồn ứng suất theo giai đoạn: mỗi tải tính với đúng mặt cắt chịu nó.</li><li>Hiểu vì sao tính mọi tải trên mặt cắt liên hợp sẽ sai theo hướng không an toàn.</li><li>Nắm trình tự khai báo giai đoạn thi công và Composite Section for C.S. trong MIDAS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai kỹ sư cùng tính ứng suất thớ dưới dầm thép giữa nhịp của cầu 32,4 m. Người thứ nhất cộng mọi mô men (DC + DW + hoạt tải) rồi chia cho mô đun chống uốn của mặt cắt liên hợp, được <b>170,6 MPa</b>. Người thứ hai cộng ứng suất từng giai đoạn, được <b>197,9 MPa</b>. Ai đúng, và chênh lệch 14% có đáng lo không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Ba giai đoạn làm việc</h3>
+<table>
+<tr><th>Giai đoạn</th><th>Tải tác dụng</th><th>Mặt cắt chịu lực</th><th>Lý do</th></tr>
+<tr><td>1. Thi công bản</td><td>DC: trọng lượng dầm thép, bản ướt, ván khuôn (17,88 kN/m)</td><td>Dầm thép trần, $I_s$</td><td>Bê tông chưa cứng, chưa liên hợp</td></tr>
+<tr><td>2. Tĩnh tải II</td><td>DW: lớp phủ, lan can, gờ chắn (5,83 kN/m)</td><td>Liên hợp dài hạn, $3n$</td><td>Tải tồn tại lâu, bê tông từ biến</td></tr>
+<tr><td>3. Khai thác</td><td>Hoạt tải HL93, người đi bộ</td><td>Liên hợp ngắn hạn, $n$</td><td>Tải tác dụng nhanh, ít từ biến</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Nguyên lý cộng dồn ứng suất</div>
+<p>Ứng suất tại một thớ là tổng ứng suất của các giai đoạn, mỗi giai đoạn dùng đặc trưng mặt cắt đang làm việc ở giai đoạn đó:</p>
+$$\sigma = \frac{M_{1}}{W_{s}} + \frac{M_{2}}{W_{3n}} + \frac{M_{3}}{W_{n}}.$$
+<p>Với thớ trong bản bê tông, ứng suất quy đổi từ mặt cắt thép phải chia thêm cho $n$ (hoặc $3n$) mới ra ứng suất bê tông thật.</p>
+</div>
+<p>Mặt cắt giai đoạn sau chỉ gánh phần tải <b>thêm vào</b>, phần ứng suất đã có từ giai đoạn trước vẫn giữ nguyên. Đó cũng là điều MIDAS làm khi bạn đặt giai đoạn thi công (CS): mỗi giai đoạn tính phần tăng thêm trên mặt cắt đang hoạt động rồi cộng vào kết quả trước.</p>
+<h3>2.2. Giai đoạn thi công trong MIDAS</h3>
+<p>Tài liệu MIDAS mô tả bước chính như sau: phát sinh dầm chủ bằng thép, nhập trọng lượng bản thân của dầm và trọng lượng bản bê tông thành tải trọng giai đoạn (Construction Stage Load), rồi dùng tính năng <b>Composite Section for Construction Stage</b> để cho mặt cắt chuyển từ thép trần sang liên hợp khi bản đạt cường độ.</p>
+<table>
+<tr><th>Giai đoạn (số liệu do sách đặt)</th><th>Hoạt động</th><th>Tải</th><th>Thời gian</th></tr>
+<tr><td>CS1</td><td>Dầm thép; bản chỉ là tải (chưa liên hợp)</td><td>Self Weight + trọng lượng bản ướt (nhóm DC)</td><td>28 ngày</td></tr>
+<tr><td>CS2</td><td>Bản đã liên hợp (Composite Section for C.S.)</td><td>Tĩnh tải II (nhóm DW)</td><td>10 000 ngày (dài hạn)</td></tr>
+<tr><td>Hoạt tải</td><td>Mặt cắt liên hợp cuối cùng</td><td>Moving Load (Chương 7)</td><td>Sau giai đoạn cuối</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS: giai đoạn thi công liên hợp</div>
+<ol><li>Tạo nhóm: <code class="menu">Model ▸ Group ▸ Structure Group</code> (SGroup chứa toàn bộ dầm), <code class="menu">Model ▸ Group ▸ Boundary Group</code> (BGroup), <code class="menu">Model ▸ Group ▸ Load Group</code> (DC, DW).</li><li>Khai báo trường hợp tải <code class="menu">Load ▸ Static Load Cases</code> với <b>Type = Construction Stage Load (CS)</b> cho các tải sẽ gán vào giai đoạn.</li><li>Nhập tải: Self Weight cho dầm thép, <code class="menu">Load ▸ Element Beam Loads</code> cho trọng lượng bản (nhóm DC) và tĩnh tải II (nhóm DW).</li><li>Khai báo giai đoạn: <code class="menu">Load ▸ Construction Stage ▸ Define C.Stage</code> (Duration, Element, Boundary, Load activation). CS1 kích hoạt dầm và nhóm DC; CS2 kích hoạt nhóm DW.</li><li>Đặt mặt cắt liên hợp theo giai đoạn: chức năng <b>Composite Section for C.S.</b> trong cùng nhóm lệnh Construction Stage (nhập từng phần: Part 1 dầm thép, Part 2 bản BT, tuổi vật liệu và thời điểm bản bắt đầu liên hợp).</li><li>Chạy <code class="menu">Analysis ▸ Perform Analysis</code>. Chuyển Stage trên thanh công cụ để xem kết quả từng giai đoạn.</li></ol>
+</div>
+<p>Tên menu thay đổi nhẹ giữa các phiên bản. Nếu không thấy đúng đường dẫn trên, tìm lệnh theo tên (<i>Define C.Stage</i>, <i>Composite Section for C.S.</i>) ở nhóm Construction Stage.</p>
+<h3>2.3. $3n$ và từ biến trong MIDAS</h3>
+<p>Quy ước $3n$ là cách tính tay đơn giản của tiêu chuẩn. Khi bạn khai báo vật liệu phụ thuộc thời gian (từ biến, co ngót theo CEB-FIP: <code class="menu">Model ▸ Properties ▸ Time Dependent Material (Creep &amp; Shrinkage)</code>) và để MIDAS tính ở các giai đoạn dài hạn, từ biến đã được tính tường minh. Đừng áp thêm hệ số $3n$ lên đó, kẻo tính hai lần.</p>
+
+<h2>3. Khám phá: ứng suất cộng dồn</h2>
+<div data-widget="ch10_giai_doan"  data-title="Ứng suất theo giai đoạn: thép, 3n, n" data-try="đặt hệ số bội của n về 1: ứng suất đáy dầm của GĐ2 thay đổi thế nào? Rồi đổi DC từ 17,88 sang 25 kN/m và xem phần nào của ứng suất tổng tăng nhiều nhất."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mô men từng giai đoạn tại giữa nhịp</div>
+<p>Tính M1 (DC), M2 (DW), M3 (hoạt tải HL93K đã nhân g và IM) tại giữa nhịp, nhịp L = 32,4 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_1 = 17{,}88\cdot32{,}4^2/8 = 2346{,}2$ kN·m. $M_2 = 5{,}83\cdot32{,}4^2/8 = 765{,}0$ kN·m.</p>
+<p>Hoạt tải: xe tải 35/145/145 kN (các trục cách nhau 4,3 m) xếp bất lợi nhất cho mô men giữa nhịp, tính bằng đường ảnh hưởng, cho $M_{xe} = 2245{,}5$ kN·m. Tải làn 9,3 kN/m cho $M_{\text{làn}} = 9{,}3\cdot32{,}4^2/8 = 1220{,}3$ kN·m.</p>
+<p>$M_3 = g\,[(1+IM) M_{xe} + M_{\text{làn}}] = 0{,}656\,[1{,}25\cdot2245{,}5 + 1220{,}3] = 2641{,}9$ kN·m. IM không nhân với tải làn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ứng suất thớ dưới dầm thép</div>
+<p>Dùng $W_s = 0{,}02471$, $W_{3n} = 0{,}03115$, $W_n = 0{,}03372$ m³. Tính ứng suất thớ dưới từng giai đoạn và tổng, so với $f_y = 345$ MPa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>GĐ1: $\sigma_1 = M_1/W_s = 2346{,}2/0{,}02471 = 94968$ kN/m² $= 95{,}0$ MPa.</p>
+<p>GĐ2: $\sigma_2 = M_2/W_{3n} = 24{,}6$ MPa. GĐ3: $\sigma_3 = M_3/W_n = 78{,}4$ MPa.</p>
+<p>Tổng: $\sigma = 197{,}9$ MPa (kéo), bằng 57% của $f_y$. Thớ trên cánh thép chịu nén $166{,}5$ MPa; mặt trên bản bê tông chỉ nén $5{,}5$ MPa, rất nhỏ so với $f'_c = 30$ MPa.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tính gộp trên mặt cắt liên hợp bị sai bao nhiêu</div>
+<p>Tính ứng suất thớ dưới nếu coi cả M1 + M2 + M3 tác dụng lên mặt cắt liên hợp n. So với kết quả cộng dồn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma = (M_1 + M_2 + M_3)/W_n = 5753/0{,}03372 = 170{,}6$ MPa.</p>
+<p>Kết quả đúng là 197{,}9 MPa, nên cách gộp thấp hơn 14%: <b>không an toàn</b>. Lý do: DC tác dụng lên dầm thép trần, mặt cắt còn mềm, sinh ứng suất lớn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Tĩnh tải II tính với n hay 3n</div>
+<p>Tính ứng suất thớ dưới do DW với n và với 3n. Rút ra nhận xét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với $3n$: $\sigma_2 = 24{,}6$ MPa. Với $n$: $\sigma_2 = M_2/W_n = 22{,}7$ MPa.</p>
+<p>Dùng $3n$ cho ứng suất thớ dưới thép lớn hơn 8%; ngược lại ứng suất bê tông do DW với $3n$ lại nhỏ hơn. Mặt cắt mềm hơn dồn ứng suất vào thép, nên $3n$ là thận trọng cho thép.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không chia tổng mô men cho một mô đun chống uốn duy nhất khi tải xuất hiện ở nhiều giai đoạn.</li><li>Nếu cầu có chống đỡ tạm (đà giáo) khi đổ bản, DC của bản có thể do chống đỡ gánh, và mặt cắt liên hợp chịu cả phần tải đó. Cách thi công quyết định giai đoạn.</li><li>Phải nhập tải của giai đoạn vào đúng nhóm tải (Load Group) và kích hoạt đúng lúc; quên kích hoạt thì tải không tác dụng.</li><li>Hoạt tải tính trên mặt cắt liên hợp cuối. Kết quả ứng suất gộp xem ở bảng <i>Beam Stress</i> của mặt cắt liên hợp (Bài 5).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi bê tông bản còn ướt, ai chịu trọng lượng của nó?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Dầm thép đứng một mình</label>
+<label><input type="radio" name="q1" value="b"> Mặt cắt liên hợp n</label>
+<label><input type="radio" name="q1" value="c"> Mặt cắt liên hợp 3n</label>
+<label><input type="radio" name="q1" value="d"> Chốt neo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bê tông chưa có cường độ nên chưa liên hợp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hoạt tải HL93 trên cầu liên hợp được tính trên mặt cắt nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Dầm thép trần</label>
+<label><input type="radio" name="q2" value="b"> Liên hợp 3n</label>
+<label><input type="radio" name="q2" value="c"> Chỉ bản bê tông</label>
+<label><input type="radio" name="q2" value="d"> Liên hợp ngắn hạn (n)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải ngắn hạn, bê tông chưa kịp từ biến: dùng n.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="95" data-tol="0.5">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Ứng suất thớ dưới dầm thép (MPa) do DC trên dầm thép trần, $M_1 = 2346{,}2$ kN·m, $W_s = 0{,}02471$ m³?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sigma_1 = M_1/W_s = 95{,}0$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="765" data-tol="0.2">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men giữa nhịp (kN·m) do DW = 5,83 kN/m trên nhịp 32,4 m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M_2 = qL^2/8 = 765{,}0$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24.6" data-tol="0.3">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ứng suất thớ dưới (MPa) do DW trên mặt cắt $3n$ ($W_{3n} = 0{,}03115$ m³)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sigma_2 = M_2/W_{3n} = 24{,}6$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="197.9" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Ứng suất thớ dưới tổng cộng ba giai đoạn (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$95{,}0 + 24{,}6 + 78{,}4 = 197{,}9$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.574" data-tol="0.005">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tỉ số ứng suất thớ dưới tổng cộng trên f_y = 345 MPa (số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$197{,}9/345 = 0{,}574$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tính mọi tải trên mặt cắt liên hợp n làm ứng suất thớ dưới dầm thép:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Cao hơn thực tế (an toàn)</label>
+<label><input type="radio" name="q8" value="b"> Đúng bằng thực tế</label>
+<label><input type="radio" name="q8" value="c"> Thấp hơn thực tế (không an toàn)</label>
+<label><input type="radio" name="q8" value="d"> Thấp hơn nhưng chỉ khi nhịp dài</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>DC thật ra tác dụng lên mặt cắt thép trần mềm hơn nhiều.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ba trạng thái: dầm thép (DC), liên hợp 3n (DW), liên hợp n (hoạt tải).</li><li>Ứng suất = tổng M_i/W_i của từng giai đoạn; thớ bê tông chia thêm cho n hoặc 3n.</li><li>Gộp mọi tải lên mặt cắt liên hợp cho kết quả thấp hơn thực tế: không an toàn.</li><li>MIDAS: tải loại Construction Stage Load, nhóm kết cấu/biên/tải, Define C.Stage và Composite Section for C.S.; từ biến tường minh thì không nhân 3n nữa.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

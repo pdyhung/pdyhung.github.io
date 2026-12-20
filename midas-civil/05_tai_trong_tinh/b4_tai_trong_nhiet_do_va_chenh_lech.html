@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải trọng nhiệt độ và chênh lệch nhiệt · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch05_nhiet.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Tải trọng tĩnh · Bài 4</div>
+<h1>Bài 4. Tải trọng nhiệt độ và chênh lệch nhiệt <span class="en">(Temperature and temperature gradient loads)</span></h1>
+<p class="lead">Mặt cầu phơi nắng nóng hơn đáy dầm, mùa hè dài ra, mùa đông ngắn lại. Nhiệt độ không phải lực, nhưng khi kết cấu bị cản biến dạng thì nó sinh ra nội lực rất thật. Bài này tách hai tác động: nhiệt độ đều và chênh lệch nhiệt theo chiều cao.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt nhiệt độ đều (System Temperature) và chênh lệch nhiệt (Temperature Gradient, Beam Section Temperature).</li><li>Tính giãn dài tự do, lực dọc khi bị cản và độ cong do chênh lệch nhiệt.</li><li>Biết vì sao dầm giản đơn không sinh nội lực khi chênh lệch nhiệt còn dầm liên tục thì có.</li><li>Khai báo nhiệt độ ban đầu và nhiệt độ cuối trong MIDAS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm bê tông 33 m lắp ghép vào một ngày 25 °C. Giữa trưa mùa hè mặt cầu lên 45 °C, đêm đông xuống 10 °C. Khe co giãn phải hở thế nào? Và nếu chỗ đầu dầm bị kẹt, lực sinh ra là bao nhiêu? Những con số này bạn sẽ tính tay trước, rồi để MIDAS kiểm tra.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Các loại tải nhiệt trong MIDAS</h3>
+<table>
+<tr><th>Lệnh (Load > Temperature Loads)</th><th>Mô tả</th><th>Dùng khi</th></tr>
+<tr><td>System Temperature</td><td>Nhiệt độ cuối cùng của toàn kết cấu</td><td>Co giãn do nhiệt độ đều theo mùa</td></tr>
+<tr><td>Nodal Temperature</td><td>Nhiệt độ cuối gán riêng cho từng nút</td><td>Phần kết cấu nóng, lạnh khác nhau</td></tr>
+<tr><td>Element Temperature</td><td>Nhiệt độ cuối gán cho từng phần tử</td><td>Cáp, thanh dàn có nhiệt độ riêng</td></tr>
+<tr><td>Temperature Gradient</td><td>Chênh lệch nhiệt giữa hai phía mặt cắt dầm hoặc phần tử tấm, theo một hoặc hai phương</td><td>Bản mặt cầu nóng hơn đáy dầm</td></tr>
+<tr><td>Beam Section Temperature</td><td>Nhiệt độ từng phần mặt cắt (thớ trên, thớ dưới, chiều dày vùng ảnh hưởng)</td><td>Phân bố phi tuyến theo chiều cao, dạng tiêu chuẩn</td></tr>
+</table>
+<p>Với <b>System Temperature</b> và các loại nhiệt độ nút, phần tử, bạn nhập nhiệt độ cuối cùng; MIDAS lấy hiệu của nó với <b>nhiệt độ ban đầu</b> đặt ở <code class="menu">Model ▸ Structure Type</code> (ô Initial Temperature). Nhiệt độ ban đầu là nhiệt độ lúc kết cấu hoàn thành, không có ứng suất.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Hai tác động nhiệt</div>
+<p><b>Nhiệt độ đều</b> <span class="en">(uniform temperature)</span> $\Delta T_u$: cả mặt cắt nóng lên hoặc lạnh đi như nhau, làm thanh dài ra hoặc ngắn lại. <b>Chênh lệch nhiệt</b> <span class="en">(temperature gradient)</span> $\Delta T_g = T_{\text{trên}} - T_{\text{dưới}}$: một phía nóng hơn, làm thanh cong đi.</p>
+</div>
+<h3>2.2. Công thức cơ bản</h3>
+<p>Gọi $\alpha$ là hệ số giãn nở nhiệt ($\approx 1{,}0$ đến $1{,}2\cdot10^{-5}$ /°C với bê tông và thép), $E$, $A$, $I$ là mô đun và mặt cắt, $h$ là chiều cao mặt cắt.</p>
+<ul><li>Nhiệt độ đều, tự do: $\Delta L = \alpha\,\Delta T_u\,L$, không có nội lực.</li><li>Nhiệt độ đều, hai đầu bị cản hoàn toàn: lực dọc $N = -E A \alpha\,\Delta T_u$ (nén khi nóng lên).</li><li>Chênh lệch nhiệt: độ cong tự do $\kappa = \dfrac{\alpha\,\Delta T_g}{h}$ (thớ trên nóng hơn thì dầm cong lồi lên).</li><li>Cản hoàn toàn góc xoay hai đầu: $M = EI\kappa$ không đổi dọc thanh, căng thớ dưới khi thớ trên nóng hơn.</li></ul>
+<p>Nguyên tắc chung: <b>kết cấu tĩnh định không sinh nội lực do nhiệt độ</b>, chỉ đổi dạng; <b>kết cấu siêu tĩnh</b> sinh nội lực nếu biến dạng bị cản. Ví dụ dầm liên tục hai nhịp bằng nhau $L$ chịu chênh lệch nhiệt có mô men sau gối giữa $M = \tfrac32 EI\kappa$ (tính bằng phương pháp lực), đầu dầm bằng không.</p>
+<h3>2.3. Nhiệt thủy hóa</h3>
+<p>Khi đổ bê tông khối lớn (trụ, bệ, đốt K0), nhiệt thủy hóa của xi măng làm lõi nóng hơn bề mặt. Phân tích dùng các hàm nhiệt độ môi trường, hệ số đối lưu, nguồn nhiệt, ống làm nguội (Ambient Temperature Functions, Convection Coefficient Functions, Heat Source Functions, Pipe Cooling…) và giai đoạn thi công thủy nhiệt. Đây là nội dung chuyên sâu, sách chỉ nhắc để bạn biết có tồn tại.</p>
+
+<h2>3. Khám phá: nhiệt độ và độ cong</h2>
+<div data-widget="ch05_nhiet"  data-title="Nhiệt độ đều và chênh lệch nhiệt" data-try="chọn &quot;Liên tục hai nhịp&quot;, L = 33, ΔTg = 10, h = 1,5: đọc mô men sau gối giữa. Chuyển sang &quot;Giản đơn&quot;: M có còn không, và dầm vồng lên bao nhiêu? Đổi ΔTu rồi quan sát ΔL."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khe co giãn</div>
+<p>Dầm BT dài 33 m, α = 1,17·10⁻⁵ /°C, nhiệt độ lắp 25 °C, cao nhất 45 °C, thấp nhất 10 °C. Tính giãn dài và co ngắn, và khoảng dịch chuyển tổng cộng mà khe co giãn phải đáp ứng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nóng: $\Delta L = 1{,}17\cdot10^{-5}\cdot(+20)\cdot33 = 7{,}72$ mm. Lạnh: $1{,}17\cdot10^{-5}\cdot(-15)\cdot33 = -5{,}79$ mm. Tổng khoảng dịch chuyển $13{,}51$ mm (thực tế còn cộng co ngót, từ biến, dự phòng).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lực khi bị cản</div>
+<p>Nếu hai đầu dầm ở Ví dụ 1 bị cản hoàn toàn (E = 3·10⁷ kN/m², A = 1,2 m²), nóng thêm 20 °C thì lực dọc là bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N = E A \alpha \Delta T = 3\cdot10^7\cdot1{,}2\cdot1{,}17\cdot10^{-5}\cdot20 = 8424$ kN (nén). Lực này rất lớn nên người ta luôn cho đầu dầm tự do dịch chuyển bằng gối di động và khe co giãn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chênh lệch nhiệt trên dầm liên tục</div>
+<p>Dầm liên tục hai nhịp 33 m, mặt cắt 1 × 1,5 m, E = 3·10⁷ kN/m², α = 1,17·10⁻⁵. Bản mặt cầu nóng hơn đáy 10 °C. Tính độ cong, mô men sau gối giữa, phản lực gối giữa; so với dầm giản đơn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$I = 1\cdot1{,}5^3/12 = 0{,}28125$ m⁴. $\kappa = \dfrac{1{,}17\cdot10^{-5}\cdot10}{1{,}5} = 7{,}8\cdot10^{-5}$ /m. $EI\kappa = 658{,}13$ kN·m.</p>
+<p>Dầm liên tục hai nhịp: $M_{\text{gối}\ \text{giữa}} = 1{,}5\,EI\kappa = 987{,}19$ kN·m (căng thớ dưới). Phản lực: hai gối đầu $+29{,}91$ kN, gối giữa $-59{,}83$ kN (tổng bằng 0 vì không có ngoại lực). Bộ giải của sách cho đúng các số này.</p>
+<p>Dầm giản đơn cùng chênh lệch nhiệt: $M = 0$ nhưng đầu dầm xoay, giữa nhịp vồng lên $\kappa L^2/8 = 10{,}62$ mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm chứng cách nhập gradient</div>
+<p>Bạn không chắc ô Tz của Temperature Gradient nhập ΔT hay ΔT/h và dấu thế nào. Làm sao kiểm chứng?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dựng dầm giản đơn nhịp 33 m, h = 1,5 m, nhập gradient chênh 10 °C theo cách bạn nghĩ. Chạy phân tích: M phải bằng 0, độ vồng giữa nhịp phải là $10{,}62$ mm (thớ trên nóng hơn thì vồng lên). Nếu vồng ngược chiều thì đổi dấu; nếu lệch hệ số $h$ thì ô đang là gradient trên mét. Cách thử này nhanh và không cần đọc lại tài liệu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Khai báo trong MIDAS</div>
+<p>Khai báo nhiệt độ đều tăng lên 45 °C và chênh lệch nhiệt 10 °C trên cả cầu.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li>Tạo hai trường hợp tải <code>TU</code> và <code>TG</code> (Type = Temperature).</li><li><code class="menu">Model ▸ Structure Type</code>: ô Initial Temperature = 25 °C (nhiệt độ lúc xây dựng xong).</li><li><code class="menu">Load ▸ Temperature Loads ▸ System Temperature</code>: Load Case = TU, Final Temperature = 45, bấm <b>Add</b>.</li><li>Chọn mọi phần tử dầm. <code class="menu">Load ▸ Temperature Loads ▸ Temperature Gradient</code>: Load Case = TG, nhập chênh lệch giữa thớ trên và thớ dưới theo trục z cục bộ của phần tử (xem Ví dụ 4).</li><li>Với phân bố phi tuyến theo tiêu chuẩn, dùng <code class="menu">Load ▸ Temperature Loads ▸ Beam Section Temperature</code>: khai báo chiều dày vùng H và nhiệt độ T1, T2 từng vùng.</li></ol>
+</div>
+<p>Tệp MCT của sách không có lệnh tải nhiệt, nên bài này không kèm tệp tải về: thực hành bằng giao diện.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kết quả nhiệt độ đều phụ thuộc vào gối. Nếu mô hình để đầu dầm cố định cả hai phía, bạn nhận lực nén khổng lồ không có thật: kiểm tra điều kiện biên (Chương 4).</li><li>Nhiệt độ ban đầu quyết định "độ chênh". Quên đặt Initial Temperature thì MIDAS lấy 0 °C, làm ΔT sai nhiều.</li><li>Dấu chênh lệch nhiệt phụ thuộc trục z cục bộ của phần tử: dầm lật ngược (Beta = 180°) làm đổi dấu.</li><li>Hệ số tổ hợp của tải nhiệt và việc nhân với độ cứng giảm do nứt xem tiêu chuẩn đang dùng (Bài 6).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Nhiệt độ ban đầu của kết cấu được khai báo ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Model > Structure Type</label>
+<label><input type="radio" name="q1" value="b"> Load > Static Load Cases</label>
+<label><input type="radio" name="q1" value="c"> Analysis > Perform Analysis</label>
+<label><input type="radio" name="q1" value="d"> Results > Combinations</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ô Initial Temperature của Structure Type.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>System Temperature nhập giá trị nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Nhiệt độ cuối cùng của kết cấu</label>
+<label><input type="radio" name="q2" value="b"> Độ chênh so với 0 °C</label>
+<label><input type="radio" name="q2" value="c"> Hệ số giãn nở</label>
+<label><input type="radio" name="q2" value="d"> Chênh lệch giữa thớ trên và thớ dưới</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>MIDAS lấy hiệu với nhiệt độ ban đầu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm giản đơn chịu chênh lệch nhiệt giữa thớ trên và dưới. Điều gì xảy ra?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Dầm cong nhưng M bằng 0</label>
+<label><input type="radio" name="q3" value="b"> Sinh M lớn tại giữa nhịp</label>
+<label><input type="radio" name="q3" value="c"> Sinh lực dọc nén</label>
+<label><input type="radio" name="q3" value="d"> Không có biến dạng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kết cấu tĩnh định biến dạng tự do, không có nội lực.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12" data-tol="0.05">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm 40 m, α = 10⁻⁵, tăng 30 °C. Giãn dài tự do (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\Delta L = 10^{-5}\cdot30\cdot40 = 0{,}012$ m $= 12$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="960" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Thanh thép E = 2·10⁸ kN/m², A = 0,02 m², α = 1,2·10⁻⁵, tăng 20 °C, hai đầu bị cản hoàn toàn. Lực nén (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$N = EA\alpha\Delta T = 2\cdot10^8\cdot0{,}02\cdot1{,}2\cdot10^{-5}\cdot20 = 960$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>α = 10⁻⁵, chênh 15 °C, h = 1,5 m. Độ cong κ = αΔT/h (đơn vị 10⁻⁴ /m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\kappa = 10^{-5}\cdot15/1{,}5 = 10^{-4}$ /m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="843.75" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 1 × 1,5 m (I = 0,28125 m⁴), E = 3·10⁷ kN/m², κ = 10⁻⁴ /m, hai đầu ngàm xoay. M do chênh lệch nhiệt (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$M = EI\kappa = 3\cdot10^7\cdot0{,}28125\cdot10^{-4} = 843{,}75$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Muốn mô tả nhiệt độ phân bố phi tuyến theo chiều cao theo một tiêu chuẩn, dùng lệnh nào?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Beam Section Temperature</label>
+<label><input type="radio" name="q8" value="b"> System Temperature</label>
+<label><input type="radio" name="q8" value="c"> Nodal Loads</label>
+<label><input type="radio" name="q8" value="d"> Self Weight</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Beam Section Temperature khai báo từng vùng của mặt cắt dầm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>System Temperature nhập nhiệt độ cuối; Initial Temperature đặt ở Structure Type.</li><li>Nhiệt độ đều: $\Delta L = \alpha \Delta T L$; bị cản thì $N = EA\alpha\Delta T$.</li><li>Chênh lệch nhiệt: $\kappa = \alpha\Delta T_g/h$; chỉ sinh nội lực ở kết cấu siêu tĩnh hoặc bị cản xoay.</li><li>Dầm liên tục hai nhịp: M sau gối giữa $= 1{,}5EI\kappa$; dầm giản đơn không có M.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

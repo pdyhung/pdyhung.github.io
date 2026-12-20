@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khai báo cáp: Tendon Property, Tendon Profile · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch09_calc.js"></script>
+<script defer src="../assets/widgets/ch09_tendon.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Cầu dầm DƯL và giai đoạn thi công · Bài 1</div>
+<h1>Bài 1. Khai báo cáp: Tendon Property, Tendon Profile <span class="en">(Tendon property and tendon profile)</span></h1>
+<p class="lead">Dầm bê tông dự ứng lực làm việc nhờ những bó cáp nằm cong trong thân dầm. Muốn MIDAS biết bó cáp ấy làm bằng gì, to bao nhiêu và uốn theo đường nào, bạn phải khai báo hai thứ: thuộc tính cáp và hình dạng cáp.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Tendon Property (vật liệu, diện tích, hệ số ma sát) và Tendon Profile (hình học, phần tử chứa cáp).</li><li>Viết được phương trình cáp parabol, độ dốc, góc đổi hướng và tải tương đương của cáp.</li><li>Lập bảng tọa độ cáp để nhập vào Tendon Profile.</li><li>Kiểm tra lại tác dụng của cáp bằng tải cân bằng và chạy thử tệp MCT.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm giản đơn dài 30 m nặng 15 kN/m. Nếu luồn một bó cáp thẳng ngang trọng tâm rồi kéo, dầm chỉ bị nén đều và vẫn võng xuống dưới tải bản thân. Nếu cho bó cáp đi võng xuống giữa nhịp 0,75 m so với trọng tâm rồi kéo với lực 4380 kN, cáp "ôm" dầm và đẩy lên với lực phân bố khoảng 29,2 kN/m, lớn hơn cả trọng lượng bản thân. Hình dạng cáp quyết định tác dụng của lực kéo. Vì vậy MIDAS tách việc khai báo cáp ra thành hai bước rõ ràng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Cáp dự ứng lực trong MIDAS</div>
+<p>Một cáp (<b>bó cáp</b> <span class="en">(tendon)</span>) là một đối tượng riêng, không phải phần tử dầm. Nó gắn vào các phần tử dầm có sẵn qua hai bảng dữ liệu: <b>thuộc tính cáp</b> <span class="en">(tendon property)</span> (vật liệu, diện tích, ma sát, tụt neo) và <b>hình dạng cáp</b> <span class="en">(tendon profile)</span> (tọa độ dọc cáp, phần tử chứa cáp, nhóm cáp). Lực kéo được gán sau, ở bài sau.</p>
+</div>
+<p>Trình tự trong MIDAS (theo tài liệu hướng dẫn): khai báo thuộc tính cáp, nhập hình học cáp, rồi nhập tải trọng dự ứng lực.</p>
+<table>
+<tr><th>Bước</th><th>Lệnh</th><th>Dữ liệu chính</th></tr>
+<tr><td>1. Thuộc tính cáp</td><td><code class="menu">Load ▸ Prestress Loads ▸ Tendon Property</code></td><td>Loại cáp, vật liệu, diện tích, cường độ, ma sát, tụt neo</td></tr>
+<tr><td>2. Hình dạng cáp</td><td><code class="menu">Load ▸ Prestress Loads ▸ Tendon Profile</code></td><td>Nhóm cáp, phần tử chứa cáp, tọa độ x, y, z</td></tr>
+<tr><td>3. Lực căng</td><td><code class="menu">Load ▸ Prestress Loads ▸ Tendon Prestress Loads</code></td><td>Ứng suất kích, kéo đầu nào (Bài 2)</td></tr>
+</table>
+<h3>Tendon Property</h3>
+<table>
+<tr><th>Ô trong hộp thoại</th><th>Ý nghĩa</th></tr>
+<tr><td>Tendon Name</td><td>Tên thuộc tính, ví dụ T30</td></tr>
+<tr><td>Tendon Type</td><td>Căng trước (Internal Pre-Tension), căng sau (Internal Post-Tension) hoặc cáp ngoài (External)</td></tr>
+<tr><td>Material</td><td>Vật liệu thép DƯL đã khai báo ở Properties (mô đun E của thép)</td></tr>
+<tr><td>Total Tendon Area</td><td>Diện tích cả bó = số tao × diện tích một tao (có nút nhập theo đường kính tao và số tao)</td></tr>
+<tr><td>Duct Diameter</td><td>Đường kính ống gen</td></tr>
+<tr><td>Relaxation Coefficient</td><td>Hệ số tính mất mát do chùng ứng suất</td></tr>
+<tr><td>Ultimate / Yield Strength</td><td>Cường độ giới hạn và cường độ chảy của cáp</td></tr>
+<tr><td>Curvature / Wobble Friction Factor</td><td>Hệ số ma sát cong μ và ma sát lắc k (Bài 2)</td></tr>
+<tr><td>Anchorage Slip</td><td>Độ tụt neo ở đầu đầu kích (Begin) và đầu cuối (End)</td></tr>
+<tr><td>Bond Type</td><td>Cáp có dính bám (bơm vữa) hay không dính bám</td></tr>
+</table>
+<p class="muted"><b>Hộp thoại Tendon Property: cáp 24 tao 15,2 mm của dầm 30 m (hệ đơn vị kN, m)</b></p>
+<table>
+<tr><th>Ô nhập</th><th>Giá trị</th></tr>
+<tr><td>Tendon Name</td><td>T30</td></tr>
+<tr><td>Tendon Type</td><td>Internal (Post-Tension)</td></tr>
+<tr><td>Total Tendon Area</td><td>0,00336 m² (24 tao × 140 mm²)</td></tr>
+<tr><td>Ultimate Strength</td><td>1,86e6 kN/m² (1860 MPa)</td></tr>
+<tr><td>Yield Strength</td><td>1,674e6 kN/m² (0,9 fpu)</td></tr>
+<tr><td>Curvature Friction Factor</td><td>0,20</td></tr>
+<tr><td>Wobble Friction Factor</td><td>0,0007 1/m</td></tr>
+<tr><td>Anchorage Slip</td><td>0,006 m (đầu Begin và End)</td></tr>
+</table>
+<h3>Cáp parabol</h3>
+<div class="box dinh-ly">
+<div class="box-title">Phương trình cáp parabol</div>
+<p>Cáp dài $L$, độ lệch tâm so với trọng tâm bằng $e_0$ ở hai đầu và $e_m$ ở giữa nhịp ($e$ dương khi cáp nằm dưới trọng tâm). Đặt độ võng $f = e_m - e_0$. Khi đó</p>
+$$e(x) = e_0 + \frac{4f\,x(L-x)}{L^2},\qquad \frac{de}{dx} = \frac{4f\,(L-2x)}{L^2},\qquad \alpha(x) = \frac{8f\,x}{L^2}.$$
+<p>$\alpha(x)$ là góc đổi hướng tích lũy từ đầu cáp đến mặt cắt $x$ (rad), dùng để tính ma sát. Lực kéo $P$ qua cáp cong sinh ra tải tương đương phân bố đều hướng lên và mô men ở hai đầu:</p>
+$$w = \frac{8Pf}{L^2},\qquad M_0 = P\,e_0.$$
+</div>
+<p>Tải tương đương cho phép kiểm tra kết quả bằng tay: tác dụng của cáp lên dầm giản đơn giống tải $w$ hướng lên cộng với lực nén dọc trục $P$.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo cáp parabol</div>
+<ol><li>Dựng dầm 30 m gồm 10 phần tử dài 3 m (<code class="menu">Model ▸ Nodes ▸ Create Nodes</code>, <code class="menu">Model ▸ Elements ▸ Extrude</code>). Cáp cong cần ít nhất 10 phần tử mỗi nhịp để bám đường parabol.</li><li>Khai báo vật liệu thép DƯL và vật liệu bê tông (Chương 3).</li><li>Mở <code class="menu">Load ▸ Prestress Loads ▸ Tendon Property</code> → Add, nhập như bảng trên.</li><li>Mở <code class="menu">Load ▸ Prestress Loads ▸ Tendon Profile</code> → Add. Đặt Tendon Name = T30-1, Group = DUL1 (nhóm cáp), chọn Tendon Property = T30.</li><li>Ô Assigned Elements: nhập <code>1to10</code>. Input Type = 3D, Curve Type = Spline, Reference Axis = Straight.</li><li>Nhập các điểm (x, y, z) của bảng tọa độ cáp (y = 0, z tính từ trục dầm, âm khi cáp nằm dưới trục). Profile Insertion Point = (0, 0, 0).</li><li>Bấm OK. Dùng chế độ hiển thị cáp (Tendon Shape) để nhìn lại đường cáp trên các phần tử.</li></ol>
+</div>
+<p class="muted">Cách chọn trục tham chiếu và điểm chèn (Reference Axis, Profile Insertion Point) hơi khác nhau giữa các phiên bản. Sau khi khai báo, hãy nhìn đường cáp trên màn hình để chắc chắn cáp nằm đúng phía dưới trục dầm.</p>
+
+<h2>3. Khám phá: cáp parabol và tải tương đương</h2>
+<div data-widget="ch09_tendon"  data-title="Cáp parabol trong dầm giản đơn" data-try="đặt e0 = 0, em = 0,75 và P = 4380: w ≈ 29,2 kN/m. Tăng e0 lên 0,2 giữ em = 0,75: độ võng f giảm, w giảm, nhưng xuất hiện mô men đầu P·e0. Kéo x đến L/2 rồi so góc đổi hướng với 8f/L÷2."></div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm DƯL giản đơn 30 m: tải cân bằng của cáp (Bài 1, Ví dụ 3)</div>
+<p><a href="../assets/mct/ch09_dam_dul.mct" download>⬇ Tải ch09_dam_dul.mct</a> (70 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C40, 0, 0, , C, NO, 0.05, 2, 3.3000e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, DamDUL, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 2.1909, 0.2739, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 3, 0, 0
+   3, 6, 0, 0
+   4, 9, 0, 0
+   5, 12, 0, 0
+   6, 15, 0, 0
+   7, 18, 0, 0
+   8, 21, 0, 0
+   9, 24, 0, 0
+   10, 27, 0, 0
+   11, 30, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   11, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   BT, D, Trong luong dam
+   BAN, D, Be tong ban mat cau
+   DW, D, Lop phu va lan can
+   DUL, PS, Tai tuong duong cua cap
+*USE-STLD, BT
+*SELFWEIGHT
+; X, Y, Z, GROUP
+   0, 0, -1, 
+*USE-STLD, BAN
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to10, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -12.5, 1, -12.5, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, DW
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to10, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -4, 1, -4, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, DUL
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   1, 4380, 0, 0, 0, 0, 0, 
+   11, -4380, 0, 0, 0, 0, 0, 
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to10, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, 29.2, 1, 29.2, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<p>Tệp MCT chỉ dùng được các lệnh cơ bản, nên lực của cáp được thay bằng tải tương đương: tải phân bố hướng lên và hai lực dọc trục nén ở hai đầu. Mặt cắt khai báo là hình chữ nhật 0,2739 × 2,1909 m có cùng diện tích và mô men quán tính với dầm. Cáp thật khai báo bằng Tendon Property và Tendon Profile theo các bước ở trên.</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Diện tích cáp và lực kích</div>
+<p>Cáp gồm 24 tao, mỗi tao 140 mm², cường độ giới hạn fpu = 1860 MPa. Tính diện tích cả bó và lực kích khi kéo đến 0,75 fpu.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A_{ps} = 24\cdot140 = 3360$ mm² $= 0{,}00336$ m².</p>
+<p>$\sigma_j = 0{,}75\cdot1860 = 1395$ MPa $\Rightarrow P_j = 1395\cdot10^3\cdot 0{,}00336 = 4687{,}2$ kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bảng tọa độ cáp</div>
+<p>Cáp parabol $L = 30$ m, $e_0 = 0$, $e_m = 0{,}75$ m, trọng tâm cách đáy dầm 0,90 m. Lập bảng tọa độ tại $x = 0$; 7,5; 15; 22,5; 30 m và tính góc nghiêng ở đầu cáp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$e(x) = 4\cdot0{,}75\,x(30-x)/900$, ví dụ $e(7{,}5) = 0{,}5625$ m.</p>
+<table>
+<tr><th>x (m)</th><th>e (m)</th><th>Cao độ so với đáy (m)</th><th>z so với trục dầm (m)</th></tr>
+<tr><td>0,0</td><td>0,0000</td><td>0,9000</td><td>0,0000</td></tr>
+<tr><td>7,5</td><td>0,5625</td><td>0,3375</td><td>-0,5625</td></tr>
+<tr><td>15,0</td><td>0,7500</td><td>0,1500</td><td>-0,7500</td></tr>
+<tr><td>22,5</td><td>0,5625</td><td>0,3375</td><td>-0,5625</td></tr>
+<tr><td>30,0</td><td>0,0000</td><td>0,9000</td><td>0,0000</td></tr>
+</table>
+<p>Độ dốc ở đầu cáp $= 4f/L = 4\cdot0{,}75/30 = 0{,}1$, tức góc nghiêng $5{,}71°$. Góc đổi hướng từ đầu này sang đầu kia $\alpha = 8f/L = 0{,}200$ rad.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tải cân bằng và kiểm tra bằng MCT</div>
+<p>Lực cáp sau mất mát tức thời là $P = 4380$ kN. Tính tải tương đương, mô men giữa nhịp do bản thân dầm cộng cáp, độ vồng giữa nhịp. Đối chiếu với tệp MCT.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$w = 8Pf/L^2 = 8\cdot4380\cdot0{,}75/900 = 29{,}2$ kN/m $> g = 15$ kN/m.</p>
+<p>$M_g = gL^2/8 = 1687{,}5$ kN·m; mô men của cáp $-P e_m = -3285{,}0$ kN·m. Mô men giữa nhịp $= -1597{,}5$ kN·m (căng thớ trên). Bộ giải MK.fem với tải $(w - g)$ cho cùng giá trị $-1597{,}5$ kN·m.</p>
+<p>Độ vồng giữa nhịp $= \dfrac{5(w-g)L^4}{384EI} = 18{,}9$ mm (lên). Chạy tệp MCT, phân tích, xem chuyển vị Dz giữa nhịp ở các trường hợp BT và DUL, rồi cộng lại: tệp dùng mặt cắt chữ nhật tương đương nên được khoảng 18{,}9 mm (tính bằng MK.fem), khác lời giải trên dưới 0,1%.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chiều dài cáp và độ giãn dài khi kéo</div>
+<p>Với cáp ở Ví dụ 2, tính chiều dài thực của cáp và độ giãn dài lúc kéo một đầu (Ep = 195 GPa, μ = 0,2, k = 0,0007 1/m, bỏ qua tụt neo).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chiều dài cáp (tích phân đường cong) $= 30{,}050$ m, dài hơn dầm 5 cm.</p>
+<p>Lực giảm dần theo hàm mũ với hệ số $\lambda = \mu\cdot8f/L^2 + k = 0{,}00203$ 1/m. Độ giãn dài $\Delta = \dfrac{1}{E_pA_{ps}}\int_0^L P_j e^{-\lambda x}dx\cdot\dfrac{L_{\text{cáp}}}{L} = 209$ mm. Con số này đối chiếu với số đo của kích khi căng cáp ngoài hiện trường.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Cao độ z của cáp tính từ trục phần tử (đường nối các nút), không phải từ đáy dầm. Cáp dưới trục có z âm. Nhầm dấu thì cáp thành đẩy xuống thay vì đẩy lên.</li><li>Đơn vị của Tendon Property theo hệ đơn vị đang chọn. Diện tích phải khớp (m² khi dùng kN, m).</li><li>Mỗi phần tử chỉ uốn được cáp bằng đoạn nối điểm. Phần tử quá dài làm đường cáp gấp khúc và sai tải cân bằng.</li><li>Cáp chưa có lực kéo nếu chưa gán Tendon Prestress Loads. Khai báo xong profile mà quên bước 3 là lỗi thường gặp.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào khai báo hình học đường đi của cáp trong dầm?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tendon Property</label>
+<label><input type="radio" name="q1" value="b"> Tendon Profile</label>
+<label><input type="radio" name="q1" value="c"> Define Section</label>
+<label><input type="radio" name="q1" value="d"> Static Load Cases</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tendon Profile chứa tọa độ và phần tử chứa cáp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Diện tích cả bó cáp được nhập ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Assigned Elements trong Tendon Profile</label>
+<label><input type="radio" name="q2" value="b"> Section Data của dầm</label>
+<label><input type="radio" name="q2" value="c"> Boundary Group</label>
+<label><input type="radio" name="q2" value="d"> Total Tendon Area trong Tendon Property</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Diện tích, cường độ, ma sát đều thuộc Tendon Property.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cáp parabol có e0 = 0, em = 0,6 m, L = 24 m. Độ dốc ở đầu cáp là bao nhiêu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 0,1</label>
+<label><input type="radio" name="q3" value="b"> 0,05</label>
+<label><input type="radio" name="q3" value="c"> 0,2</label>
+<label><input type="radio" name="q3" value="d"> 0,025</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$4f/L = 4\cdot0{,}6/24 = 0{,}1$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26.67" data-tol="0.02">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cáp 30 m, f = 0,75 m, lực P = 4000 kN. Tải tương đương w (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$w = 8Pf/L^2 = 8\cdot4000\cdot0{,}75/900 = 26{,}67$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Trong Tendon Profile, z âm của một điểm cáp (tính từ trục dầm) nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Điểm cáp nằm trên trục dầm</label>
+<label><input type="radio" name="q5" value="b"> Cáp bị bỏ qua</label>
+<label><input type="radio" name="q5" value="c"> Điểm cáp nằm dưới trục dầm</label>
+<label><input type="radio" name="q5" value="d"> Cáp nằm ngoài dầm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>z dương hướng lên.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3710.7" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cáp có 19 tao, mỗi tao 140 mm², kéo đến 0,75·1860 MPa. Lực kích (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$19\cdot140 = 2660$ mm²; $P_j = 1395\cdot2660/1000 = 3710{,}7$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.2" data-tol="0.002">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cáp parabol L = 30 m, e0 = 0, em = 0,75 m. Góc đổi hướng tổng α = 8f/L (rad)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\alpha = 8\cdot0{,}75/30 = 0{,}2$ rad.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 10 phần tử, cáp parabol. Vì sao không nên chia dầm chỉ 2 phần tử?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> MIDAS không cho nhập cáp trên ít hơn 10 phần tử</label>
+<label><input type="radio" name="q8" value="b"> Cáp chỉ nối được các điểm bằng đoạn thẳng, nên 2 phần tử làm sai đường cáp và tải cân bằng</label>
+<label><input type="radio" name="q8" value="c"> Vì dầm giản đơn luôn cần 10 phần tử</label>
+<label><input type="radio" name="q8" value="d"> Vì cáp cần một phần tử cho mỗi tao</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Số phần tử đủ lớn để bám đường parabol.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cáp được khai báo bằng Tendon Property (vật liệu, diện tích, ma sát) và Tendon Profile (tọa độ, phần tử, nhóm), sau đó mới gán lực kéo.</li><li>Cáp parabol: $e(x) = e_0 + 4f\,x(L-x)/L^2$, góc đổi hướng $\alpha = 8fx/L^2$.</li><li>Cáp cong tạo tải tương đương $w = 8Pf/L^2$ hướng lên và mô men đầu $Pe_0$.</li><li>Cao độ z của cáp tính từ trục phần tử, âm khi nằm dưới trục.</li><li>Tệp MCT của bài dùng tải cân bằng để kiểm tra nhanh tác dụng của cáp.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

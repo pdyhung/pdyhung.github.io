@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải trọng áp lực và tải trọng sàn · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch05_ap_luc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Tải trọng tĩnh · Bài 3</div>
+<h1>Bài 3. Tải trọng áp lực và tải trọng sàn <span class="en">(Pressure loads and floor loads)</span></h1>
+<p class="lead">Không phải tải nào cũng đặt lên dầm. Nước tác dụng lên thành bể, lớp phủ rải khắp mặt cầu, người đi bộ trên lề đều là tải trên diện tích. Bài này cho biết MIDAS đưa tải diện tích về phần tử thế nào, và cách tự quy đổi để kiểm tra.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt tải áp lực (Pressure Loads) lên phần tử tấm, khối và tải sàn (Floor Load) chia về dầm.</li><li>Quy đổi áp lực trên ô sàn thành tải tam giác, hình thang hoặc đều trên dầm bằng diện truyền tải.</li><li>Tính áp lực thủy tĩnh và hợp lực của nó.</li><li>Đổi lớp phủ mặt cầu thành tải rải đều trên mỗi dầm chủ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Lớp bê tông nhựa dày 5 cm rải khắp mặt cầu rộng 12 m. Mô hình của bạn chỉ có năm dầm chủ nằm dọc cầu, không có phần tử bản. Làm sao để "đặt" lớp phủ lên mô hình? Hai cách: quy đổi tay thành tải rải đều trên mỗi dầm (Ví dụ 4), hoặc để MIDAS chia tải diện tích về dầm bằng Floor Load.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Tải áp lực</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Tải trọng áp lực</div>
+<p><b>Tải trọng áp lực</b> <span class="en">(pressure load)</span> là tải phân bố trên <b>mặt hoặc cạnh</b> của phần tử tấm (plate) và khối (solid), đơn vị kN/m². Khai báo ở <code class="menu">Load ▸ Pressure Loads</code>: chọn phần tử, chọn mặt hay cạnh chịu tải, chọn hướng (vuông góc mặt phần tử hoặc theo trục tổng thể) và giá trị.</p>
+</div>
+<p>Cầu dầm dùng ít phần tử tấm; tải áp lực xuất hiện chủ yếu ở mô hình bản mặt cầu, bản quá độ, thành bể, móng khối (Chương 14).</p>
+<p><b>Áp lực thủy tĩnh</b> <span class="en">(hydrostatic pressure)</span> tăng tuyến tính theo độ sâu: $p(z) = \gamma_w\,z$ với $\gamma_w \approx 10$ kN/m³. Lệnh <b>Hydrostatic Pressure Loads</b> (<code class="menu">Load ▸ Hydrostatic Pressure Loads</code>) nhập mặt nước và trọng lượng riêng của nước, MIDAS tự tăng áp lực theo độ sâu. Với bề rộng 1 m, nước sâu $h$ cho hợp lực $F = \gamma_w h^2/2$, đặt cách đáy $h/3$.</p>
+<h3>2.2. Tải sàn và quy đổi về dầm</h3>
+<p>Khi mô hình chỉ có dầm, MIDAS quy tải diện tích về dầm bằng <b>Floor Load</b>: trước hết định nghĩa kiểu tải sàn (Define Floor Load Type: giá trị kN/m², trường hợp tải), sau đó gán cho một ô sàn bằng cách chọn các nút bao quanh (Assign Floor Loads) cùng cách phân phối. Lệnh <b>Typical Beam Loads</b> có các dạng tải điển hình (đều, tam giác, hình thang) sinh ra từ tải sàn.</p>
+<table>
+<tr><th>Cách phân phối</th><th>Quy tắc</th><th>Kết quả</th></tr>
+<tr><td>Một phương (One Way)</td><td>Tải truyền theo một phương lên hai dầm đối diện</td><td>Dầm dài chịu tải đều $q = pL_x/2$ nếu truyền theo phương cạnh ngắn</td></tr>
+<tr><td>Hai phương (Two Way)</td><td>Chia ô sàn bằng các đường phân giác 45° từ bốn góc</td><td>Dầm ngắn: tam giác; dầm dài: hình thang; đỉnh $q = pL_x/2$</td></tr>
+</table>
+<p>Ký hiệu $L_x$ là cạnh ngắn, $L_y$ là cạnh dài. Dầm ngắn nhận tải tam giác đáy $L_x$, đỉnh $pL_x/2$; dầm dài nhận hình thang đáy lớn $L_y$, đáy nhỏ $L_y - L_x$, đỉnh $pL_x/2$. Tổng bốn dầm bằng đúng tải diện tích:</p>
+$$2\cdot\frac{pL_x}{2}\left(L_y-\frac{L_x}{2}\right) + 2\cdot\frac{pL_x}{2}\cdot\frac{L_x}{2} = pL_xL_y.$$
+<p>Đây là phép kiểm tra đầu tiên sau khi gán tải sàn: cộng phản lực của tất cả dầm quanh ô, phải bằng $p\cdot L_x \cdot L_y$.</p>
+
+<h2>3. Khám phá: tải sàn chia về bốn dầm</h2>
+<div data-widget="ch05_ap_luc"  data-title="Ô sàn p, Lx, Ly và áp lực nước" data-try="đổi Lx, Ly, p. Với ô 4 × 6 m, p = 5 kN/m², tải hai phương cho đỉnh bao nhiêu? Chuyển sang One Way và so mô men giữa dầm dài. Thử Ly = Lx: hình thang biến thành gì?"></div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm dài 6 m chịu tải hình thang của ô sàn 4 × 6 m, p = 5 kN/m² (Ví dụ 1)</div>
+<p><a href="../assets/mct/ch05_ap_luc_san.mct" download>⬇ Tải ch05_ap_luc_san.mct</a> (66 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 2.9440e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R30x60, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.6, 0.3, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 0.5, 0, 0
+   3, 1, 0, 0
+   4, 1.5, 0, 0
+   5, 2, 0, 0
+   6, 2.5, 0, 0
+   7, 3, 0, 0
+   8, 3.5, 0, 0
+   9, 4, 0, 0
+   10, 4.5, 0, 0
+   11, 5, 0, 0
+   12, 5.5, 0, 0
+   13, 6, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 1, 1, 11, 12, 0, 0
+   12, BEAM, 1, 1, 12, 13, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   13, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   SAN, D, Tai san quy ve dam dai
+*USE-STLD, SAN
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, 0, 1, -2.5, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   2, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -2.5, 1, -5, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   3, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -5, 1, -7.5, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   4, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -7.5, 1, -10, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   5, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -10, 1, -10, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   6, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -10, 1, -10, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   7, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -10, 1, -10, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   8, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -10, 1, -10, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   9, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -10, 1, -7.5, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   10, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -7.5, 1, -5, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   11, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -5, 1, -2.5, 0, 0, 0, 0, , NO, 0, 0, NO, 
+   12, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -2.5, 1, 0, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ô sàn hai phương</div>
+<p>Ô sàn 4 × 6 m, p = 5 kN/m², có dầm bốn cạnh, phân phối hai phương. Tính tải lên dầm ngắn, dầm dài, kiểm tra tổng và tính M giữa dầm dài (giản đơn).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đỉnh tải: $q = pL_x/2 = 5\cdot4/2 = 10$ kN/m. Dầm ngắn: tam giác đáy 4 m, tải tổng $10\cdot4/2 = 20$ kN. Dầm dài: hình thang đáy lớn 6 m, đáy nhỏ 2 m, tải tổng $10\cdot(6 - 2) = 40$ kN.</p>
+<p>Tổng: $2\cdot40 + 2\cdot20 = 120$ kN $= 5\cdot4\cdot6 = 120$ kN. Đạt.</p>
+<p>M giữa dầm dài: phản lực $R = 20$ kN; $M = R\cdot3 - 10\cdot\tfrac{2}{2}\cdot\bigl(3 - \tfrac23\cdot2\bigr) - 10\cdot1\cdot0{,}5 = 38{,}33$ kN·m (bộ giải của sách cho cùng kết quả).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Một phương</div>
+<p>Cùng ô sàn, nhưng chọn One Way truyền theo phương cạnh ngắn. Tải lên dầm dài và M giữa dầm dài?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dầm dài chịu tải đều $q = pL_x/2 = 10$ kN/m, hai dầm ngắn không nhận tải. $M = qL_y^2/8 = 10\cdot36/8 = 45$ kN·m, lớn hơn $38{,}33$ kN·m của cách hai phương $1{,}17$ lần. Một phương nặng nề hơn nhưng thiên về an toàn cho dầm dài.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Áp lực thủy tĩnh</div>
+<p>Thành bể thẳng đứng chứa nước sâu 3 m, γw = 10 kN/m³. Áp lực ở đáy, hợp lực trên 1 m bề rộng và vị trí đặt?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$p = 10\cdot3 = 30$ kN/m² ở đáy, bằng 0 ở mặt nước. Hợp lực $F = \dfrac{10\cdot3^2}{2} = 45$ kN trên mỗi mét bề rộng, đặt cách đáy $h/3 = 1$ m. Nếu mực nước tăng gấp đôi, hợp lực tăng gấp bốn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Lớp phủ mặt cầu thành tải trên mỗi dầm</div>
+<p>Lớp phủ gồm bê tông nhựa 5 cm (22,5 kN/m³) và lớp mui luyện trung bình 7 cm (24 kN/m³). Khoảng cách dầm chủ 2,3 m. Tính tải rải đều trên mỗi dầm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Áp lực: $p = 0{,}05\cdot22{,}5 + 0{,}07\cdot24 = 2{,}805$ kN/m². Mỗi dầm nhận bề rộng 2,3 m: $q = 2{,}805\cdot2{,}3 = 6{,}45$ kN/m, đúng giá trị DW = 6,45 kN/m của bài cầu dầm T trong tài liệu nguồn.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li>Tạo trường hợp tải <code>Tinh tai 2</code> (kiểu DW) và nhóm tải cùng tên.</li><li>Chọn các phần tử của một dầm chủ (ví dụ nhóm <code>Dam 1</code>).</li><li><code class="menu">Load ▸ Element Beam Loads</code>: Load Case = Tinh tai 2, Group = Tinh tai 2, Uniform Loads, Direction = Global Z, Projection = No, W = −6,45.</li><li>Lặp cho các dầm còn lại. Dầm biên có thể có tải khác (lan can, gờ chắn): tính riêng theo bề rộng truyền tải của từng dầm.</li></ol>
+</div>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tải áp lực chỉ hoạt động trên phần tử tấm hoặc khối. Không gán Pressure Loads cho phần tử dầm.</li><li>Floor Load chỉ phân phối tốt khi ô sàn nối bởi dầm bốn cạnh; kiểm tra tổng phản lực với $p\cdot A$ sau khi gán.</li><li>Không nhân đôi tải: nếu mô hình đã có phần tử bản và nó đã tính bản thân, đừng cộng thêm tải sàn cho bản thân bản.</li><li>Tên chính xác các ô nhập của Floor Load (Distribution, Sub-beam…) khác chút giữa các phiên bản; đọc kỹ hộp thoại bản đang dùng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tải trọng áp lực (Pressure Loads) gán lên loại phần tử nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Phần tử tấm và phần tử khối</label>
+<label><input type="radio" name="q1" value="b"> Chỉ phần tử dầm</label>
+<label><input type="radio" name="q1" value="c"> Chỉ phần tử dàn</label>
+<label><input type="radio" name="q1" value="d"> Chỉ nút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Pressure Loads tác dụng trên mặt hoặc cạnh của phần tử tấm, khối.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Áp lực thủy tĩnh thay đổi theo độ sâu thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tăng tuyến tính theo độ sâu</label>
+<label><input type="radio" name="q2" value="b"> Không đổi</label>
+<label><input type="radio" name="q2" value="c"> Giảm theo độ sâu</label>
+<label><input type="radio" name="q2" value="d"> Tăng theo bình phương độ sâu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$p = \gamma_w z$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Phân phối hai phương (Two Way) dùng đường phân chia nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Phân giác 45° từ các góc ô sàn</label>
+<label><input type="radio" name="q3" value="b"> Đường vuông góc cạnh dài</label>
+<label><input type="radio" name="q3" value="c"> Đường chéo ô sàn</label>
+<label><input type="radio" name="q3" value="d"> Đường song song cạnh ngắn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chia bằng đường 45° tạo tam giác ở dầm ngắn và hình thang ở dầm dài.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="50" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Nước sâu 5 m, γw = 10 kN/m³. Áp lực ở đáy (kN/m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$p = 10\cdot5 = 50$ kN/m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10.5" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ô sàn một phương p = 6 kN/m², cạnh ngắn Lx = 3,5 m. Tải đều lên mỗi dầm dài (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q = pL_x/2 = 6\cdot3{,}5/2 = 10{,}5$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Ô sàn hai phương p = 8 kN/m², Lx = 5 m, Ly = 8 m. Đỉnh tải hình thang lên dầm dài (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q = pL_x/2 = 8\cdot5/2 = 20$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="120" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ô sàn 4 × 6 m, p = 5 kN/m². Tổng phản lực của bốn dầm quanh ô (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bằng tải diện tích: $5\cdot4\cdot6 = 120$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.45" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Lớp phủ gồm 5 cm bê tông nhựa (22,5 kN/m³) và 7 cm mui luyện (24 kN/m³), khoảng cách dầm 2,3 m. Tải đều lên mỗi dầm (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$p = 1{,}125 + 1{,}68 = 2{,}805$ kN/m²; $q = 2{,}805\cdot2{,}3 \approx 6{,}45$ kN/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Pressure Loads dành cho phần tử tấm, khối; áp lực thủy tĩnh tăng tuyến tính theo độ sâu, hợp lực $\gamma_w h^2/2$ đặt ở $h/3$ từ đáy.</li><li>Floor Load chia tải diện tích về dầm: hai phương cho tam giác (dầm ngắn) và hình thang (dầm dài), đỉnh $pL_x/2$.</li><li>Kiểm tra bằng tổng: các tải quy về dầm phải cộng lại bằng $p\cdot A$.</li><li>Lớp phủ mặt cầu quy thành tải đều trên mỗi dầm bằng áp lực nhân bề rộng truyền tải.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

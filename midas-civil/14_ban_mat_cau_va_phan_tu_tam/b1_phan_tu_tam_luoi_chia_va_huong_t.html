@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phần tử tấm: lưới chia và hướng trục · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch14_lib.js"></script>
+<script defer src="../assets/widgets/ch14_luoi_tam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 14 · Bản mặt cầu và phần tử tấm · Bài 1</div>
+<h1>Bài 1. Phần tử tấm: lưới chia và hướng trục <span class="en">(Plate elements: meshing and local axes)</span></h1>
+<p class="lead">Bản mặt cầu là một mặt phẳng rộng, chịu uốn theo hai phương. Dầm một chiều không đủ để mô tả nó, nên MIDAS dùng phần tử tấm. Bài này giới thiệu phần tử tấm, cách chia lưới, thứ tự nút và hệ trục địa phương, vì mọi con số mô men đọc ở Bài 4 đều tính theo các trục này.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt phần tử dầm với phần tử tấm; nêu được sáu bậc tự do mỗi nút và hai kiểu ứng xử uốn, màng.</li><li>Đếm đúng số nút, số phần tử, số bậc tự do của một lưới chữ nhật và đánh giá tỉ số cạnh phần tử.</li><li>Suy ra hướng trục z và trục x địa phương từ thứ tự nút của phần tử tấm.</li><li>Biết nhập chiều dày, tạo và chia lưới tấm trong MIDAS, rồi kiểm tra cạnh hở và trục địa phương.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một nhịp cầu dài 30 m, rộng 9 m cần mô hình hóa riêng bản mặt cầu để đọc mô men dưới bánh xe. Nếu chia lưới ô vuông 0,25 m, mô hình có <b>4477 nút</b> và <b>4320 phần tử</b>, tức 26862 bậc tự do. Chia thưa hơn thì kết quả thô; chia dày hơn thì máy chạy lâu và bảng kết quả khó đọc. Làm sao chọn mật độ lưới hợp lý, và làm sao biết con số mô men trên màn hình nằm theo phương nào của bản?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Phần tử tấm trong MIDAS/Civil</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Phần tử tấm</div>
+<p><b>Phần tử tấm</b> <span class="en">(plate element)</span> là phần tử phẳng có <b>3 hoặc 4 nút</b>, mỗi nút có 6 bậc tự do (ba chuyển vị, ba góc xoay). Chiều dày là dữ liệu của phần tử, không phải của mặt cắt: dữ liệu mặt cắt chỉ dùng cho phần tử thanh.</p>
+</div>
+<p>Một phần tử tấm có thể làm việc theo hai cách cùng lúc:</p>
+<table>
+<tr><th>Ứng xử</th><th>Chịu lực</th><th>Nội lực đọc được</th></tr>
+<tr><td><b>uốn</b> <span class="en">(plate bending)</span> (ngoài mặt phẳng)</td><td>tải vuông góc mặt tấm: bánh xe, tĩnh tải, áp lực</td><td>Mxx, Myy, Mxy (kN·m/m); Vxx, Vyy (kN/m)</td></tr>
+<tr><td><b>màng</b> <span class="en">(membrane)</span> (trong mặt phẳng)</td><td>lực dọc, lực cắt trong mặt phẳng tấm</td><td>Fxx, Fyy, Fxy (kN/m)</td></tr>
+</table>
+<p>Bản mặt cầu chịu uốn là chính, nên ta dùng kiểu uốn. Khi chia lưới, chiều dày được khai báo ở <code class="menu">Model ▸ Properties ▸ Thickness</code> <span class="muted">(bản mới: <i>Properties › Thickness</i>)</span>. MIDAS cho phép nhập chung một chiều dày cho cả hai ứng xử hoặc nhập riêng chiều dày trong mặt phẳng và ngoài mặt phẳng. Với bản mặt cầu thường nhập cùng một giá trị $h$.</p>
+<p>Có hai lý thuyết tấm. Tấm mỏng (<b>Kirchhoff</b> <span class="en">(Kirchhoff, thin plate)</span>) bỏ qua biến dạng cắt; tấm dày (<b>Mindlin</b> <span class="en">(Mindlin, thick plate)</span>) có kể biến dạng cắt. Bản mặt cầu có $h/S \approx 1/12$ nằm ở vùng hai lý thuyết cho kết quả gần nhau; khi chưa chắc thì chọn kiểu tấm dày. Độ cứng uốn trên một đơn vị bề rộng là</p>
+$$D = \dfrac{Eh^{3}}{12\,(1-\nu^{2})}.$$
+<p>So với dải dầm rộng 1 m có $EI = Eh^3/12$, tấm cứng hơn hệ số $1/(1-\nu^2)$ vì có ảnh hưởng của hệ số Poisson $\nu$ (tấm bị cản biến dạng ngang).</p>
+
+<h3>2.2. Lưới chia và chất lượng phần tử</h3>
+<p>Với lưới chữ nhật $a \times b$ chia $n_x \times n_y$ ô: số phần tử $= n_x n_y$, số nút $= (n_x+1)(n_y+1)$, số bậc tự do $= 6\,(n_x+1)(n_y+1)$. Chất lượng lưới được nhìn qua <b>tỉ số cạnh</b> <span class="en">(aspect ratio)</span> của phần tử, là cạnh dài chia cạnh ngắn.</p>
+<table>
+<tr><th>Tỉ số cạnh</th><th>Đánh giá</th><th>Việc nên làm</th></tr>
+<tr><td>≤ 2</td><td>tốt</td><td>giữ nguyên</td></tr>
+<tr><td>2 đến 4</td><td>chấp nhận được</td><td>cân nhắc chia lại ở vùng đọc kết quả</td></tr>
+<tr><td>> 4</td><td>xấu</td><td>chia lại phần tử theo cạnh dài</td></tr>
+</table>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+Các ngưỡng 2 và 4 là gợi ý thực hành do sách đặt, không phải quy định của MIDAS hay của tiêu chuẩn. Quy tắc chung: chia mịn ở nơi có tải tập trung (dưới vệt bánh xe) và trên các gối; chia thưa ở vùng ít thay đổi. Cạnh phần tử dưới bánh xe nên cỡ vệt bánh (0,25 đến 0,5 m) hoặc nhỏ hơn.
+</div>
+
+<h3>2.3. Thứ tự nút và hệ trục địa phương</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Trục địa phương của phần tử tấm</div>
+<p>Trục $z$ địa phương vuông góc với mặt tấm, chiều xác định theo thứ tự nút bằng quy tắc bàn tay phải: nhìn từ trên xuống, nếu các nút đi <b>ngược chiều kim đồng hồ</b> thì $z$ hướng lên (cùng chiều +Z tổng thể), nếu <b>cùng chiều kim đồng hồ</b> thì $z$ hướng xuống. Trục $x$ địa phương lấy theo hướng từ nút 1 sang nút 2, trục $y = z \times x$ nằm trong mặt tấm.</p>
+</div>
+<p>Hệ quả quan trọng: Mxx là mô men uốn theo phương $x$ <i>địa phương</i>, không phải phương X tổng thể. Nếu hai phần tử kề nhau nhập nút theo hai chiều khác nhau, trục địa phương của chúng quay ngược nhau, và kết quả hai phần tử đó không cộng, không so sánh trực tiếp được. Cách làm an toàn là nhập toàn bộ lưới theo cùng một quy ước (ví dụ ngược chiều kim đồng hồ khi nhìn từ trên xuống, nút 1 ở góc dưới bên trái). Sau khi tạo, luôn bật hiển thị trục địa phương để xác nhận.</p>
+
+<div class="box thao-tac">
+<div class="box-title">🖱️ Tạo và chia lưới bản bằng phần tử tấm</div>
+<ol><li>Khai báo chiều dày: <code class="menu">Model ▸ Properties ▸ Thickness</code> <span class="muted">(bản mới: <i>Properties › Thickness</i>)</span> → <b>Add</b>, đặt Name, chọn kiểu tấm dày (Thick) và nhập chiều dày bản.</li><li>Tạo nút bốn góc ô tấm (<code class="menu">Model ▸ Nodes ▸ Create Nodes</code>), hoặc dùng sẵn các nút của dầm chủ.</li><li>Tạo phần tử: <code class="menu">Model ▸ Elements ▸ Create Elements</code> → Element Type = <b>Plate</b>, chọn Material và Thickness, bấm lần lượt bốn nút theo thứ tự ngược chiều kim đồng hồ.</li><li>Chia lưới: <code class="menu">Model ▸ Elements ▸ Divide Elements</code> → chọn phần tử tấm, chọn chia đều, nhập số phần chia theo hai phương. Cách khác: <code class="menu">Model ▸ Elements ▸ Extrude Elements</code> kéo một hàng phần tử dầm thành hàng phần tử tấm.</li><li>Kiểm tra nút trùng và cạnh hở: <code class="menu">Model ▸ Check Structure Data</code> (Merge Nodes, Display Free Edge). Cạnh tự do xuất hiện ở chỗ lưới bị đứt, trừ các cạnh biên thực sự.</li><li>Kiểm tra trục địa phương: bật hiển thị trục địa phương phần tử trong hộp thoại Display, hoặc dùng Check Element Local Axis trong nhóm lệnh kiểm tra mô hình; hai mặt của tấm hiện hai màu khác nhau theo hướng $z$.</li></ol>
+</div>
+
+<h2>3. Khám phá: lưới, thứ tự nút và hướng trục</h2>
+<div data-widget="ch14_luoi_tam"  data-title="Lưới tấm chữ nhật và trục địa phương" data-try="đổi số phần tử $n_x$, $n_y$ và xem tỉ số cạnh, số bậc tự do. Đổi góc đặt nút 1 và chiều nhập nút, quan sát trục $x$ (đỏ) và hướng $z$ thay đổi ra sao."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đếm nút, phần tử và bậc tự do</div>
+<p>Tấm $6 \times 2{,}4$ m (6 m theo X, 2,4 m theo Y) chia lưới $12 \times 5$. Tính số nút, số phần tử, số bậc tự do, kích thước và tỉ số cạnh của phần tử.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số phần tử: $12 \cdot 5 = 60$. Số nút: $13 \cdot 6 = 78$. Số bậc tự do: $6 \cdot 78 = 468$.</p>
+<p>Kích thước phần tử: $6/12 = 0{,}5$ m và $2{,}4/5 = 0{,}48$ m, tỉ số cạnh $1{,}04$, lưới tốt. Nhập các thông số này vào minh họa ở trên để đối chiếu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Sửa lưới có tỉ số cạnh xấu</div>
+<p>Bản $30 \times 9$ m được chia $30 \times 36$ ô. Đánh giá lưới và đề xuất cách chia lại sao cho tỉ số cạnh không quá 2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ô có kích thước $30/30 = 1$ m và $9/36 = 0{,}25$ m: tỉ số cạnh $= 4$, ở ngưỡng xấu. Chia lại theo phương dài: $60 \times 36$ ô cho ô $0{,}5 \times 0{,}25$ m, tỉ số cạnh $2$.</p>
+<p>Mô hình tăng từ 1147 lên 2257 nút ($1{,}97$ lần). Đây là cái giá của lưới tốt, và vẫn nhỏ so với khả năng của máy. Nếu muốn nhẹ hơn, chia mịn riêng vùng có bánh xe và để vùng khác thưa.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hướng trục từ thứ tự nút</div>
+<p>Phần tử có nút theo thứ tự (0; 0), (3; 0), (3; 2), (0; 2) (tọa độ X; Y, đơn vị m). Hỏi $z$ hướng lên hay xuống, trục $x$ địa phương song song trục tổng thể nào? Làm lại với thứ tự (0; 0), (0; 2), (3; 2), (3; 0).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tích có hướng của hai cạnh liên tiếp theo trục Z: $(x_2-x_1)(y_3-y_2) - (y_2-y_1)(x_3-x_2)$.</p>
+<p>Thứ tự thứ nhất: $3 \cdot 2 - 0 \cdot 0 = 6 > 0$: ngược chiều kim đồng hồ, $z$ <b>hướng lên</b>; $x$ từ (0; 0) sang (3; 0), song song trục <b>X</b>.</p>
+<p>Thứ tự thứ hai: $0 \cdot 0 - 2 \cdot 3 = -6 < 0$: cùng chiều kim đồng hồ, $z$ <b>hướng xuống</b>; $x$ đi từ (0; 0) sang (0; 2), song song trục <b>Y</b>.</p>
+<p>Cùng một tấm vật lý, nhưng Mxx của cách nhập thứ hai là mô men theo phương Y tổng thể, và dấu ngược do $z$ ngược. Đây là lý do phải nhập lưới thống nhất một chiều.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Độ cứng tấm và độ cứng dải</div>
+<p>Bản dày $0{,}2$ m, $E = 2{,}944 \cdot 10^7$ kN/m², $\nu = 0{,}2$. Tính $D$ và so với $EI$ của dải dầm rộng 1 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$D = \dfrac{2{,}944\cdot10^7 \cdot 0{,}2^3}{12\,(1-0{,}2^2)} = 20444$ kN·m. Dải dầm 1 m: $EI = \dfrac{2{,}944\cdot10^7 \cdot 0{,}2^3}{12} = 19627$ kN·m. Tỉ số $D/EI = 1/(1-\nu^2) = 1{,}042$, tức tấm cứng hơn dải khoảng 4%.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Phần tử tấm không có dữ liệu mặt cắt: quên khai báo Thickness hoặc chọn nhầm vật liệu là lỗi hay gặp nhất.</li><li>Hai nút trùng tọa độ mà không được Merge sẽ làm lưới đứt thành hai mảnh; MIDAS báo cạnh tự do ở chỗ đó.</li><li>Phần tử tứ giác phải gần lồi và gần phẳng. Tránh góc trong gần 180° hoặc nhỏ hơn khoảng 30°.</li><li>Nút của phần tử tấm có 6 bậc tự do. Nếu tấm phẳng nằm trong mặt XY, bậc tự do xoay quanh trục vuông góc mặt tấm thường được tự khóa khi bật tùy chọn tự hạn chế quay vuông góc tấm trong Main Control Data; kiểm tra tùy chọn này trong phiên bản bạn dùng.</li><li>Dấu và phương của Mxx, Myy phụ thuộc trục địa phương. Luôn bật hiển thị trục trước khi đọc kết quả.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mỗi nút của phần tử tấm trong MIDAS có bao nhiêu bậc tự do?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 6</label>
+<label><input type="radio" name="q1" value="b"> 3</label>
+<label><input type="radio" name="q1" value="c"> 2</label>
+<label><input type="radio" name="q1" value="d"> 4</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ba chuyển vị và ba góc xoay.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dữ liệu nào mà phần tử tấm cần, còn phần tử dầm thì không?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Chiều dày (Thickness)</label>
+<label><input type="radio" name="q2" value="b"> Mô men quán tính $I_y$</label>
+<label><input type="radio" name="q2" value="c"> Hệ số $\beta$ (góc xoay mặt cắt)</label>
+<label><input type="radio" name="q2" value="d"> Diện tích cắt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần tử tấm lấy chiều dày thay cho mặt cắt.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="40" data-tol="0">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tấm chữ nhật chia lưới $8 \times 5$. Số phần tử là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$8 \cdot 5 = 40$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="54" data-tol="0">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cùng lưới $8 \times 5$. Số nút là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(8+1)(5+1) = 54$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ô lưới kích thước $1{,}0 \times 0{,}25$ m. Tỉ số cạnh bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}0 / 0{,}25 = 4$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Phần tử có nút theo thứ tự (0; 0), (0; 1), (2; 1), (2; 0) nhìn từ trên xuống. Trục $z$ địa phương?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> Hướng xuống</label>
+<label><input type="radio" name="q6" value="b"> Hướng lên</label>
+<label><input type="radio" name="q6" value="c"> Nằm ngang theo X</label>
+<label><input type="radio" name="q6" value="d"> Nằm ngang theo Y</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thứ tự cùng chiều kim đồng hồ nên $z$ hướng xuống (tích có hướng âm).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1271" data-tol="0">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Bản $12 \times 9$ m chia ô $0{,}3 \times 0{,}3$ m. Tổng số nút?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(12/0{,}3 + 1)(9/0{,}3 + 1) = 41 \cdot 31 = 1271$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="39931" data-tol="2">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Bản dày $h = 0{,}25$ m, $E = 2{,}944 \cdot 10^7$ kN/m², $\nu = 0{,}2$. Độ cứng uốn $D$ (kN·m, làm tròn đến đơn vị)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$D = Eh^3/(12(1-\nu^2)) = 2{,}944\cdot10^7 \cdot 0{,}015625/11{,}52 = 39931$ kN·m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Phần tử tấm có 3 hoặc 4 nút, 6 bậc tự do mỗi nút, cần chiều dày; ứng xử uốn cho Mxx, Myy, Mxy.</li><li>Lưới chữ nhật $n_x \times n_y$ có $(n_x+1)(n_y+1)$ nút; nên giữ tỉ số cạnh phần tử không quá khoảng 2 đến 4.</li><li>Hướng $z$ do thứ tự nút quyết định (quy tắc bàn tay phải); nhập cả lưới một chiều thống nhất để trục địa phương cùng hướng.</li><li>Kiểm tra lưới bằng Merge Nodes, Display Free Edge và hiển thị trục địa phương trước khi chạy phân tích.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

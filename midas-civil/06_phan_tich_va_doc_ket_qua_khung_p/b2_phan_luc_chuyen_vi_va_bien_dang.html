@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phản lực, chuyển vị và biến dạng · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch06_lib.js"></script>
+<script defer src="../assets/widgets/ch06_phan_luc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Phân tích và đọc kết quả: khung phẳng · Bài 2</div>
+<h1>Bài 2. Phản lực, chuyển vị và biến dạng <span class="en">(Reactions, displacements and deformed shape)</span></h1>
+<p class="lead">Phân tích xong, việc đầu tiên là nhìn kết cấu: nó võng, nghiêng ra sao và gối đỡ lực bao nhiêu. Phản lực và chuyển vị là hai kết quả dễ kiểm tra nhất, nên cũng là nơi bắt lỗi mô hình nhanh nhất.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo tổ hợp tải TH = 1,25·BT + 1,5·TT trong Results ▸ Combinations.</li><li>Đọc phản lực gối bằng Results ▸ Reactions và bằng bảng.</li><li>Xem chuyển vị nút, hình biến dạng và biết đơn vị, dấu quy ước.</li><li>Kiểm tra cân bằng ΣRz, ΣRx và ΣM để xác nhận kết quả phản lực.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Khung cổng của Bài 1 chịu tải $q$ trên dầm và lực ngang $P$ ở nút 2. Nhìn vào hình, bạn đoán nút 2 sẽ dịch sang phải bao nhiêu milimét và hai chân cột sẽ chịu lực ngang thế nào? Vài milimét hay vài centimét? Phần mềm sẽ cho con số cụ thể, còn nhiệm vụ của bạn là biết con số ấy có hợp lý hay không.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Sau khi phân tích, MIDAS cho kết quả theo từng trường hợp tải (<i>Load Case</i>, viết ST: Static) và theo tổ hợp (<i>Load Combination</i>, viết CB). Các tổ hợp tạo ở <code class="menu">Results ▸ Combinations</code> <span class="muted">(bản mới: <i>Results › Combinations</i>)</span>. Phần mềm tổ hợp được mọi kết quả (tĩnh, tải di động, phổ phản ứng…) theo bốn kiểu:</p>
+<table>
+<tr><th>Kiểu</th><th>Ý nghĩa</th></tr>
+<tr><td>Add</td><td>Cộng tuyến tính các kết quả nhân hệ số; dùng cho TH = 1,25·BT + 1,5·TT</td></tr>
+<tr><td>Envelope</td><td>Lấy giá trị bao: lớn nhất, nhỏ nhất (và lớn nhất theo trị tuyệt đối) trong các kết quả</td></tr>
+<tr><td>ABS</td><td>Cộng các trị tuyệt đối: Rmax = |R1| + |R2| + … + |Rn|</td></tr>
+<tr><td>SRSS</td><td>Căn bậc hai của tổng bình phương, dùng cho kết quả phổ phản ứng</td></tr>
+</table>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Tạo tổ hợp tải</div>
+<ol><li>Mở <code class="menu">Results ▸ Combinations</code>, thẻ <i>General</i>. Ở ô <i>Name</i> gõ <code>TH</code>, <i>Active</i>, kiểu <i>Add</i>.</li><li>Trong bảng <i>Load Cases and Factors</i> chọn <code>BT(ST)</code>, hệ số <code>1.25</code>; chọn <code>TT(ST)</code>, hệ số <code>1.5</code>. Bấm Add, rồi OK.</li><li>Hộp thoại kết quả sẽ có thêm <code>TH(CB)</code> ở danh sách <i>Load Cases/Combinations</i>.</li></ol>
+</div>
+<h3>Phản lực</h3>
+<p><code class="menu">Results ▸ Reactions ▸ Reaction Forces/Moments</code> <span class="muted">(bản mới: <i>Results › Reactions</i>)</span>: chọn trường hợp tải hoặc tổ hợp, chọn thành phần <b>FX, FZ, MY</b> (khung ở mặt phẳng X–Z nên chỉ ba thành phần này khác 0), bật <i>Values</i> để hiện số trên hình. Cùng dữ liệu ở dạng bảng: <code class="menu">Results ▸ Result Tables ▸ Reaction</code> <span class="muted">(bản mới: <i>Results › Result Tables</i>)</span>.</p>
+<h3>Chuyển vị và hình biến dạng</h3>
+<p><code class="menu">Results ▸ Deformations ▸ Displacement Contour</code> <span class="muted">(bản mới: <i>Results › Deformations</i>)</span> cho chuyển vị nút theo từng thành phần (<b>DX, DZ</b>, tổng hợp), vẽ dạng đồng mức màu (<i>Contour</i>) hoặc hình biến dạng phóng đại (<i>Deform</i>); có thể bật <i>Values</i>, <i>Legend</i> và <i>Animate</i> (mô phỏng chuyển động). Bảng số: <code class="menu">Results ▸ Result Tables ▸ Displacement</code>. Chuyển vị luôn theo hệ tọa độ tổng thể (GCS): DX dương sang phải, DZ dương hướng lên; góc xoay RY tính bằng rad.</p>
+<p>Dấu mô men phản lực: MIDAS tính theo quy tắc bàn tay phải quanh trục Y. Trong mặt phẳng X–Z (Z hướng lên) đó là chiều kim đồng hồ khi nhìn ra hình. Bài này, và bộ giải trong sách, quy ước mô men <b>ngược chiều kim đồng hồ là dương</b>, nên trên màn hình MIDAS có thể thấy dấu ngược; hãy so bằng độ lớn và chiều thực của mô men.</p>
+<p>Ba phép kiểm tra phản lực luôn dùng được: tổng phản lực đứng bằng tổng tải đứng ($\sum R_z = -\sum F_z$), tổng phản lực ngang bằng tổng tải ngang ($\sum R_x = -\sum F_x$) và tổng mô men đối với một điểm bằng 0.</p>
+
+<h2>3. Khám phá: khung cổng 1A</h2>
+<div data-widget="ch06_phan_luc"  data-title="Phản lực và hình biến dạng của khung cổng" data-try="đặt P = 0 rồi tăng q: hai phản lực ngang Rx cùng chiều hay ngược chiều? Đổi chân cột từ Ngàm sang Gối cố định: Rx, mô men chân cột và chuyển vị nút 2 thay đổi thế nào? Kiểm tra dòng ΣRz."></div>
+
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Khung cổng 1A: cột 20×20, dầm 20×30, ngàm hai chân, hai trường hợp BT và TT</div>
+<p><a href="../assets/mct/ch06_khung_cong.mct" download>⬇ Tải ch06_khung_cong.mct</a> (47 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 2.9440e+007, 0.3, 1.1700e-005, 24, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, Cot20x20, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.2, 0.2, 0, 0, 0, 0, 0, 0, 0, 0
+   2, DBUSER, Dam20x30, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.3, 0.2, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 0, 0, 3
+   3, 2, 0, 3
+   4, 4, 0, 3
+   5, 4, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 2, 2, 3, 0, 0
+   3, BEAM, 1, 2, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1 5, 111111, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   BT, D, Ban than
+   TT, D, Tai phu q va P
+*USE-STLD, BT
+*SELFWEIGHT
+; X, Y, Z, GROUP
+   0, 0, -1, 
+*USE-STLD, TT
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   2, 5, 0, 0, 0, 0, 0, 
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   2to3, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -2, 1, -2, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thực hành: chạy tệp MCT và đọc phản lực tổ hợp TH</div>
+<p>Chạy tệp <code>ch06_khung_cong.mct</code>, tạo tổ hợp TH rồi đọc phản lực hai chân cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li><code class="menu">File ▸ New Project</code>, lưu <code>Khung1A.mcb</code>. Mở <code class="menu">Tools ▸ MCT Command Shell</code> → Open → chọn tệp → Run.</li><li>Chạy <code class="menu">Analysis ▸ Perform Analysis</code> (<kbd>F5</kbd>).</li><li>Tạo tổ hợp TH như ở phần Kiến thức trọng tâm (BT 1,25; TT 1,5).</li><li>Mở <code class="menu">Results ▸ Reactions ▸ Reaction Forces/Moments</code>, chọn <code>TH(CB)</code>, thành phần FX, FZ, MY, bật Values (hoặc xem bảng <code class="menu">Results ▸ Result Tables ▸ Reaction</code>).</li></ol>
+</div>
+<p>Kết quả cần thấy (kN, kN·m; mô men ngược chiều kim đồng hồ dương):</p>
+<table>
+<tr><th>Nút</th><th>Rx</th><th>Rz</th><th>My</th></tr>
+<tr><td>1 (chân trái)</td><td>-2,344</td><td>10,563</td><td>4,576</td></tr>
+<tr><td>5 (chân phải)</td><td>-5,156</td><td>15,837</td><td>7,377</td></tr>
+<tr><td>Tổng</td><td>-7,500</td><td>26,400</td><td>–</td></tr>
+</table>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra cân bằng của phản lực TH</div>
+<p>Dùng kết quả Ví dụ 1 để kiểm tra phản lực bằng ba phương trình cân bằng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><b>Tải đứng.</b> Bản thân: $24\,(2\cdot0{,}2\cdot0{,}2\cdot3 + 0{,}2\cdot0{,}3\cdot4) = 11{,}52$ kN. Tổ hợp: $1{,}25\cdot11{,}52 + 1{,}5\cdot(2\cdot4) = 26{,}40$ kN, và $\sum R_z = 26{,}40$ kN. Khớp.</p>
+<p><b>Tải ngang.</b> $\sum F_x = 1{,}5\cdot5 = 7{,}5$ kN sang phải, nên $\sum R_x = -7{,}50$ kN (sang trái). Khớp.</p>
+<p><b>Mô men đối với nút 1</b> (ngược chiều kim đồng hồ dương). Các tải đối với nút 1: $-75{,}30$ kN·m (tải đứng đặt lệch về bên phải và $P$ ở cao $3$ m đều gây mô men thuận chiều kim đồng hồ). Phản lực: $M_1 + M_5 + L\cdot R_{z5} = 4{,}576 + 7{,}377 + 4\cdot15{,}837 = 75{,}30$ kN·m. Tổng bằng $0$.</p>
+<p>Nếu một trong ba phép kiểm tra lệch, thường là do quên một trường hợp tải trong tổ hợp hoặc gán sai hướng lực.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đọc chuyển vị nút do TT</div>
+<p>Đọc chuyển vị của nút 2 và nút 3 trong trường hợp TT, và đánh giá chuyển vị ngang so với chiều cao cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nút 2 (đỉnh cột trái): $D_X = 1{,}705$ mm, $D_Z = -0{,}006$ mm, $R_Y = -0{,}405\cdot10^{-3}$ rad.</p>
+<p>Nút 3 (giữa dầm): $D_Z = -0{,}336$ mm (âm = võng xuống).</p>
+<p>Chuyển vị ngang tương đối: $h/D_X = 3000/1{,}705 \approx 1759$, tức khoảng $1/1759$ chiều cao cột. Giá trị này rất nhỏ so với giới hạn thường dùng cho khung (cỡ $1/500$ đến $1/300$ chiều cao), nên khung đủ cứng ngang.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Ngàm hay gối cố định?</div>
+<p>Cùng khung 1A, đổi hai chân cột từ ngàm sang gối cố định (mô hình ít cứng hơn). So sánh chuyển vị nút 2 và phản lực ngang ở chân trái dưới tải TT.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ngàm: $D_X = 1{,}705$ mm, $R_{x1} = -1{,}916$ kN, mô men chân $3{,}403$ kN·m.</p>
+<p>Gối cố định: $D_X = 6{,}882$ mm, $R_{x1} = -2{,}170$ kN, mô men chân $0$.</p>
+<p>Chuyển vị tăng khoảng $4{,}04$ lần, vì mất ba liên kết xoay chân cột. Tổng phản lực ngang vẫn bằng $-5$ kN trong cả hai trường hợp. Chọn điều kiện biên là quyết định mô hình hóa, không phải thao tác thuần túy: nền yếu thì chân cột gần với gối cố định hơn ngàm.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn đọc đơn vị ở góc hộp thoại hoặc đầu bảng: lực kN, mô men kN·m, chuyển vị có thể hiển thị bằng m hoặc mm tùy thanh đơn vị.</li><li>Trên khung X–Z, DY, FY, MX, MZ đều bằng 0; đừng nhầm "chuyển vị bằng 0" với "không có chuyển vị".</li><li>Hình biến dạng được phóng đại. Hình dạng hợp lý (cột nghiêng đúng chiều lực ngang, dầm võng xuống) quan trọng hơn độ lớn.</li><li>Tổ hợp chỉ có phản lực khi các trường hợp tải thành phần đã có tải; kết quả "toàn 0" thường do chọn sai trường hợp tải.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tổ hợp TH = 1,25·BT + 1,5·TT thuộc kiểu nào trong Results ▸ Combinations?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Add</label>
+<label><input type="radio" name="q1" value="b"> Envelope</label>
+<label><input type="radio" name="q1" value="c"> ABS</label>
+<label><input type="radio" name="q1" value="d"> SRSS</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cộng tuyến tính nhân hệ số là kiểu Add.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Với khung phẳng X–Z, thành phần phản lực nào có giá trị?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> FX, FZ, MY</label>
+<label><input type="radio" name="q2" value="b"> FX, FY, MZ</label>
+<label><input type="radio" name="q2" value="c"> FY, MX, MZ</label>
+<label><input type="radio" name="q2" value="d"> Chỉ FZ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt phẳng X–Z: lực theo X, Z và mô men quanh Y.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="26.4" data-tol="0.02">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tổng phản lực đứng của tổ hợp TH ở khung 1A (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}25\cdot11{,}52 + 1{,}5\cdot8 = 26{,}40$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-7.5" data-tol="0.02">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tổng phản lực ngang ΣRx của tổ hợp TH (kN, dấu theo hệ GCS)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tải ngang tổ hợp là $+7{,}5$ kN theo +X nên ΣRx = −7,5 kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chuyển vị DX > 0 của một nút nghĩa là gì?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Nút dịch theo chiều +X (sang phải)</label>
+<label><input type="radio" name="q5" value="b"> Nút dịch lên trên</label>
+<label><input type="radio" name="q5" value="c"> Nút xoay ngược kim đồng hồ</label>
+<label><input type="radio" name="q5" value="d"> Nút dịch theo +Y</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>DX là thành phần theo trục X tổng thể.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.705" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Chuyển vị ngang nút 2 của khung 1A dưới TT (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Đọc trực tiếp từ bảng chuyển vị: khoảng 1,705 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.04" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đổi hai chân từ ngàm sang gối cố định. Chuyển vị ngang nút 2 dưới TT tăng bao nhiêu lần (làm tròn 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tỉ số hai chuyển vị ngang của Ví dụ 4.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phản lực ΣRz lệch 5% so với tổng tải đứng. Nguyên nhân khả dĩ nhất?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Tổ hợp thiếu hoặc nhầm hệ số của một trường hợp tải</label>
+<label><input type="radio" name="q8" value="b"> MIDAS tính sai</label>
+<label><input type="radio" name="q8" value="c"> Chuyển vị quá lớn</label>
+<label><input type="radio" name="q8" value="d"> Chọn nhầm chế độ hiển thị</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phép giải tuyến tính luôn cân bằng với tải đã gán; lệch nghĩa là mô hình hoặc tổ hợp khác tải ta tưởng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tổ hợp tạo ở Results ▸ Combinations (Add, Envelope, ABS, SRSS); TH = 1,25·BT + 1,5·TT là kiểu Add.</li><li>Phản lực (FX, FZ, MY) xem ở Results ▸ Reactions hoặc Result Tables; chuyển vị (DX, DZ, RY) xem ở Results ▸ Deformations.</li><li>Kiểm tra: ΣRz = tổng tải đứng, ΣRx = −tổng tải ngang, ΣM đối với một điểm bằng 0.</li><li>Điều kiện biên ảnh hưởng mạnh đến chuyển vị và mô men chân cột, ít ảnh hưởng đến tổng phản lực.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

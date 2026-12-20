@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giải phóng đầu thanh (Beam End Release) · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch04_giai_phong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Điều kiện biên · Bài 4</div>
+<h1>Bài 4. Giải phóng đầu thanh (Beam End Release) <span class="en">(Beam end release)</span></h1>
+<p class="lead">Mặc định, hai phần tử dầm gặp nhau ở một nút được nối cứng: mô men truyền qua nút. Nhiều chi tiết thật không như vậy: khớp trong dầm Gerber, thanh giằng chỉ chịu lực dọc, khe co giãn. Beam End Release cắt bớt các thành phần nội lực ở đầu phần tử để mô hình đúng với chi tiết đó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu Beam End Release là việc triệt tiêu một thành phần nội lực ở đầu phần tử, khác với đặt gối.</li><li>Gán release bằng lệnh Beam End Release: chọn phần tử, đầu i hay j, các thành phần Fx…Mz, kiểu Relative hoặc Value.</li><li>Tính nội lực dầm ngàm – ngàm, ngàm – khớp, dầm có khớp giữa nhịp và so với bộ giải.</li><li>Nhận ra khi release làm hệ biến hình.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm ngàm hai đầu nhịp 10 m chịu $q = 12$ kN/m: mô men ngàm $-100$ kN·m, giữa nhịp $+50$ kN·m. Thêm một khớp ở giữa nhịp: mô men giữa nhịp phải bằng 0 (khớp không truyền mô men), kéo mô men ngàm lên $-150$ kN·m. Trong MIDAS, "đặt khớp" nghĩa là gì? Không phải đặt gối, vì khớp nằm trong dầm chứ không nối với đất. Đó là việc của Beam End Release.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Beam End Release</div>
+<p><b>Giải phóng liên kết đầu thanh</b> <span class="en">(beam end release)</span> là điều kiện biên gán cho <b>phần tử dầm</b> (không phải cho nút): ở đầu i hoặc đầu j, thành phần nội lực được chọn (lực dọc, lực cắt, mô men xoắn hay mô men uốn) bị đặt bằng không. Các thành phần còn lại vẫn truyền qua nút. Hai phần tử cùng gặp nhau ở một nút có thể truyền mô men khác nhau, nếu chỉ một phần tử bị release.</p>
+</div>
+<p>Lệnh <code class="menu">Model ▸ Boundaries ▸ Beam End Release</code>. Vì điều kiện này gán cho phần tử nên phải <b>chọn phần tử</b> trước và xác định rõ đầu i hay đầu j. Các lựa chọn chính:</p>
+<table>
+<tr><th>Ô, lựa chọn</th><th>Ý nghĩa</th></tr>
+<tr><td>Options: Add/Replace, Delete</td><td>Bổ sung, thay thế khai báo trước, hoặc xóa khai báo hiện có</td></tr>
+<tr><td>Fx, Fy, Fz</td><td>Giải phóng lực dọc trục x, lực cắt theo y, z của hệ tọa độ phần tử (ECS)</td></tr>
+<tr><td>Mx</td><td>Giải phóng mô men xoắn quanh trục x của ECS</td></tr>
+<tr><td>My, Mz</td><td>Giải phóng mô men uốn quanh trục y, z của ECS</td></tr>
+<tr><td>Type = Relative</td><td>Nhập hệ số độ cứng: 0 là giải phóng hoàn toàn, 1 là cứng hoàn toàn; giá trị giữa 0 và 1 chỉ giữ một phần (ví dụ 0,3 cho My nghĩa là chỉ một phần ba tác dụng)</td></tr>
+<tr><td>Type = Value</td><td>Nhập trực tiếp giá trị độ cứng của liên kết bán cứng (đơn vị lực/chiều dài hoặc mô men/góc)</td></tr>
+<tr><td>Chọn nhanh</td><td>Pinned – Pinned: nhả uốn ở cả hai đầu; Pinned – Fixed: khớp ở đầu i; Fixed – Pinned: khớp ở đầu j; Fixed – Fixed: xóa mọi release, về nối cứng</td></tr>
+</table>
+<p>Với dầm nằm trong mặt phẳng X-Z, uốn trong mặt phẳng là uốn quanh trục y của phần tử, do đó mô men cần giải phóng để có khớp là <b>My</b> (Fz là lực cắt trong mặt phẳng, Fx là lực dọc).</p>
+<table>
+<tr><th>Chi tiết thật</th><th>Thành phần release</th><th>Cách gán</th></tr>
+<tr><td>Khớp trong dầm (Gerber, khớp cầu vượt)</td><td>My</td><td>Một đầu của một trong hai phần tử gặp nhau; đầu kia giữ cứng</td></tr>
+<tr><td>Dầm tựa lên cột bằng gối khớp</td><td>My ở đầu dầm</td><td>Pinned ở đầu dầm nối cột</td></tr>
+<tr><td>Thanh giằng, thanh dàn mô hình bằng dầm</td><td>My (và Mz) ở cả hai đầu</td><td>Pinned – Pinned</td></tr>
+<tr><td>Khe co giãn, gối trượt dọc</td><td>Fx</td><td>Giải phóng lực dọc ở đầu phần tử</td></tr>
+<tr><td>Mối nối bu lông bán cứng</td><td>My một phần</td><td>Type Relative 0 < r < 1 hoặc Value</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Release và bậc siêu tĩnh</div>
+<p>Mỗi release mô men uốn ở một vị trí tương đương một khớp, bớt một ẩn mô men. Với dầm phẳng chịu tải đứng, bậc siêu tĩnh $n = r - 3 - h$, trong đó $r$ là số phản lực và $h$ số khớp. Nếu $n < 0$, hoặc ba khớp thẳng hàng (như hai gối khớp và một khớp trong dầm), hệ biến hình.</p>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Đặt khớp giữa nhịp của dầm ngàm hai đầu</div>
+<ol><li>Dùng tệp MCT của Ví dụ 5 (dầm ngàm hai đầu, 10 phần tử).</li><li>Chọn phần tử 5 (phần tử ngay bên trái nút giữa) bằng cách bấm vào nó hoặc gõ <b>5</b>.</li><li>Mở <code class="menu">Model ▸ Boundaries ▸ Beam End Release</code>. Options = Add/Replace.</li><li>Ở General Types and Partial Fixity, bên đầu <b>j</b> của phần tử (nút 6), tick ô <b>My</b> với giá trị Relative = <b>0</b> (theo hệ tọa độ ECS); các thành phần khác giữ nguyên.</li><li>Bấm <b>Apply</b>. Đầu j phần tử 5 biểu thị bằng ký hiệu khớp. Phần tử 6 vẫn nối cứng với nút 6 nên mô men truyền qua nút bằng không ở phía phần tử 5.</li><li>Chạy phân tích: mô men tại nút 6 phía phần tử 5 phải bằng 0 và mô men ngàm chuyển từ −100 sang −150 kN·m.</li></ol>
+</div>
+
+<h2>3. Khám phá: nhả mô men ở đầu dầm và giữa nhịp</h2>
+<div data-widget="ch04_giai_phong"  data-title="Dầm ngàm hai đầu với Beam End Release" data-try="bắt đầu với nhả = không, ghi lại M ngàm và M giữa nhịp. Tick nhả đầu trái: dầm thành ngàm – khớp. Tick khớp giữa nhịp rồi thử thêm nhả cả hai đầu: khi nào hệ biến hình?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Từ ngàm – ngàm đến ngàm – khớp</div>
+<p>Dầm nhịp 10 m, $q = 12$ kN/m, $EI = 93\,750$ kN·m². Tính nội lực khi ngàm hai đầu và khi nhả My ở đầu trái (ngàm – khớp).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ngàm – ngàm: $M_{\text{ngàm}} = -qL^2/12 = -100$ kN·m; $M_{\text{giữa}} = qL^2/24 = 50$ kN·m; mỗi phản lực $qL/2 = 60$ kN.</p>
+<p>Ngàm – khớp (nhả đầu trái): $M_{\text{ngàm}} = -qL^2/8 = -150$ kN·m ở đầu phải; $R_{\text{khớp}} = 3qL/8 = 45$ kN; $R_{\text{ngàm}} = 5qL/8 = 75$ kN; $M^+_{\max} = 9qL^2/128 = 84{,}38$ kN·m. Nhả thêm đầu phải thì hệ thành dầm giản đơn: $M_{\text{giữa}} = qL^2/8 = 150$ kN·m, không còn mô men gối. Ghi chú: mô men dương giữa nhịp tăng từ 50 lên 150 kN·m khi nhả cả hai đầu, nên cách mô hình hóa nút liên kết ảnh hưởng lớn đến cốt thép thiết kế.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khớp giữa nhịp</div>
+<p>Dầm ngàm hai đầu như Ví dụ 1, thêm khớp ở giữa nhịp (release My đầu j của phần tử bên trái nút giữa). Tính $M$ ngàm, phản lực và độ võng tại khớp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khớp không truyền mô men nên mỗi nửa dầm (dài 5 m) là một công xôn ngàm vào đầu dầm, đỡ nhau qua lực cắt tại khớp. Mỗi nửa nhận $qL/2 = 60$ kN. $M_{\text{ngàm}} = q(L/2)^2/2 = 12\cdot25/2 = 150$ kN·m (âm). Độ võng tại khớp $\delta = q(L/2)^4/(8EI) = 12\cdot625/(8\cdot93750) = 10$ mm. So với ngàm – ngàm ($M = -100$), mô men ngàm tăng 50 %, và giữa nhịp lại không có mô men.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hệ biến hình</div>
+<p>Dầm có hai gối khớp ở hai đầu và một khớp (release My) ở giữa nhịp. Hệ có ổn định không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$r = 2 + 2 = 4$, $h = 1$ khớp, $n = r - 3 - h = 0$: số liệu cho thấy "tĩnh định". Nhưng ba khớp (hai gối và khớp giữa) nằm trên một đường thẳng; khi tải đứng đặt vào, khớp giữa hạ xuống mà không có lực cản trong phương thẳng đứng. Đây là <b>biến hình tức thời</b>. Chạy MIDAS cho thông báo lỗi hoặc chuyển vị rất lớn ở nút giữa. Widget ở trên cho cùng kết quả khi tick cả ba ô.</p>
+<p>Cách sửa: nâng một khớp lên bằng gối ngàm, hoặc thêm gối ở nút giữa, hoặc bỏ một trong hai release.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Liên kết bán cứng</div>
+<p>Dầm một nhịp 10 m, $q = 12$ kN/m, $EI = 93\,750$ kN·m²; đầu trái nối với tường qua lò xo xoay $k_\theta$, đầu phải là gối lăn. Tính mô men ở đầu trái theo $k_\theta$. (Release bán cứng có tác dụng như một lò xo xoay ở đầu dầm.)</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Gọi $\theta_0 = qL^3/(24EI)$ là góc xoay đầu dầm giản đơn dưới tải. Cân bằng tại đầu trái cho $M = \dfrac{k_\theta\,\theta_0}{1 + k_\theta L/(3EI)}$. Đặt $k_0 = 3EI/L = 28125$ kN·m/rad (độ cứng xoay của dầm với đầu kia là khớp).</p>
+<table>
+<tr><th>$k_\theta$</th><th>M ở đầu trái (kN·m)</th><th>Ý nghĩa</th></tr>
+<tr><td>0</td><td>0</td><td>Khớp (release hoàn toàn)</td></tr>
+<tr><td>$k_0/3$</td><td>37,5</td><td>Rất mềm</td></tr>
+<tr><td>$k_0$</td><td>75</td><td>Một nửa ngàm</td></tr>
+<tr><td>$3k_0$</td><td>112,5</td><td>Khá cứng</td></tr>
+<tr><td>rất lớn</td><td>150</td><td>Ngàm: qL²/8</td></tr>
+</table>
+<p>Bộ giải với lò xo xoay cho đúng các giá trị trên. Mô men giảm khi liên kết mềm hơn, và phần "thiếu" chuyển sang giữa nhịp: nếu bạn cho nút là ngàm hoàn toàn trong khi chi tiết thật bán cứng, mô men âm ở gối bị đánh giá thừa, mô men giữa nhịp bị đánh giá thiếu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thực hành: dầm ngàm hai đầu</div>
+<p>Dựng mô hình dầm ngàm hai đầu 10 m bằng tệp MCT, rồi đặt khớp giữa nhịp theo hướng dẫn ở mục 2. Giá trị cần ra?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mô hình gốc: $M_{\text{ngàm}} = -100$ kN·m, $M_{\text{giữa}} = +50$ kN·m, phản lực mỗi gối 60 kN. Sau khi release My ở đầu j của phần tử 5: $M_{\text{ngàm}} = -150$ kN·m, $M$ tại nút 6 phía phần tử 5 bằng 0, độ võng tại nút 6 bằng $10$ mm (đúng $EI = 93750$ kN·m²).</p>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm ngàm hai đầu 10 m, q = 12 kN/m (Ví dụ 5)</div>
+<p><a href="../assets/mct/ch04_dam_ngam_2_dau.mct" download>⬇ Tải ch04_dam_ngam_2_dau.mct</a> (51 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , C30, 0, 0, , C, NO, 0.05, 2, 3.0000e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, R30x50, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.5, 0.3, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 1, 0, 0
+   3, 2, 0, 0
+   4, 3, 0, 0
+   5, 4, 0, 0
+   6, 5, 0, 0
+   7, 6, 0, 0
+   8, 7, 0, 0
+   9, 8, 0, 0
+   10, 9, 0, 0
+   11, 10, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111111, 
+   11, 111111, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   Q, D, Tai rai deu
+*USE-STLD, Q
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to10, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -12, 1, -12, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Release gán cho <b>phần tử</b>, không phải nút. Chọn nhầm nút thì không thấy lệnh có tác dụng.</li><li>Đừng release My ở <b>cả hai</b> phần tử gặp nhau tại một nút không có gối xoay: nút mất độ cứng xoay, ma trận suy biến, phân tích báo lỗi. Chỉ release một phía, hoặc dùng gối tại nút đó.</li><li>Đầu i hay j tùy chiều phần tử. Vẽ phần tử theo chiều ngược với dự kiến thì đầu i và j đổi chỗ.</li><li>Release Fx hoặc Fz kèm với gối cứng ở cả hai đầu dễ thành cơ cấu theo phương dọc; kiểm tra bằng đếm bậc tự do.</li><li>Release trong MIDAS đặt trong ECS: phần tử đứng hoặc xiên có hệ trục khác, cần nhìn đúng trục y, z.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Beam End Release được gán cho đối tượng nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Phần tử dầm (đầu i hoặc j)</label>
+<label><input type="radio" name="q1" value="b"> Nút</label>
+<label><input type="radio" name="q1" value="c"> Vật liệu</label>
+<label><input type="radio" name="q1" value="d"> Trường hợp tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải chọn phần tử dầm và xác định đầu i hay j.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tùy chọn nhanh "Pinned – Fixed" giải phóng uốn ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Đầu i</label>
+<label><input type="radio" name="q2" value="b"> Đầu j</label>
+<label><input type="radio" name="q2" value="c"> Cả hai đầu</label>
+<label><input type="radio" name="q2" value="d"> Không đầu nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Pinned – Fixed: khớp ở đầu i, cứng ở đầu j.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="108" data-tol="0.1">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm ngàm hai đầu nhịp 9 m, $q = 16$ kN/m. Mô men tại ngàm (độ lớn, kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$qL^2/12 = 16\cdot81/12 = 108$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="54" data-tol="0.1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm ngàm – khớp nhịp 6 m, $q = 24$ kN/m. Phản lực tại gối khớp (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R = 3qL/8 = 3\cdot24\cdot6/8 = 54$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Release My ở đầu j của phần tử A và đầu i của phần tử B gặp nhau tại một nút tự do xoay. Điều gì xảy ra?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Nút mất độ cứng xoay, ma trận suy biến, phân tích báo lỗi</label>
+<label><input type="radio" name="q5" value="b"> Dầm tự cân bằng</label>
+<label><input type="radio" name="q5" value="c"> Mô men tăng gấp đôi</label>
+<label><input type="radio" name="q5" value="d"> Không có gì thay đổi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cả hai phần tử đều không còn truyền mô men: bậc xoay của nút không có độ cứng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="80" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm ngàm hai đầu nhịp 8 m, $q = 10$ kN/m, thêm khớp ở giữa nhịp. Mô men tại ngàm (độ lớn, kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mỗi nửa là công xôn dài 4 m: $M = 10\cdot4^2/2 = 80$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm có hai gối khớp ở hai đầu và một khớp giữa nhịp. Kết luận nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> Biến hình tức thời vì ba khớp thẳng hàng</label>
+<label><input type="radio" name="q7" value="b"> Tĩnh định, nội lực như dầm giản đơn</label>
+<label><input type="radio" name="q7" value="c"> Siêu tĩnh bậc 1</label>
+<label><input type="radio" name="q7" value="d"> Siêu tĩnh bậc 2</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ba khớp thẳng hàng cho hệ biến hình tức thời.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm ngàm hai đầu (r = 6 phản lực tính cả phương dọc và mô men), thêm hai khớp (release My). Bậc siêu tĩnh $n = r - 3 - h$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n = 6 - 3 - 2 = 1$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Beam End Release triệt tiêu một thành phần nội lực (Fx…Mz, theo ECS) ở đầu i hoặc j của phần tử; khác với gối vì gán cho phần tử.</li><li>Để tạo khớp trong dầm phẳng X-Z, release My của một trong hai phần tử gặp nhau; chọn nhanh Pinned – Fixed, Fixed – Pinned, Pinned – Pinned.</li><li>Khớp giữa nhịp ngàm hai đầu: M ngàm tăng từ qL²/12 lên q(L/2)²/2; ba khớp thẳng hàng làm hệ biến hình.</li><li>Liên kết bán cứng (Relative hoặc Value) tương đương lò xo xoay: M gối giảm khi liên kết mềm đi.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

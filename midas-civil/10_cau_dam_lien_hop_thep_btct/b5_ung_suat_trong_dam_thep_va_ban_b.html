@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ứng suất trong dầm thép và bản bê tông · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch10_mat_cat.js"></script>
+<script defer src="../assets/widgets/ch10_ung_suat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Cầu dầm liên hợp thép – BTCT · Bài 5</div>
+<h1>Bài 5. Ứng suất trong dầm thép và bản bê tông <span class="en">(Stresses in the steel girder and concrete slab)</span></h1>
+<p class="lead">Đọc nội lực xong, bước cuối của thiết kế là đổi nội lực thành ứng suất trong dầm thép và bản bê tông, đối chiếu với giới hạn, và kiểm tra chốt neo. Bài này làm đủ chuỗi đó cho cầu giản đơn 32,4 m: tổ hợp tải, ứng suất theo giai đoạn, lực trượt, khoảng cách chốt.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Lập hai tổ hợp TH1, TH2 của đề bài và tính mô men có hệ số.</li><li>Tính ứng suất thớ dưới, thớ trên của dầm thép và mặt trên bản bê tông, so với giới hạn.</li><li>Tính lực trượt giữa bản và dầm, sức kháng một chốt neo và khoảng cách chốt.</li><li>Đọc bảng Beam Stress của mặt cắt liên hợp theo giai đoạn trong MIDAS.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Kết quả MIDAS cho ứng suất ở nhiều thớ mỗi mặt cắt: các thớ của dầm thép và các thớ của bản. Bạn cần biết số nào là thớ chịu kéo lớn nhất, số nào là ứng suất bê tông thật, và liệu cánh dưới đã chạm giới hạn chảy $f_y = 345$ MPa chưa. Tại giữa nhịp cầu của bài, ứng suất tổng ở đáy dầm là 198 MPa: còn cách giới hạn bao xa?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Hoạt tải và tổ hợp theo đề bài</h3>
+<p>Đề cho hai tổ hợp, hệ số lấy như sau:</p>
+$$TH1 = 1{,}25\,DC + 1{,}5\,DW + 1{,}75\,HL93K + 1{,}75\,\text{Người},$$
+$$TH2 = 1{,}25\,DC + 1{,}5\,DW + 1{,}75\,HL93M + 1{,}75\,\text{Người}.$$
+<p>HL93K là xe tải thiết kế cộng tải làn; HL93M là xe hai trục (110 kN, cách 1,2 m) cộng tải làn. Tải người đi bộ là 3 kN/m² trên lề rộng 1,5 m, nhân hệ số phân bố ngang 1,313 của đề. Hệ số xung kích $1{,}25$ chỉ nhân với xe, không nhân với tải làn và tải người.</p>
+<h3>2.2. Giới hạn ứng suất dùng trong sách</h3>
+<table>
+<tr><th>Kiểm tra</th><th>Giới hạn</th><th>Ghi chú</th></tr>
+<tr><td>Thép, trạng thái sử dụng (mỏi dẻo)</td><td>$\sigma \le 0{,}95 f_y$</td><td>Tham khảo AASHTO LRFD 6.10.4.2; dùng tải không hệ số</td></tr>
+<tr><td>Bê tông bản, nén, sử dụng</td><td>$\sigma_c \le 0{,}45 f'_c$</td><td>Giá trị ước lượng thường dùng; kiểm tra tiêu chuẩn áp dụng</td></tr>
+<tr><td>Thép, so sánh sơ bộ tổ hợp cường độ</td><td>$\sigma \le f_y$</td><td>Chỉ để so sánh; kiểm toán chính thức theo mô men dẻo của tiêu chuẩn</td></tr>
+</table>
+<h3>2.3. Chốt neo: lực trượt và sức kháng</h3>
+<p>Mặt cắt liên hợp chỉ làm việc khi chốt neo truyền được lực trượt (lực cắt dọc) $q$ giữa bản và dầm:</p>
+$$q = \frac{V_2 Q_{3n}}{I_{3n}} + \frac{V_3 Q_n}{I_n},\qquad Q = A_{c,qd}\,(y_c - y_b),$$
+<p>với $A_{c,qd} = b_c t_s/n$ là diện tích bản quy đổi, $y_c$ cao độ trọng tâm bản, $y_b$ cao độ trục trung hòa của mặt cắt đang xét. Chốt đường kính $d$ có sức kháng danh định $Q_n = \min\{0{,}5 A_{sc}\sqrt{f'_c E_c},\ A_{sc} F_u\}$ (theo AASHTO LRFD 6.10.10.4.3), với hệ số sức kháng $\phi = 0{,}85$. Bước chốt tối đa theo lực trượt, với $n_r$ chốt mỗi hàng:</p>
+$$p \le \frac{n_r\,\phi\,Q_n}{q}.$$
+<p>Thực tế bước chốt còn bị khống chế bởi mỏi và bởi giới hạn cấu tạo (thường không quá khoảng 600 mm); sách này chỉ tính điều kiện cường độ.</p>
+<h3>2.4. Đọc kết quả trong MIDAS</h3>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS: bảng ứng suất mặt cắt liên hợp</div>
+<ol><li>Phân tích xong (đã định nghĩa giai đoạn thi công và Composite Section for C.S.).</li><li>Biểu đồ nội lực theo giai đoạn: <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code>, chọn <b>Load Cases/Combinations</b> = CS: Summation (tổng cộng dồn các giai đoạn), thành phần My.</li><li>Bảng ứng suất: <code class="menu">Results ▸ Result Tables ▸ Composite Section for C.S. ▸ Beam Stress</code>.</li><li>Chọn phần tử hoặc nút (Node or Element), tích <b>Summation(CS)</b> ở Loadcase/Combination, chọn khoảng giai đoạn từ CS đầu đến CS cuối ở Stage/Step, chọn Part (Part i hay Part j của phần tử).</li><li>Đọc theo cột: ứng suất của dầm thép và của bản bê tông, từng thớ trên và dưới.</li></ol>
+</div>
+<p>Bảng cho ứng suất ở thớ trên, thớ dưới của từng phần (dầm thép, bản) và chia theo giai đoạn. So với tính tay, MIDAS ra ứng suất bê tông thật (đã chia $n$ hoặc theo mô đun phụ thuộc thời gian), nên đối chiếu ứng suất thép trước, rồi mới đến bê tông.</p>
+
+<h2>3. Khám phá: ứng suất và chốt neo theo mặt cắt</h2>
+<div data-widget="ch10_ung_suat"  data-title="Ứng suất tổng và bước chốt neo theo vị trí x" data-try="kéo x từ giữa nhịp (16,2 m) về gối (0 m): ứng suất đáy dầm giảm, lực trượt tăng. Đổi số chốt mỗi hàng để xem bước chốt tối đa."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mô men có hệ số tại giữa nhịp</div>
+<p>Tính $M$ giữa nhịp theo TH1 và TH2. Tải người $q = 3\cdot1{,}5\cdot1{,}313 = 5{,}909$ kN/m. Xe hai trục cho $M_{xe} = 1716$ kN·m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_{DC} = 2346{,}2$, $M_{DW} = 765{,}0$, $M_{HL93K} = g\,[1{,}25\cdot2245{,}5 + 1220{,}3] = 2641{,}9$, $M_{HL93M} = 0{,}656\,[1{,}25\cdot1716 + 1220{,}3] = 2207{,}7$, $M_{\text{người}} = qL^2/8 = 775{,}3$ kN·m.</p>
+<p>TH1 $= 1{,}25\cdot2346{,}2 + 1{,}5\cdot765{,}0 + 1{,}75\cdot2641{,}9 + 1{,}75\cdot775{,}3 = 10060$ kN·m. TH2 $= 9301$ kN·m. TH1 lớn hơn: xe tải bất lợi hơn xe hai trục ở nhịp này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra ứng suất sử dụng ở giữa nhịp</div>
+<p>Dùng các ứng suất ở Bài 3 (tải không hệ số). So với giới hạn thép $0{,}95 f_y$ và giới hạn bê tông nén $0{,}45 f'_c$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thép thớ dưới: $\sigma = 197{,}9$ MPa; giới hạn $0{,}95\cdot345 = 327{,}8$ MPa; tỉ số $0{,}60$: đạt.</p>
+<p>Thớ trên dầm thép: nén $166{,}5$ MPa, nhỏ hơn giới hạn. Mặt trên bản: nén $5{,}5$ MPa so với $0{,}45\cdot30 = 13{,}5$ MPa: rất dư. Nghĩa là dầm này bị khống chế bởi thớ dưới dầm thép, bản bê tông chưa dùng hết khả năng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. So sánh sơ bộ ở tổ hợp cường độ TH1</div>
+<p>Tính ứng suất thớ dưới dầm thép với tải có hệ số TH1 (cộng dồn đàn hồi) rồi so với $f_y$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sigma = 1{,}25\,\sigma_1 + 1{,}5\,\sigma_2 + 1{,}75\,(\sigma_{xe} + \sigma_{\text{người}}) = 332{,}9$ MPa, tức 96% của $f_y$.</p>
+<p>Còn dư ít. Đây chỉ là so sánh đàn hồi; kiểm toán chính thức theo mô men chảy hoặc mô men dẻo của tiêu chuẩn có thể cho kết quả khác (mặt cắt đặc chắc cho phép vượt $f_y$ đến mô men dẻo).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chốt neo tại gối</div>
+<p>Tại gối ($x = 0$): $V_2 = 94{,}4$ kN (DW), $V_3 = 341{,}5$ kN (hoạt tải đã nhân g, IM). Chốt đường kính 22 mm, $F_u = 420$ MPa, $f'_c = 30$ MPa, 3 chốt mỗi hàng. Tính bước chốt tối đa theo lực trượt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$Q_{3n} = 0{,}01480$ m³, $I_{3n} = 0{,}02724$ m⁴; $Q_n = 0{,}02613$ m³, $I_n = 0{,}03761$ m⁴.</p>
+<p>$q = \dfrac{94{,}4\cdot0{,}01480}{0{,}02724} + \dfrac{341{,}5\cdot0{,}02613}{0{,}03761} = 288{,}6$ kN/m.</p>
+<p>$A_{sc} = \pi\cdot22^2/4 = 380{,}1$ mm². $0{,}5A_{sc}\sqrt{f'_cE_c} = 178{,}6$ kN; $A_{sc}F_u = 159{,}7$ kN, nhỏ hơn nên $Q_n = 159{,}7$ kN; $Q_r = 0{,}85 Q_n = 135{,}7$ kN.</p>
+<p>$p \le 3\cdot135{,}7/288{,}6 = 1{,}41$ m. Vì vượt 0,6 m, lấy bước theo cấu tạo (và kiểm tra mỏi); lực trượt không phải là điều kiện khống chế ở đây.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tải có hệ số dùng cho kiểm tra cường độ; ứng suất sử dụng tính với tải không hệ số. Đừng trộn hai loại.</li><li>Với thớ bê tông, nhớ chia ứng suất quy đổi cho $n$ hoặc $3n$. Quên bước này làm ứng suất bê tông lớn gấp 7 đến 20 lần.</li><li>Các hệ số, giới hạn ứng suất và công thức chốt neo trong bài theo cách làm của AASHTO LRFD, dùng để học; luôn đối chiếu tiêu chuẩn thiết kế áp dụng cho dự án.</li><li>Bài tính và widget dùng xe tải hoặc xe hai trục cộng tải làn tại từng mặt cắt qua đường ảnh hưởng; MIDAS xếp tải di động tự động ở Chương 7.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Bảng ứng suất của mặt cắt liên hợp theo giai đoạn nằm ở đâu trong MIDAS?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Model > Properties > Section</label>
+<label><input type="radio" name="q1" value="b"> Load > Moving Load</label>
+<label><input type="radio" name="q1" value="c"> Results > Result Tables > Composite Section for C.S. > Beam Stress</label>
+<label><input type="radio" name="q1" value="d"> Tools > Unit System</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đây là bảng kết quả ứng suất theo từng phần (dầm thép, bản) của mặt cắt liên hợp.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.909" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Tải người đi bộ: 3 kN/m² trên lề 1,5 m, hệ số phân bố ngang 1,313. Tải trên một dầm (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\cdot1{,}5\cdot1{,}313 = 5{,}909$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="775.3" data-tol="0.5">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men giữa nhịp (kN·m) do tải người trên nhịp 32,4 m với q = 5,9085 kN/m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$qL^2/8 = 775{,}3$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10060" data-tol="2">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mô men TH1 giữa nhịp (kN·m) theo số liệu Ví dụ 1 (làm tròn đến đơn vị)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>TH1 $= 10060$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="327.75" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Giới hạn ứng suất thép sử dụng 0,95·fy (MPa) với fy = 345 MPa?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}95\cdot345 = 327{,}75$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.6" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Ứng suất thớ dưới giữa nhịp 197,9 MPa. Tỉ số với 0,95·fy (số thập phân)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$197{,}9/327{,}8 = 0{,}60$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="380.1" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Diện tích một chốt neo đường kính 22 mm (mm²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\pi\cdot22^2/4 = 380{,}1$ mm².</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Chốt 22 mm, Fu = 420 MPa, f'c = 30 MPa, Ec = 29 440 MPa. Vế nào của Qn quyết định?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> 0,5·A_sc·√(f'c·Ec) nhỏ hơn</label>
+<label><input type="radio" name="q8" value="b"> A_sc·F_u (159,7 kN) nhỏ hơn 0,5·A_sc·√(f'c·Ec) (178,6 kN)</label>
+<label><input type="radio" name="q8" value="c"> Hai vế bằng nhau</label>
+<label><input type="radio" name="q8" value="d"> Không thể so sánh</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lấy giá trị nhỏ hơn trong hai vế: 159,7 kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tổ hợp theo đề: TH1 = 1,25DC + 1,5DW + 1,75HL93K + 1,75Người; xe hai trục cho TH2; hệ số xung kích chỉ nhân với xe.</li><li>Ứng suất = cộng dồn theo giai đoạn; bản bê tông chia thêm n hoặc 3n; so với 0,95 fy (thép) và nén cho phép của bê tông.</li><li>Lực trượt q = V·Q/I trên mặt cắt đang liên hợp; bước chốt p ≤ n_r·φ·Q_n/q, còn phải kiểm tra mỏi và cấu tạo.</li><li>MIDAS: Beam Stress của Composite Section for C.S. cho ứng suất từng phần theo giai đoạn; luôn đối chiếu bằng tính tay.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

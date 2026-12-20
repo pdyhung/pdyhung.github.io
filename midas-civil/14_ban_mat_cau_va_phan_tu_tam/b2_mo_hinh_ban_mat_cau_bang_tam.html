@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình bản mặt cầu bằng tấm · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch14_lib.js"></script>
+<script defer src="../assets/widgets/ch14_dai_ban.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 14 · Bản mặt cầu và phần tử tấm · Bài 2</div>
+<h1>Bài 2. Mô hình bản mặt cầu bằng tấm <span class="en">(Modeling the deck slab)</span></h1>
+<p class="lead">Bản mặt cầu nằm trên các dầm chủ, có phần hẫng ra ngoài và chịu tĩnh tải lẫn bánh xe. Bài này dựng mô hình bản theo hai mức: dải bản rộng 1 m (dầm liên tục, dễ kiểm tra tay) và lưới phần tử tấm (cho bức tranh hai phương). Các số liệu tĩnh tải sẽ dùng xuyên suốt đến Bài 4.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn được sơ đồ tính cho bản mặt cầu: dải bản, lưới dầm, hay phần tử tấm.</li><li>Đặt gối, hẫng, tĩnh tải DC, DW và tải lan can đúng cho mô hình dải bản và tấm.</li><li>Tính tay mô men hẫng và kiểm tra phản lực mô hình bằng tổng tải.</li><li>Tải và chạy tệp MCT của dải bản, đối chiếu mô men và phản lực với số trong bài.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mặt cắt ngang cầu có 4 dầm chủ cách nhau 2,4 m, hẫng mỗi bên 0,9 m, bản dày 0,20 m. Khi bạn bấm chạy, bản "biết" dựa vào đâu? Dầm chủ đỡ nó tại những đường nào, phần hẫng chịu mô men ra sao, và lan can nặng 6,5 kN/m ở mép làm mô men ở chân hẫng tăng bao nhiêu? Đó là những câu hỏi mô hình phải trả lời trước khi đặt một bánh xe nào lên bản.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Chọn sơ đồ tính</h3>
+<table>
+<tr><th>Sơ đồ</th><th>Mô tả</th><th>Dùng khi</th></tr>
+<tr><td>Dải bản (<b>dải tương đương</b> <span class="en">(equivalent strip)</span>)</td><td>Cắt một dải rộng 1 m theo phương dọc cầu; coi là dầm liên tục kê trên các dầm chủ, có phần hẫng</td><td>thiết kế bản, kiểm tra tay, phương pháp gần đúng của tiêu chuẩn</td></tr>
+<tr><td>Lưới dầm (<b>lưới dầm</b> <span class="en">(grillage)</span>)</td><td>Bản và dầm chủ thành lưới thanh trực giao</td><td>phân bố tải giữa các dầm chủ</td></tr>
+<tr><td>Phần tử tấm</td><td>Bản chia lưới tấm, dầm chủ là phần tử Beam đặt lệch tâm hoặc gối cứng</td><td>bản có góc xiên, lỗ chờ, tải tập trung vùng neo, kiểm tra kết quả dải bản</td></tr>
+</table>
+<p>Với bản mặt cầu thường, bản làm việc chủ yếu theo phương ngang cầu (nhịp là khoảng cách dầm chủ $S$), nên dải bản vuông góc dòng xe là mô hình hợp lý. Mô hình tấm cho thêm khả năng đọc Myy (phương dọc) và xoắn Mxy.</p>
+
+<h3>2.2. Mô hình dải bản</h3>
+<ul><li><b>Phần tử</b>: các phần tử Beam trên trục X, mặt cắt chữ nhật $b = 1$ m, $h = t$.</li>
+<li><b>Gối</b>: đặt tại tim từng dầm chủ. Gối đầu là cố định, các gối còn lại là con lăn (chặn Dz). Tại gối thực dầm chủ có độ võng rất nhỏ so với bản, nên coi như gối cứng; sai lệch này chấp nhận được khi dầm chủ đủ cứng.</li>
+<li><b>Phần hẫng</b>: các phần tử Beam tiếp tục ra ngoài gối thành công xôn dài $\mathrm{ov}$.</li>
+<li><b>Tĩnh tải</b>: DC = trọng lượng bản $\gamma t$ (tính tự động bằng Self Weight) và lan can (lực tập trung trên dải); DW = lớp phủ mặt cầu, $q_{DW} = \gamma_{asp} t_{asp}$ (kN/m trên dải 1 m).</li></ul>
+<div class="box dinh-nghia">
+<div class="box-title">Mô men hẫng</div>
+<p>Tại chân hẫng, mô men âm bằng mô men của tải trên công xôn: $M = \dfrac{q\,\mathrm{ov}^2}{2} + P\,(\mathrm{ov} - c)$, với $q$ là tải đều của bản, $P$ là lực lan can đặt cách mép $c$.</p>
+</div>
+<h3>2.3. Mô hình tấm trên MIDAS</h3>
+<p>Với mô hình tấm, dầm chủ thường tạo bằng phần tử Beam đặt dọc các nút của đường dầm, dùng độ lệch mặt cắt (Section Offset) để trọng tâm dầm nằm dưới mặt giữa bản; cách đơn giản hơn là chỉ đặt gối Dz theo đường tim dầm khi chỉ cần xét bản. Tĩnh tải DC lấy bằng Self Weight (MIDAS tự lấy chiều dày × trọng lượng riêng). DW là áp lực phân bố trên mặt bản. Lan can là tải đường trên cạnh biên, đặt bằng áp lực cạnh tấm hoặc tải nút.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Dựng dải bản liên tục trên 4 dầm chủ</div>
+<ol><li>Chọn hệ đơn vị kN, m. <code class="menu">Model ▸ Structure Type</code> = X-Z Plane cho dải bản (với mô hình tấm chọn 3-D).</li><li>Tạo vật liệu BT30 ($E = 2{,}944 \cdot 10^7$ kN/m², $\nu = 0{,}2$, $\gamma = 25$ kN/m³) ở <code class="menu">Model ▸ Properties ▸ Material</code>.</li><li>Dải bản: tạo mặt cắt chữ nhật rộng 1 m, cao 0,20 m ở <code class="menu">Model ▸ Properties ▸ Section</code>. Tấm: khai báo Thickness ở <code class="menu">Model ▸ Properties ▸ Thickness</code> <span class="muted">(bản mới: <i>Properties › Thickness</i>)</span>.</li><li>Tạo nút cách nhau 0,1 m bằng <code class="menu">Model ▸ Nodes ▸ Create Nodes</code> rồi nối bằng <code class="menu">Model ▸ Elements ▸ Create Elements</code> (Element Type = General beam/tapered beam). Hoặc dùng tệp MCT bên dưới.</li><li>Đặt gối: <code class="menu">Model ▸ Boundaries ▸ Supports</code>. Đầu trái chặn Dx, Dz; ba gối còn lại chặn Dz.</li><li>Tải: <code class="menu">Load ▸ Static Load Cases</code> tạo DC, DW; <code class="menu">Load ▸ Self Weight</code> cho DC; <code class="menu">Load ▸ Nodal Loads</code> đặt lan can 6,5 kN tại hai nút gần mép; <code class="menu">Load ▸ Element Beam Loads</code> đặt DW = −1,6875 kN/m theo GZ.</li><li>Chạy <code class="menu">Analysis ▸ Perform Analysis</code> <span class="muted">(bản mới: <i>Analysis › Perform</i>)</span>, xem <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code> <span class="muted">(bản mới: <i>Results › Forces › Beam Diagrams</i>)</span> (thành phần My) và <code class="menu">Results ▸ Reactions ▸ Reaction Forces/Moments</code> <span class="muted">(bản mới: <i>Results › Reactions</i>)</span>.</li></ol>
+</div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dải bản 1 m rộng 9 m trên 4 dầm chủ: tĩnh tải DC và DW (Bài 2)</div>
+<p><a href="../assets/mct/ch14_dai_ban_tinh_tai.mct" download>⬇ Tải ch14_dai_ban_tinh_tai.mct</a> (220 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , BT30, 0, 0, , C, NO, 0.05, 2, 2.9440e+007, 0.2, 1.0000e-005, 25, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, BAN1M, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.2, 1, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 0.1, 0, 0
+   3, 0.2, 0, 0
+   4, 0.3, 0, 0
+   5, 0.4, 0, 0
+   6, 0.5, 0, 0
+   7, 0.6, 0, 0
+   8, 0.7, 0, 0
+   9, 0.8, 0, 0
+   10, 0.9, 0, 0
+   11, 1, 0, 0
+   12, 1.1, 0, 0
+   13, 1.2, 0, 0
+   14, 1.3, 0, 0
+   15, 1.4, 0, 0
+   16, 1.5, 0, 0
+   17, 1.6, 0, 0
+   18, 1.7, 0, 0
+   19, 1.8, 0, 0
+   20, 1.9, 0, 0
+   21, 2, 0, 0
+   22, 2.1, 0, 0
+   23, 2.2, 0, 0
+   24, 2.3, 0, 0
+   25, 2.4, 0, 0
+   26, 2.5, 0, 0
+   27, 2.6, 0, 0
+   28, 2.7, 0, 0
+   29, 2.8, 0, 0
+   30, 2.9, 0, 0
+   31, 3, 0, 0
+   32, 3.1, 0, 0
+   33, 3.2, 0, 0
+   34, 3.3, 0, 0
+   35, 3.4, 0, 0
+   36, 3.5, 0, 0
+   37, 3.6, 0, 0
+   38, 3.7, 0, 0
+   39, 3.8, 0, 0
+   40, 3.9, 0, 0
+   41, 4, 0, 0
+   42, 4.1, 0, 0
+   43, 4.2, 0, 0
+   44, 4.3, 0, 0
+   45, 4.4, 0, 0
+   46, 4.5, 0, 0
+   47, 4.6, 0, 0
+   48, 4.7, 0, 0
+   49, 4.8, 0, 0
+   50, 4.9, 0, 0
+   51, 5, 0, 0
+   52, 5.1, 0, 0
+   53, 5.2, 0, 0
+   54, 5.3, 0, 0
+   55, 5.4, 0, 0
+   56, 5.5, 0, 0
+   57, 5.6, 0, 0
+   58, 5.7, 0, 0
+   59, 5.8, 0, 0
+   60, 5.9, 0, 0
+   61, 6, 0, 0
+   62, 6.1, 0, 0
+   63, 6.2, 0, 0
+   64, 6.3, 0, 0
+   65, 6.4, 0, 0
+   66, 6.5, 0, 0
+   67, 6.6, 0, 0
+   68, 6.7, 0, 0
+   69, 6.8, 0, 0
+   70, 6.9, 0, 0
+   71, 7, 0, 0
+   72, 7.1, 0, 0
+   73, 7.2, 0, 0
+   74, 7.3, 0, 0
+   75, 7.4, 0, 0
+   76, 7.5, 0, 0
+   77, 7.6, 0, 0
+   78, 7.7, 0, 0
+   79, 7.8, 0, 0
+   80, 7.9, 0, 0
+   81, 8, 0, 0
+   82, 8.1, 0, 0
+   83, 8.2, 0, 0
+   84, 8.3, 0, 0
+   85, 8.4, 0, 0
+   86, 8.5, 0, 0
+   87, 8.6, 0, 0
+   88, 8.7, 0, 0
+   89, 8.8, 0, 0
+   90, 8.9, 0, 0
+   91, 9, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 1, 1, 11, 12, 0, 0
+   12, BEAM, 1, 1, 12, 13, 0, 0
+   13, BEAM, 1, 1, 13, 14, 0, 0
+   14, BEAM, 1, 1, 14, 15, 0, 0
+   15, BEAM, 1, 1, 15, 16, 0, 0
+   16, BEAM, 1, 1, 16, 17, 0, 0
+   17, BEAM, 1, 1, 17, 18, 0, 0
+   18, BEAM, 1, 1, 18, 19, 0, 0
+   19, BEAM, 1, 1, 19, 20, 0, 0
+   20, BEAM, 1, 1, 20, 21, 0, 0
+   21, BEAM, 1, 1, 21, 22, 0, 0
+   22, BEAM, 1, 1, 22, 23, 0, 0
+   23, BEAM, 1, 1, 23, 24, 0, 0
+   24, BEAM, 1, 1, 24, 25, 0, 0
+   25, BEAM, 1, 1, 25, 26, 0, 0
+   26, BEAM, 1, 1, 26, 27, 0, 0
+   27, BEAM, 1, 1, 27, 28, 0, 0
+   28, BEAM, 1, 1, 28, 29, 0, 0
+   29, BEAM, 1, 1, 29, 30, 0, 0
+   30, BEAM, 1, 1, 30, 31, 0, 0
+   31, BEAM, 1, 1, 31, 32, 0, 0
+   32, BEAM, 1, 1, 32, 33, 0, 0
+   33, BEAM, 1, 1, 33, 34, 0, 0
+   34, BEAM, 1, 1, 34, 35, 0, 0
+   35, BEAM, 1, 1, 35, 36, 0, 0
+   36, BEAM, 1, 1, 36, 37, 0, 0
+   37, BEAM, 1, 1, 37, 38, 0, 0
+   38, BEAM, 1, 1, 38, 39, 0, 0
+   39, BEAM, 1, 1, 39, 40, 0, 0
+   40, BEAM, 1, 1, 40, 41, 0, 0
+   41, BEAM, 1, 1, 41, 42, 0, 0
+   42, BEAM, 1, 1, 42, 43, 0, 0
+   43, BEAM, 1, 1, 43, 44, 0, 0
+   44, BEAM, 1, 1, 44, 45, 0, 0
+   45, BEAM, 1, 1, 45, 46, 0, 0
+   46, BEAM, 1, 1, 46, 47, 0, 0
+   47, BEAM, 1, 1, 47, 48, 0, 0
+   48, BEAM, 1, 1, 48, 49, 0, 0
+   49, BEAM, 1, 1, 49, 50, 0, 0
+   50, BEAM, 1, 1, 50, 51, 0, 0
+   51, BEAM, 1, 1, 51, 52, 0, 0
+   52, BEAM, 1, 1, 52, 53, 0, 0
+   53, BEAM, 1, 1, 53, 54, 0, 0
+   54, BEAM, 1, 1, 54, 55, 0, 0
+   55, BEAM, 1, 1, 55, 56, 0, 0
+   56, BEAM, 1, 1, 56, 57, 0, 0
+   57, BEAM, 1, 1, 57, 58, 0, 0
+   58, BEAM, 1, 1, 58, 59, 0, 0
+   59, BEAM, 1, 1, 59, 60, 0, 0
+   60, BEAM, 1, 1, 60, 61, 0, 0
+   61, BEAM, 1, 1, 61, 62, 0, 0
+   62, BEAM, 1, 1, 62, 63, 0, 0
+   63, BEAM, 1, 1, 63, 64, 0, 0
+   64, BEAM, 1, 1, 64, 65, 0, 0
+   65, BEAM, 1, 1, 65, 66, 0, 0
+   66, BEAM, 1, 1, 66, 67, 0, 0
+   67, BEAM, 1, 1, 67, 68, 0, 0
+   68, BEAM, 1, 1, 68, 69, 0, 0
+   69, BEAM, 1, 1, 69, 70, 0, 0
+   70, BEAM, 1, 1, 70, 71, 0, 0
+   71, BEAM, 1, 1, 71, 72, 0, 0
+   72, BEAM, 1, 1, 72, 73, 0, 0
+   73, BEAM, 1, 1, 73, 74, 0, 0
+   74, BEAM, 1, 1, 74, 75, 0, 0
+   75, BEAM, 1, 1, 75, 76, 0, 0
+   76, BEAM, 1, 1, 76, 77, 0, 0
+   77, BEAM, 1, 1, 77, 78, 0, 0
+   78, BEAM, 1, 1, 78, 79, 0, 0
+   79, BEAM, 1, 1, 79, 80, 0, 0
+   80, BEAM, 1, 1, 80, 81, 0, 0
+   81, BEAM, 1, 1, 81, 82, 0, 0
+   82, BEAM, 1, 1, 82, 83, 0, 0
+   83, BEAM, 1, 1, 83, 84, 0, 0
+   84, BEAM, 1, 1, 84, 85, 0, 0
+   85, BEAM, 1, 1, 85, 86, 0, 0
+   86, BEAM, 1, 1, 86, 87, 0, 0
+   87, BEAM, 1, 1, 87, 88, 0, 0
+   88, BEAM, 1, 1, 88, 89, 0, 0
+   89, BEAM, 1, 1, 89, 90, 0, 0
+   90, BEAM, 1, 1, 90, 91, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   10, 111100, 
+   34 58 82, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   DC, D, Ban BT va lan can
+   DW, D, Lop phu mat cau
+*USE-STLD, DC
+*SELFWEIGHT
+; X, Y, Z, GROUP
+   0, 0, -1, 
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   3, 0, 0, -6.5, 0, 0, 0, 
+   89, 0, 0, -6.5, 0, 0, 0, 
+*USE-STLD, DW
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to90, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -1.6875, 1, -1.6875, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>3. Khám phá: dải bản trên bốn dầm chủ</h2>
+<div data-widget="ch14_dai_ban"  data-title="Dải bản liên tục: tĩnh tải và bề rộng dải" data-try="đổi khoảng cách dầm $S$, phần hẫng và chiều dày $t$, rồi đọc dòng &quot;DC, DW trên 1 m&quot;. Bản dày thêm 1 cm thì M do DC thay đổi bao nhiêu? Phần hẫng 0,9 m đổi thành 0 thì mô men tại gối ngoài biến đi đâu?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tải của dải bản</div>
+<p>Bản dày 0,20 m ($\gamma = 25$ kN/m³), lớp phủ nhựa dày 75 mm ($\gamma = 22{,}5$ kN/m³), lan can 6,5 kN/m. Tính DC của bản, DW của lớp phủ trên dải 1 m, tổng bề rộng bản và tổng tải đặt lên dải.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>DC bản: $25 \cdot 0{,}2 = 5$ kN/m (dải 1 m). DW: $22{,}5 \cdot 0{,}075 = 1{,}6875$ kN/m.</p>
+<p>Bề rộng bản $W = 3\cdot2{,}4 + 2\cdot0{,}9 = 9{,}0$ m. Tải đặt lên dải: bản $5\cdot9{,}0 = 45{,}0$ kN; lan can $2 \cdot 6{,}5 = 13{,}0$ kN; tổng DC $= 58{,}0$ kN. DW tổng $= 15{,}19$ kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mô men hẫng bằng tay và bằng MIDAS</div>
+<p>Tính mô men âm tại chân hẫng (tại dầm ngoài) do DC. Lan can đặt cách mép 0,2 m. So với kết quả của bộ giải trong sách.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Công xôn dài $0{,}9$ m: bản $\dfrac{5\cdot0{,}9^2}{2} = 2{,}025$ kN·m; lan can $6{,}5\cdot(0{,}9-0{,}2) = 4{,}550$ kN·m. Cộng lại $M = -6{,}575$ kN·m (âm: căng thớ trên).</p>
+<p>Bộ giải dải bản (cùng phương pháp ma trận độ cứng như MIDAS) cho $−6{,}575$ kN·m. Khi chạy tệp MCT, My tại nút 10 (dầm 1) phải bằng $−6{,}575$ kN·m. Gối trong lệch rất ít so với đầu mút, nhưng mô men gối trong là $−1{,}565$ kN·m, nhỏ hơn nhiều vì phần hẫng nằm ngoài.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Phản lực gối và kiểm tra tổng tải</div>
+<p>Phản lực tại bốn dầm chủ do DC là bao nhiêu? Tổng có bằng tổng tải không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bộ giải cho $R = 19{,}09;\ 9{,}91;\ 9{,}91;\ 19{,}09$ kN (mỗi mét bản). Tổng $= 58{,}0$ kN, đúng bằng tổng tải DC $58{,}0$ kN ở Ví dụ 1.</p>
+<p>Dầm ngoài nhận 19,09 kN, gần gấp đôi dầm trong 9,91 kN vì gánh phần hẫng và lan can. Phép kiểm tra "tổng phản lực = tổng tải" là phép thử đầu tiên cho mọi mô hình MIDAS.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Mô men DC và DW trên dải</div>
+<p>Đọc mô men tĩnh tải trên dải bản liên tục. Mô men nào chi phối thiết kế ở gối trong và ở giữa nhịp?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mô men gối trong (dầm 2, dầm 3): DC $= −1{,}565$ kN·m, DW $= −0{,}835$ kN·m (âm). Mô men dương giữa nhịp giữa: DC $= 2{,}035$ kN·m, DW $= 0{,}380$ kN·m.</p>
+<p>Các mô men này nhỏ so với hoạt tải (Bài 3: hoạt tải chiếm gần hết mô men tính toán (99% ở Bài 4)). Ở nhịp ngoài, DC gây mô men dương gần bằng 0 ($−0{,}034$ kN·m) vì phần hẫng kéo ngược lên. Đáng nhớ: mô men do DC ở nhịp ngoài có thể đổi dấu theo chiều dài hẫng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Mô hình tấm của bản dài 12 m</div>
+<p>Một đoạn bản dài 12 m, rộng 9 m dựng bằng tấm ô $0{,}3 \times 0{,}3$ m. Tính số nút, số phần tử tấm và số bậc tự do. Có bao nhiêu phần tử Beam nếu 4 đường dầm cũng chia theo ô 0,3 m?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tấm: $(40+1)(30+1) = 1271$ nút, $40\cdot30 = 1200$ phần tử, 7626 bậc tự do.</p>
+<p>Dầm chủ: mỗi đường dài 12 m chia ô 0,3 m cho 40 phần tử, bốn đường là $4\cdot40 = 160$ phần tử Beam, dùng chung nút với tấm (không thêm nút).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dải bản chỉ đúng khi bản làm việc một phương là chính. Với bản xiên mạnh hoặc bản kê bốn cạnh có tỉ số cạnh gần 1, phải dùng mô hình tấm.</li><li>Gối cứng cho mô men gối âm lớn hơn khi dầm chủ có độ võng; tiêu chuẩn cho phép bỏ qua với dầm bê tông, nhưng cầu dầm thép mảnh cần xem lại.</li><li>Phần hẫng và lan can chiếm phần lớn mô men âm của DC. Quên lan can là lỗi thường gặp.</li><li>Trong MIDAS, dải bản dùng tải GZ (trục tổng thể Z); tải trọng lượng bản thân lấy bằng Self Weight. Đừng nhập thêm tay làm tải bị tính hai lần.</li><li>Mô men đọc ở dải là kN·m trên 1 m bề rộng: hoạt tải sẽ chia cho bề rộng dải ở Bài 3.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong mô hình dải bản, các dầm chủ được mô phỏng như thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Gối tại tim dầm chủ, bản là dầm liên tục</label>
+<label><input type="radio" name="q1" value="b"> Phần tử Plate chia lưới 1 m</label>
+<label><input type="radio" name="q1" value="c"> Lò xo Dx</label>
+<label><input type="radio" name="q1" value="d"> Bỏ qua, bản tự do</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm chủ đỡ bản nên là các gối.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tải trọng lượng bản thân trong MIDAS được tạo bằng lệnh nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Self Weight</label>
+<label><input type="radio" name="q2" value="b"> Pressure Loads</label>
+<label><input type="radio" name="q2" value="c"> Nodal Loads</label>
+<label><input type="radio" name="q2" value="d"> Moving Load</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Load > Self Weight, hướng Z = −1.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.4" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bốn dầm chủ cách nhau 2,6 m, hẫng mỗi bên 0,8 m. Bề rộng bản (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3\cdot2{,}6 + 2\cdot0{,}8 = 9{,}4$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.5" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Bản dày 0,22 m, $\gamma = 25$ kN/m³. Tải DC trên dải 1 m (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$25 \cdot 0{,}22 = 5{,}5$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.8" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Lớp phủ dày 80 mm, $\gamma = 22{,}5$ kN/m³. DW trên dải 1 m (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$22{,}5\cdot0{,}08 = 1{,}8$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.575" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Công xôn hẫng 0,9 m, bản 5 kN/m, lan can 6,5 kN đặt cách mép 0,2 m. Độ lớn mô men tại chân hẫng (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5\cdot0{,}81/2 + 6{,}5\cdot0{,}7 = 6{,}575$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="58" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tổng tải DC mô hình dải bản ở bài (bản + hai lan can) bằng bao nhiêu kN? Đó cũng là tổng phản lực.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5\cdot9 + 2\cdot6{,}5 = 58$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tại sao phản lực dầm chủ ngoài (19,1 kN) lớn hơn dầm chủ trong (9,9 kN)?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Dầm ngoài gánh phần hẫng và lan can</label>
+<label><input type="radio" name="q8" value="b"> Dầm ngoài cứng hơn</label>
+<label><input type="radio" name="q8" value="c"> Do hoạt tải nằm sát dầm ngoài</label>
+<label><input type="radio" name="q8" value="d"> Do lỗi mô hình</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần hẫng và lan can đặt trên dầm ngoài.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bản mặt cầu thường tính bằng dải bản rộng 1 m, dầm liên tục trên các dầm chủ, có hẫng; mô hình tấm dùng khi cần xét hai phương.</li><li>DC = bản + lan can, DW = lớp phủ; mô men hẫng $M = q\,\mathrm{ov}^2/2 + P(\mathrm{ov}-c)$.</li><li>Luôn kiểm tra tổng phản lực bằng tổng tải trước khi đọc nội lực.</li><li>Tệp MCT đi kèm cho đúng các số liệu của bài để đối chiếu với MIDAS.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

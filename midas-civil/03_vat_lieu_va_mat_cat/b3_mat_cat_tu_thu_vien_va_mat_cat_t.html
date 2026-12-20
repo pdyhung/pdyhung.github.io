@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mặt cắt từ thư viện và mặt cắt tự định nghĩa · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch03_spc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Vật liệu và mặt cắt · Bài 3</div>
+<h1>Bài 3. Mặt cắt từ thư viện và mặt cắt tự định nghĩa <span class="en">(Library sections and user-defined sections)</span></h1>
+<p class="lead">Mặt cắt cho MIDAS biết một thanh "to" thế nào theo từng phương: diện tích chịu lực dọc, mô men quán tính chịu uốn, hằng số xoắn. Bài này dạy khai báo mặt cắt dạng DB/User và Value, và tự kiểm tra các con số bằng tay.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nắm các nhóm mặt cắt trong hộp thoại Section: DB/User, Value, SRC, Combined, PSC, Tapered, Composite.</li><li>Khai báo mặt cắt DB/User (hộp, chữ nhật, I, T) và hiểu điểm tham chiếu Offset.</li><li>Tính A, trọng tâm, Iyy, Izz, W của mặt cắt ghép từ các hình chữ nhật và đối chiếu bảng đặc trưng của MIDAS.</li><li>Biết khi nào dùng thẻ Value để nhập thẳng các đặc trưng hình học.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai dầm chữ nhật cùng diện tích 0,15 m²: một dầm 30 × 50 cm đặt đứng, một dầm 50 × 30 cm đặt nằm. Dầm đứng cứng gấp 2,8 lần theo phương thẳng đứng. Cùng vật liệu, cùng diện tích, nhưng khả năng chịu uốn khác xa: <b>độ cứng phụ thuộc hình dáng</b>. MIDAS tính nó từ mặt cắt bạn khai báo.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Mặt cắt của phần tử thanh khai báo ở <code class="menu">Model ▸ Properties ▸ Section</code> <span class="muted">(bản mới: <i>Properties › Section Properties</i>)</span>. Hộp thoại có nhiều thẻ, mỗi thẻ ứng với một cách mô tả (tài liệu gốc của MIDAS):</p>
+<table>
+<tr><th>Thẻ</th><th>Dùng cho</th><th>Cách nhập</th></tr>
+<tr><td><b>DB/User</b></td><td>Hình điển hình: chữ nhật, tròn, ống, I (H), hộp, T, thép góc, thép máng...</td><td>DB: chọn tiêu chuẩn và mã hiệu thép hình. User: nhập kích thước theo hình minh họa</td></tr>
+<tr><td><b>Value</b></td><td>Hình bất kỳ, hoặc nhập số liệu từ phần mềm khác, từ SPC</td><td>Nhập trực tiếp A, Asy, Asz, Ixx, Iyy, Izz...; kích thước chỉ để vẽ</td></tr>
+<tr><td><b>SRC</b></td><td>Bê tông cốt thép có thép hình (Steel Reinforced Concrete)</td><td>Nhập mặt cắt bê tông và thép hình, tỉ số Es/Ec, Ds/Dc</td></tr>
+<tr><td><b>Combined</b></td><td>Mặt cắt ghép nhiều thép hình</td><td>Chọn dạng ghép, chọn thép hình</td></tr>
+<tr><td><b>PSC</b></td><td>Dầm BTCT dự ứng lực: hộp 1 hay nhiều ngăn, I, T...</td><td>Bài 4</td></tr>
+<tr><td><b>Tapered</b></td><td>Mặt cắt thay đổi dọc phần tử</td><td>Bài 5</td></tr>
+<tr><td><b>Composite</b></td><td>Mặt cắt liên hợp thép - bê tông</td><td>Bài 4</td></tr>
+</table>
+<h3>Các đặc trưng hình học và trục của MIDAS</h3>
+<p>Phần tử thanh có trục dọc $x$; trục $y$ và $z$ nằm trong mặt cắt. Với dầm nằm ngang đặt thẳng (góc $\beta = 0$), trục $y$ nằm ngang, trục $z$ đứng. Các đặc trưng MIDAS đưa vào ma trận độ cứng:</p>
+<table>
+<tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Chữ nhật $b \times h$ ($b$ rộng, $h$ cao)</th></tr>
+<tr><td>$A$ (Area)</td><td>Diện tích: độ cứng dọc trục $EA$</td><td>$bh$</td></tr>
+<tr><td>$I_{yy}$</td><td>Mô men quán tính đối với trục $y$ (ngang): uốn trong mặt phẳng đứng, độ cứng $EI_{yy}$</td><td>$bh^3/12$</td></tr>
+<tr><td>$I_{zz}$</td><td>Đối với trục $z$ (đứng): uốn trong mặt phẳng ngang</td><td>$hb^3/12$</td></tr>
+<tr><td>$I_{xx}$ ($J$)</td><td>Hằng số xoắn: độ cứng xoắn $GJ$</td><td>xấp xỉ $\beta\,a\,c^3$ ($c$ cạnh ngắn, $a$ cạnh dài), $\beta$ tra bảng</td></tr>
+<tr><td>$A_{sy}, A_{sz}$</td><td>Diện tích chịu cắt hiệu dụng theo $y$, $z$</td><td>xấp xỉ $\tfrac56 bh$</td></tr>
+<tr><td>$y_b, y_t$</td><td>Khoảng cách từ trọng tâm đến thớ dưới, trên</td><td>$h/2$</td></tr>
+</table>
+<p>Với mặt cắt ghép từ các hình chữ nhật $i$ (diện tích $A_i$, tâm cách đáy $y_i$), trọng tâm và mô men quán tính tính như sau; phần rỗng (hộp) lấy dấu âm:</p>
+$$y_b = \dfrac{\sum A_i y_i}{\sum A_i}, \qquad I_{yy} = \sum\left[\dfrac{b_i h_i^3}{12} + A_i\,(y_i - y_b)^2\right].$$
+<p>Hai mô men chống uốn $W_b = I_{yy}/y_b$ và $W_t = I_{yy}/y_t$ cho ứng suất mép $\sigma = M/W$. Các đặc trưng này có trong bảng kết quả khi bấm <b>Show Calculation Result</b> trong hộp thoại mặt cắt; mỗi lần khai báo mặt cắt nên đối chiếu một lần với tính tay hoặc với widget bên dưới.</p>
+<h3>Điểm tham chiếu Offset</h3>
+<p>Trục phần tử đi qua điểm tham chiếu của mặt cắt. Mặc định là trọng tâm hình học (<i>Center-Center</i>). Khi mặt cắt đặt lệch (ví dụ đỉnh dầm trùng cao độ mặt cầu), chọn điểm tham chiếu khác như <i>Center-Top</i>, hoặc nhập khoảng lệch. Chọn sai Offset làm cả dầm dịch lên hoặc xuống so với đường trục, ảnh hưởng đến lực dọc - mô men, vị trí cáp và điểm đặt tải.</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khai báo mặt cắt dạng DB/User</div>
+<ol><li>Mở <code class="menu">Model ▸ Properties ▸ Section</code> <span class="muted">(bản mới: <i>Properties › Section Properties</i>)</span> → <b>Add</b>.</li><li>Thẻ <b>DB/User</b>. Ô <b>Section ID</b>: số hiệu; <b>Name</b>: tên (ví dụ <code>Hop400</code>).</li><li>Chọn hình dáng (hộp, chữ nhật, I, T...), chọn <b>User</b>, nhập kích thước theo hình minh họa.</li><li>Bấm <b>Offset</b> nếu cần đổi điểm tham chiếu; bấm <b>Show Calculation Result</b> để xem A, Iyy, Izz, J.</li><li>Bấm OK. Gán cho phần tử bằng kéo thả từ Tree Menu, giống vật liệu (Bài 1).</li></ol>
+</div>
+<p>Mặt cắt mà MIDAS không có sẵn: tính đặc trưng bằng công cụ khác (Bài 6), rồi nhập ở thẻ <b>Value</b>. Khi đó các kích thước chỉ để vẽ, còn mô hình chỉ dùng các giá trị đặc trưng bạn nhập.</p>
+
+<h2>3. Khám phá: máy tính đặc trưng mặt cắt</h2>
+<div data-widget="ch03_spc"  data-title="Tính A, yb, Iyy, Izz, J của chữ nhật, T, I, hộp" data-try="bắt đầu với hộp (400 × 200 cm). Đổi dày bản đáy t2 từ 20 lên 40 cm: y_b thay đổi thế nào? Chuyển sang Chữ nhật 30 × 50 cm rồi so Iyy với Izz. Tăng H gấp đôi: Iyy tăng bao nhiêu lần?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mặt cắt chữ nhật 30 × 50 cm</div>
+<p>Tính $A$, $I_{yy}$, $I_{zz}$, $W_b$ và $J$ của mặt cắt $b = 0{,}3$ m, $h = 0{,}5$ m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = 0{,}3\cdot0{,}5 = 0{,}150$ m².</p><p>$I_{yy} = \dfrac{0{,}3\cdot0{,}5^3}{12} = 3{,}125\cdot10^{-3}$ m⁴; $I_{zz} = \dfrac{0{,}5\cdot0{,}3^3}{12} = 1{,}125\cdot10^{-3}$ m⁴.</p><p>$W_b = I_{yy}/0{,}25 = 0{,}0125$ m³. $J \approx 2{,}817\cdot10^{-3}$ m⁴ (công thức xấp xỉ cho hình chữ nhật).</p><p>Iyy lớn hơn Izz 2,78 lần, đúng vì dầm cao hơn bề rộng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dầm T: trọng tâm và ứng suất mép</div>
+<p>Dầm T có cánh $200\times20$ cm, bụng dày 30 cm, cao toàn bộ $H = 100$ cm. Tính $A$, $y_b$, $I_{yy}$ và ứng suất mép khi $M = 1500$ kN·m (căng thớ dưới).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cánh: $A_1 = 2{,}0\cdot0{,}2 = 0{,}4$ m², $y_1 = 0{,}9$ m. Bụng: $A_2 = 0{,}3\cdot0{,}8 = 0{,}24$ m², $y_2 = 0{,}4$ m. $A = 0{,}64$ m².</p><p>$y_b = (0{,}4\cdot0{,}9 + 0{,}24\cdot0{,}4)/0{,}64 = 0{,}7125$ m, $y_t = 0{,}2875$ m.</p><p>$I_{yy} = \dfrac{2\cdot0{,}2^3}{12} + 0{,}4\,(0{,}9 - 0{,}7125)^2 + \dfrac{0{,}3\cdot0{,}8^3}{12} + 0{,}24\,(0{,}4 - 0{,}7125)^2 = 0{,}05163$ m⁴.</p><p>$W_b = 0{,}0725$, $W_t = 0{,}1796$ m³. $\sigma_b = M/W_b = 20{,}7$ MPa (kéo), $\sigma_t = M/W_t = 8{,}35$ MPa (nén).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thép hình chữ I tổ hợp</div>
+<p>Dầm I tổ hợp: cánh trên $60\times12$ cm, cánh dưới $40\times15$ cm, bụng dày 14 cm, $H = 120$ cm. Tính $A$, $y_b$, $I_{yy}$ và nhận xét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = 0{,}2622$ m², $y_b = 0{,}6356$ m (từ đáy), $y_t = 0{,}5644$ m.</p><p>$I_{yy} = 0{,}04681$ m⁴, $I_{zz} = 0{,}003173$ m⁴ (nhỏ hơn nhiều: dầm yếu theo phương ngang, cần giằng ngang).</p><p>Cánh trên rộng hơn cánh dưới nên trục trung hòa lên cao, $y_b = 0{,}636$ m $&gt; y_t = 0{,}564$ m. Vì vậy $W_b = 0{,}0737$ m³ nhỏ hơn $W_t = 0{,}0829$ m³: cùng một mô men uốn, ứng suất ở thớ dưới lớn hơn ở thớ trên.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dầm hộp một ngăn</div>
+<p>Dầm hộp 400 × 200 cm, bản mặt dày 25 cm, bản đáy dày 20 cm, hai bụng mỗi bụng dày 40 cm. Tính $A$, $y_b$, $I_{yy}$, $J$ và tải bản thân ($\gamma = 25$ kN/m³).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chữ nhật ngoài $4{,}0\times2{,}0$ trừ lỗ rỗng $3{,}2\times1{,}55$ m ($3{,}2 = 4{,}0 - 2\cdot0{,}4$; $1{,}55 = 2{,}0 - 0{,}25 - 0{,}2$): $A = 8 - 4{,}96 = 3{,}04$ m².</p><p>$y_b = (8\cdot1 - 4{,}96\cdot0{,}975)/3{,}04 = 1{,}0408$ m. $I_{yy} = 1{,}6655$ m⁴, $I_{zz} = 6{,}434$ m⁴.</p><p>$J$ tính theo công thức Bredt cho hộp thành mỏng $J = 4\Omega^2/\oint ds/t = 3{,}96$ m⁴ (giá trị MIDAS tính bằng phần tử hữu hạn sẽ hơi khác).</p><p>Tải bản thân $g = 25\cdot3{,}04 = 76{,}0$ kN/m.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Nhầm $I_{yy}$ với $I_{zz}$ là lỗi hay gặp: dầm cầu chịu tải thẳng đứng dùng $I_{yy}$ (quanh trục ngang), thường lớn hơn nhiều $I_{zz}$. Nếu kết quả võng quá lớn, kiểm tra góc $\beta$ của mặt cắt.</li><li>Đơn vị kích thước trong hộp thoại mặt cắt theo đơn vị đang chọn (m nếu kN, m). Gõ 40 vào ô tính theo m là mặt cắt rộng 40 m.</li><li>Hộp thoại mặt cắt hộp nhập kích thước theo hình minh họa: thứ tự các ô (B1, B2, H, tf1...) khác nhau giữa các dạng; đọc hình trước khi nhập.</li><li>Mặt cắt thẻ Value: các đặc trưng không khớp với kích thước vẽ cũng không báo lỗi. Nhập sai không bị phát hiện.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mặt cắt hình dạng phức tạp, MIDAS không có sẵn trong DB/User, được nhập vào bằng thẻ nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Value</label>
+<label><input type="radio" name="q1" value="b"> PSC</label>
+<label><input type="radio" name="q1" value="c"> Tapered</label>
+<label><input type="radio" name="q1" value="d"> Composite</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thẻ Value nhập trực tiếp các đặc trưng hình học (từ SPC hoặc phần mềm khác).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Điểm tham chiếu mặc định của mặt cắt (Offset) là gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Trọng tâm hình học (Center-Center)</label>
+<label><input type="radio" name="q2" value="b"> Thớ trên cùng</label>
+<label><input type="radio" name="q2" value="c"> Thớ dưới cùng</label>
+<label><input type="radio" name="q2" value="d"> Góc trái dưới</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặc định trục phần tử đi qua trọng tâm hình học.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.5" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt cắt chữ nhật rộng 25 cm, cao 60 cm. $I_{yy}$ bằng bao nhiêu (×10⁻³ m⁴)? Lấy trục $y$ nằm ngang.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$I_{yy} = 0{,}25\cdot0{,}6^3/12 = 0{,}00450$ m⁴ $= 4{,}50\cdot10^{-3}$ m⁴.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.8125" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cùng mặt cắt 25 × 60 cm. $I_{zz}$ bằng bao nhiêu (×10⁻⁴ m⁴)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$I_{zz} = 0{,}6\cdot0{,}25^3/12 = 0{,}000781$ m⁴ $= 7{,}812\cdot10^{-4}$ m⁴.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt cắt chữ nhật 30 cm rộng, chiều cao tăng từ 50 lên 100 cm. $I_{yy}$ tăng bao nhiêu lần?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$I \sim h^3$: $2^3 = 8$ lần.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.5573" data-tol="0.003">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Dầm T: cánh $150	imes15$ cm, bụng dày 25 cm, $H = 80$ cm. Khoảng cách trọng tâm đến thớ dưới $y_b$ bằng bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cánh: $A_1 = 1{,}5\cdot0{,}15 = 0{,}225$, $y_1 = 0{,}725$; bụng: $A_2 = 0{,}25\cdot0{,}65 = 0{,}1625$, $y_2 = 0{,}325$. $y_b = 0{,}5573$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mặt cắt chữ nhật 30 × 50 cm chịu mô men $M = 200$ kN·m. Ứng suất ở thớ dưới (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W = 0{,}3\cdot0{,}5^2/6 = 0{,}0125$ m³; $\sigma = 200/0{,}0125 = 16\,000$ kN/m² $= 16{,}0$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm cầu chịu tải thẳng đứng, MIDAS cho độ võng lớn bất thường. Lỗi nào của mặt cắt rất có thể?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Mặt cắt bị xoay 90° (Iyy và Izz đổi chỗ)</label>
+<label><input type="radio" name="q8" value="b"> Quên nhập hệ số Poisson</label>
+<label><input type="radio" name="q8" value="c"> Offset chọn Center-Center</label>
+<label><input type="radio" name="q8" value="d"> Chọn thẻ DB/User thay vì Value</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xoay mặt cắt làm độ cứng uốn đứng lấy theo Izz nhỏ hơn.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Hộp thoại Section có các thẻ: DB/User, Value, SRC, Combined, PSC, Tapered, Composite; hình điển hình dùng DB/User, hình phức tạp dùng Value.</li><li>MIDAS dùng A, Iyy, Izz, J, Asy, Asz; uốn đứng của dầm dùng Iyy = ∑[bh³/12 + A(y − yb)²].</li><li>Offset đặt điểm tham chiếu của mặt cắt trên trục phần tử; mặc định là trọng tâm.</li><li>Luôn đối chiếu bảng Show Calculation Result với tính tay một lần cho mỗi mặt cắt mới.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

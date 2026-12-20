@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đường ảnh hưởng nội lực · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch07_hl93.js"></script>
+<script defer src="../assets/widgets/ch07_dah.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Tải trọng di động và đường ảnh hưởng · Bài 4</div>
+<h1>Bài 4. Đường ảnh hưởng nội lực <span class="en">(Influence lines for internal forces)</span></h1>
+<p class="lead">Khi xe đi qua cầu, nội lực tại một mặt cắt thay đổi liên tục. Đường ảnh hưởng (ĐAH) gói toàn bộ sự thay đổi ấy vào một đồ thị duy nhất: nhìn vào đó biết ngay xe nên đứng chỗ nào, tải làn nên rải chỗ nào. Đây cũng là thứ MIDAS vẽ ra khi bạn yêu cầu xuất ĐAH.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu ĐAH là gì và tính hiệu ứng từ ĐAH: tải tập trung nhân tung độ, tải rải đều nhân diện tích.</li><li>Vẽ và đọc ĐAH mô men, lực cắt, phản lực của dầm giản đơn và dầm liên tục.</li><li>Biết đọc dấu của ĐAH: phần dương, phần âm và vì sao chúng quyết định chỗ đặt tải.</li><li>Xuất ĐAH trong MIDAS hoặc tự lấy ĐAH bằng lực đơn vị 1 kN rồi kiểm tra với tính tay.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm giản đơn dài 32,4 m. Một trục xe nặng 145 kN đứng ở đâu thì mô men tại mặt cắt cách gối trái 8,1 m (L/4) lớn nhất? Nếu thử từng vị trí, bạn phải giải hàng chục bài toán dầm. Nhưng chỉ cần giải một bài toán duy nhất: đặt lực 1 kN ở mọi vị trí, ghi lại mô men tại mặt cắt đó, nối các giá trị thành một đường. Đường ấy dùng được cho mọi xe, mọi tải làn. Bài này dạy bạn đọc và dùng nó.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<h3>2.1. Đường ảnh hưởng và cách dùng</h3>
+<div class="box dinh-nghia">
+<div class="box-title">Đường ảnh hưởng</div>
+<p><b>Đường ảnh hưởng</b> <span class="en">(influence line)</span> của đại lượng $S$ (mô men, lực cắt, phản lực…) tại một mặt cắt cố định là đồ thị của $S$ khi một lực thẳng đứng $P = 1$ đi qua mọi vị trí $x$ trên dầm. Tung độ $y(x)$ cho biết: lực 1 kN đặt tại $x$ gây ra $y(x)$ ở mặt cắt đang xét.</p>
+</div>
+<p>Vì kết cấu làm việc đàn hồi tuyến tính nên có thể chồng chất. Với các lực tập trung $P_i$ đặt tại $x_i$ và tải rải đều $q$ trên đoạn $[x_1; x_2]$:</p>
+$$S = \sum P_i\,y(x_i) + q\int_{x_1}^{x_2} y\,dx = \sum P_i\,y_i + q\,\omega$$
+<p>trong đó $\omega$ là diện tích ĐAH dưới đoạn tải (diện tích đại số, phần dưới trục lấy dấu âm). Đây là công thức duy nhất bạn cần nhớ của chương này; Bài 5 chỉ là hỏi "đặt tải ở đâu thì $S$ lớn nhất".</p>
+<h3>2.2. Dầm giản đơn</h3>
+<p>Mặt cắt cách gối trái $a$, cách gối phải $b = L - a$:</p>
+<table>
+<tr><th>Đại lượng</th><th>Dạng ĐAH</th><th>Tung độ đặc trưng</th><th>Diện tích</th></tr>
+<tr><td>Mô men $M$</td><td>Tam giác, đỉnh ngay trên mặt cắt</td><td>$ab/L$ (đơn vị m)</td><td>$\tfrac12 L\cdot ab/L = ab/2$</td></tr>
+<tr><td>Lực cắt $V$</td><td>Hai đoạn song song, nhảy 1 đơn vị tại mặt cắt</td><td>$+b/L$ bên phải; $-a/L$ bên trái</td><td>Phần dương $b^2/(2L)$; phần âm $a^2/(2L)$</td></tr>
+<tr><td>Phản lực gối trái $R_A$</td><td>Đường thẳng từ 1 ở gối A về 0 ở gối B</td><td>1 tại A</td><td>$L/2$</td></tr>
+</table>
+<p>Quy ước dấu của lực cắt: $V$ dương khi lực cắt làm phần dầm bên trái mặt cắt có xu hướng quay thuận chiều kim đồng hồ. Phần mềm có thể chọn dấu ngược nhau; điều không đổi là hai nhánh của ĐAH $V$ trái dấu và đoạn nhảy bằng 1.</p>
+<h3>2.3. Dầm liên tục</h3>
+<p>Ở dầm liên tục, ĐAH không còn là đường thẳng gãy khúc mà là đường cong (đường đàn hồi của dầm khi tại mặt cắt cho một "chuyển vị đơn vị" tương ứng, theo nguyên lý Müller-Breslau). Hai đặc điểm đáng nhớ:</p>
+<ul><li>ĐAH mô men giữa nhịp giữa dương trong nhịp ấy và âm ở các nhịp kề: tải đặt ở nhịp kề làm giảm mô men dương.</li><li>ĐAH mô men gối $B$ âm trên hai nhịp kề gối, chỉ nhỏ và dương ở nhịp xa. ĐAH phản lực gối $B$ bằng 1 tại $B$, 0 tại các gối còn lại, và âm nhẹ ở nhịp xa.</li></ul>
+<p>Dạng dương, âm của ĐAH chính là bản đồ chỉ đường cho tải làn: muốn $S$ lớn nhất thì đặt tải làn trên mọi đoạn dương; muốn $S$ nhỏ nhất (âm nhất) thì trên mọi đoạn âm.</p>
+<h3>2.4. Lấy ĐAH trong MIDAS</h3>
+
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS</div>
+<ol><li>Dựng mô hình dầm và chạy phân tích như bình thường (đã gán làn xe ở Bài 1).</li><li>Trong menu <b>Results</b> tìm nhóm lệnh về đường ảnh hưởng (<b>Influence Line</b>, thường nằm cùng nhóm với <b>Moving Tracer</b>). Tên và vị trí lệnh thay đổi theo phiên bản, nên nếu không thấy đúng chữ, hãy tìm hai từ khóa này trong menu Results.</li><li>Chọn loại ĐAH (nội lực trong phần tử dầm hoặc phản lực gối), nhập số hiệu phần tử và vị trí mặt cắt trên phần tử (đầu I, đầu J hoặc giữa), rồi chọn thành phần: <code>Moment-y</code>, <code>Shear-z</code> hoặc phản lực <code>FZ</code>.</li><li>Chọn làn xe (<code>Lan1</code>) để MIDAS vẽ ĐAH dọc theo làn đó, rồi bấm <b>Apply</b>. Bật bảng số để xem tung độ từng điểm và ghi ra Excel.</li><li>Cách chắc chắn luôn dùng được: đặt lực 1 kN lần lượt tại từng nút (hoặc dùng một xe tự định nghĩa chỉ có một trục 1 kN), đọc nội lực tại mặt cắt. Đây chính là điều Ví dụ 5 dưới đây làm với tệp MCT.</li></ol>
+</div>
+
+<p>Ghi chú: tên chính xác của từng lệnh và hộp thoại ĐAH khác nhau giữa các phiên bản MIDAS/Civil; các bước 2 đến 4 chỉ nêu ý chính. Khi nghi ngờ, hãy kiểm tra ĐAH bằng cách ở bước 5, vì nó không phụ thuộc phiên bản.</p>
+
+<h2>3. Khám phá: vẽ ĐAH và đặt lực 1 kN</h2>
+<div data-widget="ch07_dah"  data-title="Đường ảnh hưởng nội lực" data-try="chọn dầm giản đơn L = 32,4 m, đại lượng M, x = 8,1 m: đọc tung độ đỉnh và diện tích. Đặt lực P = 1 kN (ô x_P) tại 8,1 m rồi 16,2 m và so với tung độ đọc được. Đổi sang đại lượng V rồi phản lực. Chọn dầm liên tục 3 nhịp 80 + 100 + 80 m, x = 130 m rồi x = 80 m: phần xanh là phần dương, phần đỏ là phần âm."></div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Dầm thép liên tục 80 + 100 + 80 m: DC, DW và lực 1 kN (120 phần tử)</div>
+<p><a href="../assets/mct/ch07_dam_lt_80_100_80.mct" download>⬇ Tải ch07_dam_lt_80_100_80.mct</a> (288 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, STEEL, S345, 0, 0, , C, NO, 0.02, 2, 2.0000e+008, 0.3, 1.1700e-005, 78.5, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, Dam_thep_td, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3, 0.8, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, 0, 0, 0
+   2, 2, 0, 0
+   3, 4, 0, 0
+   4, 6, 0, 0
+   5, 8, 0, 0
+   6, 10, 0, 0
+   7, 12, 0, 0
+   8, 14, 0, 0
+   9, 16, 0, 0
+   10, 18, 0, 0
+   11, 20, 0, 0
+   12, 22, 0, 0
+   13, 24, 0, 0
+   14, 26, 0, 0
+   15, 28, 0, 0
+   16, 30, 0, 0
+   17, 32, 0, 0
+   18, 34, 0, 0
+   19, 36, 0, 0
+   20, 38, 0, 0
+   21, 40, 0, 0
+   22, 42, 0, 0
+   23, 44, 0, 0
+   24, 46, 0, 0
+   25, 48, 0, 0
+   26, 50, 0, 0
+   27, 52, 0, 0
+   28, 54, 0, 0
+   29, 56, 0, 0
+   30, 58, 0, 0
+   31, 60, 0, 0
+   32, 62, 0, 0
+   33, 64, 0, 0
+   34, 66, 0, 0
+   35, 68, 0, 0
+   36, 70, 0, 0
+   37, 72, 0, 0
+   38, 74, 0, 0
+   39, 76, 0, 0
+   40, 78, 0, 0
+   41, 80, 0, 0
+   42, 82.5, 0, 0
+   43, 85, 0, 0
+   44, 87.5, 0, 0
+   45, 90, 0, 0
+   46, 92.5, 0, 0
+   47, 95, 0, 0
+   48, 97.5, 0, 0
+   49, 100, 0, 0
+   50, 102.5, 0, 0
+   51, 105, 0, 0
+   52, 107.5, 0, 0
+   53, 110, 0, 0
+   54, 112.5, 0, 0
+   55, 115, 0, 0
+   56, 117.5, 0, 0
+   57, 120, 0, 0
+   58, 122.5, 0, 0
+   59, 125, 0, 0
+   60, 127.5, 0, 0
+   61, 130, 0, 0
+   62, 132.5, 0, 0
+   63, 135, 0, 0
+   64, 137.5, 0, 0
+   65, 140, 0, 0
+   66, 142.5, 0, 0
+   67, 145, 0, 0
+   68, 147.5, 0, 0
+   69, 150, 0, 0
+   70, 152.5, 0, 0
+   71, 155, 0, 0
+   72, 157.5, 0, 0
+   73, 160, 0, 0
+   74, 162.5, 0, 0
+   75, 165, 0, 0
+   76, 167.5, 0, 0
+   77, 170, 0, 0
+   78, 172.5, 0, 0
+   79, 175, 0, 0
+   80, 177.5, 0, 0
+   81, 180, 0, 0
+   82, 182, 0, 0
+   83, 184, 0, 0
+   84, 186, 0, 0
+   85, 188, 0, 0
+   86, 190, 0, 0
+   87, 192, 0, 0
+   88, 194, 0, 0
+   89, 196, 0, 0
+   90, 198, 0, 0
+   91, 200, 0, 0
+   92, 202, 0, 0
+   93, 204, 0, 0
+   94, 206, 0, 0
+   95, 208, 0, 0
+   96, 210, 0, 0
+   97, 212, 0, 0
+   98, 214, 0, 0
+   99, 216, 0, 0
+   100, 218, 0, 0
+   101, 220, 0, 0
+   102, 222, 0, 0
+   103, 224, 0, 0
+   104, 226, 0, 0
+   105, 228, 0, 0
+   106, 230, 0, 0
+   107, 232, 0, 0
+   108, 234, 0, 0
+   109, 236, 0, 0
+   110, 238, 0, 0
+   111, 240, 0, 0
+   112, 242, 0, 0
+   113, 244, 0, 0
+   114, 246, 0, 0
+   115, 248, 0, 0
+   116, 250, 0, 0
+   117, 252, 0, 0
+   118, 254, 0, 0
+   119, 256, 0, 0
+   120, 258, 0, 0
+   121, 260, 0, 0
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 1, 1, 11, 12, 0, 0
+   12, BEAM, 1, 1, 12, 13, 0, 0
+   13, BEAM, 1, 1, 13, 14, 0, 0
+   14, BEAM, 1, 1, 14, 15, 0, 0
+   15, BEAM, 1, 1, 15, 16, 0, 0
+   16, BEAM, 1, 1, 16, 17, 0, 0
+   17, BEAM, 1, 1, 17, 18, 0, 0
+   18, BEAM, 1, 1, 18, 19, 0, 0
+   19, BEAM, 1, 1, 19, 20, 0, 0
+   20, BEAM, 1, 1, 20, 21, 0, 0
+   21, BEAM, 1, 1, 21, 22, 0, 0
+   22, BEAM, 1, 1, 22, 23, 0, 0
+   23, BEAM, 1, 1, 23, 24, 0, 0
+   24, BEAM, 1, 1, 24, 25, 0, 0
+   25, BEAM, 1, 1, 25, 26, 0, 0
+   26, BEAM, 1, 1, 26, 27, 0, 0
+   27, BEAM, 1, 1, 27, 28, 0, 0
+   28, BEAM, 1, 1, 28, 29, 0, 0
+   29, BEAM, 1, 1, 29, 30, 0, 0
+   30, BEAM, 1, 1, 30, 31, 0, 0
+   31, BEAM, 1, 1, 31, 32, 0, 0
+   32, BEAM, 1, 1, 32, 33, 0, 0
+   33, BEAM, 1, 1, 33, 34, 0, 0
+   34, BEAM, 1, 1, 34, 35, 0, 0
+   35, BEAM, 1, 1, 35, 36, 0, 0
+   36, BEAM, 1, 1, 36, 37, 0, 0
+   37, BEAM, 1, 1, 37, 38, 0, 0
+   38, BEAM, 1, 1, 38, 39, 0, 0
+   39, BEAM, 1, 1, 39, 40, 0, 0
+   40, BEAM, 1, 1, 40, 41, 0, 0
+   41, BEAM, 1, 1, 41, 42, 0, 0
+   42, BEAM, 1, 1, 42, 43, 0, 0
+   43, BEAM, 1, 1, 43, 44, 0, 0
+   44, BEAM, 1, 1, 44, 45, 0, 0
+   45, BEAM, 1, 1, 45, 46, 0, 0
+   46, BEAM, 1, 1, 46, 47, 0, 0
+   47, BEAM, 1, 1, 47, 48, 0, 0
+   48, BEAM, 1, 1, 48, 49, 0, 0
+   49, BEAM, 1, 1, 49, 50, 0, 0
+   50, BEAM, 1, 1, 50, 51, 0, 0
+   51, BEAM, 1, 1, 51, 52, 0, 0
+   52, BEAM, 1, 1, 52, 53, 0, 0
+   53, BEAM, 1, 1, 53, 54, 0, 0
+   54, BEAM, 1, 1, 54, 55, 0, 0
+   55, BEAM, 1, 1, 55, 56, 0, 0
+   56, BEAM, 1, 1, 56, 57, 0, 0
+   57, BEAM, 1, 1, 57, 58, 0, 0
+   58, BEAM, 1, 1, 58, 59, 0, 0
+   59, BEAM, 1, 1, 59, 60, 0, 0
+   60, BEAM, 1, 1, 60, 61, 0, 0
+   61, BEAM, 1, 1, 61, 62, 0, 0
+   62, BEAM, 1, 1, 62, 63, 0, 0
+   63, BEAM, 1, 1, 63, 64, 0, 0
+   64, BEAM, 1, 1, 64, 65, 0, 0
+   65, BEAM, 1, 1, 65, 66, 0, 0
+   66, BEAM, 1, 1, 66, 67, 0, 0
+   67, BEAM, 1, 1, 67, 68, 0, 0
+   68, BEAM, 1, 1, 68, 69, 0, 0
+   69, BEAM, 1, 1, 69, 70, 0, 0
+   70, BEAM, 1, 1, 70, 71, 0, 0
+   71, BEAM, 1, 1, 71, 72, 0, 0
+   72, BEAM, 1, 1, 72, 73, 0, 0
+   73, BEAM, 1, 1, 73, 74, 0, 0
+   74, BEAM, 1, 1, 74, 75, 0, 0
+   75, BEAM, 1, 1, 75, 76, 0, 0
+   76, BEAM, 1, 1, 76, 77, 0, 0
+   77, BEAM, 1, 1, 77, 78, 0, 0
+   78, BEAM, 1, 1, 78, 79, 0, 0
+   79, BEAM, 1, 1, 79, 80, 0, 0
+   80, BEAM, 1, 1, 80, 81, 0, 0
+   81, BEAM, 1, 1, 81, 82, 0, 0
+   82, BEAM, 1, 1, 82, 83, 0, 0
+   83, BEAM, 1, 1, 83, 84, 0, 0
+   84, BEAM, 1, 1, 84, 85, 0, 0
+   85, BEAM, 1, 1, 85, 86, 0, 0
+   86, BEAM, 1, 1, 86, 87, 0, 0
+   87, BEAM, 1, 1, 87, 88, 0, 0
+   88, BEAM, 1, 1, 88, 89, 0, 0
+   89, BEAM, 1, 1, 89, 90, 0, 0
+   90, BEAM, 1, 1, 90, 91, 0, 0
+   91, BEAM, 1, 1, 91, 92, 0, 0
+   92, BEAM, 1, 1, 92, 93, 0, 0
+   93, BEAM, 1, 1, 93, 94, 0, 0
+   94, BEAM, 1, 1, 94, 95, 0, 0
+   95, BEAM, 1, 1, 95, 96, 0, 0
+   96, BEAM, 1, 1, 96, 97, 0, 0
+   97, BEAM, 1, 1, 97, 98, 0, 0
+   98, BEAM, 1, 1, 98, 99, 0, 0
+   99, BEAM, 1, 1, 99, 100, 0, 0
+   100, BEAM, 1, 1, 100, 101, 0, 0
+   101, BEAM, 1, 1, 101, 102, 0, 0
+   102, BEAM, 1, 1, 102, 103, 0, 0
+   103, BEAM, 1, 1, 103, 104, 0, 0
+   104, BEAM, 1, 1, 104, 105, 0, 0
+   105, BEAM, 1, 1, 105, 106, 0, 0
+   106, BEAM, 1, 1, 106, 107, 0, 0
+   107, BEAM, 1, 1, 107, 108, 0, 0
+   108, BEAM, 1, 1, 108, 109, 0, 0
+   109, BEAM, 1, 1, 109, 110, 0, 0
+   110, BEAM, 1, 1, 110, 111, 0, 0
+   111, BEAM, 1, 1, 111, 112, 0, 0
+   112, BEAM, 1, 1, 112, 113, 0, 0
+   113, BEAM, 1, 1, 113, 114, 0, 0
+   114, BEAM, 1, 1, 114, 115, 0, 0
+   115, BEAM, 1, 1, 115, 116, 0, 0
+   116, BEAM, 1, 1, 116, 117, 0, 0
+   117, BEAM, 1, 1, 117, 118, 0, 0
+   118, BEAM, 1, 1, 118, 119, 0, 0
+   119, BEAM, 1, 1, 119, 120, 0, 0
+   120, BEAM, 1, 1, 120, 121, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 111100, 
+   41, 011100, 
+   81, 011100, 
+   121, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   DC, D, Tinh tai giai doan I
+   DW, D, Tinh tai giai doan II
+   P1, L, Luc 1kN giua nhip giua
+   P2, L, Luc 1kN giua nhip bien
+*USE-STLD, DC
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to120, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -26.87, 1, -26.87, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, DW
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to120, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -5.99, 1, -5.99, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, P1
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   61, 0, 0, -1, 0, 0, 0, 
+*USE-STLD, P2
+*CONLOAD
+; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP
+   21, 0, 0, -1, 0, 0, 0, 
+*ENDDATA
+</pre>
+</details>
+</div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. ĐAH mô men tại L/4 và hiệu ứng của tải rải đều</div>
+<p>Dầm giản đơn L = 32,4 m. Vẽ ĐAH mô men tại mặt cắt cách gối trái 8,1 m: tính tung độ đỉnh và diện tích. Từ đó tính mô men do tĩnh tải DC = 26,52 kN/m và do tải làn 9,3 kN/m trải kín nhịp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$a = 8{,}1$ m, $b = 24{,}3$ m. Tung độ đỉnh: $y_{max} = ab/L = 6{,}075$ m. Diện tích: $\omega = \tfrac12\cdot L\cdot y_{max} = 98{,}415$ m².</p>
+<p>$M_{DC} = 26{,}52\cdot98{,}415 = 2610{,}0$ kN·m. Đối chiếu với công thức $q\,ab/2 = 26{,}52\cdot8{,}1\cdot24{,}3/2$: cùng kết quả. Tải làn: $M = 9{,}3\cdot98{,}415 = 915{,}3$ kN·m. Bộ giải phần tử hữu hạn cho đúng các giá trị này.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. ĐAH lực cắt tại L/4 và xe tải</div>
+<p>Cũng dầm trên, mặt cắt cách gối trái 8,1 m. Tìm các tung độ của ĐAH lực cắt, diện tích hai phần, rồi lực cắt dương lớn nhất do một xe tải HL-93 (v = 4,3 m) và do tải làn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tung độ bên phải mặt cắt: $+b/L = +0{,}750$; bên trái: $-a/L = -0{,}250$. Diện tích phần dương $\dfrac{b^2}{2L} = 9{,}1125$ m², phần âm $\dfrac{a^2}{2L} = 1{,}0125$ m².</p>
+<p>Lực cắt do DC: $26{,}52\,(9{,}1125 - 1{,}0125) = 214{,}8$ kN, bằng $q(L/2 - a)$. Tải làn chỉ đặt trên phần dương: $9{,}3\cdot9{,}1125 = 84{,}75$ kN.</p>
+<p>Xe tải: đặt trục 145 kN sát mặt cắt về bên phải, hai trục còn lại cùng nằm bên phải, càng gần mặt cắt càng tốt:</p>
+<table>
+<tr><th>Trục</th><th>P (kN)</th><th>x (m)</th><th>y = (L − x)/L</th><th>P·y (kN)</th></tr>
+<tr><td>1</td><td>35</td><td>16,7</td><td>0,4845</td><td>16,96</td></tr>
+<tr><td>2</td><td>145</td><td>12,4</td><td>0,6172</td><td>89,49</td></tr>
+<tr><td>3</td><td>145</td><td>8,1</td><td>0,7499</td><td>108,74</td></tr>
+<tr><td></td><td></td><td></td><td>Tổng</td><td><b>215,19</b></td></tr>
+</table>
+<p>$V_{xe} = 215{,}19$ kN, khớp với bộ giải phần tử hữu hạn. Khác với mô men, ở đây xe được đẩy sát vào mặt cắt: các trục càng gần mặt cắt thì tung độ càng lớn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dầm liên tục: diện tích dương và âm của ĐAH</div>
+<p>Dầm thép liên tục 80 + 100 + 80 m. Với ĐAH mô men giữa nhịp giữa (x = 130 m) và ĐAH mô men gối B (x = 80 m), cho biết tung độ cực trị, diện tích phần dương và phần âm; kiểm tra bằng mô men do DC = 26,87 kN/m phủ kín ba nhịp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>ĐAH mô men giữa nhịp giữa: tung độ lớn nhất $+16{,}85$ m (tại mặt cắt), nhỏ nhất $-2{,}678$ m ở nhịp kề. Diện tích phần dương (nhịp giữa) $706{,}5$ m², phần âm (hai nhịp biên cộng lại) $-278{,}3$ m².</p>
+<p>ĐAH mô men gối B: tung độ âm lớn nhất $-8{,}769$ m, ở khoảng $x = 117{,}5$ m; diện tích phần âm $-928{,}8$ m², phần dương (nhịp xa) $+107{,}0$ m².</p>
+<p>Kiểm tra: tải đều phủ cả ba nhịp cho $M = q\,(\omega^+ + \omega^-)$. Giữa nhịp giữa: $26{,}87\,(706{,}5 -278{,}3) = 11507$ kN·m. Tại gối B, công thức ba mô men cho $M_B = -\dfrac{q(L_1^3 + L_2^3)}{4(2L_1 + 3L_2)} = -22080{,}1$ kN·m, và $26{,}87\,(-928{,}8 + 107{,}0)$ cho cùng số.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. ĐAH phản lực gối giữa</div>
+<p>Cùng dầm 80 + 100 + 80 m, tìm tung độ nhỏ nhất của ĐAH phản lực gối B, diện tích hai phần, và phản lực do DC (kiểm tra bằng tính tay).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>ĐAH phản lực $R_B$ bằng 1 tại $B$ và 0 ở các gối còn lại; ở nhịp xa (nhịp 3) nhỏ và âm, nhỏ nhất $-0{,}120$. Diện tích phần dương $106{,}5$ m² (trải trên hai nhịp đầu), phần âm $-6{,}26$ m².</p>
+<p>Phản lực do DC theo mô men gối: $R_B = \dfrac{qL_1}{2} - \dfrac{M_B}{L_1} + \dfrac{qL_2}{2} = 26{,}87\cdot40 + \dfrac{22080{,}1}{80} + 26{,}87\cdot50 = 2694{,}3$ kN; và $q\,(\omega^+ + \omega^-) = 26{,}87\,(106{,}5 -6{,}26) = 2694{,}3$ kN.</p>
+<p>Nhận xét: hai nhịp đầu đóng góp gần hết phản lực gối B; tải đặt ở nhịp 3 làm giảm nhẹ $R_B$. Khi tìm $R_B$ lớn nhất, đặt tải làn chỉ trên phần dương, nghĩa là trên hai nhịp đầu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thực hành: kiểm tra ĐAH bằng lực 1 kN trong MIDAS</div>
+<p>Tải tệp ch07_dam_lt_80_100_80.mct ở trên, chạy trong MIDAS, rồi kiểm tra tung độ ĐAH mô men giữa nhịp giữa bằng hai trường hợp tải P1 và P2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tệp có 121 nút, 120 phần tử (mỗi nhịp biên 40 phần tử dài 2 m, nhịp giữa 40 phần tử dài 2,5 m), vật liệu thép S345 (<code>STEEL</code>), gối ở nút 1, 41, 81, 121. Trường hợp P1: lực 1 kN xuống tại nút 61 (giữa nhịp giữa, $x = 130$ m); P2: lực 1 kN tại nút 21 ($x = 40$ m, giữa nhịp biên).</p>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thao tác trên MIDAS</div>
+<ol><li>Chạy tệp MCT trong dự án mới, bấm <kbd>F5</kbd> để phân tích.</li><li>Vào <code class="menu">Results ▸ Forces ▸ Beam Diagrams</code>, chọn trường hợp <b>P1</b>, thành phần <b>My</b>, bật hiển thị giá trị, xem các phần tử quanh nút 61: mô men lớn nhất khoảng 16,85 kN·m. Đó chính là tung độ đỉnh của ĐAH mô men giữa nhịp giữa.</li><li>Với trường hợp <b>P2</b> (lực 1 kN ở 40 m), mô men tại nút 61 bằng tung độ ĐAH tại $x = 40$ m: khoảng -2,609 kN·m (âm: tải ở nhịp biên làm giảm mô men dương nhịp giữa).</li><li>Lực 1 kN ở nút nào thì mô men tại nút 61 là tung độ ĐAH tại nút đó: lặp lại cho các nút khác và nối các điểm, bạn có ĐAH. MIDAS làm đúng như vậy khi xuất ĐAH.</li></ol>
+</div>
+<p>Dấu của mô men trong MIDAS phụ thuộc quy ước trục của phần tử; hãy so độ lớn và quan hệ dương hoặc âm giữa P1 và P2, còn dấu tuyệt đối lấy theo hình biểu đồ.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>ĐAH là ảnh hưởng của lực 1 kN di động lên một mặt cắt cố định; không phải biểu đồ nội lực của dầm khi có tải. Hai thứ này hay bị lẫn.</li><li>Dầm giản đơn: ĐAH $M$ chỉ có một dấu, còn ĐAH $V$ luôn có hai dấu; vì vậy lực cắt âm cũng phải được kiểm tra.</li><li>Dầm liên tục: không có công thức đóng như dầm giản đơn; hãy dựa vào bộ giải (MIDAS hoặc widget) rồi kiểm tra bằng diện tích ĐAH × tải đều (Ví dụ 3, 4).</li><li>Với ĐAH lực cắt, tung độ bên trái và bên phải mặt cắt khác nhau; ghi rõ "ngay bên phải" hay "ngay bên trái" khi so sánh số liệu.</li><li>Đơn vị: tung độ ĐAH mô men có thứ nguyên chiều dài (m), ĐAH lực cắt và phản lực không thứ nguyên.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tung độ y(x) của ĐAH mô men tại mặt cắt K cho biết gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mô men tại K khi lực 1 kN đặt tại x</label>
+<label><input type="radio" name="q1" value="b"> Mô men lớn nhất của dầm</label>
+<label><input type="radio" name="q1" value="c"> Lực cắt tại x</label>
+<label><input type="radio" name="q1" value="d"> Độ võng tại K</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ĐAH là đồ thị của hiệu ứng tại mặt cắt cố định theo vị trí lực 1 kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dầm giản đơn: ĐAH mô men tại một mặt cắt có dạng nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tam giác, đỉnh ngay mặt cắt</label>
+<label><input type="radio" name="q2" value="b"> Hai đoạn song song</label>
+<label><input type="radio" name="q2" value="c"> Hình chữ nhật</label>
+<label><input type="radio" name="q2" value="d"> Parabol</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tam giác có đỉnh ab/L đặt đúng tại mặt cắt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn mô men dương giữa nhịp giữa của dầm liên tục lớn nhất, tải làn nên đặt ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chỉ trên đoạn ĐAH dương (nhịp giữa)</label>
+<label><input type="radio" name="q3" value="b"> Trên cả ba nhịp</label>
+<label><input type="radio" name="q3" value="c"> Chỉ trên các nhịp biên</label>
+<label><input type="radio" name="q3" value="d"> Chỉ trên gối</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đoạn ĐAH âm làm giảm mô men dương nên không đặt tải ở đó.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.667" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Dầm giản đơn L = 30 m. Tung độ đỉnh ĐAH mô men tại mặt cắt cách gối trái 10 m (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$ab/L = 10\cdot20/30 = 6{,}667$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.75" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Dầm giản đơn L = 24 m, mặt cắt x = 6 m. Diện tích phần dương của ĐAH lực cắt (m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$b^2/(2L) = 18^2/48 = 6{,}750$ m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="915.3" data-tol="0.3">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 1: mô men tại L/4 do tải làn 9,3 kN/m trải kín nhịp 32,4 m (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$9{,}3\cdot98{,}415 = 915{,}3$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2694" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm 80 + 100 + 80 m, DC = 26,87 kN/m phủ kín. Phản lực gối B (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Dùng $M_B = -22080{,}1$: $R_B = 26{,}87\cdot40 + 22080{,}1/80 + 26{,}87\cdot50 = 2694{,}3$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8.1" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đặt lực 1 kN tại giữa nhịp dầm giản đơn 32,4 m. Mô men giữa nhịp (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$PL/4 = 32{,}4/4 = 8{,}10$ kN·m, chính là tung độ đỉnh ĐAH.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>ĐAH là đồ thị hiệu ứng tại một mặt cắt cố định khi lực 1 kN di chuyển; $S = \sum P_i y_i + q\omega$.</li><li>Dầm giản đơn: ĐAH M là tam giác (đỉnh ab/L), ĐAH V có hai nhánh song song, ĐAH phản lực là đường thẳng.</li><li>Dầm liên tục có ĐAH cong, đổi dấu; đoạn dương và đoạn âm chỉ cho biết đặt tải làn ở đâu.</li><li>MIDAS xuất ĐAH từ lực 1 kN; tự kiểm tra bằng tệp MCT với lực 1 kN và so với tính tay.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

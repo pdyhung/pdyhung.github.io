@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cầu Extradosed: điểm khác với dây văng · MIDAS/Civil cho kỹ sư cầu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/mk.js"></script>
+<script defer src="../assets/widgets/ch13_lib.js"></script>
+<script defer src="../assets/widgets/ch13_extradosed.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Cầu dây văng, vòm và Extradosed · Bài 4</div>
+<h1>Bài 4. Cầu Extradosed: điểm khác với dây văng <span class="en">(Extradosed bridges: how they differ from cable-stayed)</span></h1>
+<p class="lead">Cầu Extradosed là kiểu lai: dầm hộp rất cứng như cầu dầm DƯL, kèm tháp thấp và dây thoải như cầu dây văng. Bài này so sánh hai kiểu bằng số liệu, và chỉ ra điều gì đổi trong mô hình MIDAS.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu được khác biệt hình học và làm việc giữa cầu Extradosed và cầu dây văng: độ cao tháp, góc dây, độ cứng dầm.</li><li>Giải thích vì sao dây Extradosed có biến thiên ứng suất nhỏ và cho phép ứng suất cao hơn.</li><li>Tính phần hoạt tải do dây gánh bằng mô hình MIDAS/FEM cho hai kiểu cầu.</li><li>Biết thay đổi trong mô hình (dây, tháp, giai đoạn thi công, ULF) so với cầu dây văng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai cây cầu cùng nhịp 90 m mỗi bên tháp, cùng tải. Cầu A có tháp cao 40 m trên mặt dầm, dầm cao khoảng 4,0 m; cầu B có tháp thấp 14 m, dầm cao khoảng 5,4 m. Hoạt tải đi qua. Dây ở cầu nào chịu thay đổi lực nhiều hơn? Nếu bạn đoán cầu A thì đúng, và con số chênh lệch lớn hơn nhiều so với cảm nhận ban đầu. Hệ quả: dây cầu B ít bị mỏi, nên có thể cho làm việc ở ứng suất cao hơn.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Cầu Extradosed</div>
+<p><b>Cầu Extradosed</b> <span class="en">(extradosed bridge)</span> có dầm hộp bê tông DƯL cao và cứng, dây neo vào tháp thấp và tạo góc nghiêng thoải. Dây làm việc như cáp DƯL đặt ngoài tiết diện (extra-dosed: "ngoài lưng dầm"), chủ yếu giảm mô men tĩnh tải chứ không đỡ hoạt tải. Phần lớn hoạt tải do chính dầm gánh.</p>
+</div>
+<table>
+<tr><th>Đặc điểm</th><th>Cầu dây văng</th><th>Cầu Extradosed</th></tr>
+<tr><td>Cao độ tháp so với nhịp L</td><td>Khoảng L/5</td><td>Khoảng L/8 đến L/15</td></tr>
+<tr><td>Góc dây với phương ngang</td><td>Thường từ 25° trở lên</td><td>Thường dưới 25°; dây rất thoải</td></tr>
+<tr><td>Chiều cao dầm</td><td>Mảnh, cỡ L/100 hoặc nhỏ hơn</td><td>Cao, cỡ L/30 đến L/50 (giữa hai kiểu dầm DƯL và dây văng)</td></tr>
+<tr><td>Dây gánh hoạt tải</td><td>Phần lớn</td><td>Rất ít (vài phần trăm)</td></tr>
+<tr><td>Biến thiên ứng suất dây do hoạt tải</td><td>Lớn: mỏi quyết định</td><td>Nhỏ: mỏi ít quan trọng</td></tr>
+<tr><td>Ứng suất cho phép của dây (thường gặp)</td><td>Khoảng 0,45 fpu</td><td>Cao hơn, có thể tới 0,6 fpu (theo tiêu chuẩn áp dụng)</td></tr>
+<tr><td>Cấu tạo ở đỉnh tháp</td><td>Neo trong tháp, cặp dây trái/phải</td><td>Dây thường vắt qua yên ngựa (saddle) trong tháp, thay được từng sợi</td></tr>
+</table>
+<p>Giá trị trong bảng chỉ là thói quen thiết kế; số chính xác phải tra tiêu chuẩn của công trình. Điều quan trọng là logic: dầm càng cứng và dây càng thoải thì dây càng ít tham gia nâng tải hoạt tải.</p>
+<div class="box dinh-ly">
+<div class="box-title">Phần tải do dây gánh</div>
+<p>Dưới tải thẳng đứng, dây nâng dầm với thành phần đứng $T\sin\alpha$. Gọi $\beta$ là tỉ lệ tải tĩnh do dây gánh, thì lực dây ứng với một diện truyền tải $a_s$ là</p>
+$$T = \frac{\beta\,q\,a_s}{\sin\alpha}.$$
+<p>Cầu dây văng thiết kế $\beta$ gần 1 (dầm gần như nằm trên gối cứng, Bài 2); Extradosed chọn $\beta$ nhỏ hơn, thường khoảng 0,3 đến 0,5, phần còn lại do dầm DƯL chịu. Với hoạt tải, phần dây gánh phụ thuộc độ cứng tương đối: $k_v = EA\sin^2\alpha/L$ của dây so với độ cứng uốn của dầm. Dây thoải ($\sin\alpha$ nhỏ) và dầm cứng thì dây gánh rất ít.</p>
+</div>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Khác biệt khi mô hình hóa Extradosed</div>
+<ol><li>Dây: vẫn là Truss với diện tích số tao × 140 mm², vật liệu thép (type STEEL); lực căng ban đầu đưa vào bằng Pretension (<code class="menu">Load ▸ Temp./Prestress ▸ Pretension</code>) hoặc tải lực căng trong giai đoạn thi công.</li><li>Tháp thấp: chọn mặt cắt hộp; hình học nhập như cầu dây văng nhưng cao độ neo thấp, góc dây nhỏ nên các điểm neo ở dầm đặt gần tháp hơn (dây ngắn hơn).</li><li>Dầm: mặt cắt hộp có chiều cao thay đổi; mô hình nên có tendon (cáp DƯL, Chương 9) và đúc hẫng theo giai đoạn (Chương 12), dây được căng sau mỗi đốt đúc.</li><li>Lực căng sơ chỉnh: không đòi "chuyển vị bằng 0" như cầu dây văng. Điều kiện hợp lý là mô men hoặc ứng suất thớ trên, thớ dưới tại các mặt cắt chính (bằng Unknown Load Factor hoặc thử sai).</li><li>Hoạt tải di động: tính bao nội lực; kiểm tra biến thiên ứng suất dây theo tiêu chuẩn.</li></ol>
+</div>
+
+<h2>3. Khám phá: tháp cao hay tháp thấp?</h2>
+<div data-widget="ch13_extradosed"  data-title="So sánh dây văng với Extradosed trên mô hình nửa cầu" data-try="chọn mẫu &quot;Extradosed&quot;. Rồi tăng h từ 14 lên 40 m, giữ dầm cứng: phần hoạt tải do dây gánh tăng thế nào? Sau đó giảm I dầm xuống 4,5 m⁴: dây gánh nhiều hơn hay ít hơn?"></div>
+<div class="box mct">
+<div class="box-title">📄 Tệp lệnh MCT: Mô hình nửa cầu Extradosed: tháp 14 m, dầm A = 5 m², I = 12 m⁴</div>
+<p><a href="../assets/mct/ch13_extradosed.mct" download>⬇ Tải ch13_extradosed.mct</a> (100 dòng). Mở MIDAS → <code class="menu">Tools ▸ MCT Command Shell</code> <span class="muted">(bản mới: <i>Tools › MCT Command Shell</i>)</span> → <b>Open</b> chọn tệp → <b>Run</b>; hoặc <code class="menu">File ▸ Import ▸ MIDAS/Civil MCT File</code>.</p>
+<details><summary>Xem nội dung tệp</summary>
+<pre class="mct-code">; MIDAS/Civil MCT - sach "MIDAS/Civil cho ky su cau"
+*UNIT
+; FORCE, LENGTH, HEAT, TEMPER
+   KN, M, KJ, C
+*STRUCTYPE
+; iSTYP, iMASS, iSMAS, bMASSOFFSET, bSELFWEIGHT, GRAV, TEMP, bALIGNBEAM, bALIGNSLAB, bROTRIGID
+   1, 1, 1, NO, YES, 9.806, 0, NO, NO, NO
+*MATERIAL
+; iMAT, TYPE, MNAME, SPHEAT, HEATCO, PLAST, TUNIT, bMASS, DAMPRATIO, 2, ELAST, POISN, THERMAL, DEN, MASS
+   1, CONC , BT_Dam, 0, 0, , C, NO, 0.05, 2, 3.6057e+007, 0.3, 1.1700e-005, 25, 0
+   2, CONC , BT_Thap, 0, 0, , C, NO, 0.05, 2, 3.9944e+007, 0.3, 1.1700e-005, 24, 0
+   3, STEEL, Cap_day_van, 0, 0, , C, NO, 0.02, 2, 1.9700e+008, 0.3, 1.1700e-005, 78.5, 0
+*SECTION
+; iSEC, TYPE, SNAME, [OFFSET], bSD, bWE, SHAPE, 2, H, B, ...
+   1, DBUSER, Dam_0.93x5.37, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 5.37, 0.93, 0, 0, 0, 0, 0, 0, 0, 0
+   2, DBUSER, Thap_2.5x3.5, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 3.5, 2.5, 0, 0, 0, 0, 0, 0, 0, 0
+   3, DBUSER, Day_48tao, CC, 0, 0, 0, 0, 0, 0, YES, NO, SB , 2, 0.082, 0.082, 0, 0, 0, 0, 0, 0, 0, 0
+*NODE
+; iNO, X, Y, Z
+   1, -90, 0, 0
+   2, -80, 0, 0
+   3, -70, 0, 0
+   4, -60, 0, 0
+   5, -50, 0, 0
+   6, -40, 0, 0
+   7, -30, 0, 0
+   8, -20, 0, 0
+   9, -10, 0, 0
+   10, 0, 0, 0
+   11, 10, 0, 0
+   12, 20, 0, 0
+   13, 30, 0, 0
+   14, 40, 0, 0
+   15, 50, 0, 0
+   16, 60, 0, 0
+   17, 70, 0, 0
+   18, 80, 0, 0
+   19, 90, 0, 0
+   20, 0, 0, 4.9
+   21, 0, 0, 9.8
+   22, 0, 0, 11.2
+   23, 0, 0, 12.6
+   24, 0, 0, 14
+*ELEMENT
+; iEL, TYPE, iMAT, iPRO, iN1, iN2, ANGLE, iSUB
+   1, BEAM, 1, 1, 1, 2, 0, 0
+   2, BEAM, 1, 1, 2, 3, 0, 0
+   3, BEAM, 1, 1, 3, 4, 0, 0
+   4, BEAM, 1, 1, 4, 5, 0, 0
+   5, BEAM, 1, 1, 5, 6, 0, 0
+   6, BEAM, 1, 1, 6, 7, 0, 0
+   7, BEAM, 1, 1, 7, 8, 0, 0
+   8, BEAM, 1, 1, 8, 9, 0, 0
+   9, BEAM, 1, 1, 9, 10, 0, 0
+   10, BEAM, 1, 1, 10, 11, 0, 0
+   11, BEAM, 1, 1, 11, 12, 0, 0
+   12, BEAM, 1, 1, 12, 13, 0, 0
+   13, BEAM, 1, 1, 13, 14, 0, 0
+   14, BEAM, 1, 1, 14, 15, 0, 0
+   15, BEAM, 1, 1, 15, 16, 0, 0
+   16, BEAM, 1, 1, 16, 17, 0, 0
+   17, BEAM, 1, 1, 17, 18, 0, 0
+   18, BEAM, 1, 1, 18, 19, 0, 0
+   19, BEAM, 2, 2, 10, 20, 0, 0
+   20, BEAM, 2, 2, 20, 21, 0, 0
+   21, BEAM, 2, 2, 21, 22, 0, 0
+   22, BEAM, 2, 2, 22, 23, 0, 0
+   23, BEAM, 2, 2, 23, 24, 0, 0
+   24, TRUSS, 3, 3, 8, 21, 0, 0
+   25, TRUSS, 3, 3, 12, 21, 0, 0
+   26, TRUSS, 3, 3, 6, 22, 0, 0
+   27, TRUSS, 3, 3, 14, 22, 0, 0
+   28, TRUSS, 3, 3, 4, 23, 0, 0
+   29, TRUSS, 3, 3, 16, 23, 0, 0
+   30, TRUSS, 3, 3, 2, 24, 0, 0
+   31, TRUSS, 3, 3, 18, 24, 0, 0
+*CONSTRAINT
+; NODE_LIST, CONST(Dx,Dy,Dz,Rx,Ry,Rz), GROUP
+   1, 011100, 
+   10, 111100, 
+   19, 011100, 
+*STLDCASE
+; LCNAME, LCTYPE, DESC
+   DC, D, Tinh tai dam chu (mot mat phang day)
+   DW, D, Tinh tai giai doan 2
+   LL, L, Hoat tai q phu nua trai
+*USE-STLD, DC
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to18, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -91.5, 1, -91.5, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, DW
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to18, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -7.84, 1, -7.84, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*USE-STLD, LL
+*BEAMLOAD
+; ELEM_LIST, CMD, TYPE, DIR, bPROJ, [ECCEN], [VALUE], GROUP
+   1to9, BEAM, UNILOAD, GZ, NO, NO, aDir[1], , , , 0, -40, 1, -40, 0, 0, 0, 0, , NO, 0, 0, NO, 
+*ENDDATA
+</pre>
+</details>
+</div>
+<p>Tệp cùng cấu trúc với tệp Bài 1 (nút 1–19 dầm, 20–24 tháp, phần tử 24–31 dây); chỉ khác chiều cao tháp, mặt cắt dầm (0,93 × 5,37 m, diện tích và mô men quán tính tương đương) và các điểm neo trên tháp (8 đến 14 m).</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Phân loại theo hình học</div>
+<p>Hai mô hình có chiều cao neo trên tháp 40 m và 14 m, nhịp tính toán L = 180 m (hai nhịp 90 m). Tính h/L và góc dây rồi phân loại.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cầu A: $h/L = 40/180 = 1/4{,}5$; cầu B: $h/L = 14/180 = 1/12{,}9$.</p>
+<p>Góc dây (từ dây gần tháp đến dây ngoài cùng):</p>
+<table>
+<tr><th>Dây</th><th>Cầu A (tháp 40 m)</th><th>Cầu B (tháp 14 m)</th></tr>
+<tr><td>Dây 1</td><td>54,5°</td><td>26,1°</td></tr>
+<tr><td>Dây 2</td><td>38,7°</td><td>15,6°</td></tr>
+<tr><td>Dây 3</td><td>31,0°</td><td>11,9°</td></tr>
+<tr><td>Dây 4</td><td>26,6°</td><td>9,9°</td></tr>
+</table>
+<p>Cầu A có góc dây 26,6° đến 54,5° (dây dốc, kiểu dây văng); cầu B có 9,9° đến 21,8° (dây thoải, dưới 25°, kiểu Extradosed).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dây gánh bao nhiêu hoạt tải?</div>
+<p>Đặt hoạt tải 40 kN/m phủ nửa nhịp trái (90 m) lên mô hình A và B. Tìm phần tải do dây gánh, biến thiên lực dây lớn nhất và chuyển vị ngang đỉnh tháp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng hoạt tải $40\cdot90 = 3600$ kN. Tổng thành phần đứng do các dây chịu thêm: A: $33{,}9$ % ($1220$ kN); B: $6{,}2$ % ($224$ kN).</p>
+<table>
+<tr><th></th><th>Cầu A</th><th>Cầu B</th></tr>
+<tr><td>Biến thiên lực dây lớn nhất (kN)</td><td>633</td><td>184</td></tr>
+<tr><td>Biến thiên ứng suất (MPa), 48 tao</td><td>94</td><td>27</td></tr>
+<tr><td>Chuyển vị ngang đỉnh tháp (mm)</td><td>44,6</td><td>14,2</td></tr>
+</table>
+<p>Dây của cầu B chỉ dao động cỡ $27$ MPa so với $94$ MPa ở cầu A: ít mỏi hơn khoảng $3{,}4$ lần. Nếu tiêu chuẩn cho giới hạn biến thiên ứng suất, giá trị thường gặp của Extradosed thấp hơn của dây văng; hãy kiểm tra với tiêu chuẩn thực tế.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lực dây theo tỉ lệ tải β</div>
+<p>Cầu B, dây gần tháp (diện truyền tải 20 m, α = 26,1°, q = 91,5 kN/m). Chọn β = 0,35. Tính lực dây. So với dây cầu A ở Bài 2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$T = \dfrac{0{,}35\cdot91{,}5\cdot20}{\sin26{,}1^\circ} = 1456$ kN. Dây cầu A (Bài 2) cần $2254$ kN vì gánh gần hết tải: $\beta \approx 1$ với dầm mảnh. Với cầu B nếu đòi $\beta = 1$ thì lực dây lên gần $4159$ kN, quá lớn vì dây thoải. Đó là lý do Extradosed chọn $\beta$ thấp và để dầm cứng gánh phần còn lại.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Số tao cần với ứng suất cho phép cao hơn</div>
+<p>Dây có lực căng sử dụng 3 500 kN. So sánh số tao khi cho phép 0,45f<sub>pu</sub> (dây văng) và 0,6f<sub>pu</sub> (Extradosed), f<sub>pu</sub> = 1860 MPa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>0,45 f<sub>pu</sub> = 837 MPa: $A = 4182$ mm², $n = 30$ tao (Bài 1). 0,6 f<sub>pu</sub> = $1116$ MPa: $A = 3500\cdot10^3/1116 = 3136201$ mm², $n = 22402$ tao. Tiết kiệm $-74573$ % thép cáp. Chính vì dây ít mỏi nên được phép khai thác cao hơn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Thực hành: so sánh hai tệp MCT</div>
+<p>Nhập hai tệp ch13_cau_day_van.mct và ch13_extradosed.mct trong hai tệp dự án khác nhau và so sánh hoạt tải LL.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="box thao-tac">
+<div class="box-title">🖱️ Thực hành</div>
+<ol><li>Với mỗi tệp: nhập MCT, <kbd>F5</kbd> chạy phân tích.</li><li>Trường hợp LL (40 kN/m phủ nửa nhịp trái, nút 1 đến 10): <code class="menu">Results ▸ Forces ▸ Truss Forces</code> đọc lực dây của 4 dây trái, (LL là trường hợp tải riêng nên lực dây trong LL chính là biến thiên do hoạt tải).</li><li>Dây số 1 (gần tháp): cầu A cỡ 633 kN, cầu B cỡ 184 kN.</li><li><code class="menu">Results ▸ Deformations</code> của nút đỉnh tháp (24): DX cầu A cỡ 44,6 mm, cầu B cỡ 14,2 mm.</li><li>Đối chiếu bảng ở Ví dụ 2.</li></ol>
+</div>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không dùng điều kiện "chuyển vị bằng 0" của dây văng để chỉnh lực dây Extradosed: lực dây sẽ rất lớn (dây thoải) và dầm bị cưỡng bức. Chọn điều kiện theo mô men/ứng suất.</li><li>Dây Extradosed thoải và ngắn nên rất nhạy với chênh lệch nhiệt độ giữa dây và dầm, và với sai số chiều dài dây.</li><li>Số liệu mô hình của sách (A, I, cao độ neo) do sách đặt để so sánh; đừng dùng làm thiết kế.</li><li>Giá trị ứng suất cho phép và giới hạn biến thiên ứng suất khác nhau giữa các tiêu chuẩn; luôn dùng tiêu chuẩn của dự án.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>So với cầu dây văng, tháp của cầu Extradosed:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Thấp hơn nhiều, dây thoải hơn</label>
+<label><input type="radio" name="q1" value="b"> Cao hơn, dây dốc hơn</label>
+<label><input type="radio" name="q1" value="c"> Cao bằng nhau</label>
+<label><input type="radio" name="q1" value="d"> Không có tháp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tháp Extradosed thấp, khoảng L/8 đến L/15.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Chủ yếu dây Extradosed làm việc như:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Cáp DƯL ngoài, giảm mô men tĩnh tải</label>
+<label><input type="radio" name="q2" value="b"> Gối cứng đỡ dầm hoàn toàn</label>
+<label><input type="radio" name="q2" value="c"> Thanh chống nén</label>
+<label><input type="radio" name="q2" value="d"> Lan can</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dây thoải, dầm cứng: dây chủ yếu hỗ trợ tĩnh tải.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12.857142857142858" data-tol="0.05">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tháp cao 14 m so với nhịp tính toán 180 m. Giá trị L/h là?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$180/14 = 12{,}86$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1116" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ứng suất cho phép 0,6f<sub>pu</sub> với f<sub>pu</sub> = 1860 MPa (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}6\cdot1860 = 1116$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3136200.7168458784" data-tol="2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với lực căng 3 500 kN và ứng suất cho phép 0,6f<sub>pu</sub>, diện tích dây tối thiểu (mm²) là?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3500\cdot10^3/1116 = 3136201$ mm².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="27.38095238095238" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Biến thiên lực dây lớn nhất của cầu B là 184 kN, dây 48 tao (6 720 mm²). Biến thiên ứng suất (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$184\cdot10^3/6720 = 27{,}4$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="224.393553076529" data-tol="3">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hoạt tải 40 kN/m phủ 90 m; dây cầu B gánh 6,2 % hoạt tải. Phần do dây gánh (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}0623\cdot3600 = 224$ kN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Vì sao dây Extradosed được phép khai thác ứng suất cao hơn dây văng?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Biến thiên ứng suất do hoạt tải nhỏ, ít mỏi</label>
+<label><input type="radio" name="q8" value="b"> Vì dây dày hơn</label>
+<label><input type="radio" name="q8" value="c"> Vì tháp cao hơn</label>
+<label><input type="radio" name="q8" value="d"> Vì dầm mảnh hơn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dầm cứng gánh hoạt tải nên dây chỉ dao động ít.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Extradosed: tháp thấp (khoảng L/8 – L/15), dây thoải (dưới 25°), dầm cao và cứng; dây giảm mô men tĩnh tải.</li><li>Dây gánh rất ít hoạt tải (vài %), nên biến thiên ứng suất nhỏ, cho phép ứng suất cao hơn (đến 0,6 f<sub>pu</sub> theo tiêu chuẩn áp dụng).</li><li>Lực dây theo $T = \beta q a_s/\sin\alpha$ với $\beta$ thấp; không dùng điều kiện chuyển vị bằng 0 như dây văng.</li><li>Mô hình MIDAS giống dây văng (Truss + Beam) nhưng thêm cáp DƯL và giai đoạn đúc hẫng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
