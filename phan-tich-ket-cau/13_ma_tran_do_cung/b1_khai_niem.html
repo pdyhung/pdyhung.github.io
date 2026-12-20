@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phần tử, nút và bậc tự do · Phân tích kết cấu</title>
+<meta name="claude:search" content="Phần tử, nút và bậc tự do · Phân tích kết cấu. Sách giáo khoa tương tác Phân tích kết cấu (cơ học kết cấu) bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Tương tự giáo trình structural analysis.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/ch13__lib.js"></script>
+<script defer src="../assets/widgets/ch13_bac_tu_do.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch13_ghep_ma_tran.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Phương pháp ma trận độ cứng · Bài 1</div>
+<h1>Bài 1. Phần tử, nút và bậc tự do <span class="en">(Elements, nodes and degrees of freedom)</span></h1>
+<p class="lead">Phương pháp ma trận độ cứng là phương pháp chuyển vị viết dưới dạng mà máy tính làm được: chia kết cấu thành phần tử, đánh số nút và bậc tự do, ghép ma trận độ cứng của từng phần tử thành ma trận của cả kết cấu, rồi giải một hệ phương trình tuyến tính. Bài này dựng bộ "từ vựng" cho cả chương.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt nút, phần tử, hệ trục tổng thể và cục bộ, bậc tự do tự do và bị giữ.</li><li>Đánh mã số bậc tự do theo quy tắc tự do trước, bị giữ sau, và viết mã số của từng phần tử.</li><li>Hiểu phân khối $P = KD$ và cách tìm chuyển vị, phản lực từ các khối.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mọi phần mềm phân tích kết cấu (SAP2000, ETABS, midas Civil…) đều làm cùng một việc: biến bản vẽ thành danh sách nút và phần tử, mỗi phần tử có một ma trận nhỏ, rồi cộng các ma trận nhỏ đó vào một ma trận lớn. Ở chương 11 và 12 ta đã làm đúng việc ấy bằng tay cho vài ẩn. Chương này viết lại cho gọn bằng ma trận, để số ẩn có là 6 hay 60 000 thì cách làm vẫn vậy.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Nút, phần tử, bậc tự do</div>
+<ul><li><b>Nút</b> <span class="en">(node)</span>: điểm nối các thanh, điểm gối, điểm đặt lực tập trung hay điểm đổi tiết diện. <b>Phần tử</b> <span class="en">(element)</span>: đoạn thanh thẳng nối hai nút, có $E$, $A$, $I$ không đổi.</li><li><b>Hệ trục tổng thể</b> <span class="en">(global coordinates)</span> $x$, $y$ chung cho cả kết cấu ($x$ sang phải, $y$ lên trên, góc xoay ngược chiều kim đồng hồ dương). <b>Hệ trục cục bộ</b> <span class="en">(local coordinates)</span> $x'$ dọc phần tử, từ đầu $i$ đến đầu $j$.</li><li><b>Bậc tự do</b> <span class="en">(degree of freedom)</span>: thành phần chuyển vị độc lập của nút. Dàn: 2 ($u$, $v$); dầm (bỏ qua biến dạng dọc): 2 ($v$, $\theta$); khung phẳng: 3 ($u$, $v$, $\theta$).</li><li>Bậc tự do <b>tự do</b> có chuyển vị chưa biết; bậc tự do <b>bị giữ</b> có chuyển vị đã biết (gối, thường bằng 0) và có phản lực tương ứng.</li></ul>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Mã số bậc tự do</div>
+<p>Đánh số mọi bậc tự do từ 1 đến $n$: các bậc tự do tự do trước (1 đến $n_f$), bị giữ sau. Mỗi phần tử mang một danh sách <b>mã số</b> <span class="en">(code numbers)</span>: mã của các bậc tự do ở đầu $i$ rồi đầu $j$. Mã số cho biết mỗi hàng, mỗi cột của ma trận phần tử sẽ được cộng vào hàng, cột nào của ma trận kết cấu.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Phương trình độ cứng của kết cấu</div>
+<p>Ghép xong, quan hệ giữa lực nút $P$ và chuyển vị nút $D$ là $P = KD + P_F$ ($P_F$: tải nút tương đương của tải trên phần tử, xem bài 13.3). Tách theo tự do / bị giữ: $$\begin{bmatrix} P_f \\ R \end{bmatrix} = \begin{bmatrix} K_{ff} & K_{fr} \\ K_{rf} & K_{rr} \end{bmatrix}\begin{bmatrix} D_f \\ D_r \end{bmatrix} + \begin{bmatrix} P_{F,f} \\ P_{F,r} \end{bmatrix} .$$ Hàng trên cho chuyển vị: $D_f = K_{ff}^{-1}\left(P_f - P_{F,f} - K_{fr} D_r\right)$. Hàng dưới cho phản lực: $R = K_{rf} D_f + K_{rr} D_r + P_{F,r}$.</p>
+</div>
+<p>Ma trận $K$ luôn đối xứng ($K_{ij} = K_{ji}$, định lý Maxwell – Betti) và có đường chéo dương. Nó suy biến khi chưa có gối (kết cấu trôi tự do); $K_{ff}$ khả nghịch khi và chỉ khi kết cấu bất biến hình.</p>
+<div data-anim="ch13_ghep_ma_tran" data-title="Ghép ma trận phần tử vào ma trận kết cấu theo mã số"></div>
+<h2>3. Khám phá: đếm và đánh số bậc tự do</h2>
+<div data-widget="ch13_bac_tu_do" data-title="Đánh mã số bậc tự do" data-try="chọn từng kết cấu và từng kiểu liên kết. Số ẩn chuyển vị thay đổi thế nào khi chân cột từ ngàm thành khớp? Bỏ tích &quot;tự do trước&quot; để thấy mã số tự do và bị giữ xen kẽ nhau: $K_{ff}$ không còn là một khối liền."></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dàn 5 nút</div>
+<p>Dàn 5 nút, 7 thanh của widget (mặc định): nút 1 gối cố định, nút 3 gối di động. Đếm bậc tự do.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi nút 2 bậc tự do: tổng $5 \cdot 2 = 10$. Gối cố định giữ 2, gối di động giữ 1: 3 bậc bị giữ. Còn $n_f = 7$ ẩn chuyển vị, $K$ cỡ $10 \times 10$, $K_{ff}$ cỡ $7 \times 7$.</p>
+<p>Kiểm tra: dàn có $m = 7$ thanh, $r = 3$ phản lực, $m + r = 2j = 10$: tĩnh định. Phương pháp độ cứng không phân biệt tĩnh định hay siêu tĩnh: số ẩn chỉ phụ thuộc số bậc tự do tự do.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khung cổng</div>
+<p>Khung cổng chân ngàm, 4 nút, 3 phần tử. Đếm bậc tự do theo mô hình khung đầy đủ, và so với chương 11.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tổng $4 \cdot 3 = 12$ bậc tự do; hai ngàm giữ 6; $n_f = 6$: $u$, $v$, $\theta$ tại $B$ và tại $C$.</p>
+<p>Ở chương 11 ta chỉ có 3 ẩn ($\theta_B$, $\theta_C$, $\Delta$) vì đã bỏ qua biến dạng dọc trục: $v_B = v_C = 0$ và $u_B = u_C = \Delta$. Mô hình ma trận giữ cả biến dạng dọc, nên nhiều ẩn hơn nhưng không cần giả thiết gì thêm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Mã số của dầm hai nhịp</div>
+<p>Dầm $ABC$: ngàm $A$, gối di động $B$, $C$; hai phần tử $AB$ (1) và $BC$ (2). Bỏ qua biến dạng dọc. Viết mã số.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bậc tự do tự do: $\theta_B$, $\theta_C$ → mã 1, 2. Bị giữ: $v_A$, $\theta_A$, $v_B$, $v_C$ → mã 3, 4, 5, 6.</p>
+<p>Phần tử 1 ($v_A, \theta_A, v_B, \theta_B$): mã $[3, 4, 5, 1]$. Phần tử 2 ($v_B, \theta_B, v_C, \theta_C$): mã $[5, 1, 6, 2]$. Hai phần tử chung mã 5 và 1 (nút $B$): khi ghép, các số hạng ở hàng và cột 1, 5 được cộng lại, như trong hoạt hình.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hướng của phần tử (đầu nào là $i$) chọn tùy ý, nhưng phải dùng nhất quán khi lập ma trận biến đổi và khi đọc lực đầu phần tử.</li><li>Đặt nút ở mọi chỗ có lực tập trung, đổi tiết diện, khớp nối hay gối; tải phân bố thì không cần nút mà đưa vào $P_F$.</li><li>Đánh số tự do trước giúp tách $K_{ff}$ dễ dàng; phần mềm thật còn đánh số lại để ma trận có dải hẹp, giải nhanh hơn.</li><li>Khớp trong (nối hai thanh bằng chốt) tạo hai góc xoay khác nhau tại cùng một vị trí: cần hai nút trùng toạ độ hoặc phần tử có đầu khớp.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Nút của khung phẳng có bao nhiêu bậc tự do?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 1</label>
+<label><input type="radio" name="q1" value="b"> 2</label>
+<label><input type="radio" name="q1" value="c"> 3</label>
+<label><input type="radio" name="q1" value="d"> 6</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$u$, $v$, $\theta$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Bậc tự do bị giữ là bậc tự do</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> có chuyển vị đã biết (do gối) và có phản lực tương ứng</label>
+<label><input type="radio" name="q2" value="b"> có lực ngoài bằng 0</label>
+<label><input type="radio" name="q2" value="c"> không có trong ma trận $K$</label>
+<label><input type="radio" name="q2" value="d"> chỉ có ở nút giữa nhịp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gối giữ chuyển vị, sinh phản lực.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Ma trận độ cứng kết cấu $K$ luôn</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> chéo</label>
+<label><input type="radio" name="q3" value="b"> đối xứng</label>
+<label><input type="radio" name="q3" value="c"> khả nghịch kể cả khi chưa có gối</label>
+<label><input type="radio" name="q3" value="d"> có cỡ bằng số phần tử</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$K_{ij} = K_{ji}$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dàn phẳng 6 nút, có một gối cố định và một gối di động. Số bậc tự do tự do?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2 \cdot 6 - (2 + 1) = 9$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khung cổng 4 nút, chân ngàm, mô hình khung đầy đủ. Số bậc tự do tự do?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12 - 6$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Khung cổng 4 nút, chân khớp, mô hình khung đầy đủ. Số bậc tự do bị giữ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mỗi chân khớp giữ $u$ và $v$: $2 \cdot 2 = 4$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm ba nhịp $ABCD$ (bỏ qua biến dạng dọc), $A$ ngàm, $B$, $C$, $D$ gối di động. Số ẩn chuyển vị?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\theta_B$, $\theta_C$, $\theta_D$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 3: phần tử 2 mang mã $[5, 1, 6, 2]$. Số hạng hàng 2, cột 2 của $k^{(2)}$ (ứng với $\theta_B$) được cộng vào hàng mấy (cũng là cột mấy) của $K$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bậc tự do thứ 2 của phần tử có mã 1.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Nút, phần tử, hệ trục tổng thể / cục bộ; bậc tự do mỗi nút: dàn 2, dầm 2, khung 3.</li><li>Mã số: tự do trước, bị giữ sau; ma trận phần tử cộng vào $K$ theo mã số.</li><li>$D_f = K_{ff}^{-1}(P_f - P_{F,f} - K_{fr}D_r)$, $R = K_{rf}D_f + K_{rr}D_r + P_{F,r}$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

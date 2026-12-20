@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Định lý Castigliano · Phân tích kết cấu</title>
+<meta name="claude:search" content="Định lý Castigliano · Phân tích kết cấu. Sách giáo khoa tương tác Phân tích kết cấu (cơ học kết cấu) bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Tương tự giáo trình structural analysis.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/ch09__lib.js"></script>
+<script defer src="../assets/widgets/ch09_castigliano.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Chuyển vị: phương pháp năng lượng · Bài 4</div>
+<h1>Bài 4. Định lý Castigliano <span class="en">(Castigliano's theorem)</span></h1>
+<p class="lead">Năng lượng biến dạng là một hàm của các tải đặt lên kết cấu. Định lý Castigliano nói rằng đạo hàm riêng của hàm đó theo một lực cho đúng chuyển vị tại điểm đặt lực ấy. Cần chuyển vị ở chỗ không có lực thì thêm một lực giả, đạo hàm xong cho nó bằng 0.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phát biểu định lý Castigliano thứ hai cho chuyển vị và góc xoay của kết cấu đàn hồi tuyến tính.</li><li>Tính chuyển vị của dàn bằng $\sum N(\partial N/\partial P)L/(EA)$ và của dầm bằng $\int M(\partial M/\partial P)\,dx/(EI)$.</li><li>Dùng lực giả để tìm chuyển vị tại điểm không có tải và thấy mối liên hệ với công khả dĩ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bài 9.1 dừng lại ở một hạn chế: $W_e = U$ chỉ cho một phương trình, nên chỉ tìm được chuyển vị dưới một tải duy nhất. Nhưng dầm cầu chịu nhiều trục xe, dàn mái chịu tải ở nhiều nút. Làm sao "tách" chuyển vị tại từng điểm ra khỏi tổng năng lượng?</p>
+<p>Câu trả lời của Alberto Castigliano (1879): đừng nhìn $U$ như một con số, hãy nhìn nó như một hàm của các lực. Mỗi lực có một "độ nhạy" riêng của $U$, và độ nhạy đó chính là chuyển vị cần tìm.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Giả sử kết cấu chịu các lực $P_1, P_2, \dots, P_n$, và năng lượng biến dạng là $U(P_1, \dots, P_n)$. Tăng riêng $P_i$ thêm một lượng nhỏ $dP_i$: năng lượng tăng $\frac{\partial U}{\partial P_i}dP_i$. Mặt khác, nếu đặt $dP_i$ trước rồi mới đặt toàn bộ tải, $dP_i$ đã có sẵn sinh công $dP_i \cdot \Delta_i$. So hai cách tính cho kết quả sau.</p>
+<div class="box dinh-ly">
+<div class="box-title">Định lý Castigliano</div>
+<p>Kết cấu đàn hồi tuyến tính, nhiệt độ không đổi, gối không lún: $$\Delta_i = \frac{\partial U}{\partial P_i}, \qquad \theta_i = \frac{\partial U}{\partial M_i}.$$ $\Delta_i$: chuyển vị tại điểm đặt $P_i$ theo phương của $P_i$; $\theta_i$: góc xoay tại chỗ đặt ngẫu lực $M_i$.</p>
+</div>
+<p>Gọi đây là <b>định lý Castigliano</b> <span class="en">(Castigliano's second theorem)</span>. Trong tính toán, đạo hàm dưới dấu tích phân (hoặc dấu tổng) trước khi tích phân, vì như vậy biểu thức gọn hơn nhiều.</p>
+<div class="box dinh-ly">
+<div class="box-title">Dạng dùng cho dàn và dầm</div>
+<p>$$\Delta = \sum N\left(\frac{\partial N}{\partial P}\right)\frac{L}{EA} \quad \text{(dàn)}, \qquad \Delta = \int_0^L M\left(\frac{\partial M}{\partial P}\right)\frac{dx}{EI} \quad \text{(dầm, khung)}.$$</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Lực giả</div>
+<p>Cần chuyển vị tại điểm không có lực tập trung (hoặc theo phương không có lực): đặt thêm <b>lực giả</b> <span class="en">(fictitious load)</span> $Q$ tại điểm đó, theo phương cần tìm. Viết $N$ hoặc $M$ chứa cả $Q$, lấy đạo hàm theo $Q$, rồi thay $Q = 0$.</p>
+</div>
+<p>So với công khả dĩ: $\partial N/\partial P$ là lực dọc do lực đơn vị đặt tại chỗ $P$, tức chính là $n$; $\partial M/\partial P$ chính là $\bar m$. Hai phương pháp cho cùng các phép tính, chỉ khác cách lập luận. Castigliano tiện khi đã có sẵn biểu thức nội lực theo tải bằng chữ.</p>
+<h2>3. Khám phá: năng lượng như một hàm của lực giả</h2>
+<div data-widget="ch09_castigliano" data-title="U(Q) và độ dốc tại Q = 0" data-try="giữ $P$, kéo lực giả $Q$ từ âm sang dương: điểm cam chạy trên parabol $U(Q)$. Đường tím là tiếp tuyến tại $Q = 0$, độ dốc của nó bằng độ võng tại $x_Q$ do riêng $P$. Đặt $x_Q = a$: độ dốc lúc này bằng gì?"></div>
+<p>Đỉnh parabol không nằm ở $Q = 0$: muốn năng lượng nhỏ nhất, phải đẩy ngược điểm $x_Q$ lên bằng một lực $Q$ âm. Đây là ý tưởng ta sẽ gặp lại ở chương 10, khi phản lực thừa làm năng lượng đạt cực tiểu.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Độ võng dưới lực tập trung</div>
+<p>Dầm đơn giản $AB$ nhịp 8 m, $EI = 40\,000$ kN·m², lực $P = 40$ kN cách $A$ 2 m. Tìm độ võng tại điểm đặt lực bằng Castigliano.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phản lực: $R_A = 0{,}75P$, $R_B = 0{,}25P$.</p>
+<p>Đoạn trái, gốc tại $A$, $0 \le x \le 2$: $M = 0{,}75Px$, $\partial M/\partial P = 0{,}75x$.</p>
+<p>Đoạn phải, gốc tại $B$, $0 \le x \le 6$: $M = 0{,}25Px$, $\partial M/\partial P = 0{,}25x$. $$\Delta = \frac{P}{EI}\left[\int_0^2 0{,}5625x^2\,dx + \int_0^6 0{,}0625x^2\,dx\right] = \frac{P}{EI}(1{,}5 + 4{,}5) = \frac{6 \cdot 40}{40\,000} = 0{,}006 \text{ m}.$$ Độ võng 6 mm, hướng xuống.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Độ võng giữa nhịp bằng lực giả</div>
+<p>Dầm ở Ví dụ 1. Tìm độ võng tại giữa nhịp ($x = 4$ m), nơi không có lực.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đặt lực giả $Q$ hướng xuống tại giữa nhịp: $R_A = 0{,}75P + 0{,}5Q$, $R_B = 0{,}25P + 0{,}5Q$.</p>
+<p>Từ $A$: với $0 \le x \le 2$, $M = (0{,}75P + 0{,}5Q)x$; với $2 \le x \le 4$, $M = (0{,}75P + 0{,}5Q)x - P(x - 2)$. Trên cả hai đoạn $\partial M/\partial Q = 0{,}5x$.</p>
+<p>Từ $B$, $0 \le x \le 4$: $M = (0{,}25P + 0{,}5Q)x$, $\partial M/\partial Q = 0{,}5x$.</p>
+<p>Cho $Q = 0$ rồi tích phân: $$EI\,\Delta = P\left[\int_0^2 0{,}375x^2 dx + \int_2^4 (2 - 0{,}25x)\,0{,}5x\,dx + \int_0^4 0{,}125x^2 dx\right] = P\,(1 + 3{,}667 + 2{,}667) = 7{,}333P.$$ $\Delta = 7{,}333 \cdot 40/40\,000 = 0{,}00733$ m $= 7{,}33$ mm. Đây chính là số "độ dốc tại $Q = 0$" ở phần Khám phá với các giá trị mặc định.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dàn chịu hai lực</div>
+<p>Giá hai thanh ở bài 9.1 ($EA = 200\,000$ kN): ngoài $P = 30$ kN hướng xuống tại $C$ còn có lực ngang $H = 10$ kN hướng sang phải tại $C$. Tìm chuyển vị đứng và ngang của $C$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tách nút $C$: $N_{BC} = \tfrac53 P$, $N_{AC} = -\tfrac43 P + H$. Với số liệu: $N_{BC} = 50$ kN, $N_{AC} = -30$ kN.</p>
+<p>Chuyển vị đứng ($\partial N_{BC}/\partial P = \tfrac53$, $\partial N_{AC}/\partial P = -\tfrac43$): $$\Delta_v = \frac{50 \cdot \tfrac53 \cdot 5 + (-30)(-\tfrac43) \cdot 4}{200\,000} = \frac{416{,}7 + 160}{200\,000} = 2{,}88 \text{ mm (xuống)}.$$ Chuyển vị ngang ($\partial N_{BC}/\partial H = 0$, $\partial N_{AC}/\partial H = 1$): $$\Delta_h = \frac{(-30)(1)(4)}{200\,000} = -0{,}0006 \text{ m},$$ tức $C$ dời sang trái 0,6 mm, ngược chiều $H$: thanh $AC$ vẫn bị nén.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chỉ đạo hàm theo lực được kí hiệu bằng chữ. Nếu hai lực bằng nhau và cùng viết là $P$, thì $\partial U/\partial P$ là tổng chuyển vị của hai điểm, không phải chuyển vị của một điểm. Đặt tên riêng cho lực tại điểm cần tìm.</li><li>Thay số sau khi đạo hàm; thay $Q = 0$ sau khi đạo hàm, không phải trước.</li><li>Định lý không dùng trực tiếp được cho chuyển vị do nhiệt độ, lún gối hay chế tạo sai, vì các tác nhân đó không phải là lực; khi đó dùng công khả dĩ (bài 9.5).</li><li>Kết quả âm nghĩa là chuyển vị ngược chiều với lực (hoặc lực giả) đã giả định.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Theo định lý Castigliano, chuyển vị tại điểm đặt lực $P_i$ theo phương của nó bằng</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\partial U/\partial P_i$</label>
+<label><input type="radio" name="q1" value="b"> $U/P_i$</label>
+<label><input type="radio" name="q1" value="c"> $2U/P_i$</label>
+<label><input type="radio" name="q1" value="d"> $\partial P_i/\partial U$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đạo hàm riêng của năng lượng biến dạng theo lực.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi dùng lực giả $Q$ để tìm chuyển vị tại điểm không có tải, phải cho $Q = 0$</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> trước khi viết biểu thức mômen</label>
+<label><input type="radio" name="q2" value="b"> trước khi đạo hàm</label>
+<label><input type="radio" name="q2" value="c"> sau khi đạo hàm</label>
+<label><input type="radio" name="q2" value="d"> không bao giờ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đạo hàm trước, thay $Q = 0$ sau.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Trong công thức dàn $\Delta = \sum N(\partial N/\partial P)L/(EA)$, đại lượng $\partial N/\partial P$ trùng với</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> lực dọc do tải thật</label>
+<label><input type="radio" name="q3" value="b"> lực dọc $n$ do lực đơn vị đặt tại chỗ $P$, theo phương $P$</label>
+<label><input type="radio" name="q3" value="c"> chiều dài thanh</label>
+<label><input type="radio" name="q3" value="d"> độ cứng của thanh</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nội lực tuyến tính theo tải.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.05">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 1: độ võng dưới lực $P = 40$ kN (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$EI\Delta = 6P = 240$; $\Delta = 240/40\,000$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.33" data-tol="0.03">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 2: độ võng giữa nhịp (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$EI\Delta = 7{,}333P$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.88" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 3: chuyển vị đứng của nút $C$ (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(416{,}7 + 160)/200\,000$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.5" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dầm ở Ví dụ 1. Độ lớn góc xoay tại gối $A$ ($10^{-3}$ rad)? Gợi ý: đặt ngẫu lực giả $M_Q$ tại $A$; khi đó $R_A$ có thêm $M_Q/8$ và $\partial M/\partial M_Q = 1 - x/8$ (gốc tại $A$).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Với $P = 40$ kN: $EI\theta_A = \int_0^2 30x(1 - x/8)\,dx + \int_2^8 10(8 - x)(1 - x/8)\,dx = 50 + 90 = 140$ kN·m²; $\theta_A = 140/40\,000 = 3{,}5 \cdot 10^{-3}$ rad.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.42" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Giá hai thanh ở Ví dụ 3 nhưng lực ngang $H = 10$ kN đổi chiều (hướng sang trái), $P = 30$ kN vẫn hướng xuống. Chuyển vị đứng của $C$ (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$N_{AC} = -\tfrac43 P - 10 = -50$ kN; $\Delta_v = (50 \cdot \tfrac53 \cdot 5 + 50 \cdot \tfrac43 \cdot 4)/200\,000 = (416{,}7 + 266{,}7)/200\,000 = 3{,}42$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$\Delta_i = \partial U/\partial P_i$, $\theta_i = \partial U/\partial M_i$ cho kết cấu đàn hồi tuyến tính.</li><li>Dàn: $\sum N(\partial N/\partial P)L/(EA)$; dầm, khung: $\int M(\partial M/\partial P)dx/(EI)$; đạo hàm trước, tích phân sau.</li><li>Điểm không có tải: thêm lực giả $Q$, đạo hàm theo $Q$ rồi cho $Q = 0$; $\partial N/\partial P = n$, $\partial M/\partial P = \bar m$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

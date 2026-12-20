@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma trận độ cứng của khung phẳng · Phân tích kết cấu</title>
+<meta name="claude:search" content="Ma trận độ cứng của khung phẳng · Phân tích kết cấu. Sách giáo khoa tương tác Phân tích kết cấu (cơ học kết cấu) bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Tương tự giáo trình structural analysis.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/ch13__lib.js"></script>
+<script defer src="../assets/widgets/ch13_khung.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Phương pháp ma trận độ cứng · Bài 4</div>
+<h1>Bài 4. Ma trận độ cứng của khung phẳng <span class="en">(Plane frame stiffness matrix)</span></h1>
+<p class="lead">Phần tử khung phẳng gộp phần tử dàn (kéo nén) và phần tử dầm (uốn) vào một ma trận $6 \times 6$. Với thanh nghiêng hay cột đứng, ma trận biến đổi $T$ quay các bậc tự do cục bộ về hệ trục chung trước khi ghép. Đây là phần tử mà mọi phần mềm khung phẳng dùng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết ma trận độ cứng cục bộ $6 \times 6$ của phần tử khung và ma trận biến đổi $T$.</li><li>Tính ma trận tổng thể $k = T^T k' T$, ghép và giải khung có thanh nghiêng.</li><li>Đổi kết quả về lực đầu phần tử cục bộ: lực dọc, lực cắt, mômen đầu thanh.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Khung cổng của chương 11 có cột đứng và xà ngang, ta "biết" ngay chuyển vị nào làm cột uốn, chuyển vị nào làm xà kéo nén. Nhưng với khung mái dốc hay chân chống xiên, một chuyển vị ngang của nút vừa làm thanh co dãn, vừa làm thanh uốn. Ma trận biến đổi lo việc tách chuyển vị đó thành hai phần cho từng thanh.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-ly">
+<div class="box-title">Phần tử khung trong hệ trục cục bộ</div>
+<p>Bậc tự do cục bộ $(u'_i, v'_i, \theta_i, u'_j, v'_j, \theta_j)$, với $u'$ dọc trục, $v'$ vuông góc: $$k' = \begin{bmatrix} \tfrac{EA}{L} & 0 & 0 & -\tfrac{EA}{L} & 0 & 0 \\ 0 & \tfrac{12EI}{L^3} & \tfrac{6EI}{L^2} & 0 & -\tfrac{12EI}{L^3} & \tfrac{6EI}{L^2} \\ 0 & \tfrac{6EI}{L^2} & \tfrac{4EI}{L} & 0 & -\tfrac{6EI}{L^2} & \tfrac{2EI}{L} \\ -\tfrac{EA}{L} & 0 & 0 & \tfrac{EA}{L} & 0 & 0 \\ 0 & -\tfrac{12EI}{L^3} & -\tfrac{6EI}{L^2} & 0 & \tfrac{12EI}{L^3} & -\tfrac{6EI}{L^2} \\ 0 & \tfrac{6EI}{L^2} & \tfrac{2EI}{L} & 0 & -\tfrac{6EI}{L^2} & \tfrac{4EI}{L} \end{bmatrix}$$ Đó là ma trận dàn (hàng/cột 1 và 4) đặt cạnh ma trận dầm (hàng/cột 2, 3, 5, 6).</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Ma trận biến đổi và ma trận tổng thể</div>
+<p>Với $c = (x_j - x_i)/L$, $s = (y_j - y_i)/L$: $$T = \begin{bmatrix} t & 0 \\ 0 & t \end{bmatrix},\quad t = \begin{bmatrix} c & s & 0 \\ -s & c & 0 \\ 0 & 0 & 1 \end{bmatrix},\qquad d' = T d,\quad k = T^T k' T .$$ Sau khi giải $D$: lực đầu phần tử cục bộ $q' = k'\,T\,d + q'_F$, với $q'_F$ là lực ngàm cục bộ của tải trên phần tử; tải nút tương đương tổng thể $P_F$ ghép từ $T^T q'_F$.</p>
+</div>
+<p>Góc xoay không đổi khi quay hệ trục, nên hàng/cột thứ 3 và 6 của $t$ chỉ có số 1. Ma trận $T$ trực giao: $T^{-1} = T^T$.</p>
+<figure class="fig">
+<svg viewBox="0 0 400 210" width="400" role="img" aria-label="Phần tử nghiêng từ i đến j, tại j có trục cục bộ x' dọc thanh, y' vuông góc, và trục tổng thể x, y">
+<line x1="60" y1="180" x2="270" y2="60" stroke="currentColor" stroke-width="5"/>
+<circle cx="60" cy="180" r="4" fill="currentColor"/><circle cx="270" cy="60" r="4" fill="currentColor"/>
+<g class="pu" stroke-width="2"><line x1="270" y1="60" x2="340" y2="20"/><line x1="270" y1="60" x2="310" y2="130"/></g>
+<path class="puf" d="M340 20 l-13 2 l6 9 z"/><path class="puf" d="M310 130 l-1 -13 l-9 6 z"/>
+<g class="ac" stroke-width="2"><line x1="270" y1="60" x2="350" y2="60"/><line x1="270" y1="60" x2="270" y2="5"/></g>
+<path class="acf" d="M355 60 l-12 -5 v10 z"/><path class="acf" d="M270 0 l-5 12 h10 z"/>
+<path class="wr" stroke-width="1.5" d="M110 180 A 50 50 0 0 0 103 155"/><line x1="60" y1="180" x2="130" y2="180" class="mu" stroke-dasharray="4 3"/>
+<text x="115" y="170" class="sm">θx</text><text x="45" y="200">i</text><text x="250" y="52">j</text>
+<text x="344" y="16" class="it">x′</text><text x="314" y="146" class="it">y′</text><text x="358" y="72" class="it">x</text><text x="278" y="12" class="it">y</text>
+<text x="170" y="204" class="sm">c = cos θx, s = sin θx</text>
+</svg>
+<figcaption>Hình 13.1. Phần tử khung nghiêng: bậc tự do cục bộ (tím) và tổng thể (xanh) tại đầu $j$</figcaption>
+</figure>
+<h2>3. Khám phá: một khung có thanh nghiêng</h2>
+<div data-widget="ch13_khung" data-title="Khung hai phần tử bằng ma trận độ cứng" data-try="mặc định là Ví dụ 1. Chọn phần tử 1 và kéo hình chiếu ngang về 0 (cột đứng): $T$ chỉ còn các số 0, ±1 và các hàng của $k$ đổi chỗ. Giảm $EA$ nhiều lần: chuyển vị đứng của $B$ tăng rõ, mômen đổi ít. Chuyển gối $C$ sang khớp: $K_{ff}$ thành $4 \times 4$."></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khung có chân chống xiên</div>
+<p>Phần tử 1 từ ngàm $A(0; 0)$ tới nút $B(3; 4)$; phần tử 2 nằm ngang từ $B$ tới ngàm $C(9; 4)$. Mọi phần tử $EA = 2 \cdot 10^6$ kN, $EI = 20\,000$ kN·m². Tại $B$ có lực ngang 20 kN (sang phải); phần tử 2 chịu tải đều 12 kN/m. Tìm chuyển vị nút $B$ và mômen đầu thanh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phần tử 1: $L = 5$, $c = 0{,}6$, $s = 0{,}8$; $EA/L = 400\,000$, $12EI/L^3 = 1\,920$, $6EI/L^2 = 4\,800$, $4EI/L = 16\,000$. Ví dụ một số hạng của $k = T^Tk'T$: $k_{44} = \tfrac{EA}{L}c^2 + \tfrac{12EI}{L^3}s^2 = 144\,000 + 1\,229 = 145\,229$ kN/m.</p>
+<p>Phần tử 2: $L = 6$, $c = 1$, $s = 0$ nên $k = k'$. Lực ngàm cục bộ $q'_F = (0;\ 36;\ 36;\ 0;\ 36;\ -36)$.</p>
+<p>Mã số: $B$ là $(1, 2, 3)$. Ghép khối của $B$ (đơn vị kN, m): $$K_{ff} = \begin{bmatrix} 478\,562 & 191\,078 & 3\,840 \\ 191\,078 & 257\,802 & 453 \\ 3\,840 & 453 & 29\,333 \end{bmatrix},\qquad P_f - P_{F,f} = \begin{bmatrix} 20 \\ -36 \\ -36 \end{bmatrix} .$$ Giải: $u_B = 0{,}151$ mm, $v_B = -0{,}250$ mm, $\theta_B = -1{,}243 \cdot 10^{-3}$ rad.</p>
+<p>Lực đầu phần tử: phần tử 1: $q' = (43{,}56;\ -5{,}45;\ -8{,}65;\ -43{,}56;\ 5{,}45;\ -18{,}59)$: chân chống nén 43,56 kN, $M_{AB} = -8{,}65$, $M_{BA} = -18{,}59$ kN·m. Phần tử 2: $M_{BC} = 18{,}59$, $M_{CB} = -45{,}12$ kN·m, lực dọc nén 50,49 kN. Nút $B$ cân bằng mômen: $-18{,}59 + 18{,}59 = 0$ ✓.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ma trận tổng thể của cột đứng</div>
+<p>Cột dài 4 m, đầu $i$ ở chân, đầu $j$ ở đỉnh ($c = 0$, $s = 1$), $EA = 2 \cdot 10^6$ kN, $EI = 20\,000$ kN·m². Viết hàng thứ nhất (ứng với $u_i$) của $k$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$t = \begin{bmatrix} 0 & 1 & 0 \\ -1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}$: chuyển vị ngang tổng thể $u$ là chuyển vị vuông góc với cột ($v' = -u$), chuyển vị đứng $v$ là dọc trục ($u' = v$).</p>
+<p>Vì vậy ở hàng $u_i$, độ cứng là của uốn chứ không phải kéo nén: $(12EI/L^3;\ 0;\ -6EI/L^2;\ -12EI/L^3;\ 0;\ -6EI/L^2) = (3\,750;\ 0;\ -7\,500;\ -3\,750;\ 0;\ -7\,500)$. Độ cứng dọc trục $EA/L = 500\,000$ nằm ở hàng $v_i$. Dấu âm của $6EI/L^2$ đến từ $v' = -u$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. So với chương 11</div>
+<p>Khung cổng chân ngàm (cột 4 m, xà 6 m, $EI = 20\,000$ kN·m²) chịu lực ngang 20 kN, giải bằng ma trận với $EA$ rất lớn. So sánh với Ví dụ 1 bài 11.4.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$K_{ff}$ có cỡ $6 \times 6$ ($u, v, \theta$ tại $B$ và $C$). Khi $EA \to \infty$, các số hạng $EA/L$ áp đảo, buộc $v_B = v_C = 0$ và $u_B = u_C$: đúng các giả thiết của chương 11.</p>
+<p>Kết quả: $u_B = u_C = 4{,}27$ mm, $\theta_B = \theta_C = -0{,}0008$ rad, mômen chân cột 24 kN·m, đỉnh cột 16 kN·m, trùng bài 11.4. Với $EA$ thực tế (thép, bê tông), sai khác thường dưới 1%.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kết quả $q'$ là lực trong hệ cục bộ, tác dụng lên phần tử: lực dọc trong thanh $N = -q'_1 = q'_4$ (kéo dương), mômen đầu thanh $M_{ij} = q'_3$, $M_{ji} = q'_6$.</li><li>Tải trên thanh nghiêng (ví dụ tải mái đứng) phải phân tích thành thành phần dọc và vuông góc thanh trước khi lấy $q'_F$, rồi đưa về tổng thể bằng $T^T q'_F$.</li><li>$EA$ lớn hơn $EI$ hàng nghìn lần làm $K_{ff}$ có số hạng chênh lệch lớn: giải bằng máy thì ổn, giải tay hãy giữ đủ chữ số.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ma trận độ cứng phần tử khung phẳng có cỡ</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $2 \times 2$</label>
+<label><input type="radio" name="q1" value="b"> $3 \times 3$</label>
+<label><input type="radio" name="q1" value="c"> $4 \times 4$</label>
+<label><input type="radio" name="q1" value="d"> $6 \times 6$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ba bậc tự do mỗi đầu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong ma trận biến đổi $t$, hàng ứng với góc xoay là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $(c, s, 0)$</label>
+<label><input type="radio" name="q2" value="b"> $(0, 0, 1)$</label>
+<label><input type="radio" name="q2" value="c"> $(-s, c, 0)$</label>
+<label><input type="radio" name="q2" value="d"> $(s, c, 1)$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Góc xoay không đổi khi quay hệ trục.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Lực đầu phần tử trong hệ cục bộ tính bằng</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $q' = k'\,T\,d + q'_F$</label>
+<label><input type="radio" name="q3" value="b"> $q' = k\,d$</label>
+<label><input type="radio" name="q3" value="c"> $q' = T^T k' d$</label>
+<label><input type="radio" name="q3" value="d"> $q' = K_{ff}^{-1}P$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đưa chuyển vị về cục bộ rồi nhân $k'$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="400000" data-tol="1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 1: $EA/L$ của phần tử 1 (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2 \cdot 10^6/5$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1920" data-tol="1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 1: $12EI/L^3$ của phần tử 1 (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12 \cdot 20\,000/125$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="191078" data-tol="5">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 1: số hạng $k_{45}$ của phần tử 1 (hàng $u_j$, cột $v_j$), bằng $(EA/L - 12EI/L^3)\,cs$ (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(400\,000 - 1\,920) \cdot 0{,}48$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-18.59" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 1: mômen đầu thanh $M_{BA}$ (kN·m, có dấu)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$q'_6$ của phần tử 1.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3750" data-tol="1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 2: số hạng hàng $u_i$, cột $u_i$ của cột đứng (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12EI/L^3 = 12 \cdot 20\,000/64$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$k'$ khung $6 \times 6$ = phần dàn ($EA/L$) + phần dầm ($12EI/L^3$, $6EI/L^2$, $4EI/L$, $2EI/L$).</li><li>$T$ quay $(u, v)$ mỗi đầu theo $c$, $s$; góc xoay giữ nguyên; $k = T^Tk'T$.</li><li>Giải $K_{ff}D_f = P_f - P_{F,f}$, rồi $q' = k'Td + q'_F$: $N = q'_4$, $M_{ij} = q'_3$, $M_{ji} = q'_6$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

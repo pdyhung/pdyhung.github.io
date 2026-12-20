@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dàn ghép, dàn phức hợp và dàn không gian · Phân tích kết cấu</title>
+<meta name="claude:search" content="Dàn ghép, dàn phức hợp và dàn không gian · Phân tích kết cấu. Sách giáo khoa tương tác Phân tích kết cấu (cơ học kết cấu) bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Tương tự giáo trình structural analysis.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/khung.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Dàn phẳng tĩnh định · Bài 5</div>
+<h1>Bài 5. Dàn ghép, dàn phức hợp và dàn không gian <span class="en">(Compound trusses, complex trusses and space trusses)</span></h1>
+<p class="lead">Không phải dàn nào cũng giải trọn bằng tách nút từ một đầu. Dàn ghép từ hai dàn đơn giản cần một mặt cắt khéo để "mở khóa"; dàn phức hợp cần cách khác; còn dàn không gian thì mỗi nút có ba phương trình thay vì hai. Bài này điểm qua ba trường hợp đó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nhận ra dàn ghép và tìm lực trong thanh liên kết bằng một mặt cắt trước khi tách nút.</li><li>Biết khi nào gặp dàn phức hợp và hướng giải (thay thanh, hoặc phương pháp ma trận).</li><li>Viết điều kiện tĩnh định $b + r = 3j$ và ba phương trình cân bằng nút cho dàn không gian.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dàn mái nhà xưởng nhịp 12 m thường được ghép từ hai nửa dàn tam giác chế tạo sẵn: đưa lên cao, chốt chung ở đỉnh, rồi căng một thanh giằng nối hai chân. Thử tách nút từ gối: nút $A$ có hai ẩn, nhưng sang nút kế tiếp đã gặp ba ẩn. Phải bắt đầu từ đâu?</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Dàn ghép</div>
+<p><b>Dàn ghép</b> <span class="en">(compound truss)</span> gồm hai (hay nhiều) dàn đơn giản nối với nhau bằng một trong các cách:</p>
+<ol><li>một nút chung và một thanh liên kết không đi qua nút đó;</li><li>ba thanh liên kết không đồng quy, không song song cùng lúc;</li><li>dàn phụ thay cho một thanh của dàn chính.</li></ol>
+<p>Cách giải: cắt qua các liên kết giữa hai dàn đơn giản, dùng cân bằng của một phần để tìm lực liên kết, rồi tách nút bên trong từng dàn đơn giản.</p>
+</div>
+<figure class="fig">
+<svg viewBox="0 0 440 190" width="440" role="img" aria-label="Dàn ghép: hai tam giác dàn trái và phải chung đỉnh C, thanh giằng GF nối hai chân">
+<g stroke="currentColor" stroke-width="2.5" fill="none">
+<polyline points="30,150 105,100 180,50 255,100 330,150"/>
+<line x1="30" y1="150" x2="130" y2="150"/><line x1="230" y1="150" x2="330" y2="150"/>
+<line x1="105" y1="100" x2="130" y2="150"/><line x1="130" y1="150" x2="180" y2="50"/><line x1="180" y1="50" x2="230" y2="150"/><line x1="230" y1="150" x2="255" y2="100"/>
+</g>
+<line x1="130" y1="150" x2="230" y2="150" class="wr" stroke-width="4"/>
+<g class="sf" stroke="currentColor" stroke-width="1.5"><circle cx="30" cy="150" r="4"/><circle cx="105" cy="100" r="4"/><circle cx="180" cy="50" r="4"/><circle cx="255" cy="100" r="4"/><circle cx="330" cy="150" r="4"/><circle cx="130" cy="150" r="4"/><circle cx="230" cy="150" r="4"/></g>
+<g class="sf" stroke="currentColor" stroke-width="1.5"><path d="M30 154 l-9 14 h18 z"/><path d="M330 154 l-9 12 h18 z"/></g>
+<text x="12" y="146">A</text><text x="92" y="92">B</text><text x="174" y="40">C</text><text x="260" y="92">D</text><text x="338" y="146">E</text><text x="124" y="170">G</text><text x="224" y="170">F</text>
+<line x1="180" y1="35" x2="180" y2="180" class="mu" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="360" y="60" class="sm">mặt cắt qua C</text><text x="360" y="76" class="sm">và thanh GF</text>
+</svg>
+<figcaption>Hình 3.3. Dàn mái ghép từ hai dàn đơn giản $ABCG$ và $CDEF$: chung nút $C$, nối bằng thanh giằng $GF$</figcaption>
+</figure>
+<div class="box dinh-nghia">
+<div class="box-title">Dàn phức hợp</div>
+<p><b>Dàn phức hợp</b> <span class="en">(complex truss)</span> là dàn tĩnh định không phải dàn đơn giản cũng không phải dàn ghép. Ở mọi nút đều có hơn hai ẩn và không có mặt cắt nào chỉ cắt ba thanh. Cách giải tay: bỏ một thanh, thêm một thanh ở chỗ khác để được dàn đơn giản, rồi dùng chồng chất để đặt điều kiện lực thanh thay thế bằng 0 (phương pháp thay thanh của Henneberg). Ngày nay thường giải bằng phương pháp ma trận độ cứng (Chương 13), như bộ giải trong các minh họa của sách.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Dàn không gian</div>
+<p><b>Dàn không gian</b> <span class="en">(space truss)</span> có các thanh không cùng nằm trong một mặt phẳng; khối cơ bản là tứ diện (6 thanh, 4 nút). Mỗi nút cho ba phương trình $$\sum F_x = 0, \qquad \sum F_y = 0, \qquad \sum F_z = 0 ,$$ nên điều kiện đếm là $$b + r < 3j:\ \text{biến hình}; \qquad b + r = 3j:\ \text{tĩnh định}; \qquad b + r > 3j:\ \text{siêu tĩnh}.$$ Thành phần lực của thanh từ nút $(x_1, y_1, z_1)$ đến $(x_2, y_2, z_2)$ dài $\ell$: $F\,\dfrac{x_2 - x_1}{\ell}$, $F\,\dfrac{y_2 - y_1}{\ell}$, $F\,\dfrac{z_2 - z_1}{\ell}$.</p>
+</div>
+<p>Gối của dàn không gian cho 1, 2 hoặc 3 thành phần phản lực: gối bi trên mặt phẳng 1 (vuông góc mặt tựa), gối trượt trong rãnh 2, gối cầu (khớp cầu) 3. Quy tắc thanh không lực cũng mở rộng được: nút không tải có ba thanh, hai thanh nằm trong một mặt phẳng mà thanh thứ ba không thuộc mặt phẳng đó, thì thanh thứ ba không lực.</p>
+<figure class="fig">
+<svg viewBox="0 0 360 220" width="360" role="img" aria-label="Giá ba chân không gian: đỉnh D ở trên, ba chân A, B, C trên mặt đất, lực P tại D">
+<ellipse cx="180" cy="175" rx="120" ry="34" class="mu" fill="none" stroke-width="1" stroke-dasharray="4 3"/>
+<g stroke="currentColor" stroke-width="3"><line x1="180" y1="45" x2="300" y2="175"/><line x1="180" y1="45" x2="110" y2="147"/><line x1="180" y1="45" x2="110" y2="203"/></g>
+<g class="sf" stroke="currentColor" stroke-width="1.5"><circle cx="180" cy="45" r="5"/><circle cx="300" cy="175" r="5"/><circle cx="110" cy="147" r="5"/><circle cx="110" cy="203" r="5"/></g>
+<g class="wr" stroke-width="3"><line x1="180" y1="5" x2="180" y2="33"/><path class="wrf" d="M180 40 l-6 -11 h12 z" stroke="none"/></g>
+<text x="190" y="20">P</text><text x="190" y="50">D</text><text x="308" y="180">A</text><text x="90" y="145">B</text><text x="90" y="210">C</text>
+<g class="mu" stroke-width="1"><line x1="180" y1="175" x2="300" y2="175"/></g><text x="230" y="170" class="sm">3 m</text>
+</svg>
+<figcaption>Hình 3.4. Giá ba chân: đỉnh $D(0;0;4)$, ba chân $A$, $B$, $C$ trên mặt đất cách đều nhau, bán kính 3 m</figcaption>
+</figure>
+<h2>3. Khám phá: dàn mái ghép</h2>
+<div data-widget="khung" data-title="Dàn ghép nhịp 12 m" data-try="đổi chiều cao đỉnh $f$: thanh giằng $GF$ chịu kéo tỉ lệ nghịch với $f$, đúng như phương trình mômen quanh $C$. Đặt $P_C = 0$ và chỉ giữ hai lực ở $B$, $D$ để xem thanh bụng $BG$, $DF$ thay đổi ra sao." data-cfg="{&quot;type&quot;:&quot;truss&quot;,&quot;params&quot;:[{&quot;k&quot;:&quot;P&quot;,&quot;label&quot;:&quot;Lực tại B và D&quot;,&quot;min&quot;:0,&quot;max&quot;:30,&quot;v&quot;:10,&quot;step&quot;:1,&quot;unit&quot;:&quot;kN&quot;},{&quot;k&quot;:&quot;PC&quot;,&quot;label&quot;:&quot;Lực tại đỉnh C&quot;,&quot;min&quot;:0,&quot;max&quot;:30,&quot;v&quot;:10,&quot;step&quot;:1,&quot;unit&quot;:&quot;kN&quot;},{&quot;k&quot;:&quot;f&quot;,&quot;label&quot;:&quot;Chiều cao đỉnh f&quot;,&quot;min&quot;:2,&quot;max&quot;:6,&quot;v&quot;:4,&quot;step&quot;:0.5,&quot;unit&quot;:&quot;m&quot;}],&quot;nodes&quot;:[[0,0],[3,&quot;f/2&quot;],[6,&quot;f&quot;],[9,&quot;f/2&quot;],[12,0],[8,0],[4,0]],&quot;members&quot;:[[0,1],[1,2],[2,3],[3,4],[0,6],[1,6],[6,2],[2,5],[3,5],[5,4],[6,5]],&quot;sup&quot;:[[0,&quot;pin&quot;],[4,&quot;roller&quot;]],&quot;loads&quot;:[{&quot;t&quot;:&quot;P&quot;,&quot;n&quot;:1,&quot;Fy&quot;:&quot;-P&quot;,&quot;on&quot;:&quot;P&gt;0&quot;},{&quot;t&quot;:&quot;P&quot;,&quot;n&quot;:2,&quot;Fy&quot;:&quot;-PC&quot;,&quot;on&quot;:&quot;PC&gt;0&quot;},{&quot;t&quot;:&quot;P&quot;,&quot;n&quot;:3,&quot;Fy&quot;:&quot;-P&quot;,&quot;on&quot;:&quot;P&gt;0&quot;}],&quot;EA&quot;:1e6,&quot;labels&quot;:[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;,&quot;E&quot;,&quot;F&quot;,&quot;G&quot;],&quot;labelOff&quot;:[[-1.2,0.5],[-1,0.8],[-1.1,0.5],[1,0.8],[1.2,0.5],[0.6,-1],[-0.6,-1]],&quot;diagrams&quot;:[&quot;N&quot;],&quot;diag&quot;:&quot;N&quot;,&quot;bbox&quot;:[-2,&quot;f+2.5&quot;,14,-3],&quot;out&quot;:[[&quot;Thanh giằng GF&quot;,&quot;F(10)&quot;,&quot;kN&quot;,2],[&quot;Biên trên AB&quot;,&quot;F(0)&quot;,&quot;kN&quot;,2],[&quot;Biên dưới AG&quot;,&quot;F(4)&quot;,&quot;kN&quot;,2],[&quot;Thanh bụng BG&quot;,&quot;F(5)&quot;,&quot;kN&quot;,2],[&quot;Kiểm tra: (6·R_A − 3P)/f&quot;,&quot;(6*R(0,&#x27;y&#x27;)-3*P)/f&quot;,&quot;kN&quot;,2]],&quot;hint&quot;:&quot;Cam: kéo · Xanh: nén · Số ghi lực dọc (kN)&quot;}"></div>
+<p>Mặc định: $f = 4$ m, lực 10 kN tại $B$, $C$, $D$, khớp với Ví dụ 1. Dòng kiểm tra cuối tính lực giằng bằng tay theo mômen quanh $C$ và phải trùng với dòng đầu.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dàn mái ghép</div>
+<p>Dàn ở Hình 3.3: $A(0;0)$, $B(3;2)$, $C(6;4)$, $D(9;2)$, $E(12;0)$, $G(4;0)$, $F(8;0)$. Gối cố định $A$, gối di động $E$. Lực 10 kN tại $B$, $C$, $D$. Tìm lực trong thanh giằng $GF$, rồi trong $AB$ và $AG$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phản lực: $R_A = R_E = 15$ kN. Cắt qua nút chung $C$ và thanh $GF$, xét nửa trái $ABCG$ (lực 10 kN tại $C$ đi qua tâm mômen nên không cần quan tâm nó thuộc nửa nào). Lấy mômen quanh $C$: $$15 \cdot 6 - 10 \cdot 3 - F_{GF} \cdot 4 = 0 \Rightarrow F_{GF} = 15 \text{ kN (kéo)}.$$ Nút $A$: thanh $AB$ dài $\sqrt{13} = 3{,}606$ m. $$15 + \frac{2}{3{,}606} F_{AB} = 0 \Rightarrow F_{AB} = -27{,}04 \text{ kN (nén)}, \qquad F_{AG} = -\frac{3}{3{,}606} F_{AB} = 22{,}5 \text{ kN (kéo)}.$$ Biết $F_{GF}$ rồi, nút $G$ chỉ còn hai ẩn $BG$, $GC$, và phần còn lại giải bằng tách nút như dàn đơn giản.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giá ba chân chịu tải đứng</div>
+<p>Giá ba chân ở Hình 3.4: đỉnh $D(0;0;4)$, chân $A(3;0;0)$, $B(-1{,}5;\,2{,}598;\,0)$, $C(-1{,}5;\,-2{,}598;\,0)$, chân liên kết khớp cầu. Lực $P = 30$ kN hướng xuống tại $D$. Tìm lực trong ba chân. Kiểm tra tĩnh định.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đếm: $b = 3$, $j = 4$, ba khớp cầu cho $r = 9$: $b + r = 12 = 3j$, tĩnh định.</p>
+<p>Mỗi chân dài $\sqrt{3^2 + 4^2} = 5$ m, thành phần đứng của hướng từ $D$ xuống chân là $-4/5 = -0{,}8$. Do đối xứng ba chân chịu như nhau, $\sum F_z = 0$: $$-0{,}8\,(F_A + F_B + F_C) - 30 = 0 \Rightarrow F_A = F_B = F_C = -12{,}5 \text{ kN (nén)}.$$</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Giá ba chân chịu thêm lực ngang</div>
+<p>Giá ba chân của Ví dụ 2 chịu thêm lực ngang 6 kN tại $D$, hướng theo trục $x$ về phía chân $A$. Tìm lực trong ba chân.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hướng đơn vị từ $D$: tới $A$ là $(0{,}6;\,0;\,-0{,}8)$, tới $B$ là $(-0{,}3;\,0{,}520;\,-0{,}8)$, tới $C$ là $(-0{,}3;\,-0{,}520;\,-0{,}8)$.</p>
+<p>$\sum F_y = 0$: $0{,}520\,(F_B - F_C) = 0 \Rightarrow F_B = F_C$.</p>
+<p>$\sum F_x = 0$: $0{,}6F_A - 0{,}6F_B + 6 = 0$. $\quad \sum F_z = 0$: $-0{,}8(F_A + 2F_B) - 30 = 0 \Rightarrow F_A + 2F_B = -37{,}5$.</p>
+<p>Giải: $F_A - F_B = -10$, $F_A + 2F_B = -37{,}5$ $\Rightarrow F_B = F_C = -9{,}17$ kN, $F_A = -19{,}17$ kN (cả ba nén). Lực ngang đẩy đỉnh về phía $A$, làm chân $A$ nén thêm, hai chân kia bớt nén.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Với dàn ghép, tìm lực trong các thanh liên kết trước. Nếu tách nút mà gặp nút có ba ẩn ngay từ đầu, hãy nghĩ tới mặt cắt qua các liên kết.</li><li>Dàn phức hợp có thể thỏa $b + r = 2j$ mà vẫn biến hình ở một hình dạng đặc biệt (ma trận suy biến). Phương pháp thay thanh phát hiện điều này khi hệ số của lực thay thế bằng 0.</li><li>Ở dàn không gian, viết hướng đơn vị bằng tọa độ, đừng cố tính góc. Kiểm tra $u_x^2 + u_y^2 + u_z^2 = 1$.</li><li>Đếm phản lực theo loại gối không gian: khớp cầu 3, gối trượt hai phương 1.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dàn ghép thường gồm</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> một dàn đơn giản có thêm thanh chéo kép</label>
+<label><input type="radio" name="q1" value="b"> hai dàn đơn giản nối bằng một nút chung và một thanh, hoặc bằng ba thanh</label>
+<label><input type="radio" name="q1" value="c"> các thanh không cùng mặt phẳng</label>
+<label><input type="radio" name="q1" value="d"> dàn có gối ngàm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Xem định nghĩa dàn ghép.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mỗi nút của dàn không gian cho bao nhiêu phương trình cân bằng?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 1</label>
+<label><input type="radio" name="q2" value="b"> 2</label>
+<label><input type="radio" name="q2" value="c"> 6</label>
+<label><input type="radio" name="q2" value="d"> 3</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\sum F_x$, $\sum F_y$, $\sum F_z$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Điều kiện đếm của dàn không gian tĩnh định là</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $b + r = 3j$</label>
+<label><input type="radio" name="q3" value="b"> $b + r = 2j$</label>
+<label><input type="radio" name="q3" value="c"> $b = 3j$</label>
+<label><input type="radio" name="q3" value="d"> $b + r = 6j$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ba phương trình mỗi nút.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dàn mái ghép của Ví dụ 1 nhưng đỉnh $C$ hạ còn $f = 3$ m (nút $B$, $D$ ở độ cao 1,5 m). Lực trong thanh giằng $GF$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3F_{GF} = 15 \cdot 6 - 10 \cdot 3 = 60 \Rightarrow F_{GF} = 20$ kN (kéo).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Một dàn không gian có 12 nút, 30 thanh. Cần bao nhiêu thành phần phản lực để dàn có thể tĩnh định?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$r = 3j - b = 36 - 30 = 6$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-12.5" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Giá ba chân đối xứng (chân dài 5 m, cao 4 m) chịu lực đứng 30 kN tại đỉnh. Lực trong mỗi chân (kN, dương là kéo)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3 \cdot 0{,}8F = -30 \Rightarrow F = -12{,}5$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-25" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Giá ba chân đối xứng, đỉnh cao 3 m, chân cách tâm 4 m theo phương ngang (chân dài 5 m), lực đứng 45 kN tại đỉnh. Lực mỗi chân (kN, dương là kéo)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Thành phần đứng của hướng chân: $3/5 = 0{,}6$. $3 \cdot 0{,}6F = -45 \Rightarrow F = -25$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dàn mái ghép như Ví dụ 1 ($f = 4$ m) nhưng lực tại $B$, $C$, $D$ đều là 20 kN. Lực kéo trong thanh giằng $GF$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R_A = 30$; $4F_{GF} = 30 \cdot 6 - 20 \cdot 3 = 120 \Rightarrow F_{GF} = 30$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Dàn ghép: cắt qua liên kết giữa các dàn đơn giản, tìm lực liên kết bằng mômen quanh nút chung, rồi tách nút.</li><li>Dàn phức hợp: không có nút hay mặt cắt "dễ"; dùng phương pháp thay thanh hoặc ma trận độ cứng.</li><li>Dàn không gian: ba phương trình mỗi nút, điều kiện $b + r = 3j$; thành phần lực tính theo tọa độ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma trận độ cứng của dầm · Phân tích kết cấu</title>
+<meta name="claude:search" content="Ma trận độ cứng của dầm · Phân tích kết cấu. Sách giáo khoa tương tác Phân tích kết cấu (cơ học kết cấu) bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Tương tự giáo trình structural analysis.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/ch13__lib.js"></script>
+<script defer src="../assets/widgets/ch13_dam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Phương pháp ma trận độ cứng · Bài 3</div>
+<h1>Bài 3. Ma trận độ cứng của dầm <span class="en">(Beam stiffness matrix)</span></h1>
+<p class="lead">Phần tử dầm có hai bậc tự do mỗi đầu: độ võng và góc xoay. Ma trận $4 \times 4$ của nó chứa đúng các hệ số $4EI/L$, $2EI/L$, $6EI/L^2$ của phương trình góc xoay – độ võng, cộng thêm hàng lực cắt. Tải trên nhịp và gối lún đi vào vế phải qua vectơ tải nút tương đương.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết ma trận độ cứng phần tử dầm và vectơ lực ngàm $q_F$.</li><li>Ghép và giải dầm liên tục, kể cả gối lún.</li><li>Tính mômen đầu phần tử và phản lực từ các khối của $K$.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở bài 11.2 ta giải dầm hai nhịp bằng hai phương trình cân bằng nút. Viết hai phương trình đó dưới dạng ma trận, ta thấy ngay ma trận hệ số chính là $K_{ff}$ và vế phải là mômen ngàm đổi dấu. Phương pháp ma trận không cho kết quả mới; nó cho một cách viết mà máy làm không cần suy nghĩ.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-ly">
+<div class="box-title">Ma trận độ cứng phần tử dầm</div>
+<p>Thứ tự bậc tự do $(v_i, \theta_i, v_j, \theta_j)$, $v$ dương lên trên, $\theta$ ngược chiều kim đồng hồ: $$k = EI\begin{bmatrix} \tfrac{12}{L^3} & \tfrac{6}{L^2} & -\tfrac{12}{L^3} & \tfrac{6}{L^2} \\ \tfrac{6}{L^2} & \tfrac{4}{L} & -\tfrac{6}{L^2} & \tfrac{2}{L} \\ -\tfrac{12}{L^3} & -\tfrac{6}{L^2} & \tfrac{12}{L^3} & -\tfrac{6}{L^2} \\ \tfrac{6}{L^2} & \tfrac{2}{L} & -\tfrac{6}{L^2} & \tfrac{4}{L} \end{bmatrix} .$$ Hàng 2 và 4 là phương trình góc xoay – độ võng với $\psi = (v_j - v_i)/L$; hàng 1 và 3 là lực cắt ở hai đầu.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Tải trên phần tử và lực đầu phần tử</div>
+<p><b>Lực ngàm</b> $q_F$ là lực ở hai đầu phần tử bị ngàm chặt do tải nhịp. Tải đều $w$ hướng xuống: $q_F = \left(\tfrac{wL}{2},\ \tfrac{wL^2}{12},\ \tfrac{wL}{2},\ -\tfrac{wL^2}{12}\right)$; lực $P$ giữa nhịp: $\left(\tfrac P2,\ \tfrac{PL}{8},\ \tfrac P2,\ -\tfrac{PL}{8}\right)$. Ghép $q_F$ theo mã số thành $P_F$ (gọi là <b>vectơ tải nút tương đương</b> <span class="en">(equivalent nodal loads)</span> khi đổi dấu). Sau khi giải $D$: $$q = k\,d + q_F,$$ trong đó $q_2 = M_{ij}$, $q_4 = M_{ji}$ là mômen đầu phần tử theo quy ước chương 11.</p>
+</div>
+<p>Gối lún là chuyển vị cho trước $D_r \ne 0$ ở một bậc tự do bị giữ; nó đi vào vế phải qua số hạng $-K_{fr}D_r$. Không cần bảng mômen ngàm riêng cho lún gối.</p>
+<h2>3. Khám phá: ma trận của dầm hai nhịp</h2>
+<div data-widget="ch13_dam" data-title="Dầm hai phần tử bằng phương pháp ma trận" data-try="mặc định là Ví dụ 1 (cùng dầm với bài 11.2 và 12.2). Đọc $K_{ff}$ và vế phải, so với hệ phương trình ở bài 11.2 (chia mọi số cho $EI$). Kéo độ lún gối $B$ (Ví dụ 2 là trường hợp riêng): chỉ vế phải thay đổi, $K_{ff}$ giữ nguyên."></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dầm hai nhịp</div>
+<p>Dầm $ABC$: ngàm $A$, gối $B$, gối $C$; $AB = 6$ m chịu 12 kN/m, $BC = 4$ m chịu lực 30 kN ở giữa; $EI = 20\,000$ kN·m². Giải bằng phương pháp ma trận và tính phản lực $R_B$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mã số: $\theta_B = 1$, $\theta_C = 2$; $v_A = 3$, $\theta_A = 4$, $v_B = 5$, $v_C = 6$. Phần tử 1 mã $[3, 4, 5, 1]$, phần tử 2 mã $[5, 1, 6, 2]$.</p>
+<p>$K_{ff}$ lấy số hạng $\theta\theta$: hàng/cột 1 nhận $4EI/6 + 4EI/4 = 13\,333 + 20\,000$; số hạng 1–2 là $2EI/4 = 10\,000$; số hạng 2–2 là $4EI/4 = 20\,000$: $$K_{ff} = \begin{bmatrix} 33\,333 & 10\,000 \\ 10\,000 & 20\,000 \end{bmatrix} .$$ Vectơ $P_{F,f}$: mã 1 nhận $-36 + 15 = -21$, mã 2 nhận $-15$. Không có ngẫu lực nút, nên $K_{ff}D_f = (21;\ 15)$: $\theta_B = 4{,}765 \cdot 10^{-4}$, $\theta_C = 5{,}118 \cdot 10^{-4}$ rad (đúng $EI\theta_B = 9{,}53$ của bài 11.2).</p>
+<p>Mômen đầu phần tử 1: $q_2 = \tfrac{2EI}{6}\theta_B + 36 = 39{,}18$, $q_4 = \tfrac{4EI}{6}\theta_B - 36 = -29{,}65$ kN·m.</p>
+<p>Phản lực $R_B$ (mã 5): hàng 5 của $K$ cho $(-\tfrac{6EI}{36} + \tfrac{6EI}{16})\theta_B + \tfrac{6EI}{16}\theta_C = 4\,167\,\theta_B + 7\,500\,\theta_C = 5{,}82$ kN; cộng $P_{F,5} = 36 + 15 = 51$ kN: $R_B = 56{,}82$ kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Gối lún</div>
+<p>Dầm $AB$ dài 6 m, ngàm $A$, gối di động $B$; $EI = 20\,000$ kN·m², không tải. Gối $B$ lún 12 mm. Tìm $\theta_B$, mômen ngàm và phản lực tại $B$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Một bậc tự do tự do $\theta_B$ (mã 1); bị giữ $v_A = 2$, $\theta_A = 3$, $v_B = 4$ với $D_r = (0;\ 0;\ -0{,}012)$.</p>
+<p>Hàng $\theta_B$ của $k$: $(\tfrac{6EI}{L^2},\ \tfrac{2EI}{L},\ -\tfrac{6EI}{L^2},\ \tfrac{4EI}{L}) = (3\,333;\ 6\,667;\ -3\,333;\ 13\,333)$.</p>
+<p>$13\,333\,\theta_B = -(-3\,333)(-0{,}012) = -40 \Rightarrow \theta_B = -0{,}003$ rad.</p>
+<p>Mômen ngàm $M_A$ (hàng $\theta_A$): $-3\,333 \cdot (-0{,}012) + 6\,667 \cdot (-0{,}003) = 40 - 20 = 20$ kN·m. Phản lực $B$ (hàng $v_B$): $1\,111 \cdot (-0{,}012) - 3\,333 \cdot (-0{,}003) = -3{,}33$ kN (gối kéo dầm xuống). Đúng công thức $3EI\Delta/L^3 = 3{,}33$ kN.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Khi đã có $q_F$ (lực ngàm tác dụng lên phần tử) thì vế phải là $P_f - P_{F,f}$; đừng cộng nhầm dấu. Kiểm tra: dầm một nhịp hai đầu ngàm có $D_f$ rỗng và $q = q_F$.</li><li>Phần tử dầm bỏ qua biến dạng dọc trục; muốn có lực dọc phải dùng phần tử khung (bài 13.4).</li><li>Tải tập trung ở giữa phần tử thì dùng $q_F$; tải tập trung ở nút thì đưa thẳng vào $P_f$.</li><li>Các số hạng của $K$ chênh nhau nhiều bậc (như $12EI/L^3$ và $4EI/L$): hãy giữ đủ chữ số khi giải tay.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Thứ tự bậc tự do của phần tử dầm trong bài là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $v_i, \theta_i, v_j, \theta_j$</label>
+<label><input type="radio" name="q1" value="b"> $u_i, v_i, u_j, v_j$</label>
+<label><input type="radio" name="q1" value="c"> $\theta_i, \theta_j$</label>
+<label><input type="radio" name="q1" value="d"> $u_i, v_i, \theta_i$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Độ võng và góc xoay ở mỗi đầu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Số hạng ở hàng $\theta_i$, cột $\theta_j$ của ma trận phần tử dầm là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $4EI/L$</label>
+<label><input type="radio" name="q2" value="b"> $6EI/L^2$</label>
+<label><input type="radio" name="q2" value="c"> $2EI/L$</label>
+<label><input type="radio" name="q2" value="d"> $12EI/L^3$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mômen ở đầu $i$ khi đầu $j$ xoay một đơn vị.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Gối lún cho trước đi vào phương trình $K_{ff}D_f = \dots$ qua số hạng</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $P_{F,f}$</label>
+<label><input type="radio" name="q3" value="b"> $-K_{fr}D_r$</label>
+<label><input type="radio" name="q3" value="c"> $K_{rr}D_r$</label>
+<label><input type="radio" name="q3" value="d"> không ảnh hưởng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hàng trên của phân khối.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3750" data-tol="1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Phần tử dầm dài 4 m, $EI = 20\,000$ kN·m². Số hạng $12EI/L^3$ (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12 \cdot 20\,000/64$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="33333" data-tol="2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 1: số hạng $K_{11}$ của $K_{ff}$ (kN·m/rad)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4EI/6 + 4EI/4$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-21" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 1: thành phần mã 1 của $P_F$ (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$-wL^2/12 + PL/8 = -36 + 15$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="56.82" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 1: phản lực tại $B$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$K_{rf}D_f + P_{F,r}$ ở hàng mã 5.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 2: độ lớn mômen ngàm tại $A$ (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$40 - 20$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Phần tử dầm $4 \times 4$ theo $(v_i, \theta_i, v_j, \theta_j)$: các hệ số $12EI/L^3$, $6EI/L^2$, $4EI/L$, $2EI/L$.</li><li>Tải nhịp: $q_F$ ghép thành $P_F$; lún gối: $-K_{fr}D_r$; giải $K_{ff}D_f = P_f - P_{F,f} - K_{fr}D_r$.</li><li>Lực đầu phần tử $q = kd + q_F$ ($q_2 = M_{ij}$, $q_4 = M_{ji}$); phản lực từ hàng bị giữ của $K$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

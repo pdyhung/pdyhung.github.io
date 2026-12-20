@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma trận độ cứng của dàn · Phân tích kết cấu</title>
+<meta name="claude:search" content="Ma trận độ cứng của dàn · Phân tích kết cấu. Sách giáo khoa tương tác Phân tích kết cấu (cơ học kết cấu) bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Tương tự giáo trình structural analysis.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/ch13__lib.js"></script>
+<script defer src="../assets/widgets/ch13_dan.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Phương pháp ma trận độ cứng · Bài 2</div>
+<h1>Bài 2. Ma trận độ cứng của dàn <span class="en">(Truss stiffness matrix)</span></h1>
+<p class="lead">Thanh dàn chỉ chịu kéo nén, nên ma trận độ cứng của nó là ví dụ gọn nhất của phương pháp: hai số trong hệ trục cục bộ, bốn số trong hệ trục tổng thể sau phép biến đổi. Ghép các thanh tại nút, giải chuyển vị, rồi quay về lực trong từng thanh.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Lập ma trận độ cứng cục bộ và tổng thể của thanh dàn theo cosin chỉ phương $c$, $s$.</li><li>Ghép ma trận theo mã số, giải chuyển vị nút và tính lực thanh.</li><li>Xử lý thanh chế tạo sai hoặc đổi nhiệt độ bằng tải nút tương đương.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Thêm một thanh vào dàn tĩnh định biến nó thành siêu tĩnh, và phương pháp tách nút không còn đủ phương trình. Với phương pháp độ cứng, thêm thanh chỉ có nghĩa là cộng thêm một ma trận $4 \times 4$ vào ma trận kết cấu: số ẩn vẫn là số bậc tự do tự do, không đổi.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-ly">
+<div class="box-title">Thanh dàn trong hệ trục cục bộ</div>
+<p>Thanh $ij$ dài $L$, độ cứng dọc trục $EA$. Theo trục $x'$ (từ $i$ đến $j$), lực dọc ở hai đầu và chuyển vị dọc trục liên hệ bởi $$\begin{bmatrix} q_i \\ q_j \end{bmatrix} = \frac{EA}{L}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}\begin{bmatrix} d_i \\ d_j \end{bmatrix} .$$</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Ma trận biến đổi và ma trận tổng thể</div>
+<p>Với $c = \cos\theta_x = (x_j - x_i)/L$, $s = \sin\theta_x = (y_j - y_i)/L$, chuyển vị dọc trục là hình chiếu của chuyển vị nút: $d' = T D$ với $T = \begin{bmatrix} c & s & 0 & 0 \\ 0 & 0 & c & s \end{bmatrix}$. Ma trận <b>độ cứng phần tử</b> <span class="en">(element stiffness matrix)</span> trong hệ tổng thể $k = T^{T} k' T$: $$k = \frac{EA}{L}\begin{bmatrix} c^2 & cs & -c^2 & -cs \\ cs & s^2 & -cs & -s^2 \\ -c^2 & -cs & c^2 & cs \\ -cs & -s^2 & cs & s^2 \end{bmatrix} .$$ Lực trong thanh (kéo dương): $q = \dfrac{EA}{L}\begin{bmatrix} -c & -s & c & s \end{bmatrix}\begin{bmatrix} D_{x,i} & D_{y,i} & D_{x,j} & D_{y,j} \end{bmatrix}^{T}$.</p>
+</div>
+<p>Hàng và cột của $k$ mang mã số của $(x_i, y_i, x_j, y_j)$. Ghép mọi thanh vào $K$, lấy khối $K_{ff}$, giải $K_{ff} D_f = P_f$ (dàn chỉ có lực nút), rồi tính lực từng thanh bằng công thức trên.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Thanh chế tạo sai, đổi nhiệt độ</div>
+<p>Thanh dài hơn thiết kế một đoạn $\delta$ (chế tạo sai, hoặc $\delta = \alpha\,\Delta T\,L$ do nhiệt độ) giống như thanh bị nén trước một lực $EA\delta/L$ khi hai đầu bị giữ. Lực nút tương đương của nó (lực do nút tác dụng lên thanh khi hai đầu giữ chặt): $$P_F = \frac{EA\,\delta}{L}\begin{bmatrix} c & s & -c & -s \end{bmatrix}^{T},$$ cộng vào vế phải: $K_{ff}D_f = P_f - P_{F,f}$; lực thanh $q = \dfrac{EA}{L}\left([-c\ \ -s\ \ c\ \ s]\,D - \delta\right)$.</p>
+</div>
+<h2>3. Khám phá: ma trận của từng thanh</h2>
+<div data-widget="ch13_dan" data-title="Dàn ba thanh quy tụ tại một nút" data-try="mặc định là Ví dụ 1 (hai thanh). Kéo nút 1 sang trái phải: các số $c^2$, $cs$, $s^2$ trong ma trận đổi theo góc. Bật thanh 3 (Ví dụ 2): $K_{ff}$ cộng thêm một khối và lực thanh 1, 2 giảm hẳn."></div>
+<p>Ma trận hiển thị theo đơn vị $10^3$ kN/m. Ô tô xanh là khối $2 \times 2$ mà thanh góp vào $K_{ff}$ (mã 1, 2 của nút tự do).</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dàn hai thanh</div>
+<p>Nút tự do 1 tại $(3; 4)$ m nối với gối 2 tại $(0; 0)$ (thanh 1) và gối 3 tại $(3; 0)$ (thanh 2). $EA = 10^5$ kN cho cả hai thanh. Tại nút 1 có lực $F_x = 30$ kN, $F_y = -60$ kN. Tìm chuyển vị nút 1 và lực các thanh.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thanh 1 (từ 2 đến 1): $L = 5$, $c = 0{,}6$, $s = 0{,}8$, $EA/L = 20\,000$. Khối góp vào mã 1, 2: $20\,000\begin{bmatrix} 0{,}36 & 0{,}48 \\ 0{,}48 & 0{,}64 \end{bmatrix} = \begin{bmatrix} 7\,200 & 9\,600 \\ 9\,600 & 12\,800 \end{bmatrix}$.</p>
+<p>Thanh 2 (từ 3 đến 1): $L = 4$, $c = 0$, $s = 1$, $EA/L = 25\,000$: khối $\begin{bmatrix} 0 & 0 \\ 0 & 25\,000 \end{bmatrix}$.</p>
+<p>$$K_{ff} = \begin{bmatrix} 7\,200 & 9\,600 \\ 9\,600 & 37\,800 \end{bmatrix},\qquad K_{ff}\begin{bmatrix} D_x \\ D_y \end{bmatrix} = \begin{bmatrix} 30 \\ -60 \end{bmatrix} .$$ Định thức $1{,}8 \cdot 10^8$: $D_x = 9{,}5$ mm, $D_y = -4{,}0$ mm.</p>
+<p>Lực thanh: $q_1 = 20\,000\,(0{,}6 \cdot 0{,}0095 + 0{,}8 \cdot (-0{,}004)) = 50$ kN (kéo); $q_2 = 25\,000 \cdot (-0{,}004) = -100$ kN (nén). Kiểm tra tách nút 1: $30 - 0{,}6 \cdot 50 = 0$, $-60 - 0{,}8 \cdot 50 + 100 = 0$ ✓.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thêm thanh thứ ba</div>
+<p>Thêm thanh 3 nối gối 4 tại $(6; 0)$ với nút 1, cùng $EA$. Tải như Ví dụ 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thanh 3: $L = 5$, $c = -0{,}6$, $s = 0{,}8$: khối $\begin{bmatrix} 7\,200 & -9\,600 \\ -9\,600 & 12\,800 \end{bmatrix}$.</p>
+<p>$K_{ff} = \begin{bmatrix} 14\,400 & 0 \\ 0 & 50\,600 \end{bmatrix}$ (các số hạng chéo phụ triệt tiêu nhờ đối xứng hình học). Vậy $D_x = 30/14\,400 = 2{,}083$ mm, $D_y = -60/50\,600 = -1{,}186$ mm.</p>
+<p>Lực thanh: $q_1 = 6{,}03$ kN, $q_2 = -29{,}64$ kN, $q_3 = 20\,000\,(-0{,}6 \cdot 0{,}002083 + 0{,}8 \cdot (-0{,}001186)) = -43{,}97$ kN. Dàn siêu tĩnh bậc 1 nhưng ta không cần chọn lực thừa nào.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thanh chế tạo dài hơn</div>
+<p>Dàn ba thanh của Ví dụ 2, không có tải, nhưng thanh 2 bị chế tạo dài hơn 2 mm. Tìm lực các thanh sau khi lắp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tải nút tương đương của thanh 2 ($c = 0$, $s = 1$, $EA\delta/L = 10^5 \cdot 0{,}002/4 = 50$ kN) tại nút 1 (đầu $j$): $P_{F} = (0; -50)$ kN.</p>
+<p>$K_{ff}D_f = -P_{F,f} = (0; 50)$ $\Rightarrow$ $D_x = 0$, $D_y = 50/50\,600 = 0{,}988$ mm (nút bị đẩy lên).</p>
+<p>$q_2 = 25\,000\,(0{,}000988 - 0{,}002) = -25{,}30$ kN (nén); $q_1 = q_3 = 20\,000 \cdot 0{,}8 \cdot 0{,}000988 = 15{,}81$ kN (kéo). Ở dàn hai thanh tĩnh định (Ví dụ 1), cùng sai số này chỉ làm nút dịch đi mà không gây lực nào.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$c$ và $s$ tính theo hướng từ đầu $i$ đến đầu $j$; đảo hướng thanh thì $c$, $s$ đổi dấu nhưng $k$ không đổi (mọi số hạng là tích của hai cosin).</li><li>Lực thanh phải dùng chuyển vị của <b>cả hai</b> đầu; gối có chuyển vị bằng 0 nên các số hạng đó mất, nhưng gối lún thì không.</li><li>Đơn vị: $EA$ (kN), $L$ (m) → $k$ (kN/m), $D$ (m). Đổi sang mm chỉ ở bước báo cáo.</li><li>Dàn tĩnh định không có lực do chế tạo sai hay nhiệt độ; dàn siêu tĩnh thì có, và lực đó tỉ lệ với $EA$.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ma trận độ cứng cục bộ của thanh dàn có cỡ</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $1 \times 1$</label>
+<label><input type="radio" name="q1" value="b"> $2 \times 2$</label>
+<label><input type="radio" name="q1" value="c"> $4 \times 4$</label>
+<label><input type="radio" name="q1" value="d"> $6 \times 6$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Một chuyển vị dọc trục ở mỗi đầu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Số hạng hàng 1, cột 1 của ma trận tổng thể thanh dàn bằng</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $EA/L$</label>
+<label><input type="radio" name="q2" value="b"> $(EA/L)\,cs$</label>
+<label><input type="radio" name="q2" value="c"> $(EA/L)\,s^2$</label>
+<label><input type="radio" name="q2" value="d"> $(EA/L)\,c^2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$k_{11} = (EA/L)c^2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Thanh dàn nằm ngang ($c = 1$, $s = 0$) có $k_{22}$ (ứng với chuyển vị đứng ở đầu $i$) bằng</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 0</label>
+<label><input type="radio" name="q3" value="b"> $EA/L$</label>
+<label><input type="radio" name="q3" value="c"> $-EA/L$</label>
+<label><input type="radio" name="q3" value="d"> $2EA/L$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thanh dàn không cản chuyển vị vuông góc với nó.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12800" data-tol="1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Thanh dài 5 m, $EA = 10^5$ kN, $c = 0{,}6$, $s = 0{,}8$. Số hạng $k_{22} = (EA/L)s^2$ (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20\,000 \cdot 0{,}64$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.5" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 1: chuyển vị ngang của nút 1 (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(30 \cdot 37\,800 + 9\,600 \cdot 60)/1{,}8 \cdot 10^8$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-100" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 1: lực trong thanh 2 (kN, kéo dương)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$25\,000 \cdot (-0{,}004)$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-43.97" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 2: lực trong thanh 3 (kN, kéo dương)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20\,000(-0{,}6 \cdot 0{,}002083 - 0{,}8 \cdot 0{,}001186)$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15.81" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ví dụ 3: lực trong thanh 1 sau khi lắp (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20\,000 \cdot 0{,}8 \cdot 0{,}000988$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Thanh dàn: $k' = \dfrac{EA}{L}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$; $k = T^T k' T$ chứa $c^2$, $cs$, $s^2$.</li><li>Ghép theo mã số, giải $K_{ff}D_f = P_f - P_{F,f}$; lực thanh $q = \tfrac{EA}{L}[-c\ -s\ c\ s]D$.</li><li>Chế tạo sai / nhiệt độ: tải nút tương đương $\tfrac{EA\delta}{L}[c\ s\ -c\ -s]^T$; chỉ gây lực trong dàn siêu tĩnh.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

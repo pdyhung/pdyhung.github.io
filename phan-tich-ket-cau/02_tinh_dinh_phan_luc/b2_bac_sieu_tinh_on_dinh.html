@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bậc siêu tĩnh và tính ổn định hình học · Phân tích kết cấu</title>
+<meta name="claude:search" content="Bậc siêu tĩnh và tính ổn định hình học · Phân tích kết cấu. Sách giáo khoa tương tác Phân tích kết cấu (cơ học kết cấu) bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Tương tự giáo trình structural analysis.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/ch02_bac_sieu_tinh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Phản lực của kết cấu tĩnh định · Bài 2</div>
+<h1>Bài 2. Bậc siêu tĩnh và tính ổn định hình học <span class="en">(Determinacy and stability)</span></h1>
+<p class="lead">Trước khi giải một kết cấu, cần trả lời hai câu hỏi: kết cấu có đứng vững được không, và nếu có thì chỉ các phương trình cân bằng đã đủ để tìm hết phản lực và nội lực chưa? Bài này dạy cách đếm bậc siêu tĩnh của dầm, khung, dàn, và cách nhận ra hệ biến hình kể cả khi số liên kết có vẻ đủ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính bậc siêu tĩnh của dầm, khung và dàn bằng cách so số ẩn với số phương trình.</li><li>Nhận biết hệ biến hình do thiếu liên kết hoặc do liên kết bố trí không hợp lý (đồng quy, song song).</li><li>Hiểu vì sao kết cấu siêu tĩnh cần thêm điều kiện biến dạng và kết cấu biến hình không dùng được.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một dầm bê tông hai nhịp đặt trên ba gối. Kỹ sư mới ra trường viết ba phương trình cân bằng và thấy có bốn ẩn: ba phản lực đứng và một phản lực ngang. Thiếu một phương trình! Đó không phải lỗi, mà là dấu hiệu dầm <b>siêu tĩnh</b>. Ngược lại, nếu thay ba gối bằng ba con lăn, số ẩn vừa bằng ba mà dầm vẫn trôi tuột khi có gió ngang. Đếm cho đúng, rồi nhìn cho kỹ.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Tĩnh định, siêu tĩnh, biến hình</div>
+<ul><li><b>Kết cấu tĩnh định</b> <span class="en">(statically determinate structure)</span>: mọi phản lực và nội lực tìm được chỉ từ các phương trình cân bằng.</li><li><b>Kết cấu siêu tĩnh</b> <span class="en">(statically indeterminate structure)</span>: số ẩn nhiều hơn số phương trình cân bằng độc lập. Hiệu số là <b>bậc siêu tĩnh</b> <span class="en">(degree of indeterminacy)</span>, bằng số <b>liên kết thừa</b> <span class="en">(redundant)</span>. Cần thêm điều kiện biến dạng (Chương 10 đến 13).</li><li><b>Hệ biến hình</b> <span class="en">(unstable structure, mechanism)</span>: hệ có thể chuyển động (một phần hay toàn bộ) mà các thanh không biến dạng. Hệ biến hình không chịu được tải tùy ý, không được dùng làm kết cấu.</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Đếm bậc siêu tĩnh</div>
+<p>Dầm và khung hở gồm một khối liên tục, có $c$ phương trình điều kiện tại khớp nối (khớp nối hai thanh cho 1 điều kiện, khớp nối $k$ thanh cho $k - 1$): $$n = r - (3 + c).$$ Khung có $v$ <b>vòng kín</b> (chu vi khép kín không đi qua đất), mỗi vòng thêm 3 ẩn nội lực: $$n = r + 3v - (3 + c).$$ Dàn phẳng: $\; n = b + r - 2j$. $\quad n < 0$: chắc chắn biến hình; $n = 0$: tĩnh định nếu ổn định hình học; $n > 0$: siêu tĩnh bậc $n$ nếu ổn định hình học.</p>
+</div>
+<p>Một cách khác, rất trực quan: <b>cắt bớt liên kết</b> cho tới khi được một kết cấu tĩnh định ổn định. Số liên kết phải cắt chính là bậc siêu tĩnh. Bỏ một gối di động: bớt 1; đổi ngàm thành khớp: bớt 1; cắt rời hẳn một thanh khung: bớt 3.</p>
+<div class="box dinh-ly">
+<div class="box-title">Điều kiện ổn định hình học</div>
+<p>Số liên kết đủ ($n \ge 0$) là <b>điều kiện cần</b>. Hệ vẫn biến hình nếu liên kết bố trí không hợp lý:</p>
+<ol><li><b>Phản lực song song</b>: mọi phản lực cùng phương (ba gối di động đỡ đứng) thì không cân bằng được lực vuông góc với chúng.</li><li><b>Phản lực đồng quy</b>: mọi phản lực cùng đi qua một điểm thì không cân bằng được mômen quanh điểm đó.</li><li><b>Một phần thiếu liên kết</b>: cả hệ đủ số, nhưng một bộ phận (thường giữa hai khớp nối) vẫn quay hay trượt tự do.</li></ol>
+</div>
+<figure class="fig">
+<svg viewBox="0 0 480 150" width="480" role="img" aria-label="(a) dầm trên ba gối di động: phản lực song song; (b) dầm gối cố định A, liên kết ngang ở B nằm trên trục dầm: phản lực đồng quy tại A; (c) dầm hai khớp nối trên bốn phản lực">
+<g stroke="currentColor" stroke-width="1.5" fill="none">
+<line x1="15" y1="60" x2="145" y2="60" stroke-width="5"/>
+<path d="M20 62 l-8 13 h16 z" class="sf"/><circle cx="16" cy="79" r="3"/><circle cx="24" cy="79" r="3"/>
+<path d="M80 62 l-8 13 h16 z" class="sf"/><circle cx="76" cy="79" r="3"/><circle cx="84" cy="79" r="3"/>
+<path d="M140 62 l-8 13 h16 z" class="sf"/><circle cx="136" cy="79" r="3"/><circle cx="144" cy="79" r="3"/>
+<line x1="175" y1="60" x2="300" y2="60" stroke-width="5"/><path d="M180 62 l-9 15 h18 z" class="sf"/><line x1="300" y1="60" x2="325" y2="60" stroke-width="2.5"/><circle cx="325" cy="60" r="3" class="sf"/><line x1="330" y1="48" x2="330" y2="72" stroke-width="2.5"/>
+<line x1="350" y1="60" x2="470" y2="60" stroke-width="5"/><circle cx="390" cy="60" r="4" class="sf"/><circle cx="430" cy="60" r="4" class="sf"/>
+<path d="M355 62 l-9 15 h18 z" class="sf"/><path d="M410 62 l-8 13 h16 z" class="sf"/><circle cx="406" cy="79" r="3"/><circle cx="414" cy="79" r="3"/><path d="M465 62 l-8 13 h16 z" class="sf"/><circle cx="461" cy="79" r="3"/><circle cx="469" cy="79" r="3"/>
+</g>
+<g class="wr" stroke-width="1.5" stroke-dasharray="4 3"><line x1="180" y1="60" x2="300" y2="60"/></g>
+<text x="40" y="110" class="sm">(a) song song</text><text x="200" y="110" class="sm">(b) đồng quy tại A</text><text x="365" y="110" class="sm">(c) thiếu liên kết</text>
+<text x="168" y="50" class="sm">A</text><text x="300" y="50" class="sm">B</text>
+<text x="10" y="140" class="sm">r = 3</text><text x="180" y="140" class="sm">r = 3</text><text x="350" y="140" class="sm">r = 4, c = 2: n = −1</text>
+</svg>
+<figcaption>Hình 2.2. Ba hệ có đủ ba phản lực nhưng vẫn biến hình</figcaption>
+</figure>
+<h2>3. Khám phá: thêm, bớt liên kết</h2>
+<div data-widget="ch02_bac_sieu_tinh" data-title="Dầm 8 m với ba vị trí gối và hai vị trí khớp nối" data-try="chọn &quot;Ba gối di động đỡ đứng&quot;: $r = 3$ nhưng hệ biến hình. Đổi gối $A$ thành gối cố định: hệ thành siêu tĩnh bậc 1. Thêm khớp tại $E$: tĩnh định trở lại. Thêm khớp tại $D$ nữa: biến hình."></div>
+<p>Bộ giải trong minh họa phát hiện biến hình bằng cách kiểm tra ma trận độ cứng có suy biến hay không, nên bắt được cả những trường hợp "đủ số mà không đủ chắc". Với hệ siêu tĩnh, phản lực hiển thị là kết quả giải có kể đến độ cứng $EI$, thứ mà ba phương trình cân bằng một mình không cho được.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Phân loại dầm</div>
+<p>Phân loại: (a) dầm hai nhịp trên gối cố định $A$, gối di động $B$, $C$; (b) dầm (a) có thêm khớp nối ở nhịp $BC$; (c) dầm ngàm $A$, gối di động $C$, khớp nối giữa $A$ và $C$; (d) dầm hai đầu ngàm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $r = 2 + 1 + 1 = 4$, $c = 0$: $n = 4 - 3 = 1$, siêu tĩnh bậc 1.</p>
+<p>(b) $r = 4$, $c = 1$: $n = 0$, tĩnh định. Đây là dầm ghép (dầm Gerber): đoạn từ khớp đến $C$ là dầm treo, gác lên đầu thừa của dầm $ABE$.</p>
+<p>(c) $r = 3 + 1 = 4$, $c = 1$: $n = 0$, tĩnh định: công xôn đỡ một dầm treo.</p>
+<p>(d) $r = 6$, $c = 0$: $n = 3$, siêu tĩnh bậc 3. Với tải chỉ đứng, hai phản lực ngang bằng 0 nhưng bậc siêu tĩnh vẫn tính là 3.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Phân loại khung</div>
+<p>(a) Khung cổng một nhịp, hai chân ngàm; (b) khung cổng hai chân gối cố định; (c) khung ba khớp (hai chân gối cố định, khớp ở đỉnh); (d) khung chữ nhật khép kín đặt trên một gối cố định và một gối di động; (e) khung hai tầng một nhịp, hai chân ngàm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) $r = 6$, $v = 0$: $n = 3$. (b) $r = 4$: $n = 1$. (c) $r = 4$, $c = 1$: $n = 0$, tĩnh định.</p>
+<p>(d) $r = 3$, $v = 1$: $n = 3 + 3 - 3 = 3$. Phản lực tìm được ngay, nhưng nội lực trong vòng kín thì không: siêu tĩnh "bên trong".</p>
+<p>(e) Hai chân ngàm $r = 6$; xà tầng 1 cùng hai cột và xà tầng 2 tạo một vòng kín, $v = 1$: $n = 6 + 3 - 3 = 6$. Cách khác: cắt đôi xà tầng 2 (bớt 3) được khung (a) bậc 3 có treo thêm hai công xôn, tổng $3 + 3 = 6$ ✓.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đủ số mà vẫn biến hình</div>
+<p>Vì sao các hệ ở Hình 2.2 biến hình?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) Ba phản lực cùng phương đứng: $\sum F_x = 0$ không thể thỏa khi có lực ngang. Dầm trượt ngang.</p>
+<p>(b) Phản lực tại $A$ (hai thành phần) và lực của liên kết ngang tại $B$ đều đi qua $A$: không chống được mômen quanh $A$. Dầm xoay quanh $A$, ít nhất là một góc nhỏ ban đầu (biến hình tức thời).</p>
+<p>(c) $r = 4$ nhưng có 2 khớp nối: $n = 4 - 5 = -1 < 0$. Đoạn giữa hai khớp chỉ tựa trên một gối di động, có thể lắc như con lật đật.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn đếm xong rồi <b>nhìn lại hình học</b>: $n \ge 0$ chưa đủ để kết luận ổn định.</li><li>Khớp nối ba thanh trở lên cho nhiều hơn một điều kiện; đếm $k - 1$ với $k$ là số thanh gặp nhau tại khớp.</li><li>Bậc siêu tĩnh là đặc tính của sơ đồ, không phụ thuộc tải. Đừng giảm bậc chỉ vì một phản lực tình cờ bằng 0 dưới tải đang xét.</li><li>Hệ "gần biến hình" (ví dụ liên kết gần như đồng quy) tuy giải được nhưng cho phản lực và chuyển vị rất lớn: dấu hiệu sơ đồ kém.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Kết cấu có số ẩn nhiều hơn số phương trình cân bằng độc lập, và bố trí liên kết hợp lý, gọi là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> hệ biến hình</label>
+<label><input type="radio" name="q1" value="b"> tĩnh định</label>
+<label><input type="radio" name="q1" value="c"> siêu tĩnh</label>
+<label><input type="radio" name="q1" value="d"> hệ ghép</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hiệu số là bậc siêu tĩnh.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dầm đặt trên ba gối di động đều đỡ theo phương đứng là hệ</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> biến hình, vì các phản lực song song</label>
+<label><input type="radio" name="q2" value="b"> tĩnh định</label>
+<label><input type="radio" name="q2" value="c"> siêu tĩnh bậc 1</label>
+<label><input type="radio" name="q2" value="d"> tĩnh định khi chỉ có tải đứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không chống được lực ngang.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Mỗi vòng kín trong khung (không đi qua đất) làm bậc siêu tĩnh tăng thêm</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> 1</label>
+<label><input type="radio" name="q3" value="b"> 3</label>
+<label><input type="radio" name="q3" value="c"> 2</label>
+<label><input type="radio" name="q3" value="d"> 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cắt một thanh của vòng kín giải phóng $N$, $V$, $M$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm liên tục ba nhịp trên một gối cố định và ba gối di động. Bậc siêu tĩnh?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$r = 2 + 3 = 5$, $n = 5 - 3 = 2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm liên tục ba nhịp (gối cố định và ba gối di động) có thêm hai khớp nối đặt hợp lý ở hai nhịp. Bậc siêu tĩnh?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n = 5 - (3 + 2) = 0$, dầm ghép tĩnh định.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Khung cổng hai chân ngàm, xà có một khớp nối ở giữa. Bậc siêu tĩnh?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$r = 6$, $c = 1$: $n = 6 - (3 + 1) = 2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khung một tầng hai nhịp: ba cột chân ngàm, một xà liên tục nối đỉnh ba cột. Bậc siêu tĩnh?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$r = 9$, không có vòng kín nào không đi qua đất: $n = 9 - 3 = 6$. Kiểm tra bằng cách cắt: cắt rời xà ở hai nhịp (mỗi chỗ bớt 3) còn ba cột công xôn tĩnh định, tổng $6$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dàn phẳng có 10 nút, 18 thanh, đặt trên hai gối cố định, các thanh xếp thành tam giác. Bậc siêu tĩnh?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$n = b + r - 2j = 18 + 4 - 20 = 2$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bậc siêu tĩnh: dầm và khung hở $n = r - (3 + c)$; khung có vòng kín cộng $3v$; dàn $n = b + r - 2j$.</li><li>$n < 0$: biến hình; $n \ge 0$ mới là điều kiện cần, phải kiểm tra phản lực không song song, không đồng quy và mọi bộ phận được giữ đủ.</li><li>Có thể tìm bậc siêu tĩnh bằng cách cắt bớt liên kết thừa cho tới khi còn một hệ tĩnh định ổn định.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

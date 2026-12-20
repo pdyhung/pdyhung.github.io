@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dàn có thanh chéo kép · Phân tích kết cấu</title>
+<meta name="claude:search" content="Dàn có thanh chéo kép · Phân tích kết cấu. Sách giáo khoa tương tác Phân tích kết cấu (cơ học kết cấu) bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Tương tự giáo trình structural analysis.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/ch07_dan_cheo_kep.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Phân tích gần đúng hệ siêu tĩnh · Bài 1</div>
+<h1>Bài 1. Dàn có thanh chéo kép <span class="en">(Trusses with double diagonals)</span></h1>
+<p class="lead">Hệ giằng mái, giằng cột và dàn cầu cũ thường có hai thanh chéo bắt chéo nhau trong mỗi khoang. Mỗi khoang như vậy thừa một thanh, nên dàn siêu tĩnh. Bài này cho cách tìm lực gần đúng chỉ bằng phương trình cân bằng, sau khi thêm một giả thiết hợp lý cho mỗi khoang.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao phải phân tích gần đúng ở giai đoạn thiết kế sơ bộ và đếm số giả thiết cần thêm.</li><li>Áp dụng hai giả thiết cho thanh chéo kép: chia đôi lực cắt khoang, hoặc bỏ qua thanh chéo nén.</li><li>Tìm lực trong thanh chéo, thanh biên, thanh đứng và đánh giá sai số so với lời giải chính xác.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mở một bản vẽ nhà thép tiền chế, bạn sẽ thấy trên mái và giữa hai cột có những thanh tròn mảnh bắt chéo hình chữ X. Người thiết kế không hề giải hệ siêu tĩnh cho chúng: họ coi thanh nào bị nén thì "chùng" xuống, không làm việc, và chỉ thanh bị kéo giữ ổn định cho công trình. Một giả thiết đơn giản như vậy biến bài toán siêu tĩnh thành tĩnh định. Giả thiết ấy đúng đến mức nào?</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Một kết cấu siêu tĩnh chỉ giải chính xác được khi đã biết kích thước tiết diện, vì độ cứng các thanh quyết định nội lực phân phối ra sao. Nhưng muốn chọn tiết diện lại phải biết nội lực. Vòng luẩn quẩn này được cắt bằng <b>phân tích gần đúng</b> <span class="en">(approximate analysis)</span>: thêm các giả thiết hợp lý về chỗ nội lực bằng không hoặc về tỷ lệ chia lực, đủ để kết cấu trở thành tĩnh định.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Nguyên tắc phân tích gần đúng</div>
+<ol><li>Đếm bậc siêu tĩnh $n$ của kết cấu.</li><li>Đưa ra đúng $n$ giả thiết độc lập (mỗi giả thiết cho một phương trình mới).</li><li>Giải bằng các phương trình cân bằng như một hệ tĩnh định.</li></ol>
+<p>Kết quả dùng để chọn tiết diện sơ bộ, kiểm tra nhanh kết quả máy tính, hoặc thiết kế các bộ phận phụ như hệ giằng.</p>
+</div>
+<p>Xét dàn có $j$ nút, $b$ thanh, $r$ phản lực. Bậc siêu tĩnh $n = b + r - 2j$. Một dàn đơn giản tĩnh định có một thanh chéo trong mỗi khoang. Thêm thanh chéo thứ hai vào khoang nào thì khoang đó thừa một thanh: dàn có $k$ khoang chữ X thì siêu tĩnh bậc $k$, cần đúng một giả thiết cho mỗi khoang.</p>
+<figure class="fig">
+<svg viewBox="0 0 440 190" width="440" role="img" aria-label="Dàn ba khoang, mỗi khoang hai thanh chéo bắt chéo, mặt cắt a-a qua khoang giữa">
+<g stroke="currentColor" stroke-width="2.5" fill="none">
+<path d="M40 140 H400 M40 40 H400 M40 40 V140 M160 40 V140 M280 40 V140 M400 40 V140"/>
+<path d="M40 140 L160 40 M40 40 L160 140 M160 140 L280 40 M160 40 L280 140 M280 140 L400 40 M280 40 L400 140" stroke-width="1.8"/>
+</g>
+<path class="wr" d="M220 18 V160" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="226" y="20" class="sm">a</text><text x="226" y="162" class="sm">a</text>
+<path d="M40 140 l-12 18 h24 z" class="sf"/><path d="M400 140 l-12 18 h24 z" class="sf"/>
+<circle cx="392" cy="162" r="4" class="sf"/><circle cx="408" cy="162" r="4" class="sf"/>
+<text x="100" y="186" class="sm" text-anchor="middle">khoang 1</text><text x="190" y="186" class="sm" text-anchor="middle">khoang 2</text><text x="340" y="186" class="sm" text-anchor="middle">khoang 3</text>
+</svg>
+<figcaption>Dàn ba khoang có thanh chéo kép. Mặt cắt a–a cắt bốn thanh: hai thanh biên và hai thanh chéo.</figcaption>
+</figure>
+<p>Cắt dàn bằng mặt cắt đứng qua một khoang. Thanh biên nằm ngang không có thành phần đứng, nên toàn bộ <b>lực cắt khoang</b> <span class="en">(panel shear)</span> $V$ (tổng lực đứng của phần dàn bên trái mặt cắt) phải do hai thanh chéo gánh. Gọi $\theta$ là góc giữa thanh chéo và phương ngang:</p>
+<div class="box dinh-ly">
+<div class="box-title">Cân bằng lực đứng tại mặt cắt qua khoang có hai thanh chéo</div>
+<p>$$V + F_{\nearrow}\sin\theta - F_{\searrow}\sin\theta = 0 ,$$ với $F_{\nearrow}$ là lực trong thanh chéo đi lên sang phải, $F_{\searrow}$ trong thanh chéo đi xuống sang phải (kéo dương). Một phương trình, hai ẩn: cần thêm một giả thiết.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Hai giả thiết cho thanh chéo kép</div>
+<p><b>Giả thiết 1</b> (thanh chéo đủ khỏe để chịu nén, ví dụ thép hình): hai thanh chéo chia đều lực cắt, một thanh kéo, một thanh nén cùng độ lớn $$|F_{\nearrow}| = |F_{\searrow}| = \frac{V}{2\sin\theta}.$$ <b>Giả thiết 2</b> (thanh chéo mảnh như thép tròn, cáp): thanh chéo bị nén mất ổn định, coi bằng không; thanh chéo kéo gánh toàn bộ lực cắt $$F_{\text{kéo}} = \frac{|V|}{\sin\theta}, \qquad F_{\text{nén}} = 0 .$$</p>
+</div>
+<p>Thanh nào kéo? Với giả thiết 2, hình dung khoang là một hình chữ nhật bị lực cắt làm méo thành hình bình hành: đường chéo dài ra chịu kéo, đường chéo ngắn lại chịu nén. Khi $V > 0$ (phần bên trái bị đẩy lên), thanh chéo đi xuống sang phải bị kéo dài.</p>
+<p>Sau khi đã biết lực trong các thanh chéo, dàn trở thành tĩnh định: lấy mômen quanh giao điểm của hai thanh còn lại trong mặt cắt để tìm lực thanh biên, rồi tách nút để tìm lực thanh đứng.</p>
+<h2>3. Khám phá: gần đúng so với chính xác</h2>
+<div data-widget="ch07_dan_cheo_kep" data-title="Dàn có thanh chéo kép: giả thiết gần đúng và lời giải chính xác" data-try="so sánh cột GĐ và CX trong bảng. Khoang nào có lực cắt lớn thì sai số tương đối nhỏ; khoang lực cắt nhỏ thì sao? Đổi tỷ số EA thanh chéo/thanh biên rồi chọn giả thiết 2."></div>
+<p>Lời giải chính xác dùng bộ giải độ cứng với đủ mọi thanh. Ở giả thiết 2, bộ giải cho các thanh chéo bị nén "chùng" (độ cứng gần bằng không) và giải lặp: khi thanh chéo nén thật sự mất ổn định, giả thiết 2 trở thành chính xác. Với giả thiết 1, hãy để ý khoang giữa: lực cắt nhỏ, nhưng thanh biên co dãn làm cả hai thanh chéo cùng bị kéo, khác hẳn hình ảnh "một kéo một nén".</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chia đôi lực cắt khoang</div>
+<p>Dàn ba khoang ở phần Khám phá: khoang dài $d = 3$ m, cao $h = 4$ m, gối cố định ở nút trái, gối di động ở nút phải. Nút biên dưới thứ nhất chịu 30 kN, nút thứ hai chịu 15 kN (hướng xuống). Dùng giả thiết 1, tìm lực trong hai thanh chéo và hai thanh biên của khoang 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phản lực: $R_A = (30 \cdot 6 + 15 \cdot 3)/9 = 25$ kN, $R_B = 45 - 25 = 20$ kN.</p>
+<p>Thanh chéo dài $5$ m, $\sin\theta = 4/5 = 0{,}8$. Lực cắt khoang 1: $V_1 = 25$ kN. Mỗi thanh chéo chịu $$\frac{V_1}{2\sin\theta} = \frac{25}{1{,}6} = 15{,}63 \text{ kN}.$$ $V_1 > 0$ nên thanh chéo đi xuống sang phải bị kéo ($+15{,}63$ kN), thanh chéo đi lên bị nén ($-15{,}63$ kN).</p>
+<p>Thanh biên trên: lấy mômen quanh nút dưới bên phải khoang (nơi thanh biên dưới và thanh chéo đi xuống gặp nhau), phần bên trái: $$-25 \cdot 3 - 4F_{\text{trên}} - 2{,}4 \cdot (-15{,}63) = 0 \Rightarrow F_{\text{trên}} = -9{,}38 \text{ kN (nén)}.$$ Số hạng $2{,}4 F_{\nearrow}$ là mômen của thanh chéo nén đặt tại gối trái ($3 \cdot 0{,}8 = 2{,}4$ m). Tương tự, mômen quanh nút trên bên phải khoang cho $F_{\text{dưới}} = +9{,}38$ kN (kéo).</p>
+<p>Lời giải chính xác (mọi thanh cùng $EA$): thanh chéo $+15{,}44$ và $-15{,}81$ kN, thanh biên $-9{,}27$ và $+9{,}49$ kN. Sai số khoảng 1%.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bỏ qua thanh chéo nén</div>
+<p>Cũng dàn trên nhưng các thanh chéo là thép tròn mảnh. Tìm lực trong các thanh chéo làm việc và lực trong thanh đứng ở nút đặt lực 30 kN.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lực cắt các khoang: $V_1 = 25$, $V_2 = 25 - 30 = -5$, $V_3 = -5 - 15 = -20$ kN.</p>
+<p>Khoang 1: $V > 0$, thanh chéo đi xuống kéo: $F = 25/0{,}8 = 31{,}25$ kN. Khoang 2 và 3: $V < 0$, thanh chéo đi lên kéo: $5/0{,}8 = 6{,}25$ kN và $20/0{,}8 = 25$ kN. Các thanh chéo còn lại bằng 0.</p>
+<p>Tách nút đặt lực 30 kN (nút dưới, $x = 3$ m): thanh chéo khoang 1 kéo nút lên với thành phần đứng $0{,}8 \cdot 31{,}25 = 25$ kN, thanh chéo khoang 2 kéo nút lên $0{,}8 \cdot 6{,}25 = 5$ kN. Cân bằng đứng: $$F_{\text{đứng}} + 25 + 5 - 30 = 0 \Rightarrow F_{\text{đứng}} = 0 .$$ Thanh đứng này không chịu lực: hai thanh chéo đã đỡ đủ 30 kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đếm số giả thiết</div>
+<p>Dàn cầu sáu khoang: bốn khoang giữa (khoang 2 đến khoang 5) có thanh chéo kép, hai khoang ở hai đầu dàn chỉ có một thanh chéo. Gối cố định và gối di động. Bậc siêu tĩnh bằng bao nhiêu, và cần bao nhiêu giả thiết?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi khoang chữ X thừa đúng một thanh so với dàn đơn giản tĩnh định, nên bậc siêu tĩnh bằng số khoang chữ X: $n = 4$.</p>
+<p>Kiểm tra bằng công thức: dàn có 14 nút; thanh biên $6 + 6$, thanh đứng 7, thanh chéo $2 + 4 \cdot 2 = 10$, tổng $b = 29$; $r = 3$. $n = 29 + 3 - 2 \cdot 14 = 4$. Cần 4 giả thiết, mỗi khoang chữ X một giả thiết.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Giả thiết 1 hợp với thanh chéo có độ mảnh vừa phải và tiết diện như nhau. Giả thiết 2 hợp với thanh giằng tròn, cáp: đừng dùng nó khi thanh chéo đủ cứng để chịu nén.</li><li>Ở khoang có lực cắt gần bằng không, lực thanh chéo thật chủ yếu do biến dạng của thanh biên gây ra; giá trị gần đúng nhỏ nhưng sai số tương đối lớn. Khi thiết kế, các khoang này thường quyết định bởi điều kiện cấu tạo.</li><li>Dấu lực cắt khoang: luôn tính cho phần bên trái mặt cắt và giữ nguyên quy ước, nếu không sẽ chọn nhầm thanh chéo chịu kéo.</li><li>Khi tải đảo chiều (gió thổi hai phía), mỗi thanh chéo lần lượt là thanh kéo: phải thiết kế cả hai.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dàn tĩnh định đơn giản có năm khoang; thêm một thanh chéo thứ hai vào ba trong năm khoang. Bậc siêu tĩnh của dàn mới là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> 1</label>
+<label><input type="radio" name="q1" value="b"> 2</label>
+<label><input type="radio" name="q1" value="c"> 3</label>
+<label><input type="radio" name="q1" value="d"> 5</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi khoang chữ X thừa một thanh.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Với thanh chéo là thép tròn rất mảnh, giả thiết hợp lý là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> mỗi thanh chéo chịu một nửa lực cắt khoang</label>
+<label><input type="radio" name="q2" value="b"> thanh chéo chịu nén bằng không, thanh chéo kéo chịu toàn bộ lực cắt</label>
+<label><input type="radio" name="q2" value="c"> cả hai thanh chéo đều chịu nén</label>
+<label><input type="radio" name="q2" value="d"> thanh biên chịu toàn bộ lực cắt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thanh mảnh mất ổn định ngay khi bị nén.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao thanh biên nằm ngang không tham gia chịu lực cắt khoang?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Vì lực dọc của nó không có thành phần đứng</label>
+<label><input type="radio" name="q3" value="b"> Vì thanh biên luôn không lực</label>
+<label><input type="radio" name="q3" value="c"> Vì thanh biên chỉ chịu uốn</label>
+<label><input type="radio" name="q3" value="d"> Vì thanh biên nối với gối</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lực dọc trong thanh ngang chỉ có thành phần ngang.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="25" data-tol="0.1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khoang dàn dài 3 m, cao 4 m, lực cắt khoang 40 kN. Theo giả thiết chia đôi lực cắt, độ lớn lực trong mỗi thanh chéo (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sin\theta = 0{,}8$; $40/(2 \cdot 0{,}8) = 25$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="50" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cũng khoang trên nhưng bỏ qua thanh chéo nén. Lực trong thanh chéo kéo (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$40/0{,}8 = 50$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9.38" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ví dụ 1: độ lớn lực kéo trong thanh biên dưới của khoang 1 theo giả thiết 1 (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mômen quanh nút trên bên phải khoang: $-75 + 4F + 2{,}4 \cdot 15{,}63 = 0 \Rightarrow F = 9{,}38$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="25" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dàn bốn khoang, khoang dài 4 m, cao 3 m, có thanh chéo kép, gối đơn ở hai đầu, ba nút biên dưới bên trong mỗi nút chịu 20 kN. Theo giả thiết chia đôi lực cắt, độ lớn lực trong mỗi thanh chéo của khoang đầu (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R = 30$ kN, $V_1 = 30$ kN, $\sin\theta = 3/5$: $30/(2 \cdot 0{,}6) = 25$ kN. Bộ giải chính xác cho $24{,}35$ và $-25{,}65$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-46.67" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dàn ở câu trên, giả thiết chia đôi lực cắt. Lực trong thanh biên trên của khoang thứ hai (kN, kéo dương)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$V_2 = 10$ kN, thanh chéo đi lên khoang 2 chịu $-8{,}33$ kN. Mômen quanh nút dưới ở $x = 8$ m của phần trái: $-30 \cdot 8 + 20 \cdot 4 + 2{,}4 \cdot 8{,}33 - 3F = 0 \Rightarrow F = -46{,}67$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mỗi khoang có thanh chéo kép làm dàn thừa một bậc siêu tĩnh; cần một giả thiết cho mỗi khoang.</li><li>Thanh chéo khỏe: mỗi thanh chịu $V/(2\sin\theta)$, một kéo một nén. Thanh chéo mảnh: thanh nén bằng 0, thanh kéo chịu $|V|/\sin\theta$.</li><li>Biết lực thanh chéo rồi, dàn tĩnh định: dùng mặt cắt cho thanh biên, tách nút cho thanh đứng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

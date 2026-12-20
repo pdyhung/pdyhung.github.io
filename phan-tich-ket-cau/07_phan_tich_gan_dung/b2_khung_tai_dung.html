@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khung chịu tải trọng đứng · Phân tích kết cấu</title>
+<meta name="claude:search" content="Khung chịu tải trọng đứng · Phân tích kết cấu. Sách giáo khoa tương tác Phân tích kết cấu (cơ học kết cấu) bằng tiếng Việt: lý thuyết có công thức, minh họa động kéo thanh trượt, hoạt hình từng bước, ví dụ có lời giải và bài tập tự chấm. Tương tự giáo trình structural analysis.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/widgets/ch07__lib.js"></script>
+<script defer src="../assets/widgets/ch07_khung_tai_dung.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Phân tích gần đúng hệ siêu tĩnh · Bài 2</div>
+<h1>Bài 2. Khung chịu tải trọng đứng <span class="en">(Vertical loads on building frames)</span></h1>
+<p class="lead">Dầm sàn của khung nhà nhiều tầng chịu tải đứng làm việc "lưng chừng" giữa dầm hai đầu khớp và dầm hai đầu ngàm. Chỉ cần đoán đúng vị trí điểm uốn, ta tách dầm thành một dầm đơn giản và hai công xôn ngắn, rồi tính mômen bằng công thức thuộc lòng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao điểm uốn của dầm khung nằm giữa 0 và 0,21L tính từ đầu dầm.</li><li>Dùng ba giả thiết (hai điểm uốn ở 0,1L, lực dọc dầm bằng không) để tìm mômen và lực cắt dầm.</li><li>So sánh kết quả gần đúng với lời giải chính xác và nhận ra ảnh hưởng của độ cứng cột.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn được giao kiểm tra nhanh bản tính dầm sàn của một khung bê tông cốt thép: nhịp 8 m, tải 20 kN/m. Phần mềm báo mômen giữa nhịp 75 kN·m và mômen đầu dầm −85 kN·m. Có đáng tin không? Dầm đơn giản cho 160 kN·m, dầm ngàm hai đầu cho 53 và −107 kN·m. Kết quả thật phải nằm đâu đó ở giữa, và một ước lượng tay nhanh sẽ cho biết phần mềm có bị nhập sai không.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Điểm uốn là nơi đường đàn hồi đổi chiều cong, tức mômen bằng không. Vị trí của nó trên dầm khung phụ thuộc mức độ cột giữ xoay đầu dầm:</p>
+<figure class="fig">
+<svg viewBox="0 0 480 250" width="480" role="img" aria-label="Ba trường hợp vị trí điểm uốn của dầm chịu tải đều">
+<g stroke="currentColor" stroke-width="2.5" fill="none">
+<path d="M40 40 H400"/><path d="M40 125 H400"/><path d="M40 210 H400"/>
+<path d="M40 40 l-10 14 h20 z M400 40 l-10 14 h20 z" class="sf" stroke-width="1.5"/>
+<path d="M40 105 V145 M400 105 V145" stroke-width="4"/>
+<path d="M40 210 V245 M400 210 V245" stroke-width="3"/>
+</g>
+<path class="ac" d="M40 40 Q220 110 400 40" stroke-width="2"/>
+<path class="ac" d="M40 125 C110 125 130 160 220 160 C310 160 330 125 400 125" stroke-width="2"/>
+<path class="ac" d="M40 210 C90 205 120 235 220 238 C320 235 350 205 400 210" stroke-width="2"/>
+<circle cx="116" cy="139" r="5" class="wrf"/><circle cx="324" cy="139" r="5" class="wrf"/>
+<circle cx="76" cy="212" r="5" class="wrf"/><circle cx="364" cy="212" r="5" class="wrf"/>
+<text x="420" y="45" class="sm">0</text><text x="420" y="130" class="sm">0,21L</text><text x="420" y="215" class="sm">≈ 0,1L</text>
+<text x="220" y="20" class="sm" text-anchor="middle">đường đàn hồi phóng đại; chấm cam: điểm uốn</text>
+</svg>
+<figcaption>Điểm uốn của dầm chịu tải đều: hai đầu khớp (trên), hai đầu ngàm (giữa), dầm khung (dưới).</figcaption>
+</figure>
+<p>Dầm hai đầu ngàm chịu tải đều có điểm uốn tại $x = L(1/2 - \sqrt{3}/6) \approx 0{,}211L$. Dầm hai đầu khớp có mômen bằng không ngay tại gối. Đầu dầm khung xoay được một phần, nên điểm uốn nằm giữa hai giới hạn; lấy tròn giữa khoảng là $0{,}1L$.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Ba giả thiết cho mỗi dầm khung chịu tải đứng</div>
+<ol><li>Có một điểm uốn (mômen bằng không) cách đầu trái $0{,}1L$.</li><li>Có một điểm uốn cách đầu phải $0{,}1L$.</li><li>Lực dọc trong dầm bằng không.</li></ol>
+<p>Một dầm cắt ra khỏi khung có ba nội lực chưa biết ở mỗi đầu; ba giả thiết này biến nó thành hệ tĩnh định.</p>
+</div>
+<p>Với ba giả thiết, dầm tách thành đoạn giữa dài $0{,}8L$ tựa đơn giản lên hai đoạn đầu dài $0{,}1L$ làm việc như công xôn nhô ra từ nút khung.</p>
+<div class="box dinh-ly">
+<div class="box-title">Nội lực gần đúng của dầm khung chịu tải đều w</div>
+<p>Đoạn giữa (dầm đơn giản nhịp $0{,}8L$): $$M_{\max}^{+} = \frac{w(0{,}8L)^2}{8} = 0{,}08\,wL^2, \qquad V_{\text{điểm uốn}} = 0{,}4\,wL .$$ Đầu dầm (công xôn dài $0{,}1L$ chịu lực $0{,}4wL$ ở mút và tải đều $w$): $$M_{\text{đầu}} = -\left(0{,}4wL \cdot 0{,}1L + \frac{w(0{,}1L)^2}{2}\right) = -0{,}045\,wL^2, \qquad V_{\text{đầu}} = 0{,}5\,wL .$$</p>
+</div>
+<p>Mômen đầu dầm truyền sang cột tại nút. Ở nút biên, cột (hoặc tổng hai cột trên và dưới) nhận toàn bộ $0{,}045wL^2$. Ở nút giữa của khung có các nhịp và tải bằng nhau, mômen hai dầm hai bên triệt tiêu nhau, cột giữa gần như chỉ chịu nén. Lực dọc cột lấy bằng tổng lực cắt đầu dầm từ các tầng phía trên.</p>
+<h2>3. Khám phá: điểm uốn thật nằm ở đâu?</h2>
+<div data-widget="ch07_khung_tai_dung" data-title="Khung chịu tải đứng: điểm uốn thật và giả thiết 0,1L" data-try="kéo tỷ số độ cứng cột/dầm từ rất nhỏ đến rất lớn và đọc vị trí điểm uốn. Với tỷ số nào thì điểm uốn rơi đúng 0,1L? Đổi chân cột thành khớp, hoặc tăng số nhịp và xem dầm giữa."></div>
+<p>Khi cột rất mềm, đầu dầm gần như tự do xoay: điểm uốn dồn về gối, mômen giữa nhịp tiến tới $wL^2/8$. Khi cột rất cứng, đầu dầm gần như bị ngàm: điểm uốn tiến tới $0{,}21L$. Ở khung nhiều nhịp, dầm giữa bị hai dầm bên cạnh "giữ" thêm, nên làm việc gần dầm ngàm hơn dầm biên.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dầm khung nhịp 8 m</div>
+<p>Khung một nhịp ở phần Khám phá: dầm nhịp $L = 8$ m, tải đều $w = 20$ kN/m. Dùng phương pháp gần đúng tìm mômen dương lớn nhất, mômen đầu dầm, lực cắt đầu dầm. So sánh với lời giải chính xác khi $I_c/I_d = 1$ (cột cao 4 m, chân ngàm).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$wL^2 = 20 \cdot 64 = 1280$ kN·m.</p>
+<p>$M^{+}_{\max} = 0{,}08 \cdot 1280 = 102{,}4$ kN·m; $M_{\text{đầu}} = -0{,}045 \cdot 1280 = -57{,}6$ kN·m; $V_{\text{đầu}} = 0{,}5 \cdot 20 \cdot 8 = 80$ kN.</p>
+<p>Lời giải chính xác (bộ giải độ cứng): điểm uốn cách mỗi đầu $0{,}159L = 1{,}27$ m, $M^{+} = 74{,}7$ kN·m, $M_{\text{đầu}} = -85{,}3$ kN·m. Cột ở khung này cứng hơn mức mà giả thiết $0{,}1L$ ngầm định, nên dầm làm việc gần dầm ngàm hơn. Kéo $I_c/I_d$ về khoảng 0,3: điểm uốn dời về $0{,}10L$ và lời giải chính xác cho $101{,}8$ và $-58{,}2$ kN·m, rất sát giá trị gần đúng.</p>
+<p>Tổng $M^{+} + |M_{\text{đầu}}|$ luôn bằng $wL^2/8 = 160$ kN·m (dầm đối xứng chịu tải đều), cả ở lời giải gần đúng lẫn chính xác: giả thiết chỉ quyết định cách chia 160 kN·m ra giữa nhịp và đầu dầm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mômen truyền sang cột</div>
+<p>Nút biên của một khung nhiều tầng: dầm nhịp 6 m chịu $w = 25$ kN/m; cột trên và cột dưới nút giống hệt nhau. Ước lượng mômen ở đầu mỗi cột tại nút và lực cắt dầm truyền vào cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M_{\text{đầu}} = 0{,}045 \cdot 25 \cdot 6^2 = 40{,}5$ kN·m. Hai cột cùng độ cứng chia đều: mỗi cột nhận khoảng $20{,}25$ kN·m.</p>
+<p>Lực cắt đầu dầm $0{,}5 \cdot 25 \cdot 6 = 75$ kN đi vào cột như một lực nén. Cột dưới nút này chịu thêm 75 kN so với cột trên.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Kẹp giữa hai giới hạn</div>
+<p>Với dầm chịu tải đều, so sánh hệ số $M^{+}/(wL^2)$ và $M_{\text{đầu}}/(wL^2)$ của dầm hai đầu khớp, dầm hai đầu ngàm và phương pháp $0{,}1L$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>Hai đầu khớp: $M^{+} = 0{,}125\,wL^2$, $M_{\text{đầu}} = 0$.</li><li>Hai đầu ngàm: $M^{+} = wL^2/24 = 0{,}0417\,wL^2$, $M_{\text{đầu}} = -wL^2/12 = -0{,}0833\,wL^2$.</li><li>Giả thiết $0{,}1L$: $M^{+} = 0{,}08\,wL^2$, $M_{\text{đầu}} = -0{,}045\,wL^2$.</li></ul>
+<p>Giá trị gần đúng nằm giữa hai giới hạn. Khi thiết kế sơ bộ, người ta thường lấy mômen dương theo $0{,}1L$ (an toàn cho giữa nhịp) và kiểm tra mômen âm theo dầm ngàm (an toàn cho gối).</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Giả thiết $0{,}1L$ dành cho tải đứng phân bố khá đều. Với lực tập trung lớn hoặc nhịp rất chênh lệch, vị trí điểm uốn khác đi nhiều.</li><li>Phương pháp này không cho mômen do tải ngang. Khung chịu gió phải tính riêng (phương pháp cổng, công xôn) rồi cộng tác dụng.</li><li>Đừng quên phần tải trên hai đoạn đầu dài $0{,}1L$ khi tính mômen đầu dầm: bỏ nó đi sẽ được $0{,}04wL^2$ thay vì $0{,}045wL^2$.</li><li>Lực dọc dầm bằng không chỉ là giả thiết; nó không có nghĩa phản lực ngang ở chân cột bằng không.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phân tích gần đúng dầm khung chịu tải đứng giả thiết điểm uốn cách mỗi đầu dầm</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $0{,}5L$</label>
+<label><input type="radio" name="q1" value="b"> $0{,}1L$</label>
+<label><input type="radio" name="q1" value="c"> $0{,}211L$</label>
+<label><input type="radio" name="q1" value="d"> $0{,}25L$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lấy tròn giữa 0 (đầu khớp) và $0{,}211L$ (đầu ngàm).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Mỗi dầm khung cần bao nhiêu giả thiết để trở thành tĩnh định trong phương pháp này?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> 1</label>
+<label><input type="radio" name="q2" value="b"> 2</label>
+<label><input type="radio" name="q2" value="c"> 3</label>
+<label><input type="radio" name="q2" value="d"> 6</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai điểm uốn và lực dọc bằng không.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Khi cột rất cứng so với dầm, điểm uốn của dầm chịu tải đều tiến tới</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> khoảng $0{,}21L$ tính từ đầu dầm</label>
+<label><input type="radio" name="q3" value="b"> chính gối tựa</label>
+<label><input type="radio" name="q3" value="c"> giữa nhịp</label>
+<label><input type="radio" name="q3" value="d"> $0{,}1L$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đầu dầm gần như bị ngàm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="96" data-tol="0.2">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm khung nhịp 10 m chịu tải đều 12 kN/m. Mômen dương lớn nhất theo phương pháp gần đúng (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}08 \cdot 12 \cdot 10^2 = 96$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="54" data-tol="0.2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm ở câu trên: độ lớn mômen đầu dầm gần đúng (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}045 \cdot 1200 = 54$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="48" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm ở câu trên: lực cắt tại điểm uốn (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}4wL = 0{,}4 \cdot 12 \cdot 10 = 48$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20.25" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Nút biên: dầm nhịp 6 m, $w = 25$ kN/m, hai cột trên và dưới nút giống nhau. Mômen gần đúng ở đầu mỗi cột tại nút (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}045 \cdot 25 \cdot 36 = 40{,}5$ kN·m, chia đều cho hai cột: $20{,}25$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="70.56" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm khung nhịp 7 m, tải đều 18 kN/m. Theo phương pháp gần đúng, mômen dương lớn nhất (kN·m)? Gợi ý: đoạn giữa là dầm đơn giản dài $0{,}8L$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$18 \cdot 5{,}6^2/8 = 70{,}56$ kN·m $= 0{,}08 \cdot 18 \cdot 49$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Điểm uốn của dầm khung chịu tải đứng nằm giữa 0 (đầu khớp) và $0{,}21L$ (đầu ngàm); giả thiết $0{,}1L$ từ mỗi đầu, lực dọc dầm bằng không.</li><li>Kết quả: $M^{+} = 0{,}08wL^2$, $M_{\text{đầu}} = -0{,}045wL^2$, $V_{\text{đầu}} = 0{,}5wL$.</li><li>Độ cứng cột quyết định điểm uốn thật: cột mềm thì dầm gần dầm đơn giản, cột cứng thì gần dầm ngàm.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
