@@ -68,28 +68,114 @@ const overlap = (a, b) => {
   return v > 0 && h > 0 ? v / Math.min(a.h, b.h) : 0;
 };
 
-/* Tesseract's own paragraphs are too coarse, so rebuild them from the lines:
-   a new paragraph starts at a gap, a change of letter size, a list mark or a short last line. */
+/* Group words into text regions: split at wide empty columns (only where both sides hold
+   real text lines, so a table is not torn apart) and at tall empty bands, like an XY-cut. */
+function rowsOf(ws, wh) {
+  const rows = [];
+  for (const w of [...ws].sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1))) {
+    const yc = (w.y0 + w.y1) / 2;
+    const r = rows.find((r) => Math.abs(r.yc - yc) < 0.5 * Math.max(wh, Math.min(r.h, w.y1 - w.y0)));
+    if (r) { r.ws.push(w); r.h = Math.max(r.h, w.y1 - w.y0); } else rows.push({ yc, h: w.y1 - w.y0, ws: [w] });
+  }
+  return rows;
+}
+function gaps(ws, a0, a1, min) {
+  const iv = ws.map((w) => [w[a0], w[a1]]).sort((p, q) => p[0] - q[0]);
+  const out = [];
+  let end = iv[0][1];
+  for (const [s, e] of iv.slice(1)) { if (s - end >= min) out.push([end, s]); end = Math.max(end, e); }
+  return out;
+}
+function regions(ws, wh, out) {
+  if (!ws.length) return;
+  const textRows = (part) => rowsOf(part, wh).filter((r) => r.ws.length >= 4).length;
+  const cols = gaps(ws, "x0", "x1", 1.5 * wh).sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]));
+  for (const [g0] of cols) {
+    const L = ws.filter((w) => w.x1 <= g0), R = ws.filter((w) => w.x1 > g0);
+    if (textRows(L) >= 2 && textRows(R) >= 2) { regions(L, wh, out); regions(R, wh, out); return; }
+  }
+  const bands = gaps(ws, "y0", "y1", 2 * wh);
+  if (bands.length) {
+    let rest = ws;
+    for (const [, g1] of bands) { regions(rest.filter((w) => w.y1 < g1), wh, out); rest = rest.filter((w) => w.y1 >= g1); }
+    regions(rest, wh, out);
+    return;
+  }
+  out.push(ws);
+}
+
+/* Text regions of a first read, as rectangles, when the page has columns side by side;
+   reading each column on its own then gives clean lines. Returns null for a single column. */
+export function columnRects(blocks, imgW, imgH) {
+  const all = [];
+  for (const b of blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) for (const w of l.words || []) {
+    const text = (w.text || "").trim();
+    if (text && w.confidence >= 40) all.push({ text, x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1 });
+  }
+  if (all.length < 20) return null;
+  const wh = median(all.filter((w) => w.text.length >= 3).map((w) => w.y1 - w.y0)) || 10;
+  const regs = [];
+  regions(all, wh, regs);
+  const rects = regs.map((ws) => {
+    const x0 = Math.min(...ws.map((w) => w.x0)), x1 = Math.max(...ws.map((w) => w.x1));
+    const y0 = Math.min(...ws.map((w) => w.y0)), y1 = Math.max(...ws.map((w) => w.y1));
+    const pad = Math.round(0.6 * wh);
+    const left = Math.max(0, x0 - pad), top = Math.max(0, y0 - pad);
+    return { left, top, width: Math.min(imgW, x1 + pad) - left, height: Math.min(imgH, y1 + pad) - top, words: ws.length };
+  }).filter((r) => r.words >= 2);
+  const sideBySide = rects.some((a) => rects.some((b) => a !== b && a.top < b.top + b.height && b.top < a.top + a.height));
+  return sideBySide ? rects : null;
+}
+
+/* Rebuild lines and paragraphs from the words themselves: Tesseract can run a line across two
+   columns. A paragraph starts at a gap, a change of letter size, a list mark or a short last line. */
 export function ocrToHtml(blocks) {
+  const all = [];
+  for (const b of blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) for (const w of l.words || []) {
+    const text = (w.text || "").trim();
+    const lineH = l.bbox.y1 - l.bbox.y0;
+    const letters = (text.match(/[\p{L}\p{N}]/gu) || []).length;
+    // a doubtful word inside a well-read line is kept (often a bullet glued to the first word)
+    if (!text || (w.confidence < 45 && letters < 2) || (w.confidence < 25 && l.confidence < 75)) continue;
+    all.push({ text, lineH, confidence: w.confidence, bbox: w.bbox, x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1 });
+  }
+  if (!all.length) return { html: "", conf: 0 };
+  const wh = median(all.filter((w) => w.text.length >= 3).map((w) => w.y1 - w.y0)) || median(all.map((w) => w.y1 - w.y0)) || 10;
+  const regs = [];
+  regions(all, wh, regs);
+
   let lines = [];
-  (blocks || []).forEach((b, bi) => (b.paragraphs || []).forEach((p) => (p.lines || []).forEach((l) => {
-    const words = (l.words || []).filter((w) => w.text && w.text.trim());
-    const text = words.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim();
-    if (!text) return;
-    const { x0, x1, y0, y1 } = l.bbox;
-    lines.push({ text, words, conf: words.reduce((s, w) => s + w.confidence, 0) / words.length, n: words.length, block: bi, x0, x1, y0, y1, h: y1 - y0 });
-  })));
-  // noise: stray marks, low confidence, or a ghost line read twice over a better one
+  regs.forEach((ws, ri) => {
+    for (const r of rowsOf(ws, wh).sort((a, b) => a.yc - b.yc)) {
+      const words = r.ws.sort((a, b) => a.x0 - b.x0);
+      const text = words.map((w) => w.text).join(" ");
+      const x0 = Math.min(...words.map((w) => w.x0)), x1 = Math.max(...words.map((w) => w.x1));
+      const y0 = Math.min(...words.map((w) => w.y0)), y1 = Math.max(...words.map((w) => w.y1));
+      // letter size: the height of the line Tesseract read each word in (its own line boxes are
+      // reliable for size even where they run across columns)
+      lines.push({ text, words, conf: words.reduce((s, w) => s + w.confidence, 0) / words.length, n: words.length, block: ri, x0, x1, y0, y1, h: median(words.map((w) => w.lineH)) });
+    }
+  });
+  // noise: stray marks, low confidence, or a ghost line read twice over a better one.
+  // A lone letter at the start of a line (paragraph labels A, B, C…) is kept.
   lines = lines.filter((l) => {
     const letters = (l.text.match(/[\p{L}\p{N}]/gu) || []).length;
-    if (letters < 2 || l.conf < 45 || (letters / l.text.length < 0.5 && l.conf < 80)) return false;
+    if (l.n === 1 && /^[A-Za-z]$/.test(l.text) && l.conf >= 75) { l.label = true; l.text = l.text.toUpperCase(); return true; }
+    if (letters < 2 || l.conf < 45 || (letters / l.text.length < 0.5 && l.conf < 80) || (l.n === 1 && l.conf < 70)) return false;
     return !lines.some((o) => o !== l && o.conf > l.conf + 10 && overlap(l, o) > 0.4);
   });
   if (!lines.length) return { html: "", conf: 0 };
   const long = lines.filter((l) => l.text.length > 30);
   const ref = long.length >= 2 ? long : lines;
   const body = median(ref.map((l) => l.h)) || 1;
-  const left = pct(ref.map((l) => l.x0), 0.1), right = pct(ref.map((l) => l.x1), 0.9);
+  // left and right text edges per region
+  const edges = regs.map((_, ri) => {
+    const ls = lines.filter((l) => l.block === ri && l.text.length > 30);
+    return ls.length >= 3 ? { left: pct(ls.map((l) => l.x0), 0.1), right: pct(ls.map((l) => l.x1), 0.9), body: median(ls.map((l) => l.h)) } : null;
+  });
+  const glob = { left: pct(ref.map((l) => l.x0), 0.1), right: pct(ref.map((l) => l.x1), 0.9), body };
+  const edgeOf = (l) => edges[l.block] || glob;
+  const left = glob.left, right = glob.right;
 
   // a line with wide gaps between its words is a table row
   for (const l of lines) {
@@ -97,22 +183,32 @@ export function ocrToHtml(blocks) {
     let last = null;
     for (const w of l.words) {
       const marker = cells.length === 1 && cells[0].length === 1 && /^(?:[•·▪●○◦■□«»►‣✓*+\-–—]|\d{1,2}[.)]|[a-z][.)])$/i.test(cells[0][0].text);
-      if (!last || (w.bbox.x0 - last.bbox.x1 > 0.9 * body && !marker)) cells.push([]);
+      if (!last || (w.x0 - last.x1 > 0.9 * Math.max(body, l.h) && !marker)) cells.push([]);
       cells[cells.length - 1].push(w);
       last = w;
     }
-    l.cells = cells.length >= 2 ? cells : null;
+    l.cells = cells.length >= 3 ? cells : null;
   }
+  // keep it a table row only next to another row (a single wide gap is just spacing)
+  const rowOk = lines.map((l, i) => !!l.cells && [lines[i - 1], lines[i + 1]].some((o) => o && o.cells && o.block === l.block));
+  lines.forEach((l, i) => { if (!rowOk[i]) l.cells = null; });
 
+  // a change of letter size starts a paragraph only where a short line (a heading) is involved,
+  // because italics and tall letters make the size of full lines wobble
+  const isShort = (l) => l.x1 - l.x0 < 0.75 * (edgeOf(l).right - edgeOf(l).left);
+  const sizeChange = (a, b) => {
+    const d = Math.abs(a.h - b.h) / Math.min(a.h, b.h);
+    return d > 0.5 || (d > 0.2 && (isShort(a) || isShort(b)));
+  };
   const paras = [];
   let cur = null, prev = null;
   for (const l of lines) {
-    const item = !l.cells && (BULLET.test(l.text) || NUMBERED.test(l.text));
-    if (l.cells) { cur = { lines: [l], row: true }; paras.push(cur); prev = l; continue; }
-    const brk = !cur || cur.row || item || l.block !== prev.block || l.y0 < prev.y0 - 2 ||
+    const item = !l.cells && !l.label && (BULLET.test(l.text) || NUMBERED.test(l.text));
+    if (l.cells || l.label) { cur = { lines: [l], row: !!l.cells, label: !!l.label }; paras.push(cur); prev = l; continue; }
+    const brk = !cur || cur.row || cur.label || item || l.block !== prev.block || l.y0 < prev.y0 - 2 ||
       l.y0 - prev.y1 > 0.75 * body ||
-      Math.abs(l.h - prev.h) > 0.22 * Math.min(l.h, prev.h) ||
-      (prev.x1 < right - 3 * body && /[.!?:]$/.test(prev.text));
+      sizeChange(l, prev) ||
+      (prev.x1 < edgeOf(prev).right - 3 * body && /[.!?:]$/.test(prev.text));
     if (brk) { cur = { lines: [], item }; paras.push(cur); }
     cur.lines.push(l);
     prev = l;
@@ -122,7 +218,8 @@ export function ocrToHtml(blocks) {
   const close = () => { if (list) { html += "</" + list + ">\n"; list = null; } };
   for (let i = 0; i < paras.length; i++) {
     const it = paras[i];
-    if (it.row && paras[i + 1] && paras[i + 1].row) {
+    // a table needs at least two rows of three cells or more, one after the other
+    if (it.row && paras[i + 1] && paras[i + 1].row && it.lines[0].cells.length >= 3 && paras[i + 1].lines[0].cells.length >= 3) {
       close();
       const rows = [];
       while (paras[i] && paras[i].row) { rows.push(paras[i].lines[0]); i++; }
@@ -145,6 +242,8 @@ export function ocrToHtml(blocks) {
       }).join("\n") + "\n</table>\n";
       continue;
     }
+    if (it.row) it.lines[0].text = it.lines[0].cells.map((c) => c.map((w) => w.text).join(" ")).join(" ");
+    if (it.label) { close(); html += "<p><strong>" + esc(it.lines[0].text) + "</strong></p>\n"; continue; }
     let text = "";
     for (const l of it.lines) {
       conf += l.conf * l.n; words += l.n;
@@ -153,14 +252,15 @@ export function ocrToHtml(blocks) {
       else text += " " + l.text;
     }
     const h = median(it.lines.map((l) => l.h));
+    const pb = edgeOf(it.lines[0]).body;
     const width = Math.max(...it.lines.map((l) => l.x1)) - Math.min(...it.lines.map((l) => l.x0));
     const isHeading = !it.item && it.lines.length <= 2 && text.length < 120 && !/[.,;:]$/.test(text) && /^[\p{Lu}\d]/u.test(text) && (
-      h >= 1.25 * body ||
-      (it.lines.length === 1 && h >= 1.08 * body && width < 0.6 * (right - left)) ||
+      h >= 1.25 * pb ||
+      (it.lines.length === 1 && h >= 1.08 * pb && width < 0.6 * (edgeOf(it.lines[0]).right - edgeOf(it.lines[0]).left)) ||
       (text.length < 70 && text === text.toUpperCase() && /\p{Lu}{3}/u.test(text)));
     if (isHeading) {
       close();
-      const lvl = h >= 1.4 * body ? (headings === 0 ? 1 : 2) : h >= 1.2 * body ? 2 : 3;
+      const lvl = h >= 1.4 * pb ? (headings === 0 ? 1 : 2) : h >= 1.2 * pb ? 2 : 3;
       headings++;
       html += "<h" + lvl + ">" + esc(text) + "</h" + lvl + ">\n";
     } else if (it.item) {
@@ -192,10 +292,10 @@ export async function imagesToHtml(files, opts, report) {
     notes.push(files.length > 1 ? "Đã chèn " + files.length + " ảnh, không đọc chữ." : "Đã chèn ảnh, không đọc chữ.");
     return { html, notes };
   }
-  let idx = 0;
+  let idx = 0, second = false;
   onLog = (m) => {
     const p = typeof m.progress === "number" ? m.progress : null;
-    if (m.status === "recognizing text") report("Đang đọc chữ" + (files.length > 1 ? " ảnh " + (idx + 1) + "/" + files.length : "") + "…", (idx + (p || 0)) / files.length);
+    if (m.status === "recognizing text") report((second ? "Ảnh có nhiều cột, đang đọc lại từng cột" : "Đang đọc chữ") + (files.length > 1 ? " ảnh " + (idx + 1) + "/" + files.length : "") + "…", (idx + (second ? 0.5 + 0.5 * (p || 0) : 0.5 * (p || 0))) / files.length);
     else if (/core/.test(m.status)) report("Đang tải bộ đọc chữ (lần đầu khoảng 8 MB)…", null);
     else if (/traineddata/.test(m.status)) report("Đang tải dữ liệu tiếng Việt và tiếng Anh…", p);
     else if (/initializ/.test(m.status)) report("Đang khởi động bộ đọc chữ…", null);
@@ -208,8 +308,22 @@ export async function imagesToHtml(files, opts, report) {
       const f = files[idx];
       report("Đang đọc chữ" + (files.length > 1 ? " ảnh " + (idx + 1) + "/" + files.length : "") + "…", idx / files.length);
       const canvas = await toCanvas(f, 4000, 1400);
-      const { data } = await worker.recognize(await blobOf(canvas, "image/png"), {}, { blocks: true, text: true });
-      const r = ocrToHtml(data.blocks);
+      const png = await blobOf(canvas, "image/png");
+      const { data } = await worker.recognize(png, {}, { blocks: true });
+      let blocks = data.blocks;
+      const rects = columnRects(blocks, canvas.width, canvas.height);
+      if (rects) {
+        // columns side by side: read each one on its own so lines don't run across
+        second = true;
+        blocks = [];
+        for (const rect of rects) {
+          const { left, top, width, height } = rect;
+          const part = await worker.recognize(png, { rectangle: { left, top, width, height } }, { blocks: true });
+          blocks.push(...(part.data.blocks || []));
+        }
+      }
+      second = false;
+      const r = ocrToHtml(blocks);
       if (opts.keepImage) html += await figureHtml(f, "Ảnh gốc: " + f.name);
       html += r.html;
       confSum += r.conf;
