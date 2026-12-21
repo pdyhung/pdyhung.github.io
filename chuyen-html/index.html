@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
-<title>Chuyển Word, PDF sang HTML</title>
-<meta name="claude:search" content="Công cụ chuyển file Word (.docx) hoặc PDF thành trang web HTML đọc được trên trình duyệt. Kéo thả file, xem trước có mục lục, sửa trực tiếp, rồi tải trang HTML hoặc sao chép mã. Chạy hoàn toàn trong trình duyệt, tông xanh ngọc. Còn gọi là docx to html, pdf to html converter.">
+<title>Chuyển Word, PDF, ảnh sang HTML</title>
+<meta name="claude:search" content="Công cụ chuyển file Word (.docx), PDF hoặc ảnh chụp tài liệu thành trang web HTML đọc được trên trình duyệt, có đọc chữ tiếng Việt trong ảnh (OCR). Kéo thả file, xem trước có mục lục, sửa trực tiếp, rồi tải trang HTML hoặc sao chép mã. Chạy hoàn toàn trong trình duyệt, tông xanh ngọc. Còn gọi là docx to html, pdf to html converter.">
 <meta name="theme-color" content="#0f8f86">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
@@ -19,23 +19,29 @@
 </header>
 <main>
   <div class="hero">
-    <h1>Biến file Word, PDF thành trang web đọc được</h1>
+    <h1>Biến file Word, PDF, ảnh thành trang web đọc được</h1>
     <p>Chọn một file, xem ngay bản đọc trên trình duyệt có mục lục, sửa chỗ cần sửa, rồi tải về file HTML. Mọi việc chạy trên máy bạn, file không gửi đi đâu.</p>
   </div>
 
-  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file Word hoặc PDF">
-    <div class="icon" aria-hidden="true"><span class="w">DOCX</span><span class="p">PDF</span><span class="h">HTML</span></div>
-    <div class="title">Kéo thả file Word hoặc PDF vào đây, hoặc bấm để chọn</div>
-    <div class="muted">Nhận .docx, .pdf và .txt. File .doc cũ hãy lưu lại thành .docx trước.</div>
-    <input type="file" id="file" accept=".docx,.pdf,.txt,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file Word, PDF hoặc ảnh">
+    <div class="icon" aria-hidden="true"><span class="w">DOCX</span><span class="p">PDF</span><span class="i">ẢNH</span><span class="h">HTML</span></div>
+    <div class="title">Kéo thả file Word, PDF hoặc ảnh vào đây, hoặc bấm để chọn</div>
+    <div class="muted">Nhận .docx, .pdf, .txt và ảnh .png, .jpg, .webp (chọn được nhiều ảnh, hoặc dán ảnh bằng Ctrl+V). File .doc cũ hãy lưu lại thành .docx trước.</div>
+    <input type="file" id="file" accept=".docx,.pdf,.txt,.doc,.png,.jpg,.jpeg,.webp,.gif,.bmp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/*" multiple hidden>
   </div>
-  <div class="sample">Chưa có file trong tay? <button class="link" id="sample-docx" type="button">Thử với file Word mẫu</button> · <button class="link" id="sample-pdf" type="button">Thử với PDF mẫu</button></div>
+  <div class="sample">Chưa có file trong tay? <button class="link" id="sample-docx" type="button">Thử với file Word mẫu</button> · <button class="link" id="sample-pdf" type="button">Thử với PDF mẫu</button> · <button class="link" id="sample-img" type="button">Thử với ảnh mẫu</button></div>
 
   <div class="opts" role="group" aria-label="Cách chuyển PDF">
     <span>PDF:</span>
     <label><input type="radio" name="pdfmode" id="mode-text" value="text" checked> Dàn lại thành chữ</label>
     <label><input type="radio" name="pdfmode" id="mode-pages" value="pages"> Giữ nguyên từng trang (ảnh)</label>
     <label><input type="checkbox" id="pdf-images" checked> Lấy hình trong PDF</label>
+  </div>
+  <div class="opts" role="group" aria-label="Cách chuyển ảnh">
+    <span>Ảnh:</span>
+    <label><input type="radio" name="imgmode" id="img-ocr" value="ocr" checked> Đọc chữ trong ảnh</label>
+    <label><input type="radio" name="imgmode" id="img-embed" value="embed"> Chỉ chèn ảnh</label>
+    <label><input type="checkbox" id="img-keep"> Kèm ảnh gốc</label>
   </div>
 
   <div class="banner" id="banner" hidden><span id="banner-text"></span><progress id="banner-progress" max="1"></progress></div>
@@ -67,6 +73,7 @@
       <ul>
         <li>Word: tiêu đề các cấp, đoạn, in đậm, nghiêng, danh sách, bảng, hình, liên kết, chú thích cuối trang, công thức toán.</li>
         <li>PDF: chữ được dàn lại thành đoạn, tiêu đề theo cỡ chữ và chữ đậm, gạch đầu dòng, hình ảnh, bảng đơn giản.</li>
+        <li>Ảnh: đọc chữ tiếng Việt và tiếng Anh trong ảnh chụp, ảnh quét, ảnh chụp màn hình, rồi dàn thành tiêu đề, đoạn và danh sách. Chọn nhiều ảnh thì ghép theo thứ tự tên file.</li>
         <li>Trang tải về là một file duy nhất (ảnh nằm sẵn bên trong), có mục lục, chế độ tối, đổi cỡ chữ.</li>
       </ul>
     </section>
@@ -76,6 +83,7 @@
         <li>Màu chữ, căn lề, phông chữ, đầu trang và chân trang của Word không được giữ.</li>
         <li>PDF: bảng phức tạp, chữ chia nhiều cột, hình vẽ dạng nét (không phải ảnh) có thể lệch. Khi đó chọn “Giữ nguyên từng trang”.</li>
         <li>PDF quét (chỉ có ảnh) chưa nhận dạng được chữ; app tự chuyển sang giữ nguyên từng trang.</li>
+        <li>Ảnh: bảng, công thức và chữ viết tay chưa đọc được; ảnh mờ hoặc nghiêng dễ sai dấu. Lần đầu đọc chữ cần tải khoảng 8 MB.</li>
       </ul>
     </section>
     <section>

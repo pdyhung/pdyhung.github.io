@@ -1,5 +1,6 @@
 /* ChuyenHTML — Word / PDF / text → readable HTML, all in the browser. */
 import { READ_CSS, tidy, tocHtml, standalonePage, fragment } from "./export.js";
+import { IMAGE_EXT } from "./ocr.js";
 
 const $ = (id) => document.getElementById(id);
 document.getElementById("read-css").textContent = READ_CSS;
@@ -42,13 +43,51 @@ function banner(text, frac, error) {
 const drop = $("drop"), input = $("file");
 drop.addEventListener("click", () => input.click());
 drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
-input.addEventListener("change", () => { const f = input.files[0]; input.value = ""; if (f) openFile(f); });
+input.addEventListener("change", () => { const fs = [...input.files]; input.value = ""; openFiles(fs); });
 for (const ev of ["dragenter", "dragover"]) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) openFile(f); });
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); openFiles(e.dataTransfer ? [...e.dataTransfer.files] : []); });
 // dropping anywhere on the page also works
 document.addEventListener("dragover", (e) => e.preventDefault());
-document.addEventListener("drop", (e) => { if (e.target.closest && e.target.closest("#drop")) return; e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) openFile(f); });
+document.addEventListener("drop", (e) => { if (e.target.closest && e.target.closest("#drop")) return; e.preventDefault(); openFiles(e.dataTransfer ? [...e.dataTransfer.files] : []); });
+// pasting a picture (Ctrl+V, e.g. a screenshot) reads it too
+document.addEventListener("paste", (e) => {
+  if (e.target.closest && e.target.closest("input, textarea, [contenteditable=true]")) return;
+  const imgs = [...((e.clipboardData && e.clipboardData.files) || [])].filter((f) => /^image\//.test(f.type));
+  if (!imgs.length) return;
+  e.preventDefault();
+  openImages(imgs.map((f, i) => new File([f], "anh-dan" + (imgs.length > 1 ? "-" + (i + 1) : "") + "." + (f.type.split("/")[1] || "png").replace("jpeg", "jpg"), { type: f.type })));
+});
+
+const extOf = (f) => (/\.([a-z0-9]+)$/i.exec(f.name) || [])[1]?.toLowerCase() || "";
+const isImage = (f) => IMAGE_EXT.includes(extOf(f)) || /^image\/(png|jpeg|webp|gif|bmp)$/.test(f.type);
+function openFiles(list) {
+  if (!list.length) return;
+  if (list.length > 1 && list.every(isImage)) return openImages(list);
+  if (list.length > 1) toast("Chỉ mở file đầu tiên. Chọn nhiều file cùng lúc chỉ dùng được cho ảnh.");
+  openFile(list[0]);
+}
+
+async function openImages(files) {
+  if (busy) return toast("Đang chuyển file trước, chờ chút nhé");
+  busy = true;
+  files = [...files].sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true }));
+  const report = (t, f) => banner(t, f ?? null);
+  try {
+    const { imagesToHtml } = await import("./ocr.js");
+    const r = await imagesToHtml(files, { mode: $("img-embed").checked ? "embed" : "ocr", keepImage: $("img-keep").checked }, report);
+    if (!r.html.trim()) throw new Error("Không tìm thấy nội dung nào trong ảnh.");
+    const first = /<h[12]>([^<]{3,120})<\/h[12]>/.exec(r.html);
+    const title = first ? first[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"') : files[0].name.replace(/\.[^.]+$/, "");
+    show(r.html, title, r.notes, { name: files.length > 1 ? files.length + " ảnh" : files[0].name });
+    banner("");
+  } catch (e) {
+    console.error(e);
+    banner("Lỗi: " + (e && e.message ? e.message : e), false, true);
+  } finally {
+    busy = false;
+  }
+}
 
 async function openSample(file, type) {
   try {
@@ -68,14 +107,16 @@ async function openSample(file, type) {
 }
 $("sample-docx").addEventListener("click", () => openSample("mau-bao-cao.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
 $("sample-pdf").addEventListener("click", () => openSample("mau-bao-cao.pdf", "application/pdf"));
+$("sample-img").addEventListener("click", () => openSample("mau-anh.png", "image/png"));
 
 let busy = false;
 async function openFile(file) {
   if (busy) return toast("Đang chuyển file trước, chờ chút nhé");
   const ext = (/\.([a-z0-9]+)$/i.exec(file.name) || [])[1]?.toLowerCase() || "";
   const base = file.name.replace(/\.[^.]+$/, "");
+  if (isImage(file)) return openImages([file]);
   if (ext === "doc") return banner("File .doc (Word 97–2003) chưa đọc được. Mở bằng Word, chọn File → Save As → Word Document (.docx), rồi mở lại ở đây.", false, true);
-  if (!["docx", "pdf", "txt"].includes(ext)) return banner("Chưa hỗ trợ file ." + (ext || "?") + ". Hãy chọn file .docx, .pdf hoặc .txt.", false, true);
+  if (!["docx", "pdf", "txt"].includes(ext)) return banner("Chưa hỗ trợ file ." + (ext || "?") + ". Hãy chọn file .docx, .pdf, .txt hoặc ảnh (.png, .jpg, .webp).", false, true);
   busy = true;
   const report = (t, f) => banner(t, f ?? null);
   try {
