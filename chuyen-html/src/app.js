@@ -56,30 +56,106 @@ document.addEventListener("paste", (e) => {
   const imgs = [...((e.clipboardData && e.clipboardData.files) || [])].filter((f) => /^image\//.test(f.type));
   if (!imgs.length) return;
   e.preventDefault();
-  openImages(imgs.map((f, i) => new File([f], "anh-dan" + (imgs.length > 1 ? "-" + (i + 1) : "") + "." + (f.type.split("/")[1] || "png").replace("jpeg", "jpg"), { type: f.type })));
+  openImages(imgs.map((f) => new File([f], "anh-dan-" + String(++pasteNo).padStart(2, "0") + "." + (f.type.split("/")[1] || "png").replace("jpeg", "jpg"), { type: f.type })));
 });
 
 const extOf = (f) => (/\.([a-z0-9]+)$/i.exec(f.name) || [])[1]?.toLowerCase() || "";
 const isImage = (f) => IMAGE_EXT.includes(extOf(f)) || /^image\/(png|jpeg|webp|gif|bmp)$/.test(f.type);
 function openFiles(list) {
   if (!list.length) return;
-  if (list.length > 1 && list.every(isImage)) return openImages(list);
+  const imgs = list.filter(isImage);
+  if (imgs.length) {
+    if (imgs.length < list.length) toast("Chỉ thêm các file ảnh. Word, PDF hãy mở riêng từng file.");
+    return openImages(imgs);
+  }
   if (list.length > 1) toast("Chỉ mở file đầu tiên. Chọn nhiều file cùng lúc chỉ dùng được cho ảnh.");
   openFile(list[0]);
 }
 
-async function openImages(files) {
+/* ---------- image tray: add pictures one by one, order them, then convert together ---------- */
+
+const tray = [];          // { id, file, url }
+const ocrCache = new Map(); // id + options → { html, notes }
+let trayId = 0, pasteNo = 0;
+
+function openImages(files, convertNow) {
+  const added = [...files].sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true }));
+  for (const f of added) tray.push({ id: ++trayId, file: f, url: URL.createObjectURL(f) });
+  renderTray();
+  if (convertNow) return convertTray();
+  toast(added.length > 1 ? "Đã thêm " + added.length + " ảnh vào khay" : "Đã thêm ảnh vào khay");
+  $("tray").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+
+function renderTray() {
+  $("tray").hidden = !tray.length;
+  $("tray-count").textContent = tray.length;
+  const btn = $("tray-go");
+  btn.textContent = (state.fromTray ? "Cập nhật trang" : "Chuyển sang HTML") + " (" + tray.length + " ảnh)";
+  btn.disabled = !tray.length;
+  $("tray-list").replaceChildren(...tray.map((it, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = '<span class="n"></span><img alt=""><span class="nm"></span><span class="act">' +
+      '<button type="button" class="ic" data-act="up" aria-label="Đưa lên trước">←</button>' +
+      '<button type="button" class="ic" data-act="down" aria-label="Đưa ra sau">→</button>' +
+      '<button type="button" class="ic del" data-act="del" aria-label="Bỏ ảnh này">×</button></span>';
+    li.dataset.id = it.id;
+    li.querySelector(".n").textContent = i + 1;
+    li.querySelector("img").src = it.url;
+    li.querySelector(".nm").textContent = it.file.name;
+    li.querySelector("[data-act=up]").disabled = i === 0;
+    li.querySelector("[data-act=down]").disabled = i === tray.length - 1;
+    return li;
+  }));
+}
+
+$("tray-list").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (!b || busy) return;
+  const i = tray.findIndex((it) => it.id === +b.closest("li").dataset.id);
+  if (i < 0) return;
+  if (b.dataset.act === "del") { URL.revokeObjectURL(tray[i].url); tray.splice(i, 1); }
+  else {
+    const j = b.dataset.act === "up" ? i - 1 : i + 1;
+    if (j < 0 || j >= tray.length) return;
+    [tray[i], tray[j]] = [tray[j], tray[i]];
+  }
+  renderTray();
+});
+$("tray-add").addEventListener("click", () => $("file-img").click());
+$("file-img").addEventListener("change", () => { const fs = [...$("file-img").files].filter(isImage); $("file-img").value = ""; if (fs.length) openImages(fs); });
+$("tray-clear").addEventListener("click", () => {
+  if (busy) return;
+  for (const it of tray) URL.revokeObjectURL(it.url);
+  tray.length = 0;
+  renderTray();
+});
+$("tray-go").addEventListener("click", () => convertTray());
+
+async function convertTray() {
   if (busy) return toast("Đang chuyển file trước, chờ chút nhé");
+  if (!tray.length) return;
   busy = true;
-  files = [...files].sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true }));
-  const report = (t, f) => banner(t, f ?? null);
+  const opts = { mode: $("img-embed").checked ? "embed" : "ocr", keepImage: $("img-keep").checked };
+  const key = (it) => it.id + "|" + opts.mode + "|" + opts.keepImage;
   try {
     const { imagesToHtml } = await import("./ocr.js");
-    const r = await imagesToHtml(files, { mode: $("img-embed").checked ? "embed" : "ocr", keepImage: $("img-keep").checked }, report);
-    if (!r.html.trim()) throw new Error("Không tìm thấy nội dung nào trong ảnh.");
-    const first = /<h[12]>([^<]{3,120})<\/h[12]>/.exec(r.html);
-    const title = first ? first[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"') : files[0].name.replace(/\.[^.]+$/, "");
-    show(r.html, title, r.notes, { name: files.length > 1 ? files.length + " ảnh" : files[0].name });
+    const todo = tray.filter((it) => !ocrCache.has(key(it)));
+    for (let k = 0; k < todo.length; k++) {
+      const it = todo[k];
+      const pre = todo.length > 1 ? "Ảnh " + (k + 1) + "/" + todo.length + ": " : "";
+      const r = await imagesToHtml([it.file], opts, (t, f) => banner(pre + t, f == null ? null : (k + f) / todo.length));
+      ocrCache.set(key(it), r);
+    }
+    const parts = tray.map((it) => ocrCache.get(key(it)));
+    const html = parts.map((r) => r.html).join("");
+    if (!html.trim()) throw new Error("Không tìm thấy nội dung nào trong ảnh.");
+    const notes = [...new Set(parts.flatMap((r) => r.notes))];
+    const first = /<h[12]>([^<]{3,120})<\/h[12]>/.exec(html);
+    const title = first ? first[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"') : tray[0].file.name.replace(/\.[^.]+$/, "");
+    state.fromTray = true;
+    show(html, title, notes, { name: tray.length > 1 ? tray.length + " ảnh" : tray[0].file.name });
+    renderTray();
     banner("");
   } catch (e) {
     console.error(e);
@@ -102,7 +178,8 @@ async function openSample(file, type) {
       const bin = atob((await alt.text()).trim());
       blob = new Blob([Uint8Array.from(bin, (c) => c.charCodeAt(0))]);
     }
-    openFile(new File([blob], file, { type }));
+    const f = new File([blob], file, { type });
+    if (isImage(f)) { banner(""); openImages([f], true); } else openFile(f);
   } catch (e) { banner("Lỗi: " + e.message, false, true); }
 }
 $("sample-docx").addEventListener("click", () => openSample("mau-bao-cao.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
@@ -115,6 +192,8 @@ async function openFile(file) {
   const ext = (/\.([a-z0-9]+)$/i.exec(file.name) || [])[1]?.toLowerCase() || "";
   const base = file.name.replace(/\.[^.]+$/, "");
   if (isImage(file)) return openImages([file]);
+  state.fromTray = false;
+  renderTray();
   if (ext === "doc") return banner("File .doc (Word 97–2003) chưa đọc được. Mở bằng Word, chọn File → Save As → Word Document (.docx), rồi mở lại ở đây.", false, true);
   if (!["docx", "pdf", "txt"].includes(ext)) return banner("Chưa hỗ trợ file ." + (ext || "?") + ". Hãy chọn file .docx, .pdf, .txt hoặc ảnh (.png, .jpg, .webp).", false, true);
   busy = true;
