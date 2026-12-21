@@ -15,6 +15,10 @@ export const READ_CSS = `
 .doc blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--brand,#0f8f86);color:var(--muted,#5f6f7a)}
 .doc .doc-subtitle{font-size:1.15em;color:var(--muted,#5f6f7a);margin-top:-.4em}
 .doc a{color:var(--link,#0b6f68)}.doc math{font-size:1.08em}.doc .eq{display:block;margin:.8em 0;overflow-x:auto}
+.doc mark.hl{color:inherit;border-radius:2px;padding:0 .05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.doc .hl-yellow{background:rgba(255,213,0,.45)}.doc .hl-green{background:rgba(0,200,83,.32)}.doc .hl-blue{background:rgba(41,170,246,.32)}
+.doc .hl-pink{background:rgba(240,80,140,.3)}.doc .hl-orange{background:rgba(255,140,0,.38)}
+@media print{.doc mark.hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .doc sup,.doc sub{line-height:0}.doc .footnotes{font-size:.9em;color:var(--muted,#5f6f7a)}.doc .footnotes p{margin:0}.doc hr{border:0;border-top:1px solid var(--line,#dde5ea);margin:2em 0}
 `;
 

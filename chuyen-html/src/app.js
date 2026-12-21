@@ -342,3 +342,87 @@ $("btn-code").addEventListener("click", () => { $("code").value = page(); $("cod
 $("code-copy").addEventListener("click", () => copy($("code").value, "Đã sao chép mã HTML"));
 $("code-close").addEventListener("click", () => $("code-dialog").close());
 $("btn-print").addEventListener("click", () => { if (state.editing) setEditing(false); window.print(); });
+
+/* ---------- highlighter: select text in the result, pick a colour ---------- */
+
+const hlBar = $("hl-bar");
+const HL = ["yellow", "green", "blue", "pink", "orange"];
+
+function docRange() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const r = sel.getRangeAt(0);
+  return $("doc").contains(r.commonAncestorContainer) ? r : null;
+}
+
+function placeBar() {
+  const r = docRange();
+  if (!r) { hlBar.hidden = true; return; }
+  const rects = [...r.getClientRects()].filter((x) => x.width || x.height);
+  const box = rects[0] || r.getBoundingClientRect();
+  hlBar.hidden = false;
+  const w = hlBar.offsetWidth || 240, h = hlBar.offsetHeight || 48;
+  let top = box.top - h - 8;
+  if (top < 60) top = (rects[rects.length - 1] || box).bottom + 8;
+  const left = Math.min(Math.max(8, box.left), window.innerWidth - w - 8);
+  hlBar.style.top = Math.round(top) + "px";
+  hlBar.style.left = Math.round(left) + "px";
+}
+
+// text nodes the range touches, split so only the selected part is wrapped
+function selectedTextNodes(r) {
+  const root = r.commonAncestorContainer.nodeType === 3 ? r.commonAncestorContainer.parentNode : r.commonAncestorContainer;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => r.intersectsNode(n) && n.nodeValue.trim() && !n.parentNode.closest("math") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+  });
+  const nodes = [];
+  while (walk.nextNode()) nodes.push(walk.currentNode);
+  return nodes.map((n) => {
+    let start = n === r.startContainer ? r.startOffset : 0;
+    let end = n === r.endContainer ? r.endOffset : n.nodeValue.length;
+    if (start >= end) return null;
+    if (end < n.nodeValue.length) n.splitText(end);
+    if (start > 0) n = n.splitText(start);
+    return n;
+  }).filter(Boolean);
+}
+
+function applyHighlight(color) {
+  const r = docRange();
+  if (!r) return;
+  if (color === "none") {
+    const marks = [...$("doc").querySelectorAll("mark.hl")].filter((m) => r.intersectsNode(m));
+    for (const m of marks) m.replaceWith(...m.childNodes);
+  } else {
+    for (const n of selectedTextNodes(r)) {
+      const p = n.parentNode;
+      if (p.matches && p.matches("mark.hl") && p.childNodes.length === 1) { p.className = "hl hl-" + color; continue; }
+      const m = document.createElement("mark");
+      m.className = "hl hl-" + color;
+      p.insertBefore(m, n);
+      m.append(n);
+    }
+  }
+  $("doc").normalize();
+  window.getSelection().removeAllRanges();
+  hlBar.hidden = true;
+  syncFromDoc();
+  const n = $("doc").querySelectorAll("mark.hl").length;
+  toast(color === "none" ? "Đã bỏ tô màu" : "Đã tô màu" + (n ? " (" + n + " chỗ tô trong trang)" : ""));
+}
+
+hlBar.addEventListener("mousedown", (e) => e.preventDefault()); // keep the selection
+hlBar.addEventListener("click", (e) => { const b = e.target.closest("button[data-hl]"); if (b) applyHighlight(b.dataset.hl); });
+let hlTimer;
+document.addEventListener("selectionchange", () => { clearTimeout(hlTimer); hlTimer = setTimeout(placeBar, 120); });
+window.addEventListener("scroll", () => { if (!hlBar.hidden) placeBar(); }, { passive: true });
+window.addEventListener("resize", () => { if (!hlBar.hidden) placeBar(); });
+// keys 1–5 pick a colour and 0 removes it, while text in the result is selected and not being edited
+document.addEventListener("keydown", (e) => {
+  if (hlBar.hidden || state.editing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest("input, textarea")) return;
+  const k = "012345".indexOf(e.key);
+  if (k < 0 || !docRange()) return;
+  e.preventDefault();
+  applyHighlight(k === 0 ? "none" : HL[k - 1]);
+});
