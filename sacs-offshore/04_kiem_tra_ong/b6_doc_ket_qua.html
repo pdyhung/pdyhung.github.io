@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đọc kết quả kiểm tra và xử lý phần tử không đạt · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Đọc kết quả kiểm tra và xử lý phần tử không đạt · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch04__lib.js"></script>
+<script defer src="../assets/widgets/ch04_bang_uc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Kiểm tra cấu kiện ống theo API RP 2A · Bài 6</div>
+<h1>Bài 6. Đọc kết quả kiểm tra và xử lý phần tử không đạt <span class="en">(Reading code-check results and fixing overstressed members)</span></h1>
+<p class="lead">Chạy xong SACS, bước kiểm tra cấu kiện in ra hàng trăm trang. Bài cuối chương hướng dẫn cách đọc bảng UC theo nhóm, xác định vì sao một phần tử vượt UC = 1, chọn cách xử lý hiệu quả (tăng $t$, tăng $D$, thêm giằng, xem lại $K$, xem lại tải), và kiểm tra xem kết quả có hợp lý hay không trước khi tin vào nó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc bảng tóm tắt UC theo nhóm, tìm phần tử, tổ hợp và công thức quyết định.</li><li>So sánh hiệu quả các cách xử lý phần tử UC > 1 và biết cách nào buộc phải chạy lại phân tích.</li><li>Lập danh sách kiểm tra hợp lý của kết quả: phản lực, trọng lượng, hệ số tăng 1/3, chiều dài không giằng, đơn vị.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Với SAP2000, bạn mở bảng "Steel Design" và sắp xếp theo tỉ số. Với SACS cũng vậy, nhưng người duyệt báo cáo (khách hàng, marine warranty surveyor) sẽ hỏi thêm: UC lớn nhất ở tổ hợp nào, vị trí nào trên phần tử, công thức nào quyết định, đã tăng 1/3 chưa, chiều dài không giằng lấy bao nhiêu. Đọc kết quả là kỹ năng phân biệt kỹ sư dùng phần mềm với kỹ sư hiểu kết cấu.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Bảng kết quả kiểm tra cấu kiện</div>
+<p>Với mỗi phần tử, bước kiểm tra thường báo: nhóm, tiết diện, tổ hợp tải quyết định, vị trí dọc phần tử, các ứng suất ($f_a$, $f_b$, ứng suất cắt, có thể cả ứng suất vòng), các ứng suất cho phép, tỉ số UC và công thức quyết định. Ngoài bảng chi tiết, có bảng tóm tắt UC lớn nhất theo nhóm và danh sách phần tử vượt một ngưỡng (ví dụ 0,8 hoặc 1,0).</p>
+<p>Đọc theo thứ tự: (1) bảng tóm tắt theo nhóm, tìm nhóm có UC > 1 hoặc sát 1; (2) bảng chi tiết của phần tử đó: tổ hợp, vị trí, $f_a/F_a$, hệ số khuếch đại $1/(1 - f_a/F'_e)$, $D/t$; (3) quyết định nguyên nhân: nén mảnh, uốn lớn, mất ổn định cục bộ hay áp lực thủy tĩnh.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Cách xử lý phần tử UC > 1</div>
+<ul><li><b>Tăng $t$</b>: tăng $A$, $S$ gần tỉ lệ, gần như không đổi $r$; hiệu quả khi ứng suất (bền) quyết định. Ít ảnh hưởng tải sóng.</li><li><b>Tăng $D$</b>: tăng $r$ (giảm $KL/r$, tăng $F'_e$), hiệu quả khi mất ổn định quyết định; nhưng tải sóng và dòng chảy tăng theo $D$, phải chạy lại.</li><li><b>Thêm giằng, giảm $L$</b>: rất hiệu quả cho thanh mảnh; tốn thêm nút và phần tử.</li><li><b>Xem lại $K$, $C_m$</b>: chỉ khi giá trị đang dùng thật sự quá thận trọng và có cơ sở; không giảm để "cho qua".</li><li><b>Xem lại tải</b>: chỉ để sửa lỗi (khai báo trùng, sai hướng, sai hệ số), không phải để giảm tải thật.</li></ul>
+<p>Mọi thay đổi tiết diện làm đổi độ cứng, trọng lượng, sức nổi và tải môi trường: chạy lại phân tích, không chỉ chạy lại bước kiểm tra.</p>
+</div>
+<p><b>Kiểm tra hợp lý</b> trước khi tin bảng UC: tổng phản lực đứng bằng trọng lượng trừ lực đẩy nổi; base shear của tổ hợp bão cùng cỡ với ước tính tay (Chương 3); hình biến dạng đúng hướng sóng; các phần tử đối xứng có UC gần nhau; hệ số tăng 1/3 chỉ ở tổ hợp bão; giằng chia nhiều phần tử đã khai báo chiều dài không giằng thật; UC bất thường lớn ở một phần tử đơn lẻ thường là lỗi mô hình (nút không nối, tiết diện nhập sai đơn vị).</p>
+<h2>3. Khám phá: bảng UC mẫu</h2>
+<div data-widget="ch04_bang_uc" data-title="Bảng UC theo nhóm, tổ hợp bão (số liệu minh họa)" data-try="nhóm HB1 (giằng ngang 508×12,7) có UC = 1,22 ✗. Thử ba cách: tăng $t$ lên 15,9 mm; hoặc trả $t$ về 12,7 và tăng $D$ lên 559 mm; hoặc giữ tiết diện và giảm $L$ xuống 8 m (thêm giằng giữa nhịp). So sánh UC và khối lượng trên mét (Ví dụ 2). Bỏ dấu &quot;tăng 1/3&quot; để thấy hậu quả nếu khai báo nhầm tổ hợp (Ví dụ 3)."></div>
+<p>Nội lực trong bảng giữ cố định khi bạn đổi tiết diện để dễ so sánh; trong mô hình thật phải chạy lại phân tích vì nội lực thay đổi theo độ cứng và tải sóng.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Vì sao HB1 không đạt?</div>
+<p>Nhóm HB1: ống 508×12,7 ($A = 19\,762$ mm², $S = 2{,}387 \cdot 10^6$ mm³, $r = 175{,}2$ mm), $L = 16$ m, $K = 0{,}8$, tổ hợp bão: $N = 2400$ kN, $M_y = 260$, $M_z = 100$ kN·m, $C_m = 0{,}85$. Phân tích UC.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$KL/r = 0{,}8 \cdot 16\,000/175{,}2 = 73{,}1$. $f_a = 2400 \cdot 10^3/19\,762 = 121{,}4$ MPa; $f_b = \sqrt{260^2 + 100^2} \cdot 10^6/2{,}387 \cdot 10^6 = 116{,}7$ MPa.</p>
+<p>Tăng 1/3: $F_a = 140{,}5 \cdot 1{,}333 = 187{,}3$; $F_b = 248{,}4 \cdot 1{,}333 = 331{,}1$; $F'_e = 192{,}9 \cdot 1{,}333 = 257{,}1$ MPa.</p>
+<p>Hệ số khuếch đại $1/(1 - 121{,}4/257{,}1) = 1{,}90$: mômen gần như nhân đôi.</p>
+<p>$uc_1 = 0{,}649 + 0{,}85 \cdot 116{,}7 \cdot 1{,}90/331{,}1 = 0{,}649 + 0{,}568 = 1{,}22$ ✗; $uc_2 = 0{,}79$. Nguyên nhân: thanh mảnh, $f_a$ gần $F'_e$; nên ưu tiên giảm độ mảnh.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. So sánh cách xử lý HB1</div>
+<p>Giữ nguyên nội lực, so sánh: (a) $t = 15{,}9$ mm; (b) $D = 559$ mm, $t = 12{,}7$; (c) giữ 508×12,7, $L = 8$ m; (d) chỉ giảm $K$ xuống 0,7.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) UC = 0,91 ✓; khối lượng 193,0 kg/m (+24 % so với 155,1).</p>
+<p>(b) UC = 0,94 ✓; 171,1 kg/m (+10 %), nhưng $D$ lớn hơn làm tăng tải sóng: phải chạy lại.</p>
+<p>(c) UC = 0,84 ✓; không đổi tiết diện nhưng thêm một giằng và hai nút.</p>
+<p>(d) UC = 1,07 ✗: không đủ, và chỉ được dùng nếu có cơ sở.</p>
+<p>Phương án (b) nhẹ nhất cho cùng mức đạt vì đánh đúng nguyên nhân (độ mảnh); chọn cuối cùng sau khi chạy lại phân tích.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Quên hệ số tăng 1/3</div>
+<p>Cùng bảng tổ hợp bão, nếu khai báo nhầm không tăng 1/3 thì kết quả ra sao? Và nếu nhầm theo chiều ngược lại?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không tăng 1/3: LG1 1,04, DG1 1,01, DG2 0,94, HB1 1,94, HB2 0,39: ba nhóm báo không đạt; thiết kế sẽ thừa thép.</p>
+<p>Nhầm ngược lại (tăng 1/3 cho tổ hợp vận hành) nguy hiểm hơn: mọi UC bị báo thấp khoảng 25 %, phần tử thật sự không đạt có thể bị bỏ qua.</p>
+<p>Vì vậy, trong báo cáo luôn ghi rõ hệ số tăng ứng suất cho phép của từng tổ hợp.</p>
+</details>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<ul><li>Bước kiểm tra cấu kiện do POST thực hiện trên kết quả SACS IV; tiêu chuẩn và các tuỳ chọn báo cáo khai báo trong phần điều khiển (OPTIONS, LCSEL chọn tổ hợp cần kiểm tra).</li><li>Thẻ AMOD dùng để khai báo hệ số tăng ứng suất cho phép theo tổ hợp (ví dụ 1,333 cho tổ hợp bão); thẻ UCPART chia các khoảng UC để báo cáo tóm tắt; nhóm (GRUP) mang tiết diện, $K$, $F_y$, và có thể cả chiều dài không giằng khai báo riêng.</li><li>Kết quả có thể xem dạng bảng và tô màu UC trên mô hình 3D. Cột và định dạng chính xác xem hướng dẫn SACS của phiên bản đang dùng.</li></ul>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đừng chỉ nhìn UC lớn nhất: phần tử UC 0,98 ở tổ hợp vận hành có thể đáng lo hơn UC 1,02 ở một tổ hợp hiếm có lỗi tải.</li><li>Sau mỗi lần đổi tiết diện, chạy lại cả phân tích, kiểm tra cấu kiện và kiểm tra nút (Bài 5); joint can phụ thuộc giằng mới.</li><li>Lưu lại phiên bản tệp input cho mỗi vòng thiết kế để truy vết thay đổi.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi một giằng mảnh không đạt vì $f_a$ gần $F'_e$, cách nào thường hiệu quả nhất?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Tăng $t$</label>
+<label><input type="radio" name="q1" value="b"> Tăng $F_y$</label>
+<label><input type="radio" name="q1" value="c"> Tăng $D$ hoặc giảm chiều dài không giằng</label>
+<label><input type="radio" name="q1" value="d"> Tăng $C_m$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần giảm $KL/r$, tức tăng $r$ hoặc giảm $L$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Sau khi tăng đường kính một nhóm giằng, việc cần làm là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> chạy lại phân tích (tải sóng, độ cứng, trọng lượng đổi) rồi kiểm tra lại</label>
+<label><input type="radio" name="q2" value="b"> chỉ chạy lại bước kiểm tra cấu kiện</label>
+<label><input type="radio" name="q2" value="c"> không cần làm gì vì UC đã giảm</label>
+<label><input type="radio" name="q2" value="d"> giảm hệ số $K$ tương ứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải sóng tỉ lệ với $D$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Nhầm lẫn nào nguy hiểm nhất?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Không tăng 1/3 cho tổ hợp bão</label>
+<label><input type="radio" name="q3" value="b"> Lấy $K = 1{,}0$ cho giằng chéo</label>
+<label><input type="radio" name="q3" value="c"> Lấy $C_m = 0{,}85$ cho chân jacket</label>
+<label><input type="radio" name="q3" value="d"> Tăng 1/3 ứng suất cho phép cho tổ hợp vận hành</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>UC bị báo thấp hơn thực tế khoảng 25 %.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.90" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Phần tử có $f_a = 121{,}4$ MPa, $F'_e = 257{,}1$ MPa. Hệ số khuếch đại $1/(1 - f_a/F'_e)$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1/(1 - 0{,}472) = 1{,}90$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="73.1" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Giằng 508×12,7 ($r = 175{,}2$ mm), $L = 16$ m, $K = 0{,}8$. $KL/r$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}8 \cdot 16\,000/175{,}2 = 73{,}1$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Tăng giằng từ 508×12,7 (155,1 kg/m) lên 508×15,9 (193,0 kg/m). Khối lượng tăng bao nhiêu phần trăm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$193{,}0/155{,}1 - 1 = 0{,}244 \approx 24$ %.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.79" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Nhóm HB1 (tổ hợp bão): $f_a = 121{,}4$, $f_b = 116{,}7$, $F_b = 331{,}1$ MPa, $F_y = 345$ MPa (tăng 1/3). Tính $uc_2 = f_a/(0{,}6F_y \cdot 1{,}333) + f_b/F_b$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$121{,}4/275{,}9 + 116{,}7/331{,}1 = 0{,}440 + 0{,}352 = 0{,}79$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="36.5" data-tol="0.3">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Giằng ngang 508×12,7 dài 16 m; thêm một giằng giữa nhịp để $L = 8$ m, $K = 0{,}8$. $KL/r$ mới ($r = 175{,}2$ mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}8 \cdot 8000/175{,}2 = 36{,}5$; độ mảnh giảm một nửa nên UC giảm từ 1,22 xuống 0,84.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đọc kết quả: bảng tóm tắt theo nhóm → phần tử, tổ hợp, vị trí, công thức quyết định → nguyên nhân (mảnh, uốn, cục bộ, áp lực).</li><li>Xử lý: tăng $t$ khi bền quyết định; tăng $D$ hoặc thêm giằng khi ổn định quyết định; $K$, $C_m$, tải chỉ sửa khi có cơ sở; mọi thay đổi tiết diện phải chạy lại phân tích.</li><li>Kiểm tra hợp lý: phản lực, trọng lượng, base shear, đối xứng, hệ số 1/3 đúng tổ hợp, chiều dài không giằng, đơn vị.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

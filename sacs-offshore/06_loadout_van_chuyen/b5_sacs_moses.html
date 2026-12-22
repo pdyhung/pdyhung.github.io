@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liên kết SACS và MOSES · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Liên kết SACS và MOSES · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch06__lib.js"></script>
+<script defer src="../assets/widgets/ch06_kiem_tra_cheo.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Load-out, vận chuyển và MOSES · Bài 5</div>
+<h1>Bài 5. Liên kết SACS và MOSES <span class="en">(Linking SACS and MOSES)</span></h1>
+<p class="lead">SACS mạnh về kết cấu: mô hình khung ống, kiểm tra theo API RP 2A. Phần "nước" của bài toán vận chuyển, launch và nâng bằng tàu cẩu (sà lan nổi thế nào, lắc ra sao, kết cấu trượt khỏi sà lan theo quỹ đạo nào) thuộc về MOSES. Bài này mô tả cách hai chương trình phối hợp, dữ liệu nào phải trao đổi, và cách kỹ sư kiểm tra chéo bằng tính tay trước khi tin con số.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu vai trò của MOSES (thủy tĩnh, thủy động, chuyển động sà lan, mô phỏng launch và nâng) và của SACS (kiểm tra kết cấu theo tiêu chuẩn) trong một quy trình vận chuyển, lắp đặt.</li><li>Liệt kê dữ liệu cần trao đổi giữa hai chương trình: mô hình, trọng lượng, trọng tâm, vị trí gối, gia tốc hoặc tải quán tính.</li><li>Kiểm tra chéo trọng lượng, gia tốc và tổng phản lực bằng tính tay, phát hiện các lỗi chuyển dữ liệu hay gặp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở công trường cầu, đơn vị thi công thường thuê một nhóm khác tính hệ đà giáo, còn anh kiểm tra dầm với phản lực họ đưa sang. Chỗ hay sai không nằm trong phần mềm của mỗi bên mà ở chỗ giao nhau: đơn vị, chiều trục, tải bị tính hai lần. Quy trình SACS và MOSES cũng thế. Lỗi nguy hiểm nhất là gia tốc đúng nhưng đặt vào một mô hình có trọng tâm sai vài mét, và một phép tính tay một trang thường đủ để bắt được.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Vai trò của hai chương trình</div>
+<ul><li><b>MOSES</b> (Bentley, có trong các bản SACS Advanced và Ultimate): mô phỏng vật nổi. Thủy tĩnh: mớn nước, ổn định, phân phối nước dằn. Thủy động: hàm truyền chuyển động <b>RAO</b> <span class="en">(response amplitude operator)</span> của sà lan, chuyển động và gia tốc trong trạng thái biển của tuyến đường. Mô phỏng các thao tác: hạ thủy jacket bằng trượt khỏi sà lan <b>(launch)</b> và nâng bằng tàu cẩu <b>(lift)</b>.</li><li><b>SACS</b>: mô hình kết cấu chi tiết, giải nội lực (SACS IV), kiểm tra cấu kiện và nút ống theo tiêu chuẩn (POST, JOINT CAN).</li><li>Theo thông tin của Bentley, MOSES nhập được mô hình SACS, thực hiện phân tích thủy động, rồi dùng SACS kiểm tra kết cấu theo tiêu chuẩn. Tên lệnh, định dạng tệp và cách khai báo cụ thể xem hướng dẫn của phiên bản đang dùng.</li></ul>
+</div>
+<figure class="fig">
+<svg viewBox="0 0 640 200" width="640" role="img" aria-label="Sơ đồ: mô hình SACS chuyển sang MOSES, MOSES tính chuyển động và tải, tải trả về SACS để kiểm tra, có bước kiểm tra chéo bằng tính tay">
+<g stroke-width="1.6">
+<rect class="sf" x="10" y="40" width="160" height="70" rx="8"/><text x="90" y="68" text-anchor="middle">Mô hình SACS</text><text x="90" y="90" class="sm" text-anchor="middle">khung, khối lượng, trọng tâm</text>
+<rect class="sf" x="240" y="40" width="160" height="70" rx="8"/><text x="320" y="68" text-anchor="middle">MOSES</text><text x="320" y="90" class="sm" text-anchor="middle">thủy tĩnh, RAO, chuyển động</text>
+<rect class="sf" x="470" y="40" width="160" height="70" rx="8"/><text x="550" y="68" text-anchor="middle">SACS kiểm tra</text><text x="550" y="90" class="sm" text-anchor="middle">SACS IV, POST, JOINT CAN</text>
+<path class="ac" d="M172 65 h62 M226 59 l8 6 -8 6"/><text x="205" y="55" class="sm" text-anchor="middle">mô hình</text>
+<path class="ac" d="M402 65 h62 M456 59 l8 6 -8 6"/><text x="433" y="55" class="sm" text-anchor="middle">gia tốc, tải</text>
+<rect class="wr" x="200" y="140" width="240" height="45" rx="8"/><text x="320" y="167" text-anchor="middle">kiểm tra chéo bằng tính tay</text>
+<path class="wr" d="M90 112 v50 h108 M550 112 v50 h-108" stroke-dasharray="5 4"/>
+</g>
+</svg>
+<figcaption>Hình 6.2. Quy trình phối hợp SACS và MOSES (sơ đồ khái niệm)</figcaption>
+</figure>
+<div class="box dinh-ly">
+<div class="box-title">Dữ liệu trao đổi và các phép kiểm tra chéo</div>
+<p>Từ SACS sang MOSES: hình học và khối lượng kết cấu (kể cả thiết bị, dung sai trọng lượng đã thống nhất), trọng tâm, vị trí gối kê và sea-fastening trên boong, hệ trục và đơn vị. Từ MOSES về SACS: gia tốc tại trọng tâm hoặc trường hợp tải quán tính cho từng hướng sóng, góc nghiêng tương ứng, hoặc lực tại các điểm nối (khi mô phỏng launch, lift). Kiểm tra chéo tối thiểu: $$\left|\frac{W_{MOSES}}{W_{SACS}} - 1\right|, \quad \left|\frac{a_{h}}{g\sin\theta + \omega^2\theta z} - 1\right|, \quad \left|\frac{\sum R_h}{W\,a_h} - 1\right| \le \text{dung sai}.$$ Phân tích chuyển động dùng phổ sóng và pha thật giữa các chuyển động nên thường không trùng tính tay; chênh vài phần trăm là bình thường, chênh vài chục phần trăm là dấu hiệu lỗi dữ liệu.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Phía SACS: mô hình được kiểm tra trọng lượng, trọng tâm (Chương 2, Bài 5) trước khi chuyển. Khi nhận tải về: đưa thành các trường hợp tải (LOADCN, LOAD) hoặc tạo bằng TOW từ gia tốc, tổ hợp với tải bản thân (LCOMB), giải bằng SACS IV, kiểm tra bằng POST và JOINT CAN. Luôn in tổng phản lực của từng trường hợp tải và so với $W a$ tính tay. Cột, định dạng chính xác xem hướng dẫn SACS của phiên bản đang dùng.</p>
+</div>
+<h2>3. Khám phá: kiểm tra chéo kết quả phân tích chuyển động</h2>
+<div data-widget="ch06_kiem_tra_cheo" data-title="So sánh kết quả phân tích chuyển động với tính tay" data-try="mặc định là Ví dụ 1: chênh lệch vài phần trăm, chấp nhận được. Bấm &lt;b&gt;Ví dụ 2&lt;/b&gt;: $a_h$ thấp hơn 32 %, và dòng &quot;z tương ứng&quot; cho biết điều gì? Thử nhập $a_h = 0{,}51$ (người dùng chép số theo đơn vị g vào ô m/s²): widget báo gì?"></div>
+<p>Các số "phân tích chuyển động" trong widget là giá trị minh họa do người dùng nhập; widget không đọc tệp của phần mềm nào.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kiểm tra chéo kết quả hợp lý</div>
+<p>Hàng 500 t trong mô hình SACS, roll 20°, 10 s, $z = 12$ m, heave 2,5 m, 10 s. Phân tích chuyển động báo: trọng lượng 498 t, $a_h = 4{,}70$ m/s², $a_{v,\max} = 10{,}05$ m/s². Dung sai minh họa 10 %.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tính tay (Bài 3): $a_h = 5{,}009$ m/s², $a_{v,\max} = 10{,}205$ m/s².</p>
+<p>Trọng lượng: $498/500 - 1 = -0{,}40$ %. $a_h$: $4{,}70/5{,}009 - 1 = -6{,}17$ %. $a_v$: $10{,}05/10{,}205 - 1 = -1{,}52$ %.</p>
+<p>Cả ba trong dung sai ✓. Tính tay cho giá trị lớn hơn một chút là hợp lý vì nó cộng các thành phần ở biên độ thiết kế cùng lúc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Gia tốc thấp bất thường</div>
+<p>Như Ví dụ 1 nhưng phân tích báo $a_h = 3{,}40$ m/s². Tìm chiều cao trọng tâm $z$ tương ứng và nhận định.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chênh: $3{,}40/5{,}009 - 1 = -32{,}1$ %: vượt dung sai.</p>
+<p>Giải ngược: $z = (a_h - g\sin\theta)/\alpha = (3{,}40 - 3{,}355)/0{,}1378 = 0{,}33$ m.</p>
+<p>Gia tốc báo về gần như chỉ còn $g\sin\theta$: có vẻ khối lượng hàng đã được đặt ngay ở trục lắc (trọng tâm không được chuyển đúng, hoặc hệ trục lệch). Kiểm tra lại trọng tâm và tâm quay trước khi dùng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tổng phản lực trong SACS</div>
+<p>Sau khi đưa gia tốc $a_h = 4{,}70$ m/s² vào mô hình SACS 500 t, tổng phản lực ngang tại các gối boong in ra là 2585 kN. Có hợp lý không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Kỳ vọng: $\sum R_h = W a_h = 500 \cdot 4{,}70 = 2350$ kN.</p>
+<p>$2585/2350 = 1{,}10$: lớn hơn đúng 10 %. Rất có thể hệ số dung sai trọng lượng 1,10 đã nằm trong khối lượng mô hình rồi lại được nhân thêm ở tổ hợp tải. Thống nhất nhân hệ số ở đúng một chỗ rồi chạy lại.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Thống nhất hệ trục (gốc, chiều dương, trục lắc) và đơn vị (t hay kN, g hay m/s², độ hay radian) bằng văn bản trước khi chuyển mô hình.</li><li>Ghi rõ dung sai trọng lượng, hệ số trọng tâm đã nhân ở đâu; nhân hai lần hoặc quên nhân là lỗi hay gặp nhất.</li><li>Dung sai kiểm tra chéo 10 % và mọi số trong bài là giá trị minh họa; tiêu chí chuyển động và cách tổ hợp lấy theo tiêu chuẩn marine operations (như DNV-ST-N001) và yêu cầu marine warranty của dự án.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong quy trình vận chuyển, lắp đặt, vai trò chính của MOSES là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> phân tích thủy tĩnh, thủy động, chuyển động vật nổi và mô phỏng launch, lift</label>
+<label><input type="radio" name="q1" value="b"> kiểm tra cấu kiện ống theo API RP 2A</label>
+<label><input type="radio" name="q1" value="c"> thiết kế nút ống bằng joint can</label>
+<label><input type="radio" name="q1" value="d"> vẽ bản vẽ chế tạo</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần "nước" của bài toán.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dữ liệu nào nhất thiết phải chuyển từ mô hình kết cấu sang chương trình phân tích chuyển động?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Bản vẽ kiến trúc topside</label>
+<label><input type="radio" name="q2" value="b"> Hệ số an toàn sling</label>
+<label><input type="radio" name="q2" value="c"> Hình học, khối lượng và trọng tâm kết cấu, vị trí gối trên boong</label>
+<label><input type="radio" name="q2" value="d"> Kết quả kiểm tra mỏi</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chuyển động và gia tốc phụ thuộc khối lượng và trọng tâm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Sau khi có gia tốc hoặc tải quán tính từ phân tích chuyển động, việc kiểm tra kết cấu theo tiêu chuẩn thường làm ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Ngay trong bảng tính Excel, không cần mô hình</label>
+<label><input type="radio" name="q3" value="b"> Trong SACS (SACS IV giải, POST và JOINT CAN kiểm tra)</label>
+<label><input type="radio" name="q3" value="c"> Không cần kiểm tra vì phân tích chuyển động đã đủ</label>
+<label><input type="radio" name="q3" value="d"> Trong phần mềm vẽ CAD</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>SACS kiểm tra theo tiêu chuẩn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.17" data-tol="0.05">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tính tay cho $a_h = 5{,}009$ m/s², phân tích chuyển động báo 4,70 m/s². Chênh lệch bao nhiêu phần trăm (trị tuyệt đối)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$|4{,}70/5{,}009 - 1| = 6{,}17$ %.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.257" data-tol="0.005">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Roll 15°, chu kỳ 12 s, trọng tâm cao hơn trục lắc 10 m. Gia tốc song song boong tính tay $a_h$ (m/s²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$9{,}81\sin 15^\circ + (2\pi/12)^2 \cdot 0{,}2618 \cdot 10 = 2{,}539 + 0{,}718 = 3{,}257$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Mô hình SACS nặng 1250 t, mô hình trong phân tích chuyển động nặng 1287,5 t. Chênh lệch trọng lượng (%)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1287{,}5/1250 - 1 = 3$ %.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.33" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Roll 20°, 10 s ($\alpha = 0{,}1378$ rad/s², $g\sin\theta = 3{,}355$ m/s²). Phân tích báo $a_h = 3{,}40$ m/s². Chiều cao trọng tâm trên trục lắc tương ứng (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(3{,}40 - 3{,}355)/0{,}1378 = 0{,}33$ m: trọng tâm gần như nằm ở trục lắc, nghi lỗi chuyển trọng tâm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.99" data-tol="0.05">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phân tích báo $a_h = 0{,}48g$, tính tay được 5,009 m/s². Đổi đơn vị rồi tính chênh lệch (%, trị tuyệt đối).</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}48 \cdot 9{,}81 = 4{,}709$ m/s²; $|4{,}709/5{,}009 - 1| = 5{,}99$ %.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>MOSES lo phần vật nổi (thủy tĩnh, RAO, chuyển động, launch, lift); SACS lo kiểm tra kết cấu theo tiêu chuẩn; mô hình SACS được nhập vào MOSES và tải được trả về SACS.</li><li>Dữ liệu trao đổi: hình học, khối lượng, trọng tâm, vị trí gối, hệ trục, đơn vị; về lại: gia tốc, góc nghiêng hoặc trường hợp tải quán tính.</li><li>Kiểm tra chéo trọng lượng, gia tốc ($g\sin\theta + \omega^2\theta z$) và tổng phản lực ($W a$) bằng tính tay; chênh lớn thường do trọng tâm, đơn vị hoặc hệ số bị nhân hai lần.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

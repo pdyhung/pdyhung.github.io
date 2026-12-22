@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thiết kế sea-fastening · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Thiết kế sea-fastening · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch06__lib.js"></script>
+<script defer src="../assets/widgets/ch06_sea_fastening.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Load-out, vận chuyển và MOSES · Bài 4</div>
+<h1>Bài 4. Thiết kế sea-fastening <span class="en">(Sea-fastening design)</span></h1>
+<p class="lead">Sea-fastening là hệ giữ hàng trên boong sà lan suốt chuyến đi: gối kê (grillage) đỡ tải đứng, thanh giằng xiên và chặn ngang chống trượt, giằng chống nhổ chống lật. Bài này lấy lực quán tính của Bài 3, phân vào các thanh giằng, kiểm tra thanh giằng ống chịu nén theo API RP 2A-WSD và kiểm tra lật.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mô tả các bộ phận của sea-fastening và đường truyền lực ngang, lực đứng từ hàng xuống boong sà lan.</li><li>Phân lực ngang vào các thanh giằng xiên và kiểm tra thanh giằng ống chịu nén bằng tỉ số sử dụng (UC) theo API RP 2A-WSD.</li><li>Kiểm tra lật: so mômen lật với mômen giữ, tính phản lực hai đường gối và lực chống nhổ khi cần.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Khi chở dầm cầu bằng xe, anh chèn gỗ và xích tăng đơ là đủ. Trên sà lan, Bài 3 cho thấy lực ngang tới một nửa trọng lượng hàng và lặp đi lặp lại hàng nghìn chu kỳ suốt chuyến đi. Hàng 500 t cần giữ một lực ngang khoảng 2500 kN, tương đương một chiếc xe lu nặng 250 t đẩy ngang, theo cả hai chiều.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các bộ phận của sea-fastening</div>
+<ul><li><b>Gối kê</b> <span class="en">(grillage)</span>: dầm thép đặt trên boong, trùng khung sườn sà lan, đỡ tải đứng và phân tải xuống kết cấu sà lan.</li><li><b>Thanh giằng xiên</b> <span class="en">(sea-fastening braces)</span>: thường là ống, một đầu hàn vào hàng (hoặc chân đỡ), một đầu hàn vào boong; chịu lực ngang dưới dạng nén hoặc kéo.</li><li><b>Chặn ngang</b> <span class="en">(stoppers)</span> chống trượt và <b>giằng chống nhổ</b> <span class="en">(tie-downs)</span> chống lật khi một đường gối mất lực ép.</li></ul>
+<p>Thiết kế thường không kể ma sát giữa hàng và gối kê, vì lực ép thay đổi theo chuyển động và mặt tiếp xúc không ổn định; sách lấy $\mu_f = 0$ (giá trị minh họa, theo yêu cầu dự án).</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Phân lực và kiểm tra</div>
+<p>Lực theo trục boong (Bài 3): $F_h = W g\,(a_h/g)$, $F_v = W g\,(a_{v,\min}/g)$. Với $n$ thanh giằng góc $\alpha$ so với boong cùng nhận lực ngang $H = F_h - \mu_f F_v$: $$N = \frac{H}{n\cos\alpha} \quad (\text{nén}), \qquad UC = \frac{f_a}{F_a} \le 1 \ \ (\text{API RP 2A-WSD, cấu kiện ống chịu nén}).$$ Lật quanh đường gối phía thấp, $h$ là chiều cao trọng tâm trên boong, $b$ là khoảng cách hai đường gối: $$M_{\text{lật}} = F_h h, \quad M_{\text{giữ}} = F_v\frac{b}{2}, \quad R_{\text{thấp, cao}} = \frac{F_v}{2} \pm \frac{F_h h}{b}.$$ $R_{cao} < 0$ nghĩa là gối phía cao bị nhổ: cần giằng chống nhổ chịu kéo $|R_{cao}|$.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Ở mức khái niệm: mô hình hàng (jacket, topside) nối với các thanh giằng sea-fastening và các nút gối kê (thẻ JOINT, MEMBER, GRUP, SECT); nút trên boong là gối hoặc nối tới mô hình boong sà lan. Tải quán tính và trọng lực khi nghiêng tạo bằng TOW (Bài 3) cho từng hướng chuyển động; SACS IV giải, POST kiểm tra UC các ống theo API RP 2A. Đọc phản lực tại nút boong để thiết kế mối hàn chân giằng và kiểm tra kết cấu sà lan. Tên thẻ, cột cụ thể xem hướng dẫn SACS của phiên bản đang dùng.</p>
+</div>
+<h2>3. Khám phá: thiết kế sea-fastening</h2>
+<div data-widget="ch06_sea_fastening" data-title="Thanh giằng, lật và chống nhổ" data-try="mặc định là Ví dụ 1 và 2 (hàng 500 t, $a_h = 0{,}511g$, $a_{v,\min} = 0{,}839g$ từ Bài 3). Đổi ống xuống 219,1 × 8,2: UC còn đạt không? Tăng $h$ lên 12 m (Ví dụ 3): gối phía cao có bị nhổ? Tăng $b$ hoặc thêm thanh giằng: cách nào xử lý được lật?"></div>
+<p>Thanh giằng chỉ giải quyết lực ngang. Lật được quyết định bởi tỉ số $F_h h/(F_v b/2)$: hạ trọng tâm (không đổi được) hoặc mở rộng đường gối, và khi vẫn nhổ thì phải có giằng chống nhổ.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lực trong thanh giằng và kiểm tra ống</div>
+<p>Hàng 500 t, $a_h = 0{,}511g$. Bốn thanh giằng ống 273,1 × 9,3 (S355, $F_y = 345$ MPa) nghiêng 45°, dài 3,5 m, $K = 1$, không kể ma sát. Kiểm tra thanh giằng (không tăng ứng suất cho phép).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F_h = 500 \cdot 9{,}81 \cdot 0{,}511 = 2506{,}5$ kN. $N = 2506{,}5/(4\cos 45^\circ) = 886{,}2$ kN.</p>
+<p>Ống: $A = 7707$ mm², $r = 93{,}3$ mm; $KL/r = 3500/93{,}3 = 37{,}5$; $D/t = 29{,}4 \le 60$ nên không giảm do mất ổn định cục bộ.</p>
+<p>$C_c = \sqrt{2\pi^2 E/F_y} = 107{,}0$; $F_a = 180{,}6$ MPa (công thức cột của API). $f_a = 886{,}2 \cdot 10^3/7707 = 115{,}0$ MPa.</p>
+<p>$UC = 115{,}0/180{,}6 = 0{,}637$ ✓. Với ống 219,1 × 8,2: $f_a = 163{,}1$ MPa, $F_a = 171{,}3$ MPa, $UC = 0{,}952$, vẫn đạt nhưng sát.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra lật</div>
+<p>Cùng hàng, trọng tâm cao $h = 8$ m trên boong, hai đường gối cách nhau $b = 12$ m, $a_{v,\min} = 0{,}839g$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F_v = 500 \cdot 9{,}81 \cdot 0{,}839 = 4115{,}3$ kN.</p>
+<p>$M_{\text{lật}} = 2506{,}5 \cdot 8 = 20\,052$ kN·m; $M_{\text{giữ}} = 4115{,}3 \cdot 6 = 24\,692$ kN·m; tỉ số 0,812 (hệ số an toàn lật $1/0{,}812 = 1{,}23$).</p>
+<p>$R = 2057{,}6 \pm 20\,052/12 = 2057{,}6 \pm 1671{,}0$: gối thấp 3728,6 kN, gối cao 386,7 kN > 0: không nhổ ✓.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Trọng tâm cao hơn: cần giằng chống nhổ</div>
+<p>Như Ví dụ 2 nhưng $h = 12$ m. Tính lực nhổ và diện tích tối thiểu nếu dùng hai bản giằng chống nhổ, ứng suất kéo cho phép $0{,}6F_y$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$R_{cao} = 2057{,}6 - 2506{,}5 \cdot 12/12 = -448{,}8$ kN: gối phía cao bị nhổ.</p>
+<p>Mỗi bản chịu $448{,}8/2 = 224{,}4$ kN; $F_t = 0{,}6 \cdot 345 = 207$ MPa; $A \ge 224{,}4 \cdot 10^3/207 = 1084$ mm² mỗi bản (sau đó còn kiểm tra mối hàn và chi tiết neo vào boong).</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Lực đổi chiều theo chu kỳ lắc: mỗi thanh giằng lần lượt chịu nén rồi kéo, phải kiểm tra cả hai và xét mỏi cho chuyến đi dài.</li><li>Kiểm tra lật dùng $a_v$ <b>nhỏ nhất</b>; kiểm tra gối kê và boong dùng $a_v$ <b>lớn nhất</b>. Dùng nhầm một giá trị cho cả hai là lỗi hay gặp.</li><li>Ma sát bằng 0, không tăng 1/3 ứng suất cho phép và mọi gia tốc trong bài là giá trị minh họa; dự án có thể quy định khác theo tiêu chuẩn marine operations (như DNV-ST-N001) và marine warranty.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hệ sea-fastening chủ yếu giữ hàng trên boong chống lại</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> tải gió lên sà lan</label>
+<label><input type="radio" name="q1" value="b"> lực kéo khi load-out</label>
+<label><input type="radio" name="q1" value="c"> lực nâng của cẩu</label>
+<label><input type="radio" name="q1" value="d"> trượt, lật và nhổ do lực quán tính khi vận chuyển</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lực quán tính và trọng lực khi nghiêng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao thiết kế sea-fastening thường không kể ma sát giữa hàng và gối kê?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Vì thép không có ma sát</label>
+<label><input type="radio" name="q2" value="b"> Vì lực ép thay đổi theo chuyển động và mặt tiếp xúc không ổn định, ma sát không đáng tin cậy</label>
+<label><input type="radio" name="q2" value="c"> Vì API RP 2A cấm</label>
+<label><input type="radio" name="q2" value="d"> Vì ma sát luôn làm tăng lực trong thanh giằng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lực ép giảm đúng lúc lực ngang lớn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Khi kiểm tra lật của hàng trên boong, nên dùng gia tốc vuông góc boong</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> nhỏ nhất</label>
+<label><input type="radio" name="q3" value="b"> lớn nhất</label>
+<label><input type="radio" name="q3" value="c"> bằng g</label>
+<label><input type="radio" name="q3" value="d"> bằng 0</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lực ép càng nhỏ thì mômen giữ càng nhỏ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="783.24" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Lực ngang 1800 kN do 3 thanh giằng nghiêng 40° so với boong cùng nhận. Lực nén mỗi thanh (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1800/(3\cos 40^\circ) = 1800/2{,}298 = 783{,}24$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.6" data-tol="0.005">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>$F_h = 1200$ kN, $h = 6$ m, $F_v = 3000$ kN, $b = 8$ m. Tỉ số mômen lật trên mômen giữ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1200 \cdot 6/(3000 \cdot 4) = 7200/12\,000 = 0{,}6$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="600" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cùng số liệu câu trước. Phản lực đường gối phía cao (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3000/2 - 1200 \cdot 6/8 = 1500 - 900 = 600$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.952" data-tol="0.005">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Thanh giằng ống 219,1 × 8,2 (S355), dài 3,5 m, $K = 1$, nén $N = 886{,}2$ kN. Với $A = 5433$ mm² và $F_a = 171{,}3$ MPa, UC bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$f_a = 886{,}2 \cdot 10^3/5433 = 163{,}1$ MPa; $UC = 163{,}1/171{,}3 = 0{,}952$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="196.2" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Hàng 800 t, $a_h = 0{,}45g$, $a_{v,\min} = 0{,}85g$, trọng tâm cao 10 m trên boong, hai đường gối cách 10 m. Lực nhổ tại gối phía cao (kN, số dương)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$F_h = 3531{,}6$ kN, $F_v = 6670{,}8$ kN; $R_{cao} = 3335{,}4 - 3531{,}6 \cdot 10/10 = -196{,}2$ kN: nhổ 196,2 kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Sea-fastening: gối kê đỡ tải đứng, thanh giằng xiên và chặn ngang chống trượt, giằng chống nhổ chống lật; thường không kể ma sát.</li><li>Thanh giằng: $N = H/(n\cos\alpha)$, kiểm tra ống nén $UC = f_a/F_a$ theo API RP 2A-WSD; lực đổi chiều nên kiểm tra cả kéo và mỏi.</li><li>Lật: $M_{\text{lật}} = F_h h$ so với $M_{\text{giữ}} = F_v b/2$ với $a_v$ nhỏ nhất; $R_{cao} = F_v/2 - F_h h/b < 0$ thì cần giằng chống nhổ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

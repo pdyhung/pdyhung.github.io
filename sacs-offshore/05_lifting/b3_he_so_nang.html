@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ số cho công tác nâng: trọng lượng, trọng tâm, DAF, lệch tải, hậu quả · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Hệ số cho công tác nâng: trọng lượng, trọng tâm, DAF, lệch tải, hậu quả · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch05__lib.js"></script>
+<script defer src="../assets/widgets/ch05_he_so.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Phân tích nâng (lifting) · Bài 3</div>
+<h1>Bài 3. Hệ số cho công tác nâng: trọng lượng, trọng tâm, DAF, lệch tải, hậu quả <span class="en">(Lifting factors: weight, centre of gravity, DAF, skew load and consequence)</span></h1>
+<p class="lead">Lực sling tính ở Bài 2 là lực tĩnh với trọng lượng và trọng tâm "đúng như bản vẽ". Thực tế trọng lượng có sai số, trọng tâm không chắc chắn, vật bị giật khi nhấc khỏi sà lan, bốn sling không bao giờ dài đúng như nhau, và hỏng một padeye nghiêm trọng hơn hỏng một thanh giằng. Mỗi điều đó là một hệ số. Bài này xếp chúng thành một chuỗi nhân để ra tải thiết kế.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu ý nghĩa của dung sai trọng lượng, hệ số trọng tâm, hệ số động DAF, hệ số lệch tải (skew) và hệ số hậu quả.</li><li>Tính tải móc tĩnh, tải móc động và so với sức nâng của cẩu.</li><li>Tính lực sling thiết kế và tải thiết kế cho padeye, phần tử nối trực tiếp điểm nâng và phần tử khác.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong báo cáo nâng 120 t trên công trường cầu, bạn có lẽ đã nhân trọng lượng với một hệ số động cho cần cẩu bánh xích và kiểm tra theo bảng tải của cẩu. Ngoài khơi, tư duy giống vậy nhưng có nhiều tầng hơn, và các hệ số được quy định trong tiêu chuẩn công tác biển (marine operations), điển hình là DNV-ST-N001, cùng yêu cầu của đơn vị bảo hiểm (marine warranty surveyor). Mọi con số trong bài là <b>giá trị minh họa ở dạng thường gặp</b>; khi thiết kế, tra tiêu chuẩn bản hiện hành và yêu cầu marine warranty của dự án.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các hệ số trong một bài toán nâng</div>
+<ul><li><b>Dung sai trọng lượng</b> <span class="en">(weight contingency)</span>: 1,05 khi vật đã được cân, 1,10 khi trọng lượng chỉ ước tính từ mô hình, bản vẽ. $W = W_{net}\,\gamma_w$.</li><li><b>Hệ số trọng tâm</b> <span class="en">(CoG factor)</span>: 1,05, bù cho sai số vị trí trọng tâm. Cách khác là xét một <b>vùng bao trọng tâm</b> <span class="en">(CoG envelope)</span> và tính với các vị trí bất lợi nhất.</li><li><b>Hệ số động</b> <span class="en">(dynamic amplification factor, DAF)</span>: theo tải móc tĩnh và nơi nâng (bảng dưới).</li><li><b>Hệ số lệch tải</b> <span class="en">(skew load factor)</span>: 1,25 cho nâng bốn điểm siêu tĩnh, bù sai số chiều dài sling và độ cứng; 1,00 khi hệ tĩnh định.</li><li><b>Hệ số hậu quả</b> <span class="en">(consequence factor)</span>: 1,30 cho padeye và chi tiết nối; 1,15 cho phần tử nối trực tiếp điểm nâng; 1,00 cho phần tử khác.</li></ul>
+</div>
+<p>DAF minh họa dùng thống nhất trong sách (hàm `O.lift.daf`), theo tải móc tĩnh SHL:</p>
+<table class="so-lieu"><tr><th>SHL</th><th>≤ 100 t</th><th>≤ 1000 t</th><th>≤ 2500 t</th><th>&gt; 2500 t</th></tr><tr><td>Offshore</td><td>1,30</td><td>1,20</td><td>1,15</td><td>1,10</td></tr><tr><td>Inshore</td><td>1,15</td><td>1,10</td><td>1,05</td><td>1,05</td></tr><tr><td>Trên bờ</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td></tr></table>
+<div class="box dinh-ly">
+<div class="box-title">Chuỗi tải thiết kế</div>
+<p>Tải móc tĩnh và động (kiểm tra sức nâng cẩu ở bán kính làm việc): $$SHL = W + W_{rig}, \qquad DHL = SHL \cdot DAF .$$ Lực sling thiết kế tại padeye có tỉ lệ tải $V_i/W$ và góc $\theta_i$: $$F_s = \frac{W g\cdot DAF\cdot \gamma_{CoG}\cdot \gamma_{skew}\cdot (V_i/W)}{\sin\theta_i} .$$ Tải thiết kế cho padeye $F_{pe} = 1{,}30\,F_s$; nội lực của phần tử nối trực tiếp điểm nâng nhân 1,15; phần tử khác nhân 1,00. Trọng lượng rigging vào tải móc; phần rigging treo dưới padeye (nếu có) cộng vào tải của padeye đó.</p>
+</div>
+<h2>3. Khám phá: máy tính hệ số nâng</h2>
+<div data-widget="ch05_he_so" data-title="Máy tính chuỗi hệ số nâng (giá trị minh họa)" data-try="mặc định là Ví dụ 1. Đổi &lt;b&gt;Đã cân&lt;/b&gt; sang &lt;b&gt;Ước tính&lt;/b&gt;: lực sling tăng bao nhiêu phần trăm? Đặt $W_{net} = 90$ t, rigging 3 t, đổi Offshore sang Inshore (Ví dụ 2). Kéo $W_{net}$ qua ngưỡng làm SHL vượt 100 t: DAF nhảy bậc ra sao?"></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Module 180 t đã cân, nâng offshore bốn điểm</div>
+<p>Module $W_{net} = 180$ t đã cân, rigging 6 t, nâng offshore, bốn padeye đối xứng, góc sling 60°. Tính SHL, DHL và lực sling thiết kế, tải thiết kế padeye.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$W = 180 \cdot 1{,}05 = 189$ t; $SHL = 189 + 6 = 195$ t ≤ 1000 t: DAF = 1,20; $DHL = 195 \cdot 1{,}20 = 234$ t: cẩu phải nâng được 234 t ở bán kính làm việc.</p>
+<p>Hệ số tổng cho sling: $1{,}20 \cdot 1{,}05 \cdot 1{,}25 = 1{,}575$.</p>
+<p>$V_d = 189 \cdot 9{,}81 \cdot 1{,}575 \cdot 0{,}25 = 730{,}0$ kN; $F_s = 730{,}0/\sin 60^\circ = 843{,}0$ kN.</p>
+<p>Padeye: $F_{pe} = 1{,}30 \cdot 843{,}0 = 1095{,}9$ kN. Phần tử nối trực tiếp padeye nhận lực tương ứng nhân 1,15 (969,4 kN cho thành phần dọc sling).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Offshore hay inshore</div>
+<p>Kết cấu 90 t đã cân, rigging 3 t, nâng hai điểm (tĩnh định), góc sling 60°. So sánh lực sling thiết kế khi nâng inshore và offshore.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$W = 94{,}5$ t; $SHL = 97{,}5$ t ≤ 100 t. Skew = 1,00, mỗi padeye nhận $V/W = 0{,}5$.</p>
+<p>Inshore: DAF = 1,15, $F_s = 94{,}5 \cdot 9{,}81 \cdot 1{,}15 \cdot 1{,}05 \cdot 0{,}5/0{,}8660 = 646{,}3$ kN.</p>
+<p>Offshore: DAF = 1,30, $F_s = 730{,}6$ kN, lớn hơn 13 %. Lưu ý SHL chỉ dưới ngưỡng 100 t một chút; với bảng minh họa, vượt ngưỡng thì DAF offshore lại giảm còn 1,20, nên đừng "tối ưu" bằng cách thêm rigging.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Padeye chịu tải lớn nhất khi trọng tâm lệch</div>
+<p>Module của Bài 2, Ví dụ 2: trọng lượng 250 t ước tính, rigging 8 t, offshore, padeye 3 nhận $V_3/W = 0{,}3025$, góc sling $65{,}1^\circ$. Tính $F_s$ và $F_{pe}$ cho padeye 3.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$W = 250 \cdot 1{,}10 = 275$ t; $SHL = 283$ t: DAF = 1,20.</p>
+<p>$V_d = 275 \cdot 9{,}81 \cdot 1{,}575 \cdot 0{,}3025 = 1285{,}3$ kN; $F_s = 1285{,}3/\sin 65{,}13^\circ = 1416{,}7$ kN; $F_{pe} = 1{,}30 \cdot 1416{,}7 = 1841{,}7$ kN.</p>
+<p>So với lực tĩnh 817,7 kN của Bài 2: tải thiết kế padeye lớn gấp 2,25 lần.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hệ số hậu quả không nhân vào lực sling dùng chọn sling; sling có hệ số an toàn riêng theo MBL (Bài 6).</li><li>DAF trong sách tra theo SHL; một số quy định dùng trọng lượng khác làm cơ sở. Kiểm tra định nghĩa trước khi tra bảng.</li><li>Skew 1,25 chỉ hợp lý khi dung sai chiều dài sling được kiểm soát; nếu không, phân tích trực tiếp trường hợp sling dài, ngắn (Bài 4).</li><li>Đừng nhân hai lần: nếu đã phân tích vùng bao trọng tâm thì không cần thêm hệ số trọng tâm, tuỳ quy định dự án.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số động DAF dùng để kể tới</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> sai số cân trọng lượng</label>
+<label><input type="radio" name="q1" value="b"> sai số chiều dài sling</label>
+<label><input type="radio" name="q1" value="c"> tải tăng thêm do chuyển động khi nâng, nhất là lúc nhấc khỏi sà lan</label>
+<label><input type="radio" name="q1" value="d"> mức độ nghiêm trọng khi phần tử bị hỏng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dynamic amplification: chuyển động của cẩu và vật.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số lệch tải (skew) lấy bằng 1,00 khi</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> nâng offshore</label>
+<label><input type="radio" name="q2" value="b"> hệ rigging tĩnh định, như nâng hai hoặc ba điểm</label>
+<label><input type="radio" name="q2" value="c"> vật đã được cân</label>
+<label><input type="radio" name="q2" value="d"> góc sling ≥ 60°</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ tĩnh định thì lực sling xác định duy nhất từ cân bằng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Theo giá trị minh họa của sách, hệ số hậu quả lớn nhất (1,30) áp cho</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> padeye và chi tiết nối</label>
+<label><input type="radio" name="q3" value="b"> dầm sàn xa điểm nâng</label>
+<label><input type="radio" name="q3" value="c"> sling</label>
+<label><input type="radio" name="q3" value="d"> cần cẩu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hỏng padeye là rơi vật.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="330" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Kết cấu có trọng lượng ước tính 300 t (chưa cân). Trọng lượng tính toán $W$ (t) sau dung sai?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Ước tính: $\gamma_w = 1{,}10$; $300 \cdot 1{,}10 = 330$ t.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="648" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Module 500 t đã cân, rigging 15 t, nâng offshore. Tải móc động DHL (t)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W = 525$ t; $SHL = 540$ t: DAF = 1,20; $DHL = 648$ t.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.575" data-tol="0.001">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Nâng offshore bốn điểm siêu tĩnh, SHL = 400 t, có hệ số trọng tâm 1,05. Hệ số tổng nhân vào lực sling tĩnh (chưa có hệ số hậu quả)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}20 \cdot 1{,}05 \cdot 1{,}25 = 1{,}575$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="430.9" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Kết cấu 60 t đã cân, rigging 2 t, nâng inshore bằng hai sling đối xứng (tĩnh định), góc 60°. Lực sling thiết kế $F_s$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W = 63$ t, $SHL = 65$ t: DAF inshore 1,15; $F_s = 63 \cdot 9{,}81 \cdot 1{,}15 \cdot 1{,}05 \cdot 0{,}5/0{,}8660 = 430{,}9$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="560.1" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tiếp câu trên: tải thiết kế cho padeye (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}30 \cdot 430{,}9 = 560{,}1$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$W = W_{net}\gamma_w$ (1,05 đã cân, 1,10 ước tính); $SHL = W + W_{rig}$; $DHL = SHL \cdot DAF$ so với sức nâng cẩu.</li><li>Lực sling thiết kế $F_s = W g \cdot DAF \cdot 1{,}05 \cdot \gamma_{skew} \cdot (V_i/W)/\sin\theta_i$, skew 1,25 (bốn điểm) hoặc 1,00 (tĩnh định).</li><li>Hệ số hậu quả 1,30 (padeye), 1,15 (phần tử nối trực tiếp), 1,00 (khác). Tất cả là giá trị minh họa; khi thiết kế tra DNV-ST-N001 và yêu cầu marine warranty.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

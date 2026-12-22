@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lý thuyết sóng tuyến tính (Airy) · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Lý thuyết sóng tuyến tính (Airy) · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch03__lib.js"></script>
+<script defer src="../assets/widgets/ch03_song_airy.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch03_quy_dao_hat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Tải trọng và tổ hợp · Bài 2</div>
+<h1>Bài 2. Lý thuyết sóng tuyến tính (Airy) <span class="en">(Linear (Airy) wave theory)</span></h1>
+<p class="lead">Trước khi tính lực sóng phải biết nước chuyển động ra sao: vận tốc và gia tốc của hạt nước tại từng độ sâu. Lý thuyết sóng tuyến tính (Airy) cho các đại lượng đó bằng vài công thức gọn, đủ để hiểu bản chất và kiểm tra nhanh kết quả của phần mềm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải quan hệ phân tán để tìm chiều dài sóng $L$ từ chu kỳ $T$ và độ sâu $d$; phân biệt nước sâu, trung gian, nông.</li><li>Tính vận tốc, gia tốc ngang của hạt nước theo độ sâu và hiểu vì sao chúng giảm dần xuống đáy.</li><li>Biết giới hạn áp dụng của lý thuyết Airy và khi nào dùng Stokes bậc 5 hoặc stream function.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Sóng bão 12 m, chu kỳ 12 s ở vùng nước sâu 60 m. Bạn đứng trên tàu thấy đỉnh sóng lướt qua với vận tốc gần 18 m/s, nhưng nước thì không chạy theo sóng: hạt nước chỉ quay vòng tại chỗ với vận tốc lớn nhất khoảng 3,3 m/s ở mặt nước và vẫn còn 1,1 m/s ở đáy biển. Chính vận tốc và gia tốc này (không phải vận tốc truyền sóng) tạo lực lên chân jacket.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các đại lượng của sóng đều</div>
+<p>Sóng đều có <b>chiều cao</b> $H$ (đỉnh tới bụng), <b>chu kỳ</b> $T$, <b>chiều dài</b> $L$, truyền trên độ sâu nước $d$. Ký hiệu tần số góc $\omega = 2\pi/T$, số sóng $k = 2\pi/L$. Trục $z$ đo từ <b>mực nước tĩnh</b> <span class="en">(still water level)</span>, âm xuống dưới; mặt nước $$\eta = \frac{H}{2}\cos(kx - \omega t).$$ Ta gọi $\theta = kx - \omega t$ là <b>pha sóng</b> <span class="en">(wave phase)</span>; $\theta = 0$ là đỉnh sóng.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Quan hệ phân tán và động học hạt nước (lý thuyết Airy)</div>
+<p>$$\omega^2 = g k \tanh(kd) \quad\Longleftrightarrow\quad L = \frac{gT^2}{2\pi}\tanh\frac{2\pi d}{L}.$$ Nước sâu ($d/L > 0{,}5$): $L_0 = gT^2/(2\pi) \approx 1{,}56\,T^2$. Nước nông ($d/L < 0{,}05$): $L \approx T\sqrt{gd}$. Giữa hai vùng là nước trung gian, phải giải lặp.</p>
+<p>Vận tốc và gia tốc ngang tại độ sâu $z$: $$u = \frac{H}{2}\,\omega\,\frac{\cosh k(z+d)}{\sinh kd}\cos\theta, \qquad \dot u = \frac{H}{2}\,\omega^2\frac{\cosh k(z+d)}{\sinh kd}\sin\theta .$$ Vận tốc lớn nhất dưới đỉnh sóng ($\theta = 0$); gia tốc lớn nhất lệch một phần tư chu kỳ ($\theta = 90°$). Ở mặt nước $\cosh kd/\sinh kd = 1/\tanh kd$; ở đáy còn $1/\sinh kd$.</p>
+</div>
+<div class="box luu-y">
+<div class="box-title">Giới hạn áp dụng</div>
+<p>Airy giả thiết biên độ nhỏ: chỉ đúng khi độ dốc $H/L$ nhỏ. Sóng vỡ khi $H/L$ tiến tới khoảng $1/7$ (nước sâu) hoặc $H$ tới khoảng $0{,}78d$ (nước nông). Sóng bão thiết kế thường dốc, đỉnh nhọn, bụng bẹt; khi đó dùng lý thuyết phi tuyến như <b>Stokes bậc 5</b> <span class="en">(Stokes fifth order)</span> hoặc <b>stream function</b>. Tiêu chuẩn có biểu đồ vùng áp dụng theo hai tham số $H/(gT^2)$ và $d/(gT^2)$. Airy cũng chỉ cho động học tới mực nước tĩnh; phần nước trên đó dưới đỉnh sóng cần một cách "kéo dãn" phân bố vận tốc (stretching), ta chỉ nêu khái niệm.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Sóng khai báo trong phần dữ liệu SEASTATE (thẻ WAVE): chiều cao, chu kỳ, hướng, lý thuyết sóng (tuyến tính, Stokes bậc 5, stream function… theo danh sách của phiên bản), cùng độ sâu nước và mực nước. Chương trình tự giải quan hệ phân tán, tính động học tại các điểm trên phần tử rồi tạo tải. Bạn nên tự tính $L$, $u_{\max}$ như bài này để đối chiếu với bảng in ra của chương trình.</p>
+</div>
+<h2>3. Khám phá: sóng và vận tốc theo độ sâu</h2>
+<div data-anim="ch03_quy_dao_hat" data-title="Hạt nước chạy trên quỹ đạo kín khi sóng đi qua"></div>
+<div data-widget="ch03_song_airy" data-title="Sóng Airy: biên dạng, trường vận tốc và phân bố u theo độ sâu" data-try="mặc định là sóng của Ví dụ 2, 3 ($H = 12$ m, $T = 12$ s, $d = 60$ m). Kéo $\theta$ từ 0° đến 180°: mũi tên vận tốc đổi chiều thế nào dưới đỉnh và dưới bụng sóng? Tăng $d$ lên 200 m: đường cam trùng đường nét đứt $e^{kz}$, vận tốc ở đáy gần bằng 0. Giảm $d$ xuống 15 m: vận tốc gần đều theo độ sâu."></div>
+<p>Với cùng $H$ và $T$, sóng vào vùng nước nông thì ngắn lại, chậm lại và dốc hơn. Đó là lý do một sóng thiết kế cho jacket nước nông có thể cần lý thuyết phi tuyến dù chiều cao không lớn.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Sóng ở nước sâu</div>
+<p>Sóng chu kỳ $T = 12$ s ở độ sâu 200 m. Tính chiều dài và vận tốc truyền sóng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giả thiết nước sâu: $L_0 = \dfrac{9{,}81 \cdot 12^2}{2\pi} = 224{,}8$ m.</p>
+<p>Kiểm tra: $d/L_0 = 200/224{,}8 = 0{,}89 > 0{,}5$ ✓ nước sâu ($\tanh kd \approx 1{,}0000$).</p>
+<p>$c = L/T = 224{,}8/12 = 18{,}7$ m/s.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giải lặp quan hệ phân tán</div>
+<p>Sóng $T = 12$ s ở độ sâu $d = 60$ m. Tìm $L$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bắt đầu với $L = L_0 = 224{,}83$ m, lặp $L \leftarrow L_0 \tanh(2\pi d/L)$:</p>
+<p>$L_1 = 209{,}64$; $L_2 = 212{,}83$; $L_3 = 212{,}18$; $L_4 = 212{,}32$; $L_5 = 212{,}29$ m (hội tụ).</p>
+<p>$k = 2\pi/212{,}29 = 0{,}02960$ rad/m, $kd = 1{,}776$, $d/L = 0{,}283$: nước trung gian. $c = 212{,}29/12 = 17{,}69$ m/s.</p>
+<p>Sóng ngắn hơn nước sâu khoảng 6 %. Phép lặp đơn giản này hội tụ chậm ở nước nông; khi đó dùng phương pháp Newton hoặc công thức xấp xỉ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Vận tốc và gia tốc hạt nước</div>
+<p>Với sóng $H = 12$ m, $T = 12$ s, $d = 60$ m của Ví dụ 2, tính vận tốc ngang lớn nhất ở mặt nước, ở đáy và gia tốc ngang lớn nhất ở mặt nước.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\omega = 2\pi/12 = 0{,}5236$ rad/s; $\tfrac{H}{2}\omega = 6 \cdot 0{,}5236 = 3{,}142$ m/s.</p>
+<p>$\tanh kd = \tanh 1{,}776 = 0{,}9442$; $\sinh kd = 2{,}868$.</p>
+<p>Mặt nước: $u_{\max} = 3{,}142/0{,}9442 = 3{,}327$ m/s. Đáy: $u_{\max} = 3{,}142/2{,}868 = 1{,}095$ m/s.</p>
+<p>Gia tốc: $\dot u_{\max} = 6 \cdot 0{,}5236^2/0{,}9442 = 1{,}742$ m/s² (tại $\theta = 90°$).</p>
+<p>Độ dốc $H/L = 12/212{,}3 = 0{,}057$, bằng khoảng 40 % giới hạn vỡ: Airy dùng được để ước lượng, sóng thiết kế thật nên kiểm tra thêm bằng Stokes bậc 5.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đừng nhầm vận tốc truyền sóng $c$ (cỡ 15–20 m/s) với vận tốc hạt nước $u$ (cỡ 1–4 m/s). Lực Morison dùng $u$.</li><li>Đừng dùng $L_0 = 1{,}56T^2$ khi $d/L < 0{,}5$: sai số chiều dài kéo theo sai số vận tốc ở đáy và lệch pha giữa các chân jacket.</li><li>Chu kỳ ảnh hưởng mạnh: cùng chiều cao, sóng chu kỳ ngắn dốc hơn và gia tốc lớn hơn. Sóng thiết kế thường được kiểm tra với một dải chu kỳ.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Quan hệ phân tán của sóng tuyến tính là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\omega = gk$</label>
+<label><input type="radio" name="q1" value="b"> $\omega^2 = gk\tanh(kd)$</label>
+<label><input type="radio" name="q1" value="c"> $L = T\sqrt{gd}$ với mọi độ sâu</label>
+<label><input type="radio" name="q1" value="d"> $c = gT$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nước sâu thì $\tanh kd \to 1$, nước nông thì $\tanh kd \to kd$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Sóng được coi là sóng nước sâu khi</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $d > 50$ m</label>
+<label><input type="radio" name="q2" value="b"> $d/L < 0{,}05$</label>
+<label><input type="radio" name="q2" value="c"> $d/L > 0{,}5$</label>
+<label><input type="radio" name="q2" value="d"> $H/L > 1/7$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khi $d > L/2$, $\tanh kd > 0{,}996$: đáy gần như không ảnh hưởng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Trường hợp nào nên dùng lý thuyết phi tuyến (Stokes bậc 5 hoặc stream function) thay cho Airy?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Sóng rất nhỏ, chu kỳ dài</label>
+<label><input type="radio" name="q3" value="b"> Tính mỏi với sóng nhỏ</label>
+<label><input type="radio" name="q3" value="c"> Nước sâu, $H/L$ rất nhỏ</label>
+<label><input type="radio" name="q3" value="d"> Sóng bão thiết kế dốc, đỉnh nhọn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Airy giả thiết biên độ nhỏ; sóng dốc cần lý thuyết phi tuyến.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="156.1" data-tol="0.3">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều dài sóng nước sâu $L_0$ của sóng chu kỳ 10 s (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$9{,}81 \cdot 10^2/(2\pi) = 156{,}1$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.390" data-tol="0.004">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Sóng $T = 10$ s ở độ sâu 60 m có $L = 153{,}8$ m. Tỉ số $d/L$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$60/153{,}8 = 0{,}390$: nước trung gian.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15.38" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Sóng $T = 10$ s, $d = 60$ m có $L = 153{,}8$ m. Vận tốc truyền sóng (m/s)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$c = L/T = 15{,}38$ m/s.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.551" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Sóng $H = 8$ m, $T = 10$ s, $d = 60$ m ($k = 0{,}04085$ rad/m). Vận tốc ngang lớn nhất ở mặt nước tĩnh (m/s)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\omega = 0{,}6283$; $\tanh(0{,}04085 \cdot 60) = \tanh 2{,}451 = 0{,}9852$; $u = 4 \cdot 0{,}6283/0{,}9852 = 2{,}551$ m/s.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.437" data-tol="0.005">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cũng sóng trên ($kd = 2{,}451$). Vận tốc ngang lớn nhất tại đáy biển (m/s)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sinh 2{,}451 = 5{,}75$; $u = 4 \cdot 0{,}6283/5{,}75 = 0{,}437$ m/s.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Quan hệ phân tán $\omega^2 = gk\tanh kd$; nước sâu $L_0 \approx 1{,}56T^2$, nước trung gian giải lặp.</li><li>Airy: $u = \tfrac{H}{2}\omega\,\tfrac{\cosh k(z+d)}{\sinh kd}\cos\theta$, gia tốc lệch pha 90°; cả hai giảm dần xuống đáy.</li><li>Airy đúng khi $H/L$ nhỏ; sóng bão dốc dùng Stokes bậc 5 hoặc stream function (SEASTATE cho chọn lý thuyết sóng trong thẻ WAVE).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

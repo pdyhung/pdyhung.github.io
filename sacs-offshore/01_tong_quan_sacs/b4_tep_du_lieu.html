@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tệp dữ liệu đầu vào và các thẻ cơ bản · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Tệp dữ liệu đầu vào và các thẻ cơ bản · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch01__lib.js"></script>
+<script defer src="../assets/widgets/ch01_tep_du_lieu.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Kết cấu offshore và phần mềm SACS · Bài 4</div>
+<h1>Bài 4. Tệp dữ liệu đầu vào và các thẻ cơ bản <span class="en">(The input file and basic data cards)</span></h1>
+<p class="lead">Mọi thứ PRECEDE vẽ ra cuối cùng được ghi thành một tệp văn bản: tệp mô hình sacinp. Kỹ sư offshore đọc và sửa tệp này hằng ngày, vì sửa vài dòng chữ thường nhanh hơn bấm chuột. Bài này giới thiệu cấu trúc tệp và ý nghĩa các thẻ cơ bản qua một mặt khung jacket nhỏ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu được thứ tự và ý nghĩa các thẻ cơ bản: OPTIONS, LCSEL, UCPART, AMOD, SECT, GRUP, MEMBER, JOINT, PLATE, LOADCN, LOAD, DEAD, LCOMB, END.</li><li>Lập được danh sách nút, phần tử, nhóm cho một mặt khung giằng X, K hoặc chéo đơn, kể cả toạ độ nút giao giằng X.</li><li>Tính được chiều dài, khối lượng theo nhóm để kiểm tra trọng lượng mô hình.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong SAP2000 bạn ít khi mở tệp văn bản của mô hình; trong SACS thì ngược lại. Tệp mô hình là văn bản thuần, mỗi dòng là một <b>thẻ</b> <span class="en">(card, line)</span> bắt đầu bằng tên thẻ, các trường dữ liệu nằm ở <b>cột cố định</b>. Sai một cột là số bị đọc lệch: 1219 thành 121, hoặc nút "1001" thành "001". Vì vậy, hiểu tệp này là kỹ năng bắt buộc.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các thẻ cơ bản của tệp mô hình sacinp</div>
+<ul><li><b>OPTIONS</b>: tuỳ chọn chung của lần phân tích: hệ đơn vị, tiêu chuẩn kiểm tra, mức in kết quả.</li><li><b>LCSEL</b>: chọn các trường hợp tải, tổ hợp cần kiểm tra. <b>UCPART</b>: các khoảng UC để tóm tắt kết quả. <b>AMOD</b>: hệ số sửa ứng suất cho phép theo tổ hợp (ví dụ 1,333 cho tổ hợp bão).</li><li><b>SECT</b>: khai báo tiết diện không phải ống (I, hộp, tiết diện tổ hợp). <b>GRUP</b>: <b>nhóm phần tử</b> <span class="en">(member group)</span>: tiết diện (với ống là $D$, $t$), vật liệu, các tham số kiểm tra. Mọi phần tử cùng nhóm có cùng tiết diện.</li><li><b>MEMBER</b>: phần tử nối hai nút, gán nhóm, có thể kèm khớp, độ lệch tâm. <b>JOINT</b>: tên nút, toạ độ $x, y, z$, điều kiện giữ bậc tự do. <b>PLATE</b>: phần tử tấm.</li><li><b>LOADCN</b>: mở một trường hợp tải; theo sau là các dòng <b>LOAD</b> (lực nút, lực trên phần tử) hoặc <b>DEAD</b> (tự sinh trọng lượng bản thân). <b>LCOMB</b>: tổ hợp tải. <b>END</b>: kết thúc tệp.</li></ul>
+</div>
+<p>Thứ tự thường gặp trong tệp: OPTIONS, LCSEL, UCPART, AMOD, SECT, GRUP, MEMBER, PLATE, JOINT, rồi các LOADCN với LOAD/DEAD, LCOMB, END. Trong sách, ta đặt tên nút 4 ký tự và nhãn nhóm 3 ký tự; giới hạn độ dài, vị trí cột và đơn vị của từng trường xem hướng dẫn SACS.</p>
+<div class="box luu-y"><pre style="margin:0;white-space:pre;overflow:auto">* minh họa cấu trúc, cột và định dạng chính xác xem hướng dẫn SACS của phiên bản đang dùng
+OPTIONS  ...tuỳ chọn chung...
+GRUP     LG1  ống 1219 × 32  ...
+MEMBER   1001 2001  LG1
+JOINT    1001   -9,000   0,000  -30,000   ngàm
+LOADCN   1
+DEAD     ...phương −Z...
+END</pre></div>
+
+<div class="box dinh-ly">
+<div class="box-title">Hình học một khoang hình thang</div>
+<p>Khoang có bề rộng đáy $w_1$, đỉnh $w_2$, cao $h$. Hai đường chéo cắt nhau ở độ cao (tính từ đáy khoang) $$z_c = h\,\frac{w_1}{w_1 + w_2},$$ không phải ở giữa khoang. Khi mô hình giằng X có nút giao, toạ độ nút này phải tính đúng, nếu không hai nửa giằng bị gãy khúc. Chiều dài thanh: $L = \sqrt{\Delta x^2 + \Delta y^2 + \Delta z^2}$; khối lượng nhóm $= \sum L \cdot m$ (kg/m).</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Dựng mô hình trong PRECEDE rồi lưu thành tệp sacinp; có thể mở tệp bằng trình soạn thảo dữ liệu của SACS hoặc trình soạn văn bản thường để sửa hàng loạt (đổi nhóm, đổi chiều dày). Sau khi sửa tay, mở lại trong PRECEDE để kiểm tra hình và chạy thử: SACS IV báo lỗi khi gặp nút không tồn tại, nhóm chưa khai báo hoặc thẻ sai cột. Bảng tóm tắt khối lượng theo nhóm trong kết quả giúp đối chiếu với tính tay.</p>
+</div>
+<h2>3. Khám phá: dựng mặt khung, đọc danh sách thẻ</h2>
+<div data-widget="ch01_tep_du_lieu" data-title="Mặt khung jacket và tệp dữ liệu minh họa" data-try="mặc định là mặt khung 3 khoang giằng X của Ví dụ 1–3. Đổi sang &lt;b&gt;Chữ K&lt;/b&gt;: số nút, số phần tử đổi thế nào? Đổi bề rộng đỉnh bằng bề rộng đáy: nút giao giằng X có về đúng giữa khoang không? Xem dòng DEAD để biết trọng lượng mặt khung."></div>
+<p>Danh sách bên dưới hình là <b>minh họa cấu trúc</b>: đúng thứ tự thẻ và ý nghĩa dữ liệu, nhưng không đúng cột. Đừng chép vào tệp thật.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đếm nút và phần tử</div>
+<p>Mặt khung 3 khoang giằng X có nút giao, có thanh ngang ở 4 cao độ (kể cả đáy). Đếm số JOINT và MEMBER.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nút ở chân: 2 nút × 4 cao độ $= 8$; nút giao giằng: 1 nút × 3 khoang $= 3$. Tổng 11 JOINT.</p>
+<p>Chân: 2 × 3 $= 6$; thanh ngang: 4; giằng: mỗi khoang 4 nửa thanh × 3 $= 12$. Tổng 22 MEMBER.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Toạ độ nút giao giằng X</div>
+<p>Mặt khung có đáy ở $z = -30$ m, đỉnh $z = +5$ m, bề rộng đáy 18 m, đỉnh 10 m, 3 khoang cao bằng nhau. Tìm $z$ của nút giao trong khoang dưới cùng (nút 1050).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$h = 35/3 = 11{,}667$ m. $w_1 = 18$ m; $w_2 = 18 - 8/3 = 15{,}333$ m.</p>
+<p>$z_c = 11{,}667 \cdot 18/(18 + 15{,}333) = 6{,}300$ m trên đáy khoang, tức $z = -30 + 6{,}300 = -23{,}700$ m (giữa khoang là $-24{,}167$ m).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khối lượng theo nhóm</div>
+<p>Mặt khung của Ví dụ 2: LG1 ống 1219 × 32 (936,7 kg/m), HZ1 ống 610 × 19 (276,9 kg/m), BR1 ống 508 × 16 (194,1 kg/m). Tính khối lượng và trọng lượng bản thân.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>LG1: mỗi chân dài $\sqrt{35^2 + 4^2} = 35{,}228$ m, hai chân 70,46 m → $70{,}46 \cdot 0{,}9367 = 66{,}00$ t.</p>
+<p>HZ1: bề rộng 18; 15,333; 12,667; 10 m, tổng 56 m → $56 \cdot 0{,}2769 = 15{,}51$ t.</p>
+<p>BR1: đường chéo các khoang $2(20{,}344 + 18{,}224 + 16{,}265) = 109{,}67$ m → $109{,}67 \cdot 0{,}1941 = 21{,}29$ t.</p>
+<p>Tổng 102,80 t; trọng lượng $102{,}80 \cdot 9{,}81 = 1008$ kN (chưa kể nút, phụ kiện, lực nổi).</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hai nút trùng toạ độ nhưng khác tên làm phần tử không nối với nhau: kết cấu "rời" mà vẫn chạy được nếu có gối. Luôn kiểm tra nút trùng sau khi sửa tay.</li><li>Đổi tiết diện thì sửa GRUP, không sửa từng MEMBER; tách nhóm khi cần tiết diện khác cho một đoạn.</li><li>Trục Z hướng lên, gốc thường đặt ở MSL hoặc ở đáy biển; DEAD sinh trọng lượng theo phương $-Z$. Nhầm gốc cao độ làm sai toàn bộ tải sóng sau này.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Thẻ nào khai báo toạ độ của nút?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> MEMBER</label>
+<label><input type="radio" name="q1" value="b"> JOINT</label>
+<label><input type="radio" name="q1" value="c"> GRUP</label>
+<label><input type="radio" name="q1" value="d"> LOADCN</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Joint = nút.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tiết diện ống ($D$, $t$) của một nhóm phần tử được khai báo ở thẻ</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> OPTIONS</label>
+<label><input type="radio" name="q2" value="b"> LCOMB</label>
+<label><input type="radio" name="q2" value="c"> LOAD</label>
+<label><input type="radio" name="q2" value="d"> GRUP</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mọi phần tử cùng nhóm có cùng tiết diện.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Thẻ DEAD trong một trường hợp tải dùng để</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> tự sinh trọng lượng bản thân của mô hình</label>
+<label><input type="radio" name="q3" value="b"> xoá phần tử không dùng</label>
+<label><input type="radio" name="q3" value="c"> khai báo tổ hợp tải</label>
+<label><input type="radio" name="q3" value="d"> kết thúc tệp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dead load = tải trọng bản thân.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="14" data-tol="0.5">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt khung 4 khoang giằng X có nút giao, có thanh ngang ở mọi cao độ. Số JOINT?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2 \cdot 5 + 4 = 14$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="29" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt khung 4 khoang giằng X có nút giao, có thanh ngang ở mọi cao độ. Số MEMBER?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Chân 8, thanh ngang 5, giằng $4 \cdot 4 = 16$; tổng 29.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.92" data-tol="0.03">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng 25 m ống 610 × 19 mm (t)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A = \pi/4(610^2 - 572^2) = 35\,276$ mm²; $m = 276{,}9$ kg/m; $25 \cdot 0{,}2769 = 6{,}92$ t.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.667" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khoang hình thang bề rộng đáy 20 m, đỉnh 16 m, cao 12 m. Nút giao hai đường chéo cách đáy khoang bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$z_c = 12 \cdot 20/(20 + 16) = 6{,}667$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="19" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Mặt khung 3 khoang giằng chữ K: mỗi khoang hai giằng gặp nhau ở giữa thanh ngang phía trên (thanh ngang đó tách làm hai phần tử); thanh ngang đáy không tách. Số MEMBER?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Chân 6; thanh ngang $1 + 3 \cdot 2 = 7$; giằng $2 \cdot 3 = 6$; tổng 19.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tệp mô hình sacinp là văn bản, mỗi dòng một thẻ, trường ở cột cố định; thứ tự thường gặp: OPTIONS, LCSEL, UCPART, AMOD, SECT, GRUP, MEMBER, PLATE, JOINT, LOADCN/LOAD/DEAD, LCOMB, END.</li><li>GRUP giữ tiết diện cho cả nhóm; MEMBER nối hai JOINT và trỏ tới nhóm; LOADCN mở trường hợp tải, LCOMB tổ hợp.</li><li>Nút giao giằng X của khoang hình thang ở $z_c = hw_1/(w_1 + w_2)$; kiểm tra khối lượng theo nhóm bằng $\sum Lm$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

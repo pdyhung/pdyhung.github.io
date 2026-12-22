@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổ hợp tải, hướng môi trường, base shear và mômen lật · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Tổ hợp tải, hướng môi trường, base shear và mômen lật · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch03__lib.js"></script>
+<script defer src="../assets/widgets/ch03_base_shear.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Tải trọng và tổ hợp · Bài 5</div>
+<h1>Bài 5. Tổ hợp tải, hướng môi trường, base shear và mômen lật <span class="en">(Load combinations, environmental directions, base shear and overturning moment)</span></h1>
+<p class="lead">Bài cuối chương ghép các tải riêng lẻ thành tổ hợp thiết kế: điều kiện vận hành và điều kiện bão, sóng – dòng chảy – gió từ 8 hướng, rồi dùng hai con số tổng là base shear và mômen lật để kiểm tra mô hình. Cuối bài là quy tắc tăng 1/3 ứng suất cho phép của API RP 2A-WSD.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Lập danh sách trường hợp tải cơ bản và tổ hợp cho điều kiện vận hành, điều kiện bão với 8 hướng môi trường.</li><li>Tính base shear và mômen lật của jacket 4 chân đơn giản, hiểu ảnh hưởng lệch pha giữa các chân.</li><li>Áp dụng tăng 1/3 ứng suất cho phép theo API RP 2A-WSD cho tổ hợp có tải môi trường cực hạn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một jacket in-place thông thường có vài chục tổ hợp tải. Trước khi xem tỉ số sử dụng của hàng nghìn phần tử, kỹ sư offshore luôn mở bảng tổng hợp tải và đọc hai con số: <b>base shear</b> và <b>mômen lật</b>. Nếu hai số này lệch nhiều so với ước lượng tay (như bài này làm), mô hình có lỗi: thiếu hà bám, sai mực nước, sai hướng sóng. Giống như khi làm cầu bạn luôn kiểm tra tổng phản lực gối bằng tổng tải trước khi tin vào biểu đồ mômen.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Base shear và mômen lật</div>
+<ul><li><b>Base shear</b> <span class="en">(base shear)</span>: tổng lực ngang của sóng, dòng chảy, gió lên toàn công trình, tính tại mặt bùn (đáy biển). Đó là lực cọc phải truyền xuống đất theo phương ngang.</li><li><b>Mômen lật</b> <span class="en">(overturning moment)</span>: mômen của các lực ngang đó quanh mặt bùn; làm cọc phía trước bị kéo, cọc phía sau bị nén thêm.</li><li>Sóng đi qua jacket với pha khác nhau ở từng chân, nên base shear lớn nhất nhỏ hơn tổng lực lớn nhất của các chân. Pha cho base shear lớn nhất và pha cho mômen lật lớn nhất có thể khác nhau một chút.</li></ul>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Điều kiện thiết kế và 8 hướng môi trường</div>
+<ul><li><b>Điều kiện vận hành</b> <span class="en">(operating)</span>: tải trọng lực đầy đủ (thiết bị, chất lỏng, hoạt tải) với trạng thái môi trường có thể vận hành (ví dụ sóng chu kỳ lặp ngắn). Ứng suất cho phép cơ bản.</li><li><b>Điều kiện bão</b> <span class="en">(storm, extreme)</span>: tải trọng lực theo yêu cầu dự án (hoạt tải có thể giảm) với môi trường cực hạn (ví dụ sóng, gió, dòng chảy 100 năm).</li><li>Môi trường xét theo 8 hướng cách nhau 45°: 0°, 45°, …, 315°. Thường cho sóng, dòng chảy, gió cùng hướng (thiên về an toàn), trừ khi số liệu địa điểm cho phép khác. Với mỗi hướng, phần tạo tải sóng tìm vị trí đỉnh sóng cho base shear hoặc mômen lật lớn nhất.</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Tăng 1/3 ứng suất cho phép (API RP 2A-WSD)</div>
+<p>Với tổ hợp có tải môi trường cực hạn (bão), ứng suất cho phép cơ bản được nhân thêm $4/3$, tức tăng 1/3. Ví dụ kéo: $F_t = 0{,}6F_y = 207$ MPa (S355, $F_y = 345$ MPa) thành $1{,}333 \cdot 207 = 276$ MPa. Điều kiện vận hành không được tăng. Tỉ số sử dụng (UC) tính với ứng suất cho phép đã điều chỉnh; Chương 4 trình bày đầy đủ công thức kiểm tra ống.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<ul><li>Mỗi tải cơ bản là một trường hợp tải (LOADCN): bản thân (DEAD), thiết bị, chất lỏng, hoạt tải, và các trường hợp môi trường cho từng hướng (WAVE, CURR, WIND trong phần SEASTATE).</li><li>Tổ hợp khai báo bằng thẻ LCOMB: tên tổ hợp, rồi các trường hợp tải cơ bản kèm hệ số. Hệ số tăng ứng suất cho phép cho tổ hợp bão khai báo qua các thẻ điều chỉnh ứng suất cho phép (AMOD) hoặc tùy chọn tương đương; cột cụ thể xem hướng dẫn SACS của phiên bản đang dùng.</li><li>Sau khi tạo tải, đọc bảng tổng hợp tải của từng trường hợp (tổng lực, mômen quanh mặt bùn) và so với ước lượng tay trước khi xem kết quả kiểm tra phần tử.</li></ul>
+</div>
+<h2>3. Khám phá: base shear của jacket 4 chân</h2>
+<div data-widget="ch03_base_shear" data-title="Base shear và mômen lật của jacket 4 chân đứng" data-try="mặc định là jacket 4 chân $D = 1{,}2$ m (nhám, đã gồm hà bám), cách nhau 20 m, sóng $H = 12$ m, $T = 12$ s, $d = 60$ m, hướng 0° (Ví dụ 1). Đổi hướng sang 45°: base shear đổi bao nhiêu? Tăng khoảng cách chân lên 40 m: lệch pha làm giảm base shear thế nào? Bấm Ví dụ 2 để thêm lực gió: mômen lật tăng gấp mấy lần?"></div>
+<p>Mô hình chỉ có 4 chân đứng nên chỉ cho thấy xu hướng. Jacket thật có giằng, ống dẫn (conductor), ống chống va, ống đứng (riser) và chân xiên; các phần đó thường đóng góp phần lớn base shear, và với mặt bằng không đối xứng thì 8 hướng cho kết quả khác nhau rõ rệt.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Base shear do sóng của jacket 4 chân</div>
+<p>Jacket 4 chân đứng, mặt bằng vuông cạnh $s = 20$ m, mỗi chân $D = 1{,}2$ m nhám ($C_d = 1{,}05$, $C_m = 1{,}2$), sóng $H = 12$ m, $T = 12$ s, $d = 60$ m truyền theo hướng 0°. Một chân có $F_{D,\max} = 137{,}27$ kN, $F_{M,\max} = 77{,}31$ kN. Tính base shear lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lực một chân theo pha: $F_1(\theta) = 137{,}27\cos\theta|\cos\theta| + 77{,}31\sin\theta$; lớn nhất $137{,}27 + 77{,}31^2/(4 \cdot 137{,}27) = 148{,}16$ kN.</p>
+<p>Lệch pha giữa hàng chân trước và sau: $ks = 360° \cdot 20/212{,}3 = 33{,}9°$, mỗi hàng lệch $\pm 16{,}96°$ so với tâm.</p>
+<p>$BS(\theta) = 2F_1(\theta + 16{,}96°) + 2F_1(\theta - 16{,}96°)$. Quét $\theta$: lớn nhất tại $\theta = 19°$: $2 \cdot 135{,}34 + 2 \cdot 139{,}85 = 550{,}4$ kN.</p>
+<p>So với $4 \cdot 148{,}16 = 592{,}6$ kN: giảm 7 % nhờ lệch pha. Widget cho mômen lật lớn nhất 22 427 kN·m, cánh tay đòn tương đương 40,7 m trên mặt bùn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thêm gió lên topside</div>
+<p>Thêm lực gió 555 kN (Bài 4 Ví dụ 1) đặt ở 25 m trên mực nước tĩnh, cùng hướng sóng. Tính base shear và mômen lật lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Gió không đổi theo pha sóng nên cộng thẳng: $BS = 550{,}4 + 555 = 1105{,}4$ kN.</p>
+<p>Mômen của gió quanh mặt bùn: $555 \cdot (60 + 25) = 47\,175$ kN·m. $OTM = 22\,427 + 47\,175 = 69\,602$ kN·m.</p>
+<p>Gió chiếm 50 % base shear nhưng 68 % mômen lật: cọc chịu nhổ, nén chủ yếu do mômen lật, nên gió lên topside cao rất quan trọng với thiết kế cọc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lập tổ hợp và áp dụng tăng 1/3</div>
+<p>Trường hợp tải cơ bản: 1 bản thân và đẩy nổi, 2 thiết bị, 3 chất lỏng, 4 hoạt tải; 11–18 môi trường bão 8 hướng; 21–28 môi trường vận hành 8 hướng. (a) Số tổ hợp? (b) Thanh giằng có ứng suất kéo 230 MPa trong một tổ hợp. Kiểm tra nếu đó là tổ hợp vận hành và nếu là tổ hợp bão. Thép S355.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) Vận hành: $1{,}0(1 + 2 + 3 + 4) + 1{,}0 \cdot \text{LC}(21 \ldots 28)$: 8 tổ hợp. Bão: $1{,}0(1 + 2 + 3) + $ hoạt tải theo yêu cầu dự án $+ 1{,}0 \cdot \text{LC}(11 \ldots 18)$: 8 tổ hợp. Tổng 16 tổ hợp (gấp đôi nếu lấy riêng pha cho base shear và cho mômen lật).</p>
+<p>(b) $F_t = 0{,}6 \cdot 345 = 207$ MPa. Vận hành: $UC = 230/207 = 1{,}11$ ✗ không đạt.</p>
+<p>Bão: $F_t = 1{,}333 \cdot 207 = 276$ MPa, $UC = 230/276 = 0{,}83$ ✓.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Luôn đối chiếu base shear và mômen lật của từng hướng với ước lượng tay; chênh lệch lớn thường do thiếu hà bám, sai mực nước, sai $C_d$, $C_m$ hoặc sai quy ước hướng.</li><li>Chỉ áp tăng 1/3 cho tổ hợp có tải môi trường cực hạn; không áp cho tổ hợp chỉ có tải trọng lực hay điều kiện vận hành.</li><li>Kiểm tra quy ước hướng (0° là hướng nào, sóng "đi tới" hay "đi từ") trong tài liệu dự án và trong phần mềm trước khi lập 8 hướng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Base shear của jacket là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> lực cắt lớn nhất trong một thanh giằng</label>
+<label><input type="radio" name="q1" value="b"> tổng tải đứng tại mặt bùn</label>
+<label><input type="radio" name="q1" value="c"> tổng lực ngang của sóng, dòng chảy, gió tính tại mặt bùn</label>
+<label><input type="radio" name="q1" value="d"> mômen của tải ngang quanh mặt bùn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mômen của tải ngang quanh mặt bùn là mômen lật.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Theo API RP 2A-WSD, tăng 1/3 ứng suất cho phép áp dụng cho</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> tổ hợp có tải môi trường cực hạn (bão)</label>
+<label><input type="radio" name="q2" value="b"> mọi tổ hợp</label>
+<label><input type="radio" name="q2" value="c"> chỉ tổ hợp tải trọng lực</label>
+<label><input type="radio" name="q2" value="d"> tổ hợp vận hành</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Điều kiện vận hành dùng ứng suất cho phép cơ bản.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao tải môi trường được xét theo 8 hướng?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Vì SACS chỉ cho khai báo 8 sóng</label>
+<label><input type="radio" name="q3" value="b"> Để giảm số tổ hợp</label>
+<label><input type="radio" name="q3" value="c"> Vì sóng chỉ đến từ 8 hướng</label>
+<label><input type="radio" name="q3" value="d"> Vì kết cấu không đối xứng tuyệt đối, phần tử bất lợi nhất khác nhau theo hướng tải</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi hướng làm các phần tử, các cọc khác nhau chịu lực lớn nhất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16" data-tol="0.1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Có 2 điều kiện thiết kế (vận hành, bão), mỗi điều kiện 8 hướng môi trường, một pha cho mỗi hướng. Số tổ hợp?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2 \cdot 8 = 16$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="276" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ứng suất kéo cho phép của thép $F_y = 345$ MPa trong tổ hợp bão (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}333 \cdot 0{,}6 \cdot 345 = 276$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="33.9" data-tol="0.2">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Sóng dài $L = 212{,}3$ m truyền qua hai hàng chân cách nhau 20 m. Độ lệch pha giữa hai hàng (độ)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$360 \cdot 20/212{,}3 = 33{,}9°$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="32000" data-tol="10">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lực gió 400 kN đặt ở 30 m trên mực nước tĩnh, độ sâu nước 50 m. Mômen lật do gió quanh mặt bùn (kN·m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$400 \cdot (50 + 30) = 32\,000$ kN·m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.906" data-tol="0.003">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Thanh có ứng suất kéo 250 MPa trong tổ hợp bão, $F_y = 345$ MPa. Tỉ số sử dụng?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$F_t = 1{,}333 \cdot 207 = 276$ MPa; $UC = 250/276 = 0{,}906$ ✓.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tổ hợp in-place: điều kiện vận hành và bão, mỗi điều kiện 8 hướng môi trường; khai báo bằng LCOMB từ các LOADCN cơ bản.</li><li>Base shear và mômen lật tại mặt bùn là phép kiểm tra nhanh mô hình; lệch pha giữa các chân làm base shear nhỏ hơn tổng lực lớn nhất của từng chân.</li><li>API RP 2A-WSD: tổ hợp có tải môi trường cực hạn được tăng 1/3 ứng suất cho phép (ví dụ $F_t$ 207 → 276 MPa).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

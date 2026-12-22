@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyển động sà lan và lực quán tính khi vận chuyển · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Chuyển động sà lan và lực quán tính khi vận chuyển · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch06__lib.js"></script>
+<script defer src="../assets/widgets/ch06_quan_tinh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Load-out, vận chuyển và MOSES · Bài 3</div>
+<h1>Bài 3. Chuyển động sà lan và lực quán tính khi vận chuyển <span class="en">(Barge motions and inertia loads during transportation)</span></h1>
+<p class="lead">Trên đường ra mỏ, sà lan lắc ngang, lắc dọc và chòng chành theo sóng. Với kết cấu chở trên boong, mỗi chuyển động sinh ra gia tốc tại trọng tâm hàng, và kết cấu cùng hệ giữ (sea-fastening) phải chịu lực quán tính đó. Bài này tính gia tốc tại trọng tâm hàng từ biên độ, chu kỳ chuyển động và vị trí hàng, kèm thành phần trọng lực khi sà lan nghiêng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Gọi tên sáu chuyển động của sà lan và nhận ra ba chuyển động quyết định tải quán tính: lắc ngang (roll), lắc dọc (pitch), chòng chành (heave).</li><li>Tính gia tốc góc $\omega^2\theta$, gia tốc tiếp tuyến tại trọng tâm hàng, thành phần $g\sin\theta$, và lực quán tính song song, vuông góc mặt boong.</li><li>Hiểu cách chương trình TOW của SACS dùng chuyển động sà lan để tạo tải quán tính ở mức khái niệm, và biết mọi tiêu chí chuyển động trong bài là giá trị minh họa.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Dầm cầu đặt trên xe chở dầm chỉ chịu gia tốc phanh và lực ly tâm khi vào cua, thường vài phần trăm trọng lượng. Trên sà lan, chỉ riêng việc nghiêng 20° đã làm trọng lực có thành phần song song mặt boong bằng $\sin 20^\circ \approx 34$ % trọng lượng; cộng thêm gia tốc do lắc, lực ngang có thể vượt một nửa trọng lượng hàng. Không ít kết cấu topside được quyết định bởi trường hợp vận chuyển chứ không phải vận hành.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Sáu chuyển động của sà lan</div>
+<p>Ba chuyển động tịnh tiến: <b>dạt dọc</b> <span class="en">(surge)</span>, <b>dạt ngang</b> <span class="en">(sway)</span>, <b>chòng chành</b> <span class="en">(heave)</span>; ba chuyển động quay: <b>lắc ngang</b> <span class="en">(roll)</span>, <b>lắc dọc</b> <span class="en">(pitch)</span>, <b>đảo hướng</b> <span class="en">(yaw)</span>. Với hàng trên boong, roll, pitch và heave tạo gia tốc lớn nhất; surge, sway, yaw nhỏ hơn nhiều và thường được bỏ qua hoặc gộp vào. Coi mỗi chuyển động là điều hoà: $\theta(t) = \theta_0 \sin(\omega t)$, $\omega = 2\pi/T$. Tại biên độ lớn nhất, vận tốc góc bằng 0 và gia tốc góc lớn nhất $\alpha = \omega^2\theta_0$ (θ tính bằng radian).</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Gia tốc tại trọng tâm hàng (theo trục gắn với boong)</div>
+<p>Trọng tâm hàng cao hơn trục lắc $z$, cách trục lắc theo phương lắc $y$. Tại góc nghiêng lớn nhất: $$a_h = g\sin\theta_0 + \omega^2\theta_0\,z \quad (\text{song song boong, về phía thấp}),$$ $$a_v = g\cos\theta_0 \pm \omega^2\theta_0\,|y| \pm \omega_h^2\,a_{heave} \quad (\text{vuông góc boong}).$$ Gia tốc hướng tâm $\dot\theta^2 r$ bằng 0 tại biên độ (vì $\dot\theta = 0$) nên bỏ qua. Lực quán tính: $F = W\,a$ (t × m/s² = kN). Một cách tổ hợp thường gặp: roll kèm heave, pitch kèm heave, không cộng roll với pitch.</p>
+</div>
+<p>Tiêu chí chuyển động (biên độ, chu kỳ) lấy từ phân tích chuyển động sà lan theo sóng của tuyến đường, hoặc từ giá trị mặc định mà tiêu chuẩn marine operations và đơn vị marine warranty chấp nhận cho sà lan cỡ lớn. Các con số trong bài (roll 20°, pitch 10°, chu kỳ 10 s, heave 2,5 m) là <b>giá trị minh họa</b>, không phải tiêu chí thiết kế.</p>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Ở mức khái niệm, chương trình TOW nhận mô hình kết cấu đã có khối lượng (từ SACS IV / PRECEDE), vị trí tâm quay của sà lan, biên độ và chu kỳ các chuyển động, rồi tạo tải quán tính trên các khối lượng của mô hình, kèm thành phần trọng lực do nghiêng, thành các trường hợp tải để SACS IV giải và POST kiểm tra. Cách khai báo cụ thể (thẻ, cột, quy ước dấu) xem hướng dẫn SACS của phiên bản đang dùng; trước khi tin kết quả, so tổng lực ngang với $W a_h$ tính tay như bài này.</p>
+</div>
+<h2>3. Khám phá: lắc, nghiêng và lực quán tính</h2>
+<div data-widget="ch06_quan_tinh" data-title="Gia tốc và lực quán tính tại trọng tâm hàng" data-try="mặc định là Ví dụ 1 (roll 20°, 10 s, hàng 500 t cao 12 m trên trục lắc). Giảm chu kỳ còn 8 s (Ví dụ 3): lực ngang tăng bao nhiêu phần trăm? Bấm &lt;b&gt;Ví dụ 2 (pitch)&lt;/b&gt;: hàng đặt cách trục lắc 30 m có gia tốc đứng lớn tới mức nào? Ở chế độ pitch, thử $\theta = 15^\circ$, $T = 6$ s, $y = 45$ m để thấy lúc $a_v$ nhỏ nhất âm (hàng có xu hướng nhấc khỏi boong)."></div>
+<p>Chú ý hai thành phần của $a_h$: $g\sin\theta$ chỉ phụ thuộc góc, còn $\omega^2\theta z$ tăng theo bình phương tần số và theo chiều cao hàng. Hàng cao, sà lan nhỏ (chu kỳ ngắn) là tổ hợp xấu nhất.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lắc ngang kèm chòng chành</div>
+<p>Hàng 500 t, trọng tâm cao hơn trục lắc $z = 12$ m, nằm trên đường tâm ($y = 0$). Roll 20°, chu kỳ 10 s; heave 2,5 m, chu kỳ 10 s (giá trị minh họa). Tính lực song song và vuông góc boong.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\omega = 2\pi/10 = 0{,}6283$ rad/s, $\omega^2 = 0{,}3948$; $\theta_0 = 20^\circ = 0{,}3491$ rad; $\alpha = 0{,}3948 \cdot 0{,}3491 = 0{,}1378$ rad/s².</p>
+<p>$a_h = 9{,}81 \sin 20^\circ + 0{,}1378 \cdot 12 = 3{,}355 + 1{,}654 = 5{,}009$ m/s² $= 0{,}511g$. $F_h = 500 \cdot 5{,}009 = 2504$ kN.</p>
+<p>Heave: $\omega_h^2 a = 0{,}3948 \cdot 2{,}5 = 0{,}987$ m/s². $g\cos 20^\circ = 9{,}218$ m/s².</p>
+<p>$a_v = 9{,}218 \pm 0{,}987$: lớn nhất $10{,}205$ m/s² ($F_v = 5103$ kN), nhỏ nhất $8{,}231$ m/s² ($F_v = 4116$ kN, dùng cho kiểm tra lật ở Bài 4).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lắc dọc với hàng đặt xa tâm</div>
+<p>Cùng hàng, đặt cách trục lắc dọc 30 m. Pitch 10°, chu kỳ 10 s, heave như Ví dụ 1. Tính $a_h$ và $a_v$ lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\alpha = 0{,}3948 \cdot 0{,}1745 = 0{,}06890$ rad/s².</p>
+<p>$a_h = 9{,}81\sin 10^\circ + 0{,}0689 \cdot 12 = 1{,}703 + 0{,}827 = 2{,}530$ m/s² ($F_h = 1265$ kN).</p>
+<p>$a_v = 9{,}661 + 0{,}0689 \cdot 30 + 0{,}987 = 9{,}661 + 2{,}067 + 0{,}987 = 12{,}715$ m/s² $= 1{,}30g$ ($F_v = 6357{,}5$ kN). Hàng đặt gần mũi hoặc đuôi sà lan chịu gia tốc đứng lớn: chân đỡ và boong ở đó cần kiểm tra kỹ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Ảnh hưởng của chu kỳ</div>
+<p>Làm lại Ví dụ 1 với chu kỳ roll 8 s.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\omega^2 = (2\pi/8)^2 = 0{,}6169$; $\alpha = 0{,}6169 \cdot 0{,}3491 = 0{,}2153$ rad/s².</p>
+<p>$a_h = 3{,}355 + 0{,}2153 \cdot 12 = 3{,}355 + 2{,}584 = 5{,}939$ m/s² $= 0{,}605g$; $F_h = 2970$ kN, tăng 19 % so với chu kỳ 10 s. Phần $g\sin\theta$ không đổi; chỉ phần do gia tốc góc tăng theo $(10/8)^2 = 1{,}56$ lần.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đổi góc sang radian trước khi nhân $\omega^2\theta$. Dùng độ cho ra gia tốc lớn gấp 57 lần.</li><li>$z$ đo từ trục lắc (thường lấy gần mặt nước hoặc trọng tâm sà lan theo phân tích chuyển động), không phải từ mặt boong.</li><li>Đừng quên thành phần $g\sin\theta$: nó thường lớn hơn phần quán tính. Mọi biên độ, chu kỳ và quy tắc tổ hợp trong bài là giá trị minh họa; khi thiết kế lấy theo phân tích chuyển động và tiêu chuẩn marine operations (như DNV-ST-N001).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ba chuyển động của sà lan thường quyết định tải quán tính lên hàng trên boong là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> surge, sway, yaw</label>
+<label><input type="radio" name="q1" value="b"> surge, heave, yaw</label>
+<label><input type="radio" name="q1" value="c"> roll, pitch, heave</label>
+<label><input type="radio" name="q1" value="d"> sway, roll, yaw</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai chuyển động quay chính và chuyển động lên xuống.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tại biên độ góc lớn nhất của chuyển động lắc điều hoà</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> vận tốc góc lớn nhất, gia tốc góc bằng 0</label>
+<label><input type="radio" name="q2" value="b"> vận tốc góc bằng 0, gia tốc góc lớn nhất</label>
+<label><input type="radio" name="q2" value="c"> cả hai đều bằng 0</label>
+<label><input type="radio" name="q2" value="d"> cả hai đều lớn nhất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giống con lắc ở điểm quay đầu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Khi sà lan nghiêng góc θ, thành phần trọng lực song song mặt boong bằng</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $g\sin\theta$</label>
+<label><input type="radio" name="q3" value="b"> $g\cos\theta$</label>
+<label><input type="radio" name="q3" value="c"> $g\tan\theta$</label>
+<label><input type="radio" name="q3" value="d"> $\omega^2\theta$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phân tích trọng lực theo hai trục gắn với boong.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.2153" data-tol="0.0005">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Roll biên độ 20°, chu kỳ 8 s. Gia tốc góc lớn nhất (rad/s²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(2\pi/8)^2 \cdot 0{,}3491 = 0{,}6169 \cdot 0{,}3491 = 0{,}2153$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.654" data-tol="0.005">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Gia tốc góc 0,1378 rad/s², trọng tâm hàng cao hơn trục lắc 12 m. Gia tốc tiếp tuyến tại trọng tâm (m/s²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}1378 \cdot 12 = 1{,}654$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.987" data-tol="0.003">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Heave biên độ 2,5 m, chu kỳ 10 s. Gia tốc đứng lớn nhất (m/s²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(2\pi/10)^2 \cdot 2{,}5 = 0{,}3948 \cdot 2{,}5 = 0{,}987$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3562" data-tol="5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Hàng 800 t, trọng tâm cao hơn trục lắc 15 m. Roll 15°, chu kỳ 9 s. Lực song song boong $F_h$ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\omega^2 = (2\pi/9)^2 = 0{,}4874$; $\alpha = 0{,}4874 \cdot 0{,}2618 = 0{,}1276$; $a_h = 9{,}81\sin 15^\circ + 0{,}1276 \cdot 15 = 2{,}539 + 1{,}914 = 4{,}453$ m/s²; $F_h = 800 \cdot 4{,}453 \approx 3562$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6357.5" data-tol="5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Hàng 500 t cách trục lắc dọc 30 m, cao hơn trục 12 m. Pitch 10°, chu kỳ 10 s; heave 2,5 m, 10 s. Lực vuông góc boong lớn nhất (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$a_v = 9{,}661 + 2{,}067 + 0{,}987 = 12{,}715$ m/s²; $F_v = 500 \cdot 12{,}715 = 6357{,}5$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Chuyển động điều hoà: tại biên độ, gia tốc góc $\alpha = \omega^2\theta_0$ (radian), gia tốc tiếp tuyến $\alpha r$; gia tốc hướng tâm bằng 0.</li><li>Theo trục boong: $a_h = g\sin\theta + \omega^2\theta z$, $a_v = g\cos\theta \pm \omega^2\theta|y| \pm \omega_h^2 a$; lực $F = W a$ (t × m/s² = kN).</li><li>TOW tạo tải quán tính từ chuyển động sà lan ở mức khái niệm; tiêu chí roll, pitch, heave trong bài là giá trị minh họa, luôn kiểm tra chéo bằng tính tay.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

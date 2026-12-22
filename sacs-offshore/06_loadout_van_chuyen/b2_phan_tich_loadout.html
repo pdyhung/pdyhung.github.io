@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân tích load-out theo từng bước · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Phân tích load-out theo từng bước · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch06__lib.js"></script>
+<script defer src="../assets/widgets/ch06_loadout_buoc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Load-out, vận chuyển và MOSES · Bài 2</div>
+<h1>Bài 2. Phân tích load-out theo từng bước <span class="en">(Step-by-step load-out analysis)</span></h1>
+<p class="lead">Trong lúc kéo trượt, kết cấu nằm một phần trên bãi, một phần trên sà lan, và điều kiện gối đổi sau mỗi bước kéo. Bài này dựng mô hình dầm tương đương trên các guốc trượt, xét độ lún lệch giữa bãi và sà lan, tính lực kéo do ma sát, rồi so với cách anh vẫn làm phân tích theo giai đoạn thi công trong midas Civil.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích vì sao load-out phải phân tích theo từng bước và lấy bao nội lực, phản lực qua mọi bước.</li><li>Đánh giá ảnh hưởng của độ lún lệch giữa mặt boong và mặt bãi tới phản lực guốc và mômen; tính tay được trường hợp dầm hai nhịp.</li><li>Tính lực kéo khởi động và lực kéo khi trượt theo hệ số ma sát và độ dốc đường trượt.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong báo cáo phân tích theo giai đoạn thi công cầu, anh đã quen với ý: mỗi giai đoạn kích hoạt hay gỡ một gối, đổ thêm một đốt, và nội lực cuối cùng là kết quả cộng dồn chứ không phải của một mô hình hoàn chỉnh. Load-out cũng vậy, chỉ khác là "gối" chạy: sau mỗi bước kéo, một guốc trượt rời bãi cứng, bước lên boong sà lan mềm hơn và có thể thấp hơn bãi vài chục milimét. Một kết cấu siêu tĩnh nằm trên năm guốc sẽ phân lại phản lực mỗi lần như thế.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Mô hình load-out theo bước</div>
+<ul><li>Kết cấu (khung, dầm đỡ trượt) đặt trên các <b>guốc trượt</b> <span class="en">(skid shoes)</span>. Guốc trên bãi: gối cứng theo phương đứng. Guốc trên sà lan: gối đàn hồi độ cứng $k_b$ (boong, khung sườn, sà lan uốn tổng thể) và có thể lệch mức $\delta$ so với bãi.</li><li>Mỗi <b>bước</b> <span class="en">(load-out stage)</span> là một vị trí kéo $s$ với tập gối riêng. Thường xét: lúc chưa kéo, từng guốc vừa qua mép bãi, kết cấu nằm giữa cầu nối, và lúc đã nằm hết trên sà lan.</li><li>Kết quả thiết kế là <b>bao</b> <span class="en">(envelope)</span> phản lực và nội lực qua mọi bước, cộng thêm các trường hợp lệch mức boong $\pm\delta$ theo dung sai cho phép.</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Độ lún lệch trong dầm hai nhịp và lực kéo</div>
+<p>Dầm liên tục hai nhịp bằng nhau $l$, tải đều $w$: $R_A = R_C = 0{,}375\,wl$, $R_B = 1{,}25\,wl$. Gối biên C hạ thấp $\delta$ so với A, B (phương trình ba mômen): $$|\Delta M_B| = \frac{3EI\delta}{2l^2}, \qquad \Delta R_C = \Delta R_A = -\frac{3EI\delta}{2l^3}, \qquad \Delta R_B = +\frac{3EI\delta}{l^3}.$$ Lực kéo để khởi động trượt trên đường trượt dốc góc $\alpha$ (lên dốc dương): $$F = W\,g\,(\mu + \sin\alpha).$$ $\mu$ khởi động lớn hơn $\mu$ khi đang trượt; giá trị phụ thuộc vật liệu mặt trượt và chất bôi trơn. Sách dùng giá trị minh họa $\mu = 0{,}15$ khởi động, $0{,}10$ khi trượt.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Ở mức khái niệm, mỗi bước load-out là một mô hình (hoặc một bộ điều kiện gối và trường hợp tải) riêng: PRECEDE hoặc tệp input định nghĩa kết cấu và các nút guốc trượt (thẻ JOINT, MEMBER, GRUP), các nút trên bãi giữ cố định, các nút trên sà lan nối với phần tử lò xo hoặc với mô hình boong sà lan; tải bản thân bằng DEAD, tải thiết bị bằng LOAD. Độ lệch mức boong đưa vào như chuyển vị cưỡng bức tại gối (cách nhập xem hướng dẫn SACS của phiên bản đang dùng). SACS IV giải từng bước, POST kiểm tra ứng suất ống và dầm, rồi kỹ sư gộp kết quả các lần chạy (ví dụ bằng COMBINE) để lấy bao. Giống midas Civil, điều quan trọng là bảng liệt kê bước nào, gối nào, độ lệch bao nhiêu.</p>
+</div>
+<h2>3. Khám phá: kéo kết cấu qua mép bãi</h2>
+<div data-widget="ch06_loadout_buoc" data-title="Phản lực guốc trượt và mômen theo bước kéo" data-try="mặc định là Ví dụ 3: ba guốc C, D, E đã trên sà lan, boong thấp hơn bãi 20 mm. Bấm &lt;b&gt;δ = 0&lt;/b&gt; rồi đặt lại $\delta = -20$ mm: phản lực guốc B ở mép bãi tăng bao nhiêu? Kéo $s$ từ 0 đến 45 m và xem guốc nào &quot;gánh&quot; khi vừa bước qua mép. Tăng EI lên 16 (kết cấu cứng hơn): ảnh hưởng của $\delta$ mạnh lên hay yếu đi?"></div>
+<p>Kết cấu càng cứng thì càng nhạy với độ lệch mức: cùng $\delta$, phản lực thay đổi tỉ lệ thuận với $EI$. Đó là lý do topside hộp cứng cần dung sai mức boong chặt hơn jacket mảnh.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lực kéo khởi động và khi trượt</div>
+<p>Kết cấu 1000 t kéo lên dốc 0,5 %. Hệ số ma sát minh họa: khởi động 0,15, khi trượt 0,10. Tính lực kéo hai trường hợp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$W g = 1000 \cdot 9{,}81 = 9810$ kN; $\alpha = \arctan 0{,}005$, $\sin\alpha \approx 0{,}0050$.</p>
+<p>Khởi động: $F = 9810\,(0{,}15 + 0{,}0050) = 1520{,}5$ kN.</p>
+<p>Khi trượt: $F = 9810\,(0{,}10 + 0{,}0050) = 1030{,}0$ kN.</p>
+<p>Hệ kéo (kích kéo cáp, cáp, điểm neo trên sà lan và trên kết cấu) thiết kế theo lực khởi động, thêm hệ số theo tiêu chuẩn. Khi xuống dốc phải có hệ hãm giữ kết cấu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Guốc thứ ba bước lên sà lan thấp hơn bãi 20 mm</div>
+<p>Một đoạn kết cấu xem như dầm hai nhịp $l = 10$ m trên ba guốc A, B (trên bãi) và C (trên sà lan), $w = 245{,}25$ kN/m (1000 t trên 40 m), $EI = 4 \cdot 10^6$ kN·m². Boong thấp hơn bãi $\delta = 20$ mm, coi boong cứng. Tính phản lực.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cùng mức: $R_A = R_C = 0{,}375 \cdot 245{,}25 \cdot 10 = 919{,}7$ kN; $R_B = 1{,}25 \cdot 2452{,}5 = 3065{,}6$ kN.</p>
+<p>Do lún: $\dfrac{3EI\delta}{2l^3} = \dfrac{3 \cdot 4 \cdot 10^6 \cdot 0{,}02}{2 \cdot 1000} = 120$ kN.</p>
+<p>$R_A = R_C = 919{,}7 - 120 = 799{,}7$ kN; $R_B = 3065{,}6 + 240 = 3305{,}6$ kN (tăng 7,8 %). Mômen tại B: $-3065{,}6 - 1200 = -4265{,}6$ kN·m (tăng 39 %). Kiểm chứng bằng bộ giải khung: khớp.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Năm guốc, ba guốc trên sà lan</div>
+<p>Kết cấu 1000 t dài 40 m, $EI = 4 \cdot 10^6$ kN·m², năm guốc cách 10 m. Mép trước đã qua mép bãi $s = 25$ m (C, D, E trên sà lan), $k_b = 200$ MN/m, boong thấp hơn bãi 20 mm. Đọc kết quả trên widget và so với lúc còn nằm trên bãi.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trên bãi (năm gối cứng cùng mức): $R = 963{,}5;\ 2802{,}9;\ 2277{,}3;\ 2802{,}9;\ 963{,}5$ kN, $M_{\min} = -2627{,}7$ kN·m (dầm bốn nhịp, $0{,}107wl^2$).</p>
+<p>Bước $s = 25$ m, $\delta = -20$ mm: $R = 746;\ 3419;\ 1744;\ 2892;\ 1009$ kN, $M_{\min} = -4803$ kN·m. Guốc B ở mép bãi gánh thêm 22 %, mômen âm tăng 83 %.</p>
+<p>Với $\delta = 0$ ở cùng bước: $R_B = 3010$ kN, $M_{\min} = -3404$ kN·m. Phần lớn mức tăng do độ lệch mức boong, phần còn lại do gối sà lan mềm. Bao qua mọi bước với $\delta = -20$ mm (dòng bao của widget): $R_{\max} = 3419$ kN ở guốc B, giữ nguyên trong suốt khoảng $20 < s \le 30$ m (C, D, E đã sang, B còn trên bãi); $|M|_{\max} = 4803$ kN·m. Làm lại với $\delta = +20$ mm để có nhánh còn lại của bao.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đừng chỉ phân tích trạng thái đầu và cuối: phản lực lớn nhất thường xảy ra ở guốc vừa qua mép bãi hoặc trên cầu nối.</li><li>Xét cả hai dấu của $\delta$ (boong thấp hơn và cao hơn bãi); dung sai mức boong và độ cứng $k_b$ là giá trị minh họa, lấy theo quy trình load-out và tính toán sà lan của dự án.</li><li>Phản lực guốc còn kiểm tra cục bộ: bản đế guốc, sườn kết cấu tại điểm đỡ, khung boong sà lan dưới đường trượt, và áp lực nền bãi.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao load-out kiểu kéo trượt phải phân tích theo từng bước?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Vì trọng lượng kết cấu thay đổi khi kéo</label>
+<label><input type="radio" name="q1" value="b"> Vì điều kiện gối (guốc nào trên bãi, guốc nào trên sà lan) thay đổi theo vị trí kéo</label>
+<label><input type="radio" name="q1" value="c"> Vì tải sóng thay đổi theo thời gian</label>
+<label><input type="radio" name="q1" value="d"> Vì SACS không giải được nhiều gối một lúc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giống phân tích theo giai đoạn thi công: mỗi bước một tập gối.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Độ lệch mức giữa boong sà lan và mặt bãi ảnh hưởng mạnh nhất tới</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> phân phối phản lực các guốc và mômen trong kết cấu siêu tĩnh</label>
+<label><input type="radio" name="q2" value="b"> trọng lượng kết cấu</label>
+<label><input type="radio" name="q2" value="c"> hệ số ma sát</label>
+<label><input type="radio" name="q2" value="d"> chu kỳ lắc của sà lan</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lún gối gây nội lực tỉ lệ với $EI\delta$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Lực kéo khởi động thường lớn hơn lực kéo khi đang trượt vì</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> kết cấu nặng hơn lúc đứng yên</label>
+<label><input type="radio" name="q3" value="b"> cáp kéo dãn ra</label>
+<label><input type="radio" name="q3" value="c"> hệ số ma sát khởi động (tĩnh) lớn hơn hệ số ma sát khi trượt</label>
+<label><input type="radio" name="q3" value="d"> sà lan chưa được dằn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải "phá" ma sát tĩnh.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1765.8" data-tol="1">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Kết cấu 1500 t trên đường trượt nằm ngang, hệ số ma sát khởi động minh họa 0,12. Lực kéo khởi động (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1500 \cdot 9{,}81 \cdot 0{,}12 = 1765{,}8$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="78.13" data-tol="0.2">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm hai nhịp $l = 12$ m, $EI = 6 \cdot 10^6$ kN·m². Gối biên C hạ thấp 15 mm. Phản lực gối C giảm bao nhiêu kN?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3EI\delta/(2l^3) = 3 \cdot 6 \cdot 10^6 \cdot 0{,}015/(2 \cdot 1728) = 78{,}13$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2500" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm hai nhịp $l = 10$ m, tải đều $w = 200$ kN/m, ba gối cùng mức. Phản lực gối giữa (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}25\,wl = 1{,}25 \cdot 200 \cdot 10 = 2500$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2158.2" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Kết cấu 2000 t kéo xuống dốc 1 % ($\alpha = \arctan 0{,}01$), hệ số ma sát khởi động minh họa 0,12. Lực kéo khởi động (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$19\,620\,(0{,}12 - 0{,}0100) = 2158{,}2$ kN. Xuống dốc làm giảm lực kéo, nhưng cần hệ hãm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3425.6" data-tol="1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dầm của Ví dụ 2 ($l = 10$ m, $w = 245{,}25$ kN/m, $EI = 4 \cdot 10^6$ kN·m²) nhưng boong thấp hơn bãi 30 mm. Phản lực gối giữa B (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3065{,}6 + 3EI\delta/l^3 = 3065{,}6 + 3 \cdot 4 \cdot 10^6 \cdot 0{,}03/1000 = 3065{,}6 + 360 = 3425{,}6$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Load-out là bài toán theo giai đoạn: mỗi bước kéo một tập gối (bãi cứng, sà lan đàn hồi, lệch mức $\delta$); thiết kế theo bao qua mọi bước và cả hai dấu của $\delta$.</li><li>Lún lệch gây nội lực tỉ lệ $EI\delta/l^3$: dầm hai nhịp có $\Delta R_B = 3EI\delta/l^3$; kết cấu cứng nhạy hơn.</li><li>Lực kéo $F = Wg(\mu + \sin\alpha)$, dùng $\mu$ khởi động (giá trị minh họa 0,15) cho thiết kế hệ kéo.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

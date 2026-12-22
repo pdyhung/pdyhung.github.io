@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Từ SAP2000 sang SACS: đối chiếu khái niệm · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Từ SAP2000 sang SACS: đối chiếu khái niệm · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch01__lib.js"></script>
+<script defer src="../assets/widgets/ch01_sap_sacs.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Kết cấu offshore và phần mềm SACS · Bài 5</div>
+<h1>Bài 5. Từ SAP2000 sang SACS: đối chiếu khái niệm <span class="en">(From SAP2000 to SACS: mapping the concepts)</span></h1>
+<p class="lead">Bạn đã thạo SAP2000: frame section, load pattern, load combination, steel design. SACS dùng đúng những khái niệm đó, chỉ khác tên và cách tổ chức. Bài này lập bảng đối chiếu, giải cùng một mặt khung bằng bộ giải độ cứng và gọi tên theo cả hai phần mềm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đối chiếu được các khái niệm SAP2000 với thẻ và chương trình SACS: GRUP/SECT, LOADCN, LCOMB, POST/UC, JOINT, MEMBER, PLATE.</li><li>Đổi đúng đơn vị Anh – SI thường gặp trong tài liệu offshore (ksi, kip, inch, ft).</li><li>Dùng nguyên lý cộng tác dụng để hiểu LCOMB và đọc tỉ số sử dụng UC của một chân ống.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Mở một bản vẽ jacket, bạn sẽ gặp ống "48 in OD × 1,5 in WT", thép "API 2H Gr50", tải "1200 kips". Mở tệp SACS, bạn gặp GRUP, LOADCN, LCOMB. Cả hai thứ đều chỉ là cách gọi khác của những gì bạn đã làm trong SAP2000. Nắm bảng đối chiếu thì sau một tuần bạn sẽ đọc tệp SACS như đọc mô hình SAP2000.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Bảng đối chiếu SAP2000 ↔ SACS</div>
+<table>
+<tr><th>SAP2000</th><th>SACS</th></tr>
+<tr><td>Joint, Joint Restraints</td><td>JOINT (toạ độ, bậc tự do bị giữ)</td></tr>
+<tr><td>Frame object</td><td>MEMBER (nối hai JOINT, trỏ tới nhóm)</td></tr>
+<tr><td>Frame Section (ống)</td><td>GRUP (ống: $D$, $t$); tiết diện khác: SECT rồi GRUP</td></tr>
+<tr><td>Shell / Area</td><td>PLATE</td></tr>
+<tr><td>Load Pattern</td><td>LOADCN với các dòng LOAD, DEAD; tải môi trường do SEASTATE sinh</td></tr>
+<tr><td>Load Combination</td><td>LCOMB</td></tr>
+<tr><td>Modal case</td><td>DYNPAC</td></tr>
+<tr><td>Steel Frame Design, tỉ số D/C</td><td>POST, tỉ số sử dụng UC; nút ống: JOINT CAN</td></tr>
+</table>
+</div>
+<p>Hệ trục tổng thể của cả hai đều có $Z$ hướng lên; trong offshore gốc toạ độ thường đặt ở MSL (hoặc đáy biển), nên nút dưới nước có $z$ âm. Trục dọc của phần tử đi từ nút đầu sang nút cuối như SAP2000; quy ước hai trục còn lại và cách xoay tiết diện không tròn có khác, cần kiểm tra trong hướng dẫn SACS. Hệ đơn vị của tệp mô hình khai báo ở thẻ OPTIONS.</p>
+<div class="box dinh-ly">
+<div class="box-title">Đổi đơn vị và cộng tác dụng</div>
+<p>$$1\ \text{in} = 25{,}4\ \text{mm}, \quad 1\ \text{ft} = 0{,}3048\ \text{m}, \quad 1\ \text{kip} = 4{,}448\ \text{kN}, \quad 1\ \text{ksi} = 6{,}895\ \text{MPa}.$$ Thép API 2H Gr50: $50 \cdot 6{,}895 = 344{,}7 \approx 345$ MPa, chính là $F_y$ dùng trong sách.</p>
+<p>Phân tích tuyến tính nên một tổ hợp là tổng có hệ số của các trường hợp tải: $$S_{\text{LCOMB}} = \sum_k c_k\,S_{\text{LOADCN}\,k},$$ với $S$ là bất kỳ nội lực, chuyển vị, phản lực nào. SACS IV giải từng LOADCN, rồi cộng theo LCOMB, như SAP2000 làm với Load Combination.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Khi chuyển một mô hình đã quen từ SAP2000: khai báo các nhóm ống bằng GRUP (mỗi tiết diện một nhóm), dựng nút và phần tử trong PRECEDE, gán gối ở nút đáy, tạo LOADCN cho trọng lượng (DEAD) và cho tải đặt tay (LOAD), lập LCOMB, rồi chạy SACS IV và đọc UC trong POST. Tải sóng, dòng chảy, gió thì không đặt tay mà để SEASTATE sinh (Chương 3). Nếu được, giải cùng một khung đơn giản bằng cả hai phần mềm và so số: đó là cách nhanh nhất để kiểm tra mình hiểu đúng đơn vị và quy ước.</p>
+</div>
+<h2>3. Khám phá: cùng một mặt khung, hai cách gọi tên</h2>
+<div data-widget="ch01_sap_sacs" data-title="Mặt khung jacket: SAP2000 và SACS gọi tên thế nào" data-try="mặc định là mặt khung giằng X của Ví dụ 2–3 với tổ hợp LC1 + LC2. Chuyển &quot;Gọi tên theo&quot; sang SAP2000 để xem tên tương ứng. Xem riêng LC1 và LC2 rồi cộng lực dọc giằng bằng tay: có khớp tổ hợp? Chọn &lt;b&gt;Không giằng&lt;/b&gt;: chuyển vị và UC chân tăng bao nhiêu lần?"></div>
+<p>Mặt khung có đáy rộng 16 m, đỉnh 12 m, thanh ngang đỉnh ống 610 × 19. Hai thanh giằng X không nối nhau ở giữa. UC tính theo API RP 2A-WSD với $K = 1{,}0$ và chiều dài bằng chiều dài chân (giả thiết của ví dụ).</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đổi đơn vị trên bản vẽ</div>
+<p>Bản vẽ ghi: ống chân 48 in × 1,5 in, thép 50 ksi, tải đứng 1200 kips, chiều dài khoang 60 ft. Đổi sang đơn vị của sách và tính khối lượng 1 m ống.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$D = 48 \cdot 25{,}4 = 1219{,}2$ mm; $t = 1{,}5 \cdot 25{,}4 = 38{,}1$ mm. $F_y = 50 \cdot 6{,}895 = 344{,}7$ MPa.</p>
+<p>$1200 \cdot 4{,}448 = 5338$ kN; $60 \cdot 0{,}3048 = 18{,}29$ m.</p>
+<p>$A = \tfrac{\pi}{4}(1219{,}2^2 - 1143^2) = 141\,370$ mm²; khối lượng $0{,}14137 \cdot 7850 = 1110$ kg/m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. LCOMB là cộng tác dụng</div>
+<p>Mặt khung của widget (chân 1067 × 25, giằng 508 × 16, $h = 20$ m, chân ngàm). LOADCN 1: $P = 5000$ kN ở mỗi đỉnh chân cho lực dọc hai giằng cùng bằng $-873{,}6$ kN. LOADCN 2: $F = 1500$ kN ngang ở đỉnh trái cho $+1052{,}3$ kN (giằng từ chân trái lên phải) và $-1188{,}5$ kN (giằng còn lại). Tính lực dọc giằng trong LCOMB $= 1{,}0 \cdot$ LC1 $+ 1{,}0 \cdot$ LC2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giằng 1: $-873{,}6 + 1052{,}3 = +178{,}7$ kN (kéo nhẹ).</p>
+<p>Giằng 2: $-873{,}6 - 1188{,}5 = -2062{,}1$ kN (nén).</p>
+<p>Tải đứng trên chân nghiêng làm cả hai giằng chịu nén; tải ngang làm một giằng kéo, một giằng nén. Giằng 2 quyết định thiết kế: đó là lý do phải xét đủ các hướng sóng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. UC của chân trong tổ hợp bão</div>
+<p>Chân phải của Ví dụ 2 trong tổ hợp có $N = 5186$ kN (nén), $|M|_{\max} = 181$ kN·m, $L = 20{,}10$ m, $K = 1{,}0$, ống 1067 × 25, $F_y = 345$ MPa, tổ hợp bão (× 1,333). Tính UC theo API RP 2A-WSD.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = 81\,838$ mm², $r = 368{,}5$ mm, $S = 20{,}83 \cdot 10^6$ mm³, $D/t = 42{,}7 \le 60$ nên không giảm do mất ổn định cục bộ.</p>
+<p>$KL/r = 20\,100/368{,}5 = 54{,}5 < C_c = 107{,}0$: $F_a = 163{,}0$ MPa; × 1,333 $= 217{,}3$ MPa. $f_a = 5\,186\,400/81\,838 = 63{,}4$ MPa; $f_a/F_a = 0{,}292 > 0{,}15$.</p>
+<p>$D/t$ trong khoảng 30–60: $F_b = (0{,}84 - 1{,}74 \cdot 345 \cdot 1067/(200\,000 \cdot 25)) \cdot 345 = 245{,}6$ MPa; × 1,333 $= 327{,}4$. $f_b = 181 \cdot 10^6/20{,}83 \cdot 10^6 = 8{,}7$ MPa. $F'_e = 346{,}2 \cdot 1{,}333 = 461{,}5$ MPa.</p>
+<p>$\text{UC}_1 = 0{,}292 + \dfrac{0{,}85 \cdot 8{,}7}{(1 - 63{,}4/461{,}5) \cdot 327{,}4} = 0{,}318$; $\text{UC}_2 = 63{,}4/276{,}0 + 8{,}7/327{,}4 = 0{,}256$. UC $= 0{,}32$ ✓. Chương 4 trình bày đầy đủ các công thức này.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Tài liệu offshore trộn đơn vị Anh và SI. Ghi rõ đơn vị bên cạnh mọi số khi chuyển từ bản vẽ vào mô hình; lỗi phổ biến nhất là nhập inch vào trường mm hoặc kip vào trường kN.</li><li>Trong SAP2000, một frame section gán cho từng thanh; trong SACS, tiết diện thuộc về <b>nhóm</b>. Đổi GRUP là đổi mọi thanh của nhóm.</li><li>Hệ số tổ hợp trong LCOMB không thay cho hệ số tăng ứng suất cho phép; tăng 1/3 cho tổ hợp bão khai báo riêng (AMOD), như trong POST.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Load Pattern trong SAP2000 tương ứng với thẻ nào của SACS?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> GRUP</label>
+<label><input type="radio" name="q1" value="b"> LCOMB</label>
+<label><input type="radio" name="q1" value="c"> LOADCN</label>
+<label><input type="radio" name="q1" value="d"> JOINT</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi trường hợp tải mở bằng một thẻ LOADCN.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Load Combination trong SAP2000 tương ứng với</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> LCOMB</label>
+<label><input type="radio" name="q2" value="b"> LCSEL</label>
+<label><input type="radio" name="q2" value="c"> UCPART</label>
+<label><input type="radio" name="q2" value="d"> AMOD</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Load combination → LCOMB.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Phần tử tấm (shell, area) trong SAP2000 tương ứng với thẻ nào trong SACS?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> SECT</label>
+<label><input type="radio" name="q3" value="b"> PLATE</label>
+<label><input type="radio" name="q3" value="c"> MEMBER</label>
+<label><input type="radio" name="q3" value="d"> DEAD</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Plate = tấm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="248.2" data-tol="0.3">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Thép có giới hạn chảy 36 ksi. Đổi sang MPa?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$36 \cdot 6{,}895 = 248{,}2$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5338" data-tol="3">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Tải đứng 1200 kips bằng bao nhiêu kN?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1200 \cdot 4{,}448 = 5338$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-2062.1" data-tol="0.3">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Lực dọc một thanh giằng: LOADCN 1 cho $-873{,}6$ kN, LOADCN 2 cho $-1188{,}5$ kN. Lực trong LCOMB $= 1{,}0 \cdot$ LC1 $+ 1{,}0 \cdot$ LC2 (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$-873{,}6 - 1188{,}5 = -2062{,}1$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.389" data-tol="0.003">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Chân ống 1067 × 25 ($A = 81\,838$ mm²) chịu nén 5186 kN, $F_a = 163{,}0$ MPa (tổ hợp vận hành, không tăng 1/3). Tỉ số $f_a/F_a$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$f_a = 5\,186\,000/81\,838 = 63{,}4$ MPa; $63{,}4/163{,}0 = 0{,}389$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1110" data-tol="3">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ống 48 in × 1,5 in. Khối lượng 1 m (kg/m), $\rho = 7850$ kg/m³?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$D = 1219{,}2$ mm, $t = 38{,}1$ mm; $A = \tfrac{\pi}{4}(1219{,}2^2 - 1143^2) = 141\,370$ mm²; $0{,}14137 \cdot 7850 = 1110$ kg/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>SAP2000 ↔ SACS: Joint ↔ JOINT, Frame ↔ MEMBER, Frame Section ↔ GRUP/SECT, Shell ↔ PLATE, Load Pattern ↔ LOADCN, Combination ↔ LCOMB, Modal ↔ DYNPAC, Steel Design D/C ↔ POST UC.</li><li>Cả hai dùng trục $Z$ hướng lên; offshore thường lấy gốc ở MSL. Đổi đơn vị: 1 in = 25,4 mm, 1 kip = 4,448 kN, 1 ksi = 6,895 MPa (50 ksi ≈ 345 MPa).</li><li>Tổ hợp tuyến tính là cộng tác dụng các LOADCN; tăng 1/3 ứng suất cho phép cho tổ hợp bão là khai báo riêng, không phải hệ số tổ hợp.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

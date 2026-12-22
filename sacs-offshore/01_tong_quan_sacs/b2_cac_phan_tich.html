@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vòng đời thiết kế: in-place, pre-service, mỏi, động đất · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Vòng đời thiết kế: in-place, pre-service, mỏi, động đất · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch01__lib.js"></script>
+<script defer src="../assets/widgets/ch01_vong_doi.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch01_hanh_trinh_jacket.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Kết cấu offshore và phần mềm SACS · Bài 2</div>
+<h1>Bài 2. Vòng đời thiết kế: in-place, pre-service, mỏi, động đất <span class="en">(Design life cycle: in-place, pre-service, fatigue, seismic)</span></h1>
+<p class="lead">Một jacket không chỉ chịu sóng bão khi đã đứng ngoài biển. Trước đó nó bị kéo trượt lên sà lan, lắc trên biển, bị nâng hoặc hạ thủy, dựng đứng và đóng cọc. Mỗi giai đoạn có điều kiện biên và tải riêng, nên là một mô hình phân tích riêng trong SACS. Bài này lập "bản đồ" các phân tích đó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt các nhóm phân tích: in-place (vận hành, bão), pre-service (load-out, vận chuyển, nâng, hạ thủy), mỏi, động đất, va tàu, cường độ dư.</li><li>Nêu được điều kiện biên và tải chính của từng giai đoạn, chương trình SACS thường dùng.</li><li>Làm được các phép tính nhanh đặc trưng: tăng 1/3 ứng suất cho phép, lực kéo trượt, lực quán tính khi lắc, lực sling, số chu kỳ mỏi.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở cầu, bạn đã quen phân tích theo giai đoạn thi công: dầm đúc hẫng có sơ đồ khác hẳn cầu hoàn thiện, và nhiều thanh đạt nội lực lớn nhất khi đang thi công. Jacket cũng vậy, chỉ là các "giai đoạn" diễn ra ở bãi chế tạo, trên sà lan và ngoài biển. Có thanh giằng gần như không làm việc khi giàn đứng yên nhưng lại quyết định tiết diện khi jacket nằm ngang trên sà lan lắc 20°.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các nhóm phân tích trong vòng đời</div>
+<ul><li><b>In-place</b> <span class="en">(in-place analysis)</span>: kết cấu đã lắp đặt. Hai trạng thái chính: <b>vận hành</b> <span class="en">(operating)</span> với môi trường thường gặp (cỡ chu kỳ lặp 1 năm) và <b>bão cực hạn</b> <span class="en">(storm)</span> với môi trường hiếm (cỡ 100 năm), xét nhiều hướng. Theo API RP 2A-WSD, khi tổ hợp có tải môi trường cực hạn, ứng suất cho phép được tăng 1/3.</li><li><b>Pre-service</b> <span class="en">(pre-service analyses)</span>: <b>load-out</b> (đưa lên sà lan), <b>vận chuyển</b> <span class="en">(transportation)</span>, <b>nâng</b> <span class="en">(lifting)</span> hoặc <b>hạ thủy</b> <span class="en">(launch)</span>, dựng đứng <span class="en">(upending)</span>, ổn định trên đáy trước khi đóng cọc <span class="en">(on-bottom stability)</span>.</li><li><b>Mỏi</b> <span class="en">(fatigue)</span>: tích luỹ hư hại do hàng chục triệu con sóng nhỏ, tập trung ở nút ống.</li><li><b>Động đất</b> <span class="en">(seismic)</span>: hai mức, mức cường độ (kết cấu còn đàn hồi) và mức dẻo dai (cho phép chảy dẻo nhưng không sụp).</li><li><b>Sự cố</b>: va tàu <span class="en">(boat impact)</span>, vật rơi, nổ, cháy; và <b>cường độ dư</b> bằng phân tích đẩy dần <span class="en">(pushover)</span> khi đánh giá giàn cũ.</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Các phép tính nhanh đặc trưng</div>
+<ul><li>In-place: kéo cho phép $F_t = 0{,}6F_y$; bão cực hạn $F_t = 1{,}333 \cdot 0{,}6F_y$.</li><li>Load-out kéo trượt: $F_{\text{kéo}} = \mu W g$.</li><li>Vận chuyển, lắc ngang biên độ $\theta$, chu kỳ $T_r$, trọng tâm cao $h$ trên trục lắc: $F \approx Wg\sin\theta + W\theta\left(\dfrac{2\pi}{T_r}\right)^2 h$.</li><li>Nâng 4 sling đối xứng: $V = \dfrac{Wg\,\gamma_w\gamma_{cog}\,\text{DAF}\,\gamma_{skew}}{4}$, lực sling $S = V/\sin\alpha$.</li><li>Hạ thủy: lực xuôi dốc $Wg(\sin\beta - \mu\cos\beta)$, tự trượt khi $\tan\beta > \mu$.</li><li>Mỏi: số chu kỳ sóng $N = \text{tuổi thọ}/T_m$. Va tàu: $E = \tfrac12(1 + C_a)mv^2$.</li></ul>
+</div>
+<p>Các hệ số $\mu$, $T_r$, $h$, $\gamma_w = 1{,}05$, $\gamma_{cog} = 1{,}05$, DAF, $\gamma_{skew} = 1{,}25$, $C_a$ trong bài là <b>giá trị minh họa ở dạng thường gặp; khi thiết kế tra tiêu chuẩn và yêu cầu marine warranty của dự án</b> (DNV-ST-N001 cho công tác biển).</p>
+<table>
+<tr><th>Giai đoạn</th><th>Điều kiện biên</th><th>Tải chính</th></tr>
+<tr><td>In-place</td><td>cọc ngàm hoặc lò xo cọc – đất</td><td>trọng lượng, hoạt tải, sóng, gió, dòng chảy</td></tr>
+<tr><td>Load-out</td><td>gối trên dầm trượt, đổi theo từng bước</td><td>trọng lượng, lực kéo, chênh cao bãi – sà lan</td></tr>
+<tr><td>Vận chuyển</td><td>gối trên sà lan, sea-fastening</td><td>trọng lượng nghiêng, quán tính do lắc</td></tr>
+<tr><td>Nâng</td><td>treo vào móc qua sling chỉ chịu kéo</td><td>trọng lượng × hệ số nâng</td></tr>
+<tr><td>Hạ thủy</td><td>trượt trên rocker ở đuôi sà lan</td><td>phản lực tập trung tại rocker, lực nổi</td></tr>
+</table>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Mỗi giai đoạn là một mô hình (hoặc một bộ tải) riêng, dùng chung phần hình học của jacket. Hình học dựng trong PRECEDE; tải môi trường in-place tạo bằng SEASTATE; tải quán tính vận chuyển bằng TOW (hoặc lấy chuyển động sà lan từ MOSES); dao động riêng cho động đất, mỏi bằng DYNPAC; nội lực giải bằng SACS IV; tỉ số sử dụng đọc trong POST và JOINT CAN. Bài 3 trình bày luồng dữ liệu giữa các chương trình này.</p>
+</div>
+<h2>3. Khám phá: chọn giai đoạn, xem điều kiện biên và tải</h2>
+<div data-anim="ch01_hanh_trinh_jacket" data-title="Hành trình của jacket: mỗi chặng một bài toán"></div>
+<div data-widget="ch01_vong_doi" data-title="Vòng đời jacket: mỗi giai đoạn một bài toán" data-try="mặc định là bão cực hạn với $f_t = 230$ MPa (Ví dụ 1): chuyển sang &lt;b&gt;In-place: vận hành&lt;/b&gt;, cùng ứng suất có còn đạt? Ở &lt;b&gt;Vận chuyển&lt;/b&gt;, tăng $\theta$ từ 10° lên 25°: lực ngang tăng mấy lần? Ở &lt;b&gt;Hạ thủy&lt;/b&gt;, tìm góc $\beta$ nhỏ nhất để jacket tự trượt."></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cùng ứng suất, khác trạng thái</div>
+<p>Một ống giằng thép $F_y = 345$ MPa có ứng suất kéo tính được $f_t = 230$ MPa. Kiểm tra khi đây là tổ hợp vận hành và khi là tổ hợp bão cực hạn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Vận hành: $F_t = 0{,}6 \cdot 345 = 207$ MPa; $230/207 = 1{,}11 > 1$ ✗ không đạt.</p>
+<p>Bão cực hạn (tăng 1/3): $F_t = 1{,}333 \cdot 207 = 276$ MPa; $230/276 = 0{,}83$ ✓ đạt.</p>
+<p>Vì vậy mỗi tổ hợp phải được gắn đúng loại (vận hành hay cực hạn) khi khai báo kiểm tra trong SACS; gắn nhầm có thể làm kết quả lệch 33 %.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lực ngang khi vận chuyển</div>
+<p>Jacket $W = 1200$ t nằm trên sà lan, lắc ngang biên độ $\theta = 20°$, chu kỳ $T_r = 10$ s, trọng tâm cao $h = 20$ m trên trục lắc (giá trị minh họa). Ước lượng lực ngang tác dụng lên jacket theo phương mặt sàn sà lan.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$Wg = 1200 \cdot 9{,}81 = 11\,772$ kN. $\theta = 20° = 0{,}349$ rad.</p>
+<p>Thành phần trọng lực: $11\,772 \sin 20° = 4026$ kN.</p>
+<p>Gia tốc tiếp tuyến lớn nhất: $a = 0{,}349 \cdot (2\pi/10)^2 \cdot 20 = 0{,}349 \cdot 0{,}3948 \cdot 20 = 2{,}76$ m/s²; lực quán tính $1200 \cdot 2{,}76 = 3307$ kN.</p>
+<p>Tổng $\approx 7334$ kN $= 0{,}62\,Wg$. Sea-fastening và các thanh nối vào gối phải chịu lực này, lớn hơn nhiều so với tải ngang khi đứng ngoài biển tính trên mỗi tấn kết cấu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lực sling khi nâng</div>
+<p>Module $W = 1200$ t nâng bằng 4 sling đối xứng, góc sling $\alpha = 60°$ so với phương ngang, ngoài khơi. Dùng hệ số minh họa: dung sai trọng lượng 1,05, trọng tâm 1,05, DAF theo khối lượng, skew 1,25. Tính lực thiết kế một sling.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$W = 1200$ t nằm trong khoảng 1000–2500 t: DAF $= 1{,}15$.</p>
+<p>Hệ số tổng $1{,}05 \cdot 1{,}05 \cdot 1{,}15 \cdot 1{,}25 = 1{,}585$.</p>
+<p>$V = 11\,772 \cdot 1{,}585/4 = 4664$ kN; $S = 4664/\sin 60° = 5386$ kN.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Mỗi giai đoạn có <b>điều kiện biên riêng</b>; dùng mô hình in-place (ngàm ở đáy) để kiểm tra nâng là sai hoàn toàn, vì khi nâng không có gối nào ở đáy.</li><li>Mô hình chỉ có sling và móc là hệ treo, dễ bị trôi tự do theo phương ngang: cần thêm liên kết rất mềm để bài toán xác định mà không hút lực.</li><li>Nhiều thanh được quyết định bởi giai đoạn pre-service hoặc mỏi, không phải bão. Đừng chỉ chạy in-place rồi kết luận kết cấu đủ khả năng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phân tích nào thuộc nhóm pre-service?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mỏi do sóng</label>
+<label><input type="radio" name="q1" value="b"> Load-out và vận chuyển</label>
+<label><input type="radio" name="q1" value="c"> Động đất mức dẻo dai</label>
+<label><input type="radio" name="q1" value="d"> In-place bão cực hạn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Pre-service là các giai đoạn trước khi giàn vào vận hành.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Theo API RP 2A-WSD, khi tổ hợp có tải môi trường cực hạn thì</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> không cần kiểm tra mỏi</label>
+<label><input type="radio" name="q2" value="b"> ứng suất cho phép giảm 1/3</label>
+<label><input type="radio" name="q2" value="c"> bỏ qua trọng lượng bản thân</label>
+<label><input type="radio" name="q2" value="d"> ứng suất cho phép được tăng 1/3</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tải cực hạn hiếm gặp nên cho phép tăng 1/3.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Điều kiện biên đúng cho mô hình phân tích nâng là</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> treo vào móc qua các sling chỉ chịu kéo, thêm liên kết rất mềm chống trôi</label>
+<label><input type="radio" name="q3" value="b"> ngàm ở bốn chân đáy</label>
+<label><input type="radio" name="q3" value="c"> gối trên dầm trượt</label>
+<label><input type="radio" name="q3" value="d"> lò xo cọc – đất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khi nâng, kết cấu không chạm đất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1177" data-tol="2">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Kéo trượt jacket 1200 t trên dầm trượt với $\mu = 0{,}10$ (minh họa). Lực kéo cần có (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}10 \cdot 1200 \cdot 9{,}81 = 1177$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.86" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Hạ thủy với hệ số ma sát $\mu = 0{,}05$. Góc nghiêng $\beta$ nhỏ nhất (độ) để jacket tự trượt?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\tan\beta = 0{,}05 \Rightarrow \beta = 2{,}86°$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="437.5" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Tàu 2500 t va ngang với $v = 0{,}5$ m/s, $C_a = 0{,}4$ (minh họa). Năng lượng va (kJ)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$E = \tfrac12 \cdot 1{,}4 \cdot 2500 \cdot 0{,}25 = 437{,}5$ kJ (t·m²/s² = kJ).</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="78.9" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tuổi thọ thiết kế 20 năm (365,25 ngày/năm), chu kỳ sóng trung bình 8 s. Số chu kỳ sóng (triệu)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20 \cdot 365{,}25 \cdot 86\,400/8 = 78{,}9 \cdot 10^6$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2647" data-tol="3">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Module 500 t nâng ngoài khơi bằng 4 sling đối xứng, $\alpha = 50°$; hệ số 1,05 (trọng lượng), 1,05 (trọng tâm), DAF theo khối lượng, skew 1,25. Lực thiết kế một sling (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W \le 1000$ t: DAF $= 1{,}20$; $V = 4905 \cdot 1{,}05 \cdot 1{,}05 \cdot 1{,}20 \cdot 1{,}25/4 = 2028$ kN; $S = 2028/\sin 50° = 2647$ kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Vòng đời jacket gồm in-place (vận hành, bão), pre-service (load-out, vận chuyển, nâng hoặc hạ thủy, dựng đứng), mỏi, động đất, sự cố và cường độ dư.</li><li>Mỗi giai đoạn là một mô hình với điều kiện biên và tải riêng; tổ hợp có tải môi trường cực hạn được tăng 1/3 ứng suất cho phép.</li><li>Phép tính nhanh: $\mu Wg$ (load-out), $Wg\sin\theta + W\theta(2\pi/T)^2h$ (vận chuyển), $S = V/\sin\alpha$ (nâng), $\tan\beta > \mu$ (hạ thủy), $N = $ tuổi thọ$/T_m$ (mỏi).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

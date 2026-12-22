@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiết diện ống, nhóm phần tử và joint can · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Tiết diện ống, nhóm phần tử và joint can · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch02__lib.js"></script>
+<script defer src="../assets/widgets/ch02_tiet_dien.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Mô hình jacket và topside · Bài 2</div>
+<h1>Bài 2. Tiết diện ống, nhóm phần tử và joint can <span class="en">(Tubular sections, member groups and joint cans)</span></h1>
+<p class="lead">Gần như mọi phần tử của jacket là ống tròn. Bài này ôn nhanh đặc trưng tiết diện ống, ý nghĩa của tỉ số D/t, cách SACS gom phần tử thành nhóm (GRUP) để quản lý tiết diện, và vì sao chân jacket chỉ dày lên ở đoạn ngắn quanh nút (joint can).</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính diện tích, mômen quán tính, mômen kháng uốn, bán kính quán tính và khối lượng một mét ống từ $D$ và $t$.</li><li>Giải thích vai trò của $D/t$ và độ mảnh $L/r$ khi chọn ống cho chân và giằng.</li><li>Tổ chức phần tử theo nhóm, mô hình joint can và đánh giá khối lượng tiết kiệm được.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong SAP2000 bạn quen gán tiết diện cho từng thanh. Một jacket có vài trăm đến vài nghìn phần tử ống, phần lớn chỉ khác nhau ở hai con số $D$ và $t$. Nếu mỗi phần tử một tiết diện riêng, đổi một lần thiết kế là sửa hàng trăm dòng. SACS giải quyết bằng <b>nhóm phần tử</b>: đổi một dòng nhóm, mọi phần tử thuộc nhóm đổi theo. Còn joint can giải quyết bài toán ngược: chỉ một đoạn vài mét quanh nút cần dày, đừng bắt cả chân dài 20 m dày theo.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Đặc trưng tiết diện ống tròn</div>
+<p>Với đường kính ngoài $D$, chiều dày $t$, đường kính trong $d = D - 2t$: $$A = \frac{\pi}{4}(D^2 - d^2), \quad I = \frac{\pi}{64}(D^4 - d^4), \quad S = \frac{I}{D/2}, \quad r = \sqrt{I/A}, \quad m = 7850\,A \ \text{(kg/m, } A \text{ m}^2).$$ Ống mỏng: $r \approx 0{,}35D$. Ống có cùng $I$ theo mọi phương nên không có "trục yếu" như thép I. Mômen kháng xoắn $J = 2I$.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Hai tỉ số chi phối việc chọn ống</div>
+<ul><li><b>Tỉ số đường kính trên chiều dày</b> <span class="en">(diameter-to-thickness ratio)</span> $D/t$: thành ống càng mỏng càng dễ mất ổn định cục bộ (móp vỏ). Theo công thức API RP 2A-WSD dùng trong sách, khi $D/t \le 60$ không phải giảm giới hạn chảy vì mất ổn định cục bộ; $D/t$ lớn hơn thì dùng ứng suất tới hạn cục bộ nhỏ hơn (Chương 4). Ống jacket thường có $D/t$ khoảng 20–60.</li><li><b>Độ mảnh</b> <span class="en">(slenderness)</span> $KL/r$: quyết định khả năng chịu nén của giằng dài. Với cùng khối lượng, ống đường kính lớn và thành mỏng hơn có $r$ lớn hơn, nên giằng thường "to và mỏng", còn chân và đoạn can thì "dày".</li></ul>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Nhóm phần tử và joint can</div>
+<p><b>Nhóm phần tử</b> <span class="en">(member group)</span>: tập các phần tử dùng chung tiết diện, vật liệu và các tham số kiểm tra (giới hạn chảy, hệ số chiều dài tính toán…). Đặt tên nhóm theo vai trò, ví dụ chân tầng 1, giằng mặt hàng A, thanh ngang tầng −18. <b>Joint can</b>: đoạn ống chân (ống chính, <span class="en">chord</span>) được làm dày hơn tại nút, nơi ứng suất cục bộ do các ống nhánh truyền vào rất lớn. Tương tự, đầu ống nhánh có thể làm dày gọi là <b>stub</b>. Theo thực hành cấu tạo trong API RP 2A, can kéo dài quá mép ngoài của ống nhánh ít nhất $\max(D/4;\ 300\text{ mm})$ ($D$ là đường kính ống chính), stub dài ít nhất $\max(d;\ 600\text{ mm})$ tính từ mặt ống chính ($d$ là đường kính ống nhánh).</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Thẻ <b>SECT</b> định nghĩa tiết diện có tên (cần cho tiết diện không phải ống, như dầm I của topside); ống thường cho thẳng đường kính và chiều dày ngay trên thẻ <b>GRUP</b>, cùng vật liệu và tham số kiểm tra. Thẻ <b>MEMBER</b> chỉ ghi hai nút và tên nhóm. Một nhóm có thể gồm nhiều đoạn có chiều dày khác nhau dọc phần tử; đó là cách thường dùng để mô hình can ở hai đầu một đoạn chân. Chương trình JOINT CAN (bản Ultimate) kiểm tra nút ống theo tiêu chuẩn; kết quả của nó là cơ sở để chọn chiều dày và chiều dài can. Cách khai báo đoạn và các cột dữ liệu: xem hướng dẫn SACS của phiên bản đang dùng.</p>
+</div>
+<h2>3. Khám phá: ống, nhóm và can</h2>
+<div data-widget="ch02_tiet_dien" data-title="Tiết diện ống, nhóm phần tử và joint can" data-try="mặc định: nhóm 4 đoạn chân 1524×40 dài 20 m, can 60 mm dài 2,5 m ở mỗi đầu (Ví dụ 3). Kéo $L_c$ về 0 rồi tăng lên 4 m: khối lượng nhóm thay đổi tuyến tính. Bấm &lt;b&gt;Giằng 762×19&lt;/b&gt;, rồi giảm $D$ xuống 610 mm: độ mảnh tăng từ 84 lên bao nhiêu? Tăng $D$ tới 2000 mm mà giữ $t = 30$ mm: khi nào vượt $D/t = 60$?"></div>
+<p>Khối lượng "cả đoạn dày $t_c$" là phương án không dùng can (cả phần tử lấy theo chiều dày cần ở nút); "t + can" là phương án dùng can.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đặc trưng ống chân 1524×40</div>
+<p>Tính $A$, $I$, $S$, $r$, khối lượng 1 m và $D/t$ của ống $D = 1524$ mm, $t = 40$ mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$d = 1524 - 80 = 1444$ mm.</p>
+<p>$A = \dfrac{\pi}{4}(1524^2 - 1444^2) = \dfrac{\pi}{4}(1524 + 1444) \cdot 80 = 186\,485$ mm².</p>
+<p>$I = \dfrac{\pi}{64}(1524^4 - 1444^4) = 5{,}137 \cdot 10^{10}$ mm⁴; $S = I/762 = 6{,}742 \cdot 10^{7}$ mm³.</p>
+<p>$r = \sqrt{5{,}137 \cdot 10^{10}/186\,485} = 524{,}9$ mm $\approx 0{,}344D$.</p>
+<p>$m = 186\,485 \cdot 10^{-6} \cdot 7850 = 1463{,}9$ kg/m, tức $14{,}36$ kN/m. $D/t = 38{,}1 \le 60$: không giảm $F_y$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Chọn ống giằng theo độ mảnh</div>
+<p>Giằng chéo dài 22,1 m (khoang trên của jacket Bài 1). Muốn $L/r \le 90$ (chưa nhân $K$). So sánh ống 610×16 và 762×19; tính khối lượng nhóm 8 giằng như vậy với ống đạt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>610×16: $r = 210{,}1$ mm, $L/r = 22\,100/210{,}1 = 105{,}2 > 90$ ✗.</p>
+<p>762×19: $r = 262{,}8$ mm, $L/r = 22\,100/262{,}8 = 84{,}1 \le 90$ ✓; $D/t = 40{,}1$.</p>
+<p>Khối lượng: $A = 44\,350$ mm², $m = 348{,}1$ kg/m; nhóm 8 giằng: $348{,}1 \cdot 22{,}1 \cdot 8 = 61\,550$ kg $= 61{,}55$ t.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khối lượng tiết kiệm nhờ joint can</div>
+<p>Một nhóm gồm 4 đoạn chân (mỗi chân một đoạn) 1524 mm dài 20 m. Kiểm tra nút cho thấy cần $t = 60$ mm trong 2,5 m ở mỗi đầu đoạn; phần giữa chỉ cần 40 mm. So sánh khối lượng nhóm khi (a) cả đoạn dày 60 mm, (b) 40 mm và hai đoạn can 60 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$m_{40} = 1463{,}9$ kg/m (Ví dụ 1); $m_{60} = \dfrac{\pi}{4}(1524^2 - 1404^2) \cdot 10^{-6} \cdot 7850 = 2166{,}3$ kg/m.</p>
+<p>(a) $2166{,}3 \cdot 20 \cdot 4 = 173\,301$ kg $= 173{,}30$ t.</p>
+<p>(b) $(1463{,}9 \cdot 15 + 2166{,}3 \cdot 5) \cdot 4 = 131\,160$ kg $= 131{,}16$ t.</p>
+<p>Tiết kiệm $42{,}14$ t (24,3 %), trong khi diện tích chắn sóng không đổi vì $D$ giữ nguyên. Đây là lý do can là chi tiết chuẩn của jacket.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đơn vị: $D$, $t$ trong mm cho $A$ mm²; đổi $A$ sang m² trước khi nhân 7850 kg/m³.</li><li>Khối lượng mô hình chỉ gồm ống tính theo trục nút – nút; phần chồng lấn tại nút, mã gia cường, anode, ống phụ… phải cộng thêm bằng tải hoặc hệ số (Bài 5).</li><li>Đừng gộp vào một nhóm các phần tử có chiều dài hoặc hệ số chiều dài tính toán khác hẳn nhau chỉ vì cùng $D \times t$: tham số kiểm tra gắn với nhóm.</li><li>Can làm thay đổi độ cứng rất ít ($D$ giữ nguyên), nhưng tăng mạnh khả năng chịu tải của nút; nếu nút không đạt, thử tăng $t_c$ trước khi tăng cả chân.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Joint can là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> ống nhánh hàn vào chân jacket</label>
+<label><input type="radio" name="q1" value="b"> lớp sơn bảo vệ tại vùng sóng đánh</label>
+<label><input type="radio" name="q1" value="c"> đoạn ống chính được làm dày hơn tại nút để chịu ứng suất cục bộ</label>
+<label><input type="radio" name="q1" value="d"> nắp bịt đầu ống chân</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Can thuộc ống chính (chord); đầu ống nhánh dày lên gọi là stub.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lợi ích chính của nhóm phần tử (GRUP) trong SACS là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> tăng độ chính xác của phân tích</label>
+<label><input type="radio" name="q2" value="b"> nhiều phần tử dùng chung tiết diện và tham số kiểm tra, đổi một dòng nhóm là đổi tất cả</label>
+<label><input type="radio" name="q2" value="c"> tự động tính tải sóng</label>
+<label><input type="radio" name="q2" value="d"> tự động tạo nút</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>MEMBER chỉ tham chiếu tên nhóm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Khi tỉ số $D/t$ của ống tăng lên (thành ống mỏng đi) thì</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> nguy cơ mất ổn định cục bộ tăng</label>
+<label><input type="radio" name="q3" value="b"> bán kính quán tính giảm mạnh</label>
+<label><input type="radio" name="q3" value="c"> khối lượng mỗi mét tăng</label>
+<label><input type="radio" name="q3" value="d"> không ảnh hưởng gì</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thành mỏng dễ móp vỏ; giới hạn trong sách là $D/t \le 60$ để không giảm $F_y$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="29858" data-tol="30">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Diện tích tiết diện ống 610×16 (mm²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\dfrac{\pi}{4}(610^2 - 578^2) = \dfrac{\pi}{4}(1188)(32) = 29\,858$ mm².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="548.1" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng 1 m ống 914×25 (kg/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A = \dfrac{\pi}{4}(914^2 - 864^2) = 69\,822$ mm²; $m = 0{,}069822 \cdot 7850 = 548{,}1$ kg/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="175.2" data-tol="0.3">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Bán kính quán tính của ống 508×12,7 (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$I = 6{,}064 \cdot 10^8$ mm⁴, $A = 19\,762$ mm², $r = \sqrt{I/A} = 175{,}2$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="85.7" data-tol="0.2">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Giằng ngang dài 18 m dùng ống 610×16 ($r = 210{,}1$ mm). Độ mảnh $L/r$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$18\,000/210{,}1 = 85{,}7$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.51" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn chân 1219 mm dày 32 mm được thêm hai can dày 50 mm, mỗi can dài 1,5 m (chiều dài đoạn không đổi). Khối lượng tăng thêm (t)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$m_{50} = 1441{,}5$ kg/m, $m_{32} = 936{,}7$ kg/m; $\Delta m = (1441{,}5 - 936{,}7) \cdot 3 = 1514$ kg $= 1{,}51$ t.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ống: $A$, $I$, $S = I/(D/2)$, $r = \sqrt{I/A} \approx 0{,}35D$, $m = 7850A$; $D/t \le 60$ thì không giảm $F_y$ vì mất ổn định cục bộ.</li><li>Giằng dài chọn theo độ mảnh (ống to, thành mỏng); chân và nút chọn theo cường độ (thành dày).</li><li>GRUP gom phần tử cùng tiết diện và tham số; joint can làm dày cục bộ ống chính tại nút, dài quá mép ống nhánh ít nhất $\max(D/4;\ 300$ mm$)$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nút ống (tubular joint) và joint can · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Nút ống (tubular joint) và joint can · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch04__lib.js"></script>
+<script defer src="../assets/widgets/ch04_nut.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Kiểm tra cấu kiện ống theo API RP 2A · Bài 5</div>
+<h1>Bài 5. Nút ống (tubular joint) và joint can <span class="en">(Tubular joints and joint cans)</span></h1>
+<p class="lead">Nơi ống giằng hàn thẳng vào thành ống chân là chỗ yếu nhất của jacket: lực trong giằng phải truyền qua thành ống chân mỏng, dễ bị "đấm thủng" hoặc biến dạng ovan. Bài này giới thiệu các loại nút ống T, Y, K, X, các tham số hình học β, γ, τ, θ, khái niệm cắt thủng, và vì sao người ta làm joint can dày hơn ở nút. Mức trình bày là khái niệm; công thức khả năng chịu lực của nút tra theo tiêu chuẩn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nhận biết nút T, Y, K, X và hiểu rằng phân loại nút theo đường truyền lực, không chỉ theo hình dạng.</li><li>Tính các tham số $\beta = d/D$, $\gamma = D/(2T)$, $\tau = t/T$, góc $\theta$, khe hở $g$ và độ lệch tâm $e$ của nút K.</li><li>Giải thích ứng suất cắt thủng tác dụng $v_p = \tau f \sin\theta$, vai trò của joint can, chiều dài can và các quy tắc cấu tạo thường gặp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở chương Kết cấu thép bạn đã gặp nút dàn ống nhỏ. Trong jacket, nút lớn hơn nhiều: giằng 610 mm hàn vào chân 1524 mm, lực trong giằng hàng nghìn kN. Lực đó không có bản mã để đi qua; nó truyền thẳng qua đường hàn vào thành ống chân. Nếu thành ống chân mỏng, nút hỏng trước cả khi giằng đạt UC = 1. Vì vậy trong báo cáo SACS, bên cạnh bảng UC phần tử luôn có bảng UC nút, và nút thường quyết định chiều dày ống chân tại vị trí giằng.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Tham số hình học của nút ống</div>
+<p>Ống chính <span class="en">(chord)</span> đường kính $D$, chiều dày tại nút $T$; ống nhánh <span class="en">(brace)</span> đường kính $d$, chiều dày $t$, góc với ống chính $\theta$: $$\beta = \frac{d}{D}, \qquad \gamma = \frac{D}{2T}, \qquad \tau = \frac{t}{T}.$$ Với nút K: <b>khe hở</b> <span class="en">(gap)</span> $g$ là khoảng cách giữa hai mép ống nhánh đo trên mặt ống chính ($g < 0$ là nút chồng lấn, <span class="en">overlap</span>). Hai trục ống nhánh gặp nhau cách trục ống chính một <b>độ lệch tâm</b> $e$ (dương khi giao điểm nằm phía xa ống nhánh); với hai nhánh cùng $d$, cùng $\theta$: $$e = \frac{g\sin\theta + d}{2\cos\theta} - \frac{D}{2}.$$</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Cắt thủng và khả năng chịu lực của nút (khái niệm)</div>
+<p>Lực dọc trong ống nhánh $N = fA_b \approx f\,\pi d t$ ($A_b$ là diện tích ống nhánh). Thành phần vuông góc ống chính $N\sin\theta$ phải đi qua thành ống chính dày $T$ trên chu vi khoảng $\pi d$. Ứng suất cắt trung bình trong thành ống chính, gọi là <b>ứng suất cắt thủng</b> <span class="en">(punching shear)</span>: $$v_p \approx \frac{f\,\pi d t \sin\theta}{\pi d\,T} = \tau f \sin\theta .$$ Đây là cách nhìn cổ điển; các bản API RP 2A gần đây kiểm tra nút bằng tải danh nghĩa cho phép trên ống nhánh, với hệ số khả năng phụ thuộc $\beta$, $\gamma$, loại nút, và hệ số kể tới ứng suất sẵn có trong ống chính. Điểm cần nhớ: khả năng của nút tỉ lệ với $F_y T^2$. Tăng $T$ từ 25 lên 38 mm làm khả năng tăng khoảng $(38/25)^2 = 2{,}3$ lần. Sách không chép công thức khả năng; khi thiết kế dùng tiêu chuẩn bản hiện hành.</p>
+</div>
+<p><b>Phân loại theo đường truyền lực.</b> Cùng một hình dạng, nút có thể làm việc như K (lực nhánh này cân bằng bởi nhánh kia cùng phía), như X (lực đi xuyên qua ống chính sang nhánh phía đối diện) hay như T/Y (lực do ống chính chịu như dầm). Tiêu chuẩn phân loại theo tỉ lệ lực của từng tổ hợp tải, nên một nút có thể là K ở tổ hợp này và X ở tổ hợp khác.</p>
+<p><b>Joint can</b> là đoạn ống chính dày hơn đặt tại nút. Giá trị minh họa ở dạng quy tắc cấu tạo thường gặp: can kéo dài qua mép ngoài ống nhánh một đoạn không nhỏ hơn $\max(D/4;\ 300 \text{ mm})$ mỗi bên; khe hở nút K không nhỏ hơn khoảng 50 mm; ống nhánh cũng có thể có đoạn đầu dày hơn <span class="en">(brace stub)</span>.</p>
+<h2>3. Khám phá: vẽ nút và tính tham số</h2>
+<div data-widget="ch04_nut" data-title="Nút ống T, Y, K, X và joint can" data-try="mặc định là nút K của Ví dụ 2. Kéo $g$ từ 100 về 0 rồi sang âm: giao điểm trục (chấm tím) dịch lên, $e$ đổi dấu ra sao, và nút trở thành chồng lấn. Đặt $T = T_0 = 25$ mm (bỏ joint can): $\gamma$ tăng từ 14,0 lên 21,3. Đổi sang nút X và xem đường giao tuyến ở hai phía."></div>
+<p>Đường đỏ là giao tuyến hai mặt trụ (chính là đường hàn), vẽ chính xác theo hình chiếu đứng. Đoạn cam là joint can với chiều dài tối thiểu theo quy tắc trên.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Nút Y giằng vào chân</div>
+<p>Giằng 610×19 hàn vào chân 1524 với can $T = 50$ mm, $\theta = 45°$. Giằng chịu nén $N = 1800$ kN. Tính $\beta$, $\gamma$, $\tau$, $v_p$ và chiều dài can tối thiểu.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\beta = 610/1524 = 0{,}400$; $\gamma = 1524/(2 \cdot 50) = 15{,}2$; $\tau = 19/50 = 0{,}38$.</p>
+<p>$f = 1800 \cdot 10^3/35\,277 = 51{,}0$ MPa; $v_p = 0{,}38 \cdot 51{,}0 \cdot \sin 45° = 13{,}7$ MPa.</p>
+<p>Vết ống nhánh dọc ống chính: $d/\sin\theta = 610/0{,}7071 = 863$ mm. Mỗi bên thêm $\max(1524/4;\ 300) = 381$ mm. Can tối thiểu $863 + 2 \cdot 381 = 1625$ mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Nút K có khe hở</div>
+<p>Chân 1067, can $T = 38$ mm (ngoài nút $T_0 = 25$ mm); hai giằng 610×19, $\theta = 45°$, khe hở $g = 100$ mm. Tính tham số, $e$ và chiều dài can.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\beta = 610/1067 = 0{,}572$; $\gamma = 1067/76 = 14{,}0$ (không có can: $1067/50 = 21{,}3$); $\tau = 19/38 = 0{,}50$.</p>
+<p>$e = \dfrac{100 \cdot 0{,}7071 + 610}{2 \cdot 0{,}7071} - 533{,}5 = 481{,}3 - 533{,}5 = -52$ mm: giao điểm trục nằm lệch về phía ống nhánh 52 mm, nhỏ so với $D$ nên mômen phụ do lệch tâm nhỏ.</p>
+<p>Vết: $2 \cdot 610/0{,}7071 + 100 = 1825$ mm; can tối thiểu $1825 + 2 \cdot 300 = 2425$ mm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nút X</div>
+<p>Ống chính 914×25, hai ống nhánh 762×19 xuyên hai phía, $\theta = 60°$, lực trong nhánh 2500 kN ($A = 44\,350$ mm²). Tính tham số và $v_p$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\beta = 762/914 = 0{,}834$; $\gamma = 914/50 = 18{,}3$; $\tau = 19/25 = 0{,}76$.</p>
+<p>$f = 2500 \cdot 10^3/44\,350 = 56{,}4$ MPa; $v_p = 0{,}76 \cdot 56{,}4 \cdot \sin 60° = 37{,}1$ MPa.</p>
+<p>$\beta$ lớn và $\tau$ gần 1: nút X kiểu này thường cần can dày hơn để giảm cả $\gamma$ lẫn $\tau$.</p>
+</details>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<ul><li>Chương trình JOINT CAN (có trong bản Ultimate) đọc hình học và nội lực từ kết quả SACS IV, phân loại nút theo đường truyền lực cho từng tổ hợp, kiểm tra khả năng chịu lực nút theo tiêu chuẩn chọn và in tỉ số sử dụng của từng nút.</li><li>Joint can mô hình bằng một phần tử ngắn có chiều dày lớn hơn ở nút (đã nói ở Chương 2); kỹ sư tăng $T$ hoặc chiều dài can, chạy lại phân tích và JOINT CAN.</li><li>Tên tuỳ chọn và định dạng dữ liệu xem hướng dẫn SACS của phiên bản đang dùng.</li></ul>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$\gamma$ và $\tau$ dùng chiều dày tại nút ($T$ của can), không phải chiều dày ống chân ngoài nút.</li><li>Nút có $\beta$ gần 1 (giằng gần bằng chân) làm việc khác hẳn: thành ống chính bị ép mặt bên thay vì đấm thủng; đây cũng là vùng mà công thức có giới hạn áp dụng.</li><li>Khe hở quá nhỏ khó hàn; chồng lấn làm phức tạp chế tạo. Điều chỉnh $g$ bằng cách dời giao điểm trục (chấp nhận $e$ nhỏ) thường rẻ hơn.</li><li>Nút còn phải kiểm tra mỏi (fatigue) bằng hệ số tập trung ứng suất, ngoài phạm vi bài này.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tham số $\gamma$ của nút ống là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $d/D$</label>
+<label><input type="radio" name="q1" value="b"> $D/(2T)$</label>
+<label><input type="radio" name="q1" value="c"> $t/T$</label>
+<label><input type="radio" name="q1" value="d"> $g/D$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\gamma$ đo độ mảnh thành ống chính tại nút.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Nút được phân loại K, X hay Y/T theo</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> chỉ hình dạng hình học</label>
+<label><input type="radio" name="q2" value="b"> đường kính ống nhánh</label>
+<label><input type="radio" name="q2" value="c"> góc $\theta$</label>
+<label><input type="radio" name="q2" value="d"> cách lực trong các ống nhánh cân bằng với nhau (đường truyền lực)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cùng hình dạng có thể là K ở tổ hợp này, X ở tổ hợp khác.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Mục đích chính của joint can là</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> tăng chiều dày ống chính tại nút để tăng khả năng chịu lực nút</label>
+<label><input type="radio" name="q3" value="b"> giảm trọng lượng jacket</label>
+<label><input type="radio" name="q3" value="c"> tăng sức nổi</label>
+<label><input type="radio" name="q3" value="d"> giảm tải sóng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khả năng của nút tỉ lệ với $T^2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.834" data-tol="0.002">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Nút X: ống chính $D = 914$ mm, ống nhánh $d = 762$ mm. $\beta$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$762/914 = 0{,}834$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="13.71" data-tol="0.1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Nút Y: $\tau = 0{,}38$, ứng suất dọc trong nhánh $f = 51{,}0$ MPa, $\theta = 45°$. $v_p$ (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}38 \cdot 51{,}0 \cdot 0{,}7071 = 13{,}7$ MPa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.31" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Tăng chiều dày can từ 25 lên 38 mm, khả năng của nút (tỉ lệ $T^2$) tăng bao nhiêu lần?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$(38/25)^2 = 2{,}31$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-77" data-tol="1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Nút K: $D = 1067$ mm, hai nhánh $d = 610$ mm, $\theta = 45°$, khe hở $g = 50$ mm. Độ lệch tâm $e$ (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$e = (50 \cdot 0{,}7071 + 610)/(2 \cdot 0{,}7071) - 533{,}5 = 456{,}3 - 533{,}5 = -77$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1625" data-tol="3">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Nút Y: chân $D = 1524$ mm, giằng $d = 610$ mm, $\theta = 45°$. Chiều dài joint can tối thiểu (mm) theo quy tắc vết nhánh + $2\max(D/4;\ 300)$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$610/0{,}7071 = 863$ mm; $863 + 2 \cdot 381 = 1625$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tham số nút: $\beta = d/D$, $\gamma = D/(2T)$, $\tau = t/T$, $\theta$; nút K thêm $g$ và $e$. Phân loại K/X/Y theo đường truyền lực của từng tổ hợp.</li><li>Cắt thủng tác dụng $v_p = \tau f\sin\theta$; khả năng nút tỉ lệ $F_yT^2$ và phụ thuộc $\beta$, $\gamma$, loại nút, ứng suất trong ống chính (tra tiêu chuẩn).</li><li>Joint can dày hơn ở nút, kéo qua mép nhánh $\ge \max(D/4;\ 300)$ mm mỗi bên (minh họa); JOINT CAN của SACS kiểm tra nút theo kết quả SACS IV.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

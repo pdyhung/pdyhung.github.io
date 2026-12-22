@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương trình Morison: lực cản và lực quán tính · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Phương trình Morison: lực cản và lực quán tính · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch03__lib.js"></script>
+<script defer src="../assets/widgets/ch03_morison.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Tải trọng và tổ hợp · Bài 3</div>
+<h1>Bài 3. Phương trình Morison: lực cản và lực quán tính <span class="en">(Morison equation: drag and inertia forces)</span></h1>
+<p class="lead">Biết vận tốc và gia tốc hạt nước rồi, bài này chuyển chúng thành lực trên chân jacket bằng phương trình Morison: một thành phần cản tỉ lệ bình phương vận tốc, một thành phần quán tính tỉ lệ gia tốc, lệch pha nhau một phần tư chu kỳ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết và tính phương trình Morison cho một mét dài ống: lực cản $f_D$ và lực quán tính $f_M$.</li><li>Hiểu vì sao lực lớn nhất không bằng tổng hai giá trị lớn nhất, và tìm pha cho lực lớn nhất.</li><li>Chọn $C_d$, $C_m$ cho ống trơn và ống nhám; dùng số KC và tỉ số $F_M/F_D$ để biết thành phần nào chi phối.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đứng giữa dòng suối, bạn thấy nước đẩy chân mình ra phía sau: đó là lực cản. Giờ hãy đứng yên trong một bể nước rồi bị lắc qua lại thật nhanh: dù vận tốc nhỏ, bạn vẫn thấy nặng vì phải đẩy khối nước quanh chân tăng tốc: đó là lực quán tính. Sóng tác dụng lên chân jacket cả hai cách cùng lúc, nhưng không đúng lúc: vận tốc lớn nhất dưới đỉnh sóng, gia tốc lớn nhất một phần tư chu kỳ trước đó.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-ly">
+<div class="box-title">Phương trình Morison cho ống tròn mảnh</div>
+<p>Trên một mét dài ống đường kính $D$, vuông góc với dòng chảy có vận tốc $u$ và gia tốc $\dot u$: $$f = \underbrace{\tfrac12 \rho\, C_d\, D\, u|u|}_{f_D\ \text{(cản)}} + \underbrace{\rho\, C_m \frac{\pi D^2}{4}\, \dot u}_{f_M\ \text{(quán tính)}} \qquad [\text{kN/m}],$$ với $\rho = 1{,}025$ t/m³, $D$ m, $u$ m/s, $\dot u$ m/s². Viết $u|u|$ (không phải $u^2$) để lực cản đổi chiều theo vận tốc. Lực trên cả chân là tích phân $f$ dọc chiều dài phần ngập.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Hệ số cản, hệ số quán tính và số KC</div>
+<ul><li><b>Hệ số cản</b> <span class="en">(drag coefficient)</span> $C_d$ và <b>hệ số quán tính</b> <span class="en">(inertia coefficient)</span> $C_m = 1 + C_a$ ($C_a$: hệ số khối lượng nước kèm). Giá trị thường dùng trong thực hành theo API cho sóng bão: ống trơn $C_d = 0{,}65$, $C_m = 1{,}6$; ống nhám (có hà bám) $C_d = 1{,}05$, $C_m = 1{,}2$.</li><li><b>Số Keulegan–Carpenter</b> <span class="en">(KC number)</span> $KC = u_{\max}T/D$: so quãng đường nước đi trong nửa chu kỳ với đường kính. KC lớn (ống mảnh, sóng lớn) thì lực cản quan trọng; KC nhỏ (ống to như chân gravity, bình nổi) thì quán tính chi phối.</li><li>Morison áp dụng cho phần tử mảnh, $D/L$ nhỏ (khoảng dưới 0,2). Vật thể lớn hơn làm sóng nhiễu xạ, cần lý thuyết khác.</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Lệch pha và lực lớn nhất</div>
+<p>Với sóng Airy, $u \propto \cos\theta$, $\dot u \propto \sin\theta$. Tích phân trên chân cho $$F(\theta) = F_{D,\max}\cos\theta|\cos\theta| + F_{M,\max}\sin\theta .$$ Nếu $F_{M,\max} \ge 2F_{D,\max}$: lực lớn nhất bằng $F_{M,\max}$ tại $\theta = 90°$. Ngược lại: lớn nhất tại $\sin\theta = F_{M,\max}/(2F_{D,\max})$ và $$F_{\max} = F_{D,\max} + \frac{F_{M,\max}^2}{4F_{D,\max}} .$$ Với Airy và chân đứng: $F_{D,\max} = \tfrac12\rho C_d D \left(\tfrac{H}{2}\omega\right)^2 \dfrac{\sinh 2kd/(4k) + d/2}{\sinh^2 kd}$, $F_{M,\max} = \rho C_m \tfrac{\pi D^2}{4} \tfrac{H}{2}\omega^2 \dfrac{1}{k}$.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Hệ số $C_d$, $C_m$ khai báo trong phần dữ liệu SEASTATE (thẻ CDM), thường theo dải đường kính, cho ống sạch và ống có hà bám; cột và định dạng cụ thể xem hướng dẫn SACS của phiên bản đang dùng. Chương trình chia mỗi phần tử ngập thành các đoạn, tính động học tại từng điểm, lấy thành phần vận tốc vuông góc với trục phần tử, rồi áp lực Morison thành tải phân bố. Với phần tử xiên, chỉ thành phần vuông góc trục sinh lực; tay tính như bài này chỉ đúng cho chân đứng.</p>
+</div>
+<h2>3. Khám phá: lực trên một chân theo pha sóng</h2>
+<div data-widget="ch03_morison" data-title="Lực Morison trên một chân jacket đứng" data-try="mặc định là chân $D = 1{,}2$ m, ống trơn, sóng $H = 12$ m, $T = 12$ s, $d = 60$ m (Ví dụ 2). Kéo $D$ lên 2,0 m (Ví dụ 3): đỉnh tím dịch về 90°. Chọn &lt;b&gt;Nhám&lt;/b&gt;: thành phần nào tăng, thành phần nào giảm? Kéo $\theta$ tới 0° và 90° để đọc $F_D$, $F_M$ riêng."></div>
+<p>Đường tím luôn thấp hơn tổng hai đỉnh cam và xanh vì hai đỉnh không cùng lúc. Lực cản tỉ lệ $D$, lực quán tính tỉ lệ $D^2$: chân càng to thì quán tính càng chi phối.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lực trên một mét chân ở mặt nước</div>
+<p>Chân ống trơn $D = 1{,}2$ m, sóng của Bài 2 Ví dụ 3: ở mặt nước $u_{\max} = 3{,}327$ m/s, $\dot u_{\max} = 1{,}742$ m/s². Tính $f_{D,\max}$, $f_{M,\max}$ và số KC.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f_{D,\max} = 0{,}5 \cdot 1{,}025 \cdot 0{,}65 \cdot 1{,}2 \cdot 3{,}327^2 = 0{,}3998 \cdot 11{,}07 = 4{,}425$ kN/m.</p>
+<p>$f_{M,\max} = 1{,}025 \cdot 1{,}6 \cdot \tfrac{\pi \cdot 1{,}2^2}{4} \cdot 1{,}742 = 1{,}855 \cdot 1{,}742 = 3{,}231$ kN/m.</p>
+<p>$KC = 3{,}327 \cdot 12/1{,}2 = 33{,}3$: ống tương đối mảnh so với chuyển động nước, lực cản đáng kể.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lực tổng trên chân và pha của lực lớn nhất</div>
+<p>Cùng chân và sóng ($d = 60$ m, $k = 0{,}02960$ rad/m, $kd = 1{,}776$). Tính $F_{D,\max}$, $F_{M,\max}$ trên toàn chân từ đáy tới mực nước tĩnh, rồi $F_{\max}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\left(\tfrac{H}{2}\omega\right)^2 = 3{,}1416^2 = 9{,}870$; $\dfrac{\sinh 2kd/(4k) + d/2}{\sinh^2 kd} = \dfrac{147{,}15 + 30}{2{,}868^2} = 21{,}54$ m.</p>
+<p>$F_{D,\max} = 0{,}3998 \cdot 9{,}870 \cdot 21{,}54 = 84{,}98$ kN.</p>
+<p>$F_{M,\max} = 1{,}855 \cdot (6 \cdot 0{,}5236^2) \cdot \tfrac{1}{0{,}02960} = 1{,}855 \cdot 1{,}645 \cdot 33{,}79 = 103{,}09$ kN.</p>
+<p>$F_{M,\max} < 2F_{D,\max}$: $\sin\theta = 103{,}09/(2 \cdot 84{,}98) = 0{,}607 \Rightarrow \theta = 37{,}3°$;</p>
+<p>$F_{\max} = 84{,}98 + 103{,}09^2/(4 \cdot 84{,}98) = 84{,}98 + 31{,}26 = 116{,}24$ kN, bằng 62 % tổng hai đỉnh (188 kN). Widget cho cùng số và mômen quanh đáy lớn nhất khoảng 4510 kN·m.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chân to: quán tính chi phối</div>
+<p>Tăng đường kính chân lên $D = 2{,}0$ m (ống trơn, cùng sóng). Tính $F_{\max}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$F_D$ tỉ lệ $D$: $F_{D,\max} = 84{,}98 \cdot 2{,}0/1{,}2 = 141{,}63$ kN. $F_M$ tỉ lệ $D^2$: $F_{M,\max} = 103{,}09 \cdot (2{,}0/1{,}2)^2 = 286{,}36$ kN.</p>
+<p>$F_{M,\max} = 286{,}4 \ge 2 \cdot 141{,}6 = 283{,}3$: lực lớn nhất là $F_{M,\max} \approx 286{,}4$ kN tại $\theta = 90°$, khi mặt nước đi qua mực nước tĩnh chứ không phải dưới đỉnh sóng.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không cộng $F_{D,\max} + F_{M,\max}$: hai đỉnh lệch pha 90°, cộng thẳng sẽ quá an toàn hàng chục phần trăm.</li><li>Lực cản dùng $u|u|$: khi cộng thêm dòng chảy (Bài 4), phải cộng vận tốc trước rồi mới bình phương.</li><li>$C_d$, $C_m$ đi cùng lý thuyết sóng và hệ số động học dùng để tính $u$; khi đổi một thứ, xem lại các thứ còn lại theo tiêu chuẩn của dự án.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong phương trình Morison, lực cản trên một mét ống tỉ lệ với</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $u|u|$ và $D$</label>
+<label><input type="radio" name="q1" value="b"> $\dot u$ và $D^2$</label>
+<label><input type="radio" name="q1" value="c"> $u$ và $D^2$</label>
+<label><input type="radio" name="q1" value="d"> $\dot u$ và $D$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$f_D = \tfrac12\rho C_d D u|u|$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Giá trị $C_d$, $C_m$ thường dùng theo API cho ống trơn là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $C_d = 1{,}05$, $C_m = 1{,}2$</label>
+<label><input type="radio" name="q2" value="b"> $C_d = 1{,}2$, $C_m = 2{,}0$</label>
+<label><input type="radio" name="q2" value="c"> $C_d = 0{,}65$, $C_m = 1{,}6$</label>
+<label><input type="radio" name="q2" value="d"> $C_d = 0{,}5$, $C_m = 1{,}0$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ống nhám (hà bám) dùng $1{,}05$ và $1{,}2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Với sóng Airy, lực quán tính trên chân đứng lớn nhất khi</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> đỉnh sóng đi qua chân ($\theta = 0$)</label>
+<label><input type="radio" name="q3" value="b"> mặt nước đi qua mực nước tĩnh ($\theta = 90°$)</label>
+<label><input type="radio" name="q3" value="c"> bụng sóng đi qua chân</label>
+<label><input type="radio" name="q3" value="d"> luôn cùng lúc với lực cản</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gia tốc $\propto \sin\theta$, lệch một phần tư chu kỳ so với vận tốc.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.33" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ống trơn $D = 1{,}0$ m, $u = 2{,}0$ m/s, $C_d = 0{,}65$. Lực cản trên 1 m (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}5 \cdot 1{,}025 \cdot 0{,}65 \cdot 1{,}0 \cdot 2{,}0^2 = 1{,}33$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.93" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ống $D = 1{,}0$ m, $\dot u = 1{,}5$ m/s², $C_m = 1{,}6$. Lực quán tính trên 1 m (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}025 \cdot 1{,}6 \cdot 0{,}7854 \cdot 1{,}5 = 1{,}93$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Vận tốc lớn nhất 3,0 m/s, chu kỳ 10 s, đường kính ống 1,5 m. Số KC?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$KC = 3{,}0 \cdot 10/1{,}5 = 20$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="111.25" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Một chân có $F_{D,\max} = 80$ kN, $F_{M,\max} = 100$ kN (sóng Airy). Lực ngang lớn nhất (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$100 < 2 \cdot 80$: $F_{\max} = 80 + 100^2/(4 \cdot 80) = 111{,}25$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="412.4" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Chân của Ví dụ 2 ($F_{D,\max} = 84{,}98$ kN, $F_{M,\max} = 103{,}09$ kN với $D = 1{,}2$ m) được thay bằng $D = 2{,}4$ m, cùng hệ số và sóng. Lực ngang lớn nhất (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$F_D = 2 \cdot 84{,}98 = 169{,}96$; $F_M = 4 \cdot 103{,}09 = 412{,}36 \ge 2F_D$: $F_{\max} = 412{,}4$ kN tại 90°.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Morison: $f = \tfrac12\rho C_d D u|u| + \rho C_m \tfrac{\pi D^2}{4}\dot u$; ống trơn $0{,}65$ / $1{,}6$, ống nhám $1{,}05$ / $1{,}2$.</li><li>Hai thành phần lệch pha 90°: $F_{\max} = F_D + F_M^2/(4F_D)$ nếu $F_M < 2F_D$, ngược lại $F_{\max} = F_M$.</li><li>Lực cản tỉ lệ $D$, quán tính tỉ lệ $D^2$; KC lớn thì cản quan trọng. Trong SACS, $C_d$, $C_m$ khai báo ở thẻ CDM của SEASTATE.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đặc trưng tiết diện ống, kéo và cắt · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Đặc trưng tiết diện ống, kéo và cắt · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch04__lib.js"></script>
+<script defer src="../assets/widgets/ch04_tiet_dien.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Kiểm tra cấu kiện ống theo API RP 2A · Bài 1</div>
+<h1>Bài 1. Đặc trưng tiết diện ống, kéo và cắt <span class="en">(Tubular section properties, tension and shear)</span></h1>
+<p class="lead">Jacket gần như chỉ gồm ống tròn. Bài đầu chương ôn lại các đặc trưng tiết diện ống mà SACS tính từ hai số D và t, rồi đi qua hai kiểm tra đơn giản nhất của API RP 2A-WSD: kéo đúng tâm và cắt (do lực cắt và do xoắn).</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính diện tích, mômen quán tính, mômen kháng uốn, bán kính quán tính và khối lượng của ống tròn từ $D$ và $t$.</li><li>Kiểm tra ống chịu kéo với ứng suất cho phép $F_t = 0{,}6F_y$.</li><li>Kiểm tra ứng suất cắt lớn nhất do lực cắt $f_v = V/(0{,}5A)$ và do xoắn $f_{vt} = M_t (D/2)/I_p$ với $F_v = 0{,}4F_y$.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong SAP2000 bạn chọn tiết diện từ thư viện I, H, hộp. Trong một mô hình jacket, hầu như mọi phần tử là <b>ống tròn</b> <span class="en">(tubular member)</span>: chân jacket, giằng chéo, giằng ngang, cọc. Lý do: ống chịu lực như nhau theo mọi phương (sóng có thể tới từ bất kỳ hướng nào), có lực cản thủy động nhỏ nhất với cùng diện tích, và kín nước nên có thể tạo sức nổi khi hạ thủy.</p>
+<p>Cả chương này dựa trên một ý: chỉ cần hai số $D$ và $t$, ta biết hết đặc trưng tiết diện, và từ đó biết ứng suất cho phép theo API RP 2A-WSD. Thẻ GRUP trong tệp input SACS chủ yếu khai báo đúng hai số đó cùng vật liệu.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Đặc trưng tiết diện ống tròn</div>
+<p>Với đường kính ngoài $D$, chiều dày $t$, đường kính trong $d = D - 2t$: $$A = \frac{\pi}{4}(D^2 - d^2), \quad I = \frac{\pi}{64}(D^4 - d^4), \quad S = \frac{I}{D/2}, \quad r = \sqrt{\frac{I}{A}}, \quad I_p = 2I .$$ $S$ là <b>mômen kháng uốn đàn hồi</b> <span class="en">(elastic section modulus)</span>, $r$ là <b>bán kính quán tính</b> <span class="en">(radius of gyration)</span>, $I_p$ là mômen quán tính cực. Với ống thành mỏng, gần đúng $r \approx 0{,}35D$. Tỉ số $D/t$ là con số quan trọng nhất của ống: nó quyết định ứng suất uốn cho phép và mất ổn định cục bộ (Bài 2, 3).</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Kéo và cắt theo API RP 2A-WSD</div>
+<p>Ống chịu kéo dọc trục: $$f_t = \frac{N}{A} \le F_t = 0{,}6F_y .$$ Ứng suất tiếp lớn nhất do lực cắt $V$ (ở hai thành bên, nơi trục trung hoà cắt thành ống) gấp đôi ứng suất trung bình: $$f_v = \frac{V}{0{,}5A} \le F_v = 0{,}4F_y .$$ Ứng suất tiếp do xoắn $M_t$ ở mặt ngoài ống: $$f_{vt} = \frac{M_t\,(D/2)}{I_p} \le F_{vt} = 0{,}4F_y .$$ Với $F_y = 345$ MPa: $F_t = 207$ MPa, $F_v = 138$ MPa. Tỉ số $f/F$ gọi là <b>tỉ số sử dụng</b> <span class="en">(unity check, UC)</span>; đạt khi $UC \le 1$.</p>
+</div>
+<p>Hệ số 2 trong công thức cắt khác với tiết diện chữ nhật (1,5) và thép I (gần bằng lực cắt chia diện tích bản bụng). Lý do: ở ống thành mỏng, toàn bộ lực cắt do hai thành bên gánh, còn phần đỉnh và đáy ống gần như không chịu cắt.</p>
+<h2>3. Khám phá: một ống, ba kiểm tra</h2>
+<div data-widget="ch04_tiet_dien" data-title="Tiết diện ống, kéo, cắt và xoắn theo API RP 2A" data-try="mặc định là ống 610×19 của các ví dụ. Giữ $D = 610$ mm, giảm $t$ từ 19 xuống 12,7 mm: $A$ và $r$ giảm theo tỉ lệ nào? Tăng lực kéo tới khi thanh &quot;Kéo&quot; chạm vạch UC = 1: lực đó có khớp với $0{,}6F_y A$ (Ví dụ 2) không? Đổi sang thép S275 và xem $F_t$, $F_v$ thay đổi."></div>
+<p>Mũi tên tím vẽ chiều và độ lớn tương đối của ứng suất tiếp do lực cắt: gần như bằng không ở đỉnh, đáy ống và lớn nhất ở hai thành bên.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đặc trưng tiết diện ống 610×19</div>
+<p>Tính $A$, $I$, $S$, $r$ và khối lượng một mét dài của ống $D = 610$ mm, $t = 19$ mm (thép $7850$ kg/m³).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$d = 610 - 2 \cdot 19 = 572$ mm.</p>
+<p>$A = \dfrac{\pi}{4}(610^2 - 572^2) = \dfrac{\pi}{4}(372\,100 - 327\,184) = 35\,277$ mm².</p>
+<p>$I = \dfrac{\pi}{64}(610^4 - 572^4) = 1{,}542 \cdot 10^9$ mm⁴; $S = I/305 = 5{,}055 \cdot 10^6$ mm³.</p>
+<p>$r = \sqrt{1{,}542 \cdot 10^9 / 35\,277} = 209{,}1$ mm (so với $0{,}35D = 213{,}5$ mm: gần đúng tốt).</p>
+<p>$m = 35\,277 \cdot 10^{-6} \cdot 7850 = 276{,}9$ kg/m. $D/t = 32{,}1$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giằng chịu kéo</div>
+<p>Giằng 610×19, thép $F_y = 345$ MPa, chịu kéo $N = 2500$ kN. Kiểm tra và tìm lực kéo cho phép lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f_t = 2500 \cdot 10^3 / 35\,277 = 70{,}9$ MPa; $F_t = 0{,}6 \cdot 345 = 207$ MPa.</p>
+<p>$UC = 70{,}9/207 = 0{,}34$ ✓.</p>
+<p>Lực kéo cho phép: $N_{cp} = F_t A = 207 \cdot 35\,277 = 7{,}30 \cdot 10^6$ N $= 7302$ kN.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cắt và xoắn</div>
+<p>Cùng ống 610×19 chịu lực cắt $V = 600$ kN và mômen xoắn $M_t = 150$ kN·m. Kiểm tra từng ứng suất tiếp.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$f_v = \dfrac{600 \cdot 10^3}{0{,}5 \cdot 35\,277} = 34{,}0$ MPa; $UC = 34{,}0/138 = 0{,}25$ ✓.</p>
+<p>$I_p = 2I = 3{,}084 \cdot 10^9$ mm⁴. $f_{vt} = \dfrac{150 \cdot 10^6 \cdot 305}{3{,}084 \cdot 10^9} = 14{,}8$ MPa; $UC = 14{,}8/138 = 0{,}11$ ✓.</p>
+<p>Cả hai cùng lớn nhất ở thành bên; cộng thận trọng $34{,}0 + 14{,}8 = 48{,}8$ MPa vẫn nhỏ hơn 138 MPa.</p>
+</details>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<ul><li>Tiết diện ống khai báo bằng $D$ và $t$ ở thẻ GRUP (hoặc SECT rồi GRUP tham chiếu); vật liệu ($E$, $F_y$) đi cùng nhóm. Chương trình tự tính $A$, $I$, $S$, $r$ như công thức trên.</li><li>Ở bước kiểm tra (chương trình POST đọc kết quả SACS IV), lực dọc, lực cắt, mômen xoắn và mômen uốn tại các điểm dọc phần tử được đổi thành ứng suất rồi so với ứng suất cho phép theo tiêu chuẩn chọn trong OPTIONS.</li><li>Minh họa cấu trúc, cột và định dạng chính xác xem hướng dẫn SACS của phiên bản đang dùng.</li></ul>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đơn vị: $D$, $t$ mm; $N$ kN × 10³ → N; $M_t$ kN·m × 10⁶ → N·mm; ứng suất ra MPa.</li><li>Kéo thường không quyết định ở ống jacket; nén, uốn và nút ống mới quyết định. Nhưng nhớ: dưới nước, ống còn chịu áp lực thủy tĩnh (Bài 4).</li><li>Ống có hà bám vẫn tính $A$, $I$ theo thép; hà bám chỉ làm tăng đường kính thủy động và khối lượng (Chương 3).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ứng suất kéo cho phép của ống theo API RP 2A-WSD là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $0{,}4F_y$</label>
+<label><input type="radio" name="q1" value="b"> $0{,}6F_y$</label>
+<label><input type="radio" name="q1" value="c"> $0{,}75F_y$</label>
+<label><input type="radio" name="q1" value="d"> $F_y$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cùng mức với AISC-ASD cho kéo trên tiết diện nguyên.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Ứng suất tiếp lớn nhất do lực cắt $V$ trong ống tròn thành mỏng bằng</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $V/A$</label>
+<label><input type="radio" name="q2" value="b"> $1{,}5V/A$</label>
+<label><input type="radio" name="q2" value="c"> $2V/A$</label>
+<label><input type="radio" name="q2" value="d"> $V/(\pi D t)$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai thành bên gánh gần như toàn bộ lực cắt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Hai số nào đủ để xác định mọi đặc trưng tiết diện của một ống tròn?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Đường kính ngoài $D$ và chiều dày $t$</label>
+<label><input type="radio" name="q3" value="b"> Diện tích $A$ và chiều dài $L$</label>
+<label><input type="radio" name="q3" value="c"> Mômen quán tính $I$ và $F_y$</label>
+<label><input type="radio" name="q3" value="d"> Chiều dày $t$ và khối lượng riêng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mọi công thức $A$, $I$, $S$, $r$ chỉ cần $D$ và $d = D - 2t$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="19762" data-tol="10">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ống $D = 508$ mm, $t = 12{,}7$ mm. Diện tích tiết diện (mm²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$d = 482{,}6$ mm; $A = \pi/4\,(508^2 - 482{,}6^2) = 19\,762$ mm².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="155.1" data-tol="0.3">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Khối lượng một mét dài của ống 508×12,7 (kg/m), thép 7850 kg/m³?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$19\,762 \cdot 10^{-6} \cdot 7850 = 155{,}1$ kg/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4091" data-tol="5">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Lực kéo cho phép lớn nhất (kN) của ống 508×12,7, $F_y = 345$ MPa?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}6 \cdot 345 \cdot 19\,762 = 4{,}091 \cdot 10^6$ N $= 4091$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.33" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ống 508×12,7 ($F_y = 345$ MPa) chịu lực cắt $V = 450$ kN. Tỉ số sử dụng về cắt?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$f_v = 450 \cdot 10^3/(0{,}5 \cdot 19\,762) = 45{,}5$ MPa; $45{,}5/138 = 0{,}33$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.09" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ống 508×12,7 ($I = 6{,}064 \cdot 10^8$ mm⁴, $F_y = 345$ MPa) chịu xoắn $M_t = 60$ kN·m. Tỉ số sử dụng về xoắn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$I_p = 1{,}213 \cdot 10^9$ mm⁴; $f_{vt} = 60 \cdot 10^6 \cdot 254/1{,}213 \cdot 10^9 = 12{,}6$ MPa; $12{,}6/138 = 0{,}09$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ống tròn: $A = \frac{\pi}{4}(D^2 - d^2)$, $I = \frac{\pi}{64}(D^4 - d^4)$, $S = 2I/D$, $r = \sqrt{I/A} \approx 0{,}35D$, $I_p = 2I$; $D/t$ là tham số then chốt.</li><li>Kéo: $N/A \le 0{,}6F_y$ (207 MPa với $F_y = 345$).</li><li>Cắt: $V/(0{,}5A) \le 0{,}4F_y$; xoắn: $M_t(D/2)/I_p \le 0{,}4F_y$ (138 MPa với $F_y = 345$).</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

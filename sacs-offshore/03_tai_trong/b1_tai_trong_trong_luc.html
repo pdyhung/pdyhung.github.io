@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải trọng bản thân, thiết bị và hoạt tải · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Tải trọng bản thân, thiết bị và hoạt tải · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch03__lib.js"></script>
+<script defer src="../assets/widgets/ch03_trong_luong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Tải trọng và tổ hợp · Bài 1</div>
+<h1>Bài 1. Tải trọng bản thân, thiết bị và hoạt tải <span class="en">(Self-weight, equipment and live loads)</span></h1>
+<p class="lead">Chương 3 mở đầu bằng nhóm tải quen thuộc nhất: trọng lượng. Điểm mới so với kết cấu trên bờ là phần lớn jacket nằm trong nước, nên trọng lượng luôn đi cùng lực đẩy nổi, và cách phần tử ngập hay kín nước làm đổi hẳn kết quả.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt các nhóm tải trọng lực: bản thân kết cấu, thiết bị, chất lỏng vận hành, hoạt tải sàn và tải khu vực.</li><li>Tính trọng lượng trong nước của phần tử ống ngập nước và kín nước bằng nguyên lý Archimedes.</li><li>Biết cách các tải này được đưa vào mô hình SACS ở mức khái niệm (thẻ DEAD, LOADCN, LOAD).</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một thanh giằng ống $610 \times 19$ mm dài 12 m nặng 3,3 t. Thả xuống biển: nếu hai đầu bịt kín, nó <b>nổi</b>; nếu cho nước tràn vào, nó chìm và chỉ nhẹ đi khoảng 13 %. Cùng một ống, hai kết luận trái ngược. Với cầu trên bờ bạn chưa bao giờ phải hỏi "phần tử này ngập hay kín?", nhưng với jacket đó là câu hỏi đầu tiên khi lập tải trọng lực.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các nhóm tải trọng lực trên công trình offshore</div>
+<ul><li><b>Tải bản thân kết cấu</b> <span class="en">(structural dead load)</span>: trọng lượng các phần tử có trong mô hình, chương trình tự tính từ tiết diện và khối lượng riêng thép $\rho_s = 7{,}85$ t/m³; cộng phần không mô hình (anode, tấm gia cường, sàn thao tác, lan can) theo báo cáo trọng lượng của dự án.</li><li><b>Thiết bị</b> <span class="en">(equipment, dry weight)</span>: bình, bơm, máy nén, đặt tại vị trí chân đế (skid) của chúng.</li><li><b>Chất lỏng vận hành</b> <span class="en">(operating contents)</span>: dầu, nước trong bình và đường ống khi vận hành; khác nhau giữa điều kiện vận hành và điều kiện chạy thử.</li><li><b>Hoạt tải sàn</b> <span class="en">(live load)</span> và <b>tải khu vực</b> <span class="en">(area load, laydown)</span>: người, vật tư, khu đặt hàng; giá trị minh họa ở dạng thường gặp là 5 kPa cho lối đi và 10 kPa cho khu đặt hàng, khi thiết kế lấy theo yêu cầu của dự án.</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Lực đẩy nổi lên phần tử ống dưới nước</div>
+<p>Ống đường kính ngoài $D$, diện tích thép $A$, dài $L$, nằm hoàn toàn dưới mặt nước. Trọng lượng khô $W_s = \rho_s g A L$, thể tích ngoài $V_o = \tfrac{\pi D^2}{4}L$, lực đẩy nổi $B = \rho_w g V_o$ với $\rho_w = 1{,}025$ t/m³.</p>
+<ul><li><b>Ngập nước</b> <span class="en">(flooded)</span>: nước trong lòng ống nặng $W_w = \rho_w g (V_o - AL)$, nên</li></ul>
+<p>$$W_{sub} = W_s + W_w - B = (\rho_s - \rho_w) g A L = W_s\left(1 - \frac{\rho_w}{\rho_s}\right) = 0{,}869\, W_s .$$</p>
+<ul><li><b>Kín nước</b> <span class="en">(sealed, non-flooded)</span>: lòng ống rỗng, $W_{sub} = W_s - B$, có thể âm (ống nổi) khi $D/t$ lớn hơn khoảng 30.</li></ul>
+</div>
+<p>Lực đẩy nổi chỉ tác dụng lên phần nằm dưới mặt nước. Phần tử cắt qua mặt nước được chia tại cao độ mặt nước: phía trên chỉ có trọng lượng khô. Trong phân tích có sóng, mực nước thay đổi theo pha, nhưng trong bài này ta dùng mực nước tĩnh.</p>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<ul><li>Tải bản thân: thẻ DEAD đặt trong một trường hợp tải (LOADCN) yêu cầu tạo trọng lượng bản thân từ tiết diện (SECT, GRUP) và khối lượng riêng; phần không mô hình thường thêm bằng tải phân bố hoặc tăng khối lượng riêng tính toán của nhóm phần tử (cách làm thường gặp).</li><li>Lực đẩy nổi: tính kèm theo mực nước và việc phần tử được khai báo ngập hay kín. Bước tạo tải này thường do SEASTATE đảm nhận cùng tải sóng, dòng chảy, rồi SACS IV giải. Cách khai báo cụ thể xem hướng dẫn SACS của phiên bản đang dùng.</li><li>Thiết bị, chất lỏng, hoạt tải: mỗi nhóm một trường hợp tải (thẻ LOADCN), các lực đặt bằng thẻ LOAD lên nút hoặc phần tử; tải khu vực trên sàn được chia về các dầm đỡ. Sau đó kiểm tra tổng trọng lượng và trọng tâm (Bài 2.5) trước khi tổ hợp.</li></ul>
+</div>
+<h2>3. Khám phá: ống ngập, ống kín</h2>
+<div data-widget="ch03_trong_luong" data-title="Trọng lượng khô và trọng lượng trong nước của đoạn ống" data-try="mặc định là thanh giằng $610 \times 19$ dài 12 m ngập nước (Ví dụ 1). Đổi sang &lt;b&gt;Kín nước&lt;/b&gt;: tổng lực đổi chiều. Giữ kín nước, kéo $t$ từ 19 lên 25 mm: ống còn nổi không? Thử ống chân $1219 \times 25$ (Ví dụ 3) và tìm chiều dày tối thiểu để ống kín không nổi."></div>
+<p>Với ống ngập, tỉ số $W_{sub}/W_s$ không đổi bằng 0,869 dù $D$, $t$ thay đổi. Với ống kín, tỉ số phụ thuộc mạnh vào $D/t$: ống thành mỏng, đường kính lớn như chân jacket, bình nổi, dễ có lực nổi ròng lớn.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thanh giằng ngập nước và kín nước</div>
+<p>Thanh giằng ống $610 \times 19$ mm dài 12 m nằm hoàn toàn dưới nước. Tính trọng lượng khô và trọng lượng trong nước khi ống ngập nước và khi ống kín nước.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = \tfrac{\pi}{4}(610^2 - 572^2) = 35\,277$ mm². $V_s = 35\,277 \cdot 10^{-6} \cdot 12 = 0{,}4233$ m³.</p>
+<p>Khối lượng $m = 7{,}85 \cdot 0{,}4233 = 3{,}323$ t, $W_s = 3{,}323 \cdot 9{,}81 = 32{,}60$ kN.</p>
+<p>Ngập nước: $W_{sub} = 32{,}60 \cdot (1 - 1{,}025/7{,}85) = 32{,}60 \cdot 0{,}869 = 28{,}34$ kN, hướng xuống.</p>
+<p>Kín nước: $V_o = \tfrac{\pi}{4} 0{,}61^2 \cdot 12 = 3{,}507$ m³, $B = 1{,}025 \cdot 9{,}81 \cdot 3{,}507 = 35{,}26$ kN. $W_{sub} = 32{,}60 - 35{,}26 = -2{,}66$ kN: lực nổi ròng 2,66 kN hướng lên.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tổng tải đứng của một topside</div>
+<p>Sàn topside $24 \times 30$ m đặt trên 4 chân. Kết cấu thép 650 t, thiết bị khô 420 t, chất lỏng vận hành 180 t, hoạt tải minh họa 5 kPa trên phần sàn trống (trừ 200 m² diện tích thiết bị chiếm chỗ). Tính tổng tải đứng và tải trung bình mỗi chân nếu trọng tâm ở giữa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khối lượng: $650 + 420 + 180 = 1250$ t $\to 1250 \cdot 9{,}81 = 12\,262{,}5$ kN.</p>
+<p>Hoạt tải: diện tích $24 \cdot 30 - 200 = 520$ m², $520 \cdot 5 = 2600$ kN (1 kPa = 1 kN/m²).</p>
+<p>Tổng: $12\,262{,}5 + 2600 = 14\,862{,}5$ kN; mỗi chân $14\,862{,}5/4 = 3715{,}6$ kN.</p>
+<p>Trong mô hình, mỗi nhóm là một trường hợp tải riêng để tổ hợp với hệ số khác nhau ở Bài 5.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chân jacket ngập hay kín</div>
+<p>Chân jacket ống $1219 \times 25$ mm, đoạn dưới nước dài 60 m. So sánh trọng lượng trong nước của đoạn này khi ngập nước và khi kín nước.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = 93\,777$ mm², $W_s = 7{,}85 \cdot 0{,}093777 \cdot 60 \cdot 9{,}81 = 433{,}3$ kN.</p>
+<p>Ngập: $W_{sub} = 0{,}869 \cdot 433{,}3 = 376{,}7$ kN (xuống).</p>
+<p>Kín: $B = 1{,}025 \cdot 9{,}81 \cdot \tfrac{\pi}{4}1{,}219^2 \cdot 60 = 704{,}1$ kN, $W_{sub} = 433{,}3 - 704{,}1 = -270{,}8$ kN (nổi).</p>
+<p>Chênh lệch $376{,}7 - (-270{,}8) = 647{,}5$ kN đúng bằng trọng lượng nước trong lòng ống. $D/t = 48{,}8 > 30$ nên ống kín nổi. Khai báo sai trạng thái ngập của chân làm sai phản lực cọc vài trăm kN.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kiểm tra trạng thái ngập hay kín của từng nhóm phần tử dưới nước; chân jacket, ống chống va, bình nổi thường khác giằng ngang.</li><li>Lực đẩy nổi là tải tác dụng thật lên kết cấu và cọc: đừng bỏ qua khi tính phản lực đáy, nhất là trong phân tích trước khi đóng cọc (on-bottom stability).</li><li>Đổi đơn vị: kPa nhân m² ra kN; tấn nhân 9,81 ra kN. Hoạt tải dùng cho thiết kế cục bộ sàn thường lớn hơn hoạt tải đưa vào phân tích tổng thể jacket; lấy theo yêu cầu dự án.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lực đẩy nổi lên một ống kín nước nằm hoàn toàn dưới nước bằng</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> trọng lượng nước có thể tích bằng thể tích thép</label>
+<label><input type="radio" name="q1" value="b"> trọng lượng nước có thể tích bằng thể tích ngoài của ống</label>
+<label><input type="radio" name="q1" value="c"> trọng lượng thép của ống</label>
+<label><input type="radio" name="q1" value="d"> không, vì ống kín</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Archimedes: thể tích chiếm chỗ là toàn bộ thể tích giới hạn bởi mặt ngoài.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trọng lượng trong nước của ống ngập nước bằng bao nhiêu lần trọng lượng khô?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $\rho_w/\rho_s$</label>
+<label><input type="radio" name="q2" value="b"> 1</label>
+<label><input type="radio" name="q2" value="c"> $1 - \rho_w/\rho_s \approx 0{,}87$</label>
+<label><input type="radio" name="q2" value="d"> phụ thuộc $D/t$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nước trong lòng ống và lực đẩy nổi trên phần lòng ống triệt tiêu nhau; chỉ còn lực đẩy trên thể tích thép.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Tải nào sau đây là hoạt tải (live load)?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Vật tư đặt tạm trên khu đặt hàng (laydown)</label>
+<label><input type="radio" name="q3" value="b"> Trọng lượng khô của bình tách</label>
+<label><input type="radio" name="q3" value="c"> Trọng lượng dầm sàn có trong mô hình</label>
+<label><input type="radio" name="q3" value="d"> Lực đẩy nổi lên chân jacket</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hoạt tải là tải thay đổi do sử dụng: người, vật tư.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.52" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ống $508 \times 12{,}7$ mm. Trọng lượng khô của 1 m ống (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A = 19\,762$ mm²; $7{,}85 \cdot 0{,}019762 \cdot 9{,}81 = 1{,}52$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4.59" data-tol="0.02">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ống kín $762 \times 12$ mm dưới nước. Lực đẩy nổi trên 1 m ống (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}025 \cdot 9{,}81 \cdot \tfrac{\pi}{4}0{,}762^2 = 4{,}59$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="28.3" data-tol="0.1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Một đoạn ống ngập nước có trọng lượng khô 32,6 kN. Trọng lượng trong nước (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$32{,}6 \cdot (1 - 1{,}025/7{,}85) = 28{,}3$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.41" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ống kín $762 \times 12$ mm nằm dưới nước. Lực nổi ròng hướng lên trên 1 m ống (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$W_s = 7{,}85 \cdot 0{,}028274 \cdot 9{,}81 = 2{,}18$ kN/m; $B = 4{,}59$; lực nổi ròng $4{,}59 - 2{,}18 = 2{,}41$ kN/m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4943" data-tol="3">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Sàn $20 \times 25$ m có thiết bị 300 t chiếm 100 m² diện tích; hoạt tải minh họa 5 kPa trên phần sàn còn lại. Tổng tải đứng của thiết bị và hoạt tải (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$300 \cdot 9{,}81 = 2943$ kN; $(500 - 100) \cdot 5 = 2000$ kN; tổng 4943 kN.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tải trọng lực gồm bản thân kết cấu, thiết bị, chất lỏng vận hành, hoạt tải và tải khu vực; mỗi nhóm là một trường hợp tải riêng.</li><li>Ống ngập nước: $W_{sub} = 0{,}869\,W_s$. Ống kín nước: $W_{sub} = W_s - \rho_w g \tfrac{\pi D^2}{4} L$, nổi khi $D/t$ lớn hơn khoảng 30.</li><li>Trong SACS: DEAD cho trọng lượng bản thân, LOADCN và LOAD cho thiết bị, hoạt tải; lực đẩy nổi phụ thuộc mực nước và khai báo ngập hay kín.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

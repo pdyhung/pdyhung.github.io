@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình phân tích nâng trong SACS · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Mô hình phân tích nâng trong SACS · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch05__lib.js"></script>
+<script defer src="../assets/widgets/ch05_mo_hinh_nang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Phân tích nâng (lifting) · Bài 4</div>
+<h1>Bài 4. Mô hình phân tích nâng trong SACS <span class="en">(Modelling a lift analysis in SACS)</span></h1>
+<p class="lead">Tính tay ở Bài 2 và 3 cho lực sling; còn nội lực trong từng dầm, giằng của module khi treo thì cần mô hình. Bài này trình bày cách kỹ sư dựng mô hình phân tích nâng trong SACS ở mức khái niệm: sling, nút móc, lò xo mềm, tải nhân hệ số, trường hợp lệch tải và kiểm tra với hệ số hậu quả.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Mô tả các thành phần của một mô hình nâng: nút padeye, nút móc, phần tử sling có độ cứng $EA$ tương đương, gối ở móc và lò xo mềm.</li><li>Giải thích vì sao cần lò xo mềm và cách đọc phản lực lò xo để kiểm tra móc đã nằm trên trọng tâm.</li><li>Lập các tổ hợp tải nâng (hệ số trọng lượng, DAF, trọng tâm, skew) và kiểm tra UC phần tử với hệ số hậu quả.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong SAP2000 bạn quen mô hình kết cấu đứng trên gối. Khi nâng, kết cấu không có gối nào: nó treo trên bốn sợi cáp nối vào một điểm. Nếu mô hình đúng y như vậy, chương trình sẽ báo ma trận độ cứng suy biến, vì cả vật có thể quay quanh móc như con lắc. Mẹo của lifting engineer: thêm vài lò xo rất mềm để "giữ nhẹ" mô hình, rồi kiểm tra rằng chúng gần như không chịu lực.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các thành phần của mô hình nâng</div>
+<ul><li><b>Nút padeye</b>: đặt ở tâm lỗ chốt, nối vào kết cấu bằng phần tử ngắn đủ cứng nếu tâm lỗ không trùng nút kết cấu.</li><li><b>Nút móc</b> <span class="en">(hook point)</span>: ngay trên trọng tâm của mô hình đã nhân hệ số, ở chiều cao móc thiết kế; khai báo gối giữ ba chuyển vị thẳng.</li><li><b>Sling</b>: phần tử thanh hai đầu khớp nối padeye tới móc, có độ cứng dọc trục bằng $EA$ của cáp (nhập diện tích tương đương với $E$ của thép, sao cho tích $EA$ đúng). Trường hợp nâng tĩnh mọi sling chịu kéo; đọc lại kết quả để chắc chắn không có sling bị nén.</li><li><b>Lò xo mềm</b> <span class="en">(soft springs)</span>: vài lò xo theo phương ngang ở các nút kết cấu, độ cứng rất nhỏ so với kết cấu, chỉ để khử chuyển động cứng (quay quanh móc). Phản lực lò xo phải gần bằng 0.</li></ul>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Tải trọng và các trường hợp nâng</div>
+<p>Trọng lượng bản thân (từ mật độ vật liệu) và thiết bị khai báo như tải in-place. Tổ hợp nâng cơ bản nhân với $\gamma_w \cdot DAF \cdot \gamma_{CoG}$, ví dụ $1{,}05 \cdot 1{,}20 \cdot 1{,}05 = 1{,}323$. Lệch tải bốn điểm xét theo một trong hai cách: nhân thêm hệ số skew (1,25, minh họa), hoặc tạo hai trường hợp trong đó độ cứng một cặp sling chéo được giảm để cặp còn lại nhận phần lớn tải. Kiểm tra phần tử nối trực tiếp padeye với nội lực nhân 1,15; padeye và chi tiết nối kiểm tra riêng với 1,30 (Bài 5).</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<ul><li>Chuẩn bị: lấy mô hình topside hoặc module (thẻ JOINT, MEMBER, GRUP, SECT, PLATE), bỏ gối in-place; kiểm tra trọng lượng và trọng tâm (Chương 2, Bài 5).</li><li>Thêm nút móc và nút padeye bằng thẻ JOINT, sling bằng MEMBER với GRUP riêng có tiết diện tương đương cáp, khai báo khớp hai đầu; gối tại nút móc; lò xo mềm ở vài nút.</li><li>Tải: LOADCN và LOAD/DEAD cho trọng lượng, LCOMB cho tổ hợp nâng và các trường hợp skew; LCSEL chọn tổ hợp cần chạy; OPTIONS cho đơn vị và kiểu phân tích; kết thúc bằng END.</li><li>Chạy SACS IV (phân tích tĩnh tuyến tính); đọc phản lực ở móc (bằng tải móc), phản lực lò xo (gần 0) và lực dọc sling. Kiểm tra phần tử ống bằng POST theo API RP 2A, nút ống bằng JOINT CAN.</li><li>Minh họa cấu trúc, cột và định dạng chính xác xem hướng dẫn SACS của phiên bản đang dùng.</li></ul>
+</div>
+<h2>3. Khám phá: mô hình nâng 2D giải bằng phương pháp độ cứng</h2>
+<div data-widget="ch05_mo_hinh_nang" data-title="Dầm treo bằng hai sling: nén, mômen và lò xo mềm" data-try="mặc định là Ví dụ 1. Bỏ dấu &lt;b&gt;Lò xo mềm&lt;/b&gt;: chuyện gì xảy ra với lời giải? Bật lại rồi bấm &lt;b&gt;Móc lệch 0,5 m&lt;/b&gt;: lò xo nhận bao nhiêu phần trăm tải? Giảm $h$ từ 16 m xuống 10 m: lực nén trong dầm và UC thay đổi ra sao?"></div>
+<p>Đây là một khung phẳng: dầm ống (phần tử khung), hai sling (phần tử thanh, $EA = 2 \cdot 10^5$ kN), móc là gối khớp. Tải đã là tải thiết kế (đã nhân $\gamma_w$, DAF, $\gamma_{CoG}$); UC dùng công thức API của Chương 4 với nội lực nhân 1,15, chiều dài tính toán bằng $L$, $K = 1$.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kiểm tra tay kết quả của mô hình</div>
+<p>Dầm dài 16 m treo ở hai đầu, chịu tải đều thiết kế tổng 600 kN và tải tập trung 400 kN cách đầu trái 10 m. Móc cao 16 m trên dầm, đặt trên trọng tâm. Tính lực sling, lực nén trong dầm và mômen lớn nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trọng tâm: $x_G = (600 \cdot 8 + 400 \cdot 10)/1000 = 8{,}8$ m. Thành phần đứng: $V_1 = 1000 \cdot (16 - 8{,}8)/16 = 450$ kN, $V_2 = 550$ kN.</p>
+<p>Sling trái: $L_1 = \sqrt{8{,}8^2 + 16^2} = 18{,}26$ m, $T_1 = 450 \cdot 18{,}26/16 = 513{,}6$ kN, góc $61{,}2^\circ$. Sling phải: $L_2 = \sqrt{7{,}2^2 + 16^2} = 17{,}55$ m, $T_2 = 550 \cdot 17{,}55/16 = 603{,}1$ kN.</p>
+<p>Nén trong dầm: $H = 450 \cdot 8{,}8/16 = 550 \cdot 7{,}2/16 = 247{,}5$ kN.</p>
+<p>Mômen tại điểm đặt tải tập trung: $M = 450 \cdot 10 - 37{,}5 \cdot 10^2/2 = 2625$ kN·m. Widget cho cùng các số (sai khác dưới 0,5 kN do lò xo và biến dạng đàn hồi).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. UC của dầm với hệ số hậu quả</div>
+<p>Dầm ở Ví dụ 1 là ống 914 × 25 ($A = 69\,822$ mm², $S = 15{,}11 \cdot 10^6$ mm³, $r = 314{,}4$ mm), $F_y = 345$ MPa, nối trực tiếp với padeye. Kiểm tra theo API RP 2A-WSD với hệ số hậu quả 1,15.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$N = 1{,}15 \cdot 247{,}5 = 284{,}6$ kN; $M = 1{,}15 \cdot 2625 = 3019$ kN·m.</p>
+<p>$KL/r = 16\,000/314{,}4 = 50{,}9$; $F_a = 167{,}1$ MPa; $f_a = 284{,}6 \cdot 10^3/69\,822 = 4{,}08$ MPa; $f_a/F_a = 0{,}024 < 0{,}15$.</p>
+<p>$D/t = 36{,}6$ nằm giữa $10\,340/F_y = 30{,}0$ và $20\,680/F_y = 59{,}9$, nên $F_b = \left(0{,}84 - 1{,}74 \dfrac{345 \cdot 914}{200\,000 \cdot 25}\right) 345 = 251{,}9$ MPa. $f_b = 3019 \cdot 10^6/(15{,}11 \cdot 10^6) = 199{,}8$ MPa.</p>
+<p>$UC = 0{,}024 + 199{,}8/251{,}9 = 0{,}82$ ✓. Mômen quyết định; lực nén do sling chỉ góp 3 %.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đọc phản lực lò xo</div>
+<p>Trong mô hình Ví dụ 1, nút móc bị đặt lệch 0,5 m sang phải so với trọng tâm. Lò xo mềm ở padeye trái nhận bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tải không đi qua móc nên tạo mômen quanh móc $W e = 1000 \cdot 0{,}5 = 500$ kN·m. Vật "muốn" quay; trong phân tích tuyến tính chỉ có lò xo giữ lại.</p>
+<p>Khoảng cách từ padeye trái tới móc $r = \sqrt{9{,}3^2 + 16^2} = 18{,}51$ m, lực lò xo $\approx 500/18{,}51 = 27{,}0$ kN, tức 2,7 % tổng tải, với chuyển vị hơn 2 m. Đây là dấu hiệu móc đặt sai, không phải "lực thật": sửa toạ độ móc rồi chạy lại.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Toạ độ móc phải tính từ trọng tâm của chính tổ hợp tải đang chạy; nếu mỗi tổ hợp có trọng tâm khác (thiết bị khác nhau), mỗi tổ hợp cần kiểm tra lại phản lực lò xo.</li><li>Lò xo quá cứng sẽ "đỡ" kết cấu và làm sai lực sling. Chọn độ cứng nhỏ hơn độ cứng kết cấu nhiều bậc, rồi xác nhận phản lực lò xo nhỏ (ví dụ dưới 1 % tải, mức minh họa).</li><li>$EA$ của cáp nhỏ hơn nhiều so với thanh thép cùng đường kính; độ cứng sling ảnh hưởng tới phân phối tải ở hệ bốn điểm.</li><li>Đừng quên trọng lượng rigging nằm dưới padeye (ví dụ spreader frame treo dưới) khi tính tải vào kết cấu.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong mô hình nâng, gối được khai báo ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Ở bốn padeye</label>
+<label><input type="radio" name="q1" value="b"> Ở chân kết cấu như in-place</label>
+<label><input type="radio" name="q1" value="c"> Ở nút móc, giữ ba chuyển vị thẳng</label>
+<label><input type="radio" name="q1" value="d"> Không có gối nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kết cấu treo vào móc; lò xo mềm chỉ để ổn định số.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lò xo mềm trong mô hình nâng dùng để</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> mô phỏng độ giãn của sling</label>
+<label><input type="radio" name="q2" value="b"> khử chuyển động cứng (quay quanh móc) để ma trận độ cứng không suy biến</label>
+<label><input type="radio" name="q2" value="c"> thay cho gối ở móc</label>
+<label><input type="radio" name="q2" value="d"> giảm lực sling</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phản lực lò xo phải gần bằng 0.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Sling thường được mô hình bằng</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> phần tử thanh hai đầu khớp với độ cứng dọc trục $EA$ tương đương của cáp</label>
+<label><input type="radio" name="q3" value="b"> phần tử tấm</label>
+<label><input type="radio" name="q3" value="c"> phần tử khung ngàm hai đầu với tiết diện ống lớn</label>
+<label><input type="radio" name="q3" value="d"> một lực tập trung cố định</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sling chỉ truyền lực dọc.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.323" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tổ hợp nâng gồm dung sai trọng lượng 1,05 (đã cân), DAF 1,20, hệ số trọng tâm 1,05. Hệ số tổ hợp nhân vào trọng lượng?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}05 \cdot 1{,}20 \cdot 1{,}05 = 1{,}323$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="300" data-tol="0.5">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm dài 20 m treo bằng hai sling ở hai đầu, trọng tâm ở giữa, tải thiết kế 1200 kN, móc cao 20 m. Lực nén trong dầm (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$V = 600$ kN mỗi đầu; $H = 600 \cdot 10/20 = 300$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Mô hình có tổng tải 2000 kN; phản lực lò xo lớn nhất 30 kN. Phần trăm tải mà lò xo nhận (%)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$30/2000 = 1{,}5$ %: quá lớn, kiểm tra lại vị trí móc.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="16.2" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mô hình có tổng tải 1500 kN, nút móc lệch 0,2 m so với trọng tâm, padeye có lò xo cách móc 18,5 m. Lực lò xo xấp xỉ (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1500 \cdot 0{,}2/18{,}5 = 16{,}2$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.84" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Một dầm nối trực tiếp padeye có UC = 0,73 khi phân tích với tổ hợp nâng (chưa có hệ số hậu quả); UC tỉ lệ thuận với tải. UC khi kể hệ số hậu quả 1,15?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}73 \cdot 1{,}15 = 0{,}84$ ✓.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mô hình nâng: nút padeye ở tâm lỗ chốt, nút móc trên trọng tâm (gối ba chuyển vị), sling là phần tử thanh $EA$ tương đương, thêm lò xo mềm để khử chuyển động cứng.</li><li>Phản lực lò xo phải gần 0; nếu không, móc chưa nằm trên trọng tâm của tổ hợp đang chạy.</li><li>Tổ hợp nâng nhân $\gamma_w \cdot DAF \cdot \gamma_{CoG}$ (và skew); phần tử nối trực tiếp padeye kiểm tra với nội lực × 1,15 trong POST, padeye kiểm tra riêng với 1,30.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

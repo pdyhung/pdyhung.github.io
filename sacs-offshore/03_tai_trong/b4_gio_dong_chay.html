@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gió, dòng chảy và hà bám (marine growth) · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Gió, dòng chảy và hà bám (marine growth) · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch03__lib.js"></script>
+<script defer src="../assets/widgets/ch03_hat_bam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Tải trọng và tổ hợp · Bài 4</div>
+<h1>Bài 4. Gió, dòng chảy và hà bám (marine growth) <span class="en">(Wind, current and marine growth)</span></h1>
+<p class="lead">Sóng là tải môi trường lớn nhất của jacket, nhưng không đi một mình. Gió đẩy topside ở cao, dòng chảy cộng vào vận tốc sóng, còn lớp hà bám bám dày theo năm tháng làm chân to ra và nhám hơn. Bài này cho thấy ba yếu tố đó có thể làm lực tăng gấp đôi.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tính lực gió lên topside với vận tốc gió thay đổi theo cao độ (luật mũ, giá trị minh họa).</li><li>Cộng dòng chảy vào sóng đúng cách trong phương trình Morison và hiểu vai trò của hệ số động học, hệ số chắn dòng ở mức khái niệm.</li><li>Đánh giá ảnh hưởng của hà bám: tăng đường kính, chuyển sang $C_d$, $C_m$ của ống nhám.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Lớp hà, hàu, rong bám dày 50 mm trên chân jacket đường kính 1,2 m. Đường kính chỉ tăng 8 %, ai cũng nghĩ lực sóng tăng chừng ấy. Thực tế lực ngang lớn nhất tăng khoảng 40 %, vì bề mặt nhám làm hệ số cản tăng từ 0,65 lên 1,05. Thêm dòng chảy 1 m/s, lực tăng gấp đôi lần nữa. Bỏ sót hai yếu tố này là sai số lớn nhất mà người mới làm offshore hay mắc.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Gió: vận tốc theo cao độ và lực lên topside</div>
+<p>Vận tốc gió tăng theo cao độ $z$ trên mặt nước; dạng luật mũ đơn giản (giá trị minh họa ở dạng thường gặp): $$u(z) = u_{10}\left(\frac{z}{10}\right)^{\alpha}, \qquad \alpha \approx 0{,}125 ,$$ $u_{10}$ là vận tốc ở cao độ 10 m. Lực gió lên diện tích chắn gió $A$: $$F = \tfrac12 \rho_a\, C_s\, A\, u^2, \qquad \rho_a = 1{,}225 \cdot 10^{-3}\ \text{t/m}^3 .$$ <b>Hệ số hình dạng</b> <span class="en">(shape coefficient)</span> $C_s$, giá trị minh họa: 1,0 cho toàn bộ diện tích chắn gió của khối topside, 1,5 cho dầm và mặt bên nhà, 0,5 cho ống tròn. Gió giật ngắn dùng cho cấu kiện riêng lẻ; gió trung bình thời gian dài hơn dùng cho tổng thể công trình. Tiêu chuẩn và số liệu địa điểm quyết định các giá trị này.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Dòng chảy cộng với sóng</div>
+<p>Dòng chảy có profile giảm dần xuống đáy, ví dụ luật mũ $U(z) = U_c\left(\tfrac{z+d}{d}\right)^{1/7}$ (minh họa). Trong Morison, cộng vận tốc trước rồi mới tính lực cản: $$f_D = \tfrac12\rho C_d D\,(k_f u_w + U)\,|k_f u_w + U| \;\ne\; \tfrac12\rho C_d D\,(u_w|u_w| + U|U|) .$$ Gia tốc chỉ do sóng. $k_f$ là <b>hệ số động học sóng</b> <span class="en">(wave kinematics factor)</span>, nhỏ hơn 1 (minh họa 0,85–1,0) vì sóng thật trải theo nhiều hướng. Ngoài ra kết cấu dày đặc làm dòng chảy qua nó chậm lại (<b>hệ số chắn dòng</b> <span class="en">(current blockage factor)</span>, minh họa 0,8–0,9 cho jacket 4 chân), và dòng chảy làm chu kỳ sóng biểu kiến thay đổi; ta chỉ nêu khái niệm.</p>
+</div>
+<div class="box luu-y">
+<div class="box-title">Hà bám (marine growth)</div>
+<p>Trong vùng có hà bám, đường kính tính lực $D_e = D + 2t_{mg}$ và dùng hệ số ống nhám $C_d = 1{,}05$, $C_m = 1{,}2$. Bề dày $t_{mg}$ lấy theo khảo sát địa điểm, thường lớn gần mặt nước và giảm theo độ sâu (giá trị minh họa 50–100 mm). Hà bám còn thêm trọng lượng và khối lượng (quan trọng cho phân tích động), và làm diện tích chắn sóng của cả jacket lớn lên.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>Trong phần dữ liệu SEASTATE: thẻ WIND cho vận tốc gió và cao độ tham chiếu, diện tích chắn gió gán cho phần tử hoặc khai báo riêng; thẻ CURR cho profile dòng chảy theo cao độ; thẻ MGROV cho bề dày hà bám theo các khoảng cao độ; thẻ CDM cho hệ số ống sạch và ống có hà bám. Hệ số động học và hệ số chắn dòng là tùy chọn của phần tạo tải sóng. Cột và tên tùy chọn cụ thể xem hướng dẫn SACS của phiên bản đang dùng.</p>
+</div>
+<h2>3. Khám phá: lực trên chân khi có hà bám và dòng chảy</h2>
+<div data-widget="ch03_hat_bam" data-title="Hà bám, dòng chảy và lực sóng trên một chân jacket" data-try="mặc định là chân $D = 1{,}2$ m có hà bám 50 mm trên toàn chiều sâu (Ví dụ 2). Kéo bề dày hà bám về 0: đường tím có trùng đường xám không? Bấm nút Ví dụ 3 để thêm dòng chảy 1 m/s: lực lớn nhất và phần lực cản thay đổi thế nào? Giảm vùng hà bám xuống 20 m đầu: lực giảm ít hay nhiều?"></div>
+<p>Đường xám nét đứt luôn là ống trơn chỉ có sóng (Bài 3 Ví dụ 2: 116,2 kN). Khi có dòng chảy, đồ thị không còn đối xứng: lực theo chiều dòng chảy lớn hơn hẳn lực ngược chiều.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lực gió lên topside</div>
+<p>Khối topside có diện tích chắn gió $30 \times 15 = 450$ m², tâm diện tích cao 25 m trên mực nước tĩnh. Vận tốc gió minh họa $u_{10} = 40$ m/s, $\alpha = 0{,}125$, $C_s = 1{,}0$. Tính lực gió và mômen quanh đáy biển ($d = 60$ m).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$u(25) = 40 \cdot 2{,}5^{0{,}125} = 40 \cdot 1{,}1214 = 44{,}85$ m/s.</p>
+<p>Áp lực động: $q = 0{,}5 \cdot 1{,}225 \cdot 10^{-3} \cdot 44{,}85^2 = 1{,}232$ kN/m².</p>
+<p>$F = 1{,}0 \cdot 450 \cdot 1{,}232 = 554{,}5$ kN.</p>
+<p>Mômen quanh đáy: cánh tay đòn $60 + 25 = 85$ m, $M = 554{,}5 \cdot 85 = 47\,130$ kN·m. Lực gió không lớn so với sóng, nhưng đặt rất cao nên mômen lật đáng kể.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Hà bám 50 mm trên chân 1,2 m</div>
+<p>Chân và sóng của Bài 3 Ví dụ 2 (ống trơn: $F_{D,\max} = 84{,}98$ kN, $F_{M,\max} = 103{,}09$ kN). Hà bám 50 mm trên toàn chiều sâu. Tính lại $F_{\max}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$D_e = 1{,}2 + 2 \cdot 0{,}05 = 1{,}3$ m.</p>
+<p>$F_{D,\max} = 84{,}98 \cdot \tfrac{1{,}3}{1{,}2} \cdot \tfrac{1{,}05}{0{,}65} = 148{,}71$ kN; $F_{M,\max} = 103{,}09 \cdot \left(\tfrac{1{,}3}{1{,}2}\right)^2 \cdot \tfrac{1{,}2}{1{,}6} = 90{,}74$ kN.</p>
+<p>$90{,}74 < 2 \cdot 148{,}71$: $F_{\max} = 148{,}71 + \tfrac{90{,}74^2}{4 \cdot 148{,}71} = 148{,}71 + 13{,}84 = 162{,}55$ kN tại $\theta = 17{,}8°$.</p>
+<p>So với ống trơn: $162{,}55/116{,}24 = 1{,}40$. Lực cản giờ chi phối, đỉnh lực dịch gần đỉnh sóng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thêm dòng chảy 1 m/s</div>
+<p>Thêm dòng chảy $U_c = 1{,}0$ m/s ở mặt nước (profile mũ 1/7) cùng chiều sóng. So sánh lực cản trên 1 m chân ở mặt nước dưới đỉnh sóng ($u_w = 3{,}327$ m/s), rồi đọc $F_{\max}$ trên widget.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hệ số: $0{,}5 \cdot 1{,}025 \cdot 1{,}05 \cdot 1{,}3 = 0{,}6996$ kN·s²/m³.</p>
+<p>Chỉ sóng: $0{,}6996 \cdot 3{,}327^2 = 7{,}74$ kN/m. Chỉ dòng chảy: $0{,}6996 \cdot 1{,}0^2 = 0{,}70$ kN/m.</p>
+<p>Cộng vận tốc: $0{,}6996 \cdot 4{,}327^2 = 13{,}10$ kN/m, lớn hơn nhiều so với cộng lực $7{,}74 + 0{,}70 = 8{,}44$ kN/m (số hạng chéo $2u_wU$).</p>
+<p>Widget (nút Ví dụ 3): $F_{\max} = 325{,}4$ kN tại $\theta = 12°$, gấp 2,0 lần trường hợp chỉ có hà bám và 2,8 lần ống trơn.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không tính riêng lực dòng chảy rồi cộng vào lực sóng: sai số rất lớn do số hạng chéo.</li><li>Kiểm tra trong mô hình rằng hà bám đã áp đúng khoảng cao độ và đã đổi sang hệ số ống nhám; xem tổng lực sóng trước và sau khi thêm hà bám.</li><li>Gió, dòng chảy và sóng cùng một trạng thái môi trường (ví dụ bão 100 năm) phải được tổ hợp theo hướng và thời điểm phù hợp; Bài 5 trình bày cách lập tổ hợp.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Hà bám làm lực sóng trên chân tăng chủ yếu vì</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> chân nặng hơn</label>
+<label><input type="radio" name="q1" value="b"> đường kính tăng và hệ số cản chuyển sang giá trị ống nhám</label>
+<label><input type="radio" name="q1" value="c"> gia tốc hạt nước tăng</label>
+<label><input type="radio" name="q1" value="d"> chiều dài sóng giảm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$D_e = D + 2t_{mg}$ và $C_d$ tăng từ 0,65 lên 1,05.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi có cả sóng và dòng chảy, lực cản Morison được tính bằng cách</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> cộng vận tốc sóng và dòng chảy rồi mới tính $u|u|$</label>
+<label><input type="radio" name="q2" value="b"> tính lực sóng và lực dòng chảy riêng rồi cộng</label>
+<label><input type="radio" name="q2" value="c"> bỏ qua dòng chảy vì nhỏ</label>
+<label><input type="radio" name="q2" value="d"> cộng gia tốc dòng chảy vào gia tốc sóng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lực cản phi tuyến theo vận tốc nên phải cộng vận tốc trước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Hệ số động học sóng (nhỏ hơn 1) dùng để</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> tăng lực gió</label>
+<label><input type="radio" name="q3" value="b"> giảm khối lượng hà bám</label>
+<label><input type="radio" name="q3" value="c"> đổi chu kỳ sóng</label>
+<label><input type="radio" name="q3" value="d"> giảm vận tốc, gia tốc tính theo sóng đều vì sóng thật trải theo nhiều hướng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sóng đều một hướng cho vận tốc lớn hơn sóng thật.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="47.57" data-tol="0.05">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vận tốc gió ở 10 m là 40 m/s, luật mũ $\alpha = 0{,}125$. Vận tốc ở cao độ 40 m (m/s)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$40 \cdot 4^{0{,}125} = 40 \cdot 1{,}1892 = 47{,}57$ m/s.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.064" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ống chân $D = 0{,}914$ m có hà bám dày 75 mm. Đường kính tính lực $D_e$ (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}914 + 2 \cdot 0{,}075 = 1{,}064$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.087" data-tol="0.003">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Dòng chảy mặt 1,2 m/s, profile mũ 1/7, độ sâu 60 m. Vận tốc tại $z = -30$ m (m/s)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1{,}2 \cdot (30/60)^{1/7} = 1{,}2 \cdot 0{,}9057 = 1{,}087$ m/s.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="372.1" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Diện tích chắn gió 300 m², $C_s = 1{,}0$, vận tốc gió tại tâm diện tích 45 m/s. Lực gió (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}5 \cdot 1{,}225 \cdot 10^{-3} \cdot 45^2 \cdot 300 = 372{,}1$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5.48" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Chân có hà bám, $D_e = 1{,}3$ m, $C_d = 1{,}05$. Vận tốc sóng 2,0 m/s cùng chiều dòng chảy 0,8 m/s. Lực cản trên 1 m (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}5 \cdot 1{,}025 \cdot 1{,}05 \cdot 1{,}3 \cdot 2{,}8^2 = 5{,}48$ kN/m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Gió: $u(z) = u_{10}(z/10)^{\alpha}$, $F = \tfrac12\rho_a C_s A u^2$ (hệ số minh họa); đặt cao nên mômen lật lớn.</li><li>Dòng chảy: cộng vận tốc với sóng trước khi tính $u|u|$; hệ số động học, hệ số chắn dòng giảm vận tốc (minh họa).</li><li>Hà bám: $D_e = D + 2t_{mg}$, $C_d = 1{,}05$, $C_m = 1{,}2$; 50 mm có thể làm lực tăng 40 %. Trong SACS: WIND, CURR, MGROV, CDM.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

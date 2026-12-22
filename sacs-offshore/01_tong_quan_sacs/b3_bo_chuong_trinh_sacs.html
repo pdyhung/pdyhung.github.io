@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bộ chương trình SACS và luồng dữ liệu · SACS – Phân tích kết cấu offshore và lifting</title>
+<meta name="claude:search" content="Bộ chương trình SACS và luồng dữ liệu · SACS – Phân tích kết cấu offshore và lifting. Sách giáo khoa tương tác bằng tiếng Việt về phân tích kết cấu offshore với phần mềm SACS (Bentley): jacket, topside, tải trọng sóng gió dòng chảy, kiểm tra theo API RP 2A, phân tích nâng (lifting), padeye, sling, load-out, vận chuyển, sea-fastening và MOSES; lý thuyết có công thức, minh họa động kéo thanh trượt, ví dụ có lời giải và bài tập tự chấm.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/ptkc.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/js/sbvl-draw.js"></script>
+<script defer src="../assets/js/sbvl-beam.js"></script>
+<script defer src="../assets/js/ptkc-frame.js"></script>
+<script defer src="../assets/js/sacs-offshore.js"></script>
+<script defer src="../assets/widgets/ch01__lib.js"></script>
+<script defer src="../assets/widgets/ch01_luong_sacs.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Kết cấu offshore và phần mềm SACS · Bài 3</div>
+<h1>Bài 3. Bộ chương trình SACS và luồng dữ liệu <span class="en">(The SACS program suite and data flow)</span></h1>
+<p class="lead">SAP2000 là một chương trình làm mọi việc trong một cửa sổ. SACS thì là một bộ nhiều chương trình nhỏ, mỗi chương trình một việc, nối với nhau qua các tệp dữ liệu. Hiểu luồng dữ liệu này là chìa khoá để biết lỗi nằm ở đâu và chạy lại phần nào khi sửa mô hình.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nêu được vai trò của SACS Executive, PRECEDE, SEASTATE, SACS IV, POST, JOINT CAN, DYNPAC, TOW, COMBINE, SUPERELEMENT.</li><li>Vẽ được luồng dữ liệu cho các bài toán in-place, nâng, vận chuyển và ghép superelement.</li><li>Dùng DAF để quyết định có cần nhánh động (DYNPAC) và hiểu phép ngưng tụ độ cứng của superelement.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Khi sửa chiều dày một ống giằng trong SAP2000, bạn bấm Run và mọi thứ tính lại. Trong SACS, sửa tiết diện nghĩa là sửa tệp mô hình; tải sóng do SEASTATE sinh ra có thể phải tạo lại (vì đường kính đổi thì lực Morison đổi), rồi mới giải lại và kiểm tra lại. Người mới thường quên một khâu và đọc phải kết quả cũ.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các chương trình chính của bộ SACS</div>
+<ul><li><b>SACS Executive</b>: giao diện chung, quản lý thư mục dự án, mở các chương trình, lập và chạy chuỗi phân tích, xem kết quả.</li><li><b>PRECEDE</b>: dựng mô hình bằng đồ họa: nút, phần tử, nhóm tiết diện, điều kiện biên, tải. Kết quả là <b>tệp mô hình</b> <span class="en">(model file, sacinp)</span>.</li><li><b>SEASTATE</b>: sinh tải môi trường (sóng, dòng chảy, gió, lực nổi, hà bám) và trọng lượng từ mô hình.</li><li><b>SACS IV</b>: bộ giải tĩnh tuyến tính, cho chuyển vị, nội lực, phản lực.</li><li><b>POST</b>: kiểm tra cấu kiện theo tiêu chuẩn (sách dùng API RP 2A-WSD), cho tỉ số sử dụng UC. <b>JOINT CAN</b>: kiểm tra nút ống và đề xuất joint can.</li><li><b>DYNPAC</b>: phân tích dao động riêng (tần số, dạng dao động, khối lượng), đầu vào cho phân tích động, động đất, mỏi.</li><li><b>TOW</b>: tải quán tính khi vận chuyển trên sà lan. <b>COMBINE</b>: gộp và tổ hợp kết quả của nhiều lần chạy. <b>SUPERELEMENT</b>: ngưng tụ một phần kết cấu thành một "phần tử lớn" chỉ còn các nút biên.</li></ul>
+</div>
+<p>Phiên bản SACS được bán theo gói (Offshore Structure, Advanced, Ultimate); một số chương trình như SEASTATE (tải sóng, dòng chảy) và JOINT CAN có ở gói Ultimate. MOSES là phần mềm thủy động riêng của Bentley, nhập được mô hình SACS để tính chuyển động sà lan rồi trả tải về SACS kiểm tra.</p>
+<div class="box dinh-ly">
+<div class="box-title">Hai phép tính quyết định luồng chạy</div>
+<p><b>Có cần nhánh động?</b> So DAF của hệ một bậc tự do: $\text{DAF} = 1/\sqrt{(1 - r^2)^2 + (2\zeta r)^2}$, $r = T_n/T_w$. Khi $T_n$ vượt khoảng 3 s (hoặc DAF lớn đáng kể), chạy DYNPAC rồi dùng kết quả để đưa hiệu ứng động vào tải sóng.</p>
+<p><b>Superelement</b> (ngưng tụ tĩnh): chia ẩn thành nút biên $b$ (giữ lại) và nút trong $i$ (khử đi): $$\mathbf{K}^{*} = \mathbf{K}_{bb} - \mathbf{K}_{bi}\mathbf{K}_{ii}^{-1}\mathbf{K}_{ib} .$$ Mỗi nút có 6 bậc tự do, nên mô hình $N$ nút có $6N$ ẩn; superelement giữ $n_B$ nút biên chỉ còn $6n_B$ ẩn.</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">🖥️ Trong SACS</div>
+<p>In-place: PRECEDE (mô hình) → SEASTATE (tải sóng, gió, dòng chảy, trọng lượng) → SACS IV (giải) → POST (UC cấu kiện) và JOINT CAN (nút). Nâng: PRECEDE (thêm sling, móc) → SACS IV → POST, JOINT CAN. Vận chuyển: PRECEDE → TOW (hoặc chuyển động từ MOSES) → SACS IV → POST. Ghép jacket với topside của đơn vị khác: SUPERELEMENT → SACS IV → COMBINE → POST. Các bước này lập và chạy từ SACS Executive; tên tệp và tuỳ chọn cụ thể xem hướng dẫn SACS của phiên bản đang dùng.</p>
+</div>
+<h2>3. Khám phá: chọn bài toán, xem chương trình nào được dùng</h2>
+<div data-widget="ch01_luong_sacs" data-title="Luồng dữ liệu giữa các chương trình SACS" data-try="mặc định là in-place với $T_n = 1{,}3$ s (jacket của Bài 1): luồng không có DYNPAC. Kéo $T_n$ lên 4 s và đặt $T_w = 8$ s: nhánh nào xuất hiện và DAF bằng bao nhiêu? Chọn &lt;b&gt;Ghép jacket + topside&lt;/b&gt; và xem số ẩn của topside giảm bao nhiêu lần khi chỉ giữ 16 nút biên."></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Có cần DYNPAC?</div>
+<p>Jacket của Bài 1 có $T_n \approx 1{,}3$ s; một jacket nước sâu có $T_n = 4$ s. Sóng thiết kế lần lượt $T_w = 10$ s và $8$ s, $\zeta = 5$ %. Quyết định luồng chạy in-place cho mỗi giàn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giàn 1: $r = 0{,}13$; DAF $= 1/\sqrt{(1 - 0{,}0169)^2 + 0{,}013^2} = 1{,}017$. Tựa tĩnh: PRECEDE → SEASTATE → SACS IV → POST, JOINT CAN.</p>
+<p>Giàn 2: $r = 0{,}5$; DAF $= 1/\sqrt{0{,}75^2 + 0{,}05^2} = 1{,}330$. Cần nhánh động: chạy DYNPAC lấy tần số, dạng dao động, khối lượng, rồi đưa hiệu ứng động vào tải sóng trước khi giải bằng SACS IV.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ngưng tụ một nút trong</div>
+<p>Chuỗi lò xo: nút biên $b$ nối qua lò xo $k_1 = 1000$ kN/m tới nút trong $i$, nút $i$ nối qua $k_2 = 1000$ kN/m xuống gối cố định. Ngưng tụ nút $i$, tìm độ cứng $K^*$ tại nút $b$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ma trận độ cứng theo $(b, i)$: $\begin{bmatrix} k_1 & -k_1 \\ -k_1 & k_1 + k_2 \end{bmatrix}$.</p>
+<p>$K^* = k_1 - \dfrac{(-k_1)(-k_1)}{k_1 + k_2} = 1000 - \dfrac{10^6}{2000} = 500$ kN/m.</p>
+<p>Đúng bằng độ cứng hai lò xo nối tiếp $k_1k_2/(k_1 + k_2)$: superelement không làm gần đúng, nó cho đúng quan hệ lực – chuyển vị tại các nút biên.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Ảnh hưởng của DAF lên lực cắt đáy</div>
+<p>Phân tích tĩnh cho lực cắt đáy do sóng $5000$ kN. Giàn có $T_n = 4$ s, $T_w = 8$ s, $\zeta = 5$ %. Ước lượng lực cắt đáy có kể hiệu ứng động bằng mô hình một bậc tự do.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>DAF $= 1{,}330$ (Ví dụ 1). Lực cắt đáy $\approx 1{,}330 \cdot 5000 = 6652$ kN, tăng 33 %.</p>
+<p>Đây chỉ là ước lượng; trong SACS, hiệu ứng động được tính từ dạng dao động của mô hình đầy đủ, mỗi thanh nhận lực quán tính theo phân bố khối lượng.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Sửa đường kính ống hoặc hà bám thì tải sóng đổi: phải chạy lại SEASTATE, không chỉ SACS IV.</li><li>Đọc UC trong POST của đúng lần chạy mới nhất; đặt tên thư mục, tệp theo ngày hoặc phiên bản để không lẫn kết quả cũ.</li><li>Superelement chỉ đúng cho phân tích tuyến tính và cho đúng tải đã ngưng tụ kèm; đổi tải trong phần đã ngưng tụ thì phải tạo lại superelement.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần (trừ khi đề nói khác).</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Chương trình nào trong bộ SACS sinh tải sóng, dòng chảy và gió lên mô hình?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> POST</label>
+<label><input type="radio" name="q1" value="b"> DYNPAC</label>
+<label><input type="radio" name="q1" value="c"> SEASTATE</label>
+<label><input type="radio" name="q1" value="d"> COMBINE</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>"Sea state" là trạng thái biển.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tỉ số sử dụng (UC) của cấu kiện ống theo API RP 2A được đọc ở chương trình nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> POST</label>
+<label><input type="radio" name="q2" value="b"> PRECEDE</label>
+<label><input type="radio" name="q2" value="c"> TOW</label>
+<label><input type="radio" name="q2" value="d"> SUPERELEMENT</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>POST là hậu xử lý, kiểm tra theo tiêu chuẩn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>DYNPAC dùng để</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> tạo tải quán tính khi vận chuyển</label>
+<label><input type="radio" name="q3" value="b"> tính tần số và dạng dao động riêng</label>
+<label><input type="radio" name="q3" value="c"> kiểm tra nút ống</label>
+<label><input type="radio" name="q3" value="d"> gộp kết quả các lần chạy</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dynamic + package: đặc trưng động của kết cấu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.066" data-tol="0.003">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>DAF của hệ một bậc tự do có $T_n = 3$ s, chịu sóng $T_w = 12$ s, $\zeta = 5$ %?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$r = 0{,}25$; DAF $= 1/\sqrt{0{,}9375^2 + 0{,}025^2} = 1{,}066$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7500" data-tol="1">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Mô hình có 1250 nút, mỗi nút 6 bậc tự do, không có gối. Số ẩn của hệ phương trình?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6 \cdot 1250 = 7500$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1200" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ngưng tụ nút trong của chuỗi lò xo $k_1 = 2000$ kN/m (biên – trong) và $k_2 = 3000$ kN/m (trong – gối cố định). $K^*$ tại nút biên (kN/m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$K^* = 2000 - 2000^2/5000 = 1200$ kN/m $= k_1k_2/(k_1 + k_2)$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4783" data-tol="5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lực cắt đáy tĩnh do sóng 4200 kN; giàn $T_n = 3{,}5$ s, sóng $T_w = 10$ s, $\zeta = 5$ %. Lực cắt đáy có kể khuếch đại động theo mô hình một bậc tự do (kN)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$r = 0{,}35$; DAF $= 1/\sqrt{0{,}8775^2 + 0{,}035^2} = 1{,}139$; $1{,}139 \cdot 4200 = 4783$ kN.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="62.5" data-tol="0.1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Topside 1500 nút được ngưng tụ thành superelement giữ 24 nút biên. Số ẩn giảm bao nhiêu lần?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6 \cdot 1500/(6 \cdot 24) = 9000/144 = 62{,}5$ lần.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>SACS là bộ chương trình nối qua tệp: PRECEDE (mô hình) → SEASTATE (tải môi trường) → SACS IV (giải) → POST, JOINT CAN (kiểm tra); thêm DYNPAC, TOW, COMBINE, SUPERELEMENT khi cần; SACS Executive điều phối.</li><li>Giàn có $T_n$ dài (DAF đáng kể) cần nhánh động qua DYNPAC; giàn cứng tính tựa tĩnh.</li><li>Superelement: $\mathbf{K}^* = \mathbf{K}_{bb} - \mathbf{K}_{bi}\mathbf{K}_{ii}^{-1}\mathbf{K}_{ib}$, giảm $6N$ ẩn xuống $6n_B$ mà vẫn đúng tại nút biên.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
