@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bắt điểm, khóa trục và mặt trái, mặt phải · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch02_khoa_truc.js"></script>
+<script defer src="../assets/widgets/ch02_mat_trai.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch02_bat_diem.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Vẽ và dựng khối cơ bản · Bài 3</div>
+<h1>Bài 3. Bắt điểm, khóa trục và mặt trái, mặt phải <span class="en">(Inferences, axis locking and face orientation)</span></h1>
+<p class="lead">Vẽ chính xác trong SketchUp nhờ ba thứ: bắt đúng điểm, đi đúng trục và giữ mặt đúng chiều.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Endpoint, Midpoint, On Edge, On Face qua ký hiệu.</li><li>Khóa trục bằng Shift và phím mũi tên.</li><li>Nhận ra mặt trái (xanh xám) và sửa bằng Reverse Faces.</li><li>Luôn ưu tiên Endpoint và quay mặt trắng ra ngoài.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn dời một bức tường cho "thẳng hàng" bằng mắt, nhìn từ một góc tưởng khớp; xoay sang góc khác thì lệch cả nửa mét. Làm sao để không phụ thuộc vào mắt?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Các kiểu bắt điểm (inference)</div>
+<table>
+<tr><th>Kiểu</th><th>Vị trí</th><th>Màu dấu (bản chuẩn)</th></tr>
+<tr><td><b>Đầu mút</b> <span class="en">(Endpoint)</span></td><td>đầu cạnh, góc</td><td>xanh lá</td></tr>
+<tr><td><b>Trung điểm</b> <span class="en">(Midpoint)</span></td><td>giữa cạnh</td><td>xanh lơ</td></tr>
+<tr><td><b>Trên cạnh</b> <span class="en">(On Edge)</span></td><td>một điểm bất kỳ trên cạnh</td><td>đỏ</td></tr>
+<tr><td><b>Trên mặt</b> <span class="en">(On Face)</span></td><td>một điểm trên mặt</td><td>xanh dương</td></tr>
+<tr><td><b>Gióng từ điểm</b> <span class="en">(From Point)</span></td><td>suy diễn thẳng hàng từ điểm khác</td><td>đường chấm, chấm đen</td></tr>
+</table>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Ưu tiên Endpoint</div>
+<p>Endpoint dễ bắt và chính xác nhất. Chỉ bấm khi <b>đọc thấy chữ Endpoint</b> (hoặc chữ của đúng loại điểm bạn muốn). Thấy ký hiệu lạ thì dừng lại xem.</p>
+</div>
+<div data-anim="ch02_bat_diem" data-title="Bắt điểm và khóa trục"></div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b3_endpoint.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b3_endpoint.jpg" alt="Đang di chuyển một đoạn tường (nét xanh): con trỏ bắt đúng góc, nhãn Endpoint hiện bên cạnh." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Đang di chuyển một đoạn tường (nét xanh): con trỏ bắt đúng góc, nhãn Endpoint hiện bên cạnh. <span style="opacity:.75">(Ảnh: video buổi 2, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Đường cơ sở và khóa trục</h3>
+<p>Đoạn nối điểm gốc với điểm đang rê gọi là <b>đường cơ sở</b> <span class="en">(inference line)</span>. Màu đen nghĩa là đi tự do, khó kiểm soát tọa độ. Nên để nó mang màu một trục.</p>
+<table>
+<tr><th>Cách khóa</th><th>Thao tác</th><th>Đặc điểm</th></tr>
+<tr><td>Giữ <kbd>Shift</kbd></td><td>kéo cho đường hiện màu trục, giữ Shift (đường đậm lên), rê tới điểm bất kỳ rồi bấm</td><td>nhanh nhất; nhả Shift là mất khóa</td></tr>
+<tr><td>Phím <kbd>→</kbd> <kbd>←</kbd> <kbd>↑</kbd></td><td>→ trục đỏ, ← trục xanh lá, ↑ trục xanh dương; bấm lại để bỏ</td><td>không phải giữ, dùng khi khó kéo ra đúng hướng</td></tr>
+</table>
+<p>Mũi tên hữu ích khi góc nhìn làm hướng đứng trùng với hướng nhìn: tưởng kéo thẳng đứng mà thật ra đang đi chéo (ví dụ dựng <b>pano</b> <span class="en">(panel)</span> cánh tủ, mặt cắt vát lên, chạy ngang rồi vát xuống). Không bắt buộc giữ Shift khi di chuyển; chỉ cần khi muốn khóa hướng rồi rê đi bắt điểm chỗ khác.</p>
+<p>Theo kinh nghiệm của giảng viên, nên đặt tay trái cố định ở góc bàn phím và không nhìn phím; vì vậy giảng viên hay giữ Shift hơn là với tay sang các phím mũi tên.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b3_truc_xanh.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b3_truc_xanh.jpg" alt="Đang di chuyển bức tường theo trục: nhãn On Green Axis và đường chấm xanh lá cho biết đang đi đúng trục xanh lá." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Đang di chuyển bức tường theo trục: nhãn On Green Axis và đường chấm xanh lá cho biết đang đi đúng trục xanh lá. <span style="opacity:.75">(Ảnh: video buổi 2, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Mặt trái, mặt phải</h3>
+<p>Mỗi mặt có <b>mặt phải</b> <span class="en">(front face)</span> (mặc định trắng) và <b>mặt trái</b> <span class="en">(back face)</span> (xanh xám). <b>Luôn quay mặt trắng ra ngoài.</b> Mặt bị lật làm Push/Pull (nhất là khi nhấp đúp) chạy ngược chiều, và vật liệu, render hiển thị sai.</p>
+<p>Sửa: chuột phải vào mặt, chọn <b class="menu">Reverse Faces</b> (khóa gán phím <kbd>Alt</kbd>+<kbd>R</kbd>, phím <b>tự đặt</b> ở <b class="menu">Window ▸ Preferences ▸ Shortcuts</b>); để nhiều mặt cùng theo một mặt đúng thì dùng <b class="menu">Orient Faces</b>. Trước khi đẩy tường, nếu mặt bằng đang xanh thì chọn hết và lật trước.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch02/b3_mat_trai.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch02/b3_mat_trai.jpg" alt="Hai ô cửa nhìn từ ngoài: mặt dưới lanh tô hiện xám xanh sẫm, khác hẳn mặt trắng xung quanh. Đây là dấu hiệu nên kiểm tra mặt trái." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hai ô cửa nhìn từ ngoài: mặt dưới lanh tô hiện xám xanh sẫm, khác hẳn mặt trắng xung quanh. Đây là dấu hiệu nên kiểm tra mặt trái. <span style="opacity:.75">(Ảnh: video buổi 2, khóa SketchUp CEOTIC)</span></figcaption></figure>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch02_khoa_truc"  data-title="Khóa trục khi di chuyển" data-try="để &quot;Không khóa&quot; rồi đổi lần lượt ba tọa độ; chọn từng mũi tên và xem khối chỉ đi theo một trục."></div>
+<div data-widget="ch02_mat_trai"  data-title="Nhấp đúp trên mặt bị lật" data-try="bấm &quot;Đẩy bậu 1 rồi nhấp đúp&quot; để thấy bậu 3 tụt xuống; bấm &quot;Reverse Faces tất cả&quot; rồi đẩy lại."></div>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Gióng mặt tường thẳng hàng</div>
+<p>Dời mặt tường cho thẳng với một góc nhà ở xa, theo trục đỏ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Chọn mặt tường, <kbd>M</kbd>, bấm một Endpoint của nó.</li><li>Kéo theo trục đỏ cho đường cơ sở màu đỏ, giữ <kbd>Shift</kbd> hoặc bấm <kbd>→</kbd>.</li><li>Rê tới góc nhà ở xa, bấm Endpoint. Chỉ tọa độ theo trục đỏ được lấy.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Nâng các bậu cửa thêm 100</div>
+<p>Một ô bị lật mặt. Bậu cao 900, cần thành 1000.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Đẩy tay một bậu lên, gõ 100.</li><li>Nhấp đúp bậu khác. Bậu lật mặt đi xuống: <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li><li>Đẩy tay theo đúng hướng, gõ 100, rồi nhấp đúp tiếp các bậu còn lại; hoặc Reverse Faces trước.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Một lần thay cho bốn lần</div>
+<p>Cả 4 bậu cần nâng cùng 100 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Quét chọn tất cả mặt bậu (xem Bài 4), <kbd>M</kbd>, khóa trục xanh dương (<kbd>↑</kbd>), kéo lên gõ 100. Một thao tác thay cho bốn, không lo chiều mặt.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Vẽ đúng tâm cạnh</div>
+<p>Vẽ đường chia giữa một mặt tường.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><kbd>L</kbd>, rê giữa cạnh trên cho tới khi hiện <b>Midpoint</b>, bấm; rê sang Midpoint cạnh dưới, bấm. Không cần đo.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Nhìn góc này thấy trùng chưa chắc đã trùng trong không gian: tin vào chữ bắt điểm, không tin mắt.</li>
+<li>Đường cơ sở đen khi di chuyển: coi chừng lệch.</li>
+<li>Khóa bằng Shift phải giữ cho tới lúc bấm; buông tay sớm là mất khóa.</li>
+<li>Mặt xanh xám hướng ra ngoài: lật ngay, đừng để tới lúc gán vật liệu.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Chấm xanh lá khi bắt điểm là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Midpoint</label>
+<label><input type="radio" name="q1" value="b"> Endpoint</label>
+<label><input type="radio" name="q1" value="c"> On Face</label>
+<label><input type="radio" name="q1" value="d"> On Edge</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Endpoint màu xanh lá.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phím mũi tên ↑ khóa theo trục:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Đỏ</label>
+<label><input type="radio" name="q2" value="b"> Xanh lá</label>
+<label><input type="radio" name="q2" value="c"> Xanh dương</label>
+<label><input type="radio" name="q2" value="d"> Không khóa trục nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>→ đỏ, ← xanh lá, ↑ xanh dương.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đường cơ sở màu đen nghĩa là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Đang đi tự do, chưa theo trục nào</label>
+<label><input type="radio" name="q3" value="b"> Đang khóa trục đứng</label>
+<label><input type="radio" name="q3" value="c"> Đối tượng bị khóa</label>
+<label><input type="radio" name="q3" value="d"> Đã bắt được Endpoint</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đen: không theo trục.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao nên quay mặt trắng ra ngoài?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Để tệp nhẹ hơn</label>
+<label><input type="radio" name="q4" value="b"> Để đổi màu bầu trời</label>
+<label><input type="radio" name="q4" value="c"> Để khỏi phải lưu</label>
+<label><input type="radio" name="q4" value="d"> Để Push/Pull và vật liệu hoạt động đúng chiều</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt lật gây đẩy ngược và hiển thị, render sai.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Nhấp đúp nâng bậu thì một bậu chạy xuống. Cách xử lý đúng:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Tăng độ dày tường</label>
+<label><input type="radio" name="q5" value="b"> Đổi đơn vị</label>
+<label><input type="radio" name="q5" value="c"> Ctrl+Z, đẩy tay đúng chiều (hoặc Reverse Faces) rồi làm tiếp</label>
+<label><input type="radio" name="q5" value="d"> Tắt Shadows</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt bậu đó bị lật.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1000" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Bậu đang cao 900 mm, nâng thêm 100 mm. Cao mới (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>900 + 100 = 1000.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.1">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Có 4 bậu cần nâng. Dùng quét chọn + Move thì cần mấy lần Move (nếu tất cả mặt được chọn một lượt)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Một lần Move cho cả bốn mặt đã chọn.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3000" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Khóa trục đỏ rồi rê tới điểm lệch (đỏ 3000; lá 2000; dương 1500) mm. Khối đi được bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Chỉ lấy thành phần theo trục đỏ: 3000 mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Endpoint trước tiên; đọc chữ bắt điểm rồi mới bấm.</li><li>Shift khóa hướng đang bắt; → ← ↑ chọn trục đỏ, lá, dương.</li><li>Đường đen = tự do.</li><li>Mặt trắng ra ngoài; mặt lật thì Reverse Faces.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

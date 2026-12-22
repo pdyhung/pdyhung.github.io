@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scale: phóng, ép và lấy đối xứng · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch09_scale.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch09_tay_nam.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Scale, cầu thang và plugin · Bài 1</div>
+<h1>Bài 1. Scale: phóng, ép và lấy đối xứng <span class="en">(Scale, squash and mirror)</span></h1>
+<p class="lead">Scale là một trong những lệnh dựng hình quan trọng nhất: cùng một lệnh mà phóng to, ép bẹp, kéo dài một chiều và lật đối xứng. Bài này phân biệt ba loại tay nắm, hai phím sửa đổi và cách gõ số.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt tay nắm góc, cạnh, mặt và biết mỗi loại đổi mấy chiều.</li><li>Dùng Ctrl (quanh tâm) và Shift (đảo chế độ đồng dạng).</li><li>Gõ đúng hệ số hoặc kích thước vào ô Measurements.</li><li>Lấy đối xứng bằng hệ số −1 và dựng được dãy gân lặp lại.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn vẽ xong một chiếc tủ cao 2100 mm, khách muốn tủ rộng thêm nhưng cao giữ nguyên. Push/Pull chỉ đẩy được một mặt phẳng; nếu tủ có cánh, tay nắm, chân đế thì đẩy từng mặt rất lâu. Lệnh nào kéo giãn cả cụm theo một chiều?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Chọn đối tượng rồi bấm <kbd>S</kbd> (<b>phóng tỉ lệ</b> <span class="en">(Scale)</span>). Quanh <b>hộp bao</b> <span class="en">(bounding box)</span> hiện các <b>tay nắm</b> <span class="en">(grip)</span> màu xanh; tay nắm đang rê và tay nắm đối diện chuyển đỏ. Quy tắc kéo: <b>từ một điểm loại nào thì về điểm cùng loại ở phía đối diện</b> (góc → góc, cạnh → cạnh, mặt → mặt).</p>
+<div class="box dinh-nghia">
+<div class="box-title">Ba loại tay nắm</div>
+<table>
+<tr><th>Tay nắm</th><th>Đổi mấy chiều</th><th>Ô Measurements nhận</th><th>Khi dùng</th></tr>
+<tr><td>Góc</td><td>3 chiều, giữ tỉ lệ (đồng dạng)</td><td>một hệ số, ví dụ 2 hoặc 2.5</td><td>phóng to, thu nhỏ cả vật; ít dùng nhất</td></tr>
+<tr><td>Cạnh</td><td>2 chiều; chiều còn lại giữ nguyên</td><td>hai hệ số, ngăn bằng dấu phẩy</td><td>thỉnh thoảng; bắt điểm được vào bất kỳ đâu</td></tr>
+<tr><td>Mặt</td><td>1 chiều, gần giống Push/Pull</td><td>một hệ số hoặc một kích thước</td><td><b>dùng nhiều nhất</b>; bắt điểm được</td></tr>
+</table>
+</div>
+<div data-anim="ch09_tay_nam" data-title="Tay nắm mặt và tay nắm góc"></div>
+<div class="box dinh-ly">
+<div class="box-title">Phím sửa đổi</div>
+<ul><li>Giữ <kbd>Ctrl</kbd>: co giãn về hoặc từ <b>tâm</b> thay vì từ điểm đối diện.</li><li>Giữ <kbd>Shift</kbd>: <b>đảo</b> chế độ đồng dạng. Ví dụ đang kéo góc (đồng dạng) mà giữ Shift thì ba chiều co giãn tự do và bắt điểm được.</li></ul>
+</div>
+<h3>Gõ số: hệ số hay kích thước?</h3>
+<p>Ô Measurements phân biệt theo đơn vị: gõ <b>1300</b> nghĩa là phóng <b>1300 lần</b>; gõ <b>1300mm</b> nghĩa là kích thước theo chiều đó thành 1300 mm. Muốn đặt kích thước thì luôn gõ kèm đơn vị. Theo giảng viên, đặt kích thước bằng Scale là một thế mạnh rất riêng của SketchUp: Scale mặt–mặt từng chiều, gõ 4900mm, rồi 1200mm.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/scale_tay_nam.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/scale_tay_nam.jpg" alt="Khối hộp đang được chọn để Scale: các tay nắm xanh quanh hộp bao, tay nắm đang kéo đỏ, chữ nổi &quot;Green Scale about Opposite Point&quot;." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khối hộp đang được chọn để Scale: các tay nắm xanh quanh hộp bao, tay nắm đang kéo đỏ, chữ nổi "Green Scale about Opposite Point". <span style="opacity:.75">(Ảnh: video buổi 11, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Lấy đối xứng bằng −1</h3>
+<p>Kéo tay nắm mặt qua phía bên kia, hoặc gõ <b>-1</b>: đối tượng lật qua mặt phẳng chứa tay nắm đối diện, kích thước giữ nguyên. Đây là cách làm <b>đối xứng</b> <span class="en">(mirror)</span> không cần plugin (bản từ 2023 còn có công cụ Flip). Muốn giữ cả bản gốc thì sao chép trước bằng Move + <kbd>Ctrl</kbd> rồi mới lật bản sao.</p>
+
+<h2>3. Khám phá: thử Scale trên một khối không đối xứng</h2>
+<div data-widget="ch09_scale"  data-title="Ba tay nắm và hai cách gõ số" data-try="chọn tay nắm góc rồi cạnh; gõ −1 để lật; gõ 1300 với &quot;chỉ gõ số&quot; rồi đổi sang &quot;kèm mm&quot;."></div>
+<p>Khối ban đầu dài 1200 (đỏ) × sâu 800 (xanh lá) × cao 1000 mm, kích thước là số liệu ví dụ.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kéo dài tủ đúng một chiều</div>
+<p>Tủ rộng 1200 mm (trục đỏ), cần 1800 mm, cao và sâu giữ nguyên.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Chọn tủ, bấm <kbd>S</kbd>.</li><li>Rê vào tay nắm <b>mặt</b> ở đầu trục đỏ.</li><li>Kéo một chút rồi gõ <b>1800mm</b>, Enter. Kiểm tra: hệ số tương đương $1800 : 1200 = 1{,}5$.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khối hộp theo hai kích thước</div>
+<p>Khối đang dài 5137, sâu 2295 (đơn vị mm) cần 4900 × 1200.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Scale mặt–mặt theo chiều dài, gõ <b>4900mm</b>.</li><li>Scale mặt–mặt theo chiều sâu, gõ <b>1200mm</b>.</li><li>Hệ số chiều dài thật ra là $4900 : 5137 \approx 0{,}954$, bạn không cần tự tính.</li></ol>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/scale_kich_thuoc.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/scale_kich_thuoc.jpg" alt="Đang Scale mặt–mặt một khối có ghi ba kích thước: 4900 (dài), 2200 (cao) và 1203 (rộng)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Đang Scale mặt–mặt một khối có ghi ba kích thước: 4900 (dài), 2200 (cao) và 1203 (rộng). <span style="opacity:.75">(Ảnh: video buổi 11, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cửa cuốn gân sóng</div>
+<p>Phủ mặt trước một khối bằng cửa cuốn dạng tôn sóng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Dựng một khối hộp nhỏ, xóa mặt lưng.</li><li>Chọn mặt trước, Scale với <kbd>Ctrl</kbd> (quanh tâm) để thành một "múi" sóng; Scale lùi các nét vào cho đẹp.</li><li>Sao chép mặt làm đoạn phẳng nối. Muốn đoạn này dài hơn thì <b>Scale</b>, không Move, vì Move dễ quên bắt điểm và bị xiên.</li><li>Chọn cả module (nên làm component), Move + <kbd>Ctrl</kbd> xuống một bước rồi gõ <b>x20</b>.</li><li>Scale mặt–mặt cho vừa ô cửa (điểm khuất thì bật nét khuất bằng <b class="menu">View ▸ Edge Style ▸ Back Edges</b>, phím <kbd>K</kbd>, rồi bắt điểm), đẩy phần thừa vào.</li></ol>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/cua_cuon_scale.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/cua_cuon_scale.jpg" alt="Dãy gân đã nhân đang được Scale mặt–mặt (khung vàng quanh cả dãy) để khớp ô cửa." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Dãy gân đã nhân đang được Scale mặt–mặt (khung vàng quanh cả dãy) để khớp ô cửa. <span style="opacity:.75">(Ảnh: video buổi 11, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/cua_cuon_xong.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/cua_cuon_xong.jpg" alt="Cửa cuốn gân sóng nằm gọn trong ô cửa của khối hộp." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Cửa cuốn gân sóng nằm gọn trong ô cửa của khối hộp. <span style="opacity:.75">(Ảnh: video buổi 11, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p><b>Tư duy chung:</b> hình phức tạp phát triển từ khối hộp hoặc mặt phẳng; phần lặp lại thì dựng một module rồi copy. Ví dụ tay vịn gỗ cong: dựng khối hộp, chia 5 hoặc 10 đoạn, Rotate từng khúc kết hợp đổi góc nhìn, rồi Scale bóp nhỏ dần các tiết diện, đừng cố vẽ ngay khối cong.</p>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Gõ 1300 thay vì 1300mm: vật phóng 1300 lần. <kbd>Ctrl</kbd>+<kbd>Z</kbd> rồi gõ lại.</li><li>Kéo dài bằng Move dễ bị xiên; dùng Scale mặt–mặt, hoặc nhớ khóa trục và bắt điểm.</li><li>Scale làm méo biên dạng phào; xem FredoScale Stretch ở bài 5.</li><li>Scale một bản component chỉ đổi bản đó; muốn đổi mọi bản thì sửa bên trong component.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phím mặc định của lệnh Scale là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> S</label>
+<label><input type="radio" name="q1" value="b"> R</label>
+<label><input type="radio" name="q1" value="c"> Q</label>
+<label><input type="radio" name="q1" value="d"> F</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>S là Scale; R Rectangle, Q Rotate, F Offset.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tay nắm nào chỉ đổi một chiều?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tay nắm góc</label>
+<label><input type="radio" name="q2" value="b"> Tay nắm cạnh</label>
+<label><input type="radio" name="q2" value="c"> Tay nắm mặt</label>
+<label><input type="radio" name="q2" value="d"> Không có</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt–mặt đổi một chiều, dùng nhiều nhất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Giữ Ctrl khi kéo tay nắm thì:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Sao chép đối tượng</label>
+<label><input type="radio" name="q3" value="b"> Co giãn quanh tâm</label>
+<label><input type="radio" name="q3" value="c"> Khóa trục xanh</label>
+<label><input type="radio" name="q3" value="d"> Lật đối xứng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ctrl đổi tâm co giãn về giữa vật.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn chiều dài thành 1300 mm, gõ:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> 1.3</label>
+<label><input type="radio" name="q4" value="b"> 1300</label>
+<label><input type="radio" name="q4" value="c"> -1300</label>
+<label><input type="radio" name="q4" value="d"> 1300mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải kèm đơn vị; 1300 trơn là hệ số.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Để lấy đối xứng qua tay nắm đối diện mà giữ kích thước, gõ:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> -1</label>
+<label><input type="radio" name="q5" value="b"> 0</label>
+<label><input type="radio" name="q5" value="c"> 2</label>
+<label><input type="radio" name="q5" value="d"> 180</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ số −1 lật chiều đó.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Chiều dài 1200 mm cần thành 3000 mm bằng Scale mặt–mặt. Hệ số gõ vào là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3000 : 1200 = 2,5.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Scale góc hệ số 2 một khối hộp. Thể tích tăng mấy lần?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Ba chiều đều nhân 2: $2^3 = 8$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2100" data-tol="0.5">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Module gân cao 100 mm, Move + Ctrl rồi gõ x20 (xếp liền nhau). Cả dãy cao bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>1 gốc + 20 bản = 21 module × 100 = 2100 mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Góc: 3 chiều đồng dạng; cạnh: 2 chiều; mặt: 1 chiều.</li><li>Ctrl: quanh tâm. Shift: đảo đồng dạng.</li><li>Số trơn là hệ số, số kèm mm là kích thước.</li><li>Hệ số −1 lấy đối xứng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

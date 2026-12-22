@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round Corner cho đồ nội thất · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch08_bo_goc.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_bo_canh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Mái, địa hình và mặt cắt · Bài 5</div>
+<h1>Bài 5. Round Corner cho đồ nội thất <span class="en">(Round Corner for furniture)</span></h1>
+<p class="lead">Cánh tủ thật không có cạnh sắc như dao. Bo hoặc vát nhẹ giúp ảnh render có khe sáng, mềm mại; bo quá tay hoặc bo quá sớm thì hỏng việc.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dùng ba nút của plugin Round Corner.</li><li>Hiểu tham số Offset và chọn giá trị hợp lý.</li><li>Biết nên bo lúc nào và cái giá phải trả.</li><li>Đọc lưới bo bằng Hidden Geometry.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai ảnh tủ bếp: một ảnh các cánh dính liền như một tấm phẳng, ảnh kia thấy rõ khe và ánh sáng lướt trên cạnh. <i>Khác nhau có khi chỉ ở khoảng một milimét trên mỗi cạnh.</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Bo cạnh và vát cạnh</div>
+<p><b>Bo tròn</b> <span class="en">(fillet)</span> thay cạnh sắc bằng một cung; <b>vát cạnh</b> <span class="en">(chamfer)</span> thay bằng một mặt phẳng nghiêng. Plugin <b>bo góc khối</b> <span class="en">(Round Corner)</span> (của Fredo6, cần LibFredo6) làm cả hai.</p>
+</div>
+<table>
+<tr><th>Nút</th><th>Kết quả</th><th>Ghi nhớ</th></tr>
+<tr><td>1</td><td>Bo tròn cạnh và cả góc</td><td>Góc thành chỏm cầu, không còn đỉnh nhọn</td></tr>
+<tr><td>2</td><td>Bo tròn cạnh, giữ góc nhọn</td><td>Cạnh tròn nhưng ba dải gặp nhau thành nét gãy</td></tr>
+<tr><td>3</td><td>Vát cạnh</td><td>Một dải phẳng; ít mặt nhất</td></tr>
+</table>
+<p>Tham số <b>khoảng lùi</b> <span class="en">(Offset)</span> là khoảng lùi từ cạnh vào tới chỗ bắt đầu bo. Tủ bếp dùng khoảng <b>1 mm</b>. Màn hình minh họa trong video đang để 1000 (khối demo lớn) để dễ nhìn. Đừng bo quá đà.</p>
+<div class="box dinh-ly">
+<div class="box-title">Bề rộng dải bo trên mặt cắt vuông góc</div>
+<p>Với góc vuông, bo bán kính bằng Offset $r$: dải cong dài $\dfrac{\pi r}{2}$, mặt vát rộng $r\sqrt2$, mặt phẳng còn lại hụt $2r$ mỗi chiều.</p>
+</div>
+<div data-anim="ch08_bo_canh" data-title="Cận cảnh một góc: Offset, cung và vát"></div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b5_round_corner.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b5_round_corner.jpg" alt="Khối sau khi bo, bật lưới: rất nhiều đoạn nhỏ dọc cạnh và ở góc; thanh Round Corner có ba nút." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khối sau khi bo, bật lưới: rất nhiều đoạn nhỏ dọc cạnh và ở góc; thanh Round Corner có ba nút. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b5_offset.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b5_offset.jpg" alt="Cận cảnh khoảng Offset (nét đỏ đánh dấu): từ mép khối vào đến đường bắt đầu bo." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Cận cảnh khoảng Offset (nét đỏ đánh dấu): từ mép khối vào đến đường bắt đầu bo. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p><b>Chỉ bo khi đã dựng xong.</b> Bo rồi mất góc nhọn, khó bắt điểm (ví dụ ghép hai cánh tủ), nhất là khi không bật Hidden Geometry (<b class="menu">View ▸ Hidden Geometry</b>, phím của khóa <kbd>Shift</kbd>+<kbd>H</kbd>, tự đặt ở <b class="menu">Window ▸ Preferences ▸ Shortcuts</b>).</p>
+
+<h2>3. Khám phá: ba kiểu bo</h2>
+<div data-widget="ch08_bo_goc"  data-title="Round Corner trên một khối 1000 × 700 × 400 mm" data-try="đổi ba nút và quan sát góc; kéo Offset xuống 1 mm rồi lên 180 mm; tăng số đoạn để thấy số mặt. Đường đỏ đứt là cạnh sắc ban đầu."></div>
+<p>Trạng thái đầu Offset 100 mm để nhìn rõ (khớp Ví dụ 2); cánh tủ thật chỉ cần khoảng 1 mm.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cánh tủ bếp</div>
+<p>Cánh rộng 600 mm, bo Offset 1 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Dựng cánh xong hoàn toàn, tạo component.</li><li>Chọn khối, bấm Round Corner nút 1, nhập Offset 1.</li><li>Mặt phẳng còn lại rộng 600 − 2 × 1 = 598 mm: khe giữa hai cánh hiện thành dải sáng khi render.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bàn gỗ bo lớn</div>
+<p>Cạnh bàn bo Offset 100 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+Dải cong dài π × 100 / 2 ≈ 157,08 mm. Nếu vát: rộng 100√2 ≈ 141,42 mm.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cân nhắc số đoạn</div>
+<p>Một hộp bo cạnh và góc với 6 đoạn (đếm theo mô hình minh họa).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+Số mặt 6 + 12 × 6 + 8 × 6² = 366, so với 6 mặt ban đầu. Nhiều đồ bo nhiều đoạn làm file nặng.
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Bo trước khi xong việc: không còn đỉnh để bắt điểm, ghép dễ sai.</li><li>Offset quá lớn so với bề dày tấm thì hai dải bo chồng lên nhau, khối hỏng.</li><li>Tạo component trước khi bo để sửa một lần cho mọi cánh giống nhau.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Nút nào của Round Corner tạo mặt phẳng vát ở cạnh?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Nút 1</label>
+<label><input type="radio" name="q1" value="b"> Nút 2</label>
+<label><input type="radio" name="q1" value="c"> Nút 3</label>
+<label><input type="radio" name="q1" value="d"> Không nút nào</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nút 3 là vát.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Offset trong Round Corner là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Khoảng lùi từ cạnh vào chỗ bắt đầu bo</label>
+<label><input type="radio" name="q2" value="b"> Số đoạn của cung</label>
+<label><input type="radio" name="q2" value="c"> Bề dày khối</label>
+<label><input type="radio" name="q2" value="d"> Góc vát tính theo độ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đo từ cạnh.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khi nào nên bo cạnh đồ nội thất?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Ngay sau khi vẽ mặt đầu tiên</label>
+<label><input type="radio" name="q3" value="b"> Trước khi ghép hai cánh</label>
+<label><input type="radio" name="q3" value="c"> Trước khi lấy giao</label>
+<label><input type="radio" name="q3" value="d"> Sau cùng, khi không còn sửa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bo làm mất góc nhọn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cánh tủ bếp nên đặt Offset khoảng</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> 1000 mm</label>
+<label><input type="radio" name="q4" value="b"> 1 mm</label>
+<label><input type="radio" name="q4" value="c"> 100 mm</label>
+<label><input type="radio" name="q4" value="d"> 50 mm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>1000 chỉ là khối demo.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Sau khi bo, ghép hai khối khó bắt điểm. Nguyên nhân chính?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Do tắt Shadows</label>
+<label><input type="radio" name="q5" value="b"> Do chưa đổi đơn vị</label>
+<label><input type="radio" name="q5" value="c"> Đỉnh góc nhọn đã bị thay bằng nhiều mặt nhỏ</label>
+<label><input type="radio" name="q5" value="d"> Do component bị khóa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không còn đỉnh ban đầu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="31.42" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Bo Offset 20 mm, góc vuông. Chiều dài cung (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>π × 20 / 2 ≈ 31,42 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="182" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Một hộp bo cạnh và góc 4 đoạn: số mặt 6 + 12s + 8s² bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>6 + 48 + 128 = 182.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="598" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Thông hiểu</span></div>
+<p>Cánh rộng 600 mm bo Offset 1 mm hai bên. Mặt phẳng còn lại rộng bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>600 − 2 = 598 mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ba nút: bo cạnh và góc, bo giữ góc nhọn, vát.</li><li>Offset nhỏ (tủ bếp khoảng 1 mm).</li><li>Bo sau cùng.</li><li>Nhiều đoạn thì nhiều mặt.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

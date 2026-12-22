@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import, vá điểm hở và phủ mặt · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch06_don_vi_import.js"></script>
+<script defer src="../assets/widgets/ch06_do_ho.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch06_va_ho.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Dựng hình từ bản CAD · Bài 2</div>
+<h1>Bài 2. Import, vá điểm hở và phủ mặt <span class="en">(Importing, closing gaps and making faces)</span></h1>
+<p class="lead">Đưa DWG vào SketchUp đúng đơn vị, gom nhóm từng bản vẽ, dò và vá đầu hở, phủ mặt hàng loạt và xử lý những mặt bị dính trước khi đẩy tường.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Import DWG với đơn vị đúng và group riêng từng bản vẽ.</li><li>Dò đầu hở, chọn ngưỡng và hiểu ba kiểu phương án nối.</li><li>Phủ mặt hàng loạt và xử lý vùng mặt dính bằng Intersect Faces.</li><li>Lật toàn bộ về mặt phải trước khi Push/Pull.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn import mặt bằng rồi bấm <kbd>P</kbd> để kéo tường lên, nhưng không kéo được: cả bản vẽ chỉ có nét, không có mặt nào. Vẽ lại từng đoạn để "mớm mặt" thì quá chậm. Vì sao đường bao trông kín mà vẫn không phủ được?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Import DWG</div>
+<p>Vào <b class="menu">File ▸ Import</b>, đổi kiểu tệp sang <b>AutoCAD (*.dwg, *.dxf)</b>, bấm <b class="menu">Options</b> và chọn <b>Units = Millimeters</b> (công trình kiến trúc: 200 mm trong CAD vẫn là 200 mm; làm quy hoạch thường chọn Meters). Trên màn hình khóa học, ba ô Merge coplanar faces, Orient faces consistently, Preserve drawing origin đều không tích. Nhập DWG là tính năng của bản Pro.</p>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b2_import.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/b2_import.jpg" alt="Hộp Import AutoCAD DWG/DXF Options: ô Units = Millimeters được khoanh đỏ." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp Import AutoCAD DWG/DXF Options: ô Units = Millimeters được khoanh đỏ. <span style="opacity:.75">(Ảnh: video buổi 5, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p>Sau import, nét có thể được gom thành một component hoặc nằm rời. Nếu là component thì <b>phá khối</b> <span class="en">(Explode)</span>, rồi <b>group riêng từng mặt bằng, mặt đứng, mặt cắt</b> (<b class="menu">Edit ▸ Make Group</b>; phím của khóa <kbd>Ctrl</kbd>+<kbd>G</kbd>, tự đặt ở <b class="menu">Window ▸ Preferences ▸ Shortcuts</b>) để quét chọn không lẫn nhau.</p>
+<h3>Ba cách phủ mặt</h3>
+<table>
+<tr><th>Cách</th><th>Làm thế nào</th><th>Nhận xét</th></tr>
+<tr><td>Mớm mặt bằng Line</td><td>vẽ lại một đoạn trên biên kín</td><td>mặt tự sinh nhưng rất chậm</td></tr>
+<tr><td>Mặt lớn rồi giao cắt</td><td>vẽ một mặt phẳng lớn, cho giao với nét</td><td>hay phát sinh lỗi, không nên dùng</td></tr>
+<tr><td><b>Plugin phủ mặt</b></td><td>chọn toàn bộ nét mặt bằng, chạy lệnh</td><td>nhanh nhất; phím của khóa <kbd>Ctrl</kbd>+<kbd>F</kbd> (tự đặt)</td></tr>
+</table>
+<p>Plugin không phủ được chỗ nào thì thường là đường bao ở đó <b>bị hở</b>, có khi hở rất nhỏ mắt thường không thấy.</p>
+<div class="box dinh-ly">
+<div class="box-title">Vá đầu hở</div>
+<p>Plugin dò đầu hở (phím của khóa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>, tự đặt) khoanh tròn mỗi đầu hở và ghi số "Open ends". Rê vào một đầu, bảng hiện khoảng cách của từng phương án: <b>Projected Vertices</b> (đỏ, kéo hai cạnh đến giao nhau thành góc), <b>Projected to Edge</b> (xanh lá, kéo tới cạnh phía trước), <b>Closest Open-end Vertex</b> (xanh dương, nối thẳng tới đầu hở gần nhất). Phương án chỉ dùng được khi nằm trong <b>ngưỡng</b> gõ ở ô Measurements (chấm nhỏ = ngoài tầm, gạch dài = trong tầm, nét liền = đang chọn). Nhấp để nối.</p>
+</div>
+<div data-anim="ch06_va_ho" data-title="Ngưỡng dò quyết định cách nối"></div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b2_dau_ho.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/b2_dau_ho.jpg" alt="Sau khi chạy dò hở: các đầu hở được khoanh tròn, góc trái ghi &quot;Open ends: 21&quot;." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Sau khi chạy dò hở: các đầu hở được khoanh tròn, góc trái ghi "Open ends: 21". <span style="opacity:.75">(Ảnh: video buổi 5, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b2_nguong.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/b2_nguong.jpg" alt="Rê vào một góc hở: bảng ghi góc khoảng 49 mm (23 + 26), tới cạnh khoảng 2089 mm, đầu gần nhất khoảng 34 mm." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Rê vào một góc hở: bảng ghi góc khoảng 49 mm (23 + 26), tới cạnh khoảng 2089 mm, đầu gần nhất khoảng 34 mm. <span style="opacity:.75">(Ảnh: video buổi 5, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p>Với góc trong ảnh: ngưỡng 40 (lớn hơn 34, nhỏ hơn 49) nối thẳng hai đầu; ngưỡng 50 nối thành góc vuông; ngưỡng 3000 có thể phóng sang tận cạnh bên kia, vô lý. Giảng viên khuyên dùng khoảng 500. Nếu vá sai (nối chéo): <kbd>Ctrl</kbd>+<kbd>Z</kbd>, đổi thứ tự nhấp (nhấp đầu kia trước) hoặc xóa nét sai. Lỗi ít thì sửa ngay bằng công cụ này; lỗi nhiều hoặc nhiều đường cong thì quay về sửa trong CAD. Vá xong: chọn hết rồi phủ mặt lại.</p>
+<h3>Nét mảnh, nét đậm và mặt bị dính</h3>
+<p>Nét <b>mảnh</b> đã chia mặt (hai mặt hai bên, đẩy riêng được). Nét <b>đậm</b> nằm lọt trong một mặt thì chưa chia mặt: hai bên vẫn là một, <kbd>P</kbd> không đúng vùng. Xử lý:</p>
+<ol><li>Quét chọn <b>từ phải sang trái</b> quanh vùng lỗi (chạm đối tượng nào là chọn đối tượng đó), rồi <b class="menu">chuột phải ▸ Intersect Faces ▸ With Selection</b> (phím của khóa <kbd>Alt</kbd>+<kbd>S</kbd>, tự đặt). Kết quả không phải lúc nào cũng được.</li>
+<li>Làm vài lần vẫn không được: xóa vùng đó, vẽ lại và phủ lại bằng plugin. Thường phủ mặt trước, ô nào còn dính mới giao cắt.</li></ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b2_quet.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/b2_quet.jpg" alt="Đang quét khung chọn quanh góc trên bên trái của mặt bằng đã phủ mặt." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Đang quét khung chọn quanh góc trên bên trái của mặt bằng đã phủ mặt. <span style="opacity:.75">(Ảnh: video buổi 5, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p>Cuối cùng, đưa toàn bộ về <b>mặt phải</b> <span class="en">(front face)</span> (màu trắng) trước khi đẩy: chọn mặt trái rồi <b class="menu">chuột phải ▸ Reverse Faces</b>, hoặc chuột phải vào một mặt đúng chiều rồi <b class="menu">Orient Faces</b> để các mặt liền kề theo cùng hướng.</p>
+
+<h2>3. Khám phá: đơn vị import và ngưỡng dò hở</h2>
+<div data-widget="ch06_don_vi_import"  data-title="Chọn sai Units thì sao?" data-try="đổi Units sang Meters và đọc tường 220 thành bao nhiêu; trở lại Millimeters."></div>
+<div data-widget="ch06_do_ho"  data-title="Vá ba đầu hở bằng ngưỡng" data-try="để ngưỡng 10 rồi nhấp A: không có phương án; thử 40, rồi Ctrl+Z và thử 50; thử 3000 rồi nhấp B để thấy nét thừa chạy ngang phòng."></div>
+<p>Góc A lấy đúng các số trong ảnh (49, 34, 2089); hai đầu B, C là ví dụ.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Import mặt bằng đã lọc</div>
+<p>Tệp DWG đơn vị mm, đã lọc ở Bài 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li><b class="menu">File ▸ Import</b>, chọn kiểu AutoCAD Files.</li><li><b class="menu">Options</b> ▸ Units = Millimeters, OK, Import.</li><li>Zoom Extents, phá component nếu có, quét từng bản vẽ rồi Make Group.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Vá và phủ mặt</div>
+<p>Công cụ báo Open ends: 21.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Gõ ngưỡng 500, Enter.</li><li>Nhấp lần lượt từng đầu hở, nhìn đường gợi ý trước khi nhấp.</li><li>Chạy lại dò hở cho đến khi về 0.</li><li>Chọn hết nét trong group, phủ mặt, lật mặt trắng.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chọn ngưỡng</div>
+<p>Một góc hở báo: góc 49 mm, đầu gần nhất 34 mm, tới cạnh 2089 mm. Muốn góc vuông, gõ số nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cần ngưỡng từ 49 trở lên nhưng đừng quá 2089, ví dụ 50 hoặc 500. Ngưỡng 40 chỉ cho nối thẳng (vát góc).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm tra diện tích lòng phòng</div>
+<p>Phòng phủ bì 6000 × 4000, bốn tường dày 110.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lòng phòng $(6000-220) \times (4000-220)$ mm² $\approx 21,85$ m². Bấm vào mặt sàn, đọc diện tích ở Entity Info để đối chiếu với bản vẽ.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>SketchUp không mở được DWG: lưu lại đời thấp hơn.</li><li>Kích thước sai hẳn (to gấp 1000 lần): chọn sai Units, import lại.</li><li>Phủ không được: còn đầu hở, dò và vá rồi phủ lại.</li><li>Đẩy không đúng vùng: nét chưa chia mặt, giao cắt hoặc xóa vẽ lại.</li><li>Ngưỡng quá lớn làm công cụ nối sang cạnh xa: tăng từ từ và nhìn đường gợi ý.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi import DWG kiến trúc đơn vị mm, Units nên chọn:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Meters</label>
+<label><input type="radio" name="q1" value="b"> Inches</label>
+<label><input type="radio" name="q1" value="c"> Millimeters</label>
+<label><input type="radio" name="q1" value="d"> Feet</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giữ nguyên kích thước.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Cách phủ mặt nhanh, được khuyên dùng:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Plugin phủ mặt hàng loạt</label>
+<label><input type="radio" name="q2" value="b"> Vẽ lại từng nét</label>
+<label><input type="radio" name="q2" value="c"> Vẽ mặt lớn rồi giao cắt</label>
+<label><input type="radio" name="q2" value="d"> Push/Pull từng nét</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cách khác chậm hoặc hay lỗi.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Plugin không phủ được một ô thường là do:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Ô đó quá lớn</label>
+<label><input type="radio" name="q3" value="b"> Chưa bật bóng đổ</label>
+<label><input type="radio" name="q3" value="c"> Đơn vị là mm</label>
+<label><input type="radio" name="q3" value="d"> Đường bao bị hở</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chạy dò đầu hở.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn chọn cả những đối tượng mà khung chỉ cắt qua, quét:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Trái sang phải</label>
+<label><input type="radio" name="q4" value="b"> Phải sang trái</label>
+<label><input type="radio" name="q4" value="c"> Từ dưới lên</label>
+<label><input type="radio" name="q4" value="d"> Giữ Alt</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quét phải sang trái.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Góc hở: góc 49, đầu gần nhất 34, cạnh 2089. Ngưỡng 40 sẽ:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Nối thẳng hai đầu gần nhất</label>
+<label><input type="radio" name="q5" value="b"> Tạo góc vuông</label>
+<label><input type="radio" name="q5" value="c"> Kéo sang cạnh xa</label>
+<label><input type="radio" name="q5" value="d"> Không nối được gì</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ 34 nằm trong tầm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1000" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Import nhầm Units = Meters cho bản vẽ đơn vị mm. Kích thước phóng lên bao nhiêu lần?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>1 m = 1000 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="49" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Phương án góc gồm hai đoạn 23 mm và 26 mm. Tổng khoảng cách báo (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$23 + 26 = 49$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="21.85" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Phòng phủ bì 6000 × 4000, bốn tường dày 110. Diện tích lòng phòng (m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5{,}78 \times 3{,}78 \approx 21,85$ m².</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Import DWG: kiểu AutoCAD, Options chọn Millimeters.</li><li>Group riêng từng bản vẽ.</li><li>Phủ không được thì dò đầu hở; chọn ngưỡng vừa đủ.</li><li>Vùng dính: quét phải sang trái rồi Intersect With Selection; lật hết về mặt phải.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

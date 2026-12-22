@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section Plane: mặt cắt sống · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch08_mat_cat.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_mat_cat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Mái, địa hình và mặt cắt · Bài 6</div>
+<h1>Bài 6. Section Plane: mặt cắt sống <span class="en">(Section planes)</span></h1>
+<p class="lead">Mặt cắt trong SketchUp là một "tấm kính" sống: kéo đến đâu thấy vết cắt tới đó, dùng làm mặt cắt đồ án mà không cần vẽ CAD. Đổi lại, phải biết vài cái bẫy ẩn hiện.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đặt, di chuyển, kích hoạt mặt cắt.</li><li>Phân biệt Section Planes (hiển thị) và Section Cuts (hiệu lực cắt).</li><li>Dùng mặt cắt theo từng cấp component để cắt hai phương.</li><li>Sửa lỗi "mất hình" do mặt cắt bị ẩn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn đang vẽ trong một ngôi nhà bỗng một nửa mô hình biến mất, vẽ gì cũng không thấy. Không hề có đường nào màu cam trên màn hình. <i>Phần kia đi đâu?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Section Plane</div>
+<p><b>Mặt phẳng cắt</b> <span class="en">(Section Plane)</span> đặt trên một mặt, ẩn phần mô hình ở một phía. Coi nó như một đối tượng phẳng: chọn bằng <kbd>Space</kbd>, di chuyển bằng <kbd>M</kbd>, cũng Rotate và Copy được. Vào: <b class="menu">Tools ▸ Section Plane</b> (phím của khóa <kbd>Shift</kbd>+<kbd>2</kbd>, tự đặt ở <b class="menu">Window ▸ Preferences ▸ Shortcuts</b>).</p>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b6_mat_cat_nha.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b6_mat_cat_nha.jpg" alt="Mặt cắt (khung lớn nét xanh đang được chọn) đi qua ngôi nhà, lộ tường và cửa bên trong ở hình chiếu đứng." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mặt cắt (khung lớn nét xanh đang được chọn) đi qua ngôi nhà, lộ tường và cửa bên trong ở hình chiếu đứng. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<table>
+<tr><th>Lệnh</th><th>Phím của khóa</th><th>Tác dụng</th></tr>
+<tr><td><b class="menu">View ▸ Section Planes</b></td><td><kbd>Alt</kbd>+<kbd>P</kbd></td><td>Ẩn hoặc hiện mọi mặt phẳng cắt (chỉ là hình vẽ của mặt phẳng)</td></tr>
+<tr><td><b class="menu">View ▸ Section Cuts</b></td><td><kbd>Alt</kbd>+<kbd>O</kbd></td><td>Bật hoặc tắt hiệu lực cắt của mọi mặt cắt</td></tr>
+<tr><td>Chuột phải → <b>Active Cut</b> (hoặc nhấp đúp)</td><td>—</td><td>Chọn mặt cắt nào đang hoạt động</td></tr>
+<tr><td><b class="menu">Edit ▸ Hide</b></td><td><kbd>K</kbd></td><td>Ẩn riêng một mặt cắt (Alt+P không làm hiện lại)</td></tr>
+<tr><td><b class="menu">Edit ▸ Unhide ▸ All</b></td><td><kbd>Z</kbd></td><td>Hiện lại đối tượng đã Hide</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Một mặt cắt hoạt động cho mỗi cấp</div>
+<p>Mỗi <b>ngữ cảnh</b> <span class="en">(context)</span> (cấp model, từng component) có mặt cắt riêng. Trong cùng một cấp chỉ <b>một</b> mặt cắt hoạt động (cái tạo sau cùng, hoặc cái được Active Cut). Mặt cắt bên trong component không cắt ra ngoài. Muốn cắt hai phương cùng lúc: một cái trong component, một cái ngoài component. Đang hoạt động: màu cam; không hoạt động: xám.</p>
+</div>
+<div data-anim="ch08_mat_cat" data-title="Hai công tắc: hiển thị và cắt"></div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b6_mat_cat_component.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b6_mat_cat_component.jpg" alt="Các khối có mặt cắt riêng: khung màu cam đang hoạt động, khung xám không hoạt động." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Các khối có mặt cắt riêng: khung màu cam đang hoạt động, khung xám không hoạt động. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Bẫy khi hút vật liệu</h3>
+<p>Mặt cắt trong suốt nhưng vẫn chắn tia chọn: dùng <kbd>B</kbd> rồi Sample Paint hút xuyên qua sẽ lấy phải vật liệu mặc định màu trắng. Hãy ẩn mặt cắt trước khi hút.</p>
+
+<h2>3. Khám phá: ai đang cắt?</h2>
+<div data-widget="ch08_mat_cat"  data-title="Mặt cắt cấp model và cấp component" data-try="bỏ tích Section Planes; tích &quot;Đã Hide (K)&quot; rồi bật tắt Section Planes xem mặt cắt có hiện không; tắt Section Cuts; thêm mặt cắt trong nhà xe để cắt hai phương."></div>
+<p>Đường đen đậm là vết cắt trên tường và sàn. Trạng thái đầu cắt tại y = 0; kích thước nhà là số liệu ví dụ.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mặt cắt đồ án</div>
+<p>Muốn cắt ngôi nhà để thể hiện cầu thang.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Chọn Section Plane, rê lên một mặt tường vuông góc hướng cắt, nhấp đặt.</li><li>Move mặt phẳng tới vị trí đi qua cầu thang.</li><li>Camera: chiếu song song và nhìn thẳng vào mặt cắt.</li><li>Alt+P (phím của khóa) ẩn mặt phẳng trước khi xuất ảnh.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Cắt hai phương</div>
+<p>Cắt nhà theo một phương và cắt riêng nhà xe theo phương kia.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+Đặt mặt cắt thứ nhất ở cấp model. Nhấp đúp vào component nhà xe, đặt mặt cắt thứ hai bên trong. Hai cấp khác nhau nên cả hai cùng hoạt động.
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. "Mất hình" không rõ lý do</div>
+<p>Vẽ mà không thấy gì, bật tắt Section Planes cũng vậy.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Nguyên nhân hay gặp: có mặt cắt đã bị Hide (K) mà vẫn đang cắt.</li><li>Unhide All (phím của khóa <kbd>Z</kbd>); bật Hidden Geometry (hoặc Hidden Objects ở bản mới) sẽ thấy nó mờ.</li><li>Hoặc tắt Section Cuts (<kbd>Alt</kbd>+<kbd>O</kbd>) để thấy lại cả mô hình.</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Section Planes</b> chỉ ẩn hình mặt phẳng, <b>không</b> tắt cắt. Tắt cắt là <b>Section Cuts</b>.</li><li>Mặt cắt Hide bằng K không trở lại khi bật Section Planes: phải Unhide.</li><li>Muốn mặt cắt sạch thì mô hình phải dựng kỹ (không hở, không thiếu mặt).</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh tạo mặt cắt nằm ở</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> View ▸ Section Cuts</label>
+<label><input type="radio" name="q1" value="b"> Window ▸ Model Info</label>
+<label><input type="radio" name="q1" value="c"> Camera ▸ Standard Views</label>
+<label><input type="radio" name="q1" value="d"> Tools ▸ Section Plane</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Công cụ tạo nằm trong Tools.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>View ▸ Section Planes (Alt+P) có tác dụng</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tắt hiệu lực cắt</label>
+<label><input type="radio" name="q2" value="b"> Ẩn hoặc hiện các mặt phẳng cắt</label>
+<label><input type="radio" name="q2" value="c"> Xóa mặt cắt</label>
+<label><input type="radio" name="q2" value="d"> Đổi mặt cắt hoạt động</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ ảnh hưởng phần hiển thị.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt cắt đặt bên trong component</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Chỉ cắt trong component đó</label>
+<label><input type="radio" name="q3" value="b"> Cắt toàn bộ model</label>
+<label><input type="radio" name="q3" value="c"> Luôn bị tắt</label>
+<label><input type="radio" name="q3" value="d"> Tự chuyển ra cấp model</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi ngữ cảnh riêng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Đã Hide một mặt cắt đang hoạt động bằng K. Bật lại Section Planes thì</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Nó hiện lại</label>
+<label><input type="radio" name="q4" value="b"> Nhà hết bị cắt</label>
+<label><input type="radio" name="q4" value="c"> Nó vẫn ẩn, vẫn đang cắt</label>
+<label><input type="radio" name="q4" value="d"> Nó bị xóa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải Unhide.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Hút vật liệu qua mặt cắt ra màu trắng vì</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Vật liệu bị xóa</label>
+<label><input type="radio" name="q5" value="b"> Đang chiếu song song</label>
+<label><input type="radio" name="q5" value="c"> Component bị khóa</label>
+<label><input type="radio" name="q5" value="d"> Mặt phẳng cắt chắn tia chọn nên lấy phải Default</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ẩn mặt cắt trước.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Mô hình có 2 component. Ở cấp model và trong mỗi component đều đặt 2 mặt cắt. Tính trên ba ngữ cảnh đó, tối đa bao nhiêu mặt cắt hoạt động cùng lúc?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mỗi ngữ cảnh một mặt cắt hoạt động: 1 + 2 = 3.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.32" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Mặt cắt đi qua hai bức tường dày 220 mm, cao 3000 mm (cắt vuông góc tường, không trúng cửa). Tổng diện tích vết cắt trên tường (m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>2 × 0,22 × 3 = 1,32 m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Thông hiểu</span></div>
+<p>Mặt trước nhà ở y = −3 m, mặt cắt tại y = −1 m ẩn phần phía trước. Phần bị ẩn sâu bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>−1 − (−3) = 2 m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Section Plane là đối tượng: chọn, Move, Rotate, Copy.</li><li>Section Planes là hiển thị, Section Cuts là hiệu lực cắt.</li><li>Mỗi cấp một mặt cắt hoạt động; cắt hai phương bằng hai cấp.</li><li>Ẩn bằng K thì Unhide mới hiện lại.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

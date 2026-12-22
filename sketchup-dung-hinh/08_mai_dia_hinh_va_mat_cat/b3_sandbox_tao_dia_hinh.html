@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox: tạo địa hình · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch08_sandbox.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_dong_muc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Mái, địa hình và mặt cắt · Bài 3</div>
+<h1>Bài 3. Sandbox: tạo địa hình <span class="en">(Terrain with Sandbox)</span></h1>
+<p class="lead">Sandbox là bộ công cụ địa hình có sẵn trong SketchUp: từ đường đồng mức thành đồi, từ lưới phẳng nặn thành gò, và đặt đường bám đúng mặt đất.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo địa hình bằng From Contours và From Scratch.</li><li>Nặn địa hình bằng Smoove, chia dày lưới bằng Add Detail.</li><li>Chiếu đường lên địa hình bằng Drape.</li><li>Chọn khoảng lưới và bán kính nặn hợp lý.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Khu đất dự án là một sườn đồi; bản khảo sát CAD là những đường cong gần song song ghi cao độ +2, +3, +4... <i>Làm sao dựng được mặt đất mà không vẽ từng tam giác, và đặt con đường chạy đúng trên đó?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Đường đồng mức</div>
+<p><b>Đường đồng mức</b> <span class="en">(contour line)</span> nối các điểm cùng cao độ. Bản địa hình CAD thường đã mang cao độ Z cho từng đường và cách đều nhau. Hai đường càng gần nhau thì sườn càng dốc.</p>
+</div>
+<p>Bật bộ công cụ <b>Sandbox</b> <span class="en">(Sandbox)</span> trong <b class="menu">Window ▸ Extension Manager</b> nếu chưa thấy. Đừng dùng Curviloft cho địa hình lớn: nặng và lâu.</p>
+<table>
+<tr><th>Công cụ</th><th>Menu</th><th>Việc</th></tr>
+<tr><td><b>tạo từ đường đồng mức</b> <span class="en">(From Contours)</span></td><td><b class="menu">Draw ▸ Sandbox</b></td><td>Chọn các đường đồng mức, bấm một lần là có bề mặt</td></tr>
+<tr><td><b>tạo lưới trống</b> <span class="en">(From Scratch)</span></td><td><b class="menu">Draw ▸ Sandbox</b></td><td>Nhập Grid Spacing ở ô số (VCB) rồi vẽ hai chiều</td></tr>
+<tr><td><b>nặn địa hình</b> <span class="en">(Smoove)</span></td><td><b class="menu">Tools ▸ Sandbox</b></td><td>Vào group lưới, kéo một vùng tròn lên hoặc xuống</td></tr>
+<tr><td><b>chia dày lưới</b> <span class="en">(Add Detail)</span></td><td><b class="menu">Tools ▸ Sandbox</b></td><td>Chia nhỏ vùng đã chọn để nặn chính xác hơn</td></tr>
+<tr><td><b>phủ xuống địa hình</b> <span class="en">(Drape)</span></td><td><b class="menu">Tools ▸ Sandbox</b></td><td>Chiếu đường nét phía trên xuống mặt đất</td></tr>
+</table>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b3_duong_dong_muc.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b3_duong_dong_muc.jpg" alt="Các đường đồng mức đã chọn (màu xanh) và nút From Contours trên thanh Sandbox." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Các đường đồng mức đã chọn (màu xanh) và nút From Contours trên thanh Sandbox. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Smoove: bán kính quyết định kết quả</h3>
+<p>Bán kính mặc định trong bài mẫu là 10000 mm, quá lớn để điều khiển; giảng viên gõ <b>5000</b>. Sau khi kéo có thể gõ giá trị độ phồng. Bật Hidden Geometry để thấy lưới. Vùng lưới thưa thì chọn rồi Add Detail; Soften Edges cho mượt.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b3_luoi_smoove.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b3_luoi_smoove.jpg" alt="Lưới From Scratch sau khi nặn bằng Smoove: các gò nổi lên, vòng tròn đỏ mờ là vùng tác động của công cụ." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Lưới From Scratch sau khi nặn bằng Smoove: các gò nổi lên, vòng tròn đỏ mờ là vùng tác động của công cụ. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Drape: đặt đường lên đồi</h3>
+<ol>
+<li>Vẽ đường hoặc mặt đường <b>phía trên</b> địa hình, đúng vị trí trên mặt bằng.</li>
+<li>Chọn đường → <b class="menu">Tools ▸ Sandbox ▸ Drape</b> → bấm vào địa hình.</li>
+</ol>
+<p>Mỗi điểm chiếu thẳng đứng xuống nên đường tròn trên sườn dốc thành đường méo gần như elip. Không cần đùn khối xuống rồi lấy giao (cách đó lâu).</p>
+<div data-anim="ch08_dong_muc" data-title="Từ đường đồng mức đến đường trên đồi"></div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b3_drape.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b3_drape.jpg" alt="Dải đường phẳng nằm phía trên địa hình chờ Drape; mặt đồi bên dưới đã có nét đường chiếu xuống." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Dải đường phẳng nằm phía trên địa hình chờ Drape; mặt đồi bên dưới đã có nét đường chiếu xuống. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Số ô và độ dốc</div>
+<p>Lưới dài $a$, rộng $b$, khoảng $g$ có $\dfrac{a}{g}\cdot\dfrac{b}{g}$ ô, mỗi ô gồm 2 tam giác. Hai đường đồng mức chênh cao $h$, cách nhau ngang $\ell$: độ dốc $i=h/\ell$.</p>
+</div>
+
+<h2>3. Khám phá: nặn lưới và Drape</h2>
+<div data-widget="ch08_sandbox"  data-title="Smoove, Add Detail và Drape" data-try="đổi khoảng lưới thành 6 m để thấy đồi gãy góc, rồi bật Add Detail; tăng bán kính lên 24 m (lỗi để bán kính quá lớn); bật Drape và so chiều dài đường."></div>
+<p>Lưới ví dụ 24 × 24 m, khoảng lưới 2 m, tâm nặn ở giữa. Số liệu là ví dụ.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Địa hình từ bản CAD</div>
+<p>Bản CAD có sẵn năm đường đồng mức mang cao độ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Import CAD (đơn vị mm), kiểm tra các đường còn đúng cao độ (nhìn từ Front).</li><li>Chọn tất cả đường đồng mức.</li><li><b class="menu">Draw ▸ Sandbox ▸ From Contours</b>.</li><li>Kết quả là một group lưới tam giác. Ẩn đường nét gốc; Soften Edges nếu cần.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tạo gò từ lưới phẳng</div>
+<p>Khu vườn 24 × 24 m cần một gò cao 4 m ở giữa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>From Scratch, gõ Grid Spacing 2000, vẽ hai cạnh 24000: được 12 × 12 = 144 ô.</li><li>Chọn Smoove trong group (nhấp đúp để vào), gõ bán kính 8000.</li><li>Bấm ở giữa, kéo lên và gõ 4000.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Độ dốc từ đồng mức</div>
+<p>Hai đường đồng mức chênh 1 m, cách nhau ngang 8 m.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+Độ dốc 1/8 = 12,5 %. Chỗ hai đường sít nhau gấp đôi thì dốc gấp đôi.
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Smoove với bán kính rất lớn nâng cả khu đất: gõ bán kính trước.</li><li>Drape cần đường nằm <b>phía trên</b> và đúng vị trí mặt bằng; đặt lệch thì chiếu lệch.</li><li>Lưới quá dày làm file nặng; chỉ Add Detail ở vùng cần chính xác.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Công cụ tạo bề mặt từ các đường đồng mức là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> From Scratch</label>
+<label><input type="radio" name="q1" value="b"> Smoove</label>
+<label><input type="radio" name="q1" value="c"> From Contours</label>
+<label><input type="radio" name="q1" value="d"> Drape</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Contour = đường đồng mức.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Grid Spacing trong From Scratch là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Khoảng cách giữa các đường lưới</label>
+<label><input type="radio" name="q2" value="b"> Độ phồng của gò</label>
+<label><input type="radio" name="q2" value="c"> Số đường đồng mức</label>
+<label><input type="radio" name="q2" value="d"> Độ dốc lưới</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhập ở ô số trước khi vẽ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vùng cần nặn chi tiết nhưng lưới quá thưa. Nên</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Đổi Style</label>
+<label><input type="radio" name="q3" value="b"> Dùng Add Detail chia dày vùng đó</label>
+<label><input type="radio" name="q3" value="c"> Scale cả địa hình lên</label>
+<label><input type="radio" name="q3" value="d"> Drape lên chính nó</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Add Detail chia lưới dày.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Drape một đường tròn xuống sườn dốc phẳng, đường nhận được</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Vẫn là hình tròn nằm ngang</label>
+<label><input type="radio" name="q4" value="b"> Trở thành đường thẳng</label>
+<label><input type="radio" name="q4" value="c"> Cắt địa hình thành hố</label>
+<label><input type="radio" name="q4" value="d"> Là đường cong nghiêng dạng elip</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chiếu đứng lên mặt nghiêng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Vì sao nên gõ bán kính Smoove nhỏ hơn 10000 cho một gò nhỏ?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Để điều khiển được vùng nặn</label>
+<label><input type="radio" name="q5" value="b"> Để file nhẹ hơn</label>
+<label><input type="radio" name="q5" value="c"> Vì bán kính lớn không nhận độ phồng</label>
+<label><input type="radio" name="q5" value="d"> Để tạo được taluy</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bán kính lớn kéo theo cả khu đất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="300" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Lưới 40 × 30 m, Grid Spacing 2 m. Có bao nhiêu ô?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>20 × 15 = 300 ô.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="600" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Lưới đó gồm bao nhiêu tam giác (mỗi ô hai tam giác)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>2 × 300 = 600.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20.88" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đường thẳng dài 20 m trên mặt bằng chạy đúng theo hướng dốc nhất của sườn phẳng dốc 30 %. Sau Drape nó dài bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$20\sqrt{1+0{,}3^2}\approx20,88$ m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>From Contours dựng đồi từ đồng mức; From Scratch tạo lưới phẳng.</li><li>Smoove: gõ bán kính trước; Add Detail khi lưới thưa.</li><li>Drape chiếu đường thẳng đứng xuống địa hình.</li><li>Hidden Geometry cho thấy lưới.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

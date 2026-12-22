@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đọc và lọc bản CAD · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch06_loc_cad.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch06_loc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Dựng hình từ bản CAD · Bài 1</div>
+<h1>Bài 1. Đọc và lọc bản CAD <span class="en">(Reading and cleaning CAD drawings)</span></h1>
+<p class="lead">Bản CAD càng sạch thì dựng càng nhanh. Bài này chọn đúng bản vẽ cần giữ, lọc mặt bằng còn tường và nét thấy, bít các lỗ cửa rồi chuyển sang một tệp DWG gọn để SketchUp đọc.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt các loại bản vẽ trong một bộ kiến trúc và biết giữ bản nào để dựng hình.</li><li>Cô lập lớp bằng LAYISO đúng thiết lập để các lớp khác biến mất hẳn.</li><li>Lọc mặt bằng chỉ còn nét tường và nét thấy, bít hết lỗ cửa.</li><li>Chuyển phần đã lọc sang tệp mới và lưu DWG đời thấp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn nhận một tệp CAD của căn biệt thự: hàng trăm đường kích thước, chữ, đồ nội thất, trục và hatch chồng lên nhau. Nếu đưa nguyên cả tệp vào SketchUp thì hầu như không thể dựng nổi: nét thừa làm mặt không phủ được và không biết đâu là tường.</p>
+<p>Câu hỏi gợi mở: <i>trong một tệp CAD, cái gì cần cho việc dựng 3D, cái gì chỉ dành cho người thi công đọc?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Người dựng hình không cần giỏi CAD, chỉ cần vài lệnh cơ bản và ba khả năng: <b>đọc hiểu</b> bản vẽ, <b>xử lý sơ bộ</b> thông tin, và đưa được bản CAD về trạng thái <b>sạch</b>.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Bản vẽ trong bộ kiến trúc</div>
+<table>
+<tr><th>Bản vẽ</th><th>Dùng để</th><th>Khi dựng hình</th></tr>
+<tr><td>Mặt bằng tường xây (thi công, có kích thước)</td><td>xây tường</td><td><b>giữ</b> (hoặc mặt bằng nội thất)</td></tr>
+<tr><td>Mặt bằng nội thất</td><td>bố trí đồ, biết công năng phòng</td><td><b>giữ</b> một trong hai</td></tr>
+<tr><td>Mặt đứng</td><td>hình dáng bên ngoài, cửa, cao độ</td><td><b>giữ</b></td></tr>
+<tr><td>Mặt cắt</td><td>cấu tạo theo chiều cao</td><td><b>giữ</b></td></tr>
+<tr><td>Tổng mặt bằng, thoát nước, khung tên</td><td>thi công, hồ sơ</td><td>xóa</td></tr>
+<tr><td>Mặt bằng mái</td><td>độ dốc và giao mái</td><td>chỉ cần khi dựng mái dốc</td></tr>
+</table>
+</div>
+<p>Trên mặt bằng chỉ giữ <b>nét tường</b> <span class="en">(wall line)</span> và <b>nét thấy</b> <span class="en">(visible edge)</span>. Nét thấy đáng giữ là nét thể hiện chênh <b>cốt</b> <span class="en">(level)</span>: bậc cầu thang, hai mặt sàn khác cao độ.</p>
+<div class="box dinh-ly">
+<div class="box-title">LAYISO đúng cách</div>
+<p>Mặc định, <b class="menu">LAYISO</b> chỉ <b>khóa và làm mờ</b> các lớp khác (rê chuột thấy ổ khóa), chúng vẫn ở đó. Cách làm đúng: gõ <code>LAYISO</code> → <code>S</code> (Settings) → Enter → chọn <b>Off</b> → ở câu hỏi về viewport cũng chọn <b>Off</b> → nhấp một nét tường và một nét thấy → Enter. Bản vẽ chỉ còn tường và nét thấy.</p>
+</div>
+<div data-anim="ch06_loc" data-title="Lọc mặt bằng qua sáu bước"></div>
+<h3>Sau khi cô lập vẫn phải sửa tay</h3>
+<ul>
+<li>Xóa phần thừa nằm chung lớp: tường rào, lối đi, rìa tường, nét viền phụ.</li>
+<li>Kiểm tra chỗ <b>thiếu tường</b> do bản vẽ ẩu hoặc do lỡ tay xóa (Ctrl+Z xem lại rồi vẽ bù).</li>
+<li>Xóa nét trùng, chồng nhau; thấy chấm hay nét đậm bất thường là dấu hiệu nét chồng.</li>
+<li><b>Bít hết lỗ cửa</b> (chưa cần quan tâm cửa đi, cửa sổ) để tường khép kín, bằng <b class="menu">LINE</b> hoặc <b class="menu">EXTEND</b> (lệnh tắt <code>EX</code>).</li>
+<li>Nét nằm trong block hoặc dính thành một đối tượng làm EXTEND không được: phá bằng <b class="menu">EXPLODE</b> (<code>X</code>) rồi làm lại.</li>
+</ul>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b1_loc_xong.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/b1_loc_xong.jpg" alt="Mặt bằng đã cô lập lớp: nét tường màu vàng, các nét thấy (bậc thang, sân) màu xám; đồ nội thất, kích thước và chữ không còn." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mặt bằng đã cô lập lớp: nét tường màu vàng, các nét thấy (bậc thang, sân) màu xám; đồ nội thất, kích thước và chữ không còn. <span style="opacity:.75">(Ảnh: video buổi 5, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b1_extend.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/b1_extend.jpg" alt="Gõ EX, AutoCAD gợi ý lệnh EXTEND để kéo dài nét qua khoảng hở giữa hai đoạn tường." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Gõ EX, AutoCAD gợi ý lệnh EXTEND để kéo dài nét qua khoảng hở giữa hai đoạn tường. <span style="opacity:.75">(Ảnh: video buổi 5, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Mặt đứng, mặt cắt, cầu thang</h3>
+<p>Mặt đứng: giữ <b>đường ngang</b> (trục phân tầng, cốt cao độ) để biết đâu là sàn từng tầng, đâu là lan can; xóa trục dọc và hatch. Mặt cắt: xóa hết trục và hatch, giữ rõ nét cắt và nét cửa để đọc cấu tạo (mi cửa, bậu cửa, lanh tô nhô ra). Cầu thang nhiều nét thì xóa thang, chỉ giữ <b>ô thang</b>; thang dựng riêng rồi lắp vào nhà.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch06/b1_mat_dung.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch06/b1_mat_dung.jpg" alt="Một mặt đứng biệt thự còn các đường ngang phân tầng, cửa, mái và lan can." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Một mặt đứng biệt thự còn các đường ngang phân tầng, cửa, mái và lan can. <span style="opacity:.75">(Ảnh: video buổi 5, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p>Mặt đứng và mặt cắt chỉ cần lọc sơ. Công trình vuông vắn dựng từ mặt bằng, mặt đứng để tham khảo. Riêng <b>cửa vòm, đường cong trên mặt đứng</b> thì phải dựng từ mặt đứng, vì mặt bằng không thể hiện được độ cong.</p>
+
+<h3>Chuyển sang tệp mới và lưu</h3>
+<p>Chọn phần đã lọc → <kbd>Ctrl</kbd>+<kbd>C</kbd> → <kbd>Ctrl</kbd>+<kbd>N</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → nhấp đúp nút giữa (Zoom Extents). Quay về tệp gốc, <kbd>Ctrl</kbd>+<kbd>Z</kbd> trả nguyên trạng: <b>không làm trực tiếp trên bản gốc</b>. Lưu DWG <b>phiên bản thấp</b>: theo giảng viên, SketchUp 2018 chỉ đọc được DWG đời 2017 trở xuống (trên lớp lưu DWG đời 2007).</p>
+
+<h2>3. Khám phá: lọc một mặt bằng mẫu</h2>
+<div data-widget="ch06_loc_cad"  data-title="Lọc mặt bằng CAD" data-try="chọn LAYISO mặc định và quan sát lớp chỉ mờ; chọn Off; tích &quot;Bít lỗ cửa&quot; để đầu hở về 0; đổi rộng lỗ cửa và đọc tổng chiều dài nét bít."></div>
+<p>Trạng thái đầu: tường dày 220, hai lỗ cửa rộng 900 (số liệu ví dụ).</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn bản vẽ cần giữ</div>
+<p>Tệp CAD có: tổng mặt bằng, mặt bằng tầng 1 tường xây, mặt bằng tầng 1 nội thất, mặt bằng mái, hai mặt đứng, hai mặt cắt, khung tên. Nhà mái bằng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Giữ một mặt bằng tầng 1 (tường xây hoặc nội thất), hai mặt đứng, hai mặt cắt.</li><li>Xóa tổng mặt bằng, khung tên; mặt bằng mái bỏ vì mái bằng.</li><li>Chép riêng phần giữ lại sang tệp mới.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đếm nét bít lỗ cửa</div>
+<p>Tường ngoài hai nét, có 3 lỗ cửa rộng 900. Cần bao nhiêu đoạn LINE và tổng chiều dài bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mỗi lỗ cửa cần nối cả hai nét tường: $3 \times 2 = 6$ đoạn, mỗi đoạn 900 mm, tổng $6 \times 900 = 5400$ mm. Sau khi bít, tường khép kín; cửa sẽ đục lại trong SketchUp (Bài 4).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. EXTEND không chạy</div>
+<p>Bạn nhấp vào một đoạn tường để kéo dài nhưng lệnh không nhận.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Kiểm tra đoạn đó có nằm trong block hoặc dính thành một đối tượng không.</li><li>Chọn nó, gõ <code>X</code> (EXPLODE).</li><li>Gõ <code>EX</code> (EXTEND) lại.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dọn bằng cách dịch phần đã lọc</div>
+<p>Đã lọc và bít xong nhưng phần thừa nằm rải trên bản gốc.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Chọn phần đã lọc, <b class="menu">Move</b> dịch lên một đoạn.</li><li>Bật lại mọi lớp bằng <code>LAYON</code>.</li><li>Xóa phần cũ còn ở vị trí gốc, giữ cụm đã dịch.</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>LAYISO xong các lớp khác chỉ mờ, bị khóa: Ctrl+Z, gõ lại và đặt Settings ▸ Off.</li><li>Thiếu tường do bản vẽ ẩu hoặc lỡ tay xóa: kiểm tra, vẽ bù. Bản CAD thiếu thông tin là chuyện thường, phải suy luận, đừng đổ cho bản vẽ.</li><li>Nét chồng làm phủ mặt lỗi: xử lý ngay trong CAD, chỉ mất vài phút đến hơn chục phút.</li><li>Đừng giữ cầu thang nhiều nét: giữ ô thang là đủ.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Với nhà mái bằng, bản vẽ nào thường xóa đi khi dựng hình?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mặt cắt</label>
+<label><input type="radio" name="q1" value="b"> Tổng mặt bằng</label>
+<label><input type="radio" name="q1" value="c"> Mặt đứng</label>
+<label><input type="radio" name="q1" value="d"> Mặt bằng tầng 1</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tổng mặt bằng không cần cho việc dựng khối nhà.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trên mặt bằng đã lọc, ta giữ lại chủ yếu:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Kích thước và chữ</label>
+<label><input type="radio" name="q2" value="b"> Đồ nội thất</label>
+<label><input type="radio" name="q2" value="c"> Trục và hatch</label>
+<label><input type="radio" name="q2" value="d"> Nét tường và nét thấy</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nét thấy gồm bậc thang, chỗ chênh cốt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mặc định, sau LAYISO các lớp khác sẽ:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Bị khóa và làm mờ</label>
+<label><input type="radio" name="q3" value="b"> Bị xóa</label>
+<label><input type="radio" name="q3" value="c"> Biến mất hẳn</label>
+<label><input type="radio" name="q3" value="d"> Đổi sang màu đỏ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Muốn biến mất thì đặt Settings ▸ Off.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cửa vòm trên tường nên dựng dựa vào:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Mặt bằng</label>
+<label><input type="radio" name="q4" value="b"> Tổng mặt bằng</label>
+<label><input type="radio" name="q4" value="c"> Mặt đứng</label>
+<label><input type="radio" name="q4" value="d"> Khung tên</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mặt bằng không thể hiện độ cong.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Lệnh EXTEND không kéo được một nét vì nét nằm trong block. Làm gì trước?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Xóa cả block</label>
+<label><input type="radio" name="q5" value="b"> EXPLODE</label>
+<label><input type="radio" name="q5" value="c"> LAYON</label>
+<label><input type="radio" name="q5" value="d"> Save As</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phá block rồi mới EXTEND.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5400" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tường hai nét có 3 lỗ cửa, mỗi lỗ rộng 900 mm. Tổng chiều dài các đoạn LINE bít (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3 \times 2 \times 900 = 5400$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Một mặt bằng có 5 lỗ cửa chưa bít, mỗi lỗ để lại 4 đầu nét hở. Tổng số đầu hở?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$5 \times 4 = 20$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tệp có 12 bản vẽ; 4 bản là tổng mặt bằng, mặt thoát nước, mặt bằng mái (không dựng mái dốc) và khung tên. Còn lại bao nhiêu bản giữ để xem xét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$12 - 4 = 8$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Chỉ giữ mặt bằng, mặt đứng, mặt cắt; bỏ tổng mặt bằng, khung tên.</li><li>LAYISO ▸ Settings ▸ Off để các lớp khác biến mất hẳn.</li><li>Mặt bằng còn tường và nét thấy, lỗ cửa bít hết, không còn nét chồng.</li><li>Chép sang tệp mới, lưu DWG đời thấp, giữ nguyên bản gốc.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

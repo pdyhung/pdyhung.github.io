@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dựng mái dốc và giao mái · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch08_mai.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_giao_mai.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Mái, địa hình và mặt cắt · Bài 1</div>
+<h1>Bài 1. Dựng mái dốc và giao mái <span class="en">(Pitched roofs and roof intersections)</span></h1>
+<p class="lead">Một mái nhà phức tạp chỉ là vài khối mái dựng đúng chỗ rồi lấy giao. Bài này đi từ bản vẽ CAD đến mái lớn, mái trước, mái phụ, và cách chữa khi Push/Pull hay xóa nét làm mất mặt.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chuẩn bị mặt bằng mái, mặt đứng từ CAD và đặt đúng tọa độ trong SketchUp.</li><li>Dựng từng khối mái, cho ăn sâu đủ rồi lấy giao và xóa phần thừa.</li><li>Đục mái lớn để lắp mái phụ, lấy lại đối tượng lỡ xóa mà không mất phần vừa làm.</li><li>Nhận ra mặt không đồng phẳng và Push/Pull làm mất mặt đáy, rồi sửa đúng gốc.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ngôi nhà có một mái lớn phía sau, một mái đầu hồi nhỏ chìa ra phía trước và một cửa sổ mái. Trên bản vẽ 2D, ba mái "ghép" rất ngọt. Đưa vào 3D thì có khe hở, có chỗ đâm xuyên, có mặt không chịu hiện. <i>Nên dựng mái nào trước, và làm sao để hai mái gặp nhau đúng một đường?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ba nguyên tắc dựng mái phức tạp</div>
+<ol><li><b>Ghép đúng tọa độ:</b> mặt bằng mái, mặt đứng trước, mặt đứng bên được đặt đúng vị trí trong không gian.</li><li><b>Dựng từng khối mái riêng</b> (mỗi khối một <b>component</b> <span class="en">(component)</span>) và cho ăn sâu đủ vào nhau.</li><li><b>Lấy giao</b> bằng <b>giao mặt</b> <span class="en">(Intersect Faces)</span> rồi xóa phần thừa.</li></ol>
+</div>
+<h3>Chuẩn bị dữ liệu từ CAD</h3>
+<ol>
+<li>Trong AutoCAD, ẩn nét tường và nét thấy không cần. Chỉ giữ ba hình: mặt bằng mái, mặt đứng trước, mặt đứng bên.</li>
+<li>Chép sang bản mới, lọc sơ bộ, lưu bản DWG phiên bản cũ (ví dụ AutoCAD 2000) để SketchUp đọc được.</li>
+<li>SketchUp: <b class="menu">File ▸ Import</b>, chọn AutoCAD DWG/DXF, trong <b>Options</b> chọn đơn vị <b>mm</b>.</li>
+<li>Phá khối bản import, tạo component cho từng hình (<kbd>G</kbd>).</li>
+<li><b>Xoay</b> <span class="en">(Rotate)</span> mặt đứng lên 90°, rồi <b>di chuyển</b> <span class="en">(Move)</span> cho khớp mặt bằng theo từng trục.</li>
+</ol>
+<h3>Mái chính và mái trước</h3>
+<p>Trong mỗi component mái: dò điểm hở (plugin, phím của khóa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>, phím tự đặt ở <b class="menu">Window ▸ Preferences ▸ Shortcuts</b>), vá, phủ mặt, rồi <b>kéo đẩy mặt</b> <span class="en">(Push/Pull)</span> (<kbd>P</kbd>) đẩy ra sau cho chạm mái kia. Phải xem mặt cắt CAD: trong bài mẫu, tường dày 600 mm nên mái được cho thò thêm vào 600 mm, và tường phải chạy lên tới mái.</p>
+<div class="box dinh-ly">
+<div class="box-title">Điều kiện để giao được mái đầu hồi</div>
+<p>Mái trước rộng $w$ (đo ngang), cùng độ dốc với mái lớn. Sống mái của nó chỉ chạm mặt mái lớn khi mái trước ăn sâu vào, tính từ chân tường, ít nhất $$d_{min}=\dfrac{w}{2}$$ Ăn sâu hơn thì phần thừa nằm khuất bên trong, lấy giao rồi xóa; ăn chưa đủ thì <b>không có đường giao</b> ở đỉnh.</p>
+</div>
+<div data-anim="ch08_giao_mai" data-title="Mái trước đâm vào mái lớn rồi mới lấy giao"></div>
+<p>Muốn hai khối mái thành một mái liền: chọn cả hai, phá khối (phím của khóa <kbd>Shift</kbd>+<kbd>G</kbd>, tự đặt), xóa đường chia. Khối dựng nhanh thường không <b>đặc</b> <span class="en">(Solid)</span>; muốn dùng Solid Tools phải dựng kỹ, không còn cạnh thừa, điểm hở.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b1_giao_mai.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b1_giao_mai.jpg" alt="Khối mái đang được chọn (khung bao xanh): mái lớn và mái đầu hồi, các hình cửa sổ từ CAD còn nằm trên mặt mái để gióng." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khối mái đang được chọn (khung bao xanh): mái lớn và mái đầu hồi, các hình cửa sổ từ CAD còn nằm trên mặt mái để gióng. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Mái phụ (cửa sổ mái)</h3>
+<ol>
+<li>Theo mặt bằng mái, tạo component cho từng mặt đứng mái phụ, đưa lên đúng chỗ và xoay 90°.</li>
+<li>Căn theo <b>sống mái</b> (đỉnh mái), không tin điểm gióng xuống ở mép. Sau đó <kbd>M</kbd> cả mặt bằng mái và các hình lên cho sống mái khớp nhau.</li>
+<li>Mái lớn bị mái phụ khoét vào. Nếu hai khối đều Solid thì cắt bằng Solid Tools cho nhanh. Nếu không, vẽ một "dao cắt": đoạn tường hoặc khối dựng theo đường cắt, gom thành component.</li>
+<li>Vết cắt phải vuông góc với mái: Push/Pull ra một mặt vuông góc, hoặc <kbd>Q</kbd> quay dao quanh đúng tâm cho ốp sát mái.</li>
+<li>Đưa hai vật về cùng một cấp (<kbd>Ctrl</kbd>+<kbd>X</kbd> rồi <b class="menu">Edit ▸ Paste In Place</b>, phím của khóa <kbd>Shift</kbd>+<kbd>V</kbd>), phá khối, chuột phải → <b>Intersect Faces</b>, xóa phần thừa. Mặt bị lộn thì đảo (chuột phải → <b>Reverse Faces</b>, phím của khóa <kbd>Alt</kbd>+<kbd>R</kbd>).</li>
+<li>Xem cao độ cửa mái phụ trên mặt đứng, kéo xuống đúng theo sống mái; làm cả hai bên đối xứng.</li>
+</ol>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b1_mai_phu.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b1_mai_phu.jpg" alt="Mái phụ là một component riêng (đang chọn) đặt trên mái dốc, cạnh mái đầu hồi có cửa sổ vòm." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mái phụ là một component riêng (đang chọn) đặt trên mái dốc, cạnh mái đầu hồi có cửa sổ vòm. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p>Bản vẽ 2D có thể vô lý trong 3D: mặt bên vẽ hai mái giao nhau nhưng dựng lên thì không chạm. Người dựng phải chủ động cho phần đó ăn <b>sâu thêm</b> để chắc chắn giao, rồi mới lấy giao.</p>
+
+<h2>3. Khám phá: mái trước phải ăn sâu bao nhiêu?</h2>
+<div data-widget="ch08_mai"  data-title="Giao mái đầu hồi với mái lớn" data-try="giữ d = 1 m rồi bật &quot;Nhìn xuyên mái lớn&quot; để thấy khe hở (đường đỏ đứt); tăng d lên 2 m cho vừa chạm; tăng 3 m rồi bật &quot;Đã Intersect và xóa phần thừa&quot;; đổi bề rộng mái trước thành 5 m xem d tối thiểu đổi."></div>
+<p>Trạng thái đầu cố ý để lỗi: mái trước rộng 4 m, mới ăn sâu 1 m trong khi cần 2 m. Kích thước là <b>số liệu ví dụ</b>.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chiều cao đỉnh mái</div>
+<p>Nhà rộng 8000 mm, tường cao 3000 mm, độ dốc mái 70 %. Mái trước rộng 4000 mm, cùng độ dốc. Tính cao độ hai đỉnh mái.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Mái lớn: nửa bề rộng 4 m, cao thêm 4 × 0,7 = 2,8 m; đỉnh ở 5,8 m.</li><li>Mái trước: cao thêm 2 × 0,7 = 1,4 m; đỉnh ở 4,4 m.</li><li>Sống mái trước thấp hơn nên nó gặp mặt mái lớn ở lưng chừng sườn, cách chân tường w/2 = 2 m.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lấy giao và xóa thừa</div>
+<p>Mái trước đã ăn sâu 2400 mm. Làm gì tiếp để còn đúng đường máng xối?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Đưa hai khối mái về cùng cấp: <kbd>Ctrl</kbd>+<kbd>X</kbd> rồi Paste In Place; phá khối.</li><li>Chọn tất cả, chuột phải → <b>Intersect Faces ▸ With Selection</b>.</li><li>Ẩn những thứ khác (phím của khóa <kbd>Ctrl</kbd>+<kbd>R</kbd>, tự đặt), bật chiếu song song (<kbd>Shift</kbd>+<kbd>1</kbd>) và nhìn thẳng (<kbd>Shift</kbd>+<kbd>F</kbd>), cũng là phím tự đặt, rồi quét chọn phần nằm trong mái lớn.</li><li><kbd>Delete</kbd>. Kiểm tra mặt trắng quay ra ngoài; bên đối xứng làm tương tự.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lỡ xóa mà vẫn giữ phần vừa làm</div>
+<p>Bạn xóa nhầm mặt đứng (một group nằm trong component), làm tiếp mái phụ rồi mới phát hiện.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Quét chọn <b>phần mới làm</b> → <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> lùi nhiều bước đến trước khi xóa nhầm.</li><li>Xóa bản cũ của phần sắp dán (để không trùng).</li><li>Paste In Place (phím của khóa <kbd>Shift</kbd>+<kbd>V</kbd>): phần mới trở lại đúng chỗ, mặt đứng vẫn còn.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Push/Pull mất mặt đáy</div>
+<p>Đẩy một mặt mái phẳng lên nhưng khối tạo ra bị hở đáy.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li><b>Cách 1:</b> <kbd>P</kbd>, bấm <kbd>Ctrl</kbd> rồi kéo, mặt xuất phát được giữ lại.</li><li><b>Cách 2:</b> đẩy bình thường, sau đó nhìn thẳng (<kbd>Shift</kbd>+<kbd>1</kbd>, <kbd>Shift</kbd>+<kbd>F</kbd>, phím của khóa), quét trọn mặt đỉnh và chép (Move + <kbd>Ctrl</kbd>) xuống đáy.</li></ol>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b1_mai_va_mat_dung.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b1_mai_va_mat_dung.jpg" alt="Mái đã dựng xong với mái phụ; các mặt đứng CAD vẫn đặt chồng lên để gióng cửa sổ và cao độ." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mái đã dựng xong với mái phụ; các mặt đứng CAD vẫn đặt chồng lên để gióng cửa sổ và cao độ. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Khi xóa nét thì mất mặt</h3>
+<table>
+<tr><th>Dấu hiệu</th><th>Gốc lỗi</th><th>Cách sửa</th></tr>
+<tr><td>Xóa một nét, mặt biến mất</td><td>Hai phía không đồng phẳng (có điểm lệch)</td><td>Đẩy lùi một chút rồi Push/Pull ra lại, bắt điểm vào mặt kia</td></tr>
+<tr><td>Push/Pull báo "Offset limited to 0 mm" kèm dấu ≈</td><td>Bắt điểm hoặc đồng phẳng có vấn đề</td><td>Xem lại đỉnh; xóa mặt cong vênh, Push/Pull lại</td></tr>
+<tr><td>Đường chia hiện nét khác thường</td><td>Hai mặt lệch nhau</td><td>Bật <b>Profiles</b> trong Styles để soi kiểu nét; sửa từ gốc</td></tr>
+</table>
+<p>Gốc lỗi thường nằm ở CAD: nối đường bằng Line bắt điểm có thể lệch khoảng 0,5 mm. Nên dùng lệnh <b>Extend</b> của AutoCAD; đoạn Extend mà cứ "trượt" nghĩa là tường vẽ không thẳng. Push/Pull luôn cho mặt phẳng, nên xóa mặt vênh rồi đẩy lại là cách triệt để. Cách che (giữ <kbd>Shift</kbd> khi dùng <kbd>E</kbd> để ẩn cạnh, hoặc Soften Edges) chỉ đỡ rối mắt, không nên lạm dụng.</p>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Mái chưa ăn sâu đủ thì không có đường giao khép kín: phải đẩy thêm rồi giao lại.</li><li>Đừng trông vào Solid Tools khi khối dựng nhanh còn lỗi: lấy giao thủ công nhanh hơn.</li><li>Mặt đứng là group nằm trong component: xóa là mất hẳn. Ẩn (phím của khóa <kbd>K</kbd>, tự đặt) thay vì xóa khi chưa chắc.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Khi chuẩn bị bản CAD để dựng mái, ba hình thiết yếu là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Mặt bằng tầng 1, mặt cắt cầu thang, tiết diện cột</label>
+<label><input type="radio" name="q1" value="b"> Mặt bằng mái, mặt đứng trước, mặt đứng bên</label>
+<label><input type="radio" name="q1" value="c"> Mặt bằng móng, mặt bằng điện, mặt đứng sau</label>
+<label><input type="radio" name="q1" value="d"> Chỉ mặt bằng mái</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mái cần vị trí trên mặt bằng và hình dáng theo hai hướng đứng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Mái đầu hồi phía trước rộng 4 m, cùng độ dốc mái lớn, mới ăn sâu 1,5 m tính từ chân tường. Kết quả khi Intersect?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Ra đủ hai máng xối</label>
+<label><input type="radio" name="q2" value="b"> SketchUp tự kéo dài mái</label>
+<label><input type="radio" name="q2" value="c"> Sống mái trước chưa chạm mái lớn, còn hở</label>
+<label><input type="radio" name="q2" value="d"> Mái lớn bị khoét thủng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần ít nhất nửa bề rộng = 2 m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao khi dựng mái phụ nên căn theo sống mái?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Sống mái cho mốc tin cậy; điểm gióng xuống ở mép dễ sai</label>
+<label><input type="radio" name="q3" value="b"> Vì sống mái luôn nằm trên trục đỏ</label>
+<label><input type="radio" name="q3" value="c"> Vì SketchUp chỉ bắt được sống mái</label>
+<label><input type="radio" name="q3" value="d"> Để khối tự thành Solid</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Căn mốc ở đỉnh rồi di chuyển cả cụm lên cho khớp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Hai mặt trông phẳng nhưng xóa đường chia thì mất mặt. Cách sửa triệt để là</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Ẩn đường chia bằng Eraser + Shift</label>
+<label><input type="radio" name="q4" value="b"> Làm mượt cạnh bằng Soften Edges</label>
+<label><input type="radio" name="q4" value="c"> Đổi Style cho đỡ thấy</label>
+<label><input type="radio" name="q4" value="d"> Xóa mặt vênh, Push/Pull đẩy lại cho bắt điểm bằng nhau, sửa CAD nếu cần</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Push/Pull luôn tạo mặt phẳng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Phương án nào giữ được mặt đáy ngay khi Push/Pull?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Bấm Shift trong lúc đẩy</label>
+<label><input type="radio" name="q5" value="b"> Bấm Ctrl rồi đẩy (tạo mặt xuất phát mới)</label>
+<label><input type="radio" name="q5" value="c"> Bấm Alt rồi đẩy</label>
+<label><input type="radio" name="q5" value="d"> Đẩy hai lần liên tiếp</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ctrl trong Push/Pull giữ lại mặt ban đầu.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.7" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Nhà rộng 9000 mm, độ dốc mái 60 %. Đỉnh mái cao hơn chân mái bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Nửa bề rộng 4,5 m; 4,5 × 0,6 = 2,7 m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.8" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Mái đầu hồi rộng 3600 mm cùng độ dốc mái lớn. Cần ăn sâu tối thiểu bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3,6 / 2 = 1,8 m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="67.5" data-tol="0.02">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Một mái dốc dài 12 m, nửa nhịp 4 m, đua ra 0,5 m, độ dốc 75 %. Diện tích một sườn mái (m²)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bề dài theo mặt dốc $(4+0{,}5)\sqrt{1+0{,}75^2}=4{,}5\times1{,}25$; diện tích $12\times5{,}625=67,5$ m².</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>CAD → lọc → Import mm → component → xoay mặt đứng 90° → ghép đúng tọa độ.</li><li>Mái đầu hồi phải ăn sâu ít nhất nửa bề rộng rồi mới Intersect và xóa thừa.</li><li>Lỡ xóa: chép phần mới, Ctrl+Z, Paste In Place.</li><li>Mất mặt là dấu hiệu không đồng phẳng: sửa bằng Push/Pull hoặc từ CAD.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intersect Faces và bo góc · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/ch07_giao.js"></script>
+<script defer src="../assets/widgets/ch07_bo_goc.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch07_giao.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Style, giao khối và hợp khối · Bài 5</div>
+<h1>Bài 5. Intersect Faces và bo góc <span class="en">(Intersect Faces and rounding corners)</span></h1>
+<p class="lead">Khi khối không solid, Intersect Faces vẫn kẻ được đường giao. Bài này phân biệt hai lệnh giao, cách cắt đủ hai phía, hợp khối bằng cắt dán, lấy đối xứng và bo góc bằng cung tròn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Intersect With Selection và With Model.</li><li>Cắt giao đủ hai phía rồi xóa phần thừa.</li><li>Hợp khối bằng cắt và Paste In Place; lấy đối xứng bằng Mirror.</li><li>Bo góc nhanh bằng 2 Point Arc và nhấp đúp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một quả cầu cắm vào khối hộp. Bạn chạy lệnh lấy giao, thấy đường cong hiện ra, xóa phần thừa thì… hộp thủng còn cầu vẫn nguyên. Thiếu bước nào?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Đường dẫn: <b class="menu">Edit ▸ Intersect Faces</b> (hoặc chuột phải). Ở đây <b>With Selection</b> (phím của khóa <kbd>Alt</kbd>+<kbd>S</kbd>) và <b>With Model</b> (phím của khóa <kbd>Alt</kbd>+<kbd>M</kbd>) là phím tự đặt ở <b class="menu">Window ▸ Preferences ▸ Shortcuts</b>.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Lấy giao khối</div>
+<ul>
+<li><b>With Selection:</b> chỉ lấy giao giữa các mặt và cạnh đang chọn. Nó không chia được mặt nằm bên trong component khi bạn đang đứng ngoài: chọn hai component rồi chạy thì sinh nét giao nằm bên ngoài, hai khối vẫn nguyên.</li>
+<li><b>With Model:</b> lấy giao phần đang chọn với mọi thứ cắt qua nó, không cần cùng cấp group/component.</li></ul>
+</div>
+<p>Cũng có <b>With Context</b>: chỉ lấy giao trong phạm vi đang mở.</p>
+<div data-anim="ch07_giao" data-title="Giao một chiều rồi hai chiều"></div>
+<div class="box dinh-ly">
+<div class="box-title">Quy trình chắc chắn</div>
+<ol>
+<li>Mở khối thứ nhất, <kbd>Ctrl</kbd>+<kbd>A</kbd>, Intersect With Model. Khối kia phải <b>đang hiện</b>.</li>
+<li>Mở khối thứ hai, làm lại y hệt (lệnh chỉ chia khối đang mở).</li>
+<li>Xóa phần thừa.</li>
+<li>Nếu muốn một khối: phá khối cả hai rồi tạo lại một component.</li></ol>
+</div>
+<p>Nếu đang bật Hide Rest of Model (phím của khóa <kbd>Ctrl</kbd>+<kbd>R</kbd>) thì khối kia bị ẩn và không lấy giao được: bật lại rồi mới chạy. Giảng viên dùng Intersect làm đường thay thế dễ hơn khi Solid Tools từ chối.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b5_hop_cau.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b5_hop_cau.jpg" alt="Quả cầu cắm vào một đầu khối hộp bậc, đang mở sửa khối hộp (khung nét quanh)." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Quả cầu cắm vào một đầu khối hộp bậc, đang mở sửa khối hộp (khung nét quanh). <span style="opacity:.75">(Ảnh: video buổi 8, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b5_dang_sua_hop.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b5_dang_sua_hop.jpg" alt="Đang sửa trong khối hộp, chọn hết mặt của nó; quả cầu vẫn hiện để lấy giao." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Đang sửa trong khối hộp, chọn hết mặt của nó; quả cầu vẫn hiện để lấy giao. <span style="opacity:.75">(Ảnh: video buổi 8, khóa SketchUp CEOTIC)</span></figcaption></figure>
+
+<h3>Hợp khối bằng cắt và dán tại chỗ</h3>
+<p>Những chi tiết cùng bản chất (lanh tô, mái che cửa, bậu) nên nhập vào tường, vì thi công cũng xây trát liền. Cách nhanh, gần như không lỗi:</p>
+<ol>
+<li>Chọn phần cần gộp, <kbd>Ctrl</kbd>+<kbd>X</kbd>.</li>
+<li>Nhấp đúp vào trong khối tường.</li>
+<li><b class="menu">Edit ▸ Paste In Place</b> (phím của khóa <kbd>Shift</kbd>+<kbd>V</kbd>).</li>
+<li>Khi phần dán còn đang chọn, phá khối bằng <b>Explode</b> (khóa đặt <kbd>Shift</kbd>+<kbd>G</kbd>, tự đặt).</li></ol>
+<p>Outer Shell cũng hợp được một phát nhưng đòi khối solid. Đối tượng còn nằm ngoài component thì cắt rồi dán vào trong, đừng tạo thêm component thừa. Sau khi giao, mặt viền bị ngược thì chọn hết và Reverse Faces.</p>
+
+<h3>Lấy đối xứng</h3>
+<p>Khóa dùng plugin Mirror (phím tự đặt <kbd>Ctrl</kbd>+<kbd>M</kbd>): chọn đối tượng, rồi chọn <b>ba điểm</b> xác định mặt gương. Ba điểm lệch là bản sao bay lung tung; hãy lấy các điểm dọc theo trục để mặt gương thẳng đứng, hoặc vẽ sẵn một mặt phẳng gương rồi bắt vào. Từ SketchUp 2023 có công cụ Flip thay cho plugin này.</p>
+
+<h3>Bo góc bằng cung tròn</h3>
+<p>Dùng 2 Point Arc <kbd>A</kbd>: bấm một điểm trên một cạnh, rê sang cạnh kề đến khi cung <b>chuyển màu tím</b> (tiếp tuyến hai cạnh) rồi <b>nhấp đúp</b>: cung được vẽ và góc thừa bị cắt. Góc tiếp theo chỉ cần nhấp đúp để lặp đúng bán kính. Điểm nhấp phải nằm <b>trong vùng góc sẽ bị cắt bỏ</b>, không quá sâu và không dính cạnh, đỉnh; lỡ dính thì <kbd>Ctrl</kbd>+<kbd>Z</kbd> làm lại.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b5_bo_goc.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b5_bo_goc.jpg" alt="Mặt chữ nhật đã bo góc, đang đặt cung ở góc dưới phải; biểu tượng cung tròn ở gần con trỏ." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mặt chữ nhật đã bo góc, đang đặt cung ở góc dưới phải; biểu tượng cung tròn ở gần con trỏ. <span style="opacity:.75">(Ảnh: video buổi 8, khóa SketchUp CEOTIC)</span></figcaption></figure>
+
+<h2>3. Khám phá: giao và bo góc</h2>
+<div data-widget="ch07_giao"  data-title="Ai bị chia mặt?" data-try="chạy lần lượt bốn cách; tích ô Ctrl+R để thấy lỗi &quot;không ra gì&quot;; bỏ tích &quot;Xóa phần nét thừa&quot; để thấy trạng thái sau lệnh."></div>
+<div data-widget="ch07_bo_goc"  data-title="Nhấp đúp ở đâu thì bo được?" data-try="kéo điểm nhấp về 0 để dính cạnh, về giữa hình để nhấp quá sâu; chấm xanh mới là chỗ đúng."></div>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Cắt hộp và cầu</div>
+<p>Cầu cắm vào góc hộp, cả hai là component.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Nhấp đúp hộp, <kbd>Ctrl</kbd>+<kbd>A</kbd>, With Model.</li>
+<li>Thoát, nhấp đúp cầu, <kbd>Ctrl</kbd>+<kbd>A</kbd>, With Model.</li>
+<li>Trong từng khối xóa mảnh nằm trong khối kia.</li>
+<li>Bật Monochrome kiểm tra mặt.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Gộp mái che vào tường</div>
+<p>Mái che cửa 1600 × 400 × 100 đang là group riêng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chọn mái che, <kbd>Ctrl</kbd>+<kbd>X</kbd>.</li>
+<li>Nhấp đúp vào tường, Paste In Place, Explode ngay.</li>
+<li>Xóa nét thừa nằm trên mặt tường chung.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bo bốn góc mặt bàn 600 × 400, bán kính 80</div>
+<p></p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Vẽ chữ nhật 600 × 400.</li>
+<li><kbd>A</kbd>: bấm điểm cách góc 80 trên cạnh ngang, rê sang cạnh đứng đến khi cung tím, nhấp đúp.</li>
+<li>Ba góc còn lại: nhấp đúp trong vùng góc.</li>
+<li>Diện tích còn lại: $600 \times 400 - (4-\pi) \times 80^2 \approx 0,235$ m² (tính theo cung trơn).</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Ra nét mà khối không bị cắt: đang dùng With Selection ở ngoài component. Vào trong, dùng With Model.</li>
+<li>Cắt xong còn thủng: mới giao một phía.</li>
+<li>Không ra gì: khối kia đang ẩn.</li>
+<li>Không bo được: điểm nhấp sai chỗ.</li>
+<li>Mirror bay lệch: ba điểm không nằm đúng mặt phẳng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nào lấy giao với cả đối tượng khác cấp component?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> With Selection</label>
+<label><input type="radio" name="q1" value="b"> With Model</label>
+<label><input type="radio" name="q1" value="c"> Explode</label>
+<label><input type="radio" name="q1" value="d"> Paste In Place</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>With Model.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Khi bo góc, cung tiếp tuyến được báo bằng:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Màu xanh lá</label>
+<label><input type="radio" name="q2" value="b"> Nét đứt đỏ</label>
+<label><input type="radio" name="q2" value="c"> Màu tím</label>
+<label><input type="radio" name="q2" value="d"> Chữ Endpoint</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cung đổi tím khi tiếp tuyến hai cạnh.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Chọn hai component rồi With Selection từ ngoài, kết quả là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Có nét giao bên ngoài nhưng hai khối không bị cắt</label>
+<label><input type="radio" name="q3" value="b"> Hai khối được hợp</label>
+<label><input type="radio" name="q3" value="c"> Một khối bị xóa</label>
+<label><input type="radio" name="q3" value="d"> Cả hai khối bị chia</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải vào trong component.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Intersect không sinh nét nào. Nguyên nhân hay gặp:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Đơn vị mm</label>
+<label><input type="radio" name="q4" value="b"> Đang bật Sky</label>
+<label><input type="radio" name="q4" value="c"> Chưa bật X-ray</label>
+<label><input type="radio" name="q4" value="d"> Khối kia đang bị ẩn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hiện lại rồi chạy lệnh.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="125.66" data-tol="0.05">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Bán kính bo 80 mm, góc vuông. Độ dài cung bo (mm, hai chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\frac{\pi}{2} \times 80 \approx 125,66$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1862.65" data-tol="0.05">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Chữ nhật 600 × 400 bo bốn góc bán kính 80. Chu vi (mm, hai chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2(600+400) - 8 \times 80 + 2\pi \times 80 \approx 1862,65$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.235" data-tol="0.001">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Chữ nhật 600 × 400 bo bốn góc bán kính 80. Diện tích (m², ba chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0{,}24 - (4-\pi) \times 0{,}08^2 \approx 0,235$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Có ba component cắt nhau, cách B của bàn trà yêu cầu:</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Chỉ Alt+M trong khối đầu</label>
+<label><input type="radio" name="q8" value="b"> With Selection ở ngoài</label>
+<label><input type="radio" name="q8" value="c"> Vào lần lượt cả ba, mỗi khối With Model</label>
+<label><input type="radio" name="q8" value="d"> Union rồi xóa</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi khối phải được chia mặt riêng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>With Selection: chỉ giữa phần đang chọn; With Model: với mọi thứ cắt qua.</li><li>Giao đủ hai phía rồi xóa phần thừa; khối kia phải đang hiện.</li><li>Gộp khối: cắt, vào trong, Paste In Place, Explode.</li><li>Bo góc: 2 Point Arc, cung tím, nhấp đúp trong vùng góc.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình nặng, nhẹ: số mặt và dung lượng · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch04_dung_luong.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch04_dinh_nghia.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Quản lý mô hình · Bài 4</div>
+<h1>Bài 4. Mô hình nặng, nhẹ: số mặt và dung lượng <span class="en">(Heavy and light models: faces and file size)</span></h1>
+<p class="lead">Vì sao có mô hình 100 nghìn mặt xoay giật, còn cảnh 51 triệu mặt vẫn xoay được? Đọc đúng số mặt, số instance và dung lượng để tổ chức mô hình nhẹ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Xem số mặt, số component, số group ở Model Info ▸ Statistics.</li><li>Giải thích vì sao component làm tệp nhẹ hơn khi có nhiều bản giống nhau.</li><li>Phân biệt số mặt, dung lượng tệp và cảm giác giật.</li><li>Biết ảnh hưởng của dung lượng tới auto-save và hạn chế đối tượng hữu cơ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Cùng một ngôi nhà nội thất, tệp không tạo component nặng khoảng 26 MB và giật khi quét chọn; tệp có component khoảng 17 MB, pan, zoom, quét chọn bình thường. Trong khi đó cảnh nhà giữa rừng cây hơn 51 triệu poly vẫn xoay được. Vì sao?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Mỗi mặt cong trong mô hình là nhiều mặt phẳng, gọi chung là <b>số mặt</b> <span class="en">(polygon count)</span> (poly). Xem thống kê: <b class="menu">Window ▸ Model Info ▸ Statistics</b> (phím của khóa: <kbd>F8</kbd>, tự đặt), tích <b>Show nested components</b>, đọc dòng <b>Faces</b>. Ở đó còn có Component Instances, Groups và nút <b>Purge Unused</b> (dọn định nghĩa không dùng), <b>Fix Problems</b>.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/thong_ke_co_com.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/thong_ke_co_com.jpg" alt="Model Info ▸ Statistics của bản có component (Show nested components tích): Faces 122 930, Component Instances 990, Groups 384." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Model Info ▸ Statistics của bản có component (Show nested components tích): Faces 122 930, Component Instances 990, Groups 384. <span style="opacity:.75">(Ảnh: video buổi 4, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/thong_ke_khong_com.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/thong_ke_khong_com.jpg" alt="Bản không dùng component: Faces 114 773 nhưng Component Instances chỉ 1, Groups 16. Số mặt tương đương, tổ chức khác hẳn." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bản không dùng component: Faces 114 773 nhưng Component Instances chỉ 1, Groups 16. Số mặt tương đương, tổ chức khác hẳn. <span style="opacity:.75">(Ảnh: video buổi 4, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<div class="box dinh-nghia">
+<div class="box-title">Ba con số khác nhau</div>
+<table>
+<tr><th>Con số</th><th>Ý nghĩa</th></tr>
+<tr><td>Faces</td><td>tổng mặt trong mô hình, tính cả các instance</td></tr>
+<tr><td>Dung lượng tệp .skp</td><td>phụ thuộc lượng dữ liệu phải lưu; không tỉ lệ với số mặt</td></tr>
+<tr><td>Độ mượt khi xoay, chọn</td><td>phụ thuộc cách chia đối tượng, hiệu ứng hiển thị và máy</td></tr>
+</table>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Vì sao component làm nhẹ</div>
+<p>Mọi instance của một component dùng chung một <b>định nghĩa</b> <span class="en">(component definition)</span>: hình học lưu một lần, mỗi instance chỉ thêm vị trí, hướng. Hình vẽ rời, hoặc group bị sửa riêng thì mỗi bản mang dữ liệu riêng. Theo giảng viên, nhiều component thì tệp nhẹ, gom vào group hoặc để rời thì tệp nặng.</p>
+</div>
+<div data-anim="ch04_dinh_nghia" data-title="Một định nghĩa, nhiều instance"></div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/dung_luong.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/dung_luong.jpg" alt="Kích thước tệp ghi trên màn: mau nha bien 1604 KB, Model no component 26 539 KB, Model noi that component 17 875 KB, ultra high poly 9011 KB." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Kích thước tệp ghi trên màn: mau nha bien 1604 KB, Model no component 26 539 KB, Model noi that component 17 875 KB, ultra high poly 9011 KB. <span style="opacity:.75">(Ảnh: video buổi 4, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p>Theo giảng viên, tệp 1604 KB ứng với khoảng 3,4 triệu poly, hai tệp nội thất khoảng 100 nghìn, còn tệp 9011 KB tới 51 triệu: <b>số poly không tỉ lệ với dung lượng</b>.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/rung_51tr.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/rung_51tr.jpg" alt="Cảnh nhà giữa rừng cây, khoảng 51 triệu poly, vẫn xoay được vì cây là các instance lặp lại." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Cảnh nhà giữa rừng cây, khoảng 51 triệu poly, vẫn xoay được vì cây là các instance lặp lại. <span style="opacity:.75">(Ảnh: video buổi 4, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Chia nhỏ cho đều</h3>
+<p>Ước lượng: khoảng 1200 khối (component và group) chia 100–120 nghìn mặt, tức trên dưới 100 mặt mỗi khối, là nhẹ. Gom cả nhà thành một khối nhiều mặt thì nặng. Đối tượng <b>hữu cơ</b> <span class="en">(organic model)</span> (sofa, bình hoa, cánh hoa) lưới dày, không chia nhỏ được, nên không tự dựng trong SketchUp; model chuyển từ 3ds Max sang thường không dùng được. Khi tệp đã nặng, <b>bấm chọn</b> thay vì quét chọn, vì quét phải tính mọi đối tượng trong vùng.</p>
+<h3>Dung lượng và auto-save</h3>
+<p>Dung lượng không làm giật khi xoay hay chọn, nhưng ảnh hưởng <b>tự lưu</b> <span class="en">(auto-save)</span>: mặc định khoảng 5 phút ghi một lần (chỉnh ở <b class="menu">Window ▸ Preferences ▸ General</b>). Tệp vài chục MB ghi trong chốc lát, tệp khoảng 800 MB ghi vài phút, gây đơ.</p>
+<p>So sánh theo kinh nghiệm của giảng viên: tệp SketchUp khoảng 1 MB sang 3ds Max có thể thành 170 MB; 3ds Max nên có ít đối tượng (Attach gộp lại) nhiều poly mỗi đối tượng, SketchUp ngược lại: nhiều component, mỗi component ít poly. SketchUp không nên bị coi là luôn nặng hơn.</p>
+
+<h2>3. Khám phá: component so với hình riêng</h2>
+<div data-widget="ch04_dung_luong"  data-title="Số mặt, dữ liệu phải lưu và auto-save" data-try="đổi &quot;Cách tạo bản sao&quot; sang hình học riêng rồi tăng số ghế lên 200; so dung lượng ước lượng. Tích &quot;gom cả phòng thành một khối&quot; để thấy lỗi tổ chức. Dung lượng là mô hình ước lượng ví dụ, không phải công thức của SketchUp."></div>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đọc số mặt mỗi khối</div>
+<p>Ước lượng từ buổi học: 1200 khối, khoảng 120 000 mặt.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$120\,000 : 1200 = 100$ mặt mỗi khối: chia như vậy là nhẹ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đọc Statistics của một tệp</div>
+<p>Bản có component: Faces 122 930, Component Instances 990, Groups 384.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Số khối: $990 + 384 = 1374$.</li>
+<li>Trung bình $122\,930 : 1374 \approx 89,47$ mặt mỗi khối (con số gần đúng vì có khối lồng nhau).</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tiết kiệm dung lượng</div>
+<p>Tệp không component 26 539 KB, tệp có component 17 875 KB.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giảm $(26\,539 - 17\,875) : 26\,539 \approx 32,65\%$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Dọn trước khi gửi</div>
+<p>Tệp đã xóa nhiều component cũ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li><b class="menu">Window ▸ Model Info ▸ Statistics</b> ▸ <b>Purge Unused</b>.</li>
+<li>So lại dung lượng sau khi <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+</ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Nhìn dung lượng thấp mà vội kết luận mô hình nhẹ: hãy xem cả Faces.</li>
+<li>Gom cả nhà vào một khối nhiều mặt: khó chọn, khó sửa, giật.</li>
+<li>Đưa sofa, hoa lá dày lưới từ nguồn ngoài vào làm tệp phình.</li>
+<li>Quét chọn cả mô hình khi đang rất nặng: nên bấm chọn.</li>
+<li>Tệp lớn thì auto-save gây đơ từng đợt: giảm dung lượng bằng component.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Xem số mặt của toàn mô hình ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Entity Info khi chưa chọn gì</label>
+<label><input type="radio" name="q1" value="b"> Shadows</label>
+<label><input type="radio" name="q1" value="c"> Model Info ▸ Statistics</label>
+<label><input type="radio" name="q1" value="d"> Instructor</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tích Show nested components rồi đọc Faces.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Theo ghi chú, đối tượng nào không nên tự dựng trong SketchUp?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Tường thẳng</label>
+<label><input type="radio" name="q2" value="b"> Sofa, hoa lá lưới dày</label>
+<label><input type="radio" name="q2" value="c"> Bậc thang</label>
+<label><input type="radio" name="q2" value="d"> Mặt sàn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đối tượng hữu cơ quá nhiều mặt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tệp A 1604 KB khoảng 3,4 triệu poly, tệp B 9011 KB khoảng 51 triệu poly. Nhận xét đúng?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Số poly không tỉ lệ với dung lượng</label>
+<label><input type="radio" name="q3" value="b"> Dung lượng tỉ lệ thuận chính xác</label>
+<label><input type="radio" name="q3" value="c"> Tệp B nhẹ hơn tệp A</label>
+<label><input type="radio" name="q3" value="d"> Poly không ảnh hưởng gì</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Số poly gấp 15 lần, dung lượng chỉ gấp khoảng 6 lần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dung lượng tệp lớn ảnh hưởng rõ nhất đến việc nào?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Xoay mô hình</label>
+<label><input type="radio" name="q4" value="b"> Chọn một cạnh</label>
+<label><input type="radio" name="q4" value="c"> Đổi phím tắt</label>
+<label><input type="radio" name="q4" value="d"> Auto-save định kỳ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ghi tệp lớn mất nhiều thời gian.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10000" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Phòng có 40 ghế giống nhau, mỗi ghế 250 mặt. Statistics (tích Show nested components) đếm được bao nhiêu mặt ở ghế?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>40 × 250 = 10000.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="9750" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cũng phòng đó, nếu 40 ghế là component thì so với 40 hình vẽ riêng, hình học phải lưu ít hơn bao nhiêu mặt?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>40 × 250 − 250 = 9750.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="40" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ghi tệp 800 MB ở tốc độ 20 MB/s (ví dụ) mất bao nhiêu giây?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>800 : 20 = 40 giây.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tệp nhiều đối tượng đang rất nặng, cần chọn một ghế. Nên?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Quét chọn cả phòng</label>
+<label><input type="radio" name="q8" value="b"> Bấm chọn đúng ghế đó</label>
+<label><input type="radio" name="q8" value="c"> Bật thêm Shift+H</label>
+<label><input type="radio" name="q8" value="d"> Gom mọi thứ vào một group</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quét phải tính toán mọi đối tượng trong vùng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Faces xem ở Model Info ▸ Statistics, tích Show nested components.</li><li>Component dùng chung định nghĩa: tệp nhỏ hơn.</li><li>Chia mô hình thành nhiều khối vừa phải; tránh đối tượng hữu cơ lưới dày.</li><li>Dung lượng lớn chủ yếu làm chậm auto-save.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

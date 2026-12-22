@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curviloft: mặt cong từ đường biên · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch08_curviloft.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_khung_loft.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · Mái, địa hình và mặt cắt · Bài 2</div>
+<h1>Bài 2. Curviloft: mặt cong từ đường biên <span class="en">(Curviloft: surfaces from curves)</span></h1>
+<p class="lead">Phủ mặt cong không phải là kéo méo một mặt phẳng. Dựng đúng khung đường trong không gian rồi để Curviloft phủ: đường dốc lên sảnh là ví dụ điển hình.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt ba lệnh Loft by Spline, Loft along Path, Skinning of Contours.</li><li>Dựng khung 3D kín bằng Move rồi phủ mặt.</li><li>Tính độ dốc dọc và độ dốc ngang (siêu cao) của đường dốc cong.</li><li>Biết tại sao kéo một đầu mặt phẳng làm mặt gãy, méo.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Sảnh khách sạn cao hơn sân 1,5 m, cần một đường dốc cong cho ô tô lên. Bạn vẽ cung tròn, tạo tấm phẳng, rồi kéo một đầu lên... và mặt đường vỡ thành những mảnh gãy. <i>Làm thế nào để mặt dốc đi lên đều?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Curviloft</div>
+<p><b>Curviloft</b> <span class="en">(loft plugin)</span> (plugin của Fredo6, cần thư viện LibFredo6) <b>phủ mặt cho các đường cong</b>: chọn các đường, bấm công cụ, xác nhận. Nó chỉ tạo mặt; điều quyết định chất lượng là khung đường bạn dựng.</p>
+</div>
+<table>
+<tr><th>Nút</th><th>Đầu vào</th><th>Ví dụ</th><th>Mức dùng</th></tr>
+<tr><td><b>phủ theo đường trơn</b> <span class="en">(Loft by Spline)</span></td><td>Chuỗi đường biên hoặc đường đồng mức, kể cả nằm nghiêng</td><td>Thân đèn lồng từ các đường tròn chồng nhau</td><td>Hay dùng</td></tr>
+<tr><td><b>phủ theo đường dẫn</b> <span class="en">(Loft along Path)</span></td><td>Tiết diện A, tiết diện B và đường dẫn C</td><td>Biến tiết diện này thành tiết diện khác dọc đường</td><td>Ít dùng</td></tr>
+<tr><td><b>phủ khung kín</b> <span class="en">(Skinning of Contours)</span></td><td>Một khung đường 3D khép kín</td><td>Đường dốc cong, mặt taluy</td><td>Hay dùng</td></tr>
+</table>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_cac_duong_tron.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b2_cac_duong_tron.jpg" alt="Thanh công cụ Curviloft với chú giải nút đầu tiên; bốn đường tròn chồng nhau đang chờ được phủ mặt." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Thanh công cụ Curviloft với chú giải nút đầu tiên; bốn đường tròn chồng nhau đang chờ được phủ mặt. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Cách kém và cách đúng cho đường dốc cong</h3>
+<ul>
+<li><b>Kém:</b> vẽ dốc phẳng, rồi Move một đầu xuống cốt 0. Đường càng cong thì mặt càng méo, gãy, lưới xấu.</li>
+<li><b>Đúng:</b> xóa hết mặt, chỉ giữ khung. Dùng <kbd>M</kbd> <b>không chọn gì trước</b>, dí thẳng vào đầu mút và kéo lên hoặc xuống theo trục xanh dương, thành khung 3D. Chọn khung → Skinning of Contours.</li>
+</ul>
+<p>Mặt ra bị sẫm thì làm mịn bằng JHS PowerBar; bật <b class="menu">View ▸ Hidden Geometry</b> (phím của khóa <kbd>Shift</kbd>+<kbd>H</kbd>, tự đặt ở <b class="menu">Window ▸ Preferences ▸ Shortcuts</b>) sẽ thấy lưới đều. Chỗ cong quá ít đoạn dễ chập vào nhau: sửa đường (tăng số đoạn) rồi phủ lại.</p>
+<div class="box dinh-ly">
+<div class="box-title">Siêu cao (độ dốc ngang)</div>
+<p>Ở đoạn cong, mép <b>trong</b> đặt thấp hơn mép <b>ngoài</b> để xe không bị văng. Với bề rộng mặt đường $B$ và chênh cao giữa hai mép $e$: $$i_{ngang}=\dfrac{e}{B},\qquad i_{\text{dọc}}=\dfrac{\Delta H}{L},\quad L=R\cdot\theta$$ trong đó $\theta$ tính bằng radian.</p>
+</div>
+<div data-anim="ch08_khung_loft" data-title="Từ hai đường cong đến mặt dốc"></div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_khung_doc_cong.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b2_khung_doc_cong.jpg" alt="Chỉ còn khung: các cạnh cong và cạnh đầu của đường dốc, chưa có mặt." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Chỉ còn khung: các cạnh cong và cạnh đầu của đường dốc, chưa có mặt. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch08/b2_mat_doc.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch08/b2_mat_doc.jpg" alt="Mặt đường dốc cong đã được phủ, hai mép đi theo đường cong." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Mặt đường dốc cong đã được phủ, hai mép đi theo đường cong. <span style="opacity:.75">(Ảnh: video buổi 10, khóa SketchUp CEOTIC)</span></figcaption></figure>
+
+<h2>3. Khám phá: khung 3D hay kéo một đầu?</h2>
+<div data-widget="ch08_curviloft"  data-title="Đường dốc cong: hai cách dựng" data-try="chọn &quot;Kéo một đầu mặt phẳng lên&quot; và đọc độ dốc lớn nhất; quay về khung 3D; bật &quot;Khung bị hở&quot;; giảm số đoạn xuống 4."></div>
+<p>Trạng thái đầu khớp Ví dụ 1: cung tim bán kính 8 m ôm 120°, chênh cao 1,5 m, siêu cao 0,3 m, mặt đường rộng 4 m (số liệu ví dụ).</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Độ dốc đường dốc lên sảnh</div>
+<p>Cung tim bán kính 8000 mm ôm góc 120°, hai đầu chênh cao 1500 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Dài cung: L = R·θ = 8 × 2π/3 ≈ 16,76 m.</li><li>Độ dốc dọc 1,5 / 16,76 ≈ 8,95 %.</li><li>Chia 12 đoạn, mỗi đoạn 1,4 m. Nếu chỉ kéo đầu cuối thì cả 1,5 m dồn vào một đoạn: dốc 107,43 %, ô tô không thể đi.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dựng khung rồi phủ</div>
+<p>Từ hai cung đồng tâm trên mặt bằng (mép trong, mép ngoài).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Vẽ cung tim rồi Offset ra hai mép (<kbd>F</kbd>). Giữ cùng số đoạn cho hai cung.</li><li>Xóa mặt, chỉ giữ cạnh.</li><li><kbd>M</kbd> (không chọn trước) kéo lần lượt từng điểm đầu mút lên, bấm <kbd>↑</kbd> để khóa trục xanh dương.</li><li>Nối hai đầu bằng <kbd>L</kbd> thành khung kín.</li><li>Chọn cả khung → Skinning of Contours, xác nhận.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Thân đèn lồng</div>
+<p>Bốn đường tròn bán kính khác nhau đặt chồng theo trục đứng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Vẽ từng đường tròn (<kbd>C</kbd>), đặt đúng cao độ.</li><li>Chọn cả bốn đường, bấm <b>Loft by Spline</b>.</li><li>Xem lưới bằng Hidden Geometry; thiếu mịn thì tăng số cạnh của đường tròn trước khi phủ lại.</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Curviloft không ra mặt → kiểm tra ngay khung có hở đầu nào không: nối kín.</li><li>Đừng sửa tay một mặt đã gãy: đường càng cong phức tạp thì sửa càng sai. Xóa mặt, sửa khung, phủ lại.</li><li>Plugin không thiết kế thay bạn: khung xương và đường đồng mức phải đúng trước.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn phủ mặt cho một khung đường 3D khép kín, dùng</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Loft by Spline</label>
+<label><input type="radio" name="q1" value="b"> Loft along Path</label>
+<label><input type="radio" name="q1" value="c"> Skinning of Contours</label>
+<label><input type="radio" name="q1" value="d"> Follow Me</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Skinning = phủ "da" cho khung kín.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Loft along Path cần</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Hai tiết diện và một đường dẫn</label>
+<label><input type="radio" name="q2" value="b"> Một khung kín duy nhất</label>
+<label><input type="radio" name="q2" value="c"> Các đường đồng mức cách đều</label>
+<label><input type="radio" name="q2" value="d"> Một mặt phẳng đã có sẵn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Biến tiết diện A thành B theo đường C.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao kéo một đầu của mặt dốc phẳng làm mặt xấu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Curviloft bị tắt</label>
+<label><input type="radio" name="q3" value="b"> SketchUp không cho Move mặt</label>
+<label><input type="radio" name="q3" value="c"> Do thiếu Hidden Geometry</label>
+<label><input type="radio" name="q3" value="d"> Biến dạng dồn vào một chỗ, mặt méo gãy</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ vài đỉnh bị kéo, phần còn lại vẫn phẳng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ở đoạn cong, đường được dựng siêu cao bằng cách</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Mép trong cao hơn mép ngoài</label>
+<label><input type="radio" name="q4" value="b"> Mép trong thấp hơn mép ngoài</label>
+<label><input type="radio" name="q4" value="c"> Hai mép cùng cao độ nhưng đường hẹp lại</label>
+<label><input type="radio" name="q4" value="d"> Hạ tim đường xuống</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mép ngoài cao giúp chống văng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Bấm Skinning mà không ra mặt nào. Kiểm tra đầu tiên là</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Đổi vật liệu</label>
+<label><input type="radio" name="q5" value="b"> Bật Shadows</label>
+<label><input type="radio" name="q5" value="c"> Khung có kín không</label>
+<label><input type="radio" name="q5" value="d"> Đổi sang Parallel Projection</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khung hở thì không phủ được.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="15.71" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Cung tim bán kính 10 m ôm 90°. Chiều dài (m)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>10 × π/2 ≈ 15,71 m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7.64" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đường dốc đó có chênh cao 1,2 m. Độ dốc dọc (%) theo tim?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>1,2 / 15,71 ≈ 7,64 %.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.42" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Đường rộng 7 m, độ dốc ngang 6 %. Mép ngoài cao hơn mép trong bao nhiêu mét?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>7 × 0,06 = 0,42 m.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Curviloft phủ mặt cho đường cong; khung đúng mới ra mặt đẹp.</li><li>Loft by Spline cho chuỗi đường; Skinning cho khung 3D kín; Along Path ít dùng.</li><li>Đường dốc cong: dựng khung 3D bằng Move, không kéo méo mặt phẳng.</li><li>Siêu cao: mép ngoài cao hơn mép trong.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

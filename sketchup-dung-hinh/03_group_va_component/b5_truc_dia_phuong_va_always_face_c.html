@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trục địa phương và Always face camera · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch03_truc.js"></script>
+<script defer src="../assets/widgets/ch03_camera.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch03_truc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Group và Component · Bài 5</div>
+<h1>Bài 5. Trục địa phương và Always face camera <span class="en">(Component axes and Always face camera)</span></h1>
+<p class="lead">Mỗi component có hệ trục riêng quyết định khung bao, Reload và cách người 2D quay mặt về máy ảnh.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt trục toàn cục và trục địa phương, hiện trục component.</li><li>Đổi gốc và hướng trục.</li><li>Làm người, cây 2D luôn quay mặt về máy ảnh.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai khối hộp giống hệt nhau, một thẳng, một xoay chéo. Sao khung xanh quanh khối chéo lại rộng hơn nó?</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Trục toàn cục, trục địa phương</div>
+<p>Trục thấy khi mở tệp là <b>trục toàn cục</b> <span class="en">(global axes)</span> của cả mô hình. Mỗi group hay component có <b>trục địa phương</b> <span class="en">(component axes)</span> riêng, mặc định chỉ thấy khi vào bên trong. Import, Save As, Reload đều tính theo trục của component.</p>
+</div>
+<p>Hướng khung bao do trục quyết định: khối xoay chéo trong khi trục vẫn theo trục chung thì khung rộng hơn khối; xoay trục địa phương song song cạnh khối thì khung ôm khít. Trục xanh dương mặc định thẳng đứng. Gốc trục có thể nằm rất xa hình (tệp ghế tải về), nên khi thay vào dễ lệch. Reload giữ nguyên trục của component cũ: nếu trục Z nằm ngang thì ghế mới cũng nằm ngang.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/khung_bao_truc.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/khung_bao_truc.jpg" alt="Khối thẳng theo trục có khung bao ôm khít; khối xoay chéo có khung bao rộng hơn khối." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khối thẳng theo trục có khung bao ôm khít; khối xoay chéo có khung bao rộng hơn khối. <span style="opacity:.75">(Ảnh: video buổi 6, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p>Hiện trục: <b class="menu">Window ▸ Model Info ▸ Components</b> (phím của khóa: <kbd>F8</kbd>, tự đặt) rồi tích <b class="menu">Show component axes</b>; bình thường nên tắt. Cùng trang có <b class="menu">Fade similar components</b> (độ mờ các bản sao của component đang sửa) và <b class="menu">Fade rest of model</b>, mỗi mục có ô Hide để ẩn hẳn. Để mặc định là vừa: phần ngoài mờ giúp biết mình đang ở trong. Lệnh ẩn hẳn phần còn lại cũng có ở <b class="menu">View ▸ Component Edit ▸ Hide Rest of Model</b> (phím của khóa: <kbd>Ctrl</kbd>+<kbd>R</kbd>, tự đặt), học ở Chương 4.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/show_axes.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/show_axes.jpg" alt="Model Info ▸ Components: hai thanh Fade và ô Show component axes đã tích." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Model Info ▸ Components: hai thanh Fade và ô Show component axes đã tích. <span style="opacity:.75">(Ảnh: video buổi 6, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<div data-anim="ch03_truc" data-title="Trục, khung bao và Always face camera"></div>
+<h3>Đổi trục</h3>
+<p>Chuột phải vào component ▸ <b class="menu">Change Axes</b>, hoặc vào trong, chuột phải đúng vào đường trục ▸ <b class="menu">Place</b>, rồi bấm 3 điểm: gốc, hướng trục đỏ, hướng trục xanh lá. Khi tạo mới có nút <b class="menu">Set Component Axes</b>.</p>
+<h3>Người và cây 2D</h3>
+<p>Người đứng ở gốc tọa độ khi mở tệp mới là loại component <b><b>luôn quay mặt về máy ảnh</b> <span class="en">(Always face camera)</span></b>. Dùng cho cảnh quy hoạch, cảnh quan, nội thất khi chưa render; ngày nay ít dùng hơn. Các bước: (1) tìm ảnh PNG đã tách nền (kiểm tra kỹ, có ảnh chỉ giả nền ô caro); (2) kéo thả vào SketchUp; (3) Rotate (<kbd>Q</kbd>) dựng ảnh đứng 90°; (4) <b class="menu">Explode</b>; (5) chọn lại, <kbd>G</kbd>, tích <b class="menu">Always face camera</b> (có thể thêm Shadows face sun); (6) đặt gốc trục ở giữa hai bàn chân; (7) ẩn viền ảnh bằng Eraser giữ <kbd>Shift</kbd>.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch03/face_camera.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch03/face_camera.jpg" alt="Hộp Create Component với Always face camera và Shadows face sun được tích." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Hộp Create Component với Always face camera và Shadows face sun được tích. <span style="opacity:.75">(Ảnh: video buổi 6, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h2>3. Khám phá</h2>
+<div data-widget="ch03_truc"  data-title="Trục và khung bao" data-try="xoay khối 30° rồi 45°, đọc kích thước khung; tích &quot;Change Axes&quot; để khung ôm khít."></div>
+<div data-widget="ch03_camera"  data-title="Người 2D nhìn từ trên xuống" data-try="tắt Always face camera rồi xoay máy ảnh tới 90° (ảnh chỉ còn vạch); bật lại; đặt gốc trục lệch 100% rồi xoay để thấy người đi vòng quanh mép."></div>
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Khung bao khối xoay</div>
+<p>Khối 1200 × 600 mm xoay 30° so với trục đỏ, trục component chưa đổi.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Chiều theo trục đỏ: $1200\cos30^\circ + 600\sin30^\circ \approx 1339,23$ mm.</li><li>Theo trục xanh lá: $1200\sin30^\circ + 600\cos30^\circ \approx 1119,62$ mm.</li><li>Khối chỉ chiếm khoảng $48,02\%$ diện tích khung bao.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Sửa trục cho ghế tải về</div>
+<p>Gốc trục nằm cách ghế vài mét.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Chuột phải vào ghế ▸ Change Axes.</li><li>Bấm chân ghế làm gốc, rồi hướng trục đỏ, trục xanh lá; trục xanh dương hướng lên.</li><li>Sau đó Reload hay Move đều đúng vị trí.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cây 2D quay sai</div>
+<p>Cây quay cạnh hoặc quay lưng khi xoay góc nhìn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Trục của component đang lệch.</li><li>Vào trong, Place lại trục: xanh dương thẳng đứng, mặt ảnh đúng hướng nhìn, gốc ở giữa gốc cây.</li><li>Thoát ra, đồng ý cập nhật thay đổi.</li></ol>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chuột phải vào trục mà ra menu lạ là đã trúng vật phía sau: chọn đoạn trục không đè lên gì.</li><li>Người xoay quanh mép ảnh: gốc trục ở mép, đặt lại vào giữa hai bàn chân.</li><li>Dùng Show component axes xong nên tắt cho đỡ rối.</li><li>Đừng dùng ảnh người hay ảnh tải từ mạng không rõ quyền sử dụng trong hồ sơ giao khách.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Muốn thấy trục của mọi component thì tích:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Hidden Geometry</label>
+<label><input type="radio" name="q1" value="b"> Fade rest of model</label>
+<label><input type="radio" name="q1" value="c"> Show component axes</label>
+<label><input type="radio" name="q1" value="d"> Shadows</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Model Info ▸ Components.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trục toàn cục và trục địa phương khác nhau ở chỗ:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Không khác gì</label>
+<label><input type="radio" name="q2" value="b"> Trục địa phương thuộc riêng từng group/component</label>
+<label><input type="radio" name="q2" value="c"> Trục toàn cục đổi theo component</label>
+<label><input type="radio" name="q2" value="d"> Trục địa phương không xoay được</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi gói có trục riêng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Khung bao của khối xoay chéo rộng hơn khối vì:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Khối bị ẩn một phần</label>
+<label><input type="radio" name="q3" value="b"> Đơn vị sai</label>
+<label><input type="radio" name="q3" value="c"> Khối quá nhẹ</label>
+<label><input type="radio" name="q3" value="d"> Trục component vẫn theo hướng cũ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khung bao song song với trục.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Để ảnh người PNG luôn quay mặt, sau khi Explode cần:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Tạo component, tích Always face camera</label>
+<label><input type="radio" name="q4" value="b"> Group và Lock</label>
+<label><input type="radio" name="q4" value="c"> Reload</label>
+<label><input type="radio" name="q4" value="d"> Save As</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đó là thuộc tính của component.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Người 2D quay quanh mép ảnh khi xoay góc nhìn. Sửa:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Tăng độ mờ</label>
+<label><input type="radio" name="q5" value="b"> Đặt gốc trục vào giữa hai bàn chân</label>
+<label><input type="radio" name="q5" value="c"> Bỏ Explode</label>
+<label><input type="radio" name="q5" value="d"> Tắt bóng đổ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tâm quay là gốc trục.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1414" data-tol="1">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Khối vuông 1000 × 1000 mm xoay 45° so với trục đỏ, trục chưa đổi. Mỗi cạnh khung bao dài bao nhiêu mm (làm tròn đến đơn vị)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1000\sqrt2 \approx 1414$ mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1339.23" data-tol="0.05">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khối 1200 × 600 mm xoay 30°. Cạnh khung bao theo trục đỏ (mm, 2 chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1200\cos30^\circ + 600\sin30^\circ \approx 1339,23$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="600" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ảnh người rộng 600 mm, gốc trục đặt ở mép trái. Máy ảnh xoay nửa vòng (180°) thì tâm ảnh dịch đi bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tâm ảnh cách gốc 300 mm, quay 180° đi tới điểm đối xứng: 2 × 300 = 600 mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Trục địa phương quyết định khung bao, Save As và Reload.</li><li>Show component axes, Fade trong Model Info ▸ Components.</li><li>Người 2D: ảnh tách nền, Explode, component, Always face camera, gốc ở giữa chân.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-ray, đơn sắc và kiểm tra mặt · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch07_kieu.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch07_mat.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Style, giao khối và hợp khối · Bài 2</div>
+<h1>Bài 2. X-ray, đơn sắc và kiểm tra mặt <span class="en">(X-ray, monochrome and face checking)</span></h1>
+<p class="lead">Năm phím cạnh nhau đổi cách SketchUp vẽ mặt: khung dây, nhìn xuyên, đơn sắc, có vật liệu và nét khuất. Dùng đúng lúc, bạn vừa thao tác nhanh vừa bắt được mặt trái.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt Wireframe, X-ray, Monochrome, Shaded With Textures và Back Edges.</li><li>Biết lệnh nào là lựa chọn loại trừ nhau, lệnh nào là công tắc bật/tắt.</li><li>Kiểm tra mặt trái, mặt phải bằng Monochrome và lật đúng mặt.</li><li>Dùng X-ray và khung dây để chọn, bắt điểm, xóa nét phía sau.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn cần đặt một chiếc tủ vào góc trong của phòng nhưng tường trước che mất góc đó. Xoay mô hình, bắt điểm, xoay lại, bắt tiếp… Có cách nào đặt thẳng một lần không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Các lệnh nằm ở <b class="menu">View ▸ Face Style</b> và <b class="menu">View ▸ Edge Style</b>, hoặc trên thanh công cụ Styles. Các phím <kbd>Alt</kbd>+<kbd>Z</kbd>, <kbd>Alt</kbd>+<kbd>X</kbd>, <kbd>Alt</kbd>+<kbd>C</kbd>, <kbd>Alt</kbd>+<kbd>V</kbd>, <kbd>Alt</kbd>+<kbd>B</kbd> là phím của khóa, tự đặt ở <b class="menu">Window ▸ Preferences ▸ Shortcuts</b>.</p>
+<table>
+<tr><th>Kiểu</th><th>Phím của khóa</th><th>Thấy gì</th><th>Loại</th></tr>
+<tr><td><b>Khung dây</b> <span class="en">(wireframe)</span></td><td><kbd>Alt</kbd>+<kbd>Z</kbd></td><td>Chỉ còn nét, thấy mọi cạnh</td><td>Một trong các kiểu mặt</td></tr>
+<tr><td><b>Nhìn xuyên</b> <span class="en">(X-ray)</span></td><td><kbd>Alt</kbd>+<kbd>X</kbd></td><td>Mặt trong suốt, thấy vật phía sau</td><td>Bật/tắt</td></tr>
+<tr><td><b>Đơn sắc</b> <span class="en">(monochrome)</span></td><td><kbd>Alt</kbd>+<kbd>C</kbd></td><td>Bỏ vật liệu, chỉ màu mặt trước/sau</td><td>Một trong các kiểu mặt</td></tr>
+<tr><td>Shaded With Textures</td><td><kbd>Alt</kbd>+<kbd>V</kbd></td><td>Bình thường, có vật liệu</td><td>Một trong các kiểu mặt</td></tr>
+<tr><td><b>Nét khuất</b> <span class="en">(back edges)</span></td><td><kbd>Alt</kbd>+<kbd>B</kbd> (mặc định <kbd>K</kbd>)</td><td>Cạnh bị che vẽ nét đứt</td><td>Bật/tắt</td></tr>
+</table>
+<p>Wireframe, Monochrome, Shaded With Textures (cùng Hidden Line, Shaded) loại trừ nhau: bấm lại phím khung dây vẫn là khung dây, muốn về phải bấm <kbd>Alt</kbd>+<kbd>V</kbd>. X-ray và Back Edges bấm lần nữa thì tắt.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Mặt trái, mặt phải</div>
+<p>Mỗi mặt có <b>mặt phải</b> <span class="en">(front face)</span> (trắng) và <b>mặt trái</b> <span class="en">(back face)</span> (xanh xám). Mọi mặt nhìn thấy từ bên ngoài phải là mặt phải. Mặt trái dễ gây lỗi vật liệu khi render; khi đã đổ vật liệu thì mắt thường không phân biệt được, phải dùng Monochrome. Sửa bằng chuột phải ▸ <b>Reverse Faces</b> (phím của khóa <kbd>Alt</kbd>+<kbd>R</kbd>) hoặc <b>Orient Faces</b> để các mặt liền kề quay theo mặt đang chọn.</p>
+</div>
+<div data-anim="ch07_mat" data-title="Monochrome để bắt mặt trái"></div>
+<h3>Khung dây: xoay mượt và dọn nét</h3>
+<p>Khung dây giúp xoay tệp nặng mượt hơn, thấy mọi cạnh để bỏ chọn phần lỡ quét nhầm, và xóa nét thừa ở cả mặt sau mà không cần xoay. Nhớ chọn góc nhìn ít chồng nét để khỏi xóa nhầm. Đối tượng đã ẩn, khi bật Hidden Geometry (phím của khóa <kbd>Shift</kbd>+<kbd>H</kbd>), hiện dạng nét đứt.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_khung_day.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b2_khung_day.jpg" alt="Một tầng nhà ở chế độ khung dây: tường, ô cửa và các khối trải bên cạnh đều chỉ còn nét, nhìn thấu từ trước ra sau." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Một tầng nhà ở chế độ khung dây: tường, ô cửa và các khối trải bên cạnh đều chỉ còn nét, nhìn thấu từ trước ra sau. <span style="opacity:.75">(Ảnh: video buổi 7, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>X-ray và nét khuất</h3>
+<p>X-ray hay dùng nhất khi đặt khối vào góc trong: chọn góc khối bằng Move rồi thả thẳng vào góc tường, không phải xoay. Trên tệp lớn, X-ray nặng; nếu chỉ cần thấy cạnh phía sau thì bật Back Edges, nhẹ hơn. Back Edges còn hữu ích cùng Scale (chương 9) để thấy các điểm neo phía sau.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_x_ray.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b2_x_ray.jpg" alt="X-ray: nhìn xuyên qua tường thấy khối hộp đang được đặt vào góc phòng." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">X-ray: nhìn xuyên qua tường thấy khối hộp đang được đặt vào góc phòng. <span style="opacity:.75">(Ảnh: video buổi 8, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch07/b2_net_khuat.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch07/b2_net_khuat.jpg" alt="Back Edges đang bật trên khối đã tô màu cam: các cạnh bị che hiện dạng nét đứt." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Back Edges đang bật trên khối đã tô màu cam: các cạnh bị che hiện dạng nét đứt. <span style="opacity:.75">(Ảnh: video buổi 8, khóa SketchUp CEOTIC)</span></figcaption></figure>
+
+<h2>3. Khám phá: tìm mặt bị lật</h2>
+<div data-widget="ch07_kieu"  data-title="Đổi kiểu hiển thị" data-try="để &quot;Số mặt bị lật&quot; là tường sau, xem ở Shaded rồi chuyển Monochrome. Sau đó bật X-ray và Back Edges, thử cả Wireframe."></div>
+<p>Căn phòng hở trần có một khối hộp bên trong. Ở chế độ có vật liệu, mặt lật trông y hệt mặt đúng.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đặt tủ 600 × 400 × 800 vào góc phòng</div>
+<p>Góc cần đặt bị tường trước che.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Bật <kbd>Alt</kbd>+<kbd>X</kbd>.</li>
+<li>Chọn tủ, <kbd>M</kbd>, bấm đúng góc đáy sau của tủ.</li>
+<li>Rê tới góc đáy trong của phòng đến khi hiện Endpoint rồi bấm.</li>
+<li>Tắt X-ray.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra mặt trước khi render</div>
+<p>Phòng 4000 × 3000 × 2800 đã đổ gạch và sơn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Bật <kbd>Alt</kbd>+<kbd>C</kbd>, xoay một vòng quanh nhà và nhìn vào từng phòng.</li>
+<li>Mặt nào xanh xám là mặt trái: chọn đúng mặt đó.</li>
+<li>Chuột phải ▸ Reverse Faces. Nhiều mặt liền nhau sai: chọn một mặt đúng rồi Orient Faces.</li>
+<li>Trở về <kbd>Alt</kbd>+<kbd>V</kbd>.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dọn nét thừa trong khung dây</div>
+<p>Sau khi ghép tường, còn các nét vụn bên trong.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li><kbd>Alt</kbd>+<kbd>Z</kbd>, xoay sao cho các nét cần xóa không nằm đè lên cạnh khác.</li>
+<li>Eraser <kbd>E</kbd>, quét qua nét thừa.</li>
+<li><kbd>Alt</kbd>+<kbd>V</kbd>, xoay kiểm tra mặt còn đủ (xóa nhầm một cạnh là mất mặt); nếu mất thì <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li></ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Bấm lại phím khung dây hay đơn sắc không trở về bình thường; dùng <kbd>Alt</kbd>+<kbd>V</kbd>.</li>
+<li>Đừng chọn tất cả rồi Reverse Faces: mặt đúng cũng bị lật.</li>
+<li>Khung dây dễ xóa nhầm nét phía sau.</li>
+<li>X-ray nặng trên tệp lớn, tắt khi xong.</li>
+<li>Nếu chưa gán phím thì mọi lệnh đều có trong menu View.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Kiểu nào chỉ hiển thị nét, không hiển thị mặt?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> X-ray</label>
+<label><input type="radio" name="q1" value="b"> Monochrome</label>
+<label><input type="radio" name="q1" value="c"> Shaded With Textures</label>
+<label><input type="radio" name="q1" value="d"> Wireframe</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Wireframe: chỉ nét.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Phím mặc định của Back Edges là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> B</label>
+<label><input type="radio" name="q2" value="b"> K</label>
+<label><input type="radio" name="q2" value="c"> X</label>
+<label><input type="radio" name="q2" value="d"> H</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>K (khóa đặt thêm Alt+B).</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn kiểm tra mặt trái sau khi đã đổ vật liệu, dùng:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Monochrome</label>
+<label><input type="radio" name="q3" value="b"> X-ray</label>
+<label><input type="radio" name="q3" value="c"> Wireframe</label>
+<label><input type="radio" name="q3" value="d"> Back Edges</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Monochrome bỏ vật liệu, chỉ còn màu hai phía.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đang ở Wireframe, muốn trở về bình thường:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Bấm lại Wireframe</label>
+<label><input type="radio" name="q4" value="b"> Bật X-ray</label>
+<label><input type="radio" name="q4" value="c"> Chọn Shaded With Textures</label>
+<label><input type="radio" name="q4" value="d"> Bấm Esc</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Các kiểu mặt loại trừ nhau.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Nhìn một khối hộp theo góc trục đo, bạn thấy 9 cạnh. Bật Back Edges sẽ hiện thêm bao nhiêu cạnh nét đứt?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Hộp có 12 cạnh, 12 − 9 = 3.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Một hộp có 6 mặt, trong đó 2 mặt đang lật. Bạn chọn cả 6 rồi Reverse Faces. Số mặt lật sau đó là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Đảo cả: 6 − 2 = 4 mặt sai.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="14" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đặt 14 chiếc tủ vào góc trong. Không X-ray cần dóng 2 lần Move mỗi tủ, có X-ray chỉ 1 lần. Tiết kiệm bao nhiêu lần Move?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>14 × 2 − 14 × 1 = 14.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Tệp rất nặng, bạn chỉ cần thấy cạnh phía sau một khối. Chọn gì hợp lý nhất?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> X-ray</label>
+<label><input type="radio" name="q8" value="b"> Back Edges</label>
+<label><input type="radio" name="q8" value="c"> Bật Profiles</label>
+<label><input type="radio" name="q8" value="d"> Bật bóng đổ</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Back Edges nhẹ hơn X-ray.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Wireframe, Monochrome, Shaded With Textures: chọn một; X-ray và Back Edges: bật/tắt.</li><li>Monochrome để kiểm tra mặt trái; lật đúng mặt sai.</li><li>X-ray để bắt điểm khuất; khung dây để dọn nét.</li><li>Phím Alt+Z/X/C/V/B là phím tự đặt.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

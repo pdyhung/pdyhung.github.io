@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entity Info, bóng đổ và vị trí địa lý · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch01_bong_do.js"></script>
+<script defer src="../assets/widgets/ch01_entity.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch01_bong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Làm quen SketchUp · Bài 6</div>
+<h1>Bài 6. Entity Info, bóng đổ và vị trí địa lý <span class="en">(Entity Info, shadows and geo-location)</span></h1>
+<p class="lead">Một mô hình không chỉ để nhìn: hỏi nó có bao nhiêu cửa, mảng tường rộng bao nhiêu mét vuông, khối đất bao nhiêu mét khối, và mặt tiền bị nắng lúc mấy giờ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc số lượng, diện tích, thể tích ở Entity Info.</li><li>Bật bóng đổ, chỉnh giờ và ngày, hiểu vai trò của vị trí địa lý.</li><li>Gán vị trí địa lý cho mô hình và bật địa hình.</li><li>Biết giới hạn độ chính xác của dữ liệu bản đồ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Phòng ngủ tầng hai có bị nắng chiều mùa hè chiếu thẳng không? Cả ngôi nhà có bao nhiêu bộ cửa đi? Đếm bằng mắt thì dễ sót mặt khuất. Mô hình trả lời được cả hai.</p>
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Entity Info</div>
+<p><b>Bảng thông tin đối tượng</b> <span class="en">(Entity Info)</span> trong khay cho biết thông tin của thứ đang chọn:</p>
+<ul>
+<li><b>Số lượng:</b> chọn một <b>thành phần dùng lại</b> <span class="en">(component)</span>, đầu bảng ghi "Component (5 in model)": mô hình có 5 bản. Chỉ đúng khi các bộ cửa là <i>cùng một</i> component (Chương 3).</li>
+<li><b><b>Diện tích</b> <span class="en">(Area)</span>:</b> chọn một hay nhiều mặt. Đổi đơn vị sang m trước cho dễ đọc.</li>
+<li><b><b>Thể tích</b> <span class="en">(Volume)</span>:</b> chỉ hiện với group/component <b>khối kín</b> <span class="en">(solid)</span>; dùng tính đào đắp.</li>
+</ul>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b6_area.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch01/b6_area.jpg" alt="Chọn 3 mặt tường, Entity Info ghi &quot;3 Faces&quot; và Area 22,87 m²." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Chọn 3 mặt tường, Entity Info ghi "3 Faces" và Area 22,87 m². <span style="opacity:.75">(Ảnh: video buổi 1, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b6_volume.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch01/b6_volume.jpg" alt="Chọn một group kín: bảng ghi &quot;Solid Group&quot; và Volume 12 m³." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Chọn một group kín: bảng ghi "Solid Group" và Volume 12 m³. <span style="opacity:.75">(Ảnh: video buổi 1, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p>Theo kinh nghiệm của giảng viên, văn phòng khoảng 500 m² làm concept mất chừng 3 ngày, còn lên khối lượng sơ bộ chỉ khoảng 2 giờ.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Bóng đổ (Shadows)</div>
+<p>Bật ở <b class="menu">View ▸ Shadows</b> hoặc nút ở góc trên trái bảng Shadows trong khay (phím của khóa đã nói ở Bài 5). Bảng có:</p>
+<ul>
+<li><b>UTC</b>: múi giờ, đi theo vị trí địa lý, không chỉnh tay.</li>
+<li><b>Time</b> (giờ) và <b>Date</b> (ngày): thứ bạn chỉnh để nghiên cứu nắng.</li>
+<li><b>Light / Dark</b>: chỉ chỉnh sáng tối hiển thị cho dễ nhìn.</li>
+<li><b>On faces / On ground / From edges</b>: bóng lên mặt, lên mặt đất, từ cạnh.</li>
+</ul>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b6_shadows.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch01/b6_shadows.jpg" alt="Bảng Shadows: múi giờ UTC+12, thanh Time và Date, Light 80, Dark 45." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bảng Shadows: múi giờ UTC+12, thanh Time và Date, Light 80, Dark 45. <span style="opacity:.75">(Ảnh: video buổi 1, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<div class="box dinh-ly">
+<div class="box-title">Độ dài bóng</div>
+<p>Vật thẳng đứng cao $h$, mặt trời ở độ cao $\alpha$ so với mặt đất thì bóng trên mặt đất dài</p><p>$$L = \dfrac{h}{\tan\alpha}.$$</p><p>Lúc chính ngọ, ở vĩ độ $\varphi$ và <b>xích vĩ mặt trời</b> <span class="en">(solar declination)</span> $\delta$: $\alpha = 90^\circ - |\varphi - \delta|$ ($\delta \approx +23{,}45^\circ$ ngày 21/6, $-23{,}45^\circ$ ngày 21/12).</p>
+</div>
+<div data-anim="ch01_bong" data-title="Độ cao mặt trời và độ dài bóng"></div>
+<h3>Vị trí địa lý (Geo-location)</h3>
+<p>Gán đúng vị trí giúp bóng đổ đúng, lấy được hình dạng khu đất khó đo (quảng trường, khu cấm) và địa hình dốc để khỏi đặt công trình, sân bãi sai chỗ. Cách làm thủ công (chụp bản đồ, dựa thước tỉ lệ, đưa vào CAD rồi Align) sai số lớn hơn.</p>
+<p>Các bước trên SketchUp 2019 (cần Internet; bản mới đã đổi giao diện và nguồn ảnh):</p>
+<ol>
+<li><b class="menu">Window ▸ Model Info ▸ Geo-location</b>. Mô hình chưa gán thì ghi "not geo-located".</li>
+<li><b>Add Location</b>, gõ tên địa điểm, zoom tới khu vực.</li>
+<li><b>Select Region</b>, kéo vùng cần cắt, bấm <b>Grab</b>.</li>
+<li>Muốn thêm vùng kế bên: <b>Add More Imagery</b>, ảnh tự ghép đúng chỗ.</li>
+<li>Mở thanh công cụ <b>Location</b>, nút <b>Toggle Terrain</b> bật địa hình 3D; bấm lại về phẳng.</li>
+</ol>
+<p>Bản đồ đưa vào có tỉ lệ 1:1: đo trên mô hình bao nhiêu thì ngoài thực tế bấy nhiêu, xuất sang CAD vẫn đúng. Có thể đồ lại đường bao khu đất bằng nét rồi xuất sang CAD làm bản vẽ hiện trạng. Theo ước lượng của giảng viên, địa hình từ vệ tinh đúng khoảng 70% (đỉnh cao 300 m có thể hiện khoảng 280 m), chi tiết như bậc thang bị làm phẳng: đủ cho concept, <b>không thay được đo đạc khảo sát</b>. Cần phân tích năng lượng chuyên sâu thì dùng phần mềm chuyên dụng.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch01/b6_geo.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch01/b6_geo.jpg" alt="Model Info ▸ Geo-location trên mô hình chưa gán vị trí, có nút Add Location và Set Manual Location." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Model Info ▸ Geo-location trên mô hình chưa gán vị trí, có nút Add Location và Set Manual Location. <span style="opacity:.75">(Ảnh: video buổi 1, khóa SketchUp CEOTIC)</span></figcaption></figure>
+
+<h2>3. Khám phá: nắng và bảng Entity Info</h2>
+<div data-widget="ch01_bong_do"  data-title="Bóng đổ theo vĩ độ, ngày, giờ" data-try="đặt giờ 12 rồi đổi tháng 6 sang 12 ở vĩ độ 21; so bóng lúc 7 giờ và 17 giờ; thử vĩ độ −35 để thấy mặt trời chính ngọ ở hướng Bắc."></div>
+<p>Widget dùng <b>giờ mặt trời</b> (12 giờ là chính ngọ) và công thức thiên văn gần đúng; SketchUp dùng giờ đồng hồ theo múi giờ nên số có thể lệch đôi chút.</p>
+<div data-widget="ch01_entity"  data-title="Entity Info: diện tích, thể tích, số bản" data-try="đổi mục đang chọn: hai mặt, group kín, component; đổi đơn vị sang mm; gõ số bộ cửa 8."></div>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Bóc diện tích mảng tường</div>
+<p>Hai mảng tường 4500 × 3200 mm, trừ hai cửa sổ 1200 × 1500 mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Đổi đơn vị sang m. Chọn các mặt tường (không chọn ô cửa đã đục).</li>
+<li>Đọc Area ở Entity Info. Kiểm tra bằng tính: $4{,}5 \times 3{,}2 \times 2 - 2 \times 1{,}2 \times 1{,}5 = 25,2$ m².</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bóng mùa đông và mùa hè</div>
+<p>Khối cao 6 m ở vĩ độ 21° Bắc, lúc chính ngọ ngày 21/12.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\alpha = 90^\circ - (21^\circ + 23{,}45^\circ) = 45,55^\circ$; $L = 6 : \tan 45,55^\circ \approx 5,89$ m, đổ về phía Bắc. Ngày 21/6: $\alpha = 90^\circ - |21^\circ - 23{,}45^\circ| = 87,55^\circ$, bóng gần như mất.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Kiểm tra nắng mặt tiền</div>
+<p>Muốn biết mặt tiền hướng Tây bị nắng lúc nào.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Gán vị trí (Add Location) để hướng Bắc và múi giờ đúng.</li>
+<li>Bật Shadows, đặt Date vào giữa mùa hè.</li>
+<li>Kéo Time từ 13 giờ đến chiều muộn, quan sát mặt tiền lúc nào còn sáng, ban công có che được cửa sổ không. Xong thì tắt bóng cho mô hình nhẹ.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đếm cửa</div>
+<p>Cần số bộ cửa cho bảng báo giá.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chọn một bộ cửa, đọc "Component (n in model)" ở Entity Info. Nếu có cửa dựng rời (không cùng component) thì số này thiếu.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li>Bóng đổ làm mô hình nặng: chỉ bật khi cần.</li>
+<li>Volume không hiện: group/component chưa kín (hở cạnh, thừa mặt).</li>
+<li>Diện tích đọc khó: đổi đơn vị sang m.</li>
+<li>Ảnh bản đồ trong SketchUp mờ hơn và khác nguồn với Google Maps trên web; địa hình chỉ gần đúng.</li>
+<li>Đơn vị mô hình không ảnh hưởng tỉ lệ bản đồ.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Bảng nào cho biết "Component (5 in model)"?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Entity Info</label>
+<label><input type="radio" name="q1" value="b"> Shadows</label>
+<label><input type="radio" name="q1" value="c"> Instructor</label>
+<label><input type="radio" name="q1" value="d"> Styles</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Entity Info hiện số bản của component đang chọn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Entity Info chỉ hiện Volume khi:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Chọn một cạnh</label>
+<label><input type="radio" name="q2" value="b"> Mô hình có bóng đổ</label>
+<label><input type="radio" name="q2" value="c"> Chọn group/component kín (solid)</label>
+<label><input type="radio" name="q2" value="d"> Đã gán vị trí</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khối phải kín mới có thể tích.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn nghiên cứu nắng theo mùa, bạn chỉnh:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Light và Dark</label>
+<label><input type="radio" name="q3" value="b"> Date</label>
+<label><input type="radio" name="q3" value="c"> UTC bằng tay</label>
+<label><input type="radio" name="q3" value="d"> Precision</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Date đổi ngày trong năm; UTC theo vị trí.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="12" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Khối hộp 3 × 2 × 2 m là group kín. Volume bằng bao nhiêu m³?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3 × 2 × 2 = 12 m³.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Cũng khối đó, chọn mặt 3 × 2 m và mặt 2 × 2 m (cùng cao 2 m). Area là bao nhiêu m²?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>3 × 2 + 2 × 2 = 10 m².</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10.39" data-tol="0.02">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Tường cao 6 m, mặt trời cao 30°. Bóng dài bao nhiêu mét (hai chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$6 : \tan30^\circ \approx 10,39$ m.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="45.55" data-tol="0.02">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Vĩ độ 21°, chính ngọ ngày 21/12 (δ = −23,45°). Độ cao mặt trời bằng bao nhiêu độ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$90 - (21 + 23{,}45) = 45,55^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Thông hiểu</span></div>
+<p>Phát biểu nào đúng về Toggle Terrain?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> Cho địa hình chính xác tuyệt đối</label>
+<label><input type="radio" name="q8" value="b"> Đổi đơn vị mô hình</label>
+<label><input type="radio" name="q8" value="c"> Xóa ảnh bản đồ</label>
+<label><input type="radio" name="q8" value="d"> Bật, tắt hiển thị địa hình 3D gần đúng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dữ liệu vệ tinh chỉ đủ cho concept.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Entity Info: đếm component, đo diện tích, thể tích khối kín.</li><li>Bóng đổ phụ thuộc vị trí, ngày, giờ; bóng dài h / tan α.</li><li>Model Info ▸ Geo-location ▸ Add Location rồi Toggle Terrain.</li><li>Số liệu địa hình chỉ để tham khảo.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

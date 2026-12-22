@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Năm lệnh ẩn và hiện đối tượng · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch04_an_hien.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch04_an_lop.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Quản lý mô hình · Bài 1</div>
+<h1>Bài 1. Năm lệnh ẩn và hiện đối tượng <span class="en">(Five hide and show commands)</span></h1>
+<p class="lead">Muốn vẽ bên trong thì phải cất bớt bên ngoài. Năm lệnh ẩn, hiện là "đôi đũa" khi làm việc với component: dùng liên tục, và còn để kiểm tra mô hình có được tổ chức đúng không.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dùng đúng năm lệnh: Hide, Unhide All, Hidden Geometry, Hide Rest of Model, Isolate.</li><li>Hiểu nguyên lý: ẩn ở lớp component nào thì hiện ở đúng lớp đó.</li><li>Biết dấu hiệu có đối tượng đang ẩn và cách tìm ra chúng.</li><li>Dùng ẩn, hiện để kiểm tra component có "gọi được tên" hay không.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn cần bố trí nội thất tầng 1 nhưng tầng 2 và mái che kín tầm nhìn. Ở một mô hình khác, bạn ẩn mái thì mấy cây cột cũng biến mất theo. Câu hỏi gợi mở: <i>làm sao cất đúng thứ cần cất, lấy lại được khi cần, và biết ngay mô hình chia nhóm sai?</i></p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Điều kiện để ẩn hiện được là <b>component</b> <span class="en">(component)</span> phải hợp lý. Mọi phần mềm dựng hình đều có thao tác ẩn, hiện; SketchUp có sẵn bốn lệnh, lệnh thứ năm là plugin. Các phím ở cột "phím của khóa" là phím <b>tự đặt</b> ở <b class="menu">Window ▸ Preferences ▸ Shortcuts</b>.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Năm lệnh ẩn và hiện</div>
+<table>
+<tr><th>Lệnh</th><th>Menu mặc định</th><th>Phím của khóa</th><th>Tác dụng</th></tr>
+<tr><td><b>Ẩn</b> <span class="en">(Hide)</span></td><td>chuột phải ▸ Hide, hoặc <b class="menu">Edit ▸ Hide</b></td><td><kbd>K</kbd></td><td>ẩn đối tượng đang chọn</td></tr>
+<tr><td><b>Hiện tất cả</b> <span class="en">(Unhide All)</span></td><td><b class="menu">Edit ▸ Unhide ▸ All</b></td><td><kbd>Z</kbd></td><td>hiện mọi đối tượng ẩn <b>trong lớp đang đứng</b> (mặc định <kbd>Z</kbd> là Zoom)</td></tr>
+<tr><td><b>Hình học ẩn</b> <span class="en">(Hidden Geometry)</span></td><td><b class="menu">View ▸ Hidden Geometry</b></td><td><kbd>Shift</kbd>+<kbd>H</kbd></td><td>hiện lưới cấu trúc và đối tượng ẩn dạng lưới</td></tr>
+<tr><td><b>Ẩn phần còn lại</b> <span class="en">(Hide Rest of Model)</span></td><td><b class="menu">View ▸ Component Edit ▸ Hide Rest of Model</b></td><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>khi đang trong component, cất mọi thứ bên ngoài</td></tr>
+<tr><td><b>Cô lập</b> <span class="en">(Isolate)</span></td><td>(plugin)</td><td><kbd>Alt</kbd>+<kbd>I</kbd></td><td>chỉ còn các đối tượng được chọn</td></tr>
+</table>
+</div>
+<p>Từ SketchUp 2020, đối tượng ẩn được xem bằng <b class="menu">View ▸ Hidden Objects</b>, tách khỏi Hidden Geometry. Video khóa học dùng bản 2018, hai việc vẫn chung một lệnh.</p>
+<div class="box dinh-ly">
+<div class="box-title">Nguyên lý: ẩn ở lớp nào, hiện ở lớp đó</div>
+<p>Component lồng nhau như những chiếc túi lồng nhau. Unhide All chỉ tác động lên lớp đang mở: muốn hiện lại thanh lan can đã ẩn bên trong component "Lan can" thì phải vào đúng "Lan can" rồi mới bấm. Đứng ngoài, hay chỉ vào sâu một nửa, đều không có tác dụng.</p>
+</div>
+<div data-anim="ch04_an_lop" data-title="Ẩn đâu thì hiện đấy"></div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/so_do_long_nhau.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/so_do_long_nhau.jpg" alt="Sơ đồ giảng viên vẽ: các khung lồng nhau; chỉ lệnh hiện bấm đúng khung đã ẩn mới có tác dụng, các chữ bị gạch chéo là chỗ bấm không ăn." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Sơ đồ giảng viên vẽ: các khung lồng nhau; chỉ lệnh hiện bấm đúng khung đã ẩn mới có tác dụng, các chữ bị gạch chéo là chỗ bấm không ăn. <span style="opacity:.75">(Ảnh: video buổi 4, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/lan_can_trong_com.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/lan_can_trong_com.jpg" alt="Đang mở component lan can: phần ngoài component mờ đi, khung bao nét đứt cho biết bạn đang đứng ở đâu." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Đang mở component lan can: phần ngoài component mờ đi, khung bao nét đứt cho biết bạn đang đứng ở đâu. <span style="opacity:.75">(Ảnh: video buổi 4, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Hidden Geometry có hai tác dụng</h3>
+<p>Thứ nhất, hiện lưới cấu trúc. Trong 3D không có mặt cong thật: mặt trụ là nhiều mặt phẳng ghép lại, các cạnh nối được làm mềm. Bật <kbd>Shift</kbd>+<kbd>H</kbd> thì chọn được từng mặt phẳng nhỏ, có thể Move hoặc Push/Pull riêng, hoặc chọn một phần rồi Group để cô lập phần đó. Thứ hai, hiện đối tượng đang ẩn dưới dạng lưới, dùng để tìm vật ẩn trong tệp người khác: thấy lưới ở đâu thì đi vào đúng component đó rồi <kbd>Z</kbd>.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/tru_luoi_an.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/tru_luoi_an.jpg" alt="Bật Hidden Geometry: hình trụ lộ các cạnh ẩn nét đứt; một phần mặt cong đã tách ra khỏi trụ, hiện lưới." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Bật Hidden Geometry: hình trụ lộ các cạnh ẩn nét đứt; một phần mặt cong đã tách ra khỏi trụ, hiện lưới. <span style="opacity:.75">(Ảnh: video buổi 4, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Ctrl+R: cất phần còn lại</h3>
+<p>Bật lúc nào cũng được nhưng chỉ thấy tác dụng khi đang ở trong component; thoát ra thì mọi thứ hiện lại. Lệnh làm màn hình nhẹ đi đáng kể. Khi bật Ctrl+R, Shift+H chỉ còn tác dụng bên trong component đang mở, nên không phải vẽ lưới của đồ ẩn ở khắp mô hình. Các bản sao (instance) liên kết với component đang mở vẫn hiện, trừ khi bạn bật thêm <b class="menu">View ▸ Component Edit ▸ Hide Similar Components</b>.</p>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch04/hide_rest.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch04/hide_rest.jpg" alt="Đang mở một component tầng nhà (khung xanh); giảng viên ghi chữ &quot;CR&quot;, viết tắt của Ctrl+R." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Đang mở một component tầng nhà (khung xanh); giảng viên ghi chữ "CR", viết tắt của Ctrl+R. <span style="opacity:.75">(Ảnh: video buổi 4, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Alt+I: chỉ hiện đối tượng được chọn</h3>
+<p>Dùng khi cần xử lý vài component cùng lúc ở ngoài cùng, việc Ctrl+R không làm được. Không liên quan Layer Isolate. Hiện lại bằng <kbd>Z</kbd>. <b>Quy tắc: không dùng Alt+I khi đang ở trong component.</b> Ở đó nó ẩn những thứ bên ngoài chứ không ẩn các phần còn lại bên trong, thoát ra thì bên ngoài vẫn mất, và lưới bên ngoài vẫn hiện khi bật Shift+H. Trong component hãy dùng Ctrl+R.</p>
+
+<h2>3. Khám phá: năm lệnh trên ngôi nhà lồng component</h2>
+<div data-widget="ch04_an_hien"  data-title="Ẩn, hiện và lỗi «bấm Z không hiện»" data-try="chọn &quot;Tầng 2&quot;, bấm Vào; chọn &quot;Cửa sổ&quot; rồi K; bấm Thoát và bấm Z: không hiện gì. Vào lại Tầng 2 rồi Z. Sau đó thử Ctrl+R khi đang trong Lan can, và Alt+I ở trong component để thấy lỗi."></div>
+<p>Mô hình ví dụ: nhà hai tầng gồm Tầng 1, Tầng 2 (tường, cửa sổ, lan can gồm tay vịn và trụ), Mái, Cây. Ô "Đang ẩn ở lớp khác" cho biết vật ẩn nằm ở chỗ khác.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kiểm tra bài bằng cách ẩn</div>
+<p>Bạn nhận một mô hình và muốn biết component "Mái" có đúng nghĩa không.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Nhấn <kbd>Space</kbd> (Select), bấm vào mái.</li>
+<li>Nhấn <kbd>K</kbd>.</li>
+<li>Quan sát thứ gì biến mất theo. Nếu cột cũng mất: cột đang nằm trong component mái, chia nhóm sai.</li>
+<li>Nhấn <kbd>Z</kbd> để hiện lại.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ẩn trong lớp sâu rồi tìm lại</div>
+<p>Lan can nằm trong component "Tầng 2", trụ nằm trong "Lan can". Bạn đã ẩn một trụ rồi thoát hết ra ngoài.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Bấm <kbd>Z</kbd>: không có gì hiện. Đây không phải lỗi.</li>
+<li>Bật <kbd>Shift</kbd>+<kbd>H</kbd>: thấy khung lưới của trụ ẩn nằm ở khu lan can.</li>
+<li>Nhấp đúp vào "Tầng 2", rồi vào "Lan can", bấm <kbd>Z</kbd>. Tắt Shift+H.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Xem mặt hông một cái tủ bị che</div>
+<p>Tủ là một component, xung quanh là tường và đồ khác.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Nhấp đúp vào tủ để vào trong component.</li>
+<li>Nhấn <kbd>Ctrl</kbd>+<kbd>R</kbd>: chỉ còn tủ.</li>
+<li>Orbit xem mặt hông, sửa. Nhấn <kbd>Esc</kbd> để thoát, mọi thứ hiện lại.</li>
+</ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Ba component cùng lúc</div>
+<p>Cần chỉnh ba chiếc bàn ở ngoài cùng, không muốn thấy gì khác.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol>
+<li>Chọn ba bàn (giữ <kbd>Ctrl</kbd> để chọn thêm).</li>
+<li>Nhấn <kbd>Alt</kbd>+<kbd>I</kbd> (phải cài plugin Isolate).</li>
+<li>Sửa xong, nhấn <kbd>Z</kbd>.</li>
+</ol>
+</details>
+</div>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul>
+<li><b>Z không hiện được vật đã ẩn:</b> vào đúng lớp component đã ẩn; không nhớ thì bật Shift+H tìm.</li>
+<li><b>Khung bao component "ôm thừa" về một phía:</b> chắc chắn có vật ẩn nằm đó.</li>
+<li><b>Ẩn một thứ mà thứ khác mất theo:</b> component gộp sai. Mỗi component phải gọi được tên, ví dụ "tường xây tầng 3"; một component vừa mái vừa cột là vô nghĩa. Các bậc cầu thang nên gom vào một component tổng để ẩn một lần. Ô văng đổ liền tường có thể chung component "tường xây" dù sơn khác màu, chỉ tách khi vật liệu phức tạp.</li>
+<li><b>Nét thấy giữa hai component khít nhau:</b> là hai cạnh trùng nhau. Muốn hết phải ẩn cạnh ở <b>cả hai</b> component (vào từng cái).</li>
+<li><b>Rất nặng khi ở trong component và bật Shift+H:</b> dùng Ctrl+R.</li>
+<li><b>Mở tệp hiện thông báo mô hình có lỗi:</b> cứ cho SketchUp sửa; lỗi nặng mới phải sửa tay.</li>
+</ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phím của khóa cho lệnh Hide là phím nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> K</label>
+<label><input type="radio" name="q1" value="b"> H</label>
+<label><input type="radio" name="q1" value="c"> Z</label>
+<label><input type="radio" name="q1" value="d"> Delete</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>K là phím tự đặt cho Hide; H mặc định là Pan.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong SketchUp mặc định (chưa đổi phím), phím Z là lệnh gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Unhide All</label>
+<label><input type="radio" name="q2" value="b"> Undo</label>
+<label><input type="radio" name="q2" value="c"> Zoom</label>
+<label><input type="radio" name="q2" value="d"> Orbit</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Unhide All chỉ thành Z khi tự gán.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bạn ẩn cửa sổ trong component "Tầng 2", thoát ra rồi bấm Z. Kết quả?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Cửa sổ hiện lại</label>
+<label><input type="radio" name="q3" value="b"> Cửa sổ vẫn ẩn, vì Z chỉ xét lớp đang đứng</label>
+<label><input type="radio" name="q3" value="c"> Cửa sổ bị xóa</label>
+<label><input type="radio" name="q3" value="d"> Mọi component bị ẩn</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải vào lại Tầng 2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Lệnh nào chỉ có tác dụng nhìn thấy khi đang ở trong component?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Hide</label>
+<label><input type="radio" name="q4" value="b"> Unhide All</label>
+<label><input type="radio" name="q4" value="c"> Hidden Geometry</label>
+<label><input type="radio" name="q4" value="d"> Hide Rest of Model</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ctrl+R cất phần ngoài component đang mở.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Đang ở trong component, bạn chỉ muốn cất các phần bên ngoài cho nhẹ. Nên dùng?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Alt+I</label>
+<label><input type="radio" name="q5" value="b"> Ctrl+A rồi K</label>
+<label><input type="radio" name="q5" value="c"> Ctrl+R</label>
+<label><input type="radio" name="q5" value="d"> Delete</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Alt+I trong component cho kết quả sai mục đích.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Vật bị ẩn nằm trong Lan can, Lan can trong Tầng 2, Tầng 2 ở ngoài cùng. Đang đứng ở ngoài, phải nhấp đúp vào bao nhiêu component để bấm Z cho đúng?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Vào Tầng 2 rồi vào Lan can: 2.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Trong tệp có 1 đối tượng ẩn ở ngoài cùng và 2 đối tượng ẩn trong "Tầng 2". Đứng ở ngoài cùng, bấm Z một lần. Còn bao nhiêu đối tượng ẩn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Z chỉ hiện 1 đối tượng ở lớp ngoài cùng; còn 2.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Trong một component có 6 bộ phận, bạn chọn 1 bộ phận rồi K, sau đó K thêm 2 bộ phận khác, rồi Z ngay trong component đó. Còn bao nhiêu bộ phận đang ẩn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Z hiện tất cả đối tượng ẩn của lớp đang đứng: 0.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>K ẩn, Z hiện tất cả ở lớp đang đứng (phím tự đặt).</li><li>Shift+H hiện lưới và vật ẩn; Ctrl+R cất phần ngoài khi ở trong component; Alt+I (plugin) chỉ dùng ở ngoài.</li><li>Ẩn ở lớp nào thì hiện ở đúng lớp đó; khung bao rộng bất thường báo có vật ẩn.</li><li>Ẩn thử để kiểm tra mỗi component có gọi được tên không.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

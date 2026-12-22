@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FredoScale và thang đáy lượn · SketchUp dựng hình thực hành</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/widgets/sk3d.js"></script>
+<script defer src="../assets/widgets/ch09_fredo.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch09_uon.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 9 · Scale, cầu thang và plugin · Bài 5</div>
+<h1>Bài 5. FredoScale và thang đáy lượn <span class="en">(FredoScale and curved-soffit stairs)</span></h1>
+<p class="lead">FredoScale mở rộng lệnh Scale: uốn cong dãy bậc và kéo dài phào mà không méo. Kết hợp Solid Tools để dựng thang đáy lượn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dùng Radial Bending để uốn một đoạn thang.</li><li>Dùng Stretch để kéo dài phào giữ nguyên biên dạng.</li><li>Cắt phần thừa bằng khối "dao cắt" và Solid Tools.</li><li>Biết giới hạn của uốn trực tiếp.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một khung tranh có phào đẹp cần dài gấp đôi. Bạn Scale ngang: thanh đứng bè ra gấp đôi. Có cách nào chỉ kéo phần giữa?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p><b>bộ công cụ FredoScale</b> <span class="en">(FredoScale)</span> là plugin miễn phí của Fredo6, nhà phát triển nhiều công cụ thực dụng. Nó mở rộng Scale nhưng <b>không</b> thay cho cách đặt kích thước bằng số (SketchUp có sẵn). Trước khi dùng cho thang, hợp các bậc thành một khối (solid).</p>
+<div class="box dinh-nghia">
+<div class="box-title">Hai công cụ dùng trong bài</div>
+<table>
+<tr><th>Công cụ</th><th>Việc</th><th>Cách thao tác</th></tr>
+<tr><td>Radial Bending</td><td>uốn đối tượng quanh một trục</td><td>chọn đối tượng → chọn gốc và mặt phẳng uốn (bắt vào đỉnh; Shift hoặc phím mũi tên khóa mặt phẳng) → kéo xác định trục → kéo uốn hoặc gõ góc</td></tr>
+<tr><td>Stretch</td><td>kéo giãn một đoạn mà tiết diện không đổi</td><td>biểu tượng có mũi tên đỏ hai chiều; kéo dài khung phào</td></tr>
+</table>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Hướng uốn</div>
+<p>Khác các lệnh của SketchUp, gõ <b>90</b> có thể uốn ngược ý bạn; khi đó gõ <b>-90</b>. Luôn khóa mặt phẳng hoặc trục trước khi gõ.</p>
+</div>
+<div data-anim="ch09_uon" data-title="Uốn một dãy bậc thẳng"></div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/fredo_uon.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/fredo_uon.jpg" alt="Đang Radial Bending một dãy bậc: khung bao xanh, trục uốn và chữ &quot;Pick Rotation angle&quot;; thanh công cụ FredoScale ở trên." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Đang Radial Bending một dãy bậc: khung bao xanh, trục uốn và chữ "Pick Rotation angle"; thanh công cụ FredoScale ở trên. <span style="opacity:.75">(Ảnh: video buổi 11, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<h3>Vì sao uốn thẳng cả thang chưa đủ?</h3>
+<p>Uốn từng đoạn thang hai chiếu nghỉ, mỗi lần 90°, gặp hai nhược điểm: chiếu nghỉ bị tròn và khe giữa hai vế bị rộng ra (346 mm trong khi vế vẫn 900). Cách sửa là uốn dư rồi cắt bằng khối phẳng.</p>
+
+<h2>3. Khám phá: uốn và kéo giãn</h2>
+<div data-widget="ch09_fredo"  data-title="Radial Bending và Stretch" data-try="thử góc 90 rồi −90; đổi sang kéo khung, chọn &quot;Scale&quot; để thấy lỗi bè phào."></div>
+<p>Các kích thước trong minh họa là số liệu ví dụ.</p>
+
+<h2>4. Thực hành từng bước</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kéo dài khung phào</div>
+<p>Khung 600 mm cần 1500 mm, giữ phào rộng 80.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Chọn khung, mở FredoScale Stretch.</li><li>Chọn đoạn giữa cần giãn, kéo theo phương ngang.</li><li>Phào đứng vẫn 80 mm. Nếu dùng Scale, hệ số 2,5 sẽ làm phào đứng thành 200 mm.</li></ol><p>Cách thủ công là quét chọn từng đầu rồi Move (có khi phải bật nét ẩn vì khối đã làm mượt), rất chậm khi nhiều khung khác kích thước.</p>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/fredo_stretch.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/fredo_stretch.jpg" alt="Khung phào gốc (trái) và khung đã kéo giãn (phải, đang chọn): biên dạng phào không đổi." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khung phào gốc (trái) và khung đã kéo giãn (phải, đang chọn): biên dạng phào không đổi. <span style="opacity:.75">(Ảnh: video buổi 11, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thang đáy lượn: uốn dư</div>
+<p>Đoạn thang gồm 7 bậc thẳng và phần kéo dài.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Kéo dài thêm đoạn thang so với cần.</li><li>Sau 7 bậc, uốn tại bậc số 8 một góc <b>90°</b>, rồi uốn tiếp <b>-90°</b> (tạm bỏ qua khoảng cách hai vế).</li><li>Hợp khối thang thành solid.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dùng khối dao cắt</div>
+<p>Cắt phần thừa đúng theo chiếu nghỉ 900.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Dựng khối hộp làm dao cắt, các kích thước khống chế 900 đúng bằng chiếu nghỉ, chừa dư cao và thấp cho chắc; tạo group.</li><li>Dùng <b class="menu">Tools ▸ Solid Tools</b> trừ, bỏ phần thừa: nhanh, chính xác và tự vá kín mặt cắt. Solid Tools (trừ Outer Shell) thuộc bản Pro.</li><li>Hoàn thiện chỗ nối còn chưa đẹp (bài tập cộng thêm).</li></ol>
+</details>
+</div>
+<figure class="shot" style="margin:1.2em 0;text-align:center"><a href="../assets/img/ch09/dao_cat.jpg" target="_blank" rel="noopener"><img src="../assets/img/ch09/dao_cat.jpg" alt="Khối hộp &quot;dao cắt&quot; (đang chọn) đặt trên thang đã uốn trước khi dùng Solid Tools." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px"></a><figcaption style="font-size:.9em;color:var(--muted);margin-top:.4em">Khối hộp "dao cắt" (đang chọn) đặt trên thang đã uốn trước khi dùng Solid Tools. <span style="opacity:.75">(Ảnh: video buổi 11, khóa SketchUp CEOTIC)</span></figcaption></figure>
+<p>Ngoài uốn thang, khóa còn dùng FredoScale <b>uốn vồng</b> <span class="en">(Bending)</span> để bẻ vồng một mặt đường đã cho dày ra, rồi bẻ tiếp đoạn lõm; mặt cắt ngang của đường vẫn được giữ (Chương 8). Thang xoắn còn có công cụ riêng trong 1001bit (bài 6).</p>
+
+<h2>5. Lưu ý và lỗi thường gặp</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Uốn gõ 90 bị ngược hướng: gõ -90, khóa mặt phẳng.</li><li>Uốn mà không khóa bắt điểm, trục: khối méo lệch.</li><li>Chiếu nghỉ tròn: cắt lại bằng Solid Tools.</li><li>Scale làm méo phào: dùng Stretch.</li><li>Khó nhất trong dựng hình là từ khối hộp nghĩ ra cách phát triển: vẽ nhiều mới ra nhiều cách.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Chọn đáp án hoặc nhập số rồi bấm kiểm tra. Số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>FredoScale Radial Bending dùng để:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> Uốn đối tượng</label>
+<label><input type="radio" name="q1" value="b"> Đo khoảng cách</label>
+<label><input type="radio" name="q1" value="c"> Tạo mặt từ cạnh</label>
+<label><input type="radio" name="q1" value="d"> Vẽ ống</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Uốn quanh một trục.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Công cụ kéo giãn giữ biên dạng phào là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> Scale góc</label>
+<label><input type="radio" name="q2" value="b"> Offset</label>
+<label><input type="radio" name="q2" value="c"> Stretch</label>
+<label><input type="radio" name="q2" value="d"> Push/Pull</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>FredoScale Stretch.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Gõ 90 mà uốn ngược ý thì:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> Gõ 180</label>
+<label><input type="radio" name="q3" value="b"> Gõ -90</label>
+<label><input type="radio" name="q3" value="c"> Gõ 1</label>
+<label><input type="radio" name="q3" value="d"> Đổi đơn vị</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đổi dấu góc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Uốn trực tiếp đoạn thang hai chiếu nghỉ gây ra:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> Mất component</label>
+<label><input type="radio" name="q4" value="b"> Đổi layer</label>
+<label><input type="radio" name="q4" value="c"> Nhân đôi bậc</label>
+<label><input type="radio" name="q4" value="d"> Chiếu nghỉ bị tròn, khe bị rộng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vì thế phải cắt lại bằng khối.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Trước khi dùng Solid Tools cắt, khối dao cắt và thang cần là:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> Đường gióng</label>
+<label><input type="radio" name="q5" value="b"> Solid (group/component kín)</label>
+<label><input type="radio" name="q5" value="c"> Cạnh rời</label>
+<label><input type="radio" name="q5" value="d"> Ảnh</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Solid Tools chỉ làm việc với khối kín.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1500" data-tol="0.5">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Khung rộng 600 mm kéo bằng Stretch thành gấp 2,5. Rộng mới (mm)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>600 × 2,5 = 1500 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="200" data-tol="0.5">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Nếu Scale khung với hệ số 2,5 thì phào đứng rộng 80 mm thành bao nhiêu mm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>80 × 2,5 = 200 mm.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2406.42" data-tol="1">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Dãy bậc dài 3780 mm uốn đúng 90° quanh một tâm. Bán kính tim bậc (mm, hai chữ số)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$R = L : (\pi/2) \approx 2406{,}42$ mm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Radial Bending uốn; Stretch kéo dài không méo.</li><li>Góc ngược thì gõ số âm.</li><li>Thang đáy lượn: uốn dư, hợp khối, cắt bằng Solid Tools.</li><li>Phát triển mọi hình từ khối hộp.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
