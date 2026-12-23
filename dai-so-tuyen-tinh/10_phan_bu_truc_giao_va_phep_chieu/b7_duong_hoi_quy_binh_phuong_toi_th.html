@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đường hồi quy bình phương tối thiểu · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch10_hoi_quy.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch10_hoi_quy.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Phần bù trực giao và phép chiếu · Bài 7</div>
+<h1>Bài 7. Đường hồi quy bình phương tối thiểu <span class="en">(Least squares regression line)</span></h1>
+<p class="lead">Bài toán quen thuộc nhất của bình phương tối thiểu: tìm đường thẳng đi “gần nhất” qua một đám điểm dữ liệu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết bài toán khớp đường thẳng thành hệ $A\vec x = \vec b$.</li><li>Tìm đường hồi quy bằng phương trình chuẩn.</li><li>Mở rộng sang khớp parabol và các mô hình tuyến tính theo tham số.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một cửa hàng ghi số giờ quảng cáo $x$ và doanh thu $y$ của năm tuần: $(0;1), (1;3), (2;2), (3;5), (4;5)$. Các điểm đi lên nhưng không thẳng hàng. Tuần tới quảng cáo $5$ giờ thì doanh thu khoảng bao nhiêu? Muốn trả lời, ta cần một đường thẳng đại diện cho xu hướng.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Muốn đường $y = mx + c$ đi qua các điểm $(x_i; y_i)$, ta cần $mx_i + c = y_i$ với mọi $i$, tức hệ
+$$\begin{bmatrix} x_1 & 1 \\ \vdots & \vdots \\ x_n & 1 \end{bmatrix}\begin{bmatrix} m \\ c \end{bmatrix} = \begin{bmatrix} y_1 \\ \vdots \\ y_n \end{bmatrix}.$$
+Hệ này thường vô nghiệm, nên ta giải theo nghĩa bình phương tối thiểu.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Đường hồi quy bình phương tối thiểu</div>
+<p><b>Đường hồi quy</b> <span class="en">(regression line)</span> $y = mx + c$ là đường làm tổng $\sum (y_i - mx_i - c)^2$ nhỏ nhất. Mỗi $y_i - mx_i - c$ là khoảng lệch <b>theo phương thẳng đứng</b> của điểm so với đường.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Hệ phương trình chuẩn cho đường thẳng</div>
+<p>$$\begin{bmatrix} \sum x_i^2 & \sum x_i \\ \sum x_i & n \end{bmatrix}\begin{bmatrix} m \\ c \end{bmatrix} = \begin{bmatrix} \sum x_iy_i \\ \sum y_i \end{bmatrix}.$$
+Nghiệm duy nhất khi các $x_i$ không bằng nhau tất cả.</p>
+<details class="loi-giai"><summary>Chứng minh</summary><p>Đây là $A^TA\hat x = A^T\vec b$ viết cụ thể: cột đầu của $A$ là $(x_i)$, cột sau toàn số $1$. Hai cột độc lập khi và chỉ khi $(x_i)$ không là bội của $(1, \dots, 1)$. Từ dòng thứ hai: $c = \bar y - m\bar x$, tức đường hồi quy đi qua điểm trung bình $(\bar x; \bar y)$.</p></details>
+</div>
+<p>Mô hình không nhất thiết là đường thẳng. Parabol $y = ax^2 + bx + c$ vẫn <b>tuyến tính theo các ẩn</b> $a, b, c$: mỗi dòng của $A$ là $[x_i^2 \ x_i \ 1]$.</p>
+<div data-anim="ch10_hoi_quy" data-title="Ô vuông sai số và đường thẳng làm tổng diện tích nhỏ nhất"></div>
+
+<h2>3. Khám phá: kéo dữ liệu, chỉnh đường</h2>
+<div data-widget="ch10_hoi_quy"  data-title="Khớp đường thẳng và parabol" data-try="Chỉnh m, c sao cho tổng diện tích các ô vuông đỏ nhỏ nhất; so với đường tốt nhất trong bảng. Kéo một điểm ra xa và xem đường tốt nhất bị “hút” theo thế nào."></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dự báo doanh thu</div>
+<p>Tìm đường hồi quy của $(0;1), (1;3), (2;2), (3;5), (4;5)$ và dự báo $y$ khi $x = 5$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\sum x = 10$, $\sum x^2 = 30$, $\sum y = 16$, $\sum xy = 42$. Hệ chuẩn: $\left[\begin{array}{rr}30&10\\10&5\end{array}\right]\begin{bmatrix} m \\ c \end{bmatrix} = \begin{bmatrix}42\\16\end{bmatrix}$, giải được $y = 1x + \tfrac{6}{5}$. Với $x = 5$: $y = 6{,}2$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ba điểm</div>
+<p>Khớp đường thẳng cho $(1;2), (2;3), (3;5)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A^TA = \left[\begin{array}{rr}14&6\\6&3\end{array}\right]$, $A^T\vec b = \begin{bmatrix}23\\10\end{bmatrix}$, nên $y = \tfrac{3}{2}x + \tfrac{1}{3}$. Các phần dư $\begin{bmatrix}\tfrac{1}{6}\\[3pt]-\tfrac{1}{3}\\[3pt]\tfrac{1}{6}\end{bmatrix}$ có tổng bằng $0$: điều này luôn xảy ra khi mô hình có hệ số tự do $c$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Khớp parabol</div>
+<p>Khớp $y = ax^2 + bx + c$ cho $(-1;2), (0;0), (1;1), (2;5)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = \left[\begin{array}{rrr}1&-1&1\\0&0&1\\1&1&1\\4&2&1\end{array}\right]$, $\vec b = \begin{bmatrix}2\\0\\1\\5\end{bmatrix}$. $A^TA = \left[\begin{array}{rrr}18&8&6\\8&6&2\\6&2&4\end{array}\right]$, $A^T\vec b = \begin{bmatrix}23\\9\\8\end{bmatrix}$. Giải: $a = \tfrac{3}{2}$, $b = -\tfrac{1}{2}$, $c = 0$. Tổng bình phương sai số $0$, nhỏ hơn nhiều so với đường thẳng ($9$).</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đường qua gốc tọa độ</div>
+<p>Lực kéo lò xo tỉ lệ với độ giãn: $y = mx$. Đo được $(1;3), (2;5), (3;8)$. Ước lượng $m$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chỉ có một ẩn: $A$ là cột $(1;2;3)$. $m = \dfrac{\vec x\cdot\vec y}{\vec x\cdot\vec x} = \tfrac{37}{14} \approx 2{,}64$. Đây chính là hệ số trong hình chiếu của $\vec y$ lên $\vec x$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Sai số được đo <b>theo phương đứng</b>, không phải khoảng cách vuông góc từ điểm đến đường. Đổi vai trò $x, y$ cho một đường khác.</li><li>Một điểm lệch xa (ngoại lai) kéo đường rất mạnh vì sai số được bình phương.</li><li>Đừng ngoại suy quá xa khỏi vùng dữ liệu. Đường khớp tốt cũng không chứng tỏ $x$ <i>gây ra</i> $y$.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ba điểm $(0;1), (1;3), (2;5)$ thẳng hàng. Hệ số góc đường hồi quy là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Đường đi qua cả ba điểm: $y = 2x + 1$, phần dư bằng $0$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Tìm hệ số góc đường hồi quy của $(0;0), (1;1), (2;4)$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Hệ chuẩn $\left[\begin{array}{rr}5&3\\3&3\end{array}\right]\begin{bmatrix} m \\ c \end{bmatrix} = \begin{bmatrix}9\\5\end{bmatrix}$, nghiệm $y = 2x - \tfrac{1}{3}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Khi khớp $y = mx + c$ cho $7$ điểm, ma trận $A$ có cỡ</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $7 \times 1$</label>
+<label><input type="radio" name="q3" value="b"> $2 \times 7$</label>
+<label><input type="radio" name="q3" value="c"> $7 \times 2$</label>
+<label><input type="radio" name="q3" value="d"> $2 \times 2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi điểm một dòng, mỗi ẩn ($m, c$) một cột.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đường hồi quy của $(-1;1), (0;2), (1;6)$ cắt trục tung tại điểm có tung độ bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\bar x = 0$ nên $c = \bar y = 3$, và $m = \tfrac{5}{2}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đường hồi quy có dạng $y = mx + c$ luôn đi qua</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> gốc tọa độ</label>
+<label><input type="radio" name="q5" value="b"> điểm trung bình $(\bar x; \bar y)$</label>
+<label><input type="radio" name="q5" value="c"> điểm dữ liệu đầu tiên</label>
+<label><input type="radio" name="q5" value="d"> ít nhất hai điểm dữ liệu</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vì $c = \bar y - m\bar x$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1.6" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Khớp $y = mx$ (qua gốc) cho $(1;2), (2;3)$. Tìm $m$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$m = \dfrac{1\cdot 2 + 2\cdot 3}{1 + 4} = \dfrac{8}{5} = 1{,}6$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6.5" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dữ liệu $(0;2), (1;3), (2;3), (3;6)$. Dùng đường hồi quy, dự báo $y$ khi $x = 4$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Đường hồi quy $y = \tfrac{6}{5}x + \tfrac{17}{10}$, nên $y(4) = \tfrac{13}{2}$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Khớp parabol $y = ax^2 + bx + c$ cho $(-1;3), (0;0), (1;3)$. Tìm $a$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Ba điểm, ba ẩn, parabol đi đúng qua cả ba: $c = 0$, $a - b = 3$, $a + b = 3$, nên $a = 3$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Khớp đường thẳng là giải $A\vec x = \vec b$ theo bình phương tối thiểu với $A = [\vec x \ \ \vec 1]$.</li><li>Đường hồi quy đi qua $(\bar x; \bar y)$, tổng phần dư bằng $0$.</li><li>Mô hình tuyến tính theo tham số (parabol, …) giải theo cùng cách.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

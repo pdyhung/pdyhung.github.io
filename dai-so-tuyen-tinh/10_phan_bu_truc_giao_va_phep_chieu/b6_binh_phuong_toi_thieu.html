@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bình phương tối thiểu · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch10_binh_phuong.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch10_binh_phuong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 10 · Phần bù trực giao và phép chiếu · Bài 6</div>
+<h1>Bài 6. Bình phương tối thiểu <span class="en">(Least squares approximation)</span></h1>
+<p class="lead">Số liệu đo đạc hiếm khi khớp hoàn hảo, nên hệ Ax = b thường vô nghiệm. Ta không bỏ cuộc mà tìm x làm Ax gần b nhất.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu nghiệm bình phương tối thiểu là gì.</li><li>Lập và giải hệ phương trình chuẩn $A^TA\hat x = A^T\vec b$.</li><li>Nhận ra phần dư $\vec b - A\hat x$ vuông góc với $C(A)$.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn cân một túi gạo ba lần và được $4{,}9$ kg, $5{,}1$ kg, $5{,}3$ kg. Không có con số nào đúng cả ba lần, nhưng bạn vẫn ghi một đáp số, thường là trung bình $5{,}1$ kg. Vì sao lại là trung bình? Bài này cho câu trả lời và mở rộng nó cho nhiều ẩn.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Hệ $A\vec x = \vec b$ vô nghiệm khi $\vec b \notin C(A)$. Ta đổi câu hỏi: chọn $\vec x$ để $A\vec x$ <b>gần $\vec b$ nhất</b>.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Nghiệm bình phương tối thiểu</div>
+<p><b>Nghiệm bình phương tối thiểu</b> <span class="en">(least-squares solution)</span> của $A\vec x = \vec b$ là vectơ $\hat x$ làm $\|\vec b - A\vec x\|^2$ nhỏ nhất. Vectơ $\vec b - A\hat x$ gọi là <b>phần dư</b> <span class="en">(residual)</span>. Tên gọi đến từ việc $\|\vec b - A\vec x\|^2$ là tổng bình phương các sai số của từng phương trình.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Phương trình chuẩn</div>
+<p>$\hat x$ là nghiệm bình phương tối thiểu khi và chỉ khi
+$$A^TA\,\hat x = A^T\vec b.$$
+Hệ này (gọi là <b>hệ phương trình chuẩn</b> <span class="en">(normal equations)</span>) luôn có nghiệm; nghiệm duy nhất khi các cột của $A$ độc lập tuyến tính.</p>
+<details class="loi-giai"><summary>Chứng minh</summary><p>Các vectơ $A\vec x$ chạy khắp $C(A)$, và điểm của $C(A)$ gần $\vec b$ nhất là $\operatorname{proj}_{C(A)}\vec b$ (Bài 4). Vậy $\hat x$ tối ưu đúng khi $A\hat x = \operatorname{proj}_{C(A)}\vec b$, tức $\vec b - A\hat x \in C(A)^{\perp} = N(A^T)$, nghĩa là $A^T(\vec b - A\hat x) = \vec 0$. Hình chiếu luôn tồn tại nên hệ luôn có nghiệm. Nếu các cột độc lập thì $A^TA$ khả nghịch.</p></details>
+</div>
+<p>Một cách nhớ: từ $A\vec x = \vec b$ (vô nghiệm), nhân hai vế bên trái với $A^T$.</p>
+<div data-anim="ch10_binh_phuong" data-title="Phần dư ngắn nhất là phần dư vuông góc"></div>
+
+<h2>3. Khám phá: ba đường thẳng không đồng quy</h2>
+<div data-widget="ch10_binh_phuong"  data-title="Tìm điểm làm tổng bình phương sai số nhỏ nhất" data-try="Ba đường thẳng không cùng đi qua một điểm. Kéo điểm x đi tìm chỗ ‖b − Ax‖² nhỏ nhất, rồi bấm nút để kiểm tra. Tại nghiệm tốt nhất, Aᵀ(b − Ax) bằng bao nhiêu?"></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ba đường thẳng</div>
+<p>Tìm nghiệm bình phương tối thiểu của $x + y = 3$, $x - y = 1$, $x + 2y = 6$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A = \left[\begin{array}{rr}1&1\\1&-1\\1&2\end{array}\right]$, $\vec b = \begin{bmatrix}3\\1\\6\end{bmatrix}$. Ta có $A^TA = \left[\begin{array}{rr}3&2\\2&6\end{array}\right]$, $A^T\vec b = \begin{bmatrix}10\\14\end{bmatrix}$. Giải: $\hat x = \begin{bmatrix}\tfrac{16}{7}\\[3pt]\tfrac{11}{7}\end{bmatrix}$, phần dư $\vec b - A\hat x = \begin{bmatrix}-\tfrac{6}{7}\\[3pt]\tfrac{2}{7}\\[3pt]\tfrac{4}{7}\end{bmatrix}$, tổng bình phương $\tfrac{8}{7}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra tính vuông góc</div>
+<p>Giải $A\vec x = \vec b$ theo nghĩa bình phương tối thiểu với $A = \left[\begin{array}{rr}1&0\\0&1\\1&1\end{array}\right]$, $\vec b = \begin{bmatrix}1\\1\\0\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A^TA = \left[\begin{array}{rr}2&1\\1&2\end{array}\right]$, $A^T\vec b = \begin{bmatrix}1\\1\end{bmatrix}$, $\hat x = \begin{bmatrix}\tfrac{1}{3}\\[3pt]\tfrac{1}{3}\end{bmatrix}$. Khi đó $A\hat x = \begin{bmatrix}\tfrac{1}{3}\\[3pt]\tfrac{1}{3}\\[3pt]\tfrac{2}{3}\end{bmatrix}$ và phần dư $\begin{bmatrix}\tfrac{2}{3}\\[3pt]\tfrac{2}{3}\\[3pt]-\tfrac{2}{3}\end{bmatrix}$ vuông góc với cả hai cột của $A$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Trung bình cộng</div>
+<p>Bốn lần đo cùng một chiều dài cho $12, 15, 14, 19$. Tìm $x$ tốt nhất cho hệ $x = 12$, $x = 15$, $x = 14$, $x = 19$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A$ là cột gồm bốn số $1$, nên $A^TA = 4$, $A^T\vec b = 60$, $\hat x = 15$: đúng bằng trung bình cộng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Phần dư và khoảng cách</div>
+<p>Với $A = \left[\begin{array}{rr}1&2\\2&4\\1&1\end{array}\right]$, $\vec b = \begin{bmatrix}4\\5\\2\end{bmatrix}$, tìm $\hat x$ và khoảng cách từ $\vec b$ đến $C(A)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A^TA = \left[\begin{array}{rr}6&11\\11&21\end{array}\right]$, $A^T\vec b = \begin{bmatrix}16\\30\end{bmatrix}$, $\hat x = \begin{bmatrix}\tfrac{6}{5}\\[3pt]\tfrac{4}{5}\end{bmatrix}$. Phần dư $\begin{bmatrix}\tfrac{6}{5}\\[3pt]-\tfrac{3}{5}\\[3pt]0\end{bmatrix}$ có độ dài $\sqrt{\tfrac{9}{5}} \approx 1{,}34$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$\hat x$ thường <b>không</b> thỏa $A\hat x = \vec b$. Đừng thử lại bằng cách thế vào phương trình gốc; hãy thử $A^T(\vec b - A\hat x) = \vec 0$.</li><li>Nhân một phương trình với một số có thể làm <b>đổi</b> nghiệm bình phương tối thiểu, vì sai số của phương trình ấy được nhân lên theo.</li><li>Nếu các cột của $A$ phụ thuộc, $\hat x$ không duy nhất, nhưng $A\hat x$ (hình chiếu) thì vẫn duy nhất.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Nghiệm bình phương tối thiểu của hệ $x = 4$, $x = 7$, $x = 10$ là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Trung bình cộng: $21 : 3 = 7$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.2" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tìm $\hat x$ cho hệ $x = 3$, $2x = 4$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$: $A^TA = 5$, $A^T\vec b = 11$, $\hat x = \tfrac{11}{5}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Phần dư $\vec b - A\hat x$ luôn thuộc</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $C(A)$</label>
+<label><input type="radio" name="q3" value="b"> $N(A^T)$</label>
+<label><input type="radio" name="q3" value="c"> $N(A)$</label>
+<label><input type="radio" name="q3" value="d"> $C(A^T)$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nó vuông góc với không gian cột.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2.5" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>$A = \left[\begin{array}{rr}1&0\\1&1\\1&2\end{array}\right]$, $\vec b = \begin{bmatrix}1\\2\\6\end{bmatrix}$. Thành phần <b>thứ hai</b> của $\hat x$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A^TA = \left[\begin{array}{rr}3&3\\3&5\end{array}\right]$, $A^T\vec b = \begin{bmatrix}9\\14\end{bmatrix}$, $\hat x = \begin{bmatrix}\tfrac{1}{2}\\[3pt]\tfrac{5}{2}\end{bmatrix}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Nếu $\vec b \in C(A)$ thì nghiệm bình phương tối thiểu</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> không tồn tại</label>
+<label><input type="radio" name="q5" value="b"> luôn bằng $\vec 0$</label>
+<label><input type="radio" name="q5" value="c"> có phần dư khác $\vec 0$</label>
+<label><input type="radio" name="q5" value="d"> là nghiệm của $A\vec x = \vec b$, phần dư bằng $\vec 0$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Khi đó khoảng cách nhỏ nhất là $0$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>$A = \left[\begin{array}{rr}1&0\\0&1\\0&0\end{array}\right]$, $\vec b = \begin{bmatrix}2\\-1\\5\end{bmatrix}$. Độ dài phần dư nhỏ nhất bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\hat x = \begin{bmatrix}2\\-1\end{bmatrix}$, phần dư $\begin{bmatrix}0\\0\\5\end{bmatrix}$ có độ dài $5$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Khi các cột của $A$ độc lập tuyến tính, ma trận đưa $\vec b$ thành $\hat x$ là</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> $(A^TA)^{-1}A^T$</label>
+<label><input type="radio" name="q7" value="b"> $A(A^TA)^{-1}A^T$</label>
+<label><input type="radio" name="q7" value="c"> $A^T(AA^T)^{-1}$</label>
+<label><input type="radio" name="q7" value="d"> $A^{-1}$ (luôn tồn tại)</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Từ $A^TA\hat x = A^T\vec b$. Còn $A(A^TA)^{-1}A^T$ cho hình chiếu $A\hat x$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cho hệ $x + y = 2$, $x + y = 4$, $x - y = 1$. Tìm giá trị $x$ của nghiệm bình phương tối thiểu.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A^TA = \left[\begin{array}{rr}3&1\\1&3\end{array}\right]$, $A^T\vec b = \begin{bmatrix}7\\5\end{bmatrix}$ nên $\hat x = \begin{bmatrix}2\\1\end{bmatrix}$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bình phương tối thiểu: chọn $\hat x$ làm $\|\vec b - A\vec x\|^2$ nhỏ nhất.</li><li>Giải $A^TA\hat x = A^T\vec b$; khi đó $A\hat x = \operatorname{proj}_{C(A)}\vec b$.</li><li>Phần dư vuông góc với mọi cột của $A$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectơ riêng và không gian riêng · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch13_chung.js"></script>
+<script defer src="../assets/widgets/ch13_khong_gian_rieng.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch13_duong_bat_bien.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 13 · Trị riêng và vectơ riêng · Bài 3</div>
+<h1>Bài 3. Vectơ riêng và không gian riêng <span class="en">(Eigenvectors and eigenspaces)</span></h1>
+<p class="lead">Đã biết trị riêng, ta tìm vectơ riêng bằng cách giải một hệ thuần nhất. Tập nghiệm của hệ ấy là một không gian con: không gian riêng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết được không gian riêng $E_\lambda = N(\lambda I - A)$.</li><li>Tìm cơ sở của từng không gian riêng bằng khử Gauss.</li><li>Phân biệt trường hợp không gian riêng 1 chiều và 2 chiều.</li><li>Hiểu không gian riêng là đường (mặt) được giữ nguyên.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở Bài 2 ta tìm được $A = \left[\begin{array}{rr}4&1\\2&3\end{array}\right]$ có hai trị riêng $2$ và $5$. Nhưng những vectơ nào bị kéo dài $5$ lần? Chỉ một, hai, hay cả một đường thẳng?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Không gian riêng</div>
+<p>Với trị riêng $\lambda$ của $A$, <b>không gian riêng</b> <span class="en">(eigenspace)</span> ứng với $\lambda$ là
+$$E_\lambda = N(\lambda I - A) = \{\vec v : A\vec v = \lambda\vec v\}.$$
+$E_\lambda$ gồm mọi vectơ riêng ứng với $\lambda$ <b>và thêm vectơ $\vec 0$</b>.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">$E_\lambda$ là không gian con</div>
+<p>$E_\lambda$ là không gian con của $\mathbb{R}^n$ và $\dim E_\lambda \ge 1$.</p><details class="loi-giai"><summary>Chứng minh</summary><p>$E_\lambda$ là không gian nghiệm của ma trận $\lambda I - A$, mà không gian nghiệm luôn là không gian con (Chương 5). Vì $\det(\lambda I - A) = 0$ nên hệ $(\lambda I - A)\vec v = \vec 0$ có nghiệm khác $\vec 0$.</p></details>
+</div>
+<p><b>Quy trình:</b> (1) giải $\det(\lambda I - A) = 0$; (2) với mỗi $\lambda$, lập $\lambda I - A$ và đưa về $\operatorname{rref}$; (3) cho biến tự do làm tham số, đọc ra cơ sở của $E_\lambda$.</p>
+<div data-anim="ch13_duong_bat_bien" data-title="Không gian riêng là đường được giữ nguyên trên lưới"></div>
+<div class="box dinh-ly">
+<div class="box-title">Trị riêng 0</div>
+<p>$0$ là trị riêng của $A$ $\iff$ $N(A) \neq \{\vec 0\}$ $\iff$ $A$ không khả nghịch. Khi đó $E_0 = N(A)$.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Trị riêng khác nhau cho vectơ độc lập</div>
+<p>Các vectơ riêng ứng với những trị riêng <b>đôi một khác nhau</b> thì độc lập tuyến tính.</p><details class="loi-giai"><summary>Chứng minh</summary><p>Xét hai vectơ $\vec v_1, \vec v_2$ ứng với $\lambda_1 \neq \lambda_2$ và giả sử $c_1\vec v_1 + c_2\vec v_2 = \vec 0$ (1). Nhân $A$: $c_1\lambda_1\vec v_1 + c_2\lambda_2\vec v_2 = \vec 0$. Trừ đi $\lambda_2$ lần (1): $c_1(\lambda_1 - \lambda_2)\vec v_1 = \vec 0$, nên $c_1 = 0$, kéo theo $c_2 = 0$. Với nhiều vectơ hơn, lặp lại lập luận này (quy nạp).</p></details>
+</div>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch13_khong_gian_rieng"  data-title="Đường bất biến trên lưới" data-try="kéo điểm $x$ lên một đường $E(\lambda)$ rồi kéo thanh $t$: $Ax$ trượt dọc đường ấy. Kéo $x$ ra ngoài thì sao? Bấm lần lượt “Trượt”, “2I”, “λ = 0”, “Quay” và đếm số đường bất biến."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Hai không gian riêng</div>
+<p>Tìm các không gian riêng của $A = \left[\begin{array}{rr}4&1\\2&3\end{array}\right]$ (trị riêng $2$ và $5$).</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\lambda = 2$: $2I - A = \left[\begin{array}{rr}-2&-1\\-2&-1\end{array}\right]$, $\operatorname{rref} = \left[\begin{array}{rr}1&\tfrac{1}{2}\\[3pt]0&0\end{array}\right]$. Phương trình $v_1 + \tfrac12 v_2 = 0$, đặt $v_2 = 2t$ được $v_1 = -t$: $E_2 = \operatorname{span}\begin{bmatrix}-1\\2\end{bmatrix}$.</p>
+<p>$\lambda = 5$: $5I - A = \left[\begin{array}{rr}1&-1\\-2&2\end{array}\right]$, $\operatorname{rref} = \left[\begin{array}{rr}1&-1\\0&0\end{array}\right]$, nên $v_1 = v_2$: $E_5 = \operatorname{span}\begin{bmatrix}1\\1\end{bmatrix}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Trị riêng kép, một đường</div>
+<p>Tìm không gian riêng của $A = \left[\begin{array}{rr}3&1\\0&3\end{array}\right]$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$p(\lambda) = (\lambda - 3)^2$, chỉ có $\lambda = 3$. $3I - A = \left[\begin{array}{rr}0&-1\\0&0\end{array}\right]$ nên $v_2 = 0$, $v_1$ tự do: $E_3 = \operatorname{span}\begin{bmatrix}1\\0\end{bmatrix}$, chỉ <b>một</b> chiều.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Trị riêng kép, cả mặt phẳng</div>
+<p>Tìm không gian riêng của $A = \left[\begin{array}{rr}7&0\\0&7\end{array}\right]$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$7I - A$ là ma trận không, mọi $\vec v$ đều thỏa: $E_7 = \mathbb{R}^2 = \operatorname{span}(\vec e_1, \vec e_2)$, <b>hai</b> chiều.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Có trị riêng 0</div>
+<p>Tìm trị riêng và không gian riêng của $A = \left[\begin{array}{rr}2&4\\1&2\end{array}\right]$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$p(\lambda) = \lambda^2 - 4\lambda = \lambda(\lambda - 4)$. $E_0 = N(A)$: $v_1 + 2v_2 = 0$, nên $E_0 = \operatorname{span}\begin{bmatrix}-2\\1\end{bmatrix}$. Với $\lambda = 4$: $4I - A = \left[\begin{array}{rr}2&-4\\-1&2\end{array}\right]$, $v_1 = 2v_2$, $E_4 = \operatorname{span}\begin{bmatrix}2\\1\end{bmatrix}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Làm trọn từ đầu</div>
+<p>Tìm trị riêng và không gian riêng của $A = \left[\begin{array}{rr}1&2\\2&-2\end{array}\right]$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$p(\lambda) = \lambda^2 + \lambda - 6 = (\lambda - 2)(\lambda + 3)$.</p><p>$E_2 = N\left[\begin{array}{rr}1&-2\\-2&4\end{array}\right] = \operatorname{span}\begin{bmatrix}2\\1\end{bmatrix}$, $E_{-3} = N\left[\begin{array}{rr}-4&-2\\-2&-1\end{array}\right] = \operatorname{span}\begin{bmatrix}-1\\2\end{bmatrix}$.</p><p>Để ý hai đường này vuông góc với nhau, một nét đẹp của ma trận đối xứng ($A = A^T$).</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Khi giải $(\lambda I - A)\vec v = \vec 0$ mà chỉ ra $\vec v = \vec 0$ thì chắc chắn đã sai $\lambda$ hoặc sai phép tính.</li><li>Đáp số là <b>cả một không gian</b>. Cơ sở $\begin{bmatrix}-1\\2\end{bmatrix}$ hay $\begin{bmatrix}1\\-2\end{bmatrix}$ đều đúng.</li><li>Trị riêng kép <b>chưa chắc</b> cho không gian riêng hai chiều.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Không gian riêng $E_\lambda$ của $A$ bằng:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $C(\lambda I - A)$</label>
+<label><input type="radio" name="q1" value="b"> $N(A)$ với mọi $\lambda$</label>
+<label><input type="radio" name="q1" value="c"> $N(\lambda I - A)$</label>
+<label><input type="radio" name="q1" value="d"> $C(A)$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$A\vec v = \lambda\vec v \iff (\lambda I - A)\vec v = \vec 0$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>$A = \left[\begin{array}{rr}5&-1\\3&1\end{array}\right]$ có trị riêng $4$. Vectơ nào thuộc $E_4$?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $\begin{bmatrix}1\\3\end{bmatrix}$</label>
+<label><input type="radio" name="q2" value="b"> $\begin{bmatrix}1\\1\end{bmatrix}$</label>
+<label><input type="radio" name="q2" value="c"> $\begin{bmatrix}3\\1\end{bmatrix}$</label>
+<label><input type="radio" name="q2" value="d"> $\begin{bmatrix}1\\-1\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giải $4I - A = \left[\begin{array}{rr}-1&1\\-3&3\end{array}\right]$: $v_2 = v_1$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>$A = \left[\begin{array}{rr}1&4\\1&1\end{array}\right]$ có trị riêng $3$. $E_3$ sinh bởi một vectơ dạng $(k;\ 1)$. Tìm $k$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$3I - A = \left[\begin{array}{rr}2&-4\\-1&2\end{array}\right]$, nên $2v_1 - 4v_2 = 0$, tức $v_1 = 2v_2$. Với $v_2 = 1$ thì $k = 2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Số chiều của $E_2$ đối với $A = \left[\begin{array}{rr}2&5\\0&2\end{array}\right]$ là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> 1</label>
+<label><input type="radio" name="q4" value="b"> 2</label>
+<label><input type="radio" name="q4" value="c"> 0</label>
+<label><input type="radio" name="q4" value="d"> 5</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$2I - A = \left[\begin{array}{rr}0&-5\\0&0\end{array}\right]$ có hạng $1$, nên số khuyết là $2 - 1 = 1$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Ma trận nào có không gian riêng là <b>cả</b> $\mathbb{R}^2$?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> $\left[\begin{array}{rr}1&1\\0&1\end{array}\right]$</label>
+<label><input type="radio" name="q5" value="b"> $\left[\begin{array}{rr}1&0\\0&2\end{array}\right]$</label>
+<label><input type="radio" name="q5" value="c"> $\left[\begin{array}{rr}0&-1\\1&0\end{array}\right]$</label>
+<label><input type="radio" name="q5" value="d"> $\left[\begin{array}{rr}-4&0\\0&-4\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần $A = \lambda I$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-3" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>$A = \left[\begin{array}{rr}3&6\\1&4\end{array}\right]$ có hai trị riêng. Vectơ riêng ứng với trị riêng <b>nhỏ hơn</b> có dạng $(x;\ 1)$. Tìm $x$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$p(\lambda) = \lambda^2 - 7\lambda + 6 = (\lambda - 1)(\lambda - 6)$. $I - A = \left[\begin{array}{rr}-2&-6\\-1&-3\end{array}\right]$, nên $-2x - 6 = 0$, $x = -3$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Ma trận $A = \left[\begin{array}{rrr}1&2&2\\2&4&4\\3&6&6\end{array}\right]$ có trị riêng $0$. Tính $\dim E_0$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$E_0 = N(A)$. Các dòng đều là bội của $(1, 2, 2)$ nên $\operatorname{rank}A = 1$, $\dim E_0 = 3 - 1 = 2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>$A\vec u = 2\vec u$, $A\vec w = 2\vec w$ và $\vec u + \vec w \neq \vec 0$. Khẳng định nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $\vec u + \vec w$ là vectơ riêng với trị riêng $4$</label>
+<label><input type="radio" name="q8" value="b"> $\vec u + \vec w$ là vectơ riêng với trị riêng $2$</label>
+<label><input type="radio" name="q8" value="c"> $\vec u + \vec w$ không phải vectơ riêng</label>
+<label><input type="radio" name="q8" value="d"> $\vec u$ và $\vec w$ phải cùng phương</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$E_2$ là không gian con nên đóng với phép cộng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$E_\lambda = N(\lambda I - A)$ là không gian con, $\dim E_\lambda \ge 1$.</li><li>Tìm cơ sở của $E_\lambda$ bằng $\operatorname{rref}(\lambda I - A)$.</li><li>$A$ không khả nghịch $\iff$ $0$ là trị riêng.</li><li>Vectơ riêng ứng với các trị riêng khác nhau thì độc lập tuyến tính.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

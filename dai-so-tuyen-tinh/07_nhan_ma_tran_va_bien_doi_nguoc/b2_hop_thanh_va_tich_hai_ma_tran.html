@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hợp thành và tích hai ma trận · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch07_chung.js"></script>
+<script defer src="../assets/widgets/ch07_hop_thanh.js"></script>
+<script defer src="../assets/widgets/ch07_dong_cot.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch07_hop_thanh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Nhân ma trận và biến đổi ngược · Bài 2</div>
+<h1>Bài 2. Hợp thành và tích hai ma trận <span class="en">(Compositions and matrix products)</span></h1>
+<p class="lead">Làm một phép biến đổi rồi làm tiếp một phép nữa, ta được một phép biến đổi mới. Ma trận của nó chính là “tích” của hai ma trận, và đó là lý do phép nhân ma trận được định nghĩa theo kiểu dòng nhân cột.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu hợp thành của hai biến đổi tuyến tính cũng là biến đổi tuyến tính.</li><li>Tính tích hai ma trận bằng cột và bằng quy tắc dòng nhân cột.</li><li>Biết khi nào tích xác định và có cỡ bao nhiêu.</li><li>Đọc đúng thứ tự: $AB$ nghĩa là làm $B$ trước, $A$ sau.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong phần mềm vẽ, bạn làm nghiêng một chữ cái rồi quay nó $90^\circ$. Máy không cần lưu hai thao tác: nó gộp chúng thành <b>một</b> ma trận rồi áp cho hàng nghìn điểm một lần. Ma trận gộp ấy được tính thế nào từ hai ma trận ban đầu?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Hợp thành</div>
+<p>Cho $S: \mathbb{R}^p \to \mathbb{R}^n$ và $T: \mathbb{R}^n \to \mathbb{R}^m$. <b>Hợp thành</b> <span class="en">(composition)</span> $T \circ S: \mathbb{R}^p \to \mathbb{R}^m$ được định nghĩa bởi $(T\circ S)(\vec x) = T\big(S(\vec x)\big)$: làm $S$ trước, rồi làm $T$.</p>
+</div>
+<p>Đầu ra của $S$ phải là đầu vào hợp lệ của $T$, nên “không gian ở giữa” $\mathbb{R}^n$ phải khớp.</p>
+<div class="box dinh-ly">
+<div class="box-title">Hợp thành là tuyến tính; tích ma trận</div>
+<p>Nếu $S(\vec x) = B\vec x$ với $B$ cỡ $n \times p$ và $T(\vec y) = A\vec y$ với $A$ cỡ $m \times n$ thì $T\circ S$ tuyến tính và ma trận của nó, cỡ $m \times p$, là
+$$AB = \big[\, A\vec b_1 \;\; A\vec b_2 \;\; \cdots \;\; A\vec b_p \,\big],$$
+trong đó $\vec b_1, \dots, \vec b_p$ là các cột của $B$. Ma trận này gọi là <b>tích</b> <span class="en">(matrix product)</span> $AB$, và $(AB)\vec x = A(B\vec x)$.</p><details class="loi-giai"><summary>Chứng minh</summary><p>$S(\vec x) = x_1\vec b_1 + \dots + x_p\vec b_p$. Vì $T$ tuyến tính nên $T(S(\vec x)) = x_1 A\vec b_1 + \dots + x_p A\vec b_p$. Vế phải chính là ma trận có các cột $A\vec b_j$ nhân với $\vec x$. Vậy $T\circ S$ tuyến tính và có ma trận đó.</p></details>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Quy tắc dòng nhân cột</div>
+<p>Phần tử ở dòng $i$, cột $j$ của $AB$ là tích vô hướng của <b>dòng $i$ của $A$</b> với <b>cột $j$ của $B$</b>:
+$$(AB)_{ij} = a_{i1}b_{1j} + a_{i2}b_{2j} + \dots + a_{in}b_{nj}.$$
+<b>Điều kiện cỡ:</b> $(m \times n)\,(n \times p) = m \times p$. Số cột của $A$ phải bằng số dòng của $B$.</p>
+</div>
+<div data-anim="ch07_hop_thanh" data-title="Làm $B$ trước, $A$ sau: ma trận $AB$"></div>
+
+<h2>3. Khám phá</h2>
+<h3>Hai phép biến đổi liên tiếp</h3>
+<div data-widget="ch07_hop_thanh"  data-title="Chữ F đi qua hai phép biến đổi" data-try="bấm “Phát” để xem từng phép. Đổi thứ tự sang $BA$: chữ F có đến cùng chỗ không? Tìm hai ma trận (chẳng hạn hai phép co giãn theo trục) mà $AB = BA$."></div>
+<h3>Máy nhân ma trận</h3>
+<div data-widget="ch07_dong_cot"  data-title="Dòng nhân cột" data-try="bấm vào từng ô của $AB$ để xem dòng nào của $A$ ghép với cột nào của $B$. So sánh cỡ của $AB$ và $BA$ khi $A$ cỡ $2 \times 3$, $B$ cỡ $3 \times 2$."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tích hai ma trận vuông</div>
+<p>Cho $A = \left[\begin{array}{rr}1&2\\3&4\end{array}\right]$, $B = \left[\begin{array}{rr}0&1\\5&-2\end{array}\right]$. Tính $AB$ và $BA$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$(AB)_{11} = 1\cdot 0 + 2\cdot 5 = 10$, $(AB)_{12} = 1\cdot 1 + 2\cdot(-2) = -3$, tương tự cho dòng 2:</p><p>$$AB = \left[\begin{array}{rr}10&-3\\20&-5\end{array}\right], \qquad BA = \left[\begin{array}{rr}3&4\\-1&2\end{array}\right].$$</p><p>Hai kết quả khác nhau.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ma trận không vuông</div>
+<p>Cho $E = \left[\begin{array}{rrr}1&2&0\\-1&3&4\end{array}\right]$, $F = \left[\begin{array}{rr}2&1\\0&-1\\3&2\end{array}\right]$. Tính $EF$ và $FE$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$E$ cỡ $2\times 3$, $F$ cỡ $3 \times 2$, nên $EF$ cỡ $2\times2$ còn $FE$ cỡ $3\times3$:</p><p>$$EF = \left[\begin{array}{rr}2&-1\\10&4\end{array}\right], \qquad FE = \left[\begin{array}{rrr}1&7&4\\1&-3&-4\\1&12&8\end{array}\right].$$</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Quay rồi đối xứng</div>
+<p>Tìm ma trận của phép: quay $90^\circ$ ngược chiều kim đồng hồ, <b>sau đó</b> đối xứng qua trục $Ox$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Phép làm trước đứng bên phải: $$RQ = \left[\begin{array}{rr}1&0\\0&-1\end{array}\right]\left[\begin{array}{rr}0&-1\\1&0\end{array}\right] = \left[\begin{array}{rr}0&-1\\-1&0\end{array}\right].$$</p><p>Đây là phép đối xứng qua đường thẳng $y = -x$. Nếu làm ngược thứ tự, ta được $QR = \left[\begin{array}{rr}0&1\\1&0\end{array}\right]$, đối xứng qua $y = x$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chỉ cần một cột</div>
+<p>Cho $G = \left[\begin{array}{rrr}3&1&-1\\0&2&5\end{array}\right]$, $H = \left[\begin{array}{rr}1&4\\2&0\\-3&1\end{array}\right]$. Tìm cột thứ hai của $GH$ mà không tính cả tích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cột thứ hai của $GH$ là $G$ nhân cột thứ hai của $H$: $$G\begin{bmatrix}4\\0\\1\end{bmatrix} = \begin{bmatrix}11\\5\end{bmatrix}.$$</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Chi phí nguyên liệu</div>
+<p>Mỗi dòng của $N = \left[\begin{array}{rrr}2&0&1\\1&3&0\end{array}\right]$ cho biết một món cần bao nhiêu đơn vị của ba nguyên liệu; $\vec p = \left[\begin{array}{r}4\\2\\5\end{array}\right]$ là giá (nghìn đồng) mỗi đơn vị. Tính chi phí mỗi món.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$$N\vec p = \left[\begin{array}{r}13\\10\end{array}\right].$$ Món thứ nhất tốn $13$ nghìn đồng, món thứ hai $10$ nghìn đồng. Mỗi phần tử là “số lượng nhân đơn giá” cộng lại, đúng kiểu dòng nhân cột.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$AB$ <b>không</b> phải là nhân từng cặp phần tử cùng vị trí.</li><li>$AB$ xác định chưa chắc $BA$ xác định; dù cả hai đều xác định thì cũng có thể khác cỡ.</li><li>Đọc từ phải sang trái: trong $AB\vec x$, $B$ tác dụng lên $\vec x$ trước.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>$A$ cỡ $3 \times 4$, $B$ cỡ $4 \times 2$. Ma trận $AB$ có cỡ</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $4 \times 4$</label>
+<label><input type="radio" name="q1" value="b"> $2 \times 3$</label>
+<label><input type="radio" name="q1" value="c"> $3 \times 2$</label>
+<label><input type="radio" name="q1" value="d"> không xác định</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$(3\times4)(4\times2) = 3\times2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong hợp thành $T\circ S$ với $S(\vec x) = B\vec x$, $T(\vec y) = A\vec y$, ma trận của $T\circ S$ là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $AB$</label>
+<label><input type="radio" name="q2" value="b"> $BA$</label>
+<label><input type="radio" name="q2" value="c"> $A+B$</label>
+<label><input type="radio" name="q2" value="d"> $A - B$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phép làm trước đứng gần vectơ nhất.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $A = \left[\begin{array}{rrr}2&-1&3\\0&4&1\end{array}\right]$, $B = \left[\begin{array}{rr}1&2\\3&-2\\-1&5\end{array}\right]$. Tìm $(AB)_{21}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Dòng 2 của $A$ nhân cột 1 của $B$: $0\cdot1 + 4\cdot3 + 1\cdot(-1) = 11$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tính $\left[\begin{array}{rr}1&-2\\3&0\end{array}\right]\left[\begin{array}{rr}5&1\\2&4\end{array}\right]$.</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> $\left[\begin{array}{rr}1&-7\\15&3\end{array}\right]$</label>
+<label><input type="radio" name="q4" value="b"> $\left[\begin{array}{rr}8&-10\\14&-4\end{array}\right]$</label>
+<label><input type="radio" name="q4" value="c"> $\left[\begin{array}{rr}5&-2\\6&0\end{array}\right]$</label>
+<label><input type="radio" name="q4" value="d"> $\left[\begin{array}{rr}6&-1\\5&4\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dòng của ma trận đầu nhân cột của ma trận sau.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>$A$ cỡ $2 \times 5$, $B$ cỡ $5 \times 2$. Khẳng định nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> $AB$ và $BA$ cùng cỡ</label>
+<label><input type="radio" name="q5" value="b"> $AB$ cỡ $2\times2$, $BA$ cỡ $5\times5$</label>
+<label><input type="radio" name="q5" value="c"> $AB$ cỡ $5\times5$, $BA$ cỡ $2\times2$</label>
+<label><input type="radio" name="q5" value="d"> $BA$ không xác định</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Áp dụng quy tắc $(m\times n)(n\times p) = m \times p$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cho $S(\vec x) = \left[\begin{array}{rr}1&-1\\0&3\end{array}\right]\vec x$, $T(\vec x) = \left[\begin{array}{rr}2&1\\1&1\end{array}\right]\vec x$. Tìm thành phần <b>thứ nhất</b> của $(T\circ S)\begin{bmatrix}2\\1\end{bmatrix}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$S$ cho $\begin{bmatrix}1\\3\end{bmatrix}$, rồi $T$ cho $\begin{bmatrix}5\\4\end{bmatrix}$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tìm $k$ để phần tử dòng 1, cột 1 của $\left[\begin{array}{rr}1&2\\0&1\end{array}\right]\begin{bmatrix} k & 0 \\ 1 & 1 \end{bmatrix}$ bằng $7$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Phần tử đó là $1\cdot k + 2\cdot1 = k + 2 = 7$, nên $k = 5$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Ma trận của phép đối xứng qua trục $Ox$ <b>rồi</b> quay $90^\circ$ ngược chiều kim đồng hồ là</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $\left[\begin{array}{rr}0&-1\\-1&0\end{array}\right]$</label>
+<label><input type="radio" name="q8" value="b"> $\left[\begin{array}{rr}0&1\\1&0\end{array}\right]$</label>
+<label><input type="radio" name="q8" value="c"> $\left[\begin{array}{rr}0&-1\\1&0\end{array}\right]$</label>
+<label><input type="radio" name="q8" value="d"> $\left[\begin{array}{rr}1&0\\0&-1\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phép làm trước đứng bên phải: tính $QR$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$(T\circ S)(\vec x) = T(S(\vec x))$ là tuyến tính, ma trận là $AB$.</li><li>Cột $j$ của $AB$ là $A\vec b_j$; phần tử $(i, j)$ là dòng $i$ của $A$ nhân cột $j$ của $B$.</li><li>$(m\times n)(n\times p) = m\times p$.</li><li>Nói chung $AB \ne BA$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hàm số và biến đổi vectơ · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch06_chung.js"></script>
+<script defer src="../assets/widgets/ch06_ham_so.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch06_ham_so.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Biến đổi tuyến tính · Bài 1</div>
+<h1>Bài 1. Hàm số và biến đổi vectơ <span class="en">(Functions and vector transformations)</span></h1>
+<p class="lead">Từ nay ta không chỉ làm việc với từng vectơ mà còn với những “cỗ máy” nhận một vectơ và trả ra một vectơ khác. Trước hết cần nói thật rõ thế nào là một hàm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nói đúng tập xác định, tập đích và tập giá trị của một hàm.</li><li>Đọc và viết ký hiệu $f: X \to Y$, $x \mapsto f(x)$.</li><li>Nhận ra phép biến đổi $\mathbb{R}^n \to \mathbb{R}^m$ và tính ảnh của một vectơ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một quán trà sữa ghi mỗi đơn hàng bằng cặp (số ly nhỏ, số ly lớn). Máy tính tiền trả ra một cặp khác: (số tiền, số gam trân châu cần dùng). Cùng một đơn hàng luôn cho cùng một kết quả. Cỗ máy ấy nhận vào <b>một vectơ</b> và trả ra <b>một vectơ</b>. Toán học gọi nó là gì?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Hàm số (ánh xạ)</div>
+<p>Cho hai tập hợp $X$ và $Y$. Một <b>hàm</b> <span class="en">(function)</span> $f: X \to Y$ là quy tắc gán cho <b>mỗi</b> phần tử $x \in X$ <b>đúng một</b> phần tử $f(x) \in Y$. Ta còn viết $x \mapsto f(x)$.</p>
+<ul><li>$X$ là <b>tập xác định</b> <span class="en">(domain)</span>; $Y$ là <b>tập đích</b> <span class="en">(codomain)</span>.</li>
+<li><b>Tập giá trị</b> <span class="en">(range)</span> là tập các đầu ra thật sự xuất hiện: $\{ f(x) \mid x \in X \}$. Nó nằm trong tập đích nhưng có thể nhỏ hơn.</li></ul>
+</div>
+<p>Ví dụ $f: \mathbb{R} \to \mathbb{R}$, $f(x) = x^2$ có tập đích là $\mathbb{R}$ nhưng tập giá trị chỉ là $[0;\ +\infty)$: không số thực nào bình phương ra số âm.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Phép biến đổi vectơ</div>
+<p>Một hàm $T: \mathbb{R}^n \to \mathbb{R}^m$ nhận một vectơ $n$ thành phần và trả ra một vectơ $m$ thành phần được gọi là <b>phép biến đổi</b> <span class="en">(transformation)</span> vectơ. Vectơ $T(\vec x)$ là <b>ảnh</b> <span class="en">(image)</span> của $\vec x$.</p>
+<p>Mỗi thành phần của đầu ra là một hàm số của các thành phần đầu vào, ví dụ
+$$T\left(\begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix}\right) = \begin{bmatrix} x_1 + 2x_2 \\ 3x_3 \end{bmatrix}$$
+là một phép biến đổi từ $\mathbb{R}^3$ vào $\mathbb{R}^2$.</p>
+</div>
+<div data-anim="ch06_ham_so" data-title="Cỗ máy nhận vectơ, trả vectơ"></div>
+<table>
+<tr><th>Loại hàm</th><th>Đầu vào</th><th>Đầu ra</th><th>Ví dụ</th></tr>
+<tr><td>$f: \mathbb{R} \to \mathbb{R}$</td><td>một số</td><td>một số</td><td>$f(t) = 2t + 1$</td></tr>
+<tr><td>$\vec p: \mathbb{R} \to \mathbb{R}^2$</td><td>một số</td><td>một vectơ</td><td>$\vec p(t) = \begin{bmatrix} t \\ t^2 \end{bmatrix}$</td></tr>
+<tr><td>$g: \mathbb{R}^2 \to \mathbb{R}$</td><td>một vectơ</td><td>một số</td><td>$g(\vec x) = x_1^2 + x_2^2$</td></tr>
+<tr><td>$T: \mathbb{R}^n \to \mathbb{R}^m$</td><td>một vectơ</td><td>một vectơ</td><td>đối tượng chính của chương này</td></tr>
+</table>
+
+<h2>3. Khám phá</h2>
+<p>Muốn “nhìn” một hàm $\mathbb{R}^2 \to \mathbb{R}^2$ ta không vẽ đồ thị được (cần đến bốn chiều). Thay vào đó, ta xem nó <b>dời mỗi điểm đi đâu</b>.</p>
+<div data-widget="ch06_ham_so"  data-title="Máy biến đổi và lưới ô vuông" data-try="kéo vectơ tím $\vec x$ và xem ảnh màu xanh lá. Chọn từng hàm: hàm nào làm đường lưới bị cong, hàm nào giữ chúng thẳng, hàm nào đẩy cả gốc tọa độ đi chỗ khác, hàm nào ép cả mặt phẳng xuống một đường?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tính ảnh của một vectơ</div>
+<p>Với $T(\vec x) = \begin{bmatrix} x_1 + 2x_2 \\ 3x_3 \end{bmatrix}$, tính $T\begin{bmatrix}1\\2\\-1\end{bmatrix}$ và $T\begin{bmatrix}4\\-2\\5\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thay từng thành phần vào công thức:</p><p>$$T\begin{bmatrix}1\\2\\-1\end{bmatrix} = \begin{bmatrix}5\\-3\end{bmatrix}, \qquad T\begin{bmatrix}4\\-2\\5\end{bmatrix} = \begin{bmatrix}0\\15\end{bmatrix}.$$</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Xác định tập nguồn và tập đích</div>
+<p>Cho $h(x_1, x_2) = \begin{bmatrix} x_1^2 \\ x_1 + x_2 \\ x_2 - 1 \end{bmatrix}$. Viết $h$ dưới dạng $h: X \to Y$ và tính $h(2, -5)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đầu vào gồm hai số thực, đầu ra có ba thành phần: $h: \mathbb{R}^2 \to \mathbb{R}^3$.</p><p>$$h(2, -5) = \begin{bmatrix}4\\-3\\-6\end{bmatrix}.$$</p><p>Thành phần thứ nhất luôn $\ge 0$, nên tập giá trị không phải cả $\mathbb{R}^3$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tìm tập giá trị</div>
+<p>Tìm tập giá trị của $f(x_1, x_2) = \begin{bmatrix} x_1 + x_2 \\ 2x_1 + 2x_2 \end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đặt $s = x_1 + x_2$, khi đó $f(\vec x) = s\begin{bmatrix} 1 \\ 2 \end{bmatrix}$. Vì $s$ nhận mọi giá trị thực, tập giá trị là đường thẳng $\operatorname{span}\left(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\right)$, nhỏ hơn hẳn tập đích $\mathbb{R}^2$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Giải ngược: cho trước đầu ra</div>
+<p>Với $f(t) = \begin{bmatrix} 2t + 1 \\ t - 3 \end{bmatrix}$, có $t$ nào cho $f(t) = \begin{bmatrix}9\\1\end{bmatrix}$ không? Còn $f(t) = \begin{bmatrix}5\\2\end{bmatrix}$?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với $\begin{bmatrix}9\\1\end{bmatrix}$: $2t + 1 = 9$ cho $t = 4$, và $4 - 3 = 1$ khớp. Vậy có.</p><p>Với $\begin{bmatrix}5\\2\end{bmatrix}$: $2t + 1 = 5$ cho $t = 2$, nhưng $t - 3 = -1 \ne 2$. Không có $t$ nào: vectơ này thuộc tập đích $\mathbb{R}^2$ nhưng không thuộc tập giá trị.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><b>Tập đích</b> khác <b>tập giá trị</b>: tập đích là nơi đầu ra được phép rơi vào, tập giá trị là nơi đầu ra thật sự rơi vào.</li><li>Hai đầu vào khác nhau có thể cho cùng một đầu ra, nhưng một đầu vào <b>không</b> được cho hai đầu ra.</li><li>$T(\vec x)$ là một vectơ trong $\mathbb{R}^m$, còn $T$ là cả cỗ máy. Đừng lẫn hai thứ.</li><li>Số thành phần đầu vào $n$ và đầu ra $m$ có thể khác nhau.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phép biến đổi $T(x_1, x_2, x_3) = \begin{bmatrix} x_1 - x_3 \\ x_2 \end{bmatrix}$ là hàm từ đâu vào đâu?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\mathbb{R}^3 \to \mathbb{R}^2$</label>
+<label><input type="radio" name="q1" value="b"> $\mathbb{R}^3 \to \mathbb{R}^3$</label>
+<label><input type="radio" name="q1" value="c"> $\mathbb{R}^2 \to \mathbb{R}^3$</label>
+<label><input type="radio" name="q1" value="d"> $\mathbb{R}^2 \to \mathbb{R}^2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đếm số biến vào rồi đếm số thành phần của đầu ra.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Với $f: \mathbb{R} \to \mathbb{R}$, $f(x) = x^2 + 1$, tập giá trị là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $\mathbb{R}$</label>
+<label><input type="radio" name="q2" value="b"> $[0;\ +\infty)$</label>
+<label><input type="radio" name="q2" value="c"> $[1;\ +\infty)$</label>
+<label><input type="radio" name="q2" value="d"> $(1;\ +\infty)$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$x^2 \ge 0$ và dấu bằng xảy ra khi $x = 0$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Cho $T(\vec x) = \begin{bmatrix} x_1 + 2x_2 \\ 3x_3 \end{bmatrix}$. Thành phần <b>thứ nhất</b> của $T\begin{bmatrix}3\\1\\2\end{bmatrix}$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$x_1 + 2x_2 = 3 + 2\cdot 1 = 5$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-2" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $k(x_1, x_2, x_3) = \begin{bmatrix} x_1 - x_2 \\ 2x_3 + x_1 \end{bmatrix}$. Thành phần <b>thứ hai</b> của $k(4, 1, -3)$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2x_3 + x_1 = 2\cdot(-3) + 4 = -2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Với $h(x_1, x_2) = \begin{bmatrix} x_1^2 \\ x_1 + x_2 \\ x_2 - 1 \end{bmatrix}$, vectơ $h(-3, 4)$ là</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> $\begin{bmatrix}-9\\1\\3\end{bmatrix}$</label>
+<label><input type="radio" name="q5" value="b"> $\begin{bmatrix}9\\1\\3\end{bmatrix}$</label>
+<label><input type="radio" name="q5" value="c"> $\begin{bmatrix}9\\1\\5\end{bmatrix}$</label>
+<label><input type="radio" name="q5" value="d"> $\begin{bmatrix}9\\7\\3\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$(-3)^2 = 9$, không phải $-9$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Quy tắc nào <b>không</b> xác định một hàm từ $\mathbb{R}$ vào $\mathbb{R}$?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> $x \mapsto 7$</label>
+<label><input type="radio" name="q6" value="b"> $x \mapsto |x|$</label>
+<label><input type="radio" name="q6" value="c"> $x \mapsto x^3 - x$</label>
+<label><input type="radio" name="q6" value="d"> $x \mapsto$ số $y$ thỏa $y^2 = x^2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Với $x = 2$ có hai số $y = 2$ và $y = -2$: một đầu vào không được cho hai đầu ra.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-2" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cho $f(t) = \begin{bmatrix} 2t + 1 \\ t - 3 \end{bmatrix}$. Tìm $t$ sao cho $f(t) = \begin{bmatrix}-3\\-5\end{bmatrix}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2t + 1 = -3$ cho $t = -2$; kiểm tra: $t - 3 = -5$. Đúng.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Cho $T(x_1, x_2) = \begin{bmatrix} x_1 + x_2 \\ x_1 - x_2 \end{bmatrix}$ và $T(\vec a) = \begin{bmatrix}8\\2\end{bmatrix}$. Thành phần <b>thứ nhất</b> của $\vec a$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Giải $a_1 + a_2 = 8$, $a_1 - a_2 = 2$. Cộng hai vế: $2a_1 = 10$ nên $a_1 = 5$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Hàm $f: X \to Y$ gán cho mỗi $x \in X$ đúng một $f(x) \in Y$.</li><li>Tập đích là nơi đầu ra có thể rơi vào; tập giá trị là các đầu ra thật sự đạt được.</li><li>Phép biến đổi $T: \mathbb{R}^n \to \mathbb{R}^m$ biến một vectơ thành một vectơ; $T(\vec x)$ là ảnh của $\vec x$.</li><li>Với $\mathbb{R}^2 \to \mathbb{R}^2$, hãy hình dung mặt phẳng bị dời, kéo, uốn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

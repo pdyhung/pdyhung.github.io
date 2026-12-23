@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Không gian sinh · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch02_span.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch02_span.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Không gian sinh, độc lập tuyến tính và cơ sở · Bài 2</div>
+<h1>Bài 2. Không gian sinh <span class="en">(Span)</span></h1>
+<p class="lead">Bài trước ta pha từng vectơ một. Bây giờ gom tất cả những gì pha được lại thành một tập hợp: đó là không gian sinh. Nó thường có hình dạng rất đẹp: một đường thẳng, một mặt phẳng, hay cả không gian.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phát biểu được định nghĩa không gian sinh.</li><li>Mô tả hình học của span trong $\mathbb{R}^2$ và $\mathbb{R}^3$.</li><li>Kiểm tra một vectơ có thuộc span của các vectơ đã cho hay không.</li><li>Nhận ra khi nào thêm một vectơ không làm span lớn hơn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một máy vẽ chỉ có hai động cơ: động cơ thứ nhất đẩy đầu bút theo $\vec u$, động cơ thứ hai theo $\vec v$, mỗi cái chạy tiến hoặc lùi bao lâu cũng được. Đầu bút vẽ tới được những điểm nào? Nếu hai động cơ đẩy cùng một phương thì sao?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Không gian sinh</div>
+<p><b>Không gian sinh</b> <span class="en">(span)</span> của các vectơ $\vec v_1, \dots, \vec v_k \in \mathbb{R}^n$ là tập hợp <b>tất cả</b> tổ hợp tuyến tính của chúng:
+$$\operatorname{span}(\vec v_1, \dots, \vec v_k) = \{ c_1\vec v_1 + \dots + c_k\vec v_k \mid c_1, \dots, c_k \in \mathbb{R} \}.$$
+Khi $\operatorname{span}(\vec v_1, \dots, \vec v_k) = V$ ta nói các vectơ ấy <b>sinh ra</b> $V$, và gọi chúng là một <b>hệ sinh</b> <span class="en">(spanning set)</span> của $V$.</p>
+</div>
+<div data-anim="ch02_span" data-title="Không gian sinh: từ một đường thẳng tới cả mặt phẳng"></div>
+<table>
+<tr><th>Các vectơ trong $\mathbb{R}^3$</th><th>Không gian sinh</th></tr>
+<tr><td>chỉ có $\vec 0$</td><td>một điểm $\{\vec 0\}$</td></tr>
+<tr><td>một vectơ $\vec v \neq \vec 0$</td><td>đường thẳng qua gốc</td></tr>
+<tr><td>hai vectơ không cùng phương</td><td>mặt phẳng qua gốc</td></tr>
+<tr><td>ba vectơ không cùng nằm trên một mặt phẳng qua gốc</td><td>cả $\mathbb{R}^3$</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Vectơ đã nằm sẵn trong span thì không thêm được gì</div>
+<p>Nếu $\vec w \in \operatorname{span}(\vec v_1, \dots, \vec v_k)$ thì $\operatorname{span}(\vec v_1, \dots, \vec v_k, \vec w) = \operatorname{span}(\vec v_1, \dots, \vec v_k)$.</p>
+<details class="loi-giai"><summary>Chứng minh</summary><p>Mọi tổ hợp của $\vec v_1,\dots,\vec v_k$ cũng là tổ hợp của $\vec v_1,\dots,\vec v_k,\vec w$ (lấy hệ số của $\vec w$ bằng $0$). Ngược lại, viết $\vec w = a_1\vec v_1 + \dots + a_k\vec v_k$. Khi đó $\sum c_i\vec v_i + d\vec w = \sum (c_i + da_i)\vec v_i$ lại là tổ hợp của $k$ vectơ ban đầu.</p></details>
+</div>
+<p>Muốn biết $\vec x$ có thuộc span hay không, ta giải hệ $c_1\vec v_1 + \dots + c_k\vec v_k = \vec x$: <b>có nghiệm</b> thì thuộc, <b>vô nghiệm</b> thì không.</p>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch02_span"  data-title="Span của một, hai, ba vectơ trong $\mathbb{R}^3$" data-try="đổi “Số vectơ đem sinh” từ 1 lên 3 và xoay hình. Ở ví dụ mẫu đầu tiên, vì sao thêm $\vec v_3$ mà mặt phẳng không đổi? Đổi sang “Ba vectơ cùng phương” rồi đến “Ba vectơ chéo”. Kéo các hệ số: điểm xanh lá có bao giờ rời khỏi hình màu vàng không?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Hai vectơ cùng phương</div>
+<p>Mô tả $\operatorname{span}\left(\begin{bmatrix}1\\3\end{bmatrix},\ \begin{bmatrix}2\\6\end{bmatrix}\right)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\begin{bmatrix}2\\6\end{bmatrix} = 2\begin{bmatrix}1\\3\end{bmatrix}$ nên $c_1\vec v + c_2\vec w = (c_1 + 2c_2)\vec v$. Span là đường thẳng qua gốc $y = 3x$, không phải cả mặt phẳng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thuộc hay không thuộc?</div>
+<p>Cho $\vec p = \begin{bmatrix}1\\0\\1\end{bmatrix}$, $\vec q = \begin{bmatrix}0\\1\\2\end{bmatrix}$. Hỏi $\begin{bmatrix}2\\3\\8\end{bmatrix}$ và $\begin{bmatrix}1\\1\\4\end{bmatrix}$ có thuộc $\operatorname{span}(\vec p, \vec q)$ không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hai thành phần đầu cho ngay $c_1 = x_1$, $c_2 = x_2$; thành phần thứ ba phải thỏa $x_3 = c_1 + 2c_2$.</p><p>Với $(2; 3; 8)$: $2 + 6 = 8$, đúng, nên vectơ này bằng $2\vec p + 3\vec q$ và thuộc span. Với $(1; 1; 4)$: $1 + 2 = 3 \neq 4$, nên không thuộc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Phương trình của một span</div>
+<p>Viết phương trình mô tả $\operatorname{span}(\vec p, \vec q)$ ở Ví dụ 2.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Theo trên, $(x; y; z)$ thuộc span khi và chỉ khi $z = x + 2y$. Đó là một mặt phẳng đi qua gốc tọa độ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Ba vectơ chưa chắc lấp đầy không gian</div>
+<p>So sánh $\operatorname{span}\left(\begin{bmatrix}1\\1\\0\end{bmatrix},\ \begin{bmatrix}0\\1\\1\end{bmatrix},\ \begin{bmatrix}1\\2\\1\end{bmatrix}\right)$ và $\operatorname{span}\left(\begin{bmatrix}1\\0\\0\end{bmatrix},\ \begin{bmatrix}1\\1\\0\end{bmatrix},\ \begin{bmatrix}1\\1\\1\end{bmatrix}\right)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ở họ thứ nhất, $\begin{bmatrix}1\\2\\1\end{bmatrix} = \begin{bmatrix}1\\1\\0\end{bmatrix} + \begin{bmatrix}0\\1\\1\end{bmatrix}$, nên span chỉ là <b>mặt phẳng</b> sinh bởi hai vectơ đầu.</p><p>Ở họ thứ hai, với $(a; b; c)$ bất kỳ, lấy $c_3 = c$, $c_2 = b - c$, $c_1 = a - b$ là được. Vậy span là <b>cả</b> $\mathbb{R}^3$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Span là một <b>tập hợp</b> (thường vô hạn vectơ), khác với hệ sinh gồm vài vectơ.</li><li>Span luôn chứa $\vec 0$. Một đường thẳng không qua gốc không bao giờ là span.</li><li>Đếm số vectơ là chưa đủ: hai vectơ có thể chỉ sinh ra một đường, ba vectơ có thể chỉ sinh ra một mặt.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trong $\mathbb{R}^2$, $\operatorname{span}(\vec 0)$ là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> một đường thẳng</label>
+<label><input type="radio" name="q1" value="b"> cả $\mathbb{R}^2$</label>
+<label><input type="radio" name="q1" value="c"> tập chỉ gồm $\vec 0$</label>
+<label><input type="radio" name="q1" value="d"> tập rỗng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mọi bội của $\vec 0$ đều là $\vec 0$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Vectơ $2\begin{bmatrix}1\\2\\0\end{bmatrix} - 3\begin{bmatrix}0\\1\\1\end{bmatrix}$ thuộc span của hai vectơ đó. Thành phần <b>thứ hai</b> của nó là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Kết quả là $\begin{bmatrix}2\\1\\-3\end{bmatrix}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vectơ nào thuộc $\operatorname{span}\left(\begin{bmatrix}1\\2\end{bmatrix}\right)$?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $\begin{bmatrix}2\\1\end{bmatrix}$</label>
+<label><input type="radio" name="q3" value="b"> $\begin{bmatrix}-3\\-6\end{bmatrix}$</label>
+<label><input type="radio" name="q3" value="c"> $\begin{bmatrix}1\\3\end{bmatrix}$</label>
+<label><input type="radio" name="q3" value="d"> $\begin{bmatrix}0\\2\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải là một bội số của vectơ sinh.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Tìm $z$ để $\begin{bmatrix} 4 \\ -1 \\ z \end{bmatrix} \in \operatorname{span}\left(\begin{bmatrix}1\\0\\1\end{bmatrix},\ \begin{bmatrix}0\\1\\2\end{bmatrix}\right)$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$c_1 = 4$, $c_2 = -1$ nên $z = 4 \cdot 1 + (-1) \cdot 2 = 2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>$\operatorname{span}\left(\begin{bmatrix}1\\-2\\3\end{bmatrix},\ \begin{bmatrix}-2\\4\\-6\end{bmatrix},\ \begin{bmatrix}3\\-6\\9\end{bmatrix}\right)$ là</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> cả $\mathbb{R}^3$</label>
+<label><input type="radio" name="q5" value="b"> một mặt phẳng</label>
+<label><input type="radio" name="q5" value="c"> một điểm</label>
+<label><input type="radio" name="q5" value="d"> một đường thẳng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai vectơ sau có phải bội của vectơ đầu không?</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Cho $\vec p = \begin{bmatrix}1\\0\\1\end{bmatrix}$, $\vec q = \begin{bmatrix}0\\1\\2\end{bmatrix}$. Trong các vectơ $\begin{bmatrix}1\\1\\3\end{bmatrix},\ \begin{bmatrix}2\\0\\1\end{bmatrix},\ \begin{bmatrix}0\\0\\1\end{bmatrix},\ \begin{bmatrix}3\\-1\\1\end{bmatrix}$ có bao nhiêu vectơ thuộc $\operatorname{span}(\vec p, \vec q)$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Kiểm tra điều kiện $z = x + 2y$: chỉ $(1;1;3)$ và $(3;-1;1)$ thỏa.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Vectơ $\vec v_3$ trong họ $\begin{bmatrix}1\\0\\2\end{bmatrix},\ \begin{bmatrix}0\\1\\-1\end{bmatrix},\ \begin{bmatrix}1\\1\\1\end{bmatrix}$ thỏa $\vec v_3 = \vec v_1 + \vec v_2$. Khẳng định nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> $\operatorname{span}(\vec v_1, \vec v_2, \vec v_3) = \operatorname{span}(\vec v_1, \vec v_2)$</label>
+<label><input type="radio" name="q7" value="b"> Ba vectơ sinh ra $\mathbb{R}^3$</label>
+<label><input type="radio" name="q7" value="c"> Span của ba vectơ là một đường thẳng</label>
+<label><input type="radio" name="q7" value="d"> Bỏ $\vec v_1$ thì span thu lại thành một đường thẳng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dùng định lý: vectơ đã nằm trong span không thêm được gì.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Họ nào sinh ra cả $\mathbb{R}^2$?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $\left\{\begin{bmatrix}2\\1\end{bmatrix},\ \begin{bmatrix}-4\\-2\end{bmatrix}\right\}$</label>
+<label><input type="radio" name="q8" value="b"> $\left\{\begin{bmatrix}1\\1\end{bmatrix},\ \begin{bmatrix}1\\-1\end{bmatrix}\right\}$</label>
+<label><input type="radio" name="q8" value="c"> $\left\{\begin{bmatrix}0\\0\end{bmatrix},\ \begin{bmatrix}1\\5\end{bmatrix}\right\}$</label>
+<label><input type="radio" name="q8" value="d"> $\left\{\begin{bmatrix}3\\0\end{bmatrix}\right\}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần hai vectơ không cùng phương.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$\operatorname{span}$ = tập tất cả tổ hợp tuyến tính.</li><li>Trong $\mathbb{R}^3$: điểm, đường thẳng qua gốc, mặt phẳng qua gốc hoặc cả không gian.</li><li>$\vec x$ thuộc span khi hệ tìm hệ số có nghiệm.</li><li>Vectơ đã nằm trong span không làm span lớn hơn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

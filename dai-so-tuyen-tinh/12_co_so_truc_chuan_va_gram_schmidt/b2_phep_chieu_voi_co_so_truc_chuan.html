@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phép chiếu với cơ sở trực chuẩn · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch12_chieu.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch12_chieu.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Cơ sở trực chuẩn và Gram–Schmidt · Bài 2</div>
+<h1>Bài 2. Phép chiếu với cơ sở trực chuẩn <span class="en">(Projections with orthonormal bases)</span></h1>
+<p class="lead">Công thức ma trận chiếu ở dạng tổng quát có một nghịch đảo khá nặng nề. Khi cơ sở trực chuẩn, nghịch đảo ấy biến mất: ma trận chiếu chỉ còn là QQᵀ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chiếu một vectơ lên $V$ bằng tổng các thành phần $(\vec x\cdot\hat u_i)\hat u_i$.</li><li>Lập ma trận chiếu $P = QQ^T$ khi cột của $Q$ trực chuẩn.</li><li>Tính khoảng cách từ một điểm đến không gian con.</li><li>Dùng cơ sở trực chuẩn để tìm ma trận của một biến đổi, ví dụ phép đối xứng qua mặt phẳng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Đèn treo thẳng phía trên một mặt bàn nghiêng, tia sáng vuông góc với mặt bàn. Bóng của đầu cây bút nằm ở đâu trên bàn? Nếu trên mặt bàn ta vẽ sẵn hai vạch đơn vị <b>vuông góc</b> nhau, chỉ cần đo “bút vươn bao xa theo từng vạch”, rồi ghép lại.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Ta đã biết: <b>hình chiếu vuông góc</b> <span class="en">(orthogonal projection)</span> $\operatorname{proj}_V\vec x$ là vectơ của $V$ sao cho phần dư $\vec x - \operatorname{proj}_V\vec x$ vuông góc với $V$. Với cột của $A$ là một cơ sở bất kỳ của $V$ thì $\operatorname{proj}_V\vec x = A(A^TA)^{-1}A^T\vec x$.</p>
+<div class="box dinh-ly">
+<div class="box-title">Chiếu với cơ sở trực chuẩn</div>
+<p>Cho $\{\hat u_1,\dots,\hat u_k\}$ là cơ sở trực chuẩn của $V \subset \mathbb{R}^n$ và $Q$ là ma trận $n\times k$ có các cột $\hat u_i$. Khi đó với mọi $\vec x\in\mathbb{R}^n$:
+$$\operatorname{proj}_V\vec x = (\vec x\cdot\hat u_1)\hat u_1 + \dots + (\vec x\cdot\hat u_k)\hat u_k = QQ^T\vec x.$$</p>
+<details class="loi-giai"><summary>Chứng minh</summary><p>Phần tử $(i, j)$ của $Q^TQ$ là $\hat u_i\cdot\hat u_j$, nên $Q^TQ = I_k$. Thay vào công thức tổng quát: $Q(Q^TQ)^{-1}Q^T = QQ^T$. Mặt khác $Q^T\vec x$ là cột các số $\hat u_i\cdot\vec x$, nên $Q(Q^T\vec x)$ chính là tổng ở trên.</p></details>
+</div>
+<div data-anim="ch12_chieu" data-title="Chiếu một vectơ lên mặt phẳng bằng hai tích vô hướng"></div>
+<p><b>Chú ý thứ tự:</b> $Q^TQ = I_k$ luôn đúng, còn $QQ^T$ là ma trận $n\times n$ và chỉ bằng $I_n$ khi $k = n$. Ma trận $P = QQ^T$ thỏa $P^T = P$ và $P^2 = P$: chiếu hai lần cũng như chiếu một lần.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Đổi cơ sở bằng ma trận trực giao</div>
+<p>Nếu $\mathcal B$ là cơ sở trực chuẩn của cả $\mathbb{R}^n$ và $C$ là ma trận đổi cơ sở (cột là các vectơ của $\mathcal B$) thì $C^TC = I_n$, nên $C^{-1} = C^T$. Một biến đổi có ma trận $D$ trong cơ sở $\mathcal B$ sẽ có ma trận chính tắc
+$$A = CDC^{-1} = CDC^T.$$
+Việc nghịch đảo ma trận được thay bằng phép chuyển vị.</p>
+</div>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch12_chieu"  data-title="Chiếu lên mặt phẳng và đối xứng qua mặt phẳng" data-try="gõ $\vec x$ và xoay hình: phần dư (đỏ) luôn vuông góc với mặt phẳng. Thử đặt $\vec x$ nằm trong $V$ (chẳng hạn bằng $3\hat u_1$), rồi bật ảnh đối xứng để xem ma trận đổi thành $2QQ^T - I_3$."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chiếu lên một mặt phẳng</div>
+<p>$V$ có cơ sở trực chuẩn $\hat u_1 = \frac13\begin{bmatrix}2\\2\\1\end{bmatrix}$, $\hat u_2 = \frac13\begin{bmatrix}-2\\1\\2\end{bmatrix}$. Chiếu $\vec x = \begin{bmatrix}1\\0\\4\end{bmatrix}$ lên $V$ và tìm khoảng cách từ $\vec x$ đến $V$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\vec x\cdot\hat u_1 = 2$, $\vec x\cdot\hat u_2 = 2$. Vậy $\operatorname{proj}_V\vec x = 2\hat u_1 + 2\hat u_2 = \begin{bmatrix}0\\2\\2\end{bmatrix}$.</p><p>Phần dư $\vec x - \operatorname{proj}_V\vec x = \begin{bmatrix}1\\-2\\2\end{bmatrix}$ có độ dài $3$. Đó là khoảng cách cần tìm.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lập ma trận chiếu</div>
+<p>$V$ sinh bởi $\hat u_1 = \begin{bmatrix}1\\0\\0\end{bmatrix}$, $\hat u_2 = \begin{bmatrix}0\\[3pt]\tfrac{3}{5}\\[3pt]\tfrac{4}{5}\end{bmatrix}$. Lập $P$ rồi chiếu $\vec x = \begin{bmatrix}2\\5\\10\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hai vectơ trực chuẩn nên $$P = QQ^T = \left[\begin{array}{rr}1&0\\[3pt]0&\tfrac{3}{5}\\[3pt]0&\tfrac{4}{5}\end{array}\right]\left[\begin{array}{rrr}1&0&0\\[3pt]0&\tfrac{3}{5}&\tfrac{4}{5}\end{array}\right] = \left[\begin{array}{rrr}1&0&0\\[3pt]0&\tfrac{9}{25}&\tfrac{12}{25}\\[3pt]0&\tfrac{12}{25}&\tfrac{16}{25}\end{array}\right].$$ Do đó $\operatorname{proj}_V\vec x = P\vec x = \begin{bmatrix}2\\[3pt]\tfrac{33}{5}\\[3pt]\tfrac{44}{5}\end{bmatrix}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đường thẳng trong R⁴</div>
+<p>Chiếu $\vec x = \begin{bmatrix}3\\5\\-1\\9\end{bmatrix}$ lên đường thẳng sinh bởi $\hat u = \frac12\begin{bmatrix}1\\1\\1\\1\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\vec x\cdot\hat u = 8$, nên $\operatorname{proj}\vec x = 8\hat u = \begin{bmatrix}4\\4\\4\\4\end{bmatrix}$. Mỗi thành phần đều là trung bình cộng của bốn số $3, 5, -1, 9$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Ma trận của phép đối xứng qua mặt phẳng</div>
+<p>Với $V$ ở ví dụ 1, tìm ma trận $A$ của phép đối xứng qua $V$ và ảnh của $\vec x = \begin{bmatrix}1\\0\\4\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lấy thêm $\hat u_3 = \frac13\begin{bmatrix}1\\-2\\2\end{bmatrix}$, vuông góc với $V$. Trong cơ sở $\mathcal B = \{\hat u_1, \hat u_2, \hat u_3\}$, phép đối xứng giữ nguyên hai vectơ đầu và đổi dấu vectơ thứ ba:
+$$D = \left[\begin{array}{rrr}1&0&0\\0&1&0\\0&0&-1\end{array}\right], \qquad A = CDC^T = \left[\begin{array}{rrr}\tfrac{7}{9}&\tfrac{4}{9}&-\tfrac{4}{9}\\[3pt]\tfrac{4}{9}&\tfrac{1}{9}&\tfrac{8}{9}\\[3pt]-\tfrac{4}{9}&\tfrac{8}{9}&\tfrac{1}{9}\end{array}\right].$$
+Khi đó $A\vec x = \begin{bmatrix}-1\\4\\0\end{bmatrix}$. Kiểm tra: $2\operatorname{proj}_V\vec x - \vec x$ cũng cho đúng kết quả đó.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$P = QQ^T$ chỉ dùng được khi cột của $Q$ <b>trực chuẩn</b>. Trực giao chưa chuẩn hóa sẽ cho kết quả sai.</li><li>$Q^TQ = I_k$ nhưng $QQ^T$ thường khác $I_n$.</li><li>Đừng chiếu lên từng vectơ của một cơ sở <b>không</b> vuông góc rồi cộng lại: phần chung bị tính hai lần.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cột của $Q$ là một cơ sở trực chuẩn của $V$. Ma trận chiếu lên $V$ là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $Q^TQ$</label>
+<label><input type="radio" name="q1" value="b"> $QQ^T$</label>
+<label><input type="radio" name="q1" value="c"> $Q + Q^T$</label>
+<label><input type="radio" name="q1" value="d"> $Q^{-1}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$Q^TQ = I_k$ không phải ma trận chiếu trong $\mathbb{R}^n$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>$V = \operatorname{span}(\hat u_1, \hat u_2)$ với $\hat u_1 = \frac12\begin{bmatrix}1\\1\\1\\1\end{bmatrix}$, $\hat u_2 = \frac12\begin{bmatrix}1\\1\\-1\\-1\end{bmatrix}$. Tính thành phần <b>thứ nhất</b> của $\operatorname{proj}_V\begin{bmatrix}7\\1\\4\\2\end{bmatrix}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Hai tích vô hướng là $7$ và $1$, nên hình chiếu là $7\hat u_1 + \hat u_2 = \begin{bmatrix}4\\4\\3\\3\end{bmatrix}$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.48" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đường thẳng sinh bởi $\hat u = \begin{bmatrix}\tfrac{3}{5}\\[3pt]\tfrac{4}{5}\end{bmatrix}$. Phần tử ở dòng 1, cột 2 của ma trận chiếu $P$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P = \hat u\hat u^T$ nên $p_{12} = \frac35\cdot\frac45 = \tfrac{12}{25}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Với $V$ ở ví dụ 1, hình chiếu của $\vec x = \begin{bmatrix}3\\3\\0\end{bmatrix}$ lên $V$ là</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> $\begin{bmatrix}\tfrac{10}{3}\\[3pt]\tfrac{7}{3}\\[3pt]\tfrac{2}{3}\end{bmatrix}$</label>
+<label><input type="radio" name="q4" value="b"> $\begin{bmatrix}2\\3\\2\end{bmatrix}$</label>
+<label><input type="radio" name="q4" value="c"> $\begin{bmatrix}4\\4\\2\end{bmatrix}$</label>
+<label><input type="radio" name="q4" value="d"> $\begin{bmatrix}\tfrac{8}{3}\\[3pt]\tfrac{7}{3}\\[3pt]\tfrac{2}{3}\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\vec x\cdot\hat u_1 = 4$, $\vec x\cdot\hat u_2 = -1$, nên lấy $4\hat u_1 - \hat u_2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Nhận biết</span></div>
+<p>Ma trận chiếu $P = QQ^T$ luôn thỏa</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> $P^2 = I$</label>
+<label><input type="radio" name="q5" value="b"> $P^T = -P$</label>
+<label><input type="radio" name="q5" value="c"> $P^2 = P$ và $P^T = P$</label>
+<label><input type="radio" name="q5" value="d"> $\det P = 1$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chiếu lần thứ hai không làm vectơ thay đổi nữa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>$V$ sinh bởi $\hat u_1 = \begin{bmatrix}1\\0\\0\end{bmatrix}$, $\hat u_2 = \begin{bmatrix}0\\[3pt]\tfrac{3}{5}\\[3pt]\tfrac{4}{5}\end{bmatrix}$. Tính khoảng cách từ $\vec x = \begin{bmatrix}4\\5\\10\end{bmatrix}$ đến $V$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Hình chiếu là $4\hat u_1 + 11\hat u_2 = \begin{bmatrix}4\\[3pt]\tfrac{33}{5}\\[3pt]\tfrac{44}{5}\end{bmatrix}$; phần dư $\begin{bmatrix}0\\[3pt]-\tfrac{8}{5}\\[3pt]\tfrac{6}{5}\end{bmatrix}$ có độ dài $2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>$Q$ cỡ $5\times 3$ có các cột trực chuẩn. Hạng của $P = QQ^T$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$P$ là phép chiếu lên không gian cột của $Q$, có số chiều $3$. Ảnh của $P$ chính là không gian đó.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Với $\hat u = \frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix}$, ma trận đối xứng qua đường thẳng sinh bởi $\hat u$ (tức $2\hat u\hat u^T - I_2$) là</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $\left[\begin{array}{rr}1&0\\0&-1\end{array}\right]$</label>
+<label><input type="radio" name="q8" value="b"> $\left[\begin{array}{rr}\tfrac{1}{2}&\tfrac{1}{2}\\[3pt]\tfrac{1}{2}&\tfrac{1}{2}\end{array}\right]$</label>
+<label><input type="radio" name="q8" value="c"> $\left[\begin{array}{rr}-1&0\\0&1\end{array}\right]$</label>
+<label><input type="radio" name="q8" value="d"> $\left[\begin{array}{rr}0&1\\1&0\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\hat u\hat u^T = \frac12\left[\begin{array}{rr}1&1\\1&1\end{array}\right]$. Nhân đôi rồi trừ $I_2$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cơ sở trực chuẩn: $\operatorname{proj}_V\vec x = \sum (\vec x\cdot\hat u_i)\hat u_i$.</li><li>Ma trận chiếu $P = QQ^T$, đối xứng qua $V$ là $2P - I$.</li><li>$\|\vec x - \operatorname{proj}_V\vec x\|$ là khoảng cách từ $\vec x$ đến $V$.</li><li>Cơ sở trực chuẩn của $\mathbb{R}^n$ cho $A = CDC^T$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma trận mở rộng và phép biến đổi dòng · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch04_hai_duong.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch04_bien_doi_dong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Giải hệ phương trình bằng phép khử · Bài 1</div>
+<h1>Bài 1. Ma trận mở rộng và phép biến đổi dòng <span class="en">(Augmented matrices and row operations)</span></h1>
+<p class="lead">Giải hệ phương trình bằng cách thế rất nhanh rối khi có nhiều ẩn. Trong bài này ta bỏ hết chữ x, y, z, chỉ giữ lại một bảng số, rồi biến đổi bảng ấy theo ba phép đơn giản cho đến khi nghiệm tự lộ ra.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết ma trận hệ số và ma trận mở rộng của một hệ phương trình tuyến tính, và viết ngược lại.</li><li>Thực hiện đúng ba phép biến đổi dòng sơ cấp.</li><li>Giải thích vì sao các phép này không làm đổi tập nghiệm.</li><li>Giải hệ nhỏ bằng cách đưa về dạng tam giác rồi thế ngược.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một quán nước bán trà và cà phê. Buổi sáng quán bán $5$ ly gồm cả hai loại. Người chủ còn nhớ: số trà gấp đôi, trừ đi số cà phê, thì được $1$. Gọi $x$ là số ly trà, $y$ là số ly cà phê:
+$$\begin{cases}x + y &= 5\\2x - y &= 1\end{cases}$$
+Bạn có thể nhẩm ra đáp án. Nhưng nếu quán bán $20$ món và có $20$ điều kiện thì sao? Ta cần một quy trình máy móc, làm đúng từng bước là ra, và máy tính cũng làm được.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ma trận hệ số và ma trận mở rộng</div>
+<p>Một <b>ma trận</b> <span class="en">(matrix)</span> cỡ $m \times n$ là bảng số gồm $m$ dòng và $n$ cột. Với hệ $m$ phương trình, $n$ ẩn, bảng các hệ số của ẩn gọi là <b>ma trận hệ số</b> <span class="en">(coefficient matrix)</span> $A$ (cỡ $m\times n$). Ghép thêm cột vế phải $\vec b$ ta được <b>ma trận mở rộng</b> <span class="en">(augmented matrix)</span> $[A\,|\,\vec b]$, cỡ $m \times (n+1)$.</p>
+</div>
+<p>Ví dụ, hệ bên trái có ma trận mở rộng ở bên phải:
+$$\begin{cases}2x + 3y - z &= 4\\x + 5z &= -2\\-4y + z &= 7\end{cases} \qquad\longrightarrow\qquad \left[\begin{array}{rrr|r}2&3&-1&4\\1&0&5&-2\\0&-4&1&7\end{array}\right]$$
+Mỗi <b>dòng</b> là một phương trình, mỗi <b>cột</b> bên trái vạch là một ẩn. Ẩn vắng mặt trong một phương trình phải ghi hệ số $0$.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Ba phép biến đổi dòng sơ cấp</div>
+<p>Ba <b>phép biến đổi dòng sơ cấp</b> <span class="en">(elementary row operations)</span> là:</p><table>
+<tr><th>Phép</th><th>Ký hiệu</th><th>Với hệ phương trình</th></tr>
+<tr><td>Đổi chỗ hai dòng</td><td>$d_1 \leftrightarrow d_2$</td><td>viết hai phương trình theo thứ tự khác</td></tr>
+<tr><td>Nhân một dòng với số khác 0</td><td>$d_1 \to c\,d_1,\ c \neq 0$</td><td>nhân hai vế với cùng một số</td></tr>
+<tr><td>Cộng vào một dòng bội của dòng khác</td><td>$d_2 \to d_2 + c\,d_1$</td><td>cộng từng vế hai phương trình</td></tr>
+</table>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Phép biến đổi dòng không làm đổi tập nghiệm</div>
+<p>Nếu ma trận mở rộng $B$ nhận được từ $A$ bằng một số phép biến đổi dòng sơ cấp thì hai hệ tương ứng có <b>cùng tập nghiệm</b>. Ta nói hai ma trận <b>tương đương dòng</b> <span class="en">(row equivalent)</span>.</p><details class="loi-giai"><summary>Chứng minh</summary><p>Một bộ số thỏa cả hai phương trình $d_1, d_2$ thì cũng thỏa $d_2 + c\,d_1$, nên mọi nghiệm của hệ cũ là nghiệm của hệ mới. Ngược lại, mỗi phép đều <b>làm lại được</b>: đổi chỗ lần nữa; nhân với $\tfrac1c$; cộng $-c\,d_1$. Do đó mọi nghiệm của hệ mới cũng là nghiệm của hệ cũ. Đó là lý do bắt buộc $c \neq 0$ ở phép nhân: nhân với $0$ không làm lại được.</p></details>
+</div>
+<div data-anim="ch04_bien_doi_dong" data-title="Phép biến đổi dòng: đường thẳng xoay, giao điểm đứng yên"></div>
+<p>Mục tiêu của các phép biến đổi là tạo thật nhiều số $0$. Khi các số ở phía dưới "đường chéo" đều bằng $0$, ta có dạng tam giác: phương trình cuối chỉ còn một ẩn. Giải nó rồi thay lên các phương trình trên, gọi là <b>thế ngược</b> <span class="en">(back substitution)</span>.</p>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch04_hai_duong"  data-title="Biến đổi dòng và hai đường thẳng" data-try="áp dụng $d_2 \to d_2 + (-2)\,d_1$ rồi xem đường cam đổi ra sao. Sau đó chia dòng 2 cho $-3$, rồi tìm một phép nữa để dòng 1 thành $x = 2$. Thử nhập hai phương trình song song ở ma trận ban đầu."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lập ma trận mở rộng</div>
+<p>Viết ma trận mở rộng của hệ $\begin{cases} 4y - z = 3 \\ x + 2z = y \\ 5 - x = 2y \end{cases}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trước hết đưa mọi ẩn sang trái theo thứ tự $x, y, z$, hằng số sang phải:</p><p>$$\begin{cases}4y - z &= 3\\x - y + 2z &= 0\\x + 2y &= 5\end{cases} \quad\Rightarrow\quad \left[\begin{array}{rrr|r}0&4&-1&3\\1&-1&2&0\\1&2&0&5\end{array}\right]$$</p><p>Phương trình thứ ba $5 - x = 2y$ tương đương $x + 2y = 5$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giải trọn một hệ hai ẩn</div>
+<p>Giải hệ $\begin{cases}x + y &= 5\\2x - y &= 1\end{cases}$ bằng phép biến đổi dòng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$$\left[\begin{array}{rr|r}1&1&5\\2&-1&1\end{array}\right] \xrightarrow{d_2 \to d_2 - 2d_1} \left[\begin{array}{rr|r}1&1&5\\0&-3&-9\end{array}\right] \xrightarrow{d_2 \to -\frac13 d_2} \left[\begin{array}{rr|r}1&1&5\\0&1&3\end{array}\right] \xrightarrow{d_1 \to d_1 - d_2} \left[\begin{array}{rr|r}1&0&2\\0&1&3\end{array}\right]$$</p><p>Đọc lại thành phương trình: $x = 2$, $y = 3$. Quán bán $2$ ly trà và $3$ ly cà phê.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cần đổi chỗ dòng</div>
+<p>Bắt đầu khử ma trận $\left[\begin{array}{rrr|r}0&2&-4&6\\1&-1&3&2\\3&1&0&4\end{array}\right]$: đưa cột 1 về dạng có $1$ ở trên cùng và $0$ bên dưới.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ô góc trên trái bằng $0$ nên không dùng nó để khử được. Đổi $d_1 \leftrightarrow d_2$:</p><p>$$\left[\begin{array}{rrr|r}1&-1&3&2\\0&2&-4&6\\3&1&0&4\end{array}\right]$$</p><p>Dòng 2 chia hết cho $2$, làm gọn bằng $d_2 \to \tfrac12 d_2$; rồi $d_3 \to d_3 - 3d_1$:</p><p>$$\left[\begin{array}{rrr|r}1&-1&3&2\\0&1&-2&3\\0&4&-9&-2\end{array}\right]$$</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Thế ngược</div>
+<p>Giải hệ có ma trận mở rộng $\left[\begin{array}{rrr|r}1&2&1&7\\0&1&-2&-4\\0&0&3&9\end{array}\right]$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dòng 3: $3z = 9$ nên $z = 3$.</p><p>Dòng 2: $y - 2z = -4$ nên $y = -4 + 2\cdot 3 = 2$.</p><p>Dòng 1: $x + 2y + z = 7$ nên $x = 7 - 2\cdot 2 - 3 = 0$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Phép biến đổi phải áp dụng cho <b>cả dòng</b>, kể cả số bên phải vạch.</li><li>Viết các ẩn theo cùng một thứ tự và nhớ điền $0$ cho ẩn vắng mặt.</li><li>Trong $d_2 \to d_2 + c\,d_1$, chỉ dòng $2$ thay đổi; dòng $1$ giữ nguyên.</li><li>Không nhân dòng với $0$, và không nhân hai dòng với nhau.</li><li>Ma trận trước và sau phép biến đổi <b>không bằng nhau</b>; dùng mũi tên $\to$ hoặc $\sim$, không dùng dấu $=$.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ma trận mở rộng của hệ $\begin{cases} 3x - z = 2 \\ x + 4y = -1 \\ y - 2z = 7 \end{cases}$ là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\left[\begin{array}{rrr|r}3&-1&0&2\\1&4&0&-1\\1&-2&0&7\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="b"> $\left[\begin{array}{rrr|r}3&0&-1&2\\1&4&0&-1\\0&1&-2&7\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="c"> $\left[\begin{array}{rrr|r}3&0&-1&-2\\1&4&0&1\\0&1&-2&-7\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="d"> $\left[\begin{array}{rrr|r}3&1&0&2\\0&4&1&-1\\-1&0&-2&7\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi cột ứng với một ẩn; ẩn vắng mặt ghi 0.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hệ gồm $4$ phương trình với $5$ ẩn. Ma trận mở rộng của hệ có bao nhiêu cột?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Có $5$ cột hệ số và $1$ cột vế phải: $6$ cột.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Phép nào sau đây <b>không</b> phải phép biến đổi dòng sơ cấp?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $d_1 \leftrightarrow d_3$</label>
+<label><input type="radio" name="q3" value="b"> $d_2 \to -5d_2$</label>
+<label><input type="radio" name="q3" value="c"> $d_3 \to d_3 + \tfrac12 d_1$</label>
+<label><input type="radio" name="q3" value="d"> $d_2 \to 0\cdot d_2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phép nào không thể làm ngược lại?</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Áp dụng $d_2 \to d_2 - 3d_1$ cho $\left[\begin{array}{rr|r}1&2&3\\3&5&4\end{array}\right]$ được</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> $\left[\begin{array}{rr|r}1&2&3\\0&-1&-5\end{array}\right]$</label>
+<label><input type="radio" name="q4" value="b"> $\left[\begin{array}{rr|r}1&2&3\\0&-1&4\end{array}\right]$</label>
+<label><input type="radio" name="q4" value="c"> $\left[\begin{array}{rr|r}-8&-13&-9\\3&5&4\end{array}\right]$</label>
+<label><input type="radio" name="q4" value="d"> $\left[\begin{array}{rr|r}1&2&3\\0&1&5\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trừ từng số của dòng 2 đi 3 lần số tương ứng ở dòng 1, kể cả cột cuối.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Áp dụng $d_2 \to d_2 + 2d_1$ cho $\left[\begin{array}{rrr|r}1&-3&2&5\\-2&7&1&4\end{array}\right]$. Số ở <b>dòng 2, cột 3</b> của ma trận mới là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$1 + 2\cdot 2 = 5$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Giải hệ $\begin{cases}x + 3y &= 9\\2x + 5y &= 16\end{cases}$ bằng phép biến đổi dòng. Giá trị của $y$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$d_2 \to d_2 - 2d_1$ cho $-y = -2$ nên $y = 2$, $x = 3$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 7 <span class="q-level">Thông hiểu</span></div>
+<p>Phép nào biến $\left[\begin{array}{rr|r}1&4&-2\\5&1&9\end{array}\right]$ thành $\left[\begin{array}{rr|r}1&4&-2\\0&-19&19\end{array}\right]$?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> $d_2 \to d_2 + 5d_1$</label>
+<label><input type="radio" name="q7" value="b"> $d_1 \to d_1 - 5d_2$</label>
+<label><input type="radio" name="q7" value="c"> $d_2 \to d_2 - 5d_1$</label>
+<label><input type="radio" name="q7" value="d"> $d_2 \to 5d_2 - d_1$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dòng 1 không đổi, số đầu của dòng 2 từ $5$ thành $0$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Hệ có ma trận mở rộng $\left[\begin{array}{rrr|r}1&-1&2&9\\0&1&3&8\\0&0&2&4\end{array}\right]$. Tìm $x$ (ẩn thứ nhất) bằng thế ngược.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$z = 2$; $y = 8 - 3z = 2$; $x = 9 + y - 2z = 7$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ma trận mở rộng $[A\,|\,\vec b]$ ghi lại hệ phương trình: mỗi dòng một phương trình, mỗi cột một ẩn.</li><li>Ba phép biến đổi dòng: đổi chỗ, nhân với số khác $0$, cộng bội của dòng khác.</li><li>Các phép này làm lại được nên không đổi tập nghiệm.</li><li>Đưa về dạng tam giác rồi thế ngược là cách giải có hệ thống.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

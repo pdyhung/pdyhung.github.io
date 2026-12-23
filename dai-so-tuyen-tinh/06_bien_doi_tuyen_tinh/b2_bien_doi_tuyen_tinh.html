@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biến đổi tuyến tính · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch06_chung.js"></script>
+<script defer src="../assets/widgets/ch06_tuyen_tinh.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch06_tuyen_tinh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Biến đổi tuyến tính · Bài 2</div>
+<h1>Bài 2. Biến đổi tuyến tính <span class="en">(Linear transformations)</span></h1>
+<p class="lead">Trong vô số phép biến đổi, có một lớp đặc biệt ngoan ngoãn: chúng tôn trọng phép cộng và phép nhân với một số. Đó là các biến đổi tuyến tính, nhân vật chính của phần còn lại cuốn sách.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phát biểu hai điều kiện của biến đổi tuyến tính.</li><li>Kiểm tra một phép biến đổi có tuyến tính hay không, và đưa ra phản ví dụ khi không.</li><li>Dùng tính tuyến tính để tính $T$ của một tổ hợp tuyến tính mà không cần công thức.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Ở quán trà sữa: đơn của bạn An giá $50$ nghìn, đơn của Bình giá $70$ nghìn. Gộp hai đơn lại thì giá là $120$ nghìn; đặt gấp ba đơn của An thì trả $150$ nghìn. Nhưng nếu mỗi hóa đơn cộng thêm $10$ nghìn phí giao hàng thì hai quy tắc ấy còn đúng không?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Biến đổi tuyến tính</div>
+<p>Phép biến đổi $T: \mathbb{R}^n \to \mathbb{R}^m$ là <b>biến đổi tuyến tính</b> <span class="en">(linear transformation)</span> nếu với <b>mọi</b> $\vec a, \vec b \in \mathbb{R}^n$ và <b>mọi</b> số thực $c$:</p>
+<ol><li>$T(\vec a + \vec b) = T(\vec a) + T(\vec b)$ (<b>tính cộng</b> <span class="en">(additivity)</span>);</li>
+<li>$T(c\vec a) = c\,T(\vec a)$ (<b>tính thuần nhất</b> <span class="en">(homogeneity)</span>).</li></ol>
+</div>
+<div data-anim="ch06_tuyen_tinh" data-title="Cộng rồi biến đổi, hay biến đổi rồi cộng?"></div>
+<div class="box dinh-ly">
+<div class="box-title">Hai hệ quả</div>
+<p>Nếu $T$ tuyến tính thì:</p><ul><li>$T(\vec 0) = \vec 0$;</li><li>$T$ giữ nguyên tổ hợp tuyến tính: $T(c_1\vec v_1 + \dots + c_k\vec v_k) = c_1T(\vec v_1) + \dots + c_kT(\vec v_k)$.</li></ul>
+<details class="loi-giai"><summary>Chứng minh</summary><p>Lấy $c = 0$ trong điều kiện 2: $T(\vec 0) = T(0\cdot\vec 0) = 0\cdot T(\vec 0) = \vec 0$. Với tổ hợp, áp dụng điều kiện 1 để tách từng hạng tử, rồi điều kiện 2 để đưa hệ số ra ngoài.</p></details>
+</div>
+<p>Hệ quả thứ nhất cho một phép thử nhanh: <b>nếu $T(\vec 0) \ne \vec 0$ thì $T$ chắc chắn không tuyến tính</b>. Chiều ngược lại không đúng: $T(x_1, x_2) = (x_1^2;\ x_2)$ có $T(\vec 0) = \vec 0$ mà vẫn không tuyến tính.</p>
+<table>
+<tr><th>Phép biến đổi</th><th>Tuyến tính?</th><th>Lý do / phản ví dụ</th></tr>
+<tr><td>$T(x_1, x_2) = (x_1 + x_2;\ 3x_1)$</td><td>Có</td><td>mỗi thành phần là tổng các bội của x₁, x₂ (chứng minh ở Ví dụ 1)</td></tr>
+<tr><td>$T(x_1, x_2) = (x_1 + 1;\ x_2)$</td><td>Không</td><td>$T(\vec 0) = (1;\ 0) \ne \vec 0$</td></tr>
+<tr><td>$T(x_1, x_2) = (x_1^2;\ x_2)$</td><td>Không</td><td>$T(2;\ 0) = (4;\ 0)$ nhưng $2T(1;\ 0) = (2;\ 0)$</td></tr>
+<tr><td>$T(x_1, x_2) = (|x_1|;\ x_2)$</td><td>Không</td><td>$T(-1;\ 0) = (1;\ 0)$ nhưng $(-1)T(1;\ 0) = (-1;\ 0)$</td></tr>
+</table>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch06_tuyen_tinh"  data-title="Phòng thí nghiệm hai điều kiện" data-try="kéo $\vec a$, $\vec b$ và so vectơ tím (vế trái) với vectơ xanh lá (vế phải). Với phép nào hai vectơ luôn trùng nhau? Với $T = (|x|;\ y)$, hãy tìm một bộ số làm điều kiện cộng <b>đúng</b> và một bộ làm nó <b>sai</b>."></div>
+<p>Một bộ số làm hai vế bằng nhau <b>chưa</b> chứng minh được gì. Muốn khẳng định tuyến tính phải lập luận cho mọi vectơ; muốn bác bỏ chỉ cần một phản ví dụ.</p>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chứng minh một phép biến đổi là tuyến tính</div>
+<p>Chứng minh $T(x_1, x_2) = (2x_1 - x_2;\ x_1 + 3x_2)$ tuyến tính.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đặt $\vec a = (a_1, a_2)$, $\vec b = (b_1, b_2)$. Thành phần thứ nhất của $T(\vec a + \vec b)$ là $2(a_1 + b_1) - (a_2 + b_2) = (2a_1 - a_2) + (2b_1 - b_2)$, đúng bằng tổng thành phần thứ nhất của $T(\vec a)$ và $T(\vec b)$. Thành phần thứ hai tương tự.</p><p>Với số $c$: $2(ca_1) - ca_2 = c(2a_1 - a_2)$ và $ca_1 + 3ca_2 = c(a_1 + 3a_2)$. Vậy $T(c\vec a) = cT(\vec a)$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra bằng số cụ thể</div>
+<p>Với $T$ ở Ví dụ 1, $\vec a = \begin{bmatrix}1\\2\end{bmatrix}$, $\vec b = \begin{bmatrix}3\\-1\end{bmatrix}$, tính $T(\vec a + \vec b)$ và $T(\vec a) + T(\vec b)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$T(\vec a + \vec b) = T\begin{bmatrix}4\\1\end{bmatrix} = \begin{bmatrix}7\\7\end{bmatrix}$.</p><p>$T(\vec a) + T(\vec b) = \begin{bmatrix}0\\7\end{bmatrix} + \begin{bmatrix}7\\0\end{bmatrix} = \begin{bmatrix}7\\7\end{bmatrix}$. Bằng nhau, đúng như lý thuyết.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Một phản ví dụ</div>
+<p>$S(x_1, x_2) = (x_1 x_2;\ 0)$ có tuyến tính không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tuy $S(\vec 0) = \vec 0$, ta thử $\vec a = (1, 1)$, $c = 2$: $S(2\vec a) = S(2, 2) = (4;\ 0)$ còn $2S(\vec a) = (2;\ 0)$. Hai vế khác nhau nên $S$ <b>không</b> tuyến tính.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Không cần công thức</div>
+<p>Biết $T$ tuyến tính, $T(\vec a) = \begin{bmatrix}2\\1\\-1\end{bmatrix}$, $T(\vec b) = \begin{bmatrix}0\\3\\4\end{bmatrix}$. Tính $T(3\vec a - 2\vec b)$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$$T(3\vec a - 2\vec b) = 3T(\vec a) - 2T(\vec b) = 3\begin{bmatrix}2\\1\\-1\end{bmatrix} - 2\begin{bmatrix}0\\3\\4\end{bmatrix} = \begin{bmatrix}6\\-3\\-11\end{bmatrix}.$$</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chữ “tuyến tính” ở đây <b>chặt hơn</b> “hàm bậc nhất” ở phổ thông: $f(x) = 2x + 1$ có đồ thị là đường thẳng nhưng không phải biến đổi tuyến tính vì $f(0) = 1$.</li><li>Kiểm tra vài bộ số thấy đúng không phải là chứng minh.</li><li>$T(\vec 0) = \vec 0$ là điều kiện <b>cần</b>, không đủ.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Phép biến đổi nào sau đây là tuyến tính?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $T(x_1, x_2) = (x_1^2;\ x_2)$</label>
+<label><input type="radio" name="q1" value="b"> $T(x_1, x_2) = (x_1 + 1;\ x_2)$</label>
+<label><input type="radio" name="q1" value="c"> $T(x_1, x_2) = (x_1 x_2;\ 0)$</label>
+<label><input type="radio" name="q1" value="d"> $T(x_1, x_2) = (x_1 + x_2;\ 3x_1)$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phép tuyến tính không có bình phương, tích hai biến hay hằng số cộng thêm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Nếu $T: \mathbb{R}^3 \to \mathbb{R}^2$ tuyến tính thì $T(\vec 0)$ bằng</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $\begin{bmatrix}0\\0\\0\end{bmatrix}$</label>
+<label><input type="radio" name="q2" value="b"> $\begin{bmatrix}0\\0\end{bmatrix}$</label>
+<label><input type="radio" name="q2" value="c"> $\begin{bmatrix}1\\1\end{bmatrix}$</label>
+<label><input type="radio" name="q2" value="d"> chưa đủ dữ kiện để biết</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đầu ra nằm trong $\mathbb{R}^2$ và $T(\vec 0) = 0\cdot T(\vec 0)$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-6" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>$T$ tuyến tính, $T(\vec a) = \begin{bmatrix}2\\1\\-1\end{bmatrix}$, $T(\vec b) = \begin{bmatrix}0\\3\\4\end{bmatrix}$. Thành phần <b>thứ ba</b> của $T(2\vec a - \vec b)$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cdot(-1) - 4 = -6$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Phép biến đổi nào sau đây <b>không</b> tuyến tính?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> $T(x_1, x_2) = (x_1 + x_2;\ 3x_1)$</label>
+<label><input type="radio" name="q4" value="b"> $T(x_1, x_2) = (0;\ x_1 - x_2)$</label>
+<label><input type="radio" name="q4" value="c"> $T(x_1, x_2) = (|x_1|;\ x_2)$</label>
+<label><input type="radio" name="q4" value="d"> $T(x_1, x_2) = (0;\ 0)$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thử $c = -1$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>$T$ tuyến tính trên $\mathbb{R}^2$ với $T(\vec e_1) = \begin{bmatrix}1\\4\end{bmatrix}$, $T(\vec e_2) = \begin{bmatrix}-2\\3\end{bmatrix}$. Thành phần <b>thứ nhất</b> của $T\begin{bmatrix}3\\-2\end{bmatrix}$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$T(\vec x) = 3T(\vec e_1) - 2T(\vec e_2) = \begin{bmatrix}7\\6\end{bmatrix}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Với $T(x_1, x_2) = (x_1 + 1;\ x_2)$, khẳng định nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> T không thỏa điều kiện nào</label>
+<label><input type="radio" name="q6" value="b"> T thỏa tính thuần nhất nhưng không thỏa tính cộng</label>
+<label><input type="radio" name="q6" value="c"> T thỏa cả hai điều kiện</label>
+<label><input type="radio" name="q6" value="d"> T thỏa tính cộng nhưng không thỏa tính thuần nhất</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$T(\vec a + \vec b)$ có $+1$ một lần, $T(\vec a) + T(\vec b)$ có $+2$; $T(2\vec a)$ có $+1$, $2T(\vec a)$ có $+2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Tìm $k$ để $T(x_1, x_2) = (2x_1 + k - 3;\ x_2)$ là biến đổi tuyến tính.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cần $T(\vec 0) = (k - 3;\ 0) = \vec 0$, nên $k = 3$; khi đó $T(x_1, x_2) = (2x_1;\ x_2)$ tuyến tính.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>$T$ tuyến tính, $T\begin{bmatrix}1\\1\end{bmatrix} = \begin{bmatrix}5\\1\end{bmatrix}$ và $T\begin{bmatrix}1\\-1\end{bmatrix} = \begin{bmatrix}1\\7\end{bmatrix}$. Thành phần <b>thứ hai</b> của $T\begin{bmatrix}4\\2\end{bmatrix}$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Viết $\begin{bmatrix}4\\2\end{bmatrix} = 3\begin{bmatrix}1\\1\end{bmatrix} + 1\begin{bmatrix}1\\-1\end{bmatrix}$, rồi $T\begin{bmatrix}4\\2\end{bmatrix} = 3\begin{bmatrix}5\\1\end{bmatrix} + 1\begin{bmatrix}1\\7\end{bmatrix} = \begin{bmatrix}16\\10\end{bmatrix}$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tuyến tính: $T(\vec a + \vec b) = T(\vec a) + T(\vec b)$ và $T(c\vec a) = cT(\vec a)$ với mọi $\vec a, \vec b, c$.</li><li>$T(\vec 0) = \vec 0$ và $T$ giữ nguyên tổ hợp tuyến tính.</li><li>Bác bỏ: chỉ cần một phản ví dụ. Khẳng định: phải lập luận tổng quát.</li><li>Biết ảnh của một bộ vectơ sinh ra không gian là biết ảnh của mọi vectơ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

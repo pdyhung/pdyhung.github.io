@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cơ sở trực chuẩn và tọa độ · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch12_toa_do.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch12_toa_do.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Cơ sở trực chuẩn và Gram–Schmidt · Bài 1</div>
+<h1>Bài 1. Cơ sở trực chuẩn và tọa độ <span class="en">(Orthonormal bases and coordinates)</span></h1>
+<p class="lead">Tìm tọa độ theo một cơ sở thường phải giải cả một hệ phương trình. Nếu các vectơ cơ sở dài đúng 1 và đôi một vuông góc, mỗi tọa độ chỉ còn là một tích vô hướng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nhận biết hệ trực giao, hệ trực chuẩn và cơ sở trực chuẩn.</li><li>Chuẩn hóa một vectơ khác không.</li><li>Tính tọa độ theo cơ sở trực chuẩn bằng tích vô hướng.</li><li>Tính độ dài và tích vô hướng ngay từ các tọa độ.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một chiếc máy bay không người lái được gắn hai cảm biến gió: một cái đo dọc theo thân, một cái đo ngang thân. Máy bay đang quay chéo so với bản đồ. Làm sao đổi vectơ gió trên bản đồ thành hai số đo của cảm biến?</p>
+<p>Vì hai cảm biến đặt <b>vuông góc</b> và mỗi hướng được mô tả bằng một vectơ <b>đơn vị</b>, câu trả lời rất gọn: mỗi số đo là một tích vô hướng. Bài này giải thích vì sao.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Hệ trực giao, hệ trực chuẩn</div>
+<p>Một hệ vectơ khác $\vec 0$ là <b>trực giao</b> <span class="en">(orthogonal)</span> nếu hai vectơ bất kỳ trong hệ vuông góc với nhau. Nếu thêm mỗi vectơ có độ dài $1$, hệ là <b>trực chuẩn</b> <span class="en">(orthonormal)</span>. Nói gọn, $\{\hat u_1, \dots, \hat u_k\}$ trực chuẩn khi
+$$\hat u_i \cdot \hat u_j = \begin{cases} 1 & \text{nếu } i = j, \\ 0 & \text{nếu } i \ne j. \end{cases}$$
+Một <b>cơ sở trực chuẩn</b> <span class="en">(orthonormal basis)</span> của không gian con $V$ là một cơ sở của $V$ đồng thời là hệ trực chuẩn.</p>
+</div>
+<p>Muốn biến một vectơ $\vec v \ne \vec 0$ thành vectơ đơn vị cùng hướng, ta chia nó cho độ dài: $\hat u = \dfrac{\vec v}{\|\vec v\|}$. Việc này gọi là <b>chuẩn hóa</b> <span class="en">(normalization)</span>. Cơ sở chính tắc $\vec e_1, \dots, \vec e_n$ là ví dụ quen thuộc nhất của cơ sở trực chuẩn, nhưng còn vô số cơ sở khác: chỉ cần xoay cả bộ đi.</p>
+<div class="box dinh-ly">
+<div class="box-title">Hệ trực giao thì độc lập tuyến tính</div>
+<p>Mọi hệ trực giao các vectơ khác $\vec 0$ đều độc lập tuyến tính. Vì vậy $n$ vectơ trực chuẩn trong $\mathbb{R}^n$ tự động là một cơ sở.</p>
+<details class="loi-giai"><summary>Chứng minh</summary><p>Giả sử $c_1\vec v_1 + \dots + c_k\vec v_k = \vec 0$. Nhân vô hướng hai vế với $\vec v_i$. Mọi số hạng có $\vec v_j \cdot \vec v_i$, $j \ne i$, đều bằng $0$, chỉ còn $c_i\,\|\vec v_i\|^2 = 0$. Vì $\vec v_i \ne \vec 0$ nên $c_i = 0$.</p></details>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Tọa độ theo cơ sở trực chuẩn</div>
+<p>Cho $\mathcal B = \{\hat u_1, \dots, \hat u_k\}$ là cơ sở trực chuẩn của $V$ và $\vec x \in V$. Khi đó
+$$\vec x = (\vec x\cdot\hat u_1)\,\hat u_1 + \dots + (\vec x\cdot\hat u_k)\,\hat u_k, \qquad [\vec x]_{\mathcal B} = \begin{bmatrix}\vec x\cdot\hat u_1 \\ \vdots \\ \vec x\cdot\hat u_k\end{bmatrix}.$$</p>
+<details class="loi-giai"><summary>Chứng minh</summary><p>Vì $\mathcal B$ là cơ sở nên $\vec x = c_1\hat u_1 + \dots + c_k\hat u_k$. Nhân vô hướng với $\hat u_i$: vế phải chỉ còn $c_i(\hat u_i\cdot\hat u_i) = c_i$.</p></details>
+</div>
+<div data-anim="ch12_toa_do" data-title="Xoay cơ sở, tọa độ vẫn là tích vô hướng"></div>
+<div class="box dinh-ly">
+<div class="box-title">Độ dài và tích vô hướng qua tọa độ</div>
+<p>Nếu $[\vec x]_{\mathcal B} = (c_1, \dots, c_k)$ và $[\vec y]_{\mathcal B} = (d_1, \dots, d_k)$ với $\mathcal B$ trực chuẩn thì
+$$\vec x\cdot\vec y = c_1d_1 + \dots + c_kd_k, \qquad \|\vec x\|^2 = c_1^2 + \dots + c_k^2.$$
+Nói cách khác, đo đạc trong hệ tọa độ trực chuẩn giống hệt như trong hệ $Oxy$ quen thuộc.</p>
+</div>
+<p>Nếu cơ sở chỉ <b>trực giao</b> (chưa chuẩn hóa), công thức tọa độ có thêm mẫu số: $c_i = \dfrac{\vec x\cdot\vec v_i}{\vec v_i\cdot\vec v_i}$.</p>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch12_toa_do"  data-title="Tọa độ theo một cơ sở quay được" data-try="kéo thanh “góc của $\hat u_1$” và quan sát $c_1^2 + c_2^2$. Sau đó đổi góc giữa $\hat u_1$ và $\hat u_2$ thành $60^\circ$: tổng $c_1\hat u_1 + c_2\hat u_2$ còn trùng với $\vec x$ không?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tọa độ trong mặt phẳng</div>
+<p>Cho $\hat u_1 = \begin{bmatrix}\tfrac{3}{5}\\[3pt]\tfrac{4}{5}\end{bmatrix}$, $\hat u_2 = \begin{bmatrix}-\tfrac{4}{5}\\[3pt]\tfrac{3}{5}\end{bmatrix}$. Chứng tỏ đây là cơ sở trực chuẩn của $\mathbb{R}^2$ và tìm tọa độ của $\vec x = \begin{bmatrix}2\\11\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\|\hat u_1\|^2 = \frac{9}{25} + \frac{16}{25} = 1$, tương tự $\|\hat u_2\| = 1$; $\hat u_1\cdot\hat u_2 = -\frac{12}{25} + \frac{12}{25} = 0$. Hai vectơ trực chuẩn trong $\mathbb{R}^2$ nên là cơ sở.</p><p>$c_1 = \vec x\cdot\hat u_1 = 10$, $c_2 = \vec x\cdot\hat u_2 = 5$. Vậy $[\vec x]_{\mathcal B} = \begin{bmatrix}10\\5\end{bmatrix}$, tức $\vec x = 10\hat u_1 + 5\hat u_2$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ba chiều, không cần khử Gauss</div>
+<p>Cho $\hat u_1 = \frac13\begin{bmatrix}1\\2\\2\end{bmatrix}$, $\hat u_2 = \frac13\begin{bmatrix}2\\1\\-2\end{bmatrix}$, $\hat u_3 = \frac13\begin{bmatrix}2\\-2\\1\end{bmatrix}$. Tìm tọa độ của $\vec x = \begin{bmatrix}3\\6\\9\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ba vectơ đều dài $1$ và đôi một vuông góc (hãy tự kiểm tra), nên là cơ sở trực chuẩn. Ta có $c_1 = 11$, $c_2 = -2$, $c_3 = 1$.</p><p>Kiểm tra bằng độ dài: $11^2 + (-2)^2 + 1^2 = 126 = 3^2 + 6^2 + 9^2$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Cơ sở trực giao chưa chuẩn hóa</div>
+<p>Viết $\vec x = \begin{bmatrix}5\\1\\6\end{bmatrix}$ theo $\vec v_1 = \begin{bmatrix}1\\1\\0\end{bmatrix}$, $\vec v_2 = \begin{bmatrix}1\\-1\\0\end{bmatrix}$, $\vec v_3 = \begin{bmatrix}0\\0\\2\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ba vectơ đôi một vuông góc nên $c_i = \dfrac{\vec x\cdot\vec v_i}{\vec v_i\cdot\vec v_i}$: $c_1 = \frac{6}{2} = 3$, $c_2 = \frac{4}{2} = 2$, $c_3 = \frac{12}{4} = 3$. Vậy $\vec x = 3\vec v_1 + 2\vec v_2 + 3\vec v_3$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Chỉ biết tọa độ cũng đo được</div>
+<p>Trong một cơ sở trực chuẩn $\mathcal B$ nào đó, $[\vec x]_{\mathcal B} = \begin{bmatrix}2\\-1\\2\end{bmatrix}$, $[\vec y]_{\mathcal B} = \begin{bmatrix}1\\4\\1\end{bmatrix}$. Tính $\|\vec x\|$ và góc giữa hai vectơ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\|\vec x\| = \sqrt{4 + 1 + 4} = 3$. $\vec x\cdot\vec y = 2 - 4 + 2 = 0$, nên hai vectơ vuông góc. Ta không cần biết $\mathcal B$ gồm những vectơ nào.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Công thức $c_i = \vec x\cdot\hat u_i$ <b>chỉ đúng</b> khi cơ sở trực chuẩn. Với cơ sở bất kỳ phải giải $C[\vec x]_{\mathcal B} = \vec x$.</li><li>Trực giao chưa phải trực chuẩn: nhớ kiểm tra độ dài.</li><li>Hệ trực chuẩn gồm ít hơn $n$ vectơ trong $\mathbb{R}^n$ chỉ là cơ sở của không gian con do chúng sinh ra, không phải của cả $\mathbb{R}^n$.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cặp vectơ nào là một hệ trực chuẩn?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\begin{bmatrix}1\\0\end{bmatrix},\ \begin{bmatrix}1\\1\end{bmatrix}$</label>
+<label><input type="radio" name="q1" value="b"> $\begin{bmatrix}1\\1\end{bmatrix},\ \begin{bmatrix}1\\-1\end{bmatrix}$</label>
+<label><input type="radio" name="q1" value="c"> $\begin{bmatrix}\tfrac{3}{5}\\[3pt]\tfrac{4}{5}\end{bmatrix},\ \begin{bmatrix}-\tfrac{4}{5}\\[3pt]\tfrac{3}{5}\end{bmatrix}$</label>
+<label><input type="radio" name="q1" value="d"> $\begin{bmatrix}1\\0\end{bmatrix},\ \begin{bmatrix}-1\\0\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần đủ hai điều: vuông góc và mỗi vectơ dài 1.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong cơ sở trực chuẩn $\hat u_1 = \begin{bmatrix}\tfrac{3}{5}\\[3pt]\tfrac{4}{5}\end{bmatrix}$, $\hat u_2 = \begin{bmatrix}-\tfrac{4}{5}\\[3pt]\tfrac{3}{5}\end{bmatrix}$, tọa độ <b>thứ nhất</b> của $\vec x = \begin{bmatrix}5\\10\end{bmatrix}$ bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$c_1 = \vec x\cdot\hat u_1 = 5\cdot\frac35 + 10\cdot\frac45 = 11$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Một hệ trực giao gồm các vectơ khác $\vec 0$ thì chắc chắn</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> độc lập tuyến tính.</label>
+<label><input type="radio" name="q3" value="b"> là cơ sở của $\mathbb{R}^n$.</label>
+<label><input type="radio" name="q3" value="c"> gồm các vectơ đơn vị.</label>
+<label><input type="radio" name="q3" value="d"> phụ thuộc tuyến tính.</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhân vô hướng tổ hợp bằng 0 với từng vectơ để thấy mọi hệ số bằng 0.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $\hat u = \frac13\begin{bmatrix}2\\-1\\2\end{bmatrix}$ là một vectơ của cơ sở trực chuẩn. Tọa độ của $\vec x = \begin{bmatrix}6\\3\\-3\end{bmatrix}$ ứng với $\hat u$ là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\vec x\cdot\hat u = \frac13(12 - 3 - 6) = 1$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chuẩn hóa $\vec v = \begin{bmatrix}2\\2\\1\end{bmatrix}$ được vectơ nào?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> $\begin{bmatrix}2\\2\\1\end{bmatrix}$</label>
+<label><input type="radio" name="q5" value="b"> $\frac{1}{5}\begin{bmatrix}2\\2\\1\end{bmatrix}$</label>
+<label><input type="radio" name="q5" value="c"> $\frac{1}{9}\begin{bmatrix}2\\2\\1\end{bmatrix}$</label>
+<label><input type="radio" name="q5" value="d"> $\frac{1}{3}\begin{bmatrix}2\\2\\1\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\|\vec v\| = \sqrt{4+4+1} = 3$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Biết $\mathcal B$ trực chuẩn và $[\vec x]_{\mathcal B} = \begin{bmatrix}2\\-3\\6\end{bmatrix}$. Tính $\|\vec x\|$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\|\vec x\| = \sqrt{4 + 9 + 36} = 7$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Cơ sở trực giao $\vec v_1 = \begin{bmatrix}1\\2\end{bmatrix}$, $\vec v_2 = \begin{bmatrix}-2\\1\end{bmatrix}$. Tọa độ của $\vec x = \begin{bmatrix}7\\4\end{bmatrix}$ theo cơ sở này là</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> $\begin{bmatrix}15\\-10\end{bmatrix}$</label>
+<label><input type="radio" name="q7" value="b"> $\begin{bmatrix}3\\-2\end{bmatrix}$</label>
+<label><input type="radio" name="q7" value="c"> $\begin{bmatrix}3\\2\end{bmatrix}$</label>
+<label><input type="radio" name="q7" value="d"> $\begin{bmatrix}7\\4\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cơ sở chưa chuẩn hóa nên phải chia cho $\vec v_i\cdot\vec v_i = 5$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Trong một cơ sở trực chuẩn, $[\vec x]_{\mathcal B} = \begin{bmatrix}1\\2\\2\end{bmatrix}$ và $[\vec y]_{\mathcal B} = \begin{bmatrix}4\\6\\2\end{bmatrix}$. Tính khoảng cách $\|\vec x - \vec y\|$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$[\vec x - \vec y]_{\mathcal B} = \begin{bmatrix}-3\\-4\\0\end{bmatrix}$ nên $\|\vec x - \vec y\| = \sqrt{9 + 16} = 5$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Trực chuẩn: đôi một vuông góc và mỗi vectơ dài 1.</li><li>Hệ trực giao các vectơ khác không luôn độc lập tuyến tính.</li><li>Với cơ sở trực chuẩn, $c_i = \vec x\cdot\hat u_i$.</li><li>Độ dài và tích vô hướng tính được ngay từ tọa độ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

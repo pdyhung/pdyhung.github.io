@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dạng bậc thang rút gọn · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch04_may_khu.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch04_bac_thang.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Giải hệ phương trình bằng phép khử · Bài 2</div>
+<h1>Bài 2. Dạng bậc thang rút gọn <span class="en">(Reduced row echelon form)</span></h1>
+<p class="lead">Khử đến đâu thì dừng? Có một hình dạng đích rõ ràng: dạng bậc thang rút gọn. Mỗi ma trận chỉ có đúng một dạng như thế, và từ đó ta đọc được toàn bộ tập nghiệm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nhận biết dạng bậc thang và dạng bậc thang rút gọn.</li><li>Đưa một ma trận về $\operatorname{rref}$ bằng thuật toán Gauss–Jordan.</li><li>Xác định cột trụ, biến trụ và biến tự do.</li><li>Đọc nghiệm từ dạng rút gọn.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Hai bạn cùng giải một hệ. Bạn Lan đổi chỗ dòng trước, bạn Minh chia dòng trước, và hai trang nháp trông rất khác nhau. Liệu cuối cùng họ có đến cùng một bảng số không? Nếu cả hai khử "đến nơi đến chốn" thì có, và ta sẽ mô tả chính xác "nơi" ấy.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Trong một dòng khác không, số khác $0$ đầu tiên tính từ trái gọi là <b>phần tử trụ</b> <span class="en">(pivot)</span> (trụ) của dòng đó.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Dạng bậc thang và dạng bậc thang rút gọn</div>
+<p>Ma trận ở <b>dạng bậc thang</b> <span class="en">(row echelon form)</span> khi:</p><ol><li>các dòng toàn số $0$ (nếu có) nằm dưới cùng;</li><li>trụ của mỗi dòng nằm <b>bên phải</b> trụ của dòng ngay trên.</li></ol><p>Ma trận ở <b>dạng bậc thang rút gọn</b> <span class="en">(reduced row echelon form)</span>, ký hiệu $\operatorname{rref}(A)$, khi có thêm:</p><ol start="3"><li>mọi trụ đều bằng $1$;</li><li>trong cột chứa trụ, mọi số khác đều bằng $0$.</li></ol>
+</div>
+<table>
+<tr><th>Ma trận</th><th>Nhận xét</th></tr>
+<tr><td>$\left[\begin{array}{rrrr}1&2&0&3\\0&0&1&4\\0&0&0&0\end{array}\right]$</td><td>dạng bậc thang rút gọn</td></tr>
+<tr><td>$\left[\begin{array}{rrr}1&2&3\\0&1&4\end{array}\right]$</td><td>bậc thang nhưng chưa rút gọn: phía trên trụ của dòng 2 còn số 2</td></tr>
+<tr><td>$\left[\begin{array}{rr}0&1\\1&0\end{array}\right]$</td><td>chưa phải bậc thang: trụ dòng 2 nằm bên trái trụ dòng 1</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Tính duy nhất</div>
+<p>Mỗi ma trận tương đương dòng với <b>đúng một</b> ma trận ở dạng bậc thang rút gọn. Vì vậy thứ tự khử bạn chọn không ảnh hưởng đến kết quả cuối. (Dạng bậc thang chưa rút gọn thì không duy nhất, nhưng <b>vị trí</b> các trụ luôn như nhau.)</p>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Thuật toán Gauss–Jordan</div>
+<ol><li>Tìm cột trái nhất chưa xử lí còn số khác $0$ ở các dòng chưa có trụ.</li><li>Đổi chỗ (nếu cần) để số khác $0$ ấy lên đầu các dòng này.</li><li>Nhân dòng đó với nghịch đảo của trụ để trụ bằng $1$.</li><li>Cộng bội của dòng trụ vào <b>mọi</b> dòng khác để khử hết cột, cả trên lẫn dưới.</li><li>Che dòng trụ và cột ấy, lặp lại.</li></ol>
+</div>
+<div data-anim="ch04_bac_thang" data-title="Gauss–Jordan: dựng bậc thang từng trụ một"></div>
+<div class="box dinh-nghia">
+<div class="box-title">Biến trụ và biến tự do</div>
+<p>Trong hệ với ma trận mở rộng đã rút gọn, ẩn ứng với cột có trụ là <b>biến trụ</b> <span class="en">(pivot variable)</span>; các ẩn còn lại là <b>biến tự do</b> <span class="en">(free variable)</span>. Biến tự do nhận giá trị tùy ý, biến trụ được tính theo chúng. Trụ nằm ở cột vế phải không ứng với ẩn nào: trường hợp ấy bàn ở Bài 4.</p>
+</div>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch04_may_khu"  data-title="Máy khử Gauss–Jordan từng bước" data-try="trước khi bấm <b>Bước sau</b>, hãy tự đoán phép tiếp theo. Chọn ví dụ &quot;Phải đổi chỗ dòng&quot;, rồi &quot;Vô số nghiệm&quot; và xem cột nào không có trụ. Sau đó tự nhập hệ của bạn (nhận cả phân số như 1/2)."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Phân loại</div>
+<p>Ma trận $\left[\begin{array}{rrr}1&0&4\\0&2&1\end{array}\right]$ đã ở dạng bậc thang rút gọn chưa?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đó là dạng bậc thang (trụ $1$ và $2$ đi dần sang phải) nhưng chưa rút gọn, vì trụ ở dòng 2 bằng $2$. Phép $d_2 \to \tfrac12 d_2$ cho $\left[\begin{array}{rrr}1&0&4\\[3pt]0&1&\tfrac{1}{2}\end{array}\right]$, đây mới là $\operatorname{rref}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khử trọn một hệ ba ẩn</div>
+<p>Giải hệ $\begin{cases}2x + 4y - 2z &= 2\\x + 3y &= 5\\3x + 7y + z &= 12\end{cases}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bắt đầu với $\left[\begin{array}{rrr|r}2&4&-2&2\\1&3&0&5\\3&7&1&12\end{array}\right]$ và làm lần lượt:</p><p>$d_{1} \leftrightarrow d_{2}:$ &nbsp; $\left[\begin{array}{rrr|r}1&3&0&5\\2&4&-2&2\\3&7&1&12\end{array}\right]$</p><p>$d_{2} \to d_{2} - 2d_{1}:$ &nbsp; $\left[\begin{array}{rrr|r}1&3&0&5\\0&-2&-2&-8\\3&7&1&12\end{array}\right]$</p><p>$d_{3} \to d_{3} - 3d_{1}:$ &nbsp; $\left[\begin{array}{rrr|r}1&3&0&5\\0&-2&-2&-8\\0&-2&1&-3\end{array}\right]$</p><p>$d_{2} \to -\tfrac{1}{2}d_{2}:$ &nbsp; $\left[\begin{array}{rrr|r}1&3&0&5\\0&1&1&4\\0&-2&1&-3\end{array}\right]$</p><p>$d_{1} \to d_{1} - 3d_{2}:$ &nbsp; $\left[\begin{array}{rrr|r}1&0&-3&-7\\0&1&1&4\\0&-2&1&-3\end{array}\right]$</p><p>$d_{3} \to d_{3} + 2d_{2}:$ &nbsp; $\left[\begin{array}{rrr|r}1&0&-3&-7\\0&1&1&4\\0&0&3&5\end{array}\right]$</p><p>$d_{3} \to \tfrac{1}{3}d_{3}:$ &nbsp; $\left[\begin{array}{rrr|r}1&0&-3&-7\\[3pt]0&1&1&4\\[3pt]0&0&1&\tfrac{5}{3}\end{array}\right]$</p><p>$d_{1} \to d_{1} + 3d_{3}:$ &nbsp; $\left[\begin{array}{rrr|r}1&0&0&-2\\[3pt]0&1&1&4\\[3pt]0&0&1&\tfrac{5}{3}\end{array}\right]$</p><p>$d_{2} \to d_{2} - d_{3}:$ &nbsp; $\left[\begin{array}{rrr|r}1&0&0&-2\\[3pt]0&1&0&\tfrac{7}{3}\\[3pt]0&0&1&\tfrac{5}{3}\end{array}\right]$</p><p>Vậy $(x; y; z) = (-2;\ \tfrac{7}{3};\ \tfrac{5}{3})$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Ô đầu tiên bằng 0</div>
+<p>Tìm $\operatorname{rref}$ của $\left[\begin{array}{rrr|r}0&1&2&4\\1&1&1&3\\2&3&5&12\end{array}\right]$ và kết luận về hệ.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$d_{1} \leftrightarrow d_{2}:$ &nbsp; $\left[\begin{array}{rrr|r}1&1&1&3\\0&1&2&4\\2&3&5&12\end{array}\right]$</p><p>$d_{3} \to d_{3} - 2d_{1}:$ &nbsp; $\left[\begin{array}{rrr|r}1&1&1&3\\0&1&2&4\\0&1&3&6\end{array}\right]$</p><p>$d_{1} \to d_{1} - d_{2}:$ &nbsp; $\left[\begin{array}{rrr|r}1&0&-1&-1\\0&1&2&4\\0&1&3&6\end{array}\right]$</p><p>$d_{3} \to d_{3} - d_{2}:$ &nbsp; $\left[\begin{array}{rrr|r}1&0&-1&-1\\0&1&2&4\\0&0&1&2\end{array}\right]$</p><p>$d_{1} \to d_{1} + d_{3}:$ &nbsp; $\left[\begin{array}{rrr|r}1&0&0&1\\0&1&2&4\\0&0&1&2\end{array}\right]$</p><p>$d_{2} \to d_{2} - 2d_{3}:$ &nbsp; $\left[\begin{array}{rrr|r}1&0&0&1\\0&1&0&0\\0&0&1&2\end{array}\right]$</p><p>Nghiệm duy nhất $(1;\ 0;\ 2)$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đọc biến trụ, biến tự do</div>
+<p>Hệ ba ẩn $x, y, z$ có dạng rút gọn $\left[\begin{array}{rrr|r}1&0&2&5\\0&1&-1&3\\0&0&0&0\end{array}\right]$. Mô tả nghiệm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cột 1 và 2 có trụ nên $x, y$ là biến trụ; $z$ tự do. Dòng 1: $x + 2z = 5$; dòng 2: $y - z = 3$. Vậy $x = 5 - 2z$, $y = 3 + z$ với $z$ tùy ý. Dòng $0 = 0$ không cho thêm điều kiện nào.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>"Trụ" là số khác $0$ <b>đầu tiên</b> của dòng, không phải số bất kỳ bằng $1$.</li><li>Ở dạng rút gọn, các cột <b>không</b> có trụ vẫn được phép chứa số khác $0$.</li><li>Đã khử xong một cột thì đừng dùng phép làm hỏng nó: khi khử cột 2, hãy cộng bội của dòng 2, không cộng bội của dòng 1.</li><li>Chia cho trụ có thể tạo phân số; cứ giữ phân số, đừng làm tròn giữa chừng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ma trận nào ở dạng bậc thang rút gọn?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\left[\begin{array}{rrr}1&0&2\\0&3&1\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="b"> $\left[\begin{array}{rrr}1&5&0\\0&1&0\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="c"> $\left[\begin{array}{rrrr}1&0&-2&4\\0&1&5&-1\\0&0&0&0\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="d"> $\left[\begin{array}{rrr}0&0&0\\1&0&2\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kiểm tra đủ bốn điều kiện cho từng ma trận.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong $\left[\begin{array}{rrrr|r}1&3&0&0&2\\0&0&1&0&-1\\0&0&0&1&4\end{array}\right]$ (ma trận mở rộng, ẩn $x_1, \dots, x_4$), biến tự do là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $x_1$</label>
+<label><input type="radio" name="q2" value="b"> $x_2$</label>
+<label><input type="radio" name="q2" value="c"> $x_3$</label>
+<label><input type="radio" name="q2" value="d"> $x_4$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tìm cột hệ số không chứa trụ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Ma trận $\left[\begin{array}{rrrrr}1&3&0&0&2\\0&0&1&0&-1\\0&0&0&1&4\end{array}\right]$ có bao nhiêu trụ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mỗi dòng khác không có đúng một trụ: 3 trụ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đưa $\left[\begin{array}{rr|r}1&2&8\\3&7&27\end{array}\right]$ về dạng rút gọn. Số ở dòng 1, cột 3 của kết quả là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\operatorname{rref} = \left[\begin{array}{rr|r}1&0&2\\0&1&3\end{array}\right]$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Giải hệ $\begin{cases}x + y + z &= 4\\x + 2y + 3z &= 9\\2x + 3y + 5z &= 17\end{cases}$. Giá trị của $z$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\operatorname{rref} = \left[\begin{array}{rrr|r}1&0&0&3\\0&1&0&-3\\0&0&1&4\end{array}\right]$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>$\operatorname{rref}$ của $\left[\begin{array}{rr|r}1&3&4\\2&6&8\end{array}\right]$ là</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> $\left[\begin{array}{rr|r}1&0&4\\0&1&0\end{array}\right]$</label>
+<label><input type="radio" name="q6" value="b"> $\left[\begin{array}{rr|r}1&3&4\\2&6&8\end{array}\right]$</label>
+<label><input type="radio" name="q6" value="c"> $\left[\begin{array}{rr|r}1&0&0\\0&1&0\end{array}\right]$</label>
+<label><input type="radio" name="q6" value="d"> $\left[\begin{array}{rr|r}1&3&4\\0&0&0\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dòng 2 gấp đôi dòng 1.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>$\operatorname{rref}$ của $\left[\begin{array}{rrr|r}1&2&-1&0\\2&4&0&6\\3&6&-1&8\end{array}\right]$ có bao nhiêu dòng khác không?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\operatorname{rref} = \left[\begin{array}{rrr|r}1&2&0&0\\0&0&1&0\\0&0&0&1\end{array}\right]$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Giải hệ $\begin{cases}2x - y + 3z &= 9\\x + y + z &= 6\\3x + 2y - 2z &= 1\end{cases}$. Tìm $y$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Nghiệm $(x; y; z) = (1;\ 2;\ 3)$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Dạng bậc thang: trụ lùi dần sang phải, dòng không nằm dưới.</li><li>Dạng rút gọn: thêm trụ bằng $1$ và là số khác $0$ duy nhất trong cột.</li><li>$\operatorname{rref}(A)$ là duy nhất.</li><li>Cột có trụ cho biến trụ; cột không trụ cho biến tự do.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

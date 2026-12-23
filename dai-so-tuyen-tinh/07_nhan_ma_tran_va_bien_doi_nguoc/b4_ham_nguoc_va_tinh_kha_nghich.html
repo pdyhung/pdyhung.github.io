@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hàm ngược và tính khả nghịch · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch07_chung.js"></script>
+<script defer src="../assets/widgets/ch07_nghich_dao.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch07_ham_nguoc.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Nhân ma trận và biến đổi ngược · Bài 4</div>
+<h1>Bài 4. Hàm ngược và tính khả nghịch <span class="en">(Inverse functions and invertibility)</span></h1>
+<p class="lead">Đã biến đổi rồi thì có quay lại được không? Câu trả lời là “được” đúng khi mỗi đầu ra đến từ một và chỉ một đầu vào.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phát biểu định nghĩa hàm ngược và hàm khả nghịch.</li><li>Chứng minh và dùng tiêu chuẩn: $f$ khả nghịch khi và chỉ khi $f(x) = y$ luôn có đúng một nghiệm.</li><li>Hiểu ma trận nghịch đảo $A^{-1}$ là ma trận của phép biến đổi ngược.</li><li>Kiểm tra một ma trận có phải là nghịch đảo của ma trận khác.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Bạn đổi độ C sang độ F bằng công thức $F = 1{,}8C + 32$. Muốn đổi ngược, bạn “gỡ” từng bước theo thứ tự ngược lại: trừ $32$, rồi chia cho $1{,}8$. Còn nếu ai đó chỉ cho bạn biết $x^2 = 9$, bạn không thể biết $x$ là $3$ hay $-3$. Có hàm hoàn tác được, có hàm không.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Ký hiệu $\operatorname{id}_X$ là hàm đồng nhất trên $X$: $\operatorname{id}_X(x) = x$.</p>
+<div class="box dinh-nghia">
+<div class="box-title">Hàm ngược, hàm khả nghịch</div>
+<p>Hàm $f: X \to Y$ gọi là <b>khả nghịch</b> <span class="en">(invertible)</span> nếu có hàm $g: Y \to X$ sao cho
+$$g\circ f = \operatorname{id}_X \quad\text{và}\quad f\circ g = \operatorname{id}_Y.$$
+Khi đó $g$ gọi là <b>hàm ngược</b> <span class="en">(inverse function)</span> của $f$, ký hiệu $f^{-1}$.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Hàm ngược là duy nhất</div>
+<p>Một hàm khả nghịch chỉ có một hàm ngược.</p><details class="loi-giai"><summary>Chứng minh</summary><p>Giả sử $g$ và $h$ cùng là hàm ngược của $f$. Khi đó $g = g\circ \operatorname{id}_Y = g\circ(f\circ h) = (g\circ f)\circ h = \operatorname{id}_X\circ h = h$.</p></details>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Tiêu chuẩn khả nghịch</div>
+<p>$f: X\to Y$ khả nghịch <b>khi và chỉ khi</b> với mỗi $y\in Y$, phương trình $f(x) = y$ có <b>đúng một</b> nghiệm $x\in X$.</p><details class="loi-giai"><summary>Chứng minh</summary><p>(⇒) Cho $y \in Y$. Phần tử $x = f^{-1}(y)$ là nghiệm vì $f(f^{-1}(y)) = y$. Nếu $f(x') = y$ thì $x' = f^{-1}(f(x')) = f^{-1}(y)$, nên nghiệm duy nhất.</p><p>(⇐) Đặt $g(y)$ là nghiệm duy nhất của $f(x) = y$. Theo cách đặt, $f(g(y)) = y$. Với $x\in X$, cả $x$ và $g(f(x))$ đều là nghiệm của $f(t) = f(x)$, nên $g(f(x)) = x$.</p></details>
+</div>
+<div class="box dinh-nghia">
+<div class="box-title">Ma trận nghịch đảo</div>
+<p>Nếu $T(\vec x) = A\vec x$ khả nghịch với $T: \mathbb{R}^n \to \mathbb{R}^n$ thì $T^{-1}$ cũng là biến đổi tuyến tính (chứng minh ở Bài 6). Ma trận của nó gọi là <b>ma trận nghịch đảo</b> <span class="en">(inverse matrix)</span> $A^{-1}$, và
+$$A^{-1}A = I_n = AA^{-1}.$$</p>
+</div>
+<p>Nếu $f, g$ khả nghịch và hợp thành được thì $(f\circ g)^{-1} = g^{-1}\circ f^{-1}$: cởi giày trước, cởi vớ sau. Với ma trận: $(AB)^{-1} = B^{-1}A^{-1}$.</p>
+<div data-anim="ch07_ham_nguoc" data-title="Biến đổi, hoàn tác, và khi nào không hoàn tác được"></div>
+<p>Cách tính $A^{-1}$ một cách hệ thống sẽ gặp ở Chương 8. Ở đây, với ma trận nhỏ, ta chỉ cần giải hệ $A\vec x = \vec y$ với $\vec y$ tổng quát: nghiệm $\vec x = A^{-1}\vec y$ cho ngay ma trận $A^{-1}$.</p>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch07_nghich_dao"  data-title="Đi ngược từ đầu ra" data-try="kéo điểm $\vec y$ (xanh lá) và xem vectơ $\vec x$ (tím) tương ứng. Chọn “Ép xuống đường thẳng”: đặt $\vec y$ trên đường mờ rồi lệch khỏi đường, số nghiệm thay đổi ra sao?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Hàm bậc nhất</div>
+<p>Tìm hàm ngược của $f: \mathbb{R}\to\mathbb{R}$, $f(x) = 2x - 6$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giải $2x - 6 = y$: có đúng một nghiệm $x = \tfrac12 y + 3$. Vậy $f^{-1}(y) = \tfrac12 y + 3$. Thử lại: $f^{-1}(f(x)) = \tfrac12(2x-6)+3 = x$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Miền xác định quyết định</div>
+<p>$f(x) = x^2$ có khả nghịch không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Với $f: \mathbb{R}\to\mathbb{R}$: không, vì $f(x) = 4$ có hai nghiệm, còn $f(x) = -1$ vô nghiệm. Với $f: [0;\infty)\to[0;\infty)$: có, $f^{-1}(y) = \sqrt y$. Cùng công thức nhưng đổi miền thì kết luận đổi.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hoàn tác phép trượt</div>
+<p>Cho $H = \left[\begin{array}{rr}1&3\\0&1\end{array}\right]$. Tìm $H^{-1}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giải $x_1 + 3x_2 = y_1$, $x_2 = y_2$: được $x_2 = y_2$, $x_1 = y_1 - 3y_2$. Vậy $$H^{-1} = \left[\begin{array}{rr}1&-3\\0&1\end{array}\right].$$ Trượt ngược lại với cùng độ lớn.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Kiểm tra nghịch đảo</div>
+<p>Chứng tỏ $F = \left[\begin{array}{rr}2&-5\\-1&3\end{array}\right]$ là nghịch đảo của $E = \left[\begin{array}{rr}3&5\\1&2\end{array}\right]$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nhân hai chiều: $EF = \left[\begin{array}{rr}1&0\\0&1\end{array}\right]$ và $FE = \left[\begin{array}{rr}1&0\\0&1\end{array}\right]$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Phép chiếu không khả nghịch</div>
+<p>Phép chiếu lên trục $Ox$ có khả nghịch không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không. Cả $(2;1)$ và $(2;5)$ đều chiếu thành $(2;0)$, nên $T(\vec x) = (2;0)$ có vô số nghiệm; còn $T(\vec x) = (0;1)$ vô nghiệm.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>$f^{-1}$ không phải là $1/f$, và với ma trận không có phép “chia cho $A$”.</li><li>Cần <b>cả hai</b> điều kiện $g\circ f = \operatorname{id}_X$ và $f\circ g = \operatorname{id}_Y$. (Riêng ma trận vuông thì một điều kiện kéo theo điều kiện kia, sẽ thấy sau.)</li><li>Thứ tự đảo lại: $(AB)^{-1} = B^{-1}A^{-1}$, không phải $A^{-1}B^{-1}$.</li></ul>
+</div>
+
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>$f: X\to Y$ khả nghịch khi và chỉ khi với mỗi $y \in Y$ phương trình $f(x) = y$</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> có ít nhất một nghiệm</label>
+<label><input type="radio" name="q1" value="b"> có đúng một nghiệm</label>
+<label><input type="radio" name="q1" value="c"> có nhiều nhất một nghiệm</label>
+<label><input type="radio" name="q1" value="d"> có vô số nghiệm</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Vừa phải tồn tại, vừa phải duy nhất.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Hàm nào khả nghịch (từ $\mathbb{R}$ vào $\mathbb{R}$)?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $f(x) = x^2$</label>
+<label><input type="radio" name="q2" value="b"> $f(x) = |x|$</label>
+<label><input type="radio" name="q2" value="c"> $f(x) = 5$</label>
+<label><input type="radio" name="q2" value="d"> $f(x) = x^3$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi số thực có đúng một căn bậc ba.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.01">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $f(x) = 3x - 4$. Tính $f^{-1}(11)$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Giải $3x - 4 = 11$ được $x = 5$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>$f, g$ khả nghịch và hợp thành $f\circ g$ được. Hàm ngược của $f\circ g$ là</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> $g^{-1}\circ f^{-1}$</label>
+<label><input type="radio" name="q4" value="b"> $f^{-1}\circ g^{-1}$</label>
+<label><input type="radio" name="q4" value="c"> $g\circ f$</label>
+<label><input type="radio" name="q4" value="d"> $f\circ g$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gỡ theo thứ tự ngược lại.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-2" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $A = \left[\begin{array}{rr}1&2\\1&3\end{array}\right]$. Tìm thành phần <b>thứ nhất</b> của $A^{-1}\begin{bmatrix}4\\7\end{bmatrix}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Giải $x_1 + 2x_2 = 4$, $x_1 + 3x_2 = 7$: $x_2 = 3$, $x_1 = -2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Nghịch đảo của $\left[\begin{array}{rr}2&3\\1&2\end{array}\right]$ là</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> $\left[\begin{array}{rr}2&-3\\-1&2\end{array}\right]$</label>
+<label><input type="radio" name="q6" value="b"> $\left[\begin{array}{rr}-2&3\\1&-2\end{array}\right]$</label>
+<label><input type="radio" name="q6" value="c"> $\left[\begin{array}{rr}2&1\\3&2\end{array}\right]$</label>
+<label><input type="radio" name="q6" value="d"> $\left[\begin{array}{rr}1&-3\\-1&2\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhân từng phương án với ma trận đã cho và xem tích nào là đơn vị.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Phép biến đổi nào của $\mathbb{R}^2$ <b>không</b> khả nghịch?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> quay $30^\circ$</label>
+<label><input type="radio" name="q7" value="b"> đối xứng qua đường thẳng $y = x$</label>
+<label><input type="radio" name="q7" value="c"> phép chiếu lên đường thẳng $y = x$</label>
+<label><input type="radio" name="q7" value="d"> phép vị tự tỉ số $-2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phép nào gộp nhiều điểm thành một điểm?</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-7" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Biết $\begin{bmatrix} 2 & b \\ -1 & 4 \end{bmatrix}$ là nghịch đảo của $\left[\begin{array}{rr}4&7\\1&2\end{array}\right]$. Tìm $b$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Phần tử (1; 2) của tích phải bằng $0$: $4b + 7\cdot 4 = 0$, nên $b = -7$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$f^{-1}$ thỏa $f^{-1}\circ f = \operatorname{id}_X$, $f\circ f^{-1} = \operatorname{id}_Y$ và là duy nhất.</li><li>Khả nghịch ⇔ $f(x) = y$ có đúng một nghiệm với mọi $y$.</li><li>Biến đổi khả nghịch $\vec x\mapsto A\vec x$ có ngược là $\vec y\mapsto A^{-1}\vec y$.</li><li>$(AB)^{-1} = B^{-1}A^{-1}$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

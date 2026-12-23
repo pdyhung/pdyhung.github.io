@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tích ma trận với vectơ · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch05_tich_mv.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch05_tich_cot.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Không gian nghiệm và không gian cột · Bài 1</div>
+<h1>Bài 1. Tích ma trận với vectơ <span class="en">(Matrix vector products)</span></h1>
+<p class="lead">Ma trận không chỉ là một bảng số. Khi đem nhân với một vectơ, nó trở thành một cỗ máy: đưa vào một vectơ, nhận về một vectơ khác. Bài này cho bạn hai cách đọc cỗ máy ấy.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Biết khi nào tích $A\vec x$ xác định và kết quả thuộc không gian nào.</li><li>Tính $A\vec x$ bằng tích vô hướng của từng dòng với $\vec x$.</li><li>Đọc $A\vec x$ như một tổ hợp tuyến tính các cột của $A$.</li><li>Viết hệ phương trình dưới dạng $A\vec x = \vec b$.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Một quán nước pha hai loại đồ uống. Mỗi ly trà tắc cần $2$ quả tắc và $1$ thìa đường; mỗi ly nước cam cần $3$ quả cam và $2$ thìa đường. Bán $x_1$ ly trà tắc và $x_2$ ly nước cam thì cần bao nhiêu tắc, cam, đường?</p>
+<p>Ta có thể cộng “công thức” của từng ly: $x_1$ lần công thức trà tắc cộng $x_2$ lần công thức nước cam. Hoặc ta đếm riêng từng nguyên liệu: tắc, rồi cam, rồi đường. Hai cách cho cùng một đáp số, và đó chính là hai cách nhìn tích của ma trận với vectơ.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Tích ma trận với vectơ, nhìn theo dòng</div>
+<p>Cho ma trận $A$ cỡ $m \times n$ và vectơ $\vec x \in \mathbb{R}^n$. <b>Tích ma trận với vectơ</b> <span class="en">(matrix-vector product)</span> $A\vec x$ là vectơ trong $\mathbb{R}^m$ mà thành phần thứ $i$ bằng tích vô hướng của dòng $i$ với $\vec x$:
+$$(A\vec x)_i = a_{i1}x_1 + a_{i2}x_2 + \dots + a_{in}x_n.$$
+Số cột của $A$ phải bằng số thành phần của $\vec x$.</p>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Nhìn theo cột</div>
+<p>Gọi $\vec a_1, \dots, \vec a_n$ là các cột của $A$. Khi đó
+$$A\vec x = x_1\vec a_1 + x_2\vec a_2 + \dots + x_n\vec a_n.$$
+Vậy $A\vec x$ là một <b>tổ hợp tuyến tính</b> <span class="en">(linear combination)</span> của các cột, với hệ số là các thành phần của $\vec x$.</p><details class="loi-giai"><summary>Chứng minh</summary><p>Thành phần thứ $i$ của vế phải là $x_1 a_{i1} + x_2 a_{i2} + \dots + x_n a_{in}$, đúng bằng thành phần thứ $i$ của $A\vec x$. Hai vectơ có mọi thành phần bằng nhau thì bằng nhau.</p></details>
+</div>
+<div data-anim="ch05_tich_cot" data-title="Hai cách nhìn tích $A\vec x$"></div>
+<div class="box dinh-ly">
+<div class="box-title">Hai tính chất tuyến tính</div>
+<p>Với mọi $\vec x, \vec y \in \mathbb{R}^n$ và mọi số $c$:
+$$A(\vec x + \vec y) = A\vec x + A\vec y, \qquad A(c\vec x) = c(A\vec x).$$</p><details class="loi-giai"><summary>Chứng minh</summary><p>Theo cách nhìn cột, $A(\vec x + \vec y) = \sum (x_j + y_j)\vec a_j = \sum x_j\vec a_j + \sum y_j \vec a_j$. Tương tự $A(c\vec x) = \sum (cx_j)\vec a_j = c\sum x_j \vec a_j$.</p></details>
+</div>
+<table>
+<tr><th>Cách nhìn</th><th>Đơn vị tính</th><th>Hợp khi</th></tr>
+<tr><td>theo dòng</td><td>mỗi dòng cho một số</td><td>cần tính nhanh từng thành phần</td></tr>
+<tr><td>theo cột</td><td>mỗi cột nhân với một hệ số</td><td>hỏi xem $A\vec x$ có thể nhận những giá trị nào</td></tr>
+</table>
+<p>Nhờ cách nhìn theo cột, hệ phương trình tuyến tính được viết gọn thành <b>phương trình ma trận</b> <span class="en">(matrix equation)</span> $A\vec x = \vec b$: tìm các hệ số $x_j$ để tổ hợp các cột của $A$ bằng $\vec b$.</p>
+
+<h2>3. Khám phá: đi theo từng cột</h2>
+<div data-widget="ch05_tich_mv"  data-title="Ax = x₁a₁ + x₂a₂" data-try="kéo hai thanh trượt $x_1$, $x_2$ và quan sát đường đi xanh rồi cam. Đặt $x_1 = 1$, $x_2 = 0$: $A\vec x$ trùng với cột nào? Tìm $x_1, x_2$ để $A\vec x = (1;\ 3)$. Sau đó sửa cột thứ hai thành bội của cột thứ nhất."></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tính theo dòng</div>
+<p>Tính $\left[\begin{array}{rrr}1&0&-2\\3&1&4\end{array}\right]\begin{bmatrix}3\\-1\\2\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ma trận cỡ $2 \times 3$, vectơ có $3$ thành phần, kết quả thuộc $\mathbb{R}^2$.</p><p>Dòng 1: $1\cdot 3 + 0\cdot(-1) + (-2)\cdot 2 = -1$. Dòng 2: $3\cdot 3 + 1\cdot(-1) + 4\cdot 2 = 16$. Vậy kết quả là $\begin{bmatrix}-1\\16\end{bmatrix}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tính theo cột</div>
+<p>Cho $A = \left[\begin{array}{rr}4&1\\-2&3\\0&5\end{array}\right]$, $\vec x = \begin{bmatrix}1\\-2\end{bmatrix}$. Tính $A\vec x$ như một tổ hợp cột.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$$A\vec x = 1\cdot\begin{bmatrix}4\\-2\\0\end{bmatrix} - 2\cdot\begin{bmatrix}1\\3\\5\end{bmatrix} = \begin{bmatrix}2\\-8\\-10\end{bmatrix}.$$</p><p>Đầu vào thuộc $\mathbb{R}^2$ nhưng đầu ra thuộc $\mathbb{R}^3$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tìm hệ số</div>
+<p>Tìm $\vec x$ sao cho $\left[\begin{array}{rr}2&5\\1&3\end{array}\right]\vec x = \begin{bmatrix}1\\1\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đó là hệ $2x_1 + 5x_2 = 1$, $x_1 + 3x_2 = 1$. Nhân phương trình hai với $2$ rồi trừ phương trình một được $x_2 = 1$, suy ra $x_1 = -2$.</p><p>Kiểm tra theo cột: $-2\begin{bmatrix}2\\1\end{bmatrix} + 1\begin{bmatrix}5\\3\end{bmatrix} = \begin{bmatrix}1\\1\end{bmatrix}$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Giá nguyên liệu</div>
+<p>Hai loại bánh dùng ba loại nguyên liệu. Dòng $i$ của ma trận $P = \left[\begin{array}{rrr}2&1&3\\1&4&0\end{array}\right]$ ghi số phần của mỗi nguyên liệu trong một chiếc bánh loại $i$, còn $\vec c = \begin{bmatrix}15\\20\\10\end{bmatrix}$ (nghìn đồng) là giá mỗi phần. Tính $P\vec c$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$P\vec c = \begin{bmatrix}80\\95\end{bmatrix}$. Bánh loại một tốn $80$ nghìn đồng, bánh loại hai tốn $95$ nghìn đồng. Ở đây tích của mỗi dòng với $\vec c$ là tiền nguyên liệu của một chiếc bánh.</p>
+</details>
+</div>
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kiểm tra cỡ trước khi tính: ma trận $m \times n$ nhân vectơ $n$ thành phần cho vectơ $m$ thành phần.</li><li>Trong cách nhìn theo cột, hệ số $x_1$ đi với <b>cột</b> thứ nhất, không phải dòng thứ nhất.</li><li>Viết $\vec x A$ với $\vec x$ là vectơ cột thì không có nghĩa: thứ tự nhân không đổi được.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cho $A$ cỡ $4 \times 7$ và $A\vec x$ xác định. Vectơ $\vec x$ có bao nhiêu thành phần?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Số thành phần của $\vec x$ bằng số cột của $A$, tức là $7$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Tính thành phần thứ hai của $\left[\begin{array}{rrr}3&-1&2\\0&4&1\end{array}\right]\begin{bmatrix}1\\2\\-1\end{bmatrix}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$0\cdot 1 + 4\cdot 2 + 1\cdot(-1) = 7$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tính $\left[\begin{array}{rr}1&2\\3&-1\end{array}\right]\begin{bmatrix}2\\-3\end{bmatrix}$.</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $\begin{bmatrix}8\\1\end{bmatrix}$</label>
+<label><input type="radio" name="q3" value="b"> $\begin{bmatrix}-4\\-9\end{bmatrix}$</label>
+<label><input type="radio" name="q3" value="c"> $\begin{bmatrix}-4\\9\end{bmatrix}$</label>
+<label><input type="radio" name="q3" value="d"> $\begin{bmatrix}-7\\7\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lấy từng dòng nhân với vectơ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $A$ có các cột $\vec a_1, \vec a_2, \vec a_3$. Vectơ $A\begin{bmatrix}2\\0\\-1\end{bmatrix}$ bằng</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> $2\vec a_1 - \vec a_3$</label>
+<label><input type="radio" name="q4" value="b"> $\vec a_1 + 2\vec a_3$</label>
+<label><input type="radio" name="q4" value="c"> $-\vec a_1 + 2\vec a_3$</label>
+<label><input type="radio" name="q4" value="d"> $2\vec a_1 - \vec a_2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hệ số thứ $j$ đi với cột thứ $j$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Cho $\left[\begin{array}{rr}1&1\\2&0\\-1&3\end{array}\right]\vec x = \begin{bmatrix}5\\4\\7\end{bmatrix}$. Tìm thành phần thứ hai $x_2$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Dòng 2: $2x_1 = 4$ nên $x_1 = 2$. Dòng 1: $x_1 + x_2 = 5$ nên $x_2 = 3$. Dòng 3: $-2 + 9 = 7$, đúng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Ma trận $\left[\begin{array}{rrr}2&1&0\\1&0&3\end{array}\right]$ nhân được với vectơ nào, và kết quả thuộc đâu?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> vectơ trong $\mathbb{R}^2$, kết quả trong $\mathbb{R}^3$</label>
+<label><input type="radio" name="q6" value="b"> vectơ trong $\mathbb{R}^2$, kết quả trong $\mathbb{R}^2$</label>
+<label><input type="radio" name="q6" value="c"> vectơ trong $\mathbb{R}^3$, kết quả trong $\mathbb{R}^3$</label>
+<label><input type="radio" name="q6" value="d"> vectơ trong $\mathbb{R}^3$, kết quả trong $\mathbb{R}^2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ma trận có 2 dòng, 3 cột.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Biết $A\vec u = \begin{bmatrix}1\\4\end{bmatrix}$ và $A\vec v = \begin{bmatrix}-2\\3\end{bmatrix}$. Tính thành phần thứ nhất của $A(3\vec u - 2\vec v)$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A(3\vec u - 2\vec v) = 3A\vec u - 2A\vec v$; thành phần thứ nhất là $3\cdot 1 - 2\cdot(-2) = 7$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Hệ $\begin{cases} 3x_1 - x_2 = 4 \\ x_2 + 2x_3 = 5 \end{cases}$ viết thành $A\vec x = \vec b$ với ma trận $A$ là</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $\left[\begin{array}{rr}3&-1\\1&2\end{array}\right]$</label>
+<label><input type="radio" name="q8" value="b"> $\left[\begin{array}{rrr}3&-1&0\\0&1&2\end{array}\right]$</label>
+<label><input type="radio" name="q8" value="c"> $\left[\begin{array}{rr}3&0\\-1&1\\0&2\end{array}\right]$</label>
+<label><input type="radio" name="q8" value="d"> $\left[\begin{array}{rrr}3&-1&0\\1&2&0\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi ẩn một cột; ẩn vắng mặt có hệ số $0$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$A\vec x$ xác định khi số cột của $A$ bằng số thành phần của $\vec x$; kết quả có số thành phần bằng số dòng.</li><li>Theo dòng: mỗi thành phần là một tích vô hướng.</li><li>Theo cột: $A\vec x = x_1\vec a_1 + \dots + x_n\vec a_n$.</li><li>$A(\vec x + \vec y) = A\vec x + A\vec y$ và $A(c\vec x) = cA\vec x$.</li><li>Hệ phương trình tuyến tính chính là $A\vec x = \vec b$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

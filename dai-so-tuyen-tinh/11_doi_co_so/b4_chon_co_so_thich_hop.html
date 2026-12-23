@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn cơ sở thích hợp · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch11_doi_xung.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch11_doi_xung.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 11 · Đổi cơ sở · Bài 4</div>
+<h1>Bài 4. Chọn cơ sở thích hợp <span class="en">(Changing coordinate systems to help find a transformation matrix)</span></h1>
+<p class="lead">Có những biến đổi trông rất rắc rối trong hệ tọa độ chuẩn nhưng cực kỳ đơn giản nếu nhìn theo đúng hướng. Bí quyết là tự chọn cơ sở ăn khớp với hình học của bài toán.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chọn cơ sở ăn khớp với một đường thẳng hoặc mặt phẳng cho trước.</li><li>Viết $D$ của phép đối xứng, chiếu, co giãn trong cơ sở đó.</li><li>Tìm ma trận chuẩn $A = CDC^{-1}$.</li><li>Thấy lợi ích của ma trận đường chéo khi tính lũy thừa.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Gương đặt dọc theo đường thẳng $L$ qua gốc, chạy chéo trên bản vẽ. Ảnh của một điểm trong gương ở đâu? Trong hệ tọa độ chuẩn, công thức trông khó đoán. Nhưng nếu quay sổ tay cho đường gương nằm ngang thì ai cũng biết: giữ nguyên phần "dọc gương", đổi dấu phần "vuông góc gương". Ta làm đúng như thế bằng cách đổi cơ sở.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Cho đường thẳng $L$ qua gốc có vectơ chỉ phương $\vec u = (u_1; u_2)$ (viết cột). Lấy thêm $\vec n = (-u_2; u_1)$ vuông góc với $\vec u$ (tích vô hướng bằng $0$).</p>
+<div class="box dinh-nghia">
+<div class="box-title">Cơ sở thích hợp</div>
+<p>Một cơ sở được gọi là thích hợp với $T$ nếu ảnh của mỗi vectơ cơ sở được mô tả thật đơn giản theo chính cơ sở ấy. Với đường thẳng $L$ ta chọn $\mathcal B = \{\vec u, \vec n\}$, $C = [\,\vec u\ \ \vec n\,]$.</p>
+</div>
+<table>
+<tr><th>Phép biến đổi T</th><th>$T(\vec u)$</th><th>$T(\vec n)$</th><th>$D$</th></tr>
+<tr><td>Đối xứng qua $L$</td><td>$\vec u$</td><td>$-\vec n$</td><td>$\left[\begin{array}{rr}1&0\\0&-1\end{array}\right]$</td></tr>
+<tr><td>Chiếu vuông góc lên $L$</td><td>$\vec u$</td><td>$\vec 0$</td><td>$\left[\begin{array}{rr}1&0\\0&0\end{array}\right]$</td></tr>
+<tr><td>Nhân khoảng cách đến $L$ với $k$</td><td>$\vec u$</td><td>$k\,\vec n$</td><td>$\begin{bmatrix} 1 & 0 \\ 0 & k \end{bmatrix}$</td></tr>
+</table>
+<div class="box dinh-ly">
+<div class="box-title">Quy trình ba bước</div>
+<ol><li>Chọn cơ sở $\mathcal B$ ăn khớp với hình.</li><li>Viết $D$ bằng cách đọc ảnh của các vectơ cơ sở (cột $j$ là $[T(\vec b_j)]_{\mathcal B}$).</li><li>Đổi về tọa độ chuẩn: $A = CDC^{-1}$.</li></ol>
+</div>
+<div data-anim="ch11_doi_xung" data-title="Đối xứng qua một đường thẳng bằng cơ sở thích hợp"></div>
+<p>Vì $C$ và $C^{-1}$ triệt tiêu nhau ở giữa, $A^2 = (CDC^{-1})(CDC^{-1}) = CD^2C^{-1}$, tổng quát $A^k = CD^kC^{-1}$. Lũy thừa của ma trận đường chéo chỉ là lũy thừa từng số trên đường chéo. (Chương 13 sẽ chỉ cách tìm cơ sở như thế cho một ma trận bất kỳ, nếu có.)</p>
+
+<h2>3. Khám phá: gương, bóng và co giãn</h2>
+<div data-widget="ch11_doi_xung"  data-title="Đổi đường thẳng, đổi cơ sở" data-try="kéo đầu $\vec u$ để xoay đường thẳng $L$ và kéo $\vec x$. Đoạn xanh đậm dọc $L$ là phần $c_1\vec u$, đoạn cam là phần $c_2\vec n$. Chuyển phép biến đổi: con số nào trong $D$ đổi?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đối xứng qua đường thẳng y = 2x</div>
+<p>Tìm ma trận chuẩn $A$ của phép đối xứng qua đường thẳng $y = 2x$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chọn $\vec u = \begin{bmatrix}1\\2\end{bmatrix}$, $\vec n = \begin{bmatrix}-2\\1\end{bmatrix}$, $C = \left[\begin{array}{rr}1&-2\\2&1\end{array}\right]$, $D = \left[\begin{array}{rr}1&0\\0&-1\end{array}\right]$. Ta có $C^{-1} = \left[\begin{array}{rr}\tfrac{1}{5}&\tfrac{2}{5}\\[3pt]-\tfrac{2}{5}&\tfrac{1}{5}\end{array}\right]$, nên</p><p>$$A = CDC^{-1} = \left[\begin{array}{rr}-\tfrac{3}{5}&\tfrac{4}{5}\\[3pt]\tfrac{4}{5}&\tfrac{3}{5}\end{array}\right].$$</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Dùng ma trận tìm được</div>
+<p>Tìm ảnh của điểm $(5;\ 0)$ qua phép đối xứng ở ví dụ 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A\begin{bmatrix}5\\0\end{bmatrix} = \begin{bmatrix}-3\\4\end{bmatrix}$, tức điểm $(-3;\ 4)$. Kiểm tra: khoảng cách đến gốc vẫn là $5$, đúng với phép đối xứng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Phép chiếu lên một đường thẳng</div>
+<p>Tìm ma trận chiếu vuông góc lên $L = \operatorname{span}\begin{bmatrix}2\\1\end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$C = \left[\begin{array}{rr}2&-1\\1&2\end{array}\right]$, $D = \left[\begin{array}{rr}1&0\\0&0\end{array}\right]$, $A = CDC^{-1} = \left[\begin{array}{rr}\tfrac{4}{5}&\tfrac{2}{5}\\[3pt]\tfrac{2}{5}&\tfrac{1}{5}\end{array}\right]$. Đối chiếu công thức $\dfrac{\vec u\,\vec u^{T}}{\vec u^{T}\vec u}$ ở Chương 10: cùng kết quả.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Đối xứng qua mặt phẳng trong R³</div>
+<p>Tìm ma trận đối xứng qua mặt phẳng $x + y + z = 0$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Vectơ pháp tuyến $\vec n = \begin{bmatrix}1\\1\\1\end{bmatrix}$ bị đổi dấu; hai vectơ $\begin{bmatrix}1\\-1\\0\end{bmatrix}$, $\begin{bmatrix}0\\1\\-1\end{bmatrix}$ nằm trong mặt phẳng nên giữ nguyên. Với $C = \left[\begin{array}{rrr}1&1&0\\1&-1&1\\1&0&-1\end{array}\right]$ và $D = \left[\begin{array}{rrr}-1&0&0\\0&1&0\\0&0&1\end{array}\right]$:</p><p>$$A = CDC^{-1} = \left[\begin{array}{rrr}\tfrac{1}{3}&-\tfrac{2}{3}&-\tfrac{2}{3}\\[3pt]-\tfrac{2}{3}&\tfrac{1}{3}&-\tfrac{2}{3}\\[3pt]-\tfrac{2}{3}&-\tfrac{2}{3}&\tfrac{1}{3}\end{array}\right].$$</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 5. Lũy thừa nhờ đường chéo</div>
+<p>$A = CDC^{-1}$ với $C = \left[\begin{array}{rr}1&1\\1&2\end{array}\right]$, $D = \left[\begin{array}{rr}1&0\\0&2\end{array}\right]$. Tính $A^5$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$A^5 = CD^5C^{-1}$, với $D^5 = \left[\begin{array}{rr}1&0\\0&32\end{array}\right]$. Tính được $A^5 = \left[\begin{array}{rr}-30&31\\-62&63\end{array}\right]$. Không cần nhân $A$ với chính nó nhiều lần.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Vectơ $\vec n$ phải vuông góc với $L$; một vectơ bất kỳ không nằm trên $L$ không cho phép đối xứng vuông góc.</li><li>$D$ rất đơn giản nhưng $A$ mới là ma trận dùng trên tọa độ chuẩn. Đừng dừng ở $D$.</li><li>$\vec u$, $\vec n$ không cần có độ dài $1$: hệ số tỉ lệ triệt tiêu trong $CDC^{-1}$.</li><li>Đường thẳng không qua gốc không cho biến đổi tuyến tính (gốc bị dời đi).</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Để tìm ma trận đối xứng qua đường thẳng $L = \operatorname{span}(\vec u)$ trong $\mathbb{R}^2$, cơ sở thích hợp là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\{\vec e_1, \vec e_2\}$</label>
+<label><input type="radio" name="q1" value="b"> $\{\vec u, 2\vec u\}$</label>
+<label><input type="radio" name="q1" value="c"> $\{\vec u, \vec 0\}$</label>
+<label><input type="radio" name="q1" value="d"> $\{\vec u, \vec n\}$ với $\vec n \perp \vec u$, $\vec n \neq \vec 0$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần hai vectơ độc lập, một dọc L và một vuông góc với L.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Trong cơ sở $\{\vec u, \vec n\}$ (u dọc $L$, n vuông góc), ma trận của phép chiếu vuông góc lên $L$ là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $\left[\begin{array}{rr}1&0\\0&0\end{array}\right]$</label>
+<label><input type="radio" name="q2" value="b"> $\left[\begin{array}{rr}1&0\\0&-1\end{array}\right]$</label>
+<label><input type="radio" name="q2" value="c"> $\left[\begin{array}{rr}0&0\\0&1\end{array}\right]$</label>
+<label><input type="radio" name="q2" value="d"> $\left[\begin{array}{rr}1&0\\0&1\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\vec u$ giữ nguyên, $\vec n$ thành $\vec 0$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Ma trận đối xứng qua $L = \operatorname{span}\begin{bmatrix}2\\1\end{bmatrix}$ là</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $\left[\begin{array}{rr}\tfrac{4}{5}&\tfrac{2}{5}\\[3pt]\tfrac{2}{5}&\tfrac{1}{5}\end{array}\right]$</label>
+<label><input type="radio" name="q3" value="b"> $\left[\begin{array}{rr}\tfrac{3}{5}&\tfrac{4}{5}\\[3pt]\tfrac{4}{5}&-\tfrac{3}{5}\end{array}\right]$</label>
+<label><input type="radio" name="q3" value="c"> $\left[\begin{array}{rr}-\tfrac{3}{5}&\tfrac{4}{5}\\[3pt]\tfrac{4}{5}&\tfrac{3}{5}\end{array}\right]$</label>
+<label><input type="radio" name="q3" value="d"> $\left[\begin{array}{rr}0&1\\1&0\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kiểm tra: ma trận phải giữ nguyên $(2; 1)$ viết thành cột.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.2" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đối xứng $\vec x = \begin{bmatrix}1\\4\end{bmatrix}$ qua $L = \operatorname{span}\begin{bmatrix}3\\1\end{bmatrix}$. Tìm thành phần <b>thứ nhất</b> của ảnh.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\vec x = 0{,}7\vec u + 1{,}1\vec n$ với $\vec n = (-1; 3)$. Ảnh $0{,}7\vec u - 1{,}1\vec n = \begin{bmatrix}\tfrac{16}{5}\\[3pt]-\tfrac{13}{5}\end{bmatrix}$, thành phần đầu $\tfrac{16}{5} = 3{,}2$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Chiếu $\vec x = \begin{bmatrix}4\\2\end{bmatrix}$ lên $L = \operatorname{span}\begin{bmatrix}1\\3\end{bmatrix}$. Tìm thành phần thứ hai của hình chiếu.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$c_1 = \dfrac{\vec x\cdot\vec u}{\vec u\cdot\vec u} = 1$, hình chiếu là $\vec u = \begin{bmatrix}1\\3\end{bmatrix}$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Định thức của ma trận đối xứng qua một đường thẳng trong mặt phẳng bằng</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> $1$</label>
+<label><input type="radio" name="q6" value="b"> $0$</label>
+<label><input type="radio" name="q6" value="c"> $-1$</label>
+<label><input type="radio" name="q6" value="d"> $2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\det A = \det D = 1\cdot(-1)$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Dùng phép đối xứng qua mặt phẳng $x + y + z = 0$, tìm thành phần thứ nhất của ảnh của $\begin{bmatrix}3\\0\\0\end{bmatrix}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$A\vec x = \begin{bmatrix}1\\-2\\-2\end{bmatrix}$, thành phần đầu $1$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="4" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>$T$ giữ nguyên các điểm trên $L = \operatorname{span}\begin{bmatrix}1\\1\end{bmatrix}$ và nhân ba khoảng cách đến $L$. Tìm thành phần thứ nhất của $T\begin{bmatrix}2\\0\end{bmatrix}$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\begin{bmatrix}2\\0\end{bmatrix} = \begin{bmatrix}1\\1\end{bmatrix} + \begin{bmatrix}1\\-1\end{bmatrix}$, nên ảnh là $\begin{bmatrix}1\\1\end{bmatrix} + 3\begin{bmatrix}1\\-1\end{bmatrix} = \begin{bmatrix}4\\-2\end{bmatrix}$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Chọn cơ sở dọc theo và vuông góc với đối tượng hình học.</li><li>Trong cơ sở đó $D$ đường chéo, đọc thẳng từ hình.</li><li>Đổi về chuẩn bằng $A = CDC^{-1}$; lũy thừa $A^k = CD^kC^{-1}$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

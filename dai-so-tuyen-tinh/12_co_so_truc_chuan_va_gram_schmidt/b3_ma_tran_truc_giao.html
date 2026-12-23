@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma trận trực giao · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch12_truc_giao.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch12_truc_giao.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 12 · Cơ sở trực chuẩn và Gram–Schmidt · Bài 3</div>
+<h1>Bài 3. Ma trận trực giao <span class="en">(Orthogonal matrices)</span></h1>
+<p class="lead">Ma trận vuông có các cột trực chuẩn làm được một việc rất đẹp: di chuyển cả không gian mà không kéo giãn, không làm méo bất cứ hình nào.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nhận biết ma trận trực giao.</li><li>Dùng tính chất $Q^{-1} = Q^T$.</li><li>Chứng minh và vận dụng việc bảo toàn độ dài, góc.</li><li>Phân biệt phép quay và phép đối xứng trong mặt phẳng.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Khi bạn xoay một bức ảnh trên điện thoại, người trong ảnh không béo lên cũng không lệch đi. Nhưng nếu kéo một góc ảnh để “làm nghiêng”, mọi thứ bị méo. Điều gì ở ma trận của phép xoay đảm bảo hình không bị méo?</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<div class="box dinh-nghia">
+<div class="box-title">Ma trận trực giao</div>
+<p>Ma trận vuông $Q$ cỡ $n\times n$ là <b>ma trận trực giao</b> <span class="en">(orthogonal matrix)</span> nếu các cột của nó trực chuẩn, tức là
+$$Q^TQ = I_n.$$</p>
+</div>
+<p>Tên gọi hơi dễ nhầm: các cột chỉ vuông góc thôi chưa đủ, mỗi cột còn phải dài $1$.</p>
+<div class="box dinh-ly">
+<div class="box-title">Nghịch đảo và định thức</div>
+<p>Nếu $Q$ trực giao thì $Q$ khả nghịch và $Q^{-1} = Q^T$. Do đó $QQ^T = I_n$ (các <b>dòng</b> cũng trực chuẩn), và $Q^T$ cũng trực giao. Ngoài ra $\det Q = \pm1$.</p>
+<details class="loi-giai"><summary>Chứng minh</summary><p>Từ $Q^TQ = I_n$ suy ra $Q^{-1} = Q^T$. Lấy định thức hai vế: $\det(Q^T)\det Q = (\det Q)^2 = 1$.</p></details>
+</div>
+<div class="box dinh-ly">
+<div class="box-title">Bảo toàn tích vô hướng, độ dài và góc</div>
+<p>Với ma trận trực giao $Q$ và mọi $\vec x, \vec y \in \mathbb{R}^n$:
+$$(Q\vec x)\cdot(Q\vec y) = \vec x\cdot\vec y, \qquad \|Q\vec x\| = \|\vec x\|.$$
+Vì góc tính qua $\cos\theta = \dfrac{\vec x\cdot\vec y}{\|\vec x\|\,\|\vec y\|}$, góc giữa hai vectơ khác không cũng không đổi.</p>
+<details class="loi-giai"><summary>Chứng minh</summary><p>$(Q\vec x)\cdot(Q\vec y) = (Q\vec x)^T(Q\vec y) = \vec x^TQ^TQ\vec y = \vec x^T\vec y = \vec x\cdot\vec y$. Lấy $\vec y = \vec x$ được đẳng thức về độ dài.</p></details>
+</div>
+<div data-anim="ch12_truc_giao" data-title="Quay và lật giữ nguyên độ dài, góc; trượt thì không"></div>
+<p>Chiều ngược lại cũng đúng: nếu $\|M\vec x\| = \|\vec x\|$ với mọi $\vec x$ thì $M$ trực giao. Lý do: cột $j$ là $M\vec e_j$ nên dài $1$; còn $\|M(\vec e_i + \vec e_j)\|^2 = 2$ buộc hai cột vuông góc.</p>
+<table>
+<tr><th>Trong R²</th><th>Ma trận</th><th>det</th></tr>
+<tr><td>Quay góc θ</td><td>$\begin{bmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{bmatrix}$</td><td>$1$</td></tr>
+<tr><td>Đối xứng qua đường thẳng tạo góc $\alpha$ với $Ox$</td><td>$\begin{bmatrix}\cos2\alpha & \sin2\alpha\\ \sin2\alpha & -\cos2\alpha\end{bmatrix}$</td><td>$-1$</td></tr>
+</table>
+<p>Mọi ma trận trực giao cấp $2$ thuộc một trong hai loại này.</p>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch12_truc_giao"  data-title="Ma trận nào giữ nguyên hình?" data-try="chọn “Quay”, rồi “Đối xứng” và kéo thanh góc: cột số đo độ dài và góc có đổi không? Chuyển sang “Tự nhập” và thử $\begin{bmatrix}0 & -1\\ 1 & 0\end{bmatrix}$, sau đó $\begin{bmatrix}1 & 1\\ 1 & -1\end{bmatrix}$."></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Kiểm tra một ma trận</div>
+<p>$Q = \left[\begin{array}{rr}\tfrac{3}{5}&-\tfrac{4}{5}\\[3pt]\tfrac{4}{5}&\tfrac{3}{5}\end{array}\right]$ có trực giao không? Tìm $Q^{-1}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$Q^TQ = \left[\begin{array}{rr}1&0\\0&1\end{array}\right]$, nên $Q$ trực giao và $Q^{-1} = Q^T = \left[\begin{array}{rr}\tfrac{3}{5}&\tfrac{4}{5}\\[3pt]-\tfrac{4}{5}&\tfrac{3}{5}\end{array}\right]$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Giải hệ không cần khử</div>
+<p>Giải $Q\vec x = \begin{bmatrix}10\\5\end{bmatrix}$ với $Q$ ở ví dụ 1.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\vec x = Q^{-1}\vec b = Q^T\vec b = \begin{bmatrix}10\\-5\end{bmatrix}$. Thử lại: $\|\vec x\|^2 = 125 = \|\vec b\|^2$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Độ dài không đổi</div>
+<p>Cho $Q = \frac13\left[\begin{array}{rrr}1&2&2\\2&1&-2\\2&-2&1\end{array}\right]$ và $\vec x = \begin{bmatrix}2\\3\\6\end{bmatrix}$. Tính $\|Q\vec x\|$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Các cột của $Q$ trực chuẩn (kiểm tra được), nên không cần nhân: $\|Q\vec x\| = \|\vec x\| = \sqrt{4 + 9 + 36} = 7$. Nếu nhân thật, $Q\vec x = \begin{bmatrix}\tfrac{20}{3}\\[3pt]-\tfrac{5}{3}\\[3pt]\tfrac{4}{3}\end{bmatrix}$, độ dài vẫn là $7$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Cột vuông góc nhưng chưa đủ</div>
+<p>$M = \left[\begin{array}{rr}1&1\\1&-1\end{array}\right]$ có trực giao không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$M^TM = \left[\begin{array}{rr}2&0\\0&2\end{array}\right] = 2I_2$, khác $I_2$. $M$ làm mọi độ dài nhân lên $\sqrt2$, nên không trực giao. Nhưng $\frac{1}{\sqrt2}M$ thì trực giao.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Cột trực giao mà chưa chuẩn hóa thì <b>chưa</b> phải ma trận trực giao.</li><li>$\det Q = \pm1$ là điều kiện cần, không đủ: ma trận trượt $\left[\begin{array}{rr}1&1\\0&1\end{array}\right]$ có định thức $1$ nhưng không trực giao.</li><li>Phép tịnh tiến giữ độ dài giữa các điểm nhưng không phải biến đổi tuyến tính, nên không có ma trận trực giao nào biểu diễn nó.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ma trận nào là ma trận trực giao?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\left[\begin{array}{rr}0&-1\\1&0\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="b"> $\left[\begin{array}{rr}1&1\\0&1\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="c"> $\left[\begin{array}{rr}2&0\\[3pt]0&\tfrac{1}{2}\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="d"> $\left[\begin{array}{rr}1&1\\1&-1\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kiểm tra từng cột dài 1 và hai cột vuông góc.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="7" data-tol="0.01">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>$Q$ là ma trận trực giao cấp $3$, $\vec x = \begin{bmatrix}2\\-3\\6\end{bmatrix}$. Tính $\|Q\vec x\|$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\|Q\vec x\| = \|\vec x\| = 7$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Với ma trận trực giao $Q$, ma trận nghịch đảo $Q^{-1}$ bằng</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> $Q$</label>
+<label><input type="radio" name="q3" value="b"> $Q^T$</label>
+<label><input type="radio" name="q3" value="c"> $-Q$</label>
+<label><input type="radio" name="q3" value="d"> $I - Q$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Từ $Q^TQ = I$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-2" data-tol="0.01">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>$Q$ trực giao, $\vec x = \begin{bmatrix}1\\2\\-1\end{bmatrix}$, $\vec y = \begin{bmatrix}3\\0\\5\end{bmatrix}$. Tính $(Q\vec x)\cdot(Q\vec y)$.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Bằng $\vec x\cdot\vec y = 3 + 0 - 5 = -2$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Số nào <b>không thể</b> là định thức của một ma trận trực giao?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> $1$</label>
+<label><input type="radio" name="q5" value="b"> $-1$</label>
+<label><input type="radio" name="q5" value="c"> $2$</label>
+<label><input type="radio" name="q5" value="d"> Cả ba số trên đều có thể.</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$(\det Q)^2 = 1$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.9230769230769231" data-tol="0.01">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Tìm số dương $b$ để $\begin{bmatrix}\frac{5}{13} & -b\\ b & \frac{5}{13}\end{bmatrix}$ là ma trận trực giao.</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cột đầu dài $1$: $b^2 = 1 - \frac{25}{169} = \frac{144}{169}$, nên $b = \frac{12}{13}$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="45.00000000000001" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>$Q$ trực giao cấp $2$, $\vec a = \begin{bmatrix}1\\0\end{bmatrix}$, $\vec b = \begin{bmatrix}1\\1\end{bmatrix}$. Góc giữa $Q\vec a$ và $Q\vec b$ bằng bao nhiêu độ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Góc được giữ nguyên: $\cos\theta = \frac{1}{\sqrt2}$, $\theta = 45^\circ$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>$Q_1, Q_2$ là hai ma trận trực giao cùng cấp. Ma trận nào sau đây chắc chắn trực giao?</p>
+<div class="options">
+<label><input type="radio" name="q8" value="a"> $Q_1 + Q_2$</label>
+<label><input type="radio" name="q8" value="b"> $2Q_1$</label>
+<label><input type="radio" name="q8" value="c"> $Q_1 + I$</label>
+<label><input type="radio" name="q8" value="d"> $Q_1Q_2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$(Q_1Q_2)^T(Q_1Q_2) = Q_2^TQ_1^TQ_1Q_2 = I$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$Q$ trực giao khi $Q^TQ = I$: cột (và dòng) trực chuẩn.</li><li>$Q^{-1} = Q^T$, $\det Q = \pm1$.</li><li>Ma trận trực giao giữ tích vô hướng, độ dài và góc.</li><li>Trong mặt phẳng: đó là các phép quay quanh O và đối xứng qua đường thẳng đi qua O.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

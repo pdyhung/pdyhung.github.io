@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phép quay trong R² và R³ · Đại số tuyến tính</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/vendor/jsxgraph/jsxgraph.css">
+<script defer src="../assets/vendor/three/three.min.js"></script>
+<script defer src="../assets/vendor/three/OrbitControls.js"></script>
+<script defer src="../assets/vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/scene3d.js"></script>
+<script defer src="../assets/js/board2d.js"></script>
+<script defer src="../assets/widgets/la.js"></script>
+<script defer src="../assets/widgets/ch06_chung.js"></script>
+<script defer src="../assets/widgets/ch06_quay.js"></script>
+<script defer src="../assets/widgets/ch06_quay_3d.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch06_quay.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Biến đổi tuyến tính · Bài 6</div>
+<h1>Bài 6. Phép quay trong R² và R³ <span class="en">(Rotations in R² and R³)</span></h1>
+<p class="lead">Quay là phép biến đổi giữ nguyên mọi độ dài và góc. Chỉ cần theo dõi hai vectơ cơ sở trên đường tròn đơn vị, ta có ngay ma trận quay, rồi nâng nó lên không gian ba chiều.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Thiết lập ma trận quay góc $\theta$ trong $\mathbb{R}^2$.</li><li>Tính ảnh của một điểm qua phép quay.</li><li>Viết ma trận quay quanh trục $Ox$ trong $\mathbb{R}^3$.</li></ul>
+</div>
+<h2>1. Khởi động</h2>
+<p>Trong trò chơi điện tử, khi nhân vật xoay người $30^\circ$, mọi đỉnh của mô hình phải quay theo. Phép quay có tuyến tính không? Cộng hai mũi tên rồi quay, so với quay từng mũi tên rồi cộng: hình bình hành chỉ xoay đi, không méo. Vậy có, và ta tìm được ma trận cho nó.</p>
+
+<h2>2. Kiến thức trọng tâm</h2>
+<p>Gọi $\operatorname{Rot}_\theta$ là phép quay quanh gốc góc $\theta$, góc dương là ngược chiều kim đồng hồ. Trên đường tròn đơn vị, $\vec e_1$ quay tới $(\cos\theta;\ \sin\theta)$, còn $\vec e_2$ (đi trước $\vec e_1$ một góc $90^\circ$) quay tới $(-\sin\theta;\ \cos\theta)$.</p>
+<div class="box dinh-ly">
+<div class="box-title">Ma trận quay trong R²</div>
+<p>$$\operatorname{Rot}_\theta(\vec x) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}\vec x.$$</p><p>Phép quay <b>giữ nguyên độ dài</b> <span class="en">(length preserving)</span>: $\|\operatorname{Rot}_\theta \vec x\| = \|\vec x\|$.</p>
+<details class="loi-giai"><summary>Chứng minh</summary><p>Phép quay đưa hình bình hành dựng trên $\vec a, \vec b$ thành hình bình hành dựng trên hai ảnh, nên giữ tổng; nó cũng giữ tỉ lệ trên một đường thẳng qua gốc. Do đó tuyến tính, và hai cột là $\operatorname{Rot}_\theta\vec e_1$, $\operatorname{Rot}_\theta\vec e_2$. Về độ dài: $(x\cos\theta - y\sin\theta)^2 + (x\sin\theta + y\cos\theta)^2 = x^2 + y^2$.</p></details>
+</div>
+<div data-anim="ch06_quay" data-title="Ma trận quay sinh ra từ đường tròn đơn vị"></div>
+<table>
+<tr><th>θ</th><th>cos θ</th><th>sin θ</th><th>Ma trận quay</th></tr>
+<tr><td>$90^\circ$</td><td>0</td><td>1</td><td>$\left[\begin{array}{rr}0&-1\\1&0\end{array}\right]$</td></tr>
+<tr><td>$180^\circ$</td><td>−1</td><td>0</td><td>$\left[\begin{array}{rr}-1&0\\0&-1\end{array}\right]$</td></tr>
+<tr><td>$270^\circ$ hay $-90^\circ$</td><td>0</td><td>−1</td><td>$\left[\begin{array}{rr}0&1\\-1&0\end{array}\right]$</td></tr>
+</table>
+<h3>Quay quanh trục Ox trong R³</h3>
+<p>Quay quanh trục $x$ thì thành phần $x$ giữ nguyên, còn cặp $(y, z)$ quay đúng như trong mặt phẳng. Ta có $\vec e_1 \mapsto \vec e_1$, $\vec e_2 \mapsto (0, \cos\theta, \sin\theta)$, $\vec e_3 \mapsto (0, -\sin\theta, \cos\theta)$.</p>
+<div class="box dinh-ly">
+<div class="box-title">Quay quanh trục Ox</div>
+<p>$$R_x(\theta) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & \cos\theta & -\sin\theta \\ 0 & \sin\theta & \cos\theta \end{bmatrix}.$$</p><p>Chiều dương: nhìn từ phía dương của trục $x$ về gốc, quay ngược chiều kim đồng hồ (quy tắc bàn tay phải). Quay quanh $Oy$, $Oz$ có ma trận tương tự, với số $1$ nằm ở vị trí của trục được giữ.</p>
+</div>
+
+<h2>3. Khám phá</h2>
+<div data-widget="ch06_quay"  data-title="Quay trong mặt phẳng" data-try="kéo thanh $\theta$: hai cột của ma trận (xanh dương, cam) chạy trên đường tròn đơn vị. Đặt $\theta = 360^\circ$ rồi $\theta = -90^\circ$."></div>
+<div data-widget="ch06_quay_3d"  data-title="Quay quanh trục x" data-try="kéo $\theta$ và xoay hình bằng chuột. Ngọn vectơ vẽ một đường tròn nằm trong mặt phẳng vuông góc với trục $x$. Nếu $\vec v$ nằm trên trục $x$ thì sao?"></div>
+
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Quay 90 độ</div>
+<p>Tìm ảnh của $\begin{bmatrix}3\\1\end{bmatrix}$ qua $\operatorname{Rot}_{90^\circ}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$$\left[\begin{array}{rr}0&-1\\1&0\end{array}\right]\begin{bmatrix}3\\1\end{bmatrix} = \begin{bmatrix}-1\\3\end{bmatrix}.$$ Quy tắc nhanh: $(x;\ y) \mapsto (-y;\ x)$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Quay 60 độ</div>
+<p>Quay điểm $(4;\ 0)$ một góc $60^\circ$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ảnh là $(4\cos 60^\circ;\ 4\sin 60^\circ) = (2;\ 2\sqrt3) \approx (2;\ 3{,}46)$. Độ dài vẫn bằng $4$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Quay 45 độ</div>
+<p>Tìm ảnh của $(1;\ 1)$ qua $\operatorname{Rot}_{45^\circ}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\cos 45^\circ = \sin 45^\circ = \tfrac{\sqrt2}{2}$: thành phần thứ nhất $\tfrac{\sqrt2}{2}(1 - 1) = 0$, thành phần thứ hai $\tfrac{\sqrt2}{2}(1 + 1) = \sqrt2$. Vectơ có hướng $45^\circ$ quay thêm $45^\circ$ thành hướng thẳng đứng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 4. Quay trong R³</div>
+<p>Quay $\begin{bmatrix}2\\3\\1\end{bmatrix}$ quanh trục $x$ một góc $90^\circ$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$x$ giữ nguyên, cặp $(y, z) = (3, 1)$ quay thành $(-1, 3)$. Kết quả: $\begin{bmatrix}2\\-1\\3\end{bmatrix}$.</p>
+</details>
+</div>
+
+<h2>5. Lưu ý</h2>
+<div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Dấu trừ nằm ở $\sin\theta$ góc trên bên phải. Kiểm tra nhanh: cột 1 phải là ảnh của $\vec e_1$, tức $(\cos\theta;\ \sin\theta)$.</li><li>Góc quay dương là ngược chiều kim đồng hồ.</li><li>Phép quay quanh một điểm <b>khác gốc</b> không tuyến tính vì nó dời gốc.</li><li>Máy tính cầm tay phải để chế độ độ khi $\theta$ cho bằng độ.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Làm tròn đến hai chữ số thập phân nếu cần.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ma trận quay $90^\circ$ ngược chiều kim đồng hồ là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> $\left[\begin{array}{rr}0&1\\-1&0\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="b"> $\left[\begin{array}{rr}0&-1\\1&0\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="c"> $\left[\begin{array}{rr}0&1\\1&0\end{array}\right]$</label>
+<label><input type="radio" name="q1" value="d"> $\left[\begin{array}{rr}-1&0\\0&-1\end{array}\right]$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>$\vec e_1 \mapsto (0;\ 1)$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Ảnh của $(5;\ 2)$ qua phép quay $180^\circ$ là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $\begin{bmatrix}2\\-5\end{bmatrix}$</label>
+<label><input type="radio" name="q2" value="b"> $\begin{bmatrix}-2\\5\end{bmatrix}$</label>
+<label><input type="radio" name="q2" value="c"> $\begin{bmatrix}-5\\-2\end{bmatrix}$</label>
+<label><input type="radio" name="q2" value="d"> $\begin{bmatrix}-5\\2\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quay nửa vòng đổi dấu cả hai tọa độ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="3.46" data-tol="0.02">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Quay $(4;\ 0)$ một góc $60^\circ$, tung độ của ảnh là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$4\sin 60^\circ = 2\sqrt3 \approx 3{,}46$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="0.73" data-tol="0.02">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Quay $(2;\ 2)$ một góc $30^\circ$, hoành độ của ảnh là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$2\cos 30^\circ - 2\sin 30^\circ = \sqrt3 - 1 \approx 0{,}73$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10" data-tol="0.01">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Độ dài của $\operatorname{Rot}_{37^\circ}(6;\ 8)$ là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Phép quay giữ độ dài: $\sqrt{36 + 64} = 10$.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Thông hiểu</span></div>
+<p>Quay $\begin{bmatrix}1\\2\\3\end{bmatrix}$ quanh trục $x$ góc $180^\circ$ được</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> $\begin{bmatrix}1\\-2\\-3\end{bmatrix}$</label>
+<label><input type="radio" name="q6" value="b"> $\begin{bmatrix}-1\\-2\\3\end{bmatrix}$</label>
+<label><input type="radio" name="q6" value="c"> $\begin{bmatrix}-1\\2\\-3\end{bmatrix}$</label>
+<label><input type="radio" name="q6" value="d"> $\begin{bmatrix}1\\3\\2\end{bmatrix}$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giữ $x$, đổi dấu $y$, $z$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-4" data-tol="0.01">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Quay $\begin{bmatrix}5\\1\\4\end{bmatrix}$ quanh trục $x$ góc $90^\circ$. Thành phần <b>thứ hai</b> của ảnh là</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$y' = y\cos 90^\circ - z\sin 90^\circ = -4$.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="270" data-tol="0.01">
+<div class="q-head">Câu 8 <span class="q-level">Vận dụng</span></div>
+<p>Góc $\theta \in (0^\circ;\ 360^\circ)$ sao cho $\operatorname{Rot}_\theta$ đưa $(1;\ 0)$ thành $(0;\ -1)$ bằng bao nhiêu độ?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\cos\theta = 0$, $\sin\theta = -1$ nên $\theta = 270^\circ$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$\operatorname{Rot}_\theta$ tuyến tính, hai cột là $(\cos\theta, \sin\theta)$ và $(-\sin\theta, \cos\theta)$.</li><li>Quay giữ nguyên độ dài.</li><li>Quay quanh $Ox$ giữ $x$ và quay cặp $(y, z)$.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
