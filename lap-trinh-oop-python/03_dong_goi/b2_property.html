@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thuộc tính thông minh với @property · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Đóng gói · Bài 2</div>
+<h1>Bài 2. Thuộc tính thông minh với @property <span class="en">(Properties)</span></h1>
+<p class="lead"><code>@property</code> cho phép viết <code>tk.so_du = -5</code> như thuộc tính bình thường, nhưng phía sau có một hàm đứng kiểm tra.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết thuộc tính chỉ đọc bằng <code>@property</code>.</li><li>Viết phần ghi có kiểm tra bằng <code>.setter</code>.</li><li>Dùng <code>@property</code> cho giá trị tính ra từ giá trị khác.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Ở Chương 1, <code>HinhTron</code> lưu sẵn đường kính, và khi bán kính đổi thì đường kính bị sai:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HinhTron</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, r):
+        <span class="hm">self</span>.r = r
+        <span class="hm">self</span>.d = <span class="hn">2</span> * r
+
+t = HinhTron(<span class="hn">5</span>)
+t.r = <span class="hn">10</span>
+<span class="hb">print</span>(t.r, t.d)     <span class="hc"># d vẫn là 10, đáng lẽ phải là 20</span></code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>10 10</pre></div>
+</div>
+<h2>2. Kiến thức trọng tâm</h2><h3>Thuộc tính tính ra</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HinhTron</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, r):
+        <span class="hm">self</span>.r = r
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">d</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hn">2</span> * <span class="hm">self</span>.r
+
+t = HinhTron(<span class="hn">5</span>)
+t.r = <span class="hn">10</span>
+<span class="hb">print</span>(t.r, t.d)     <span class="hc"># không có dấu ngoặc sau d</span></code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>10 20</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">@property</div>
+<p><code>@property</code> biến phương thức thành thứ <b>đọc như thuộc tính</b>. Mỗi lần viết <code>t.d</code>, hàm <code>d(self)</code> chạy và cho giá trị mới nhất.</p>
+</div><p>Chưa viết phần ghi thì thuộc tính này <b>chỉ đọc</b>. Gán vào sẽ báo lỗi:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HinhTron</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, r):
+        <span class="hm">self</span>.r = r
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">d</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hn">2</span> * <span class="hm">self</span>.r
+
+t = HinhTron(<span class="hn">5</span>)
+t.d = <span class="hn">30</span></code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre><span class="err">AttributeError: property 'd' of 'HinhTron' object has no setter</span></pre></div>
+</div><h3>Kiểm tra khi ghi</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">TaiKhoan</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so_du):
+        <span class="hm">self</span>.so_du = so_du            <span class="hc"># đi qua setter, nên cũng được kiểm tra</span>
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">so_du</span>(<span class="hm">self</span>):                  <span class="hc"># chạy khi ĐỌC tk.so_du</span>
+        <span class="hk">return</span> <span class="hm">self</span>._so_du
+
+    <span class="hd">@</span>so_du.setter
+    <span class="hk">def</span> <span class="hf">so_du</span>(<span class="hm">self</span>, x):               <span class="hc"># chạy khi GHI tk.so_du = x</span>
+        <span class="hk">if</span> x &lt; <span class="hn">0</span>:
+            <span class="hk">raise</span> ValueError(<span class="hs">"Số dư không được âm"</span>)
+        <span class="hm">self</span>._so_du = x
+
+tk = TaiKhoan(<span class="hn">500</span>)
+tk.so_du = <span class="hn">300</span>
+<span class="hb">print</span>(tk.so_du)
+tk.so_du = -<span class="hn">5</span></code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>300
+<span class="err">ValueError: Số dư không được âm</span></pre></div>
+</div><p>Giá trị thật nằm ở <code>_so_du</code> (có gạch dưới). <code>so_du</code> là cánh cửa có người gác. <code>raise</code> nghĩa là chủ động báo lỗi, bài sau nói kĩ.</p><div data-widget="tung_buoc" data-title="Đi qua cánh cửa" data-try="bấm “Tiếp” để chạy từng dòng; nhìn các biến và đối tượng thay đổi."><script type="application/json">{"src":["<span class=\"hk\">class<\/span> <span class=\"hf\">Tuoi<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, t):","        <span class=\"hm\">self<\/span>.t = t","","    <span class=\"hd\">@<\/span><span class=\"hb\">property<\/span>","    <span class=\"hk\">def<\/span> <span class=\"hf\">t<\/span>(<span class=\"hm\">self<\/span>):","        <span class=\"hk\">return<\/span> <span class=\"hm\">self<\/span>._t","","    <span class=\"hd\">@<\/span>t.setter","    <span class=\"hk\">def<\/span> <span class=\"hf\">t<\/span>(<span class=\"hm\">self<\/span>, x):","        <span class=\"hm\">self<\/span>._t = <span class=\"hb\">max<\/span>(<span class=\"hn\">0<\/span>, x)","","a = Tuoi(<span class=\"hn\">20<\/span>)","a.t = -<span class=\"hn\">7<\/span>","<span class=\"hb\">print<\/span>(a.t)"],"notes":{"3":"Trông như gán bình thường, nhưng t có setter nên setter sẽ chạy.","7":"Đọc: đưa ra giá trị thật.","11":"Ghi: số âm bị kéo về 0, rồi cất vào _t.","14":"Lại đi qua setter.","15":"Đọc thì đi qua getter."},"steps":[{"l":1,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":13,"f":[["Chương trình chính",[["Tuoi",{"r":1}]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]]},"o":""},{"l":3,"f":[["Chương trình chính",[["Tuoi",{"r":1}]]],["__init__()",[["self",{"r":2}],["t","20"]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[]]},"o":""},{"l":11,"f":[["Chương trình chính",[["Tuoi",{"r":1}]]],["__init__()",[["self",{"r":2}],["t","20"]]],["t()",[["self",{"r":2}],["x","20"]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[]]},"o":""},{"l":11,"f":[["Chương trình chính",[["Tuoi",{"r":1}]]],["__init__()",[["self",{"r":2}],["t","20"]]],["t()",[["self",{"r":2}],["x","20"]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[["_t","20"]]]},"o":"","r":"None"},{"l":3,"f":[["Chương trình chính",[["Tuoi",{"r":1}]]],["__init__()",[["self",{"r":2}],["t","20"]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[["_t","20"]]]},"o":"","r":"None"},{"l":14,"f":[["Chương trình chính",[["Tuoi",{"r":1}],["a",{"r":2}]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[["_t","20"]]]},"o":""},{"l":11,"f":[["Chương trình chính",[["Tuoi",{"r":1}],["a",{"r":2}]]],["t()",[["self",{"r":2}],["x","-7"]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[["_t","20"]]]},"o":""},{"l":11,"f":[["Chương trình chính",[["Tuoi",{"r":1}],["a",{"r":2}]]],["t()",[["self",{"r":2}],["x","-7"]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[["_t","0"]]]},"o":"","r":"None"},{"l":15,"f":[["Chương trình chính",[["Tuoi",{"r":1}],["a",{"r":2}]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[["_t","0"]]]},"o":""},{"l":7,"f":[["Chương trình chính",[["Tuoi",{"r":1}],["a",{"r":2}]]],["t()",[["self",{"r":2}]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[["_t","0"]]]},"o":""},{"l":7,"f":[["Chương trình chính",[["Tuoi",{"r":1}],["a",{"r":2}]]],["t()",[["self",{"r":2}]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[["_t","0"]]]},"o":"","r":"0"},{"l":0,"f":[["Chương trình chính",[["Tuoi",{"r":1}],["a",{"r":2}]]]],"h":{"1":["class","Tuoi",[["__init__()","phương thức"],["t","property"]]],"2":["obj","Tuoi",[["_t","0"]]]},"o":"0\n"}]}</script></div>
+<h2>3. Khám phá</h2><p>Thêm phần <b>ghi</b> cho đường kính: khi viết <code>t.d = 30</code> thì <code>r</code> phải thành 15. Gợi ý: <code>@d.setter</code>, bên trong đặt <code>self.r = x / 2</code>.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HinhTron</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, r):
+        <span class="hm">self</span>.r = r
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">d</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hn">2</span> * <span class="hm">self</span>.r
+
+    <span class="hc"># thêm setter ở đây</span>
+
+t = HinhTron(<span class="hn">5</span>)
+<span class="hb">print</span>(t.d)
+<span class="hc"># t.d = 30</span>
+<span class="hc"># print(t.r)</span></code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>10</pre></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Nhiệt độ hai thang đo</div>
+<p>Đọc, ghi được cả độ C lẫn độ F, chỉ lưu một số.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">NhietDo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, c):
+        <span class="hm">self</span>.c = c
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.c * <span class="hn">9</span> / <span class="hn">5</span> + <span class="hn">32</span>
+
+    <span class="hd">@</span>f.setter
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>, x):
+        <span class="hm">self</span>.c = (x - <span class="hn">32</span>) * <span class="hn">5</span> / <span class="hn">9</span>
+
+n = NhietDo(<span class="hn">100</span>)
+<span class="hb">print</span>(n.f)
+n.f = <span class="hn">32</span>
+<span class="hb">print</span>(n.c)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>212.0
+0.0</pre></div>
+</div><p>Chỉ lưu <b>một</b> nguồn sự thật (<code>c</code>), cái kia tính ra. Hai số không bao giờ lệch nhau.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lỗi gọi vòng</div>
+<p>Vì sao đoạn này báo <code>RecursionError</code>?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">x</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.x      <span class="hc"># lại gọi chính mình</span>
+
+A().x</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre><span class="err">RecursionError: maximum recursion depth exceeded</span></pre></div>
+</div><p><code>self.x</code> bên trong lại chạy hàm <code>x</code>, cứ thế mãi. Phải trả về <code>self._x</code>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Nâng cấp mà không làm hỏng mã cũ</div>
+<p>Phiên bản 1 có <code>nv.luong</code> là thuộc tính thường, đã dùng ở 200 chỗ. Giờ cần cấm lương âm thì làm thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đổi <code>luong</code> thành <code>@property</code> có setter. Cú pháp <code>nv.luong</code> và <code>nv.luong = 10</code> không đổi, nên 200 chỗ kia vẫn chạy. Vì vậy trong Python ta cứ bắt đầu bằng thuộc tính thường.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Hàm đọc và hàm ghi phải <b>cùng tên</b>; giá trị thật cất ở tên khác, thường là <code>_ten</code>.</li><li>Đọc property không có dấu ngoặc: <code>t.d</code>, không phải <code>t.d()</code>.</li><li>Việc tính lâu (đọc tệp, tải mạng) thì để phương thức, đừng làm property, vì người dùng tưởng nó nhanh.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Hình chữ nhật cẩn thận</div>
+<p>Lớp <code>ChuNhat(rong, cao)</code>: <code>dien_tich</code> là property chỉ đọc; ghi <code>rong</code> nhỏ hơn hoặc bằng 0 thì <code>raise ValueError</code>.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">ChuNhat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, rong, cao):
+        <span class="hm">self</span>.rong = rong
+        <span class="hm">self</span>.cao = cao</code></pre>
+<script type="text/plain" class="py-tests">h = ChuNhat(4, 3)
+assert getattr(h, "dien_tich", None) == 12, "h.dien_tich phải là 12 (dùng @property, không có dấu ngoặc)"
+h.rong = 10
+assert h.dien_tich == 30, "Đổi rong thành 10 thì dien_tich phải thành 30"
+loi = False
+try:
+    h.rong = -1
+except ValueError:
+    loi = True
+assert loi, "Gán rong = -1 phải báo ValueError"
+assert h.rong == 10, "Sau khi báo lỗi, rong phải giữ nguyên giá trị cũ"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">ChuNhat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, rong, cao):
+        <span class="hm">self</span>.rong = rong
+        <span class="hm">self</span>.cao = cao
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">rong</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>._rong
+
+    <span class="hd">@</span>rong.setter
+    <span class="hk">def</span> <span class="hf">rong</span>(<span class="hm">self</span>, x):
+        <span class="hk">if</span> x &lt;= <span class="hn">0</span>:
+            <span class="hk">raise</span> ValueError(<span class="hs">"Chiều rộng phải dương"</span>)
+        <span class="hm">self</span>._rong = x
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.rong * <span class="hm">self</span>.cao</code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p><code>dien_tich</code> là một <code>@property</code>. Đọc nó thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>h.dien_tich</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>h.dien_tich()</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>h.get_dien_tich()</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>dien_tich(h)</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đọc như thuộc tính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Viết <code>x.a = 5</code> khi <code>a</code> có setter thì</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>Python luôn báo lỗi</span></label>
+<label><input type="radio" name="q2" value="b"> <span>setter bị bỏ qua</span></label>
+<label><input type="radio" name="q2" value="c"> <span>hàm getter chạy</span></label>
+<label><input type="radio" name="q2" value="d"> <span>hàm setter chạy với giá trị 5</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ghi thì qua setter.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.n = <span class="hn">2</span>
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">gap_doi</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.n * <span class="hn">2</span>
+
+a = A()
+a.n = <span class="hn">5</span>
+<span class="hb">print</span>(a.gap_doi)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>4</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>10</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>5</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>AttributeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tính lại mỗi lần đọc.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="100" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">x</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>._x
+    <span class="hd">@</span>x.setter
+    <span class="hk">def</span> <span class="hf">x</span>(<span class="hm">self</span>, v):
+        <span class="hm">self</span>._x = <span class="hb">min</span>(v, <span class="hn">100</span>)
+
+a = A()
+a.x = <span class="hn">250</span>
+<span class="hb">print</span>(a.x)</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Setter giữ giá trị không quá 100.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Property chỉ có hàm đọc, không có setter. Gán vào nó thì</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span>giá trị đổi bình thường</span></label>
+<label><input type="radio" name="q5" value="b"> <span>báo <code>AttributeError</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span>không có gì xảy ra</span></label>
+<label><input type="radio" name="q5" value="d"> <span>tạo thuộc tính mới</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nó là thuộc tính chỉ đọc.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Setter của <code>so_du</code> viết <code>self.so_du = x</code> thay vì <code>self._so_du = x</code>. Hậu quả?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span>Chạy đúng</span></label>
+<label><input type="radio" name="q6" value="b"> <span>Số dư luôn bằng 0</span></label>
+<label><input type="radio" name="q6" value="c"> <span>Gọi chính mình mãi, <code>RecursionError</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span>Báo <code>ValueError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ghi <code>self.so_du</code> lại chạy setter.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>@property</code> biến phương thức thành thứ đọc như thuộc tính.</li><li><code>@ten.setter</code> chặn và kiểm tra khi ghi.</li><li>Giá trị thật cất ở <code>_ten</code>.</li><li>Cứ bắt đầu bằng thuộc tính thường, khi cần mới nâng lên property.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

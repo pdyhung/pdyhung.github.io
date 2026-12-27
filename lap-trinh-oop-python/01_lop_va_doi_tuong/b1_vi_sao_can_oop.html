@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vì sao cần lập trình hướng đối tượng? · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch01_khuon.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Lớp và đối tượng · Bài 1</div>
+<h1>Bài 1. Vì sao cần lập trình hướng đối tượng? <span class="en">(Why object-oriented programming?)</span></h1>
+<p class="lead">Khi chương trình còn ngắn, vài biến và vài hàm là đủ. Khi nó lớn lên, dữ liệu và hàm nằm rải rác khắp nơi, rất khó quản. Lập trình hướng đối tượng (OOP) gom những thứ thuộc về nhau vào một chỗ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Thấy được chỗ khó của cách viết bằng biến rời và từ điển.</li><li>Hiểu ý tưởng chính của OOP: gom dữ liệu và hành động vào một đối tượng.</li><li>Phân biệt được lớp (khuôn) và đối tượng (sản phẩm).</li><li>Đọc hiểu một lớp Python đơn giản.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bạn mở một trại chó và muốn lưu tên, tuổi của từng con. Cách đầu tiên ai cũng nghĩ tới là dùng biến rời:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code>ten1 = <span class="hs">"Vàng"</span>
+tuoi1 = <span class="hn">3</span>
+ten2 = <span class="hs">"Đốm"</span>
+tuoi2 = <span class="hn">5</span>
+
+<span class="hb">print</span>(ten1, <span class="hs">"được"</span>, tuoi1, <span class="hs">"tuổi"</span>)
+<span class="hb">print</span>(ten2, <span class="hs">"được"</span>, tuoi1, <span class="hs">"tuổi"</span>)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Vàng được 3 tuổi
+Đốm được 3 tuổi</pre></div>
+</div><p>Bạn có thấy lỗi không? Dòng cuối dùng nhầm <code>tuoi1</code> cho chú chó thứ hai. Python không báo gì, vì với nó <code>ten2</code> và <code>tuoi1</code> chẳng liên quan tới nhau. Với 100 chú chó thì có 200 biến, và lỗi kiểu này gần như chắc chắn xảy ra.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Bước 1: gom dữ liệu bằng từ điển</h3><p>Từ điển (<code>dict</code>) giữ tên và tuổi đi cùng nhau. Tốt hơn hẳn:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code>cho1 = {<span class="hs">"ten"</span>: <span class="hs">"Vàng"</span>, <span class="hs">"tuoi"</span>: <span class="hn">3</span>}
+cho2 = {<span class="hs">"ten"</span>: <span class="hs">"Đốm"</span>, <span class="hs">"tuoi"</span>: <span class="hn">5</span>}
+
+<span class="hk">def</span> <span class="hf">sua</span>(cho):
+    <span class="hb">print</span>(cho[<span class="hs">"ten"</span>] + <span class="hs">": Gâu gâu!"</span>)
+
+sua(cho1)
+sua(cho2)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Vàng: Gâu gâu!
+Đốm: Gâu gâu!</pre></div>
+</div><p>Nhưng vẫn còn hai điểm yếu. Thứ nhất, hàm <code>sua</code> nằm tách khỏi dữ liệu: ai cũng có thể gọi <code>sua</code> với một từ điển chẳng phải chó. Thứ hai, gõ nhầm khóa khi tạo từ điển (<code>&quot;tên&quot;</code> thay vì <code>&quot;ten&quot;</code>) thì mãi sau mới phát hiện.</p><h3>Bước 2: gom cả dữ liệu lẫn hành động</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Cho</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, tuoi):
+        <span class="hm">self</span>.ten = ten
+        <span class="hm">self</span>.tuoi = tuoi
+
+    <span class="hk">def</span> <span class="hf">sua</span>(<span class="hm">self</span>):
+        <span class="hb">print</span>(<span class="hm">self</span>.ten + <span class="hs">": Gâu gâu!"</span>)
+
+cho1 = Cho(<span class="hs">"Vàng"</span>, <span class="hn">3</span>)
+cho2 = Cho(<span class="hs">"Đốm"</span>, <span class="hn">5</span>)
+cho1.sua()
+cho2.sua()</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Vàng: Gâu gâu!
+Đốm: Gâu gâu!</pre></div>
+</div><p>Đừng lo nếu chưa hiểu <code>__init__</code> và <code>self</code>, hai bài sau sẽ giải thích kĩ. Lúc này chỉ cần thấy: mọi thứ về một chú chó nằm gọn trong <code>class Cho</code>.</p><div class="box dinh-nghia">
+<div class="box-title">Lớp và đối tượng</div>
+<p><b>Lớp</b> <span class="en">(class)</span> là bản mô tả: thứ này <b>có</b> dữ liệu gì và <b>làm được</b> gì.</p><p><b>Đối tượng</b> <span class="en">(object, instance)</span> là một sản phẩm cụ thể tạo ra từ lớp, mang dữ liệu của riêng nó.</p>
+</div><div data-anim="ch01_khuon" data-title="Một khuôn, nhiều chú chó"></div><div style="overflow-x:auto"><table>
+<tr><th>Lớp (khuôn)</th><th>Đối tượng (sản phẩm)</th></tr>
+<tr><td>Bản vẽ ngôi nhà</td><td>Ngôi nhà số 12, ngôi nhà số 14</td></tr>
+<tr><td>Khuôn bánh trung thu</td><td>Từng chiếc bánh</td></tr>
+<tr><td>Mẫu đơn xin việc</td><td>Từng lá đơn đã điền</td></tr>
+<tr><td><code>class Cho</code></td><td><code>Cho(&quot;Vàng&quot;, 3)</code>, <code>Cho(&quot;Đốm&quot;, 5)</code></td></tr>
+</table></div><div class="box dinh-ly">
+<div class="box-title">Bốn ý lớn của OOP</div>
+<ul><li><b>Đóng gói</b>: gom dữ liệu với hành động, che phần bên trong (Chương 3).</li><li><b>Kế thừa</b>: lớp mới dùng lại lớp cũ (Chương 4).</li><li><b>Đa hình</b>: cùng một lời gọi, mỗi đối tượng làm theo cách của mình (Chương 5).</li><li><b>Trừu tượng</b>: chỉ nói “làm được gì”, chưa nói “làm thế nào” (Chương 5).</li></ul>
+</div>
+<h2>3. Khám phá</h2><div data-widget="khuon" data-title="Khuôn đúc chó" data-try="gõ tên, chọn tuổi rồi bấm “Tạo đối tượng”. Bấm &lt;code&gt;sua()&lt;/code&gt; ở từng thẻ. Bấm &lt;code&gt;them_tuoi()&lt;/code&gt; của một con: những con khác có đổi tuổi không?"></div><p>Một lớp duy nhất, nhưng bao nhiêu đối tượng cũng được. Thay đổi một đối tượng không ảnh hưởng tới đối tượng khác.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Nhận ra lớp và đối tượng</div>
+<p>Trong ứng dụng gọi xe, hãy chỉ ra đâu là lớp, đâu là đối tượng: “tài xế”, “tài xế Nam biển số 51A-123”, “chuyến xe”, “chuyến xe lúc 8 giờ sáng nay của tôi”.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Lớp là loại chung: <b>tài xế</b>, <b>chuyến xe</b>. Đối tượng là cái cụ thể: <b>tài xế Nam biển số 51A-123</b>, <b>chuyến xe lúc 8 giờ sáng nay của tôi</b>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tìm dữ liệu và hành động</div>
+<p>Bạn viết lớp <code>DenBan</code> (đèn bàn). Nó nên có dữ liệu gì và làm được gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Hỏi “nó <b>có</b> gì?” ra dữ liệu: màu, độ sáng, đang bật hay tắt.</p><p>Hỏi “nó <b>làm</b> được gì?” ra hành động: bật, tắt, tăng độ sáng.</p><p>Mẹo: danh từ và tính từ thường thành dữ liệu, động từ thường thành hành động.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bạn đã dùng đối tượng từ lâu</div>
+<p>Đoạn mã dưới đây có đối tượng nào không?</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code>chu = <span class="hs">"xin chào"</span>
+<span class="hb">print</span>(<span class="hb">type</span>(chu))
+<span class="hb">print</span>(chu.upper())
+
+so = [<span class="hn">3</span>, <span class="hn">1</span>, <span class="hn">2</span>]
+so.sort()
+<span class="hb">print</span>(so)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>&lt;class 'str'&gt;
+XIN CHÀO
+[1, 2, 3]</pre></div>
+</div>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Có. Trong Python <b>mọi giá trị đều là đối tượng</b>. <code>chu</code> là đối tượng của lớp <code>str</code> và biết <code>upper()</code>; <code>so</code> là đối tượng của lớp <code>list</code> và biết <code>sort()</code>. Học OOP là học cách tự tạo ra những loại đối tượng mới như thế.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>OOP không phải lúc nào cũng cần. Đoạn mã 20 dòng tính một con số thì viết hàm là đủ.</li><li>Lớp chưa phải là đối tượng. Viết xong <code>class Cho</code> mà không gọi <code>Cho(...)</code> thì chưa có chú chó nào.</li><li>Tên lớp viết hoa chữ cái đầu mỗi từ: <code>Cho</code>, <code>TaiKhoan</code>, <code>HinhTron</code>.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Chú mèo đầu tiên</div>
+<p>Lớp <code>Meo</code> đã có tên. Hãy viết thân của <code>keu</code> để nó <b>trả về</b> (dùng <code>return</code>) chuỗi dạng <code>&quot;Mimi: Meo meo!&quot;</code>.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Meo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten):
+        <span class="hm">self</span>.ten = ten
+
+    <span class="hk">def</span> <span class="hf">keu</span>(<span class="hm">self</span>):
+        <span class="hk">pass</span>   <span class="hc"># thay dòng này</span>
+
+m = Meo(<span class="hs">"Mimi"</span>)
+<span class="hb">print</span>(m.keu())</code></pre>
+<script type="text/plain" class="py-tests">assert Meo("Mimi").keu() == "Mimi: Meo meo!", "Meo('Mimi').keu() phải trả về 'Mimi: Meo meo!'"
+assert Meo("Tom").keu() == "Tom: Meo meo!", "Mèo tên khác thì tiếng kêu phải theo tên đó, hãy dùng self.ten"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Meo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten):
+        <span class="hm">self</span>.ten = ten
+
+    <span class="hk">def</span> <span class="hf">keu</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.ten + <span class="hs">": Meo meo!"</span>
+
+m = Meo(<span class="hs">"Mimi"</span>)
+<span class="hb">print</span>(m.keu())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Mimi: Meo meo!</pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Quan hệ giữa lớp và đối tượng giống với cặp nào nhất?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Ngôi nhà và cửa sổ</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Bản vẽ nhà và ngôi nhà</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Hai ngôi nhà cạnh nhau</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Người thợ và cái búa</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lớp mô tả, đối tượng là sản phẩm làm theo mô tả đó.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đâu là <b>đối tượng</b>?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>class Cho</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>def sua(self)</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>Cho(&quot;Vàng&quot;, 3)</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>Cho</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Có dấu ngoặc với dữ liệu cụ thể: đang tạo ra sản phẩm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Nhược điểm chính của việc dùng biến rời <code>ten1</code>, <code>tuoi1</code>, <code>ten2</code>, <code>tuoi2</code> là gì?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Python chạy rất chậm</span></label>
+<label><input type="radio" name="q3" value="b"> <span>Python không biết biến nào đi với biến nào nên dễ ghép nhầm</span></label>
+<label><input type="radio" name="q3" value="c"> <span>Không thể in ra màn hình</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Biến không lưu được chuỗi</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhớ lại lỗi ở phần Khởi động.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Với lớp <code>DongHo</code> (đồng hồ), mục nào nên là <b>hành động</b>?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>Màu dây</span></label>
+<label><input type="radio" name="q4" value="b"> <span>Báo thức</span></label>
+<label><input type="radio" name="q4" value="c"> <span>Giờ hiện tại</span></label>
+<label><input type="radio" name="q4" value="d"> <span>Tên hãng</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tìm động từ.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Viết một <code>class Cho</code> rồi gọi <code>Cho(...)</code> 5 lần. Có bao nhiêu lớp <code>Cho</code>?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Vẫn chỉ có 1 lớp. Có 5 đối tượng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Cho</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten):
+        <span class="hm">self</span>.ten = ten
+
+a = Cho(<span class="hs">"Vàng"</span>)
+b = Cho(<span class="hs">"Đốm"</span>)
+a.ten = <span class="hs">"Mực"</span>
+<span class="hb">print</span>(a.ten, b.ten)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span><code>Mực Đốm</code></span></label>
+<label><input type="radio" name="q6" value="b"> <span><code>Vàng Đốm</code></span></label>
+<label><input type="radio" name="q6" value="c"> <span><code>Mực Mực</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span><code>Đốm Mực</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ <code>a</code> bị đổi tên, dữ liệu của <code>b</code> nằm riêng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>OOP gom dữ liệu và hành động liên quan vào cùng một chỗ.</li><li>Lớp là khuôn, đối tượng là sản phẩm có dữ liệu riêng.</li><li>Danh từ, tính từ thường thành dữ liệu; động từ thường thành hành động.</li><li>Chuỗi, danh sách, số… trong Python đều là đối tượng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

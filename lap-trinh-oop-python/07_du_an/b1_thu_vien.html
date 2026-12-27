@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự án 1: Quản lí thư viện · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Dự án thực hành · Bài 1</div>
+<h1>Bài 1. Dự án 1: Quản lí thư viện <span class="en">(Project: a small library)</span></h1>
+<p class="lead">Ta xây một chương trình hoàn chỉnh từ bài mô tả, từng bước một, dùng gần như mọi thứ đã học.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đi từ mô tả bằng lời tới danh sách lớp.</li><li>Viết từng lớp nhỏ và thử ngay.</li><li>Dùng ngoại lệ riêng cho quy tắc nghiệp vụ.</li><li>Lưu và đọc lại dữ liệu bằng JSON.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Yêu cầu của cô thủ thư:</p><ul><li>Mỗi cuốn sách có mã, tên, tác giả.</li><li>Bạn đọc mượn tối đa 3 cuốn.</li><li>Sách đang có người mượn thì không cho mượn tiếp.</li><li>Tìm được sách theo một phần tên.</li><li>Tắt máy mở lại, dữ liệu vẫn còn.</li></ul><p>Hãy thử tự tìm danh từ và động từ trước khi đọc tiếp.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Bước 1: Dữ liệu</h3><p><code>Sach</code> và <code>BanDoc</code> chủ yếu chứa dữ liệu nên dùng <code>@dataclass</code>.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass, field
+
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">Sach</span>:
+    ma: <span class="hb">str</span>
+    ten: <span class="hb">str</span>
+    tac_gia: <span class="hb">str</span>
+    nguoi_muon: <span class="hb">str</span> = <span class="hs">""</span>          <span class="hc"># rỗng nghĩa là còn trong kho</span>
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">con</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.nguoi_muon == <span class="hs">""</span>
+
+s = Sach(<span class="hs">"S1"</span>, <span class="hs">"Dế Mèn phiêu lưu ký"</span>, <span class="hs">"Tô Hoài"</span>)
+<span class="hb">print</span>(s.con)
+s.nguoi_muon = <span class="hs">"An"</span>
+<span class="hb">print</span>(s.con)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>True
+False</pre></div>
+</div><p><code>con</code> là property tính ra từ <code>nguoi_muon</code>, nên không bao giờ bị lệch.</p><h3>Bước 2: Các loại lỗi</h3><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">LoiThuVien</span>(Exception): <span class="hk">pass</span>          <span class="hc"># lỗi chung của chương trình</span>
+<span class="hk">class</span> <span class="hf">KhongTimThay</span>(LoiThuVien): <span class="hk">pass</span>
+<span class="hk">class</span> <span class="hf">DaCoNguoiMuon</span>(LoiThuVien): <span class="hk">pass</span>
+<span class="hk">class</span> <span class="hf">QuaSoLuong</span>(LoiThuVien): <span class="hk">pass</span></code></pre></div><p>Có lớp cha <code>LoiThuVien</code> nên nơi gọi có thể bắt từng loại, hoặc bắt cả nhóm bằng một dòng.</p><h3>Bước 3: Thư viện</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Chương trình thư viện</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+
+<span class="hk">class</span> <span class="hf">LoiThuVien</span>(Exception): <span class="hk">pass</span>
+<span class="hk">class</span> <span class="hf">KhongTimThay</span>(LoiThuVien): <span class="hk">pass</span>
+<span class="hk">class</span> <span class="hf">DaCoNguoiMuon</span>(LoiThuVien): <span class="hk">pass</span>
+<span class="hk">class</span> <span class="hf">QuaSoLuong</span>(LoiThuVien): <span class="hk">pass</span>
+
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">Sach</span>:
+    ma: <span class="hb">str</span>
+    ten: <span class="hb">str</span>
+    tac_gia: <span class="hb">str</span>
+    nguoi_muon: <span class="hb">str</span> = <span class="hs">""</span>
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">con</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.nguoi_muon == <span class="hs">""</span>
+
+<span class="hk">class</span> <span class="hf">ThuVien</span>:
+    TOI_DA = <span class="hn">3</span>
+
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._kho = {}                      <span class="hc"># mã sách → đối tượng Sach</span>
+
+    <span class="hk">def</span> <span class="hf">them</span>(<span class="hm">self</span>, sach):
+        <span class="hm">self</span>._kho[sach.ma] = sach
+
+    <span class="hk">def</span> <span class="hf">lay</span>(<span class="hm">self</span>, ma):
+        <span class="hk">if</span> ma <span class="hk">not</span> <span class="hk">in</span> <span class="hm">self</span>._kho:
+            <span class="hk">raise</span> KhongTimThay(<span class="hs">f"</span><span class="hs">Không có sách mã </span>{ma}<span class="hs">"</span>)
+        <span class="hk">return</span> <span class="hm">self</span>._kho[ma]
+
+    <span class="hk">def</span> <span class="hf">dang_muon</span>(<span class="hm">self</span>, ten):
+        <span class="hk">return</span> [s <span class="hk">for</span> s <span class="hk">in</span> <span class="hm">self</span>._kho.values() <span class="hk">if</span> s.nguoi_muon == ten]
+
+    <span class="hk">def</span> <span class="hf">muon</span>(<span class="hm">self</span>, ma, ten):
+        sach = <span class="hm">self</span>.lay(ma)                 <span class="hc"># kiểm tra trước…</span>
+        <span class="hk">if</span> <span class="hk">not</span> sach.con:
+            <span class="hk">raise</span> DaCoNguoiMuon(<span class="hs">f"</span>{sach.ten}<span class="hs"> đang được </span>{sach.nguoi_muon}<span class="hs"> mượn</span><span class="hs">"</span>)
+        <span class="hk">if</span> <span class="hb">len</span>(<span class="hm">self</span>.dang_muon(ten)) &gt;= <span class="hm">self</span>.TOI_DA:
+            <span class="hk">raise</span> QuaSoLuong(<span class="hs">f"</span>{ten}<span class="hs"> đã mượn đủ </span>{<span class="hm">self</span>.TOI_DA}<span class="hs"> cuốn</span><span class="hs">"</span>)
+        sach.nguoi_muon = ten               <span class="hc"># …sửa sau</span>
+
+    <span class="hk">def</span> <span class="hf">tra</span>(<span class="hm">self</span>, ma):
+        <span class="hm">self</span>.lay(ma).nguoi_muon = <span class="hs">""</span>
+
+    <span class="hk">def</span> <span class="hf">tim</span>(<span class="hm">self</span>, chu):
+        <span class="hk">return</span> [s <span class="hk">for</span> s <span class="hk">in</span> <span class="hm">self</span>._kho.values() <span class="hk">if</span> chu.lower() <span class="hk">in</span> s.ten.lower()]
+
+    <span class="hk">def</span> <span class="hf">__len__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">len</span>(<span class="hm">self</span>._kho)
+
+tv = ThuVien()
+tv.them(Sach(<span class="hs">"S1"</span>, <span class="hs">"Dế Mèn phiêu lưu ký"</span>, <span class="hs">"Tô Hoài"</span>))
+tv.them(Sach(<span class="hs">"S2"</span>, <span class="hs">"Đất rừng phương Nam"</span>, <span class="hs">"Đoàn Giỏi"</span>))
+tv.them(Sach(<span class="hs">"S3"</span>, <span class="hs">"Số đỏ"</span>, <span class="hs">"Vũ Trọng Phụng"</span>))
+
+<span class="hk">for</span> ma, ten <span class="hk">in</span> [(<span class="hs">"S1"</span>, <span class="hs">"An"</span>), (<span class="hs">"S1"</span>, <span class="hs">"Bình"</span>), (<span class="hs">"S9"</span>, <span class="hs">"An"</span>)]:
+    <span class="hk">try</span>:
+        tv.muon(ma, ten)
+        <span class="hb">print</span>(ten, <span class="hs">"mượn được"</span>, ma)
+    <span class="hk">except</span> LoiThuVien <span class="hk">as</span> e:
+        <span class="hb">print</span>(<span class="hs">"Từ chối:"</span>, e)
+
+tv.tra(<span class="hs">"S1"</span>)
+<span class="hb">print</span>([s.ten <span class="hk">for</span> s <span class="hk">in</span> tv.tim(<span class="hs">"đ"</span>)], <span class="hb">len</span>(tv))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>An mượn được S1
+Từ chối: Dế Mèn phiêu lưu ký đang được An mượn
+Từ chối: Không có sách mã S9
+['Đất rừng phương Nam', 'Số đỏ'] 3</pre></div>
+</div><h3>Bước 4: Lưu lại</h3><p>Tách việc lưu trữ thành lớp riêng (mỗi lớp một việc). Ở đây ta lưu ra chuỗi JSON; muốn lưu ra tệp chỉ cần ghi chuỗi đó vào tệp.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">import</span> json
+<span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass, asdict
+
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">Sach</span>:
+    ma: <span class="hb">str</span>
+    ten: <span class="hb">str</span>
+    nguoi_muon: <span class="hb">str</span> = <span class="hs">""</span>
+
+<span class="hk">class</span> <span class="hf">LuuJson</span>:
+    <span class="hk">def</span> <span class="hf">ghi</span>(<span class="hm">self</span>, ds):
+        <span class="hk">return</span> json.dumps([asdict(s) <span class="hk">for</span> s <span class="hk">in</span> ds], ensure_ascii=<span class="hk">False</span>)
+    <span class="hk">def</span> <span class="hf">doc</span>(<span class="hm">self</span>, chuoi):
+        <span class="hk">return</span> [Sach(**d) <span class="hk">for</span> d <span class="hk">in</span> json.loads(chuoi)]
+
+ds = [Sach(<span class="hs">"S1"</span>, <span class="hs">"Dế Mèn"</span>, <span class="hs">"An"</span>), Sach(<span class="hs">"S3"</span>, <span class="hs">"Số đỏ"</span>)]
+luu = LuuJson()
+chuoi = luu.ghi(ds)
+<span class="hb">print</span>(chuoi)
+<span class="hb">print</span>(luu.doc(chuoi) == ds)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>[{"ma": "S1", "ten": "Dế Mèn", "nguoi_muon": "An"}, {"ma": "S3", "ten": "Số đỏ", "nguoi_muon": ""}]
+True</pre></div>
+</div><div style="overflow-x:auto"><table>
+<tr><th>Phần</th><th>Kiến thức đã dùng</th><th>Chương</th></tr>
+<tr><td><code>Sach</code></td><td>dataclass, property</td><td>3, 6</td></tr>
+<tr><td>Các loại lỗi</td><td>kế thừa, ngoại lệ</td><td>3, 4</td></tr>
+<tr><td><code>ThuVien</code></td><td>kết hợp, thuộc tính lớp, đóng gói</td><td>2, 3, 6</td></tr>
+<tr><td><code>LuuJson</code></td><td>mỗi lớp một việc</td><td>6</td></tr>
+</table></div>
+<h2>3. Khám phá</h2><div data-widget="tung_buoc" data-title="Một lượt mượn sách" data-try="bấm “Tiếp” để chạy từng dòng; nhìn các biến và đối tượng thay đổi."><script type="application/json">{"src":["<span class=\"hk\">class<\/span> <span class=\"hf\">Sach<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, ten):","        <span class=\"hm\">self<\/span>.ten = ten","        <span class=\"hm\">self<\/span>.nguoi_muon = <span class=\"hs\">\"\"<\/span>","","<span class=\"hk\">class<\/span> <span class=\"hf\">ThuVien<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>):","        <span class=\"hm\">self<\/span>.kho = {}","","    <span class=\"hk\">def<\/span> <span class=\"hf\">muon<\/span>(<span class=\"hm\">self<\/span>, ma, ten):","        sach = <span class=\"hm\">self<\/span>.kho[ma]","        <span class=\"hk\">if<\/span> sach.nguoi_muon:","            <span class=\"hk\">return<\/span> <span class=\"hk\">False<\/span>","        sach.nguoi_muon = ten","        <span class=\"hk\">return<\/span> <span class=\"hk\">True<\/span>","","tv = ThuVien()","tv.kho[<span class=\"hs\">\"S1\"<\/span>] = Sach(<span class=\"hs\">\"Số đỏ\"<\/span>)","<span class=\"hb\">print<\/span>(tv.muon(<span class=\"hs\">\"S1\"<\/span>, <span class=\"hs\">\"An\"<\/span>))","<span class=\"hb\">print<\/span>(tv.muon(<span class=\"hs\">\"S1\"<\/span>, <span class=\"hs\">\"Bình\"<\/span>))"],"notes":{"11":"Biến sach trỏ tới đúng đối tượng nằm trong kho.","12":"Chuỗi rỗng tính là sai, nên sách còn trong kho.","14":"Sửa qua biến sach cũng là sửa cuốn trong kho.","18":"Thư viện chứa sách: kết hợp.","20":"Lần này sách đã có người mượn."},"steps":[{"l":1,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":6,"f":[["Chương trình chính",[["Sach",{"r":1}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]]},"o":""},{"l":17,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]]},"o":""},{"l":8,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}]]],["__init__()",[["self",{"r":3}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[]]},"o":""},{"l":8,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}]]],["__init__()",[["self",{"r":3}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[]]},"o":"","r":"None"},{"l":18,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[]]},"o":""},{"l":3,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["__init__()",[["self",{"r":5}],["ten","'Số đỏ'"]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[]],"5":["obj","Sach",[]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["__init__()",[["self",{"r":5}],["ten","'Số đỏ'"]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[]],"5":["obj","Sach",[["ten","'Số đỏ'"]]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["__init__()",[["self",{"r":5}],["ten","'Số đỏ'"]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","''"]]]},"o":"","r":"None"},{"l":19,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","''"]]]},"o":""},{"l":11,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["muon()",[["self",{"r":3}],["ma","'S1'"],["ten","'An'"]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","''"]]]},"o":""},{"l":12,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["muon()",[["self",{"r":3}],["ma","'S1'"],["ten","'An'"],["sach",{"r":5}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","''"]]]},"o":""},{"l":14,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["muon()",[["self",{"r":3}],["ma","'S1'"],["ten","'An'"],["sach",{"r":5}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","''"]]]},"o":""},{"l":15,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["muon()",[["self",{"r":3}],["ma","'S1'"],["ten","'An'"],["sach",{"r":5}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","'An'"]]]},"o":""},{"l":15,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["muon()",[["self",{"r":3}],["ma","'S1'"],["ten","'An'"],["sach",{"r":5}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","'An'"]]]},"o":"","r":"True"},{"l":20,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","'An'"]]]},"o":"True\n"},{"l":11,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["muon()",[["self",{"r":3}],["ma","'S1'"],["ten","'Bình'"]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","'An'"]]]},"o":"True\n"},{"l":12,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["muon()",[["self",{"r":3}],["ma","'S1'"],["ten","'Bình'"],["sach",{"r":5}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","'An'"]]]},"o":"True\n"},{"l":13,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["muon()",[["self",{"r":3}],["ma","'S1'"],["ten","'Bình'"],["sach",{"r":5}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","'An'"]]]},"o":"True\n"},{"l":13,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]],["muon()",[["self",{"r":3}],["ma","'S1'"],["ten","'Bình'"],["sach",{"r":5}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","'An'"]]]},"o":"True\n","r":"False"},{"l":0,"f":[["Chương trình chính",[["Sach",{"r":1}],["ThuVien",{"r":2}],["tv",{"r":3}]]]],"h":{"1":["class","Sach",[["__init__()","phương thức"]]],"2":["class","ThuVien",[["__init__()","phương thức"],["muon()","phương thức"]]],"3":["obj","ThuVien",[["kho",{"r":4}]]],"4":["dict","",[["'S1'",{"r":5}]]],"5":["obj","Sach",[["ten","'Số đỏ'"],["nguoi_muon","'An'"]]]},"o":"True\nFalse\n"}]}</script></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thêm yêu cầu: giáo viên mượn 5 cuốn</div>
+<p>Sửa thiết kế thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số cuốn tối đa là chuyện của <b>bạn đọc</b>, không còn là của thư viện. Tạo lớp <code>BanDoc</code> với <code>toi_da = 3</code> và lớp con <code>GiaoVien</code> với <code>toi_da = 5</code>; thư viện chỉ hỏi <code>ban_doc.toi_da</code>.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">BanDoc</span>:
+    toi_da = <span class="hn">3</span>
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten):
+        <span class="hm">self</span>.ten = ten
+
+<span class="hk">class</span> <span class="hf">GiaoVien</span>(BanDoc):
+    toi_da = <span class="hn">5</span>
+
+<span class="hk">for</span> b <span class="hk">in</span> [BanDoc(<span class="hs">"An"</span>), GiaoVien(<span class="hs">"Cô Hà"</span>)]:
+    <span class="hb">print</span>(b.ten, <span class="hs">"được mượn"</span>, b.toi_da, <span class="hs">"cuốn"</span>)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>An được mượn 3 cuốn
+Cô Hà được mượn 5 cuốn</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thử nghiệm tự động</div>
+<p>Làm sao biết sửa xong chương trình vẫn đúng?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Viết vài hàm thử bằng <code>assert</code>. Điều kiện sai thì chương trình dừng với lời nhắn. Mỗi lần sửa mã, chạy lại các hàm này.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">def</span> <span class="hf">cong</span>(a, b):
+    <span class="hk">return</span> a + b
+
+<span class="hk">def</span> <span class="hf">thu_cong</span>():
+    <span class="hk">assert</span> cong(<span class="hn">2</span>, <span class="hn">3</span>) == <span class="hn">5</span>, <span class="hs">"2 + 3 phải bằng 5"</span>
+    <span class="hk">assert</span> cong(-<span class="hn">1</span>, <span class="hn">1</span>) == <span class="hn">0</span>, <span class="hs">"-1 + 1 phải bằng 0"</span>
+
+thu_cong()
+<span class="hb">print</span>(<span class="hs">"Mọi phép thử đều đạt"</span>)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Mọi phép thử đều đạt</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hướng phát triển</div>
+<p>Làm gì tiếp với chương trình này?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>Ngày mượn, hạn trả, tiền phạt (dùng mô-đun <code>datetime</code>).</li><li>Danh sách chờ cho sách đang được mượn.</li><li>Thực đơn dòng lệnh với <code>input()</code> (chạy trên máy của bạn).</li><li>Lưu bằng <code>sqlite3</code>: viết lớp <code>LuuSqlite</code> có cùng hai phương thức <code>ghi</code>, <code>doc</code>.</li></ul>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Viết từng lớp nhỏ, thử ngay, rồi mới viết tiếp. Đừng viết 200 dòng rồi mới chạy lần đầu.</li><li>Quy tắc nghiệp vụ (tối đa 3 cuốn) đặt ở một nơi duy nhất.</li><li>Phần tính toán không nên gọi <code>print</code> hay <code>input</code>; để phần giao tiếp lo.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Hàng chờ mượn</div>
+<p>Viết lớp <code>HangCho</code>: <code>vao(ten)</code> thêm vào cuối hàng, bỏ qua nếu tên đã có; <code>tiep()</code> lấy ra và trả về người đầu hàng, hàng rỗng thì trả về <code>None</code>; dùng được <code>len()</code>.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HangCho</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._ds = []</code></pre>
+<script type="text/plain" class="py-tests">h = HangCho()
+h.vao("An")
+h.vao("Bình")
+h.vao("An")
+assert len(h) == 2, "An xếp hàng hai lần chỉ tính một, len(h) phải là 2"
+assert h.tiep() == "An", "Người vào trước phải ra trước"
+assert h.tiep() == "Bình", "Tiếp theo phải là Bình"
+assert h.tiep() is None, "Hàng rỗng thì tiep() trả về None"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HangCho</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._ds = []
+
+    <span class="hk">def</span> <span class="hf">vao</span>(<span class="hm">self</span>, ten):
+        <span class="hk">if</span> ten <span class="hk">not</span> <span class="hk">in</span> <span class="hm">self</span>._ds:
+            <span class="hm">self</span>._ds.append(ten)
+
+    <span class="hk">def</span> <span class="hf">tiep</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>._ds.pop(<span class="hn">0</span>) <span class="hk">if</span> <span class="hm">self</span>._ds <span class="hk">else</span> <span class="hk">None</span>
+
+    <span class="hk">def</span> <span class="hf">__len__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">len</span>(<span class="hm">self</span>._ds)</code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Vì sao các lỗi đều kế thừa <code>LoiThuVien</code>?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Để chương trình chạy nhanh hơn</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Vì Python bắt buộc</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Để bắt được cả nhóm bằng một <code>except</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span>Để lỗi không hiện ra</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Con là một cha.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Trong <code>muon()</code>, vì sao gán <code>nguoi_muon</code> ở dòng cuối?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>Để khi có lỗi, dữ liệu chưa bị thay đổi</span></label>
+<label><input type="radio" name="q2" value="b"> <span>Để mã đẹp hơn</span></label>
+<label><input type="radio" name="q2" value="c"> <span>Vì property phải ở cuối</span></label>
+<label><input type="radio" name="q2" value="d"> <span>Vì <code>lay()</code> xóa nó</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kiểm tra trước, sửa sau.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn đổi từ JSON sang cơ sở dữ liệu thì sửa ở đâu?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Sửa lớp <code>Sach</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span>Chỉ viết thêm một lớp lưu trữ mới</span></label>
+<label><input type="radio" name="q3" value="c"> <span>Sửa lớp <code>ThuVien</code> và <code>Sach</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span>Viết lại từ đầu</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi lớp một việc.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Kho</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>): <span class="hm">self</span>._k = {}
+    <span class="hk">def</span> <span class="hf">them</span>(<span class="hm">self</span>, ma, ten): <span class="hm">self</span>._k[ma] = ten
+    <span class="hk">def</span> <span class="hf">__len__</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hb">len</span>(<span class="hm">self</span>._k)
+
+k = Kho()
+k.them(<span class="hs">"S1"</span>, <span class="hs">"A"</span>); k.them(<span class="hs">"S2"</span>, <span class="hs">"B"</span>); k.them(<span class="hs">"S1"</span>, <span class="hs">"C"</span>)
+<span class="hb">print</span>(<span class="hb">len</span>(k))</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Mã <code>S1</code> thêm lần hai sẽ ghi đè, nên còn 2 cuốn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Lớp <code>ThuVien</code> trên chưa bắt lỗi nào khi</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span>trả một cuốn sách đang có trong kho</span></label>
+<label><input type="radio" name="q5" value="b"> <span>mượn sách không tồn tại</span></label>
+<label><input type="radio" name="q5" value="c"> <span>mượn sách đã có người mượn</span></label>
+<label><input type="radio" name="q5" value="d"> <span>mượn cuốn thứ tư</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đọc lại <code>tra()</code>: nó có kiểm tra <code>con</code> không?</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Từ mô tả: danh từ thành lớp hoặc thuộc tính, động từ thành phương thức.</li><li>Xây từng lớp nhỏ, thử ngay.</li><li>Lỗi nghiệp vụ là các lớp ngoại lệ có chung cha.</li><li>Tách lưu trữ và giao tiếp khỏi phần tính toán.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra chương 5 · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Đa hình và trừu tượng · Kiểm tra chương</div>
+<h1>Kiểm tra chương 5: Đa hình và trừu tượng <span class="en">(Unit test)</span></h1>
+<p class="lead">Ôn đa hình, lớp trừu tượng và phương thức đặc biệt.</p>
+<h2>Bài kiểm tra</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dấu hiệu nào gợi ý nên dùng đa hình?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Có nhiều biến số</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Nhiều chuỗi <code>if</code> kiểm tra loại đối tượng</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Hàm quá ngắn</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Dùng nhiều chuỗi f</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi loại một nhánh <code>if</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Dòng nào đánh dấu phương thức bắt buộc lớp con phải viết?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>@staticmethod</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>@abstractmethod</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>@property</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>@override</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trừu tượng: abstract.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__add__</span>(<span class="hm">self</span>, k):
+        <span class="hk">return</span> <span class="hs">"cộng"</span>
+
+<span class="hb">print</span>(A() + <span class="hn">5</span>)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>5</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>TypeError</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>A5</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>cộng</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>A() + 5</code> gọi <code>__add__</code>, trả về gì là việc của bạn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Cho</span>:
+    <span class="hk">def</span> <span class="hf">keu</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hs">"gâu"</span>
+<span class="hk">class</span> <span class="hf">May</span>:
+    <span class="hk">def</span> <span class="hf">keu</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hs">"tít"</span>
+
+<span class="hb">print</span>(<span class="hs">"-"</span>.join(x.keu() <span class="hk">for</span> x <span class="hk">in</span> (Cho(), May(), Cho())))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>gâu-tít-gâu</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>gâu-gâu-gâu</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>gâu-tít</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>TypeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không cần chung cha.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="22" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Tui</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>): <span class="hm">self</span>.d = [<span class="hn">3</span>, <span class="hn">4</span>, <span class="hn">5</span>]
+    <span class="hk">def</span> <span class="hf">__iter__</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hb">iter</span>(<span class="hm">self</span>.d)
+    <span class="hk">def</span> <span class="hf">__len__</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hn">10</span>
+
+t = Tui()
+<span class="hb">print</span>(<span class="hb">sum</span>(t) + <span class="hb">len</span>(t))</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p><code>sum</code> dùng <code>__iter__</code>: 12. <code>len</code> dùng <code>__len__</code>: 10. Tổng 22.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+<span class="hk">class</span> <span class="hf">A</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>): ...
+<span class="hk">class</span> <span class="hf">B</span>(A):
+    <span class="hk">def</span> <span class="hf">F</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hn">1</span>
+
+<span class="hk">try</span>:
+    <span class="hb">print</span>(B().F())
+<span class="hk">except</span> TypeError:
+    <span class="hb">print</span>(<span class="hs">"thiếu f"</span>)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span><code>1</code></span></label>
+<label><input type="radio" name="q6" value="b"> <span><code>None</code></span></label>
+<label><input type="radio" name="q6" value="c"> <span><code>thiếu f</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span><code>AttributeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>F</code> và <code>f</code> là hai tên khác nhau.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Lớp trừu tượng <code>ThanhToan</code> có <code>tra(tien)</code>. Viết hàm <code>mua(hang, cach_tra)</code> thế nào cho dễ mở rộng?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> <span>Chỉ gọi <code>cach_tra.tra(hang.gia)</code></span></label>
+<label><input type="radio" name="q7" value="b"> <span>Dùng <code>if</code> để kiểm tra từng cách trả</span></label>
+<label><input type="radio" name="q7" value="c"> <span>Viết riêng hàm mua cho từng cách trả</span></label>
+<label><input type="radio" name="q7" value="d"> <span>Tạo <code>ThanhToan()</code> ngay trong hàm</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hàm chỉ dựa vào hợp đồng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

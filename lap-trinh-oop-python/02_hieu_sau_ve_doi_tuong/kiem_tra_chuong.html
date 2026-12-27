@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra chương 2 · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Hiểu sâu về đối tượng · Kiểm tra chương</div>
+<h1>Kiểm tra chương 2: Hiểu sâu về đối tượng <span class="en">(Unit test)</span></h1>
+<p class="lead">Ôn thuộc tính lớp, tham chiếu, ba loại phương thức và cách in đối tượng.</p>
+<h2>Bài kiểm tra</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    x = <span class="hn">7</span>
+
+a = A()
+<span class="hb">print</span>(a.x)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>None</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>0</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>7</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>AttributeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không có ở đối tượng thì tìm lên lớp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Để tạo đối tượng từ một chuỗi, ta thường viết</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>một <code>@staticmethod</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span>một <code>@classmethod</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>__str__</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span>một thuộc tính lớp</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần <code>cls</code> để tạo đối tượng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    ds = []
+    <span class="hk">def</span> <span class="hf">them</span>(<span class="hm">self</span>, x):
+        <span class="hm">self</span>.ds.append(x)
+
+a = A(); b = A()
+a.them(<span class="hn">1</span>); b.them(<span class="hn">2</span>)
+<span class="hb">print</span>(a.ds)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>[1]</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>[2]</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>[]</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>[1, 2]</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Danh sách nằm ở lớp nên dùng chung.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">import</span> copy
+<span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.n = <span class="hn">1</span>
+
+a = A()
+b = copy.copy(a)
+c = a
+a.n = <span class="hn">5</span>
+<span class="hb">print</span>(b.n, c.n)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>5 5</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>1 1</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>5 1</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>1 5</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>b</code> là bản sao, <code>c</code> là nhãn khác của <code>a</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">pass</span>
+
+a = A()
+b = A()
+c = b
+<span class="hb">print</span>(a <span class="hk">is</span> b, b <span class="hk">is</span> c)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>False True</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>True True</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>False False</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>True False</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi lần gọi <code>A()</code> ra một đối tượng mới.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="150" data-tol="0.001">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Ve</span>:
+    gia = <span class="hn">50</span>
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, giam=<span class="hn">0</span>):
+        <span class="hm">self</span>.giam = giam
+    <span class="hk">def</span> <span class="hf">tien</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.gia - <span class="hm">self</span>.giam
+
+ds = [Ve(), Ve(<span class="hn">10</span>), Ve(<span class="hn">20</span>)]
+Ve.gia = <span class="hn">60</span>
+<span class="hb">print</span>(<span class="hb">sum</span>(v.tien() <span class="hk">for</span> v <span class="hk">in</span> ds))</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Giá chung đổi thành 60 cho cả ba: 60 + 50 + 40 = 150.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Phương thức <code>f</code> có <code>@staticmethod</code> có đọc được <code>self.ten</code> không?</p>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> <span>Có, luôn được</span></label>
+<label><input type="radio" name="q7" value="b"> <span>Chỉ khi <code>ten</code> là chuỗi</span></label>
+<label><input type="radio" name="q7" value="c"> <span>Không, vì nó không nhận đối tượng</span></label>
+<label><input type="radio" name="q7" value="d"> <span>Chỉ khi gọi qua đối tượng</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phương thức tĩnh không có <code>self</code>.</p></details>
+</div>
+<div class="score" id="score"></div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

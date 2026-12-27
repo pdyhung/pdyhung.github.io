@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương thức đặc biệt và toán tử · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Đa hình và trừu tượng · Bài 3</div>
+<h1>Bài 3. Phương thức đặc biệt và toán tử <span class="en">(Special methods and operators)</span></h1>
+<p class="lead">Vì sao <code>+</code> cộng được số, nối được chuỗi, ghép được danh sách? Vì các lớp đó có <code>__add__</code>. Lớp của bạn cũng làm được.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết <code>__eq__</code> để <code>==</code> so theo giá trị.</li><li>Viết <code>__add__</code>, <code>__mul__</code> cho phép tính.</li><li>Viết <code>__lt__</code> để <code>sorted</code> dùng được.</li><li>Cho đối tượng dùng với <code>len</code>, <code>in</code>, <code>[]</code>, <code>for</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Tien</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so):
+        <span class="hm">self</span>.so = so
+
+<span class="hb">print</span>(Tien(<span class="hn">5</span>) == Tien(<span class="hn">5</span>))
+<span class="hb">print</span>(Tien(<span class="hn">5</span>) + Tien(<span class="hn">3</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>False
+<span class="err">TypeError: unsupported operand type(s) for +: 'Tien' and 'Tien'</span></pre></div>
+</div><p>Hai tờ 5 nghìn mà Python bảo khác nhau, còn cộng thì không biết cộng. Ta sẽ dạy nó.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Tien</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so):
+        <span class="hm">self</span>.so = so
+
+    <span class="hk">def</span> <span class="hf">__eq__</span>(<span class="hm">self</span>, khac):               <span class="hc"># ==</span>
+        <span class="hk">if</span> <span class="hk">not</span> <span class="hb">isinstance</span>(khac, Tien):
+            <span class="hk">return</span> NotImplemented
+        <span class="hk">return</span> <span class="hm">self</span>.so == khac.so
+
+    <span class="hk">def</span> <span class="hf">__add__</span>(<span class="hm">self</span>, khac):              <span class="hc"># +</span>
+        <span class="hk">return</span> Tien(<span class="hm">self</span>.so + khac.so)
+
+    <span class="hk">def</span> <span class="hf">__lt__</span>(<span class="hm">self</span>, khac):               <span class="hc"># &lt;</span>
+        <span class="hk">return</span> <span class="hm">self</span>.so &lt; khac.so
+
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">Tien(</span>{<span class="hm">self</span>.so}<span class="hs">)</span><span class="hs">"</span>
+
+<span class="hb">print</span>(Tien(<span class="hn">5</span>) == Tien(<span class="hn">5</span>), Tien(<span class="hn">5</span>) == <span class="hs">"5"</span>)
+<span class="hb">print</span>(Tien(<span class="hn">5</span>) + Tien(<span class="hn">3</span>) + Tien(<span class="hn">2</span>))
+<span class="hb">print</span>(<span class="hb">sorted</span>([Tien(<span class="hn">9</span>), Tien(<span class="hn">1</span>), Tien(<span class="hn">4</span>)]))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>True False
+Tien(10)
+[Tien(1), Tien(4), Tien(9)]</pre></div>
+</div><div class="box dinh-ly">
+<div class="box-title">Dấu phép tính chỉ là lời gọi phương thức</div>
+<p><code>a + b</code> chính là <code>a.__add__(b)</code>, <code>a == b</code> chính là <code>a.__eq__(b)</code>. Trả về <code>NotImplemented</code> nghĩa là “tôi không biết so với loại này”, để Python thử cách khác.</p>
+</div><div style="overflow-x:auto"><table>
+<tr><th>Bạn viết</th><th>Python gọi</th><th>Bạn viết</th><th>Python gọi</th></tr>
+<tr><td><code>a + b</code></td><td><code>a.__add__(b)</code></td><td><code>len(a)</code></td><td><code>a.__len__()</code></td></tr>
+<tr><td><code>a - b</code></td><td><code>a.__sub__(b)</code></td><td><code>a[i]</code></td><td><code>a.__getitem__(i)</code></td></tr>
+<tr><td><code>a * k</code></td><td><code>a.__mul__(k)</code></td><td><code>x in a</code></td><td><code>a.__contains__(x)</code></td></tr>
+<tr><td><code>a == b</code></td><td><code>a.__eq__(b)</code></td><td><code>for x in a</code></td><td><code>a.__iter__()</code></td></tr>
+<tr><td><code>a &lt; b</code></td><td><code>a.__lt__(b)</code></td><td><code>a()</code></td><td><code>a.__call__()</code></td></tr>
+</table></div><h3>Làm cho đối tượng giống một danh sách</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">DanhSachPhat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, *bai):
+        <span class="hm">self</span>._bai = <span class="hb">list</span>(bai)
+
+    <span class="hk">def</span> <span class="hf">__len__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">len</span>(<span class="hm">self</span>._bai)
+
+    <span class="hk">def</span> <span class="hf">__getitem__</span>(<span class="hm">self</span>, i):
+        <span class="hk">return</span> <span class="hm">self</span>._bai[i]
+
+    <span class="hk">def</span> <span class="hf">__contains__</span>(<span class="hm">self</span>, ten):
+        <span class="hk">return</span> ten <span class="hk">in</span> <span class="hm">self</span>._bai
+
+    <span class="hk">def</span> <span class="hf">__iter__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">iter</span>(<span class="hm">self</span>._bai)
+
+ds = DanhSachPhat(<span class="hs">"Trống cơm"</span>, <span class="hs">"Bèo dạt mây trôi"</span>, <span class="hs">"Lý cây đa"</span>)
+<span class="hb">print</span>(<span class="hb">len</span>(ds), <span class="hs">"bài; bài đầu:"</span>, ds[<span class="hn">0</span>])
+<span class="hb">print</span>(<span class="hs">"Lý cây đa"</span> <span class="hk">in</span> ds)
+<span class="hk">for</span> b <span class="hk">in</span> ds:
+    <span class="hb">print</span>(<span class="hs">"♪"</span>, b)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>3 bài; bài đầu: Trống cơm
+True
+♪ Trống cơm
+♪ Bèo dạt mây trôi
+♪ Lý cây đa</pre></div>
+</div><div data-widget="tung_buoc" data-title="Phép cộng tạo ra đối tượng mới" data-try="bấm “Tiếp” để chạy từng dòng; nhìn các biến và đối tượng thay đổi."><script type="application/json">{"src":["<span class=\"hk\">class<\/span> <span class=\"hf\">Vec<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, x, y):","        <span class=\"hm\">self<\/span>.x = x","        <span class=\"hm\">self<\/span>.y = y","","    <span class=\"hk\">def<\/span> <span class=\"hf\">__add__<\/span>(<span class=\"hm\">self<\/span>, khac):","        <span class=\"hk\">return<\/span> Vec(<span class=\"hm\">self<\/span>.x + khac.x, <span class=\"hm\">self<\/span>.y + khac.y)","","a = Vec(<span class=\"hn\">1<\/span>, <span class=\"hn\">2<\/span>)","b = Vec(<span class=\"hn\">3<\/span>, <span class=\"hn\">1<\/span>)","c = a + b","<span class=\"hb\">print<\/span>(c.x, c.y)"],"notes":{"7":"self là vế trái, khac là vế phải. Tạo véctơ thứ ba.","11":"Dấu + gọi a.__add__(b).","12":"a và b vẫn nguyên."},"steps":[{"l":1,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":9,"f":[["Chương trình chính",[["Vec",{"r":1}]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]]},"o":""},{"l":3,"f":[["Chương trình chính",[["Vec",{"r":1}]]],["__init__()",[["self",{"r":2}],["x","1"],["y","2"]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Vec",{"r":1}]]],["__init__()",[["self",{"r":2}],["x","1"],["y","2"]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"]]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Vec",{"r":1}]]],["__init__()",[["self",{"r":2}],["x","1"],["y","2"]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]]},"o":"","r":"None"},{"l":10,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]]},"o":""},{"l":3,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}]]],["__init__()",[["self",{"r":3}],["x","3"],["y","1"]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}]]],["__init__()",[["self",{"r":3}],["x","3"],["y","1"]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"]]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}]]],["__init__()",[["self",{"r":3}],["x","3"],["y","1"]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"],["y","1"]]]},"o":"","r":"None"},{"l":11,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}],["b",{"r":3}]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"],["y","1"]]]},"o":""},{"l":7,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}],["b",{"r":3}]]],["__add__()",[["self",{"r":2}],["khac",{"r":3}]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"],["y","1"]]]},"o":""},{"l":3,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}],["b",{"r":3}]]],["__add__()",[["self",{"r":2}],["khac",{"r":3}]]],["__init__()",[["self",{"r":4}],["x","4"],["y","3"]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"],["y","1"]]],"4":["obj","Vec",[]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}],["b",{"r":3}]]],["__add__()",[["self",{"r":2}],["khac",{"r":3}]]],["__init__()",[["self",{"r":4}],["x","4"],["y","3"]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"],["y","1"]]],"4":["obj","Vec",[["x","4"]]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}],["b",{"r":3}]]],["__add__()",[["self",{"r":2}],["khac",{"r":3}]]],["__init__()",[["self",{"r":4}],["x","4"],["y","3"]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"],["y","1"]]],"4":["obj","Vec",[["x","4"],["y","3"]]]},"o":"","r":"None"},{"l":7,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}],["b",{"r":3}]]],["__add__()",[["self",{"r":2}],["khac",{"r":3}]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"],["y","1"]]],"4":["obj","Vec",[["x","4"],["y","3"]]]},"o":"","r":{"r":4}},{"l":12,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}],["b",{"r":3}],["c",{"r":4}]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"],["y","1"]]],"4":["obj","Vec",[["x","4"],["y","3"]]]},"o":""},{"l":0,"f":[["Chương trình chính",[["Vec",{"r":1}],["a",{"r":2}],["b",{"r":3}],["c",{"r":4}]]]],"h":{"1":["class","Vec",[["__init__()","phương thức"],["__add__()","phương thức"]]],"2":["obj","Vec",[["x","1"],["y","2"]]],"3":["obj","Vec",[["x","3"],["y","1"]]],"4":["obj","Vec",[["x","4"],["y","3"]]]},"o":"4 3\n"}]}</script></div>
+<h2>3. Khám phá</h2><p>Thêm <code>__sub__</code> (trừ) và <code>__mul__</code> (nhân với một số), rồi thử <code>a - b</code> và <code>a * 3</code>.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Vec</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, x, y):
+        <span class="hm">self</span>.x, <span class="hm">self</span>.y = x, y
+    <span class="hk">def</span> <span class="hf">__add__</span>(<span class="hm">self</span>, k):
+        <span class="hk">return</span> Vec(<span class="hm">self</span>.x + k.x, <span class="hm">self</span>.y + k.y)
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">Vec(</span>{<span class="hm">self</span>.x}<span class="hs">, </span>{<span class="hm">self</span>.y}<span class="hs">)</span><span class="hs">"</span>
+
+a, b = Vec(<span class="hn">1</span>, <span class="hn">2</span>), Vec(<span class="hn">3</span>, <span class="hn">1</span>)
+<span class="hb">print</span>(a + b)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Vec(4, 3)</pre></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dùng sum với lớp tự viết</div>
+<p><code>sum([Tien(1), Tien(2)])</code> báo lỗi. Vì sao và sửa thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>sum</code> bắt đầu từ số 0, nên phép đầu tiên là <code>0 + Tien(1)</code>. Cách đơn giản: cho nó điểm bắt đầu đúng kiểu.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Tien</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so): <span class="hm">self</span>.so = so
+    <span class="hk">def</span> <span class="hf">__add__</span>(<span class="hm">self</span>, k): <span class="hk">return</span> Tien(<span class="hm">self</span>.so + k.so)
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hs">f"</span><span class="hs">Tien(</span>{<span class="hm">self</span>.so}<span class="hs">)</span><span class="hs">"</span>
+
+<span class="hb">print</span>(<span class="hb">sum</span>([Tien(<span class="hn">1</span>), Tien(<span class="hn">2</span>), Tien(<span class="hn">3</span>)], Tien(<span class="hn">0</span>)))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Tien(6)</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. So sánh theo nhiều tiêu chí</div>
+<p>Xếp học sinh theo điểm giảm dần, cùng điểm thì theo tên.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không phải lúc nào cũng cần <code>__lt__</code>. Dùng <code>key</code> thường linh hoạt hơn:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HS</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, diem): <span class="hm">self</span>.ten, <span class="hm">self</span>.diem = ten, diem
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hs">f"</span>{<span class="hm">self</span>.ten}<span class="hs">(</span>{<span class="hm">self</span>.diem}<span class="hs">)</span><span class="hs">"</span>
+
+ds = [HS(<span class="hs">"Bình"</span>, <span class="hn">8</span>), HS(<span class="hs">"An"</span>, <span class="hn">8</span>), HS(<span class="hs">"Chi"</span>, <span class="hn">9</span>)]
+<span class="hb">print</span>(<span class="hb">sorted</span>(ds, key=<span class="hk">lambda</span> h: (-h.diem, h.ten)))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>[Chi(9), An(8), Bình(8)]</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Viết __eq__ thì mất hash</div>
+<p>Vì sao đối tượng có <code>__eq__</code> lại không bỏ vào <code>set</code> được?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Tien</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so): <span class="hm">self</span>.so = so
+    <span class="hk">def</span> <span class="hf">__eq__</span>(<span class="hm">self</span>, k): <span class="hk">return</span> <span class="hm">self</span>.so == k.so
+
+{Tien(<span class="hn">5</span>)}</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre><span class="err">TypeError: cannot use 'Tien' as a set element (unhashable type: 'Tien')</span></pre></div>
+</div><p><code>set</code> và khóa của <code>dict</code> cần <code>__hash__</code>, và hai vật bằng nhau phải có cùng hash. Khi bạn tự viết <code>__eq__</code>, Python bỏ hash mặc định. Thêm: <code>def __hash__(self): return hash(self.so)</code>. Bài về dataclass có cách ngắn hơn.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Phép <code>+</code> nên tạo đối tượng <b>mới</b>, đừng sửa <code>self</code>.</li><li>Chỉ nạp chồng toán tử khi ý nghĩa hiển nhiên. <code>sinh_vien + sinh_vien</code> thì chẳng ai hiểu là gì.</li><li>Đừng tự đặt tên mới dạng <code>__ten__</code>; kiểu tên đó dành riêng cho Python.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Phân số biết tính</div>
+<p>Lớp <code>PS(tu, mau)</code>: viết <code>__eq__</code> (1/2 bằng 2/4) và <code>__mul__</code> (nhân hai phân số, trả về <code>PS</code> mới).</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">PS</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, tu, mau):
+        <span class="hm">self</span>.tu, <span class="hm">self</span>.mau = tu, mau</code></pre>
+<script type="text/plain" class="py-tests">assert PS(1, 2) == PS(2, 4), "1/2 phải bằng 2/4 (gợi ý: nhân chéo)"
+assert not (PS(1, 2) == PS(1, 3)), "1/2 không bằng 1/3"
+a = PS(2, 3)
+c = a * PS(3, 4)
+assert isinstance(c, PS), "Tích phải là một PS"
+assert c == PS(1, 2), "2/3 * 3/4 phải bằng 1/2"
+assert (a.tu, a.mau) == (2, 3), "Phép nhân không được làm thay đổi a"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">PS</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, tu, mau):
+        <span class="hm">self</span>.tu, <span class="hm">self</span>.mau = tu, mau
+
+    <span class="hk">def</span> <span class="hf">__eq__</span>(<span class="hm">self</span>, k):
+        <span class="hk">return</span> <span class="hm">self</span>.tu * k.mau == k.tu * <span class="hm">self</span>.mau
+
+    <span class="hk">def</span> <span class="hf">__mul__</span>(<span class="hm">self</span>, k):
+        <span class="hk">return</span> PS(<span class="hm">self</span>.tu * k.tu, <span class="hm">self</span>.mau * k.mau)</code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p><code>a + b</code> gọi phương thức nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>a.__add__(b)</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>a.__plus__(b)</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>b.__sum__(a)</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>a.add(b)</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>add là cộng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Muốn <code>len(x)</code> chạy được thì lớp của <code>x</code> cần có</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>__size__</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>length</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>__len__</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>__count__</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tên giống hàm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, n): <span class="hm">self</span>.n = n
+    <span class="hk">def</span> <span class="hf">__eq__</span>(<span class="hm">self</span>, k): <span class="hk">return</span> <span class="hm">self</span>.n % <span class="hn">10</span> == k.n % <span class="hn">10</span>
+
+<span class="hb">print</span>(A(<span class="hn">13</span>) == A(<span class="hn">3</span>), A(<span class="hn">12</span>) == A(<span class="hn">21</span>))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>False False</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>True True</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>False True</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>True False</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bạn quyết định thế nào là bằng: ở đây là cùng chữ số hàng đơn vị.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="24" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, n): <span class="hm">self</span>.n = n
+    <span class="hk">def</span> <span class="hf">__mul__</span>(<span class="hm">self</span>, k): <span class="hk">return</span> A(<span class="hm">self</span>.n * k)
+
+<span class="hb">print</span>((A(<span class="hn">2</span>) * <span class="hn">3</span> * <span class="hn">4</span>).n)</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>2 × 3 = 6, 6 × 4 = 24.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">T</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, n): <span class="hm">self</span>.n = n
+    <span class="hk">def</span> <span class="hf">__lt__</span>(<span class="hm">self</span>, k): <span class="hk">return</span> <span class="hm">self</span>.n &gt; k.n
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hb">str</span>(<span class="hm">self</span>.n)
+
+<span class="hb">print</span>(<span class="hb">sorted</span>([T(<span class="hn">1</span>), T(<span class="hn">3</span>), T(<span class="hn">2</span>)]))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>[1, 2, 3]</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>[1, 3, 2]</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>[2, 3, 1]</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>[3, 2, 1]</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>“Nhỏ hơn” bị định nghĩa ngược, nên xếp giảm dần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__contains__</span>(<span class="hm">self</span>, x):
+        <span class="hk">return</span> x % <span class="hn">2</span> == <span class="hn">0</span>
+
+a = A()
+<span class="hb">print</span>(<span class="hn">4</span> <span class="hk">in</span> a, <span class="hn">7</span> <span class="hk">in</span> a)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span><code>False False</code></span></label>
+<label><input type="radio" name="q6" value="b"> <span><code>True False</code></span></label>
+<label><input type="radio" name="q6" value="c"> <span><code>True True</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span><code>TypeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>x in a</code> gọi <code>a.__contains__(x)</code>.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Toán tử và hàm có sẵn chỉ là lời gọi các phương thức <code>__ten__</code>.</li><li><code>__eq__</code> cho <code>==</code>, <code>__lt__</code> cho <code>&lt;</code> và <code>sorted</code>, <code>__add__</code> cho <code>+</code>.</li><li><code>__len__</code>, <code>__getitem__</code>, <code>__iter__</code>, <code>__contains__</code> làm đối tượng giống danh sách.</li><li>Chỉ dùng khi ý nghĩa rõ ràng với người đọc.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

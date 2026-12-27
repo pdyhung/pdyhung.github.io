@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In đối tượng cho đẹp: __str__ và __repr__ · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Hiểu sâu về đối tượng · Bài 4</div>
+<h1>Bài 4. In đối tượng cho đẹp: __str__ và __repr__ <span class="en">(String representations)</span></h1>
+<p class="lead">Khi <code>print</code> một đối tượng tự viết, bạn nhận được dòng chữ khó hiểu. Hai phương thức đặc biệt sẽ sửa chuyện đó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết <code>__str__</code> để <code>print</code> ra chữ dễ đọc.</li><li>Viết <code>__repr__</code> để tìm lỗi dễ hơn.</li><li>Hiểu “phương thức đặc biệt” là gì.</li></ul>
+</div>
+<h2>1. Khởi động</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Sach</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, gia):
+        <span class="hm">self</span>.ten = ten
+        <span class="hm">self</span>.gia = gia
+
+<span class="hb">print</span>(Sach(<span class="hs">"Dế Mèn"</span>, <span class="hn">50</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>&lt;__main__.Sach object at 0x7f3a10&gt;</pre></div>
+</div><p>Python chỉ biết nói “đây là một đối tượng <code>Sach</code> ở ô nhớ nào đó”. Ta phải dạy nó cách giới thiệu cuốn sách.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Sach</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, gia):
+        <span class="hm">self</span>.ten = ten
+        <span class="hm">self</span>.gia = gia
+
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span>{<span class="hm">self</span>.ten}<span class="hs"> (</span>{<span class="hm">self</span>.gia}<span class="hs"> nghìn)</span><span class="hs">"</span>
+
+s = Sach(<span class="hs">"Dế Mèn"</span>, <span class="hn">50</span>)
+<span class="hb">print</span>(s)
+<span class="hb">print</span>(<span class="hs">"Tôi mua "</span> + <span class="hb">str</span>(s))
+<span class="hb">print</span>(<span class="hs">f"</span><span class="hs">Sách hay: </span>{s}<span class="hs">"</span>)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Dế Mèn (50 nghìn)
+Tôi mua Dế Mèn (50 nghìn)
+Sách hay: Dế Mèn (50 nghìn)</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Phương thức đặc biệt</div>
+<p>Phương thức có <b>hai gạch dưới mỗi bên</b> <span class="en">(special method, dunder)</span> được Python <b>tự gọi</b> khi cần: <code>__init__</code> khi tạo, <code>__str__</code> khi in. Bạn viết ra, Python gọi.</p>
+</div><h3>Còn __repr__?</h3><p>Bỏ sách vào danh sách rồi in, <code>__str__</code> không được dùng nữa:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Sach</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, gia):
+        <span class="hm">self</span>.ten = ten
+        <span class="hm">self</span>.gia = gia
+
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span>{<span class="hm">self</span>.ten}<span class="hs"> (</span>{<span class="hm">self</span>.gia}<span class="hs"> nghìn)</span><span class="hs">"</span>
+
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">Sach(</span>{<span class="hm">self</span>.ten!r}<span class="hs">, </span>{<span class="hm">self</span>.gia}<span class="hs">)</span><span class="hs">"</span>
+
+s = Sach(<span class="hs">"Dế Mèn"</span>, <span class="hn">50</span>)
+<span class="hb">print</span>(s)         <span class="hc"># dùng __str__</span>
+<span class="hb">print</span>([s])       <span class="hc"># dùng __repr__</span>
+<span class="hb">print</span>(<span class="hb">repr</span>(s))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Dế Mèn (50 nghìn)
+[Sach('Dế Mèn', 50)]
+Sach('Dế Mèn', 50)</pre></div>
+</div><div style="overflow-x:auto"><table>
+<tr><th></th><th><code>__str__</code></th><th><code>__repr__</code></th></tr>
+<tr><td>Viết cho</td><td>Người dùng</td><td>Lập trình viên</td></tr>
+<tr><td>Mục tiêu</td><td>Dễ đọc</td><td>Chính xác, tốt nhất là chép lại chạy được</td></tr>
+<tr><td>Khi nào được gọi</td><td><code>print(x)</code>, <code>str(x)</code>, <code>f&quot;{x}&quot;</code></td><td><code>repr(x)</code>, in danh sách chứa x, gõ x ở cửa sổ lệnh</td></tr>
+<tr><td>Nếu thiếu</td><td>Dùng tạm <code>__repr__</code></td><td>Dòng <code>&lt;... object at 0x...&gt;</code></td></tr>
+</table></div><p><code>{self.ten!r}</code> nghĩa là lấy dạng <code>repr</code> của tên, tức là có cả dấu nháy.</p><div class="box dinh-ly">
+<div class="box-title">Chỉ viết được một thì viết __repr__</div>
+<p>Vì <code>print</code> sẽ tự dùng <code>__repr__</code> khi không có <code>__str__</code>, còn chiều ngược lại thì không.</p>
+</div>
+<h2>3. Khám phá</h2><p>Xóa phương thức <code>__str__</code> rồi chạy lại. Sau đó khôi phục nó và xóa <code>__repr__</code>. Dòng nào thay đổi?</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Diem</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, x, y):
+        <span class="hm">self</span>.x = x
+        <span class="hm">self</span>.y = y
+
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">(</span>{<span class="hm">self</span>.x}<span class="hs">; </span>{<span class="hm">self</span>.y}<span class="hs">)</span><span class="hs">"</span>
+
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">Diem(</span>{<span class="hm">self</span>.x}<span class="hs">, </span>{<span class="hm">self</span>.y}<span class="hs">)</span><span class="hs">"</span>
+
+<span class="hb">print</span>(Diem(<span class="hn">1</span>, <span class="hn">2</span>))
+<span class="hb">print</span>([Diem(<span class="hn">1</span>, <span class="hn">2</span>), Diem(<span class="hn">3</span>, <span class="hn">4</span>)])</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>(1; 2)
+[Diem(1, 2), Diem(3, 4)]</pre></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Hóa đơn</div>
+<p>In giỏ hàng nhiều dòng bằng một lệnh <code>print(gio)</code>.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">GioHang</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.mon = []
+
+    <span class="hk">def</span> <span class="hf">them</span>(<span class="hm">self</span>, ten, gia):
+        <span class="hm">self</span>.mon.append((ten, gia))
+
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        dong = [<span class="hs">f"</span><span class="hs">- </span>{t}<span class="hs">: </span>{g}<span class="hs">"</span> <span class="hk">for</span> t, g <span class="hk">in</span> <span class="hm">self</span>.mon]
+        dong.append(<span class="hs">f"</span><span class="hs">Tổng: </span>{<span class="hb">sum</span>(g <span class="hk">for</span> _, g <span class="hk">in</span> <span class="hm">self</span>.mon)}<span class="hs">"</span>)
+        <span class="hk">return</span> <span class="hs">"\n"</span>.join(dong)
+
+gio = GioHang()
+gio.them(<span class="hs">"Táo"</span>, <span class="hn">30</span>)
+gio.them(<span class="hs">"Cam"</span>, <span class="hn">25</span>)
+<span class="hb">print</span>(gio)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>- Táo: 30
+- Cam: 25
+Tổng: 55</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tìm lỗi</div>
+<p>Đoạn sau sai ở đâu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Meo</span>:
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hb">print</span>(<span class="hs">"Tôi là mèo"</span>)
+
+<span class="hb">print</span>(Meo())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Tôi là mèo
+<span class="err">TypeError: Meo.__str__() must return a str, not NoneType</span></pre></div>
+</div><p><code>__str__</code> phải <b>trả về</b> chuỗi, không phải in ra. Đổi <code>print(...)</code> thành <code>return ...</code>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Số đẹp</div>
+<p>In số tiền có dấu phân nhóm hàng nghìn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Tien</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, dong):
+        <span class="hm">self</span>.dong = dong
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span>{<span class="hm">self</span>.dong:<span class="hs">,</span>}<span class="hs">"</span>.replace(<span class="hs">","</span>, <span class="hs">"."</span>) + <span class="hs">" đ"</span>
+
+<span class="hb">print</span>(Tien(<span class="hn">1250000</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>1.250.000 đ</pre></div>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>__str__</code> và <code>__repr__</code> phải <code>return</code> một chuỗi.</li><li>Đừng tự gọi <code>s.__str__()</code>; hãy viết <code>str(s)</code> hoặc <code>print(s)</code>.</li><li>Không đưa mật khẩu vào <code>__repr__</code>, vì nó hay bị ghi vào nhật ký lỗi.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Phân số</div>
+<p>Lớp <code>PhanSo(tu, mau)</code>. <code>str</code> cho ra <code>3/4</code>, <code>repr</code> cho ra <code>PhanSo(3, 4)</code>.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">PhanSo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, tu, mau):
+        <span class="hm">self</span>.tu = tu
+        <span class="hm">self</span>.mau = mau</code></pre>
+<script type="text/plain" class="py-tests">p = PhanSo(3, 4)
+assert str(p) == "3/4", "str(PhanSo(3, 4)) phải là 3/4"
+assert repr(p) == "PhanSo(3, 4)", "repr phải là PhanSo(3, 4)"
+assert str([PhanSo(1, 2)]) == "[PhanSo(1, 2)]", "In danh sách phải hiện dạng repr"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">PhanSo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, tu, mau):
+        <span class="hm">self</span>.tu = tu
+        <span class="hm">self</span>.mau = mau
+
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span>{<span class="hm">self</span>.tu}<span class="hs">/</span>{<span class="hm">self</span>.mau}<span class="hs">"</span>
+
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">PhanSo(</span>{<span class="hm">self</span>.tu}<span class="hs">, </span>{<span class="hm">self</span>.mau}<span class="hs">)</span><span class="hs">"</span></code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p><code>print(x)</code> sẽ gọi phương thức nào của <code>x</code> trước?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>__repr__</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>__init__</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>__print__</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>__str__</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không có <code>__print__</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p><code>__str__</code> phải làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>In ra màn hình</span></label>
+<label><input type="radio" name="q2" value="b"> <span>Trả về một số</span></label>
+<label><input type="radio" name="q2" value="c"> <span>Không cần trả về gì</span></label>
+<label><input type="radio" name="q2" value="d"> <span>Trả về một chuỗi</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lỗi hay gặp là dùng <code>print</code> bên trong.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"R"</span>
+
+<span class="hb">print</span>(A())</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>A</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>R</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>None</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><A object></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thiếu <code>__str__</code> thì dùng tạm <code>__repr__</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"S"</span>
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"R"</span>
+
+<span class="hb">print</span>(A(), [A()])</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>S [S]</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>R [R]</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>R [S]</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>S [R]</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trong danh sách thì dùng <code>__repr__</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, n):
+        <span class="hm">self</span>.n = n
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"*"</span> * <span class="hm">self</span>.n
+
+<span class="hb">print</span>(<span class="hs">f"</span>{A(<span class="hn">3</span>)}<span class="hs">|</span>{A(<span class="hn">1</span>)}<span class="hs">"</span>)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>3|1</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>A(3)|A(1)</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>***|*</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>***|</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>f&quot;{...}&quot;</code> dùng <code>__str__</code>.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Phương thức đặc biệt <code>__ten__</code> do Python tự gọi.</li><li><code>__str__</code> cho người dùng đọc, <code>__repr__</code> cho lập trình viên.</li><li>Cả hai phải <code>return</code> chuỗi.</li><li>Nếu chỉ viết một, hãy viết <code>__repr__</code>.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

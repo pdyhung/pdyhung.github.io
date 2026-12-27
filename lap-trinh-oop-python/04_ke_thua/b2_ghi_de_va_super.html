@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghi đè và super() · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · Kế thừa · Bài 2</div>
+<h1>Bài 2. Ghi đè và super() <span class="en">(Overriding and super())</span></h1>
+<p class="lead">Con không phải lúc nào cũng giống hệt cha. Con có thể làm khác đi, hoặc làm như cha rồi thêm một chút.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Ghi đè phương thức của lớp cha.</li><li>Dùng <code>super()</code> để gọi lại bản của cha.</li><li>Viết <code>__init__</code> của lớp con đúng cách.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Mẹ dạy nấu phở. Bạn có thể nấu theo cách hoàn toàn khác (<b>ghi đè</b>), hoặc nấu đúng như mẹ rồi cho thêm trứng (<b>gọi <code>super()</code> rồi thêm</b>).</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Ghi đè</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">DongVat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten):
+        <span class="hm">self</span>.ten = ten
+    <span class="hk">def</span> <span class="hf">keu</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"..."</span>
+
+<span class="hk">class</span> <span class="hf">Cho</span>(DongVat):
+    <span class="hk">def</span> <span class="hf">keu</span>(<span class="hm">self</span>):              <span class="hc"># cùng tên: che bản của cha</span>
+        <span class="hk">return</span> <span class="hs">"Gâu gâu"</span>
+
+<span class="hb">print</span>(DongVat(<span class="hs">"?"</span>).keu())
+<span class="hb">print</span>(Cho(<span class="hs">"Vàng"</span>).keu())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>...
+Gâu gâu</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Ghi đè</div>
+<p><b>Ghi đè</b> <span class="en">(override)</span> là viết lại trong lớp con một phương thức trùng tên với lớp cha. Đối tượng của lớp con sẽ dùng bản mới.</p>
+</div><h3>Thêm thuộc tính cho lớp con</h3><p>Chó có thêm giống. Lần thử đầu tiên thường sai như sau:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">DongVat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten):
+        <span class="hm">self</span>.ten = ten
+
+<span class="hk">class</span> <span class="hf">Cho</span>(DongVat):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, giong):
+        <span class="hm">self</span>.giong = giong          <span class="hc"># __init__ của cha đã bị che!</span>
+
+c = Cho(<span class="hs">"Vàng"</span>, <span class="hs">"Phú Quốc"</span>)
+<span class="hb">print</span>(c.giong)
+<span class="hb">print</span>(c.ten)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Phú Quốc
+<span class="err">AttributeError: 'Cho' object has no attribute 'ten'</span></pre></div>
+</div><p><code>__init__</code> của con đã ghi đè <code>__init__</code> của cha, nên không ai gắn <code>ten</code>. Cách sửa: gọi cha làm phần của cha trước.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">DongVat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten):
+        <span class="hm">self</span>.ten = ten
+
+<span class="hk">class</span> <span class="hf">Cho</span>(DongVat):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, giong):
+        <span class="hb">super</span>().<span class="hf">__init__</span>(ten)       <span class="hc"># cha lo phần ten</span>
+        <span class="hm">self</span>.giong = giong          <span class="hc"># con lo phần giong</span>
+
+c = Cho(<span class="hs">"Vàng"</span>, <span class="hs">"Phú Quốc"</span>)
+<span class="hb">print</span>(c.ten, <span class="hs">"-"</span>, c.giong)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Vàng - Phú Quốc</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">super()</div>
+<p><code>super()</code> nghĩa là “bản của lớp cha”. <code>super().f(...)</code> gọi phương thức <code>f</code> của cha, trên cùng đối tượng <code>self</code>.</p>
+</div><div data-widget="tung_buoc" data-title="Hai __init__ cùng lo cho một đối tượng" data-try="bấm “Tiếp” để chạy từng dòng; nhìn các biến và đối tượng thay đổi."><script type="application/json">{"src":["<span class=\"hk\">class<\/span> <span class=\"hf\">NhanVien<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, ten, luong):","        <span class=\"hm\">self<\/span>.ten = ten","        <span class=\"hm\">self<\/span>.luong = luong","","    <span class=\"hk\">def<\/span> <span class=\"hf\">thu_nhap<\/span>(<span class=\"hm\">self<\/span>):","        <span class=\"hk\">return<\/span> <span class=\"hm\">self<\/span>.luong","","<span class=\"hk\">class<\/span> <span class=\"hf\">QuanLy<\/span>(NhanVien):","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, ten, luong, phu_cap):","        <span class=\"hb\">super<\/span>().<span class=\"hf\">__init__<\/span>(ten, luong)","        <span class=\"hm\">self<\/span>.phu_cap = phu_cap","","    <span class=\"hk\">def<\/span> <span class=\"hf\">thu_nhap<\/span>(<span class=\"hm\">self<\/span>):","        <span class=\"hk\">return<\/span> <span class=\"hb\">super<\/span>().thu_nhap() + <span class=\"hm\">self<\/span>.phu_cap","","ha = QuanLy(<span class=\"hs\">\"Hà\"<\/span>, <span class=\"hn\">20<\/span>, <span class=\"hn\">5<\/span>)","<span class=\"hb\">print<\/span>(ha.thu_nhap())"],"notes":{"3":"self là đối tượng QuanLy đang được tạo.","11":"Nhờ cha gắn ten và luong.","12":"Con chỉ gắn thêm phần mới.","15":"Lấy kết quả của cha rồi cộng thêm.","17":"Chạy __init__ của QuanLy trước."},"steps":[{"l":1,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":9,"f":[["Chương trình chính",[["NhanVien",{"r":1}]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]]},"o":""},{"l":17,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]]},"o":""},{"l":11,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}]]],["__init__()",[["self",{"r":3}],["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[]]},"o":""},{"l":3,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}]]],["__init__()",[["self",{"r":3}],["ten","'Hà'"],["luong","20"],["phu_cap","5"]]],["__init__()",[["self",{"r":3}],["ten","'Hà'"],["luong","20"]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[]]},"o":""},{"l":4,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}]]],["__init__()",[["self",{"r":3}],["ten","'Hà'"],["luong","20"],["phu_cap","5"]]],["__init__()",[["self",{"r":3}],["ten","'Hà'"],["luong","20"]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"]]]},"o":""},{"l":4,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}]]],["__init__()",[["self",{"r":3}],["ten","'Hà'"],["luong","20"],["phu_cap","5"]]],["__init__()",[["self",{"r":3}],["ten","'Hà'"],["luong","20"]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"],["luong","20"]]]},"o":"","r":"None"},{"l":12,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}]]],["__init__()",[["self",{"r":3}],["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"],["luong","20"]]]},"o":""},{"l":12,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}]]],["__init__()",[["self",{"r":3}],["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]},"o":"","r":"None"},{"l":18,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}],["ha",{"r":3}]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]},"o":""},{"l":15,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}],["ha",{"r":3}]]],["thu_nhap()",[["self",{"r":3}]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]},"o":""},{"l":7,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}],["ha",{"r":3}]]],["thu_nhap()",[["self",{"r":3}]]],["thu_nhap()",[["self",{"r":3}]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]},"o":""},{"l":7,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}],["ha",{"r":3}]]],["thu_nhap()",[["self",{"r":3}]]],["thu_nhap()",[["self",{"r":3}]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]},"o":"","r":"20"},{"l":15,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}],["ha",{"r":3}]]],["thu_nhap()",[["self",{"r":3}]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]},"o":"","r":"25"},{"l":0,"f":[["Chương trình chính",[["NhanVien",{"r":1}],["QuanLy",{"r":2}],["ha",{"r":3}]]]],"h":{"1":["class","NhanVien",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"2":["class","QuanLy",[["__init__()","phương thức"],["thu_nhap()","phương thức"]]],"3":["obj","QuanLy",[["ten","'Hà'"],["luong","20"],["phu_cap","5"]]]},"o":"25\n"}]}</script></div>
+<h2>3. Khám phá</h2><p>Thêm lớp <code>ThucTap</code> kế thừa <code>NhanVien</code>, thu nhập bằng một nửa của cha. Chỉ cần ghi đè một phương thức, không cần <code>__init__</code>.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">NhanVien</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, luong):
+        <span class="hm">self</span>.ten = ten
+        <span class="hm">self</span>.luong = luong
+    <span class="hk">def</span> <span class="hf">thu_nhap</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.luong
+    <span class="hk">def</span> <span class="hf">phieu_luong</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span>{<span class="hm">self</span>.ten}<span class="hs">: </span>{<span class="hm">self</span>.thu_nhap()}<span class="hs"> triệu</span><span class="hs">"</span>
+
+<span class="hk">class</span> <span class="hf">QuanLy</span>(NhanVien):
+    <span class="hk">def</span> <span class="hf">thu_nhap</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">super</span>().thu_nhap() + <span class="hn">5</span>
+
+<span class="hk">for</span> nv <span class="hk">in</span> [NhanVien(<span class="hs">"An"</span>, <span class="hn">10</span>), QuanLy(<span class="hs">"Hà"</span>, <span class="hn">20</span>)]:
+    <span class="hb">print</span>(nv.phieu_luong())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>An: 10 triệu
+Hà: 25 triệu</pre></div>
+</div><p>Để ý: <code>phieu_luong</code> viết ở lớp cha, nhưng khi <code>self</code> là một <code>QuanLy</code> thì <code>self.thu_nhap()</code> gọi bản của <code>QuanLy</code>. Python luôn tìm bắt đầu từ lớp thật của đối tượng.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Mở rộng __str__</div>
+<p>Sách điện tử in như sách thường, thêm dung lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Sach</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten):
+        <span class="hm">self</span>.ten = ten
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">📖 </span>{<span class="hm">self</span>.ten}<span class="hs">"</span>
+
+<span class="hk">class</span> <span class="hf">SachDienTu</span>(Sach):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, mb):
+        <span class="hb">super</span>().<span class="hf">__init__</span>(ten)
+        <span class="hm">self</span>.mb = mb
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">super</span>().<span class="hf">__str__</span>() + <span class="hs">f"</span><span class="hs"> [</span>{<span class="hm">self</span>.mb}<span class="hs"> MB]</span><span class="hs">"</span>
+
+<span class="hb">print</span>(Sach(<span class="hs">"Dế Mèn"</span>))
+<span class="hb">print</span>(SachDienTu(<span class="hs">"Dế Mèn"</span>, <span class="hn">3</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>📖 Dế Mèn
+📖 Dế Mèn [3 MB]</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khi nào không cần viết __init__?</div>
+<p>Lớp <code>Meo(DongVat)</code> không có thuộc tính nào mới. Có phải viết <code>__init__</code> không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không. Không viết thì con dùng luôn <code>__init__</code> của cha. Viết một <code>__init__</code> chỉ để gọi <code>super()</code> với đúng các tham số đó là thừa.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Ghi đè làm hỏng lời hứa</div>
+<p>Lớp <code>ChimCanhCut(Chim)</code> ghi đè <code>bay()</code> để báo lỗi. Có vấn đề gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Mã nào nhận một <code>Chim</code> đều tin là nó bay được. Chim cánh cụt phá lời hứa đó, chương trình hỏng ở nơi không ngờ. Hãy xếp lại: <code>Chim</code> không có <code>bay()</code>, và tạo lớp con <code>ChimBayDuoc</code> cho những loài biết bay.</p><p>Nguyên tắc: <b>ở đâu dùng được cha thì ở đó dùng được con</b>. Tên gọi trong sách tiếng Anh là <i>Liskov substitution principle</i>.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quên <code>super().__init__(...)</code> là lỗi số một khi viết lớp con. Dấu hiệu: <code>AttributeError</code> ở thuộc tính của cha.</li><li>Viết <code>super()</code> có dấu ngoặc, và không truyền <code>self</code>: <code>super().f(x)</code>.</li><li>Phương thức ghi đè nên nhận cùng tham số với bản của cha.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Vé VIP</div>
+<p>Lớp <code>Ve(gia)</code> có <code>tien()</code>. Viết <code>VeVip(gia, qua)</code> kế thừa <code>Ve</code>: lưu thêm <code>qua</code>, và <code>tien()</code> bằng tiền của cha cộng 50.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Ve</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, gia):
+        <span class="hm">self</span>.gia = gia
+    <span class="hk">def</span> <span class="hf">tien</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.gia
+
+<span class="hk">class</span> <span class="hf">VeVip</span>(Ve):
+    <span class="hk">pass</span></code></pre>
+<script type="text/plain" class="py-tests">v = VeVip(100, "áo")
+assert getattr(v, "gia", None) == 100, "VeVip phải có gia (gọi super().__init__)"
+assert v.qua == "áo", "VeVip phải lưu qua"
+assert v.tien() == 150, "Vé VIP giá 100 thì tien() phải là 150"
+assert Ve(100).tien() == 100, "Vé thường không được thay đổi"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Ve</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, gia):
+        <span class="hm">self</span>.gia = gia
+    <span class="hk">def</span> <span class="hf">tien</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.gia
+
+<span class="hk">class</span> <span class="hf">VeVip</span>(Ve):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, gia, qua):
+        <span class="hb">super</span>().<span class="hf">__init__</span>(gia)
+        <span class="hm">self</span>.qua = qua
+
+    <span class="hk">def</span> <span class="hf">tien</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">super</span>().tien() + <span class="hn">50</span></code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ghi đè là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Xóa lớp cha</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Tạo hai lớp trùng tên</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Gán lại một biến</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Lớp con viết lại phương thức trùng tên với lớp cha</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Con làm khác cha.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p><code>super().__init__(ten)</code> làm gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>Tạo thêm một đối tượng cha</span></label>
+<label><input type="radio" name="q2" value="b"> <span>Chạy <code>__init__</code> của lớp cha cho đối tượng này</span></label>
+<label><input type="radio" name="q2" value="c"> <span>Xóa <code>__init__</code> của lớp con</span></label>
+<label><input type="radio" name="q2" value="d"> <span>Đổi tên lớp cha</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ có một đối tượng, cha lo giúp một phần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"A"</span>
+<span class="hk">class</span> <span class="hf">B</span>(A):
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">super</span>().f() + <span class="hs">"B"</span>
+<span class="hk">class</span> <span class="hf">C</span>(B):
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">super</span>().f() + <span class="hs">"C"</span>
+
+<span class="hb">print</span>(C().f())</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>C</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>CBA</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>BC</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>ABC</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>C nhờ B, B nhờ A, rồi ghép dần.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">chao</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"Tôi là "</span> + <span class="hm">self</span>.ten()
+    <span class="hk">def</span> <span class="hf">ten</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"A"</span>
+<span class="hk">class</span> <span class="hf">B</span>(A):
+    <span class="hk">def</span> <span class="hf">ten</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"B"</span>
+
+<span class="hb">print</span>(B().chao())</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>Tôi là B</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>Tôi là A</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>B</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>Tôi là None</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>self</code> là một <code>B</code>, nên <code>self.ten()</code> tìm từ <code>B</code>.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="11" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.x = <span class="hn">1</span>
+<span class="hk">class</span> <span class="hf">B</span>(A):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hb">super</span>().<span class="hf">__init__</span>()
+        <span class="hm">self</span>.x += <span class="hn">10</span>
+
+<span class="hb">print</span>(B().x)</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Cha đặt 1, con cộng 10: 11.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.ds = [<span class="hs">"A"</span>]
+        <span class="hm">self</span>.chuan_bi()
+    <span class="hk">def</span> <span class="hf">chuan_bi</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.ds.append(<span class="hs">"a"</span>)
+<span class="hk">class</span> <span class="hf">B</span>(A):
+    <span class="hk">def</span> <span class="hf">chuan_bi</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.ds.append(<span class="hs">"b"</span>)
+
+<span class="hb">print</span>(B().ds)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span><code>['A', 'a']</code></span></label>
+<label><input type="radio" name="q6" value="b"> <span><code>['A', 'b']</code></span></label>
+<label><input type="radio" name="q6" value="c"> <span><code>['A', 'a', 'b']</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span><code>['b']</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>__init__</code> của cha gọi <code>self.chuan_bi()</code>, mà <code>self</code> là một <code>B</code>.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Ghi đè: con viết lại phương thức cùng tên.</li><li><code>super().f()</code> gọi bản của cha.</li><li>Lớp con có <code>__init__</code> riêng thì gọi <code>super().__init__(...)</code> trước.</li><li>Ở đâu dùng được cha thì phải dùng được con.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

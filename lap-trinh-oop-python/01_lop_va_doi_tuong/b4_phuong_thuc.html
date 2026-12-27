@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương thức · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Lớp và đối tượng · Bài 4</div>
+<h1>Bài 4. Phương thức <span class="en">(Methods)</span></h1>
+<p class="lead">Phương thức là hàm nằm trong lớp: những việc mà đối tượng biết làm. Nhờ <code>self</code>, nó dùng được dữ liệu của chính đối tượng đó.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết phương thức đọc và phương thức thay đổi dữ liệu.</li><li>Hiểu <code>a.f(x)</code> thực ra là <code>Lop.f(a, x)</code>.</li><li>Gọi phương thức này từ phương thức khác.</li><li>Phân biệt <code>print</code> và <code>return</code> trong phương thức.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Điều khiển tivi có nút tăng âm lượng. Bạn bấm nút, tivi tự lo phần bên trong. Phương thức chính là các nút bấm của đối tượng.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">TiVi</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.am_luong = <span class="hn">10</span>
+
+    <span class="hk">def</span> <span class="hf">tang</span>(<span class="hm">self</span>, buoc=<span class="hn">1</span>):          <span class="hc"># thay đổi dữ liệu</span>
+        <span class="hm">self</span>.am_luong += buoc
+
+    <span class="hk">def</span> <span class="hf">mo_ta</span>(<span class="hm">self</span>):                 <span class="hc"># đọc dữ liệu, trả về kết quả</span>
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">Âm lượng: </span>{<span class="hm">self</span>.am_luong}<span class="hs">"</span>
+
+tv = TiVi()
+tv.tang()
+tv.tang(<span class="hn">5</span>)
+<span class="hb">print</span>(tv.mo_ta())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Âm lượng: 16</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Phương thức</div>
+<p><b>Phương thức</b> <span class="en">(method)</span> là hàm viết trong lớp, tham số đầu tiên là <code>self</code>. Gọi bằng dấu chấm và dấu ngoặc: <code>tv.tang(5)</code>.</p>
+</div><div class="box dinh-ly">
+<div class="box-title">Bí mật của dấu chấm</div>
+<p>Khi bạn viết <code>tv.tang(5)</code>, Python hiểu là <code>TiVi.tang(tv, 5)</code>. Đối tượng đứng trước dấu chấm chính là <code>self</code>.</p>
+</div><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">TiVi</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.am_luong = <span class="hn">10</span>
+    <span class="hk">def</span> <span class="hf">tang</span>(<span class="hm">self</span>, buoc):
+        <span class="hm">self</span>.am_luong += buoc
+
+tv = TiVi()
+tv.tang(<span class="hn">5</span>)
+TiVi.tang(tv, <span class="hn">5</span>)      <span class="hc"># viết kiểu này cũng chạy, nhưng không ai viết thế</span>
+<span class="hb">print</span>(tv.am_luong)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>20</pre></div>
+</div><div data-widget="tung_buoc" data-title="Hai chiếc tivi, một phương thức" data-try="bấm “Tiếp” để chạy từng dòng; nhìn các biến và đối tượng thay đổi."><script type="application/json">{"src":["<span class=\"hk\">class<\/span> <span class=\"hf\">TiVi<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, am_luong):","        <span class=\"hm\">self<\/span>.am_luong = am_luong","","    <span class=\"hk\">def<\/span> <span class=\"hf\">tang<\/span>(<span class=\"hm\">self<\/span>, buoc):","        <span class=\"hm\">self<\/span>.am_luong += buoc","","phong_khach = TiVi(<span class=\"hn\">10<\/span>)","phong_ngu = TiVi(<span class=\"hn\">3<\/span>)","phong_khach.tang(<span class=\"hn\">5<\/span>)","phong_ngu.tang(<span class=\"hn\">1<\/span>)","<span class=\"hb\">print<\/span>(phong_khach.am_luong, phong_ngu.am_luong)"],"notes":{"6":"self đang chỉ vào chiếc nào thì chỉ chiếc đó tăng.","10":"self sẽ là phong_khach.","11":"self sẽ là phong_ngu."},"steps":[{"l":1,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":8,"f":[["Chương trình chính",[["TiVi",{"r":1}]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]]},"o":""},{"l":3,"f":[["Chương trình chính",[["TiVi",{"r":1}]]],["__init__()",[["self",{"r":2}],["am_luong","10"]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[]]},"o":""},{"l":3,"f":[["Chương trình chính",[["TiVi",{"r":1}]]],["__init__()",[["self",{"r":2}],["am_luong","10"]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","10"]]]},"o":"","r":"None"},{"l":9,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","10"]]]},"o":""},{"l":3,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}]]],["__init__()",[["self",{"r":3}],["am_luong","3"]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","10"]]],"3":["obj","TiVi",[]]},"o":""},{"l":3,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}]]],["__init__()",[["self",{"r":3}],["am_luong","3"]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","10"]]],"3":["obj","TiVi",[["am_luong","3"]]]},"o":"","r":"None"},{"l":10,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}],["phong_ngu",{"r":3}]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","10"]]],"3":["obj","TiVi",[["am_luong","3"]]]},"o":""},{"l":6,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}],["phong_ngu",{"r":3}]]],["tang()",[["self",{"r":2}],["buoc","5"]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","10"]]],"3":["obj","TiVi",[["am_luong","3"]]]},"o":""},{"l":6,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}],["phong_ngu",{"r":3}]]],["tang()",[["self",{"r":2}],["buoc","5"]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","15"]]],"3":["obj","TiVi",[["am_luong","3"]]]},"o":"","r":"None"},{"l":11,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}],["phong_ngu",{"r":3}]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","15"]]],"3":["obj","TiVi",[["am_luong","3"]]]},"o":""},{"l":6,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}],["phong_ngu",{"r":3}]]],["tang()",[["self",{"r":3}],["buoc","1"]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","15"]]],"3":["obj","TiVi",[["am_luong","3"]]]},"o":""},{"l":6,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}],["phong_ngu",{"r":3}]]],["tang()",[["self",{"r":3}],["buoc","1"]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","15"]]],"3":["obj","TiVi",[["am_luong","4"]]]},"o":"","r":"None"},{"l":12,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}],["phong_ngu",{"r":3}]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","15"]]],"3":["obj","TiVi",[["am_luong","4"]]]},"o":""},{"l":0,"f":[["Chương trình chính",[["TiVi",{"r":1}],["phong_khach",{"r":2}],["phong_ngu",{"r":3}]]]],"h":{"1":["class","TiVi",[["__init__()","phương thức"],["tang()","phương thức"]]],"2":["obj","TiVi",[["am_luong","15"]]],"3":["obj","TiVi",[["am_luong","4"]]]},"o":"15 4\n"}]}</script></div><h3>Phương thức gọi phương thức</h3><p>Bên trong lớp, muốn gọi phương thức khác của cùng đối tượng phải có <code>self.</code> ở trước.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">SinhVien</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, diem):
+        <span class="hm">self</span>.ten = ten
+        <span class="hm">self</span>.diem = diem
+
+    <span class="hk">def</span> <span class="hf">xep_loai</span>(<span class="hm">self</span>):
+        <span class="hk">if</span> <span class="hm">self</span>.diem &gt;= <span class="hn">8</span>:
+            <span class="hk">return</span> <span class="hs">"Giỏi"</span>
+        <span class="hk">if</span> <span class="hm">self</span>.diem &gt;= <span class="hn">5</span>:
+            <span class="hk">return</span> <span class="hs">"Đạt"</span>
+        <span class="hk">return</span> <span class="hs">"Chưa đạt"</span>
+
+    <span class="hk">def</span> <span class="hf">bao_cao</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span>{<span class="hm">self</span>.ten}<span class="hs">: </span>{<span class="hm">self</span>.diem}<span class="hs"> (</span>{<span class="hm">self</span>.xep_loai()}<span class="hs">)</span><span class="hs">"</span>
+
+<span class="hk">for</span> sv <span class="hk">in</span> [SinhVien(<span class="hs">"An"</span>, <span class="hn">8.5</span>), SinhVien(<span class="hs">"Tú"</span>, <span class="hn">4</span>)]:
+    <span class="hb">print</span>(sv.bao_cao())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>An: 8.5 (Giỏi)
+Tú: 4 (Chưa đạt)</pre></div>
+</div><h3>print hay return?</h3><div style="overflow-x:auto"><table>
+<tr><th></th><th><code>return</code></th><th><code>print</code></th></tr>
+<tr><td>Việc làm</td><td>Đưa kết quả lại cho nơi gọi</td><td>Hiện chữ ra màn hình</td></tr>
+<tr><td>Tính tiếp được không?</td><td>Được</td><td>Không, kết quả là <code>None</code></td></tr>
+<tr><td>Nên dùng khi</td><td>Tính toán (hầu hết trường hợp)</td><td>Phương thức chuyên để hiển thị</td></tr>
+</table></div>
+<h2>3. Khám phá</h2><p>Đoạn dưới có một lỗi <code>print</code> / <code>return</code>. Chạy thử, rồi sửa để dòng cuối in ra <code>24</code>.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Sửa lỗi này</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HinhChuNhat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, rong, cao):
+        <span class="hm">self</span>.rong = rong
+        <span class="hm">self</span>.cao = cao
+
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>):
+        <span class="hb">print</span>(<span class="hm">self</span>.rong * <span class="hm">self</span>.cao)
+
+h = HinhChuNhat(<span class="hn">4</span>, <span class="hn">3</span>)
+s = h.dien_tich()
+<span class="hb">print</span>(<span class="hs">"Gấp đôi:"</span>, s * <span class="hn">2</span>)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>12
+<span class="err">TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'</span></pre></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Bộ đếm</div>
+<p>Viết lớp <code>BoDem</code> có <code>tang()</code>, <code>ve_khong()</code> và <code>gia_tri</code>.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">BoDem</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.gia_tri = <span class="hn">0</span>
+
+    <span class="hk">def</span> <span class="hf">tang</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.gia_tri += <span class="hn">1</span>
+
+    <span class="hk">def</span> <span class="hf">ve_khong</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.gia_tri = <span class="hn">0</span>
+
+d = BoDem()
+<span class="hk">for</span> _ <span class="hk">in</span> <span class="hb">range</span>(<span class="hn">3</span>):
+    d.tang()
+<span class="hb">print</span>(d.gia_tri)
+d.ve_khong()
+<span class="hb">print</span>(d.gia_tri)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>3
+0</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Gọi nối chuỗi</div>
+<p>Làm sao để viết được <code>r.phai(3).len(2).phai(1)</code>?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Cho mỗi phương thức <code>return self</code>: gọi xong nhận lại chính đối tượng đó, nên chấm tiếp được.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Robot</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.x = <span class="hn">0</span>
+        <span class="hm">self</span>.y = <span class="hn">0</span>
+
+    <span class="hk">def</span> <span class="hf">phai</span>(<span class="hm">self</span>, n):
+        <span class="hm">self</span>.x += n
+        <span class="hk">return</span> <span class="hm">self</span>
+
+    <span class="hk">def</span> <span class="hf">len</span>(<span class="hm">self</span>, n):
+        <span class="hm">self</span>.y += n
+        <span class="hk">return</span> <span class="hm">self</span>
+
+r = Robot()
+r.phai(<span class="hn">3</span>).len(<span class="hn">2</span>).phai(<span class="hn">1</span>)
+<span class="hb">print</span>(r.x, r.y)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>4 2</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Hai đối tượng làm việc với nhau</div>
+<p>Viết phương thức tính khoảng cách từ điểm này tới điểm khác.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Diem</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, x, y):
+        <span class="hm">self</span>.x = x
+        <span class="hm">self</span>.y = y
+
+    <span class="hk">def</span> <span class="hf">cach</span>(<span class="hm">self</span>, khac):
+        <span class="hk">return</span> ((<span class="hm">self</span>.x - khac.x) ** <span class="hn">2</span> + (<span class="hm">self</span>.y - khac.y) ** <span class="hn">2</span>) ** <span class="hn">0.5</span>
+
+a = Diem(<span class="hn">0</span>, <span class="hn">0</span>)
+b = Diem(<span class="hn">3</span>, <span class="hn">4</span>)
+<span class="hb">print</span>(a.cach(b))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>5.0</pre></div>
+</div><p><code>self</code> là điểm đứng trước dấu chấm, <code>khac</code> là điểm trong ngoặc.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quên <code>self</code> trong ngoặc khi định nghĩa: lỗi <code>takes 0 positional arguments but 1 was given</code>.</li><li>Quên dấu ngoặc khi gọi: <code>tv.mo_ta</code> chỉ là “cái nút”, <code>tv.mo_ta()</code> mới là “bấm nút”.</li><li>Quên <code>self.</code> khi gọi phương thức khác: <code>NameError</code>.</li><li>Đặt tên phương thức bằng động từ: <code>tang</code>, <code>rut_tien</code>, <code>tinh_dien_tich</code>.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Bình nước</div>
+<p>Viết lớp <code>BinhNuoc(dung_tich)</code>, ban đầu <code>nuoc = 0</code>. <code>rot(luong)</code> thêm nước nhưng không vượt quá <code>dung_tich</code>. <code>phan_tram()</code> trả về phần trăm nước trong bình.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">BinhNuoc</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, dung_tich):
+        <span class="hm">self</span>.dung_tich = dung_tich
+        <span class="hm">self</span>.nuoc = <span class="hn">0</span>
+
+    <span class="hk">def</span> <span class="hf">rot</span>(<span class="hm">self</span>, luong):
+        <span class="hk">pass</span>
+
+    <span class="hk">def</span> <span class="hf">phan_tram</span>(<span class="hm">self</span>):
+        <span class="hk">pass</span></code></pre>
+<script type="text/plain" class="py-tests">b = BinhNuoc(200)
+b.rot(50)
+assert b.nuoc == 50, "Rót 50 vào bình trống thì nuoc phải là 50"
+assert b.phan_tram() == 25, "50 trên 200 là 25 phần trăm (nhớ return)"
+b.rot(1000)
+assert b.nuoc == 200, "Rót quá nhiều thì nuoc chỉ bằng dung_tich"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">BinhNuoc</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, dung_tich):
+        <span class="hm">self</span>.dung_tich = dung_tich
+        <span class="hm">self</span>.nuoc = <span class="hn">0</span>
+
+    <span class="hk">def</span> <span class="hf">rot</span>(<span class="hm">self</span>, luong):
+        <span class="hm">self</span>.nuoc = <span class="hb">min</span>(<span class="hm">self</span>.nuoc + luong, <span class="hm">self</span>.dung_tich)
+
+    <span class="hk">def</span> <span class="hf">phan_tram</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.nuoc / <span class="hm">self</span>.dung_tich * <span class="hn">100</span></code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tham số đầu tiên của phương thức thường là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>class</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>init</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>return</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>self</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nó đại diện cho đối tượng đang gọi.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p><code>xe.chay(10)</code> tương đương với lời gọi nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>Xe.chay(10)</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>xe(chay, 10)</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>chay(10, xe)</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>Xe.chay(xe, 10)</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đối tượng trước dấu chấm thành <code>self</code>.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="50" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Vi</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, tien):
+        <span class="hm">self</span>.tien = tien
+    <span class="hk">def</span> <span class="hf">tieu</span>(<span class="hm">self</span>, x):
+        <span class="hm">self</span>.tien -= x
+
+v = Vi(<span class="hn">100</span>)
+v.tieu(<span class="hn">30</span>)
+v.tieu(<span class="hn">20</span>)
+<span class="hb">print</span>(v.tien)</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p><code>100 − 30 − 20 = 50</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>):
+        x = <span class="hn">5</span>
+
+<span class="hb">print</span>(A().f())</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>None</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>5</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>0</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>x</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phương thức không có <code>return</code> thì trả về <code>None</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">chao</span>():
+        <span class="hk">return</span> <span class="hs">"Chào"</span>
+
+<span class="hb">print</span>(A().chao())</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>Chào</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>TypeError: A.chao() takes 0 positional arguments but 1 was given</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>None</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>NameError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Định nghĩa thiếu <code>self</code> nhưng Python vẫn truyền đối tượng vào.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">So</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, n):
+        <span class="hm">self</span>.n = n
+    <span class="hk">def</span> <span class="hf">cong</span>(<span class="hm">self</span>, m):
+        <span class="hm">self</span>.n += m
+        <span class="hk">return</span> <span class="hm">self</span>
+    <span class="hk">def</span> <span class="hf">nhan</span>(<span class="hm">self</span>, m):
+        <span class="hm">self</span>.n *= m
+        <span class="hk">return</span> <span class="hm">self</span>
+
+<span class="hb">print</span>(So(<span class="hn">2</span>).cong(<span class="hn">3</span>).nhan(<span class="hn">4</span>).n)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span><code>14</code></span></label>
+<label><input type="radio" name="q6" value="b"> <span><code>20.0</code></span></label>
+<label><input type="radio" name="q6" value="c"> <span><code>20</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span><code>9</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Làm lần lượt từ trái sang phải: (2 + 3) × 4.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Phương thức là hàm trong lớp, tham số đầu là <code>self</code>.</li><li><code>a.f(x)</code> chính là <code>Lop.f(a, x)</code>.</li><li>Gọi phương thức khác của cùng đối tượng: <code>self.ten()</code>.</li><li>Tính toán thì <code>return</code>, hiển thị mới <code>print</code>.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

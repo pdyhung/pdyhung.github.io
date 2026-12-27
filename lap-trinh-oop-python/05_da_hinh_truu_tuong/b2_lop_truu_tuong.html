@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lớp trừu tượng · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Đa hình và trừu tượng · Bài 2</div>
+<h1>Bài 2. Lớp trừu tượng <span class="en">(Abstract classes)</span></h1>
+<p class="lead">Lớp trừu tượng giống bản hợp đồng: ai muốn làm “Hình” thì bắt buộc phải biết tính diện tích. Thiếu là Python từ chối ngay.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết lớp trừu tượng với <code>ABC</code> và <code>@abstractmethod</code>.</li><li>Hiểu vì sao không tạo được đối tượng từ nó.</li><li>Kết hợp phần trừu tượng với phần viết sẵn.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bài trước, quên viết <code>dien_tich()</code> thì tới lúc tính mới lỗi, có khi sau vài tháng. Ta muốn biết <b>ngay khi tạo đối tượng</b>.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+
+<span class="hk">class</span> <span class="hf">Hinh</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>):
+        ...                       <span class="hc"># chưa nói cách làm</span>
+
+<span class="hk">class</span> <span class="hf">HinhVuong</span>(Hinh):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, a):
+        <span class="hm">self</span>.a = a
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>):          <span class="hc"># thực hiện hợp đồng</span>
+        <span class="hk">return</span> <span class="hm">self</span>.a ** <span class="hn">2</span>
+
+<span class="hb">print</span>(HinhVuong(<span class="hn">3</span>).dien_tich())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>9</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Lớp trừu tượng</div>
+<p><b>Lớp trừu tượng</b> <span class="en">(abstract class)</span> kế thừa <code>ABC</code> và có ít nhất một phương thức gắn <code>@abstractmethod</code>. Không tạo được đối tượng từ nó; nó sinh ra để làm cha.</p>
+</div><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+
+<span class="hk">class</span> <span class="hf">Hinh</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>): ...
+
+<span class="hk">class</span> <span class="hf">HinhLa</span>(Hinh):
+    <span class="hk">pass</span>                 <span class="hc"># quên viết dien_tich</span>
+
+HinhLa()</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre><span class="err">TypeError: Can't instantiate abstract class HinhLa without an implementation for abstract method 'dien_tich'</span></pre></div>
+</div><p>Lỗi nói rõ lớp nào, thiếu phương thức nào, ngay lúc tạo đối tượng.</p><h3>Nửa viết sẵn, nửa để trống</h3><p>Lớp trừu tượng vẫn chứa được phương thức bình thường. Rất tiện khi các bước giống nhau, chỉ một bước khác:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+
+<span class="hk">class</span> <span class="hf">DoUong</span>(ABC):
+    <span class="hk">def</span> <span class="hf">pha</span>(<span class="hm">self</span>):                    <span class="hc"># quy trình chung, viết sẵn</span>
+        <span class="hb">print</span>(<span class="hs">"1. Đun nước"</span>)
+        <span class="hb">print</span>(<span class="hs">"2."</span>, <span class="hm">self</span>.cho_nguyen_lieu())
+        <span class="hb">print</span>(<span class="hs">"3. Rót ra cốc"</span>)
+
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">cho_nguyen_lieu</span>(<span class="hm">self</span>): ...    <span class="hc"># mỗi loại một khác</span>
+
+<span class="hk">class</span> <span class="hf">Tra</span>(DoUong):
+    <span class="hk">def</span> <span class="hf">cho_nguyen_lieu</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"Thả túi trà"</span>
+
+<span class="hk">class</span> <span class="hf">CaPhe</span>(DoUong):
+    <span class="hk">def</span> <span class="hf">cho_nguyen_lieu</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"Cho cà phê vào phin"</span>
+
+Tra().pha()
+CaPhe().pha()</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>1. Đun nước
+2. Thả túi trà
+3. Rót ra cốc
+1. Đun nước
+2. Cho cà phê vào phin
+3. Rót ra cốc</pre></div>
+</div><p>Kiểu thiết kế này có tên là <b>phương thức khuôn mẫu</b> <span class="en">(template method)</span>.</p>
+<h2>3. Khám phá</h2><div data-widget="tung_buoc" data-title="Cha gọi xuống con" data-try="bấm “Tiếp” để chạy từng dòng; nhìn các biến và đối tượng thay đổi."><script type="application/json">{"src":["<span class=\"hk\">from<\/span> abc <span class=\"hk\">import<\/span> ABC, abstractmethod","","<span class=\"hk\">class<\/span> <span class=\"hf\">Hinh<\/span>(ABC):","    <span class=\"hk\">def<\/span> <span class=\"hf\">gap_doi<\/span>(<span class=\"hm\">self<\/span>):","        <span class=\"hk\">return<\/span> <span class=\"hm\">self<\/span>.dien_tich() * <span class=\"hn\">2<\/span>","","    <span class=\"hd\">@<\/span>abstractmethod","    <span class=\"hk\">def<\/span> <span class=\"hf\">dien_tich<\/span>(<span class=\"hm\">self<\/span>): ...","","<span class=\"hk\">class<\/span> <span class=\"hf\">Vuong<\/span>(Hinh):","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, a):","        <span class=\"hm\">self<\/span>.a = a","    <span class=\"hk\">def<\/span> <span class=\"hf\">dien_tich<\/span>(<span class=\"hm\">self<\/span>):","        <span class=\"hk\">return<\/span> <span class=\"hm\">self<\/span>.a ** <span class=\"hn\">2<\/span>","","v = Vuong(<span class=\"hn\">3<\/span>)","<span class=\"hb\">print<\/span>(v.gap_doi())"],"notes":{"5":"Lớp cha gọi một phương thức mà nó chưa hề viết.","14":"Phần còn thiếu do lớp con cung cấp.","16":"Tạo được vì Vuong đã viết đủ.","17":"gap_doi nằm ở lớp cha."},"steps":[{"l":1,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":3,"f":[["Chương trình chính",[["ABC",{"r":1}]]]],"h":{"1":["class","ABC",[]]},"o":""},{"l":10,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]]},"o":""},{"l":16,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}],["Vuong",{"r":3}]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]],"3":["class","Vuong",[["__init__()","phương thức"],["dien_tich()","phương thức"]]]},"o":""},{"l":12,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}],["Vuong",{"r":3}]]],["__init__()",[["self",{"r":4}],["a","3"]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]],"3":["class","Vuong",[["__init__()","phương thức"],["dien_tich()","phương thức"]]],"4":["obj","Vuong",[]]},"o":""},{"l":12,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}],["Vuong",{"r":3}]]],["__init__()",[["self",{"r":4}],["a","3"]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]],"3":["class","Vuong",[["__init__()","phương thức"],["dien_tich()","phương thức"]]],"4":["obj","Vuong",[["a","3"]]]},"o":"","r":"None"},{"l":17,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}],["Vuong",{"r":3}],["v",{"r":4}]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]],"3":["class","Vuong",[["__init__()","phương thức"],["dien_tich()","phương thức"]]],"4":["obj","Vuong",[["a","3"]]]},"o":""},{"l":5,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}],["Vuong",{"r":3}],["v",{"r":4}]]],["gap_doi()",[["self",{"r":4}]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]],"3":["class","Vuong",[["__init__()","phương thức"],["dien_tich()","phương thức"]]],"4":["obj","Vuong",[["a","3"]]]},"o":""},{"l":14,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}],["Vuong",{"r":3}],["v",{"r":4}]]],["gap_doi()",[["self",{"r":4}]]],["dien_tich()",[["self",{"r":4}]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]],"3":["class","Vuong",[["__init__()","phương thức"],["dien_tich()","phương thức"]]],"4":["obj","Vuong",[["a","3"]]]},"o":""},{"l":14,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}],["Vuong",{"r":3}],["v",{"r":4}]]],["gap_doi()",[["self",{"r":4}]]],["dien_tich()",[["self",{"r":4}]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]],"3":["class","Vuong",[["__init__()","phương thức"],["dien_tich()","phương thức"]]],"4":["obj","Vuong",[["a","3"]]]},"o":"","r":"9"},{"l":5,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}],["Vuong",{"r":3}],["v",{"r":4}]]],["gap_doi()",[["self",{"r":4}]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]],"3":["class","Vuong",[["__init__()","phương thức"],["dien_tich()","phương thức"]]],"4":["obj","Vuong",[["a","3"]]]},"o":"","r":"18"},{"l":0,"f":[["Chương trình chính",[["ABC",{"r":1}],["Hinh",{"r":2}],["Vuong",{"r":3}],["v",{"r":4}]]]],"h":{"1":["class","ABC",[]],"2":["class","Hinh",[["gap_doi()","phương thức"],["dien_tich()","phương thức"]]],"3":["class","Vuong",[["__init__()","phương thức"],["dien_tich()","phương thức"]]],"4":["obj","Vuong",[["a","3"]]]},"o":"18\n"}]}</script></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Trao đổi được bộ phận</div>
+<p>Chương trình lưu ghi chú vào bộ nhớ hoặc in ra màn hình, và sau này là lưu lên mạng. Thiết kế sao cho dễ thay?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+
+<span class="hk">class</span> <span class="hf">KhoLuu</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">luu</span>(<span class="hm">self</span>, ghi_chu): ...
+
+<span class="hk">class</span> <span class="hf">KhoBoNho</span>(KhoLuu):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>): <span class="hm">self</span>.ds = []
+    <span class="hk">def</span> <span class="hf">luu</span>(<span class="hm">self</span>, ghi_chu): <span class="hm">self</span>.ds.append(ghi_chu)
+
+<span class="hk">class</span> <span class="hf">KhoManHinh</span>(KhoLuu):
+    <span class="hk">def</span> <span class="hf">luu</span>(<span class="hm">self</span>, ghi_chu): <span class="hb">print</span>(<span class="hs">"LƯU:"</span>, ghi_chu)
+
+<span class="hk">class</span> <span class="hf">SoTay</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, kho):
+        <span class="hm">self</span>.kho = kho               <span class="hc"># nhận kho nào cũng được</span>
+    <span class="hk">def</span> <span class="hf">ghi</span>(<span class="hm">self</span>, s):
+        <span class="hm">self</span>.kho.luu(s.strip())
+
+SoTay(KhoManHinh()).ghi(<span class="hs">"  mua sữa "</span>)
+kho = KhoBoNho()
+SoTay(kho).ghi(<span class="hs">"gọi mẹ"</span>)
+<span class="hb">print</span>(kho.ds)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>LƯU: mua sữa
+['gọi mẹ']</pre></div>
+</div><p><code>SoTay</code> chỉ phụ thuộc vào hợp đồng <code>KhoLuu</code>. Khi thử nghiệm thì dùng kho bộ nhớ, khi chạy thật thì thay kho khác.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Thuộc tính trừu tượng</div>
+<p>Bắt mỗi lớp con phải khai báo tên của mình.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+
+<span class="hk">class</span> <span class="hf">ConVat</span>(ABC):
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">ten_loai</span>(<span class="hm">self</span>): ...
+    <span class="hk">def</span> <span class="hf">gioi_thieu</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">"Tôi là "</span> + <span class="hm">self</span>.ten_loai
+
+<span class="hk">class</span> <span class="hf">Meo</span>(ConVat):
+    ten_loai = <span class="hs">"mèo"</span>
+
+<span class="hb">print</span>(Meo().gioi_thieu())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Tôi là mèo</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. ABC hay kiểu vịt?</div>
+<p>Khi nào cần lớp trừu tượng, khi nào chỉ cần kiểu vịt?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>Chương trình nhỏ, một người viết: kiểu vịt là đủ.</li><li>Nhiều người cùng viết các lớp con, hoặc quên một phương thức sẽ gây hậu quả lớn: dùng <code>ABC</code>.</li><li>Muốn có sẵn vài phương thức chung: dùng <code>ABC</code>.</li></ul>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Quên kế thừa <code>ABC</code> thì <code>@abstractmethod</code> không có tác dụng gì.</li><li>Lớp con viết thiếu dù chỉ một phương thức trừu tượng thì vẫn là trừu tượng.</li><li>Với property trừu tượng, <code>@property</code> đặt trên, <code>@abstractmethod</code> đặt dưới.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Tiết diện dầm</div>
+<p>Lớp trừu tượng <code>TietDien</code> có phương thức trừu tượng <code>I()</code> (mômen quán tính) và <code>y_max()</code>, và phương thức viết sẵn <code>W()</code> trả về <code>I / y_max</code>. Viết <code>ChuNhat(b, h)</code> với I = b·h³/12 và y_max = h/2.</p>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+
+<span class="hk">class</span> <span class="hf">TietDien</span>(ABC):
+    <span class="hk">pass</span>
+
+<span class="hk">class</span> <span class="hf">ChuNhat</span>(TietDien):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, b, h):
+        <span class="hm">self</span>.b, <span class="hm">self</span>.h = b, h</code></pre>
+<script type="text/plain" class="py-tests">c = ChuNhat(100, 300)
+assert hasattr(c, "I") and abs(c.I() - 100 * 300 ** 3 / 12) &lt; 1e-6, "I() của chữ nhật phải là b*h**3/12"
+assert abs(c.W() - 100 * 300 ** 2 / 6) &lt; 1e-6, "W() phải là I()/y_max(), với chữ nhật là b*h**2/6"
+assert "W" not in vars(ChuNhat), "W() viết một lần ở lớp cha TietDien"
+loi = False
+try:
+    TietDien()
+except TypeError:
+    loi = True
+assert loi, "Không được tạo thẳng TietDien(): hãy dùng @abstractmethod"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+
+<span class="hk">class</span> <span class="hf">TietDien</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">I</span>(<span class="hm">self</span>): ...
+
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">y_max</span>(<span class="hm">self</span>): ...
+
+    <span class="hk">def</span> <span class="hf">W</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.I() / <span class="hm">self</span>.y_max()
+
+<span class="hk">class</span> <span class="hf">ChuNhat</span>(TietDien):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, b, h):
+        <span class="hm">self</span>.b, <span class="hm">self</span>.h = b, h
+
+    <span class="hk">def</span> <span class="hf">I</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.b * <span class="hm">self</span>.h ** <span class="hn">3</span> / <span class="hn">12</span>
+
+    <span class="hk">def</span> <span class="hf">y_max</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.h / <span class="hn">2</span></code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tạo đối tượng trực tiếp từ lớp trừu tượng thì</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>được một đối tượng rỗng</span></label>
+<label><input type="radio" name="q1" value="b"> <span>báo <code>TypeError</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span>được <code>None</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span>chạy bình thường</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hợp đồng chưa ai thực hiện.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lớp trừu tượng phải kế thừa lớp nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>object</code> (viết rõ ra)</span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>Abstract</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>ABC</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>Exception</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>ABC: Abstract Base Class.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Lớp cha có 3 phương thức trừu tượng, lớp con viết 2. Tạo đối tượng của lớp con được không?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Được</span></label>
+<label><input type="radio" name="q3" value="b"> <span>Không, vì còn thiếu 1</span></label>
+<label><input type="radio" name="q3" value="c"> <span>Được nếu không gọi phương thức thiếu</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Chỉ được tạo một lần</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải đủ cả ba.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+<span class="hk">class</span> <span class="hf">A</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>): ...
+    <span class="hk">def</span> <span class="hf">g</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.f() + <span class="hn">1</span>
+<span class="hk">class</span> <span class="hf">B</span>(A):
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hn">10</span>
+
+<span class="hb">print</span>(B().g())</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>11</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>10</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>1</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>TypeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>g</code> của cha gọi <code>f</code> của con: 10 + 1.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Lợi ích chính của lớp trừu tượng so với kiểu vịt là</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span>chạy nhanh hơn</span></label>
+<label><input type="radio" name="q5" value="b"> <span>không cần viết lớp con</span></label>
+<label><input type="radio" name="q5" value="c"> <span>cho phép nhiều đối tượng hơn</span></label>
+<label><input type="radio" name="q5" value="d"> <span>phát hiện thiếu phương thức ngay khi tạo đối tượng</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Biết lỗi sớm.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>class X(ABC)</code> với <code>@abstractmethod</code> là một bản hợp đồng.</li><li>Không tạo được đối tượng khi còn phương thức trừu tượng chưa viết.</li><li>Lớp trừu tượng có thể chứa sẵn quy trình chung, chừa chỗ trống cho lớp con.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

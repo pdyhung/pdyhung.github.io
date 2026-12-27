@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tham chiếu và sao chép · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch02_tham_chieu.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Hiểu sâu về đối tượng · Bài 2</div>
+<h1>Bài 2. Tham chiếu và sao chép <span class="en">(References and copying)</span></h1>
+<p class="lead"><code>b = a</code> có tạo ra bản sao không? Câu trả lời là không, và đây là nguồn của rất nhiều lỗi khó hiểu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu biến là nhãn dán vào đối tượng.</li><li>Phân biệt <code>==</code> và <code>is</code>.</li><li>Biết khi nào cần <code>copy.copy</code>, khi nào cần <code>copy.deepcopy</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bạn gửi cho bạn mình <b>đường dẫn</b> tới một tài liệu trên mạng. Bạn ấy sửa, bạn mở ra cũng thấy bản đã sửa. Còn nếu gửi <b>bản sao</b> thì ai sửa bản của người nấy. Biến trong Python giống đường dẫn.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Hop</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so_keo):
+        <span class="hm">self</span>.so_keo = so_keo
+
+a = Hop(<span class="hn">5</span>)
+b = a              <span class="hc"># KHÔNG tạo hộp mới</span>
+b.so_keo = <span class="hn">99</span>
+<span class="hb">print</span>(a.so_keo)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>99</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Biến là nhãn dán</div>
+<p>Biến không chứa đối tượng, nó chỉ <b>chỉ vào</b> đối tượng. Ta nói biến giữ một <b>tham chiếu</b> <span class="en">(reference)</span>. <code>b = a</code> dán thêm một nhãn lên cùng đối tượng.</p>
+</div><div data-anim="ch02_tham_chieu" data-title="Hai nhãn, một chiếc hộp"></div><h3>is và ==</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Hop</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so_keo):
+        <span class="hm">self</span>.so_keo = so_keo
+
+a = Hop(<span class="hn">5</span>)
+b = a
+c = Hop(<span class="hn">5</span>)
+<span class="hb">print</span>(a <span class="hk">is</span> b)      <span class="hc"># cùng một đối tượng?</span>
+<span class="hb">print</span>(a <span class="hk">is</span> c)
+<span class="hb">print</span>(a == c)      <span class="hc"># bằng nhau?</span>
+<span class="hb">print</span>([<span class="hn">1</span>, <span class="hn">2</span>] == [<span class="hn">1</span>, <span class="hn">2</span>], [<span class="hn">1</span>, <span class="hn">2</span>] <span class="hk">is</span> [<span class="hn">1</span>, <span class="hn">2</span>])</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>True
+False
+False
+True False</pre></div>
+</div><p><code>is</code> hỏi “có phải <b>cùng một</b> vật không?”. <code>==</code> hỏi “có <b>giá trị bằng nhau</b> không?”. Với lớp tự viết, <code>==</code> mặc định cũng chỉ so như <code>is</code>, vì Python không biết bạn coi thế nào là bằng. Chương 5 sẽ dạy nó.</p><h3>Sao chép thật sự</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">import</span> copy
+
+<span class="hk">class</span> <span class="hf">Hop</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so_keo):
+        <span class="hm">self</span>.so_keo = so_keo
+
+a = Hop(<span class="hn">5</span>)
+b = copy.copy(a)
+b.so_keo = <span class="hn">99</span>
+<span class="hb">print</span>(a.so_keo, b.so_keo)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>5 99</pre></div>
+</div><div data-widget="tung_buoc" data-title="Sao chép nông vẫn dùng chung danh sách" data-try="xem số hiệu ● ở dòng &lt;code&gt;do&lt;/code&gt; của từng đối tượng: &lt;code&gt;a&lt;/code&gt; và &lt;code&gt;b&lt;/code&gt; cùng số, &lt;code&gt;c&lt;/code&gt; thì khác."><script type="application/json">{"src":["<span class=\"hk\">import<\/span> copy","","<span class=\"hk\">class<\/span> <span class=\"hf\">Tui<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, chu):","        <span class=\"hm\">self<\/span>.chu = chu","        <span class=\"hm\">self<\/span>.do = [<span class=\"hs\">\"bút\"<\/span>]","","a = Tui(<span class=\"hs\">\"An\"<\/span>)","b = copy.copy(a)","b.chu = <span class=\"hs\">\"Bình\"<\/span>","b.do.append(<span class=\"hs\">\"thước\"<\/span>)","c = copy.deepcopy(a)","c.do.append(<span class=\"hs\">\"tẩy\"<\/span>)","<span class=\"hb\">print<\/span>(a.do, c.do)"],"notes":{"9":"Bản sao NÔNG: đối tượng mới, nhưng thuộc tính do vẫn chỉ vào danh sách cũ.","10":"Gán: chỉ b đổi.","11":"Sửa danh sách chung: a cũng thấy!","12":"Bản sao SÂU: chép luôn cả danh sách bên trong.","13":"a không bị ảnh hưởng."},"steps":[{"l":1,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":3,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":8,"f":[["Chương trình chính",[["Tui",{"r":1}]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]]},"o":""},{"l":5,"f":[["Chương trình chính",[["Tui",{"r":1}]]],["__init__()",[["self",{"r":2}],["chu","'An'"]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[]]},"o":""},{"l":6,"f":[["Chương trình chính",[["Tui",{"r":1}]]],["__init__()",[["self",{"r":2}],["chu","'An'"]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[["chu","'An'"]]]},"o":""},{"l":6,"f":[["Chương trình chính",[["Tui",{"r":1}]]],["__init__()",[["self",{"r":2}],["chu","'An'"]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[["chu","'An'"],["do",{"r":3}]]],"3":["list","",[["0","'bút'"]]]},"o":"","r":"None"},{"l":9,"f":[["Chương trình chính",[["Tui",{"r":1}],["a",{"r":2}]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[["chu","'An'"],["do",{"r":3}]]],"3":["list","",[["0","'bút'"]]]},"o":""},{"l":10,"f":[["Chương trình chính",[["Tui",{"r":1}],["a",{"r":2}],["b",{"r":4}]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[["chu","'An'"],["do",{"r":3}]]],"3":["list","",[["0","'bút'"]]],"4":["obj","Tui",[["chu","'An'"],["do",{"r":3}]]]},"o":""},{"l":11,"f":[["Chương trình chính",[["Tui",{"r":1}],["a",{"r":2}],["b",{"r":4}]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[["chu","'An'"],["do",{"r":3}]]],"3":["list","",[["0","'bút'"]]],"4":["obj","Tui",[["chu","'Bình'"],["do",{"r":3}]]]},"o":""},{"l":12,"f":[["Chương trình chính",[["Tui",{"r":1}],["a",{"r":2}],["b",{"r":4}]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[["chu","'An'"],["do",{"r":3}]]],"3":["list","",[["0","'bút'"],["1","'thước'"]]],"4":["obj","Tui",[["chu","'Bình'"],["do",{"r":3}]]]},"o":""},{"l":13,"f":[["Chương trình chính",[["Tui",{"r":1}],["a",{"r":2}],["b",{"r":4}],["c",{"r":5}]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[["chu","'An'"],["do",{"r":3}]]],"3":["list","",[["0","'bút'"],["1","'thước'"]]],"4":["obj","Tui",[["chu","'Bình'"],["do",{"r":3}]]],"5":["obj","Tui",[["chu","'An'"],["do",{"r":6}]]],"6":["list","",[["0","'bút'"],["1","'thước'"]]]},"o":""},{"l":14,"f":[["Chương trình chính",[["Tui",{"r":1}],["a",{"r":2}],["b",{"r":4}],["c",{"r":5}]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[["chu","'An'"],["do",{"r":3}]]],"3":["list","",[["0","'bút'"],["1","'thước'"]]],"4":["obj","Tui",[["chu","'Bình'"],["do",{"r":3}]]],"5":["obj","Tui",[["chu","'An'"],["do",{"r":6}]]],"6":["list","",[["0","'bút'"],["1","'thước'"],["2","'tẩy'"]]]},"o":""},{"l":0,"f":[["Chương trình chính",[["Tui",{"r":1}],["a",{"r":2}],["b",{"r":4}],["c",{"r":5}]]]],"h":{"1":["class","Tui",[["__init__()","phương thức"]]],"2":["obj","Tui",[["chu","'An'"],["do",{"r":3}]]],"3":["list","",[["0","'bút'"],["1","'thước'"]]],"4":["obj","Tui",[["chu","'Bình'"],["do",{"r":3}]]],"5":["obj","Tui",[["chu","'An'"],["do",{"r":6}]]],"6":["list","",[["0","'bút'"],["1","'thước'"],["2","'tẩy'"]]]},"o":"['bút', 'thước'] ['bút', 'thước', 'tẩy']\n"}]}</script></div><div style="overflow-x:auto"><table>
+<tr><th>Cách viết</th><th>Đối tượng mới?</th><th>Danh sách bên trong</th></tr>
+<tr><td><code>b = a</code></td><td>Không</td><td>Chung</td></tr>
+<tr><td><code>copy.copy(a)</code> (nông)</td><td>Có</td><td>Vẫn chung</td></tr>
+<tr><td><code>copy.deepcopy(a)</code> (sâu)</td><td>Có</td><td>Riêng</td></tr>
+</table></div>
+<h2>3. Khám phá</h2><p>Dự đoán kết quả trước, rồi đổi dòng <code>b = a</code> thành <code>b = copy.copy(a)</code> và <code>b = copy.deepcopy(a)</code>. Mỗi lần kết quả đổi ra sao?</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">import</span> copy
+
+<span class="hk">class</span> <span class="hf">Lop</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.ten = <span class="hs">"10A"</span>
+        <span class="hm">self</span>.hoc_sinh = [<span class="hs">"An"</span>]
+
+a = Lop()
+b = a
+b.ten = <span class="hs">"10B"</span>
+b.hoc_sinh.append(<span class="hs">"Bình"</span>)
+<span class="hb">print</span>(a.ten, a.hoc_sinh)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>10B ['An', 'Bình']</pre></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Hàm sửa được đối tượng</div>
+<p>Truyền đối tượng vào hàm thì hàm nhận bản sao hay bản gốc?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nhận tham chiếu tới chính bản gốc. Vì thế hàm sửa được nó. Nhưng <b>gán lại</b> tham số thì chỉ chuyển nhãn của hàm, bên ngoài không đổi.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Hop</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, n):
+        <span class="hm">self</span>.n = n
+
+<span class="hk">def</span> <span class="hf">sua</span>(h):
+    h.n = <span class="hn">100</span>        <span class="hc"># sửa đối tượng gốc</span>
+
+<span class="hk">def</span> <span class="hf">thay</span>(h):
+    h = Hop(<span class="hn">0</span>)       <span class="hc"># chỉ chuyển nhãn h bên trong hàm</span>
+
+x = Hop(<span class="hn">5</span>)
+sua(x)
+<span class="hb">print</span>(x.n)
+thay(x)
+<span class="hb">print</span>(x.n)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>100
+100</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bẫy nhân danh sách</div>
+<p>Muốn 3 hộp, viết <code>[Hop(0)] * 3</code> có được không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Hop</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, n):
+        <span class="hm">self</span>.n = n
+
+sai = [Hop(<span class="hn">0</span>)] * <span class="hn">3</span>                 <span class="hc"># ba nhãn, MỘT hộp</span>
+sai[<span class="hn">0</span>].n = <span class="hn">7</span>
+<span class="hb">print</span>([h.n <span class="hk">for</span> h <span class="hk">in</span> sai])
+
+dung = [Hop(<span class="hn">0</span>) <span class="hk">for</span> _ <span class="hk">in</span> <span class="hb">range</span>(<span class="hn">3</span>)]  <span class="hc"># ba hộp</span>
+dung[<span class="hn">0</span>].n = <span class="hn">7</span>
+<span class="hb">print</span>([h.n <span class="hk">for</span> h <span class="hk">in</span> dung])</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>[7, 7, 7]
+[7, 0, 0]</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đối tượng biến mất khi nào?</div>
+<p>Nếu không còn nhãn nào dán vào đối tượng thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Python tự dọn nó khỏi bộ nhớ. Bạn không phải làm gì. Ví dụ <code>a = Hop(5)</code> rồi <code>a = Hop(6)</code>: hộp 5 không còn nhãn nào và được dọn đi.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>So với <code>None</code> thì dùng <code>is</code>: <code>if x is None</code>.</li><li>Đừng dùng <code>is</code> để so số hay chuỗi; hãy dùng <code>==</code>.</li><li>Sao chép sâu tốn thời gian với dữ liệu lớn. Chỉ dùng khi cần.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Nhân bản nhân vật</div>
+<p>Viết phương thức <code>nhan_ban()</code> trả về một nhân vật <b>mới</b>, cùng tên, có <b>túi đồ riêng</b> chứa các món giống hệt.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">NhanVat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, do):
+        <span class="hm">self</span>.ten = ten
+        <span class="hm">self</span>.do = do
+
+    <span class="hk">def</span> <span class="hf">nhan_ban</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span></code></pre>
+<script type="text/plain" class="py-tests">a = NhanVat("Tấm", ["khăn", "yếm"])
+b = a.nhan_ban()
+assert b is not a, "nhan_ban() phải trả về đối tượng mới"
+assert b.ten == "Tấm" and b.do == ["khăn", "yếm"], "Bản sao phải cùng tên và cùng các món đồ"
+b.do.append("nón")
+assert a.do == ["khăn", "yếm"], "Thêm đồ cho bản sao mà bản gốc cũng đổi: hai bên đang chung một danh sách"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">NhanVat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, do):
+        <span class="hm">self</span>.ten = ten
+        <span class="hm">self</span>.do = do
+
+    <span class="hk">def</span> <span class="hf">nhan_ban</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> NhanVat(<span class="hm">self</span>.ten, <span class="hb">list</span>(<span class="hm">self</span>.do))   <span class="hc"># list(...) tạo danh sách mới</span></code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Sau <code>b = a</code> (với <code>a</code> là một đối tượng), có mấy đối tượng?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Hai</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Không có</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Một</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Tùy lớp</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ thêm nhãn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p><code>a is b</code> kiểm tra điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>a</code> và <code>b</code> có giá trị bằng nhau</span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>a</code> và <code>b</code> có phải cùng một đối tượng</span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>a</code> có thuộc lớp <code>b</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>a</code> có phải là chuỗi</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>is</code> khác với <code>==</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">H</span>:
+    <span class="hk">pass</span>
+
+a = H(); a.n = <span class="hn">1</span>
+b = a
+a = H(); a.n = <span class="hn">2</span>
+<span class="hb">print</span>(a.n, b.n)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>2 2</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>2 1</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>1 1</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>1 2</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dòng 6 chuyển nhãn <code>a</code> sang đối tượng mới, <code>b</code> vẫn ở chỗ cũ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code>x = [<span class="hn">1</span>, <span class="hn">2</span>]
+y = x
+z = <span class="hb">list</span>(x)
+x.append(<span class="hn">3</span>)
+<span class="hb">print</span>(<span class="hb">len</span>(y), <span class="hb">len</span>(z))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>2 2</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>3 3</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>2 3</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>3 2</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>y</code> chung với <code>x</code>, <code>z</code> là danh sách mới.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đối tượng có một danh sách bên trong. Muốn bản sao hoàn toàn độc lập, dùng</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>b = a</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>copy.deepcopy(a)</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>copy.copy(a)</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>a is b</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phải chép cả phần bên trong.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">H</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.n = <span class="hn">0</span>
+
+<span class="hk">def</span> <span class="hf">f</span>(h):
+    h.n += <span class="hn">1</span>
+    h = H()
+    h.n += <span class="hn">10</span>
+
+x = H()
+f(x)
+<span class="hb">print</span>(x.n)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span><code>1</code></span></label>
+<label><input type="radio" name="q6" value="b"> <span><code>11</code></span></label>
+<label><input type="radio" name="q6" value="c"> <span><code>0</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span><code>10</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Sau khi <code>h</code> chuyển sang hộp mới, các thay đổi không còn tới <code>x</code>.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Biến là nhãn dán vào đối tượng; <code>b = a</code> chỉ thêm nhãn.</li><li><code>is</code>: cùng một vật. <code>==</code>: giá trị bằng nhau.</li><li><code>copy.copy</code> chép lớp ngoài, <code>copy.deepcopy</code> chép tất cả.</li><li>Hàm nhận tham chiếu nên sửa được đối tượng gốc.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

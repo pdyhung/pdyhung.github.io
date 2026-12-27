@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết hợp: đối tượng chứa đối tượng · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Thiết kế lớp tốt · Bài 1</div>
+<h1>Bài 1. Kết hợp: đối tượng chứa đối tượng <span class="en">(Composition)</span></h1>
+<p class="lead">Ô tô không phải là một động cơ, ô tô có một động cơ. Ghép các đối tượng nhỏ thành đối tượng lớn là cách xây chương trình linh hoạt nhất.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân biệt “là một” và “có một”.</li><li>Viết lớp chứa đối tượng của lớp khác.</li><li>Giao việc cho đối tượng bên trong.</li><li>Biết vì sao nên ưu tiên kết hợp hơn kế thừa.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bộ xếp hình có vài loại mảnh mà ghép được đủ thứ: nhà, xe, tàu. Muốn đổi bánh xe thì tháo bánh cũ, lắp bánh mới, không phải đúc lại cả chiếc xe.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">DongCo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, cong_suat):
+        <span class="hm">self</span>.cong_suat = cong_suat
+    <span class="hk">def</span> <span class="hf">no_may</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">Động cơ </span>{<span class="hm">self</span>.cong_suat}<span class="hs"> mã lực nổ máy</span><span class="hs">"</span>
+
+<span class="hk">class</span> <span class="hf">OTo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, dong_co):
+        <span class="hm">self</span>.ten = ten
+        <span class="hm">self</span>.dong_co = dong_co            <span class="hc"># ô tô CÓ MỘT động cơ</span>
+
+    <span class="hk">def</span> <span class="hf">khoi_dong</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.ten + <span class="hs">": "</span> + <span class="hm">self</span>.dong_co.no_may()    <span class="hc"># giao việc cho động cơ</span>
+
+xe = OTo(<span class="hs">"Xe nhà"</span>, DongCo(<span class="hn">120</span>))
+<span class="hb">print</span>(xe.khoi_dong())
+xe.dong_co = DongCo(<span class="hn">200</span>)                  <span class="hc"># thay động cơ, xe vẫn là xe đó</span>
+<span class="hb">print</span>(xe.khoi_dong())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Xe nhà: Động cơ 120 mã lực nổ máy
+Xe nhà: Động cơ 200 mã lực nổ máy</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Kết hợp</div>
+<p><b>Kết hợp</b> <span class="en">(composition)</span>: thuộc tính của đối tượng này là một đối tượng khác. Việc nào thuộc bộ phận nào thì <b>giao</b> cho bộ phận đó làm.</p>
+</div><p>Đọc <code>self.dong_co.no_may()</code> từ trái sang: “của tôi, cái động cơ, hãy nổ máy”.</p><div data-widget="tung_buoc" data-title="Đối tượng trỏ tới đối tượng" data-try="bấm “Tiếp” để chạy từng dòng; nhìn các biến và đối tượng thay đổi."><script type="application/json">{"src":["<span class=\"hk\">class<\/span> <span class=\"hf\">DiaChi<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, tp):","        <span class=\"hm\">self<\/span>.tp = tp","","<span class=\"hk\">class<\/span> <span class=\"hf\">Nguoi<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, ten, dia_chi):","        <span class=\"hm\">self<\/span>.ten = ten","        <span class=\"hm\">self<\/span>.dia_chi = dia_chi","","nha = DiaChi(<span class=\"hs\">\"Huế\"<\/span>)","an = Nguoi(<span class=\"hs\">\"An\"<\/span>, nha)","binh = Nguoi(<span class=\"hs\">\"Bình\"<\/span>, nha)","an.dia_chi.tp = <span class=\"hs\">\"Đà Nẵng\"<\/span>","<span class=\"hb\">print<\/span>(binh.dia_chi.tp)"],"notes":{"8":"Thuộc tính này không chứa chữ, nó trỏ tới một đối tượng DiaChi.","12":"Hai người ở chung một nhà: cùng một đối tượng DiaChi.","13":"Sửa địa chỉ qua An…","14":"…Bình cũng đổi, vì họ dùng chung. Muốn riêng thì tạo hai DiaChi."},"steps":[{"l":1,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":5,"f":[["Chương trình chính",[["DiaChi",{"r":1}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]]},"o":""},{"l":10,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]]},"o":""},{"l":3,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}]]],["__init__()",[["self",{"r":3}],["tp","'Huế'"]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[]]},"o":""},{"l":3,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}]]],["__init__()",[["self",{"r":3}],["tp","'Huế'"]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]]},"o":"","r":"None"},{"l":11,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]]},"o":""},{"l":7,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}]]],["__init__()",[["self",{"r":4}],["ten","'An'"],["dia_chi",{"r":3}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]],"4":["obj","Nguoi",[]]},"o":""},{"l":8,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}]]],["__init__()",[["self",{"r":4}],["ten","'An'"],["dia_chi",{"r":3}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]],"4":["obj","Nguoi",[["ten","'An'"]]]},"o":""},{"l":8,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}]]],["__init__()",[["self",{"r":4}],["ten","'An'"],["dia_chi",{"r":3}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]],"4":["obj","Nguoi",[["ten","'An'"],["dia_chi",{"r":3}]]]},"o":"","r":"None"},{"l":12,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}],["an",{"r":4}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]],"4":["obj","Nguoi",[["ten","'An'"],["dia_chi",{"r":3}]]]},"o":""},{"l":7,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}],["an",{"r":4}]]],["__init__()",[["self",{"r":5}],["ten","'Bình'"],["dia_chi",{"r":3}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]],"4":["obj","Nguoi",[["ten","'An'"],["dia_chi",{"r":3}]]],"5":["obj","Nguoi",[]]},"o":""},{"l":8,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}],["an",{"r":4}]]],["__init__()",[["self",{"r":5}],["ten","'Bình'"],["dia_chi",{"r":3}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]],"4":["obj","Nguoi",[["ten","'An'"],["dia_chi",{"r":3}]]],"5":["obj","Nguoi",[["ten","'Bình'"]]]},"o":""},{"l":8,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}],["an",{"r":4}]]],["__init__()",[["self",{"r":5}],["ten","'Bình'"],["dia_chi",{"r":3}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]],"4":["obj","Nguoi",[["ten","'An'"],["dia_chi",{"r":3}]]],"5":["obj","Nguoi",[["ten","'Bình'"],["dia_chi",{"r":3}]]]},"o":"","r":"None"},{"l":13,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}],["an",{"r":4}],["binh",{"r":5}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Huế'"]]],"4":["obj","Nguoi",[["ten","'An'"],["dia_chi",{"r":3}]]],"5":["obj","Nguoi",[["ten","'Bình'"],["dia_chi",{"r":3}]]]},"o":""},{"l":14,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}],["an",{"r":4}],["binh",{"r":5}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Đà Nẵng'"]]],"4":["obj","Nguoi",[["ten","'An'"],["dia_chi",{"r":3}]]],"5":["obj","Nguoi",[["ten","'Bình'"],["dia_chi",{"r":3}]]]},"o":""},{"l":0,"f":[["Chương trình chính",[["DiaChi",{"r":1}],["Nguoi",{"r":2}],["nha",{"r":3}],["an",{"r":4}],["binh",{"r":5}]]]],"h":{"1":["class","DiaChi",[["__init__()","phương thức"]]],"2":["class","Nguoi",[["__init__()","phương thức"]]],"3":["obj","DiaChi",[["tp","'Đà Nẵng'"]]],"4":["obj","Nguoi",[["ten","'An'"],["dia_chi",{"r":3}]]],"5":["obj","Nguoi",[["ten","'Bình'"],["dia_chi",{"r":3}]]]},"o":"Đà Nẵng\n"}]}</script></div><h3>Chứa nhiều đối tượng</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Mon</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, gia, so_luong=<span class="hn">1</span>):
+        <span class="hm">self</span>.ten, <span class="hm">self</span>.gia, <span class="hm">self</span>.so_luong = ten, gia, so_luong
+    <span class="hk">def</span> <span class="hf">tien</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.gia * <span class="hm">self</span>.so_luong
+
+<span class="hk">class</span> <span class="hf">DonHang</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.cac_mon = []
+    <span class="hk">def</span> <span class="hf">them</span>(<span class="hm">self</span>, mon):
+        <span class="hm">self</span>.cac_mon.append(mon)
+    <span class="hk">def</span> <span class="hf">tong</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">sum</span>(m.tien() <span class="hk">for</span> m <span class="hk">in</span> <span class="hm">self</span>.cac_mon)     <span class="hc"># mỗi món tự tính tiền của nó</span>
+
+don = DonHang()
+don.them(Mon(<span class="hs">"Phở"</span>, <span class="hn">50</span>, <span class="hn">2</span>))
+don.them(Mon(<span class="hs">"Trà đá"</span>, <span class="hn">5</span>, <span class="hn">3</span>))
+<span class="hb">print</span>(don.tong())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>115</pre></div>
+</div><div style="overflow-x:auto"><table>
+<tr><th></th><th>Kế thừa</th><th>Kết hợp</th></tr>
+<tr><td>Câu kiểm tra</td><td>Con <b>là một</b> Cha</td><td>A <b>có một</b> B</td></tr>
+<tr><td>Độ gắn bó</td><td>Chặt: sửa cha ảnh hưởng mọi con</td><td>Lỏng: chỉ dùng qua phương thức</td></tr>
+<tr><td>Đổi khi đang chạy</td><td>Không</td><td>Được, thay bộ phận khác</td></tr>
+<tr><td>Nên chọn</td><td>Khi thật sự cùng loại</td><td>Hầu hết các trường hợp còn lại</td></tr>
+</table></div>
+<h2>3. Khám phá</h2><div data-widget="lap_rap" data-title="Lắp dầm từ tiết diện và vật liệu" data-try="đổi thép sang gỗ, đổi tiết diện chữ nhật sang hộp rỗng. Chỉ một dòng trong đoạn mã thay đổi, còn lớp &lt;code&gt;Dam&lt;/code&gt; giữ nguyên."></div><p>Nếu dùng kế thừa, ta sẽ cần <code>DamThepChuNhat</code>, <code>DamThepTron</code>, <code>DamGoChuNhat</code>…: 3 tiết diện nhân 3 vật liệu là 9 lớp. Với kết hợp chỉ cần các mảnh ghép.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Bùng nổ số lớp</div>
+<p>Quán có 4 loại trà và 5 loại trân châu. Nếu làm bằng kế thừa, mỗi tổ hợp một lớp, thì cần bao nhiêu lớp? Còn kết hợp?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Kế thừa: 4 × 5 = 20 lớp. Kết hợp: một lớp <code>LyTra</code> có thuộc tính <code>loai_tra</code> và <code>topping</code>; chỉ cần 4 + 5 loại nguyên liệu, mà có khi chỉ là dữ liệu, không cần lớp riêng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ngăn xếp: kế thừa hay kết hợp?</div>
+<p>Viết <code>NganXep</code> chỉ cho đặt lên trên và lấy từ trên xuống. Có nên kế thừa <code>list</code>?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không. Kế thừa <code>list</code> thì người dùng vẫn gọi được <code>insert</code>, <code>sort</code>…, phá mất quy tắc. Hãy <b>chứa</b> một list bên trong:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">NganXep</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._ds = []
+    <span class="hk">def</span> <span class="hf">dat</span>(<span class="hm">self</span>, x):
+        <span class="hm">self</span>._ds.append(x)
+    <span class="hk">def</span> <span class="hf">lay</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>._ds.pop()
+    <span class="hk">def</span> <span class="hf">__len__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">len</span>(<span class="hm">self</span>._ds)
+
+n = NganXep()
+<span class="hk">for</span> x <span class="hk">in</span> <span class="hs">"ABC"</span>:
+    n.dat(x)
+<span class="hb">print</span>(n.lay(), n.lay(), <span class="hb">len</span>(n))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>C B 1</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đổi cách làm khi đang chạy</div>
+<p>Nhân vật nhặt được vũ khí mới.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Kiem</span>:
+    <span class="hk">def</span> <span class="hf">danh</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hn">10</span>
+<span class="hk">class</span> <span class="hf">Cung</span>:
+    <span class="hk">def</span> <span class="hf">danh</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hn">7</span>
+
+<span class="hk">class</span> <span class="hf">HiepSi</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, vu_khi):
+        <span class="hm">self</span>.vu_khi = vu_khi
+    <span class="hk">def</span> <span class="hf">tan_cong</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span>{<span class="hb">type</span>(<span class="hm">self</span>.vu_khi).<span class="hf">__name__</span>}<span class="hs">: </span>{<span class="hm">self</span>.vu_khi.danh()}<span class="hs"> sát thương</span><span class="hs">"</span>
+
+h = HiepSi(Kiem())
+<span class="hb">print</span>(h.tan_cong())
+h.vu_khi = Cung()
+<span class="hb">print</span>(h.tan_cong())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Kiem: 10 sát thương
+Cung: 7 sát thương</pre></div>
+</div><p>Đây là kết hợp cộng với đa hình, một cặp rất mạnh.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Phân vân giữa hai cách? Hãy chọn kết hợp.</li><li>Tránh chuỗi dài như <code>a.b.c.d.lam()</code>. Hãy thêm phương thức cho <code>a</code> để nó tự lo.</li><li>Đối tượng dùng chung thì thay đổi một nơi, thấy ở mọi nơi.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Lớp học</div>
+<p>Viết lớp <code>LopHoc</code> chứa nhiều <code>HocSinh</code>: <code>them(hs)</code>, <code>trung_binh()</code> (trung bình điểm; lớp trống trả về 0) và <code>gioi_nhat()</code> (trả về <b>tên</b> bạn điểm cao nhất).</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HocSinh</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, diem):
+        <span class="hm">self</span>.ten, <span class="hm">self</span>.diem = ten, diem
+
+<span class="hk">class</span> <span class="hf">LopHoc</span>:
+    <span class="hk">pass</span></code></pre>
+<script type="text/plain" class="py-tests">l = LopHoc()
+assert l.trung_binh() == 0, "Lớp trống thì trung_binh() là 0"
+l.them(HocSinh("An", 7))
+l.them(HocSinh("Bình", 9))
+assert l.trung_binh() == 8, "Trung bình của 7 và 9 là 8"
+assert l.gioi_nhat() == "Bình", "gioi_nhat() phải trả về tên Bình"
+assert LopHoc().trung_binh() == 0, "Mỗi lớp học phải có danh sách riêng (tạo trong __init__)"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HocSinh</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ten, diem):
+        <span class="hm">self</span>.ten, <span class="hm">self</span>.diem = ten, diem
+
+<span class="hk">class</span> <span class="hf">LopHoc</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.hoc_sinh = []
+
+    <span class="hk">def</span> <span class="hf">them</span>(<span class="hm">self</span>, hs):
+        <span class="hm">self</span>.hoc_sinh.append(hs)
+
+    <span class="hk">def</span> <span class="hf">trung_binh</span>(<span class="hm">self</span>):
+        <span class="hk">if</span> <span class="hk">not</span> <span class="hm">self</span>.hoc_sinh:
+            <span class="hk">return</span> <span class="hn">0</span>
+        <span class="hk">return</span> <span class="hb">sum</span>(h.diem <span class="hk">for</span> h <span class="hk">in</span> <span class="hm">self</span>.hoc_sinh) / <span class="hb">len</span>(<span class="hm">self</span>.hoc_sinh)
+
+    <span class="hk">def</span> <span class="hf">gioi_nhat</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">max</span>(<span class="hm">self</span>.hoc_sinh, key=<span class="hk">lambda</span> h: h.diem).ten</code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>“Ngôi nhà có nhiều căn phòng” nên viết bằng</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>kế thừa</span></label>
+<label><input type="radio" name="q1" value="b"> <span>kết hợp</span></label>
+<label><input type="radio" name="q1" value="c"> <span>đa kế thừa</span></label>
+<label><input type="radio" name="q1" value="d"> <span>thuộc tính lớp</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>“Có” chứ không phải “là”.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Ưu điểm của kết hợp là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>không cần viết lớp nào</span></label>
+<label><input type="radio" name="q2" value="b"> <span>lớp con tự có mọi thứ của cha</span></label>
+<label><input type="radio" name="q2" value="c"> <span>luôn ngắn hơn kế thừa</span></label>
+<label><input type="radio" name="q2" value="d"> <span>thay được bộ phận khi chương trình đang chạy</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhớ hiệp sĩ đổi vũ khí.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="40" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Phong</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, s): <span class="hm">self</span>.s = s
+<span class="hk">class</span> <span class="hf">Nha</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, *phong): <span class="hm">self</span>.phong = phong
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hb">sum</span>(p.s <span class="hk">for</span> p <span class="hk">in</span> <span class="hm">self</span>.phong)
+
+<span class="hb">print</span>(Nha(Phong(<span class="hn">12</span>), Phong(<span class="hn">20</span>), Phong(<span class="hn">8</span>)).dien_tich())</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>12 + 20 + 8 = 40.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Có 5 kiểu tiết diện và 4 loại vật liệu. Nếu mỗi tổ hợp là một lớp riêng thì cần bao nhiêu lớp?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>5 × 4 = 20 lớp. Với kết hợp chỉ cần khoảng 5 + 4 mảnh ghép.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Pin</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>): <span class="hm">self</span>.p = <span class="hn">100</span>
+<span class="hk">class</span> <span class="hf">Den</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, pin): <span class="hm">self</span>.pin = pin
+    <span class="hk">def</span> <span class="hf">bat</span>(<span class="hm">self</span>): <span class="hm">self</span>.pin.p -= <span class="hn">10</span>
+
+pin = Pin()
+a, b = Den(pin), Den(pin)
+a.bat(); b.bat(); b.bat()
+<span class="hb">print</span>(a.pin.p)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>90</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>100</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>80</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>70</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai đèn dùng chung một viên pin.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>“Là một” thì kế thừa, “có một” thì kết hợp.</li><li>Đối tượng lớn giao việc cho đối tượng nhỏ.</li><li>Kết hợp tránh bùng nổ số lớp và cho phép thay bộ phận.</li><li>Khi phân vân, chọn kết hợp.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lớp dữ liệu với @dataclass · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Thiết kế lớp tốt · Bài 2</div>
+<h1>Bài 2. Lớp dữ liệu với @dataclass <span class="en">(Data classes)</span></h1>
+<p class="lead">Nhiều lớp chỉ để chứa dữ liệu. <code>@dataclass</code> viết hộ bạn <code>__init__</code>, <code>__repr__</code> và <code>__eq__</code>.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết lớp dữ liệu bằng <code>@dataclass</code>.</li><li>Đặt giá trị mặc định, kể cả danh sách.</li><li>Tạo đối tượng không sửa được với <code>frozen=True</code>.</li><li>Biết khi nào nên dùng.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Lớp <code>Diem</code> với ba thuộc tính cần khoảng 12 dòng, trong đó chữ <code>x</code> phải gõ tới 5 lần. Quá nhiều cho một việc đơn giản.</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Diem</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, x, y, ten=<span class="hs">""</span>):
+        <span class="hm">self</span>.x = x
+        <span class="hm">self</span>.y = y
+        <span class="hm">self</span>.ten = ten
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span><span class="hs">Diem(x=</span>{<span class="hm">self</span>.x}<span class="hs">, y=</span>{<span class="hm">self</span>.y}<span class="hs">, ten=</span>{<span class="hm">self</span>.ten!r}<span class="hs">)</span><span class="hs">"</span>
+    <span class="hk">def</span> <span class="hf">__eq__</span>(<span class="hm">self</span>, k):
+        <span class="hk">return</span> (<span class="hm">self</span>.x, <span class="hm">self</span>.y, <span class="hm">self</span>.ten) == (k.x, k.y, k.ten)</code></pre></div>
+<h2>2. Kiến thức trọng tâm</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">Diem</span>:
+    x: <span class="hb">float</span>
+    y: <span class="hb">float</span>
+    ten: <span class="hb">str</span> = <span class="hs">""</span>
+
+a = Diem(<span class="hn">1</span>, <span class="hn">2</span>)
+<span class="hb">print</span>(a)                      <span class="hc"># có sẵn __repr__</span>
+<span class="hb">print</span>(a == Diem(<span class="hn">1</span>, <span class="hn">2</span>))        <span class="hc"># có sẵn __eq__</span>
+<span class="hb">print</span>(Diem(<span class="hn">3</span>, <span class="hn">4</span>, ten=<span class="hs">"B"</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Diem(x=1, y=2, ten='')
+True
+Diem(x=3, y=4, ten='B')</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">@dataclass</div>
+<p>Đặt <code>@dataclass</code> trên lớp, rồi liệt kê các thuộc tính dạng <code>ten: kiểu</code>. Python tự sinh <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code>.</p>
+</div><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>x: float</code> là <b>gợi ý kiểu</b> <span class="en">(type hint)</span> cho người đọc và công cụ soạn thảo. Khi chạy, Python <b>không kiểm tra</b>: <code>Diem(&quot;a&quot;, None)</code> vẫn tạo được.</li></ul>
+</div><h3>Lớp dữ liệu vẫn là lớp</h3><p>Vẫn viết phương thức, property, kế thừa như thường. Muốn kiểm tra dữ liệu thì dùng <code>__post_init__</code>, nó chạy ngay sau <code>__init__</code>:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">HinhChuNhat</span>:
+    rong: <span class="hb">float</span>
+    cao: <span class="hb">float</span>
+
+    <span class="hk">def</span> <span class="hf">__post_init__</span>(<span class="hm">self</span>):
+        <span class="hk">if</span> <span class="hm">self</span>.rong &lt;= <span class="hn">0</span> <span class="hk">or</span> <span class="hm">self</span>.cao &lt;= <span class="hn">0</span>:
+            <span class="hk">raise</span> ValueError(<span class="hs">"Kích thước phải dương"</span>)
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.rong * <span class="hm">self</span>.cao
+
+<span class="hb">print</span>(HinhChuNhat(<span class="hn">4</span>, <span class="hn">3</span>).dien_tich)
+HinhChuNhat(<span class="hn">4</span>, -<span class="hn">3</span>)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>12
+<span class="err">ValueError: Kích thước phải dương</span></pre></div>
+</div><h3>Danh sách mặc định</h3><p>Bẫy ở Chương 1 (danh sách mặc định dùng chung) được chặn luôn. Phải viết bằng <code>field</code>:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass, field
+
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">Gio</span>:
+    chu: <span class="hb">str</span>
+    do: <span class="hb">list</span> = field(default_factory=<span class="hb">list</span>)   <span class="hc"># mỗi giỏ một danh sách mới</span>
+
+a, b = Gio(<span class="hs">"An"</span>), Gio(<span class="hs">"Bình"</span>)
+a.do.append(<span class="hs">"táo"</span>)
+<span class="hb">print</span>(a)
+<span class="hb">print</span>(b)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Gio(chu='An', do=['táo'])
+Gio(chu='Bình', do=[])</pre></div>
+</div><h3>Không cho sửa</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+
+<span class="hd">@</span>dataclass(frozen=<span class="hk">True</span>)
+<span class="hk">class</span> <span class="hf">ToaDo</span>:
+    x: <span class="hb">int</span>
+    y: <span class="hb">int</span>
+
+p = ToaDo(<span class="hn">1</span>, <span class="hn">2</span>)
+<span class="hb">print</span>({p: <span class="hs">"kho báu"</span>}[ToaDo(<span class="hn">1</span>, <span class="hn">2</span>)])   <span class="hc"># làm khóa từ điển được</span>
+p.x = <span class="hn">5</span></code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>kho báu
+<span class="err">dataclasses.FrozenInstanceError: cannot assign to field 'x'</span></pre></div>
+</div>
+<h2>3. Khám phá</h2><p>Thêm <code>order=True</code> vào <code>@dataclass(...)</code> rồi bỏ dấu <code>#</code> ở dòng cuối. Python so sánh các thuộc tính theo thứ tự nào?</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">Phien</span>:
+    chinh: <span class="hb">int</span>
+    phu: <span class="hb">int</span>
+
+ds = [Phien(<span class="hn">2</span>, <span class="hn">1</span>), Phien(<span class="hn">1</span>, <span class="hn">9</span>), Phien(<span class="hn">2</span>, <span class="hn">0</span>)]
+<span class="hb">print</span>(ds[<span class="hn">0</span>])
+<span class="hc"># print(sorted(ds))</span></code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Phien(chinh=2, phu=1)</pre></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chuyển thành từ điển</div>
+<p>Cần lưu đối tượng ra tệp JSON.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass, asdict
+<span class="hk">import</span> json
+
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">Sach</span>:
+    ten: <span class="hb">str</span>
+    nam: <span class="hb">int</span>
+
+s = Sach(<span class="hs">"Dế Mèn phiêu lưu ký"</span>, <span class="hn">1941</span>)
+chu = json.dumps(asdict(s), ensure_ascii=<span class="hk">False</span>)
+<span class="hb">print</span>(chu)
+<span class="hb">print</span>(Sach(**json.loads(chu)) == s)     <span class="hc"># đọc ngược lại</span></code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>{"ten": "Dế Mèn phiêu lưu ký", "nam": 1941}
+True</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tạo bản sao có sửa một chút</div>
+<p>Đối tượng <code>frozen</code> không sửa được, vậy muốn đổi giá thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dùng <code>replace</code> để tạo bản mới:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass, replace
+
+<span class="hd">@</span>dataclass(frozen=<span class="hk">True</span>)
+<span class="hk">class</span> <span class="hf">Mon</span>:
+    ten: <span class="hb">str</span>
+    gia: <span class="hb">int</span>
+
+a = Mon(<span class="hs">"Phở"</span>, <span class="hn">50</span>)
+b = replace(a, gia=<span class="hn">55</span>)
+<span class="hb">print</span>(a.gia, b)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>50 Mon(ten='Phở', gia=55)</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Dùng hay không?</div>
+<p>Lớp nào hợp với <code>@dataclass</code>: <code>DiaChi</code>, <code>KetNoiMang</code>, <code>MauSac</code>, <code>TaiKhoan</code> (số dư được bảo vệ)?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>DiaChi</code> và <code>MauSac</code> rất hợp vì chỉ chứa dữ liệu. <code>KetNoiMang</code> chủ yếu là hành động, <code>TaiKhoan</code> cần che số dư: viết lớp thường rõ ràng hơn.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Thuộc tính không có mặc định phải đứng <b>trước</b> thuộc tính có mặc định.</li><li>Quên gợi ý kiểu (chỉ viết <code>x = 0</code>) thì đó là thuộc tính lớp, không vào <code>__init__</code>.</li><li>Mặc định là danh sách, từ điển thì dùng <code>field(default_factory=...)</code>.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Sản phẩm</div>
+<p>Viết <code>@dataclass</code> <code>SanPham</code> có <code>ten</code>, <code>gia</code>, <code>so_luong</code> (mặc định 0) và phương thức <code>gia_tri()</code> bằng giá nhân số lượng.</p>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+
+<span class="hk">class</span> <span class="hf">SanPham</span>:
+    <span class="hk">pass</span></code></pre>
+<script type="text/plain" class="py-tests">import dataclasses
+assert dataclasses.is_dataclass(SanPham), "Hãy đặt @dataclass ngay trên class SanPham"
+s = SanPham("Bút", 5, 10)
+assert (s.ten, s.gia, s.so_luong) == ("Bút", 5, 10), "Thứ tự thuộc tính là ten, gia, so_luong"
+assert SanPham("Vở", 8).so_luong == 0, "so_luong mặc định là 0"
+assert s.gia_tri() == 50, "5 * 10 phải là 50"
+assert SanPham("A", 1) == SanPham("A", 1), "Hai sản phẩm giống nhau phải bằng nhau"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">SanPham</span>:
+    ten: <span class="hb">str</span>
+    gia: <span class="hb">float</span>
+    so_luong: <span class="hb">int</span> = <span class="hn">0</span>
+
+    <span class="hk">def</span> <span class="hf">gia_tri</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.gia * <span class="hm">self</span>.so_luong</code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p><code>@dataclass</code> <b>không</b> tự sinh phương thức nào?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>__init__</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>__repr__</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>__len__</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>__eq__</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nó sinh ra ba phương thức cơ bản để chứa dữ liệu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">A</span>:
+    x: <span class="hb">int</span>
+    y: <span class="hb">int</span> = <span class="hn">5</span>
+
+<span class="hb">print</span>(A(<span class="hn">1</span>))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>A(1, 5)</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><A object></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>A(x=1, y=5)</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>A(x=1)</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>__repr__</code> tự sinh có ghi tên thuộc tính.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">A</span>:
+    x: <span class="hb">int</span>
+
+<span class="hb">print</span>(A(<span class="hn">3</span>) == A(<span class="hn">3</span>), A(<span class="hn">3</span>) <span class="hk">is</span> A(<span class="hn">3</span>))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>True True</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>True False</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>False False</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>False True</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bằng giá trị, nhưng là hai đối tượng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Viết <code>tuoi: int</code> rồi gọi <code>Nguoi(&quot;abc&quot;)</code> thì</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>báo <code>TypeError</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span>tự đổi thành số</span></label>
+<label><input type="radio" name="q4" value="c"> <span>vẫn chạy, Python không kiểm tra kiểu</span></label>
+<label><input type="radio" name="q4" value="d"> <span>tuổi thành 0</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gợi ý kiểu chỉ là gợi ý.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Muốn dùng đối tượng làm khóa từ điển và không ai sửa được, viết</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>@dataclass</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>@staticmethod</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>@dataclass(frozen=True)</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>@dataclass(order=True)</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>frozen: đóng băng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>@dataclass</code> sinh sẵn <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code>.</li><li>Gợi ý kiểu không được kiểm tra khi chạy; kiểm tra bằng <code>__post_init__</code>.</li><li>Danh sách mặc định: <code>field(default_factory=list)</code>.</li><li><code>frozen=True</code>: không sửa được, làm khóa từ điển được.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

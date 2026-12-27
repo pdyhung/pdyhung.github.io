@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương thức lớp và phương thức tĩnh · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Hiểu sâu về đối tượng · Bài 3</div>
+<h1>Bài 3. Phương thức lớp và phương thức tĩnh <span class="en">(Class methods and static methods)</span></h1>
+<p class="lead">Không phải việc nào cũng thuộc về một đối tượng cụ thể. Có việc của cả lớp, có việc chỉ “ở nhờ” trong lớp cho gọn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết <code>@classmethod</code> để có thêm cách tạo đối tượng.</li><li>Viết <code>@staticmethod</code> cho hàm phụ trợ.</li><li>Chọn đúng loại phương thức.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Ở tiệm bánh, “bánh này còn hạn không?” là câu hỏi về <b>một chiếc bánh</b>. “Làm bánh theo đơn này” là việc của <b>tiệm</b>. “Đổi 1 chén bột ra gam” là kiến thức chung, chẳng cần bánh hay tiệm nào.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Phương thức lớp: thêm cách tạo đối tượng</h3><p>Dữ liệu đôi khi ở dạng chuỗi như <code>&quot;25/12/2026&quot;</code>. Ta muốn tạo <code>Ngay</code> thẳng từ chuỗi đó:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Ngay</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, ngay, thang, nam):
+        <span class="hm">self</span>.ngay, <span class="hm">self</span>.thang, <span class="hm">self</span>.nam = ngay, thang, nam
+
+    <span class="hd">@</span><span class="hb">classmethod</span>
+    <span class="hk">def</span> <span class="hf">tu_chuoi</span>(<span class="hm">cls</span>, s):
+        d, m, y = s.split(<span class="hs">"/"</span>)
+        <span class="hk">return</span> <span class="hm">cls</span>(<span class="hb">int</span>(d), <span class="hb">int</span>(m), <span class="hb">int</span>(y))    <span class="hc"># cls chính là lớp Ngay</span>
+
+a = Ngay(<span class="hn">1</span>, <span class="hn">6</span>, <span class="hn">2026</span>)
+b = Ngay.tu_chuoi(<span class="hs">"25/12/2026"</span>)
+<span class="hb">print</span>(b.ngay, b.thang, b.nam)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>25 12 2026</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Phương thức lớp</div>
+<p>Có <code>@classmethod</code> ở trên và tham số đầu là <code>cls</code>: chính <b>cái lớp</b>, không phải đối tượng. Gọi qua tên lớp: <code>Ngay.tu_chuoi(...)</code>.</p>
+</div><p>Dòng bắt đầu bằng <code>@</code> gọi là <b>bộ trang trí</b> <span class="en">(decorator)</span>: nó gắn thêm tính chất cho hàm ngay bên dưới.</p><h3>Phương thức tĩnh: hàm ở nhờ trong lớp</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Ngay</span>:
+    <span class="hd">@</span><span class="hb">staticmethod</span>
+    <span class="hk">def</span> <span class="hf">nam_nhuan</span>(nam):                 <span class="hc"># không self, không cls</span>
+        <span class="hk">return</span> nam % <span class="hn">4</span> == <span class="hn">0</span> <span class="hk">and</span> nam % <span class="hn">100</span> != <span class="hn">0</span> <span class="hk">or</span> nam % <span class="hn">400</span> == <span class="hn">0</span>
+
+<span class="hb">print</span>(Ngay.nam_nhuan(<span class="hn">2024</span>), Ngay.nam_nhuan(<span class="hn">2026</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>True False</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Phương thức tĩnh</div>
+<p>Có <code>@staticmethod</code>, không nhận <code>self</code> hay <code>cls</code>. Nó là hàm bình thường, đặt trong lớp vì cùng chủ đề.</p>
+</div><div style="overflow-x:auto"><table>
+<tr><th>Loại</th><th>Tham số đầu</th><th>Biết được gì?</th><th>Dùng khi</th></tr>
+<tr><td>Thường</td><td><code>self</code></td><td>Dữ liệu của đối tượng</td><td>Hầu hết trường hợp</td></tr>
+<tr><td><code>@classmethod</code></td><td><code>cls</code></td><td>Lớp và thuộc tính lớp</td><td>Tạo đối tượng theo cách khác</td></tr>
+<tr><td><code>@staticmethod</code></td><td>(không có)</td><td>Chỉ tham số truyền vào</td><td>Hàm phụ trợ, kiểm tra, quy đổi</td></tr>
+</table></div><div data-widget="tung_buoc" data-title="cls là cái lớp" data-try="bấm “Tiếp” để chạy từng dòng; nhìn các biến và đối tượng thay đổi."><script type="application/json">{"src":["<span class=\"hk\">class<\/span> <span class=\"hf\">Diem<\/span>:","    <span class=\"hk\">def<\/span> <span class=\"hf\">__init__<\/span>(<span class=\"hm\">self<\/span>, x, y):","        <span class=\"hm\">self<\/span>.x = x","        <span class=\"hm\">self<\/span>.y = y","","    <span class=\"hd\">@<\/span><span class=\"hb\">classmethod<\/span>","    <span class=\"hk\">def<\/span> <span class=\"hf\">goc<\/span>(<span class=\"hm\">cls<\/span>):","        <span class=\"hk\">return<\/span> <span class=\"hm\">cls<\/span>(<span class=\"hn\">0<\/span>, <span class=\"hn\">0<\/span>)","","o = Diem.goc()","<span class=\"hb\">print<\/span>(o.x, o.y)"],"notes":{"8":"cls chính là lớp Diem, nên cls(0, 0) giống Diem(0, 0).","10":"Gọi qua tên lớp, chưa cần có đối tượng nào."},"steps":[{"l":1,"f":[["Chương trình chính",[]]],"h":{},"o":""},{"l":10,"f":[["Chương trình chính",[["Diem",{"r":1}]]]],"h":{"1":["class","Diem",[["__init__()","phương thức"],["goc()","phương thức"]]]},"o":""},{"l":8,"f":[["Chương trình chính",[["Diem",{"r":1}]]],["goc()",[["cls",{"r":1}]]]],"h":{"1":["class","Diem",[["__init__()","phương thức"],["goc()","phương thức"]]]},"o":""},{"l":3,"f":[["Chương trình chính",[["Diem",{"r":1}]]],["goc()",[["cls",{"r":1}]]],["__init__()",[["self",{"r":2}],["x","0"],["y","0"]]]],"h":{"1":["class","Diem",[["__init__()","phương thức"],["goc()","phương thức"]]],"2":["obj","Diem",[]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Diem",{"r":1}]]],["goc()",[["cls",{"r":1}]]],["__init__()",[["self",{"r":2}],["x","0"],["y","0"]]]],"h":{"1":["class","Diem",[["__init__()","phương thức"],["goc()","phương thức"]]],"2":["obj","Diem",[["x","0"]]]},"o":""},{"l":4,"f":[["Chương trình chính",[["Diem",{"r":1}]]],["goc()",[["cls",{"r":1}]]],["__init__()",[["self",{"r":2}],["x","0"],["y","0"]]]],"h":{"1":["class","Diem",[["__init__()","phương thức"],["goc()","phương thức"]]],"2":["obj","Diem",[["x","0"],["y","0"]]]},"o":"","r":"None"},{"l":8,"f":[["Chương trình chính",[["Diem",{"r":1}]]],["goc()",[["cls",{"r":1}]]]],"h":{"1":["class","Diem",[["__init__()","phương thức"],["goc()","phương thức"]]],"2":["obj","Diem",[["x","0"],["y","0"]]]},"o":"","r":{"r":2}},{"l":11,"f":[["Chương trình chính",[["Diem",{"r":1}],["o",{"r":2}]]]],"h":{"1":["class","Diem",[["__init__()","phương thức"],["goc()","phương thức"]]],"2":["obj","Diem",[["x","0"],["y","0"]]]},"o":""},{"l":0,"f":[["Chương trình chính",[["Diem",{"r":1}],["o",{"r":2}]]]],"h":{"1":["class","Diem",[["__init__()","phương thức"],["goc()","phương thức"]]],"2":["obj","Diem",[["x","0"],["y","0"]]]},"o":"0 0\n"}]}</script></div>
+<h2>3. Khám phá</h2><p>Thêm phương thức lớp <code>tu_fahrenheit</code> dưới đây một người anh em: <code>tu_kelvin(cls, k)</code> với công thức C = K − 273.15, rồi thử với 300.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">NhietDo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, c):
+        <span class="hm">self</span>.c = c
+
+    <span class="hd">@</span><span class="hb">classmethod</span>
+    <span class="hk">def</span> <span class="hf">tu_fahrenheit</span>(<span class="hm">cls</span>, f):
+        <span class="hk">return</span> <span class="hm">cls</span>((f - <span class="hn">32</span>) * <span class="hn">5</span> / <span class="hn">9</span>)
+
+<span class="hb">print</span>(NhietDo.tu_fahrenheit(<span class="hn">212</span>).c)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>100.0</pre></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Các mẫu pizza có sẵn</div>
+<p>Khách hay gọi vài loại pizza quen. Làm sao để tạo nhanh?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Pizza</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, nhan):
+        <span class="hm">self</span>.nhan = nhan
+
+    <span class="hd">@</span><span class="hb">classmethod</span>
+    <span class="hk">def</span> <span class="hf">hai_san</span>(<span class="hm">cls</span>):
+        <span class="hk">return</span> <span class="hm">cls</span>([<span class="hs">"tôm"</span>, <span class="hs">"mực"</span>, <span class="hs">"phô mai"</span>])
+
+    <span class="hd">@</span><span class="hb">classmethod</span>
+    <span class="hk">def</span> <span class="hf">chay</span>(<span class="hm">cls</span>):
+        <span class="hk">return</span> <span class="hm">cls</span>([<span class="hs">"nấm"</span>, <span class="hs">"ớt chuông"</span>, <span class="hs">"phô mai"</span>])
+
+<span class="hb">print</span>(Pizza.hai_san().nhan)
+<span class="hb">print</span>(Pizza.chay().nhan)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>['tôm', 'mực', 'phô mai']
+['nấm', 'ớt chuông', 'phô mai']</pre></div>
+</div><p>Kiểu phương thức chuyên tạo đối tượng này gọi là <b>phương thức nhà máy</b> <span class="en">(factory method)</span>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Kiểm tra trước khi tạo</div>
+<p>Viết hàm kiểm tra số điện thoại có đúng 10 chữ số và bắt đầu bằng 0.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">DanhBa</span>:
+    <span class="hd">@</span><span class="hb">staticmethod</span>
+    <span class="hk">def</span> <span class="hf">hop_le</span>(sdt):
+        <span class="hk">return</span> <span class="hb">len</span>(sdt) == <span class="hn">10</span> <span class="hk">and</span> sdt.isdigit() <span class="hk">and</span> sdt[<span class="hn">0</span>] == <span class="hs">"0"</span>
+
+<span class="hb">print</span>(DanhBa.hop_le(<span class="hs">"0901234567"</span>))
+<span class="hb">print</span>(DanhBa.hop_le(<span class="hs">"12345"</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>True
+False</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chọn loại nào?</div>
+<p>Lớp <code>HinhTron</code> cần: (a) tính diện tích, (b) tạo hình tròn từ đường kính, (c) đổi cm sang mm.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>(a) cần bán kính của một hình cụ thể: <b>phương thức thường</b>.</li><li>(b) tạo đối tượng theo cách khác: <b><code>@classmethod</code></b>.</li><li>(c) không cần hình nào: <b><code>@staticmethod</code></b>, hoặc một hàm nằm ngoài lớp.</li></ul>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Trong <code>@classmethod</code> hãy viết <code>cls(...)</code> thay vì gõ tên lớp. Nhờ vậy lớp con (Chương 4) dùng lại sẽ tạo đúng loại của nó.</li><li>Đừng lạm dụng <code>@staticmethod</code>. Hàm không liên quan tới lớp thì để ngoài.</li><li>Quên dòng <code>@staticmethod</code> mà gọi qua đối tượng thì gặp lỗi thừa tham số.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Đồng hồ từ số giây</div>
+<p>Lớp <code>ThoiGian(gio, phut, giay)</code>. Viết phương thức lớp <code>tu_giay(tong)</code>. Ví dụ <code>3725</code> giây là 1 giờ 2 phút 5 giây.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">ThoiGian</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, gio, phut, giay):
+        <span class="hm">self</span>.gio, <span class="hm">self</span>.phut, <span class="hm">self</span>.giay = gio, phut, giay
+
+    <span class="hc"># viết tu_giay ở đây</span></code></pre>
+<script type="text/plain" class="py-tests">assert hasattr(ThoiGian, "tu_giay"), "Chưa có phương thức tu_giay"
+t = ThoiGian.tu_giay(3725)
+assert (t.gio, t.phut, t.giay) == (1, 2, 5), "3725 giây phải là 1 giờ 2 phút 5 giây"
+t = ThoiGian.tu_giay(59)
+assert (t.gio, t.phut, t.giay) == (0, 0, 59), "59 giây phải là 0 giờ 0 phút 59 giây"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">ThoiGian</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, gio, phut, giay):
+        <span class="hm">self</span>.gio, <span class="hm">self</span>.phut, <span class="hm">self</span>.giay = gio, phut, giay
+
+    <span class="hd">@</span><span class="hb">classmethod</span>
+    <span class="hk">def</span> <span class="hf">tu_giay</span>(<span class="hm">cls</span>, tong):
+        <span class="hk">return</span> <span class="hm">cls</span>(tong // <span class="hn">3600</span>, tong % <span class="hn">3600</span> // <span class="hn">60</span>, tong % <span class="hn">60</span>)</code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Tham số <code>cls</code> trong <code>@classmethod</code> là gì?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Chính cái lớp</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Đối tượng đang gọi</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Lớp cha</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Một chuỗi tên lớp</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>cls</code> viết tắt của class.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Loại phương thức nào không nhận <code>self</code> lẫn <code>cls</code>?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>@staticmethod</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>@classmethod</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span>Phương thức thường</span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>__init__</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nó là hàm “ở nhờ”.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    n = <span class="hn">3</span>
+    <span class="hd">@</span><span class="hb">classmethod</span>
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">cls</span>, k):
+        <span class="hk">return</span> <span class="hm">cls</span>.n * k
+
+<span class="hb">print</span>(A.f(<span class="hn">5</span>))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>35</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>15</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>8</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>TypeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>cls.n</code> là 3.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Hàm đổi độ sang radian đặt trong lớp <code>Goc</code>, không dùng dữ liệu của đối tượng nào. Nên dùng</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>@classmethod</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span>phương thức thường</span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>@property</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>@staticmethod</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Chỉ cần tham số truyền vào.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">HinhVuong</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, a):
+        <span class="hm">self</span>.a = a
+    <span class="hd">@</span><span class="hb">classmethod</span>
+    <span class="hk">def</span> <span class="hf">tu_chu_vi</span>(<span class="hm">cls</span>, p):
+        <span class="hk">return</span> <span class="hm">cls</span>(p / <span class="hn">4</span>)
+
+<span class="hb">print</span>(HinhVuong.tu_chu_vi(<span class="hn">20</span>).a)</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Chu vi 20 thì cạnh 20 / 4 = 5.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">f</span>(x):
+        <span class="hk">return</span> x * <span class="hn">2</span>
+
+<span class="hb">print</span>(A.f(<span class="hn">4</span>))
+<span class="hb">print</span>(A().f(<span class="hn">4</span>))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span><code>8<br>TypeError: A.f() takes 1 positional argument but 2 were given</code></span></label>
+<label><input type="radio" name="q6" value="b"> <span><code>8<br>8</code></span></label>
+<label><input type="radio" name="q6" value="c"> <span><code>8<br>16</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span><code>TypeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Gọi qua lớp thì không ai được truyền thêm; gọi qua đối tượng thì Python thêm đối tượng vào trước.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>@classmethod</code> nhận <code>cls</code>, hay dùng để tạo đối tượng theo cách khác.</li><li><code>@staticmethod</code> không nhận gì thêm, dùng cho hàm phụ trợ.</li><li>Cần dữ liệu của đối tượng thì dùng phương thức thường.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

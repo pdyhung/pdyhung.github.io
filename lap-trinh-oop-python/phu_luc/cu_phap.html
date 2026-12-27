@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng tra cú pháp OOP · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Phụ lục · Bảng tra cú pháp OOP</div>
+<h1>Phụ lục B. Bảng tra cú pháp OOP <span class="en">(Syntax cheat sheet)</span></h1>
+<p class="lead">Tra nhanh khi viết mã. Cột “Bài” cho biết phần nào giải thích chi tiết (3.2 là Chương 3, Bài 2).</p>
+<div style="overflow-x:auto"><table>
+<tr><th>Việc cần làm</th><th>Cú pháp</th><th>Bài</th></tr>
+<tr><td>Tạo lớp</td><td><code>class Cho:</code></td><td>1.2</td></tr>
+<tr><td>Tạo đối tượng</td><td><code>a = Cho(&quot;Vàng&quot;, 3)</code></td><td>1.2</td></tr>
+<tr><td>Hàm khởi tạo</td><td><code>def __init__(self, ten):</code></td><td>1.3</td></tr>
+<tr><td>Gắn thuộc tính</td><td><code>self.ten = ten</code></td><td>1.3</td></tr>
+<tr><td>Phương thức</td><td><code>def sua(self):</code></td><td>1.4</td></tr>
+<tr><td>Thuộc tính lớp</td><td><code>so_banh = 4</code> (viết thẳng trong thân lớp)</td><td>2.1</td></tr>
+<tr><td>Sao chép</td><td><code>copy.copy(a)</code>, <code>copy.deepcopy(a)</code></td><td>2.2</td></tr>
+<tr><td>Phương thức lớp</td><td><code>@classmethod</code> rồi <code>def tu_chuoi(cls, s):</code></td><td>2.3</td></tr>
+<tr><td>Phương thức tĩnh</td><td><code>@staticmethod</code> rồi <code>def hop_le(x):</code></td><td>2.3</td></tr>
+<tr><td>Chuỗi cho người đọc</td><td><code>def __str__(self): return ...</code></td><td>2.4</td></tr>
+<tr><td>Chuỗi cho lập trình viên</td><td><code>def __repr__(self): return ...</code></td><td>2.4</td></tr>
+<tr><td>Thuộc tính nội bộ</td><td><code>self._so_du</code></td><td>3.1</td></tr>
+<tr><td>Thuộc tính ẩn tên</td><td><code>self.__ma</code></td><td>3.1</td></tr>
+<tr><td>Đọc như thuộc tính</td><td><code>@property</code></td><td>3.2</td></tr>
+<tr><td>Kiểm tra khi ghi</td><td><code>@so_du.setter</code></td><td>3.2</td></tr>
+<tr><td>Báo lỗi</td><td><code>raise ValueError(&quot;...&quot;)</code></td><td>3.3</td></tr>
+<tr><td>Lỗi tự tạo</td><td><code>class LoiHetTien(Exception): pass</code></td><td>3.3</td></tr>
+<tr><td>Kế thừa</td><td><code>class Cho(DongVat):</code></td><td>4.1</td></tr>
+<tr><td>Gọi lớp cha</td><td><code>super().__init__(ten)</code></td><td>4.2</td></tr>
+<tr><td>Xem thứ tự tra</td><td><code>Vit.mro()</code></td><td>4.3</td></tr>
+<tr><td>Lớp trừu tượng</td><td><code>class Hinh(ABC):</code> và <code>@abstractmethod</code></td><td>5.2</td></tr>
+<tr><td>So sánh bằng</td><td><code>def __eq__(self, khac):</code></td><td>5.3</td></tr>
+<tr><td>Phép cộng</td><td><code>def __add__(self, khac):</code></td><td>5.3</td></tr>
+<tr><td>Lớp dữ liệu</td><td><code>@dataclass</code></td><td>6.2</td></tr>
+</table></div><h2>Một lớp mẫu đủ các phần</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">TaiKhoan</span>:
+    ngan_hang = <span class="hs">"Ngân hàng Sách"</span>           <span class="hc"># thuộc tính lớp</span>
+
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, chu, so_du=<span class="hn">0</span>):      <span class="hc"># hàm khởi tạo</span>
+        <span class="hm">self</span>.chu = chu
+        <span class="hm">self</span>.so_du = so_du                 <span class="hc"># đi qua setter bên dưới</span>
+
+    <span class="hd">@</span><span class="hb">property</span>
+    <span class="hk">def</span> <span class="hf">so_du</span>(<span class="hm">self</span>):                       <span class="hc"># đọc: tk.so_du</span>
+        <span class="hk">return</span> <span class="hm">self</span>._so_du
+
+    <span class="hd">@</span>so_du.setter
+    <span class="hk">def</span> <span class="hf">so_du</span>(<span class="hm">self</span>, x):                    <span class="hc"># ghi: tk.so_du = ...</span>
+        <span class="hk">if</span> x &lt; <span class="hn">0</span>:
+            <span class="hk">raise</span> ValueError(<span class="hs">"Số dư không được âm"</span>)
+        <span class="hm">self</span>._so_du = x
+
+    <span class="hk">def</span> <span class="hf">nap</span>(<span class="hm">self</span>, x):                      <span class="hc"># phương thức thường</span>
+        <span class="hm">self</span>.so_du += x
+
+    <span class="hd">@</span><span class="hb">classmethod</span>
+    <span class="hk">def</span> <span class="hf">tu_chuoi</span>(<span class="hm">cls</span>, s):                  <span class="hc"># cách tạo khác</span>
+        chu, so_du = s.split(<span class="hs">":"</span>)
+        <span class="hk">return</span> <span class="hm">cls</span>(chu, <span class="hb">int</span>(so_du))
+
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):                     <span class="hc"># dùng khi print</span>
+        <span class="hk">return</span> <span class="hs">f"</span>{<span class="hm">self</span>.chu}<span class="hs">: </span>{<span class="hm">self</span>.so_du}<span class="hs">"</span>
+
+tk = TaiKhoan.tu_chuoi(<span class="hs">"An:500"</span>)
+tk.nap(<span class="hn">200</span>)
+<span class="hb">print</span>(tk)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>An: 700</pre></div>
+</div><h2>Đọc nhanh lỗi thường gặp</h2><div style="overflow-x:auto"><table>
+<tr><th>Lỗi</th><th>Thường là do</th></tr>
+<tr><td><code>AttributeError: &#x27;Cho&#x27; object has no attribute &#x27;tuoi&#x27;</code></td><td>Gõ sai tên, quên <code>self.</code>, hoặc quên gọi <code>super().__init__()</code>.</td></tr>
+<tr><td><code>TypeError: ... missing 1 required positional argument</code></td><td>Thiếu giá trị khi tạo đối tượng hay gọi phương thức; hoặc gọi trên lớp thay vì trên đối tượng.</td></tr>
+<tr><td><code>TypeError: ... takes 0 positional arguments but 1 was given</code></td><td>Quên <code>self</code> khi định nghĩa phương thức.</td></tr>
+<tr><td><code>TypeError: Can&#x27;t instantiate abstract class</code></td><td>Lớp con chưa viết đủ các phương thức trừu tượng.</td></tr>
+<tr><td><code>TypeError: &#x27;int&#x27; object is not callable</code></td><td>Thêm dấu ngoặc vào một thuộc tính, hoặc thuộc tính trùng tên phương thức.</td></tr>
+<tr><td><code>RecursionError</code></td><td>Trong <code>@property</code> viết <code>self.x</code> thay vì <code>self._x</code>, nên nó tự gọi mình mãi.</td></tr>
+</table></div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

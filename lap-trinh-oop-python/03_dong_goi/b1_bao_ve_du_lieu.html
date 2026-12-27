@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảo vệ dữ liệu bên trong · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Đóng gói · Bài 1</div>
+<h1>Bài 1. Bảo vệ dữ liệu bên trong <span class="en">(Protecting internal data)</span></h1>
+<p class="lead">Máy giặt có nhiều dây điện bên trong, nhưng bạn chỉ thấy vài cái nút. Đóng gói là chọn cái gì để lộ ra làm nút, cái gì giấu vào trong vỏ máy.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Giải thích được vì sao cần đóng gói.</li><li>Dùng quy ước một gạch dưới <code>_ten</code>.</li><li>Hiểu hai gạch dưới <code>__ten</code> thực sự làm gì.</li></ul>
+</div>
+<h2>1. Khởi động</h2><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">TaiKhoan</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so_du):
+        <span class="hm">self</span>.so_du = so_du
+
+    <span class="hk">def</span> <span class="hf">rut</span>(<span class="hm">self</span>, x):
+        <span class="hk">if</span> x &gt; <span class="hm">self</span>.so_du:
+            <span class="hb">print</span>(<span class="hs">"Không đủ tiền"</span>)
+        <span class="hk">else</span>:
+            <span class="hm">self</span>.so_du -= x
+
+tk = TaiKhoan(<span class="hn">500</span>)
+tk.rut(<span class="hn">1000</span>)           <span class="hc"># được chặn</span>
+tk.so_du = -<span class="hn">9999</span>       <span class="hc"># nhưng ai cũng sửa thẳng được!</span>
+<span class="hb">print</span>(tk.so_du)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Không đủ tiền
+-9999</pre></div>
+</div><p>Phương thức <code>rut</code> có kiểm tra cẩn thận, nhưng vô ích khi bên ngoài sửa thẳng số dư.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Đóng gói</div>
+<p><b>Đóng gói</b> <span class="en">(encapsulation)</span> là gom dữ liệu cùng các hành động trên nó, và để bên ngoài làm việc qua các hành động đó thay vì đụng thẳng vào dữ liệu.</p>
+</div><h3>Quy ước một gạch dưới</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">TaiKhoan</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so_du):
+        <span class="hm">self</span>._so_du = so_du          <span class="hc"># _ nghĩa là: đồ nội bộ, đừng đụng từ bên ngoài</span>
+
+    <span class="hk">def</span> <span class="hf">rut</span>(<span class="hm">self</span>, x):
+        <span class="hk">if</span> x &gt; <span class="hm">self</span>._so_du:
+            <span class="hb">print</span>(<span class="hs">"Không đủ tiền"</span>)
+        <span class="hk">else</span>:
+            <span class="hm">self</span>._so_du -= x
+
+    <span class="hk">def</span> <span class="hf">xem_so_du</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>._so_du
+
+tk = TaiKhoan(<span class="hn">500</span>)
+tk.rut(<span class="hn">200</span>)
+<span class="hb">print</span>(tk.xem_so_du())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>300</pre></div>
+</div><p>Python <b>không cấm</b> bạn viết <code>tk._so_du</code>. Dấu gạch dưới là lời nhắn giữa các lập trình viên, giống biển “Không phận sự miễn vào”. Hầu hết mã Python chỉ cần tới mức này.</p><h3>Hai gạch dưới: đổi tên</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">KetSat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.__ma = <span class="hn">1234</span>
+
+k = KetSat()
+<span class="hb">print</span>(<span class="hb">vars</span>(k))
+<span class="hb">print</span>(k.__ma)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>{'_KetSat__ma': 1234}
+<span class="err">AttributeError: 'KetSat' object has no attribute '__ma'</span></pre></div>
+</div><p>Python âm thầm đổi <code>__ma</code> thành <code>_KetSat__ma</code> <span class="en">(name mangling)</span>. Mục đích chính là để lớp con không vô tình đặt trùng tên, chứ không phải để bảo mật: ai biết tên thật vẫn đọc được.</p><div style="overflow-x:auto"><table>
+<tr><th>Cách viết</th><th>Ý nghĩa</th><th>Python có chặn không?</th></tr>
+<tr><td><code>self.ten</code></td><td>Công khai, ai dùng cũng được</td><td>Không</td></tr>
+<tr><td><code>self._ten</code></td><td>Nội bộ, xin đừng dùng từ ngoài</td><td>Không, chỉ là quy ước</td></tr>
+<tr><td><code>self.__ten</code></td><td>Nội bộ, tránh trùng tên với lớp con</td><td>Đổi tên, nên gọi thẳng sẽ lỗi</td></tr>
+</table></div><div class="box dinh-ly">
+<div class="box-title">Lợi ích thật sự: đổi ruột mà không đổi vỏ</div>
+<p>Khi bên ngoài chỉ dùng phương thức, bạn được tự do sửa cách lưu bên trong. Ví dụ dưới đổi từ lưu số dư sang lưu danh sách giao dịch, mã bên ngoài không phải sửa chữ nào.</p>
+</div><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">TaiKhoan</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, so_du):
+        <span class="hm">self</span>._giao_dich = [so_du]       <span class="hc"># ruột mới</span>
+
+    <span class="hk">def</span> <span class="hf">rut</span>(<span class="hm">self</span>, x):
+        <span class="hk">if</span> x &lt;= <span class="hm">self</span>.xem_so_du():
+            <span class="hm">self</span>._giao_dich.append(-x)
+
+    <span class="hk">def</span> <span class="hf">xem_so_du</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">sum</span>(<span class="hm">self</span>._giao_dich)
+
+tk = TaiKhoan(<span class="hn">500</span>)       <span class="hc"># vỏ vẫn như cũ</span>
+tk.rut(<span class="hn">200</span>)
+<span class="hb">print</span>(tk.xem_so_du())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>300</pre></div>
+</div>
+<h2>3. Khám phá</h2><div data-widget="dong_goi" data-title="Có và không có người gác cửa" data-try="kéo x về số âm rồi bấm &lt;code&gt;tk.so_du = x&lt;/code&gt;. Sau đó bật “Dùng @property để kiểm tra” và làm lại. Bài sau sẽ giải thích đoạn mã này."></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn cái gì để lộ ra</div>
+<p>Lớp <code>MayPhaCaPhe</code> có: <code>pha()</code>, <code>nhiet_do_nuoc</code>, <code>dun_nuoc()</code>, <code>xay_hat()</code>, <code>them_hat()</code>. Cái nào nên công khai?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Người dùng chỉ cần <code>pha()</code> và <code>them_hat()</code>. Phần còn lại là việc bên trong máy: <code>_nhiet_do_nuoc</code>, <code>_dun_nuoc()</code>, <code>_xay_hat()</code>.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">MayPhaCaPhe</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._hat = <span class="hn">0</span>
+
+    <span class="hk">def</span> <span class="hf">them_hat</span>(<span class="hm">self</span>, g):
+        <span class="hm">self</span>._hat += g
+
+    <span class="hk">def</span> <span class="hf">pha</span>(<span class="hm">self</span>):
+        <span class="hk">if</span> <span class="hm">self</span>._hat &lt; <span class="hn">20</span>:
+            <span class="hk">return</span> <span class="hs">"Hết hạt, hãy thêm hạt"</span>
+        <span class="hm">self</span>._xay_hat()
+        <span class="hk">return</span> <span class="hs">"Một tách cà phê ☕"</span>
+
+    <span class="hk">def</span> <span class="hf">_xay_hat</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._hat -= <span class="hn">20</span>
+
+m = MayPhaCaPhe()
+<span class="hb">print</span>(m.pha())
+m.them_hat(<span class="hn">50</span>)
+<span class="hb">print</span>(m.pha())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Hết hạt, hãy thêm hạt
+Một tách cà phê ☕</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Trả về danh sách nội bộ</div>
+<p>Lớp dưới đã giấu <code>_ds</code>, sao bên ngoài vẫn sửa được?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Lop</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._ds = [<span class="hs">"An"</span>]
+    <span class="hk">def</span> <span class="hf">danh_sach</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>._ds            <span class="hc"># đưa luôn đồ thật ra ngoài</span>
+
+l = Lop()
+l.danh_sach().append(<span class="hs">"Người lạ"</span>)
+<span class="hb">print</span>(l.danh_sach())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>['An', 'Người lạ']</pre></div>
+</div><p>Vì hàm trả về <b>tham chiếu</b> tới danh sách thật (Chương 2, Bài 2). Hãy trả về bản sao: <code>return list(self._ds)</code>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Có cần hàm xem, hàm sửa cho mọi thuộc tính không?</div>
+<p>Người quen Java hay viết <code>get_ten()</code>, <code>set_ten()</code> cho mọi thứ. Python thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không cần. Thuộc tính không có gì phải kiểm tra thì cứ để công khai: <code>self.ten</code>. Khi nào cần kiểm tra, dùng <code>@property</code> ở bài sau mà không phải sửa mã bên ngoài.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đóng gói không phải là bảo mật. Đừng dùng nó để giấu mật khẩu.</li><li>Từ bên ngoài lớp, đừng đụng vào tên bắt đầu bằng <code>_</code>, kể cả trong thư viện của người khác.</li><li>Mới học thì chỉ cần dùng <code>_ten</code>. <code>__ten</code> hiếm khi cần.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Ống heo</div>
+<p>Lớp <code>OngHeo</code>: <code>bo_vao(x)</code> cộng tiền, <b>bỏ qua</b> nếu <code>x &lt;= 0</code>. <code>dap()</code> trả về toàn bộ tiền và ống về 0. Lưu tiền trong <code>_tien</code>.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">OngHeo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._tien = <span class="hn">0</span>
+
+    <span class="hk">def</span> <span class="hf">bo_vao</span>(<span class="hm">self</span>, x):
+        <span class="hm">self</span>._tien += x
+
+    <span class="hk">def</span> <span class="hf">dap</span>(<span class="hm">self</span>):
+        <span class="hk">pass</span></code></pre>
+<script type="text/plain" class="py-tests">o = OngHeo()
+o.bo_vao(20)
+o.bo_vao(30)
+o.bo_vao(-100)
+assert o._tien == 50, "Bỏ vào 20, 30 rồi -100 thì phải còn 50 (số âm bị bỏ qua)"
+assert o.dap() == 50, "dap() phải trả về 50"
+assert o.dap() == 0, "Đập lần hai phải trả về 0"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">OngHeo</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._tien = <span class="hn">0</span>
+
+    <span class="hk">def</span> <span class="hf">bo_vao</span>(<span class="hm">self</span>, x):
+        <span class="hk">if</span> x &gt; <span class="hn">0</span>:
+            <span class="hm">self</span>._tien += x
+
+    <span class="hk">def</span> <span class="hf">dap</span>(<span class="hm">self</span>):
+        tien = <span class="hm">self</span>._tien
+        <span class="hm">self</span>._tien = <span class="hn">0</span>
+        <span class="hk">return</span> tien</code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dấu gạch dưới trong <code>self._ma</code> có nghĩa là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>thuộc tính lớp</span></label>
+<label><input type="radio" name="q1" value="b"> <span>hằng số</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Python sẽ báo lỗi nếu đọc</span></label>
+<label><input type="radio" name="q1" value="d"> <span>đồ nội bộ, đừng dùng từ bên ngoài</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đây là quy ước giữa người với người.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Lợi ích lớn nhất của đóng gói là</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>chương trình chạy nhanh hơn</span></label>
+<label><input type="radio" name="q2" value="b"> <span>mã ngắn hơn</span></label>
+<label><input type="radio" name="q2" value="c"> <span>sửa được bên trong mà mã bên ngoài không hỏng</span></label>
+<label><input type="radio" name="q2" value="d"> <span>không ai đọc được mã</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đổi ruột, giữ vỏ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._x = <span class="hn">5</span>
+
+<span class="hb">print</span>(A()._x)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>AttributeError</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>5</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>None</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>_x</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Một gạch dưới không chặn gì cả.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>.__x = <span class="hn">5</span>
+    <span class="hk">def</span> <span class="hf">xem</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.__x
+
+<span class="hb">print</span>(A().xem())</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>None</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>AttributeError</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>0</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>5</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Bên trong lớp vẫn dùng <code>self.__x</code> bình thường.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Phương thức nào của <code>MayBanNuoc</code> nên đặt tên có <code>_</code> ở đầu?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>chon_nuoc()</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>nhan_tien()</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>tra_lai_tien()</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>dem_tien_trong_khay()</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cái nào khách không bao giờ trực tiếp dùng?</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>):
+        <span class="hm">self</span>._ds = [<span class="hn">1</span>, <span class="hn">2</span>]
+    <span class="hk">def</span> <span class="hf">lay</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">list</span>(<span class="hm">self</span>._ds)
+
+a = A()
+a.lay().append(<span class="hn">3</span>)
+<span class="hb">print</span>(<span class="hb">len</span>(a.lay()))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span><code>2</code></span></label>
+<label><input type="radio" name="q6" value="b"> <span><code>3</code></span></label>
+<label><input type="radio" name="q6" value="c"> <span><code>0</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span><code>1</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>list(...)</code> tạo bản sao, danh sách thật không đổi.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đóng gói: làm việc qua phương thức, không đụng thẳng dữ liệu bên trong.</li><li><code>_ten</code> là quy ước “nội bộ”. <code>__ten</code> bị đổi tên để tránh trùng với lớp con.</li><li>Giữ nguyên vỏ thì được tự do sửa ruột.</li><li>Trả về bản sao nếu không muốn bên ngoài sửa danh sách nội bộ.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

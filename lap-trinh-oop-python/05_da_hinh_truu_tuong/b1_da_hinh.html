@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đa hình · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch05_da_hinh.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Đa hình và trừu tượng · Bài 1</div>
+<h1>Bài 1. Đa hình <span class="en">(Polymorphism)</span></h1>
+<p class="lead">Bấm nút “phát” thì đầu đĩa phát nhạc, tivi phát hình, trò chơi thì bắt đầu chạy. Cùng một nút, mỗi máy làm một kiểu. Đó là đa hình.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Nhận ra chuỗi <code>if</code> theo loại và thay nó bằng đa hình.</li><li>Hiểu “kiểu vịt” trong Python.</li><li>Thêm loại mới mà không sửa mã cũ.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Tính tổng diện tích của nhiều hình. Cách viết thường gặp:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">import</span> math
+
+<span class="hk">def</span> <span class="hf">dien_tich</span>(h):
+    <span class="hk">if</span> h[<span class="hs">"loai"</span>] == <span class="hs">"tron"</span>:
+        <span class="hk">return</span> math.pi * h[<span class="hs">"r"</span>] ** <span class="hn">2</span>
+    <span class="hk">elif</span> h[<span class="hs">"loai"</span>] == <span class="hs">"vuong"</span>:
+        <span class="hk">return</span> h[<span class="hs">"a"</span>] ** <span class="hn">2</span>
+    <span class="hk">else</span>:
+        <span class="hk">raise</span> ValueError(<span class="hs">"Không biết hình này"</span>)
+
+ds = [{<span class="hs">"loai"</span>: <span class="hs">"tron"</span>, <span class="hs">"r"</span>: <span class="hn">1</span>}, {<span class="hs">"loai"</span>: <span class="hs">"vuong"</span>, <span class="hs">"a"</span>: <span class="hn">2</span>}]
+<span class="hb">print</span>(<span class="hb">round</span>(<span class="hb">sum</span>(dien_tich(h) <span class="hk">for</span> h <span class="hk">in</span> ds), <span class="hn">2</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>7.14</pre></div>
+</div><p>Mỗi lần thêm loại hình lại phải mở hàm này ra sửa. Rồi hàm tính chu vi, hàm vẽ, hàm in… cũng có chuỗi <code>if</code> y như vậy, và phải sửa hết.</p>
+<h2>2. Kiến thức trọng tâm</h2><p>Hãy để mỗi hình tự biết tính diện tích của mình:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">import</span> math
+
+<span class="hk">class</span> <span class="hf">HinhTron</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, r):
+        <span class="hm">self</span>.r = r
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> math.pi * <span class="hm">self</span>.r ** <span class="hn">2</span>
+
+<span class="hk">class</span> <span class="hf">HinhVuong</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, a):
+        <span class="hm">self</span>.a = a
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.a ** <span class="hn">2</span>
+
+ds = [HinhTron(<span class="hn">1</span>), HinhVuong(<span class="hn">2</span>)]
+<span class="hb">print</span>(<span class="hb">round</span>(<span class="hb">sum</span>(h.dien_tich() <span class="hk">for</span> h <span class="hk">in</span> ds), <span class="hn">2</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>7.14</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Đa hình</div>
+<p><b>Đa hình</b> <span class="en">(polymorphism)</span>: cùng một lời gọi <code>h.dien_tich()</code>, mỗi loại đối tượng thực hiện theo cách của lớp mình. Nơi gọi không cần biết đó là loại nào.</p>
+</div><div data-anim="ch05_da_hinh" data-title="Một câu lệnh, ba câu trả lời"></div><div class="box dinh-ly">
+<div class="box-title">Kiểu vịt</div>
+<p>“Nếu nó đi như vịt và kêu như vịt thì coi nó là vịt.” <span class="en">(duck typing)</span> Python không hỏi đối tượng thuộc lớp nào, chỉ cần nó <b>có phương thức được gọi</b>. Hai lớp ở trên không có chung cha mà vẫn dùng được.</p>
+</div><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Vit</span>:
+    <span class="hk">def</span> <span class="hf">keu</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hs">"Quạc"</span>
+<span class="hk">class</span> <span class="hf">NguoiGiaVit</span>:
+    <span class="hk">def</span> <span class="hf">keu</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hs">"Quạc (giả giọng)"</span>
+
+<span class="hk">for</span> x <span class="hk">in</span> [Vit(), NguoiGiaVit()]:
+    <span class="hb">print</span>(x.keu())
+
+<span class="hb">print</span>(<span class="hb">len</span>(<span class="hs">"abc"</span>), <span class="hb">len</span>([<span class="hn">1</span>, <span class="hn">2</span>]), <span class="hb">len</span>({<span class="hs">"a"</span>: <span class="hn">1</span>}))   <span class="hc"># len cũng là đa hình</span></code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>Quạc
+Quạc (giả giọng)
+3 2 1</pre></div>
+</div><h3>Đa hình qua kế thừa</h3><p>Khi các lớp có phần chung, đặt phần đó ở lớp cha. Mã ở lớp cha gọi <code>self.dien_tich()</code> và tự động được bản đúng:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Hinh</span>:
+    <span class="hk">def</span> <span class="hf">bao_cao</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hs">f"</span>{<span class="hb">type</span>(<span class="hm">self</span>).<span class="hf">__name__</span>}<span class="hs">: </span>{<span class="hm">self</span>.dien_tich():<span class="hs">.1f</span>}<span class="hs">"</span>
+
+<span class="hk">class</span> <span class="hf">HinhVuong</span>(Hinh):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, a): <span class="hm">self</span>.a = a
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.a ** <span class="hn">2</span>
+
+<span class="hk">class</span> <span class="hf">TamGiac</span>(Hinh):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, day, cao): <span class="hm">self</span>.day, <span class="hm">self</span>.cao = day, cao
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.day * <span class="hm">self</span>.cao / <span class="hn">2</span>
+
+<span class="hk">for</span> h <span class="hk">in</span> [HinhVuong(<span class="hn">3</span>), TamGiac(<span class="hn">4</span>, <span class="hn">5</span>)]:
+    <span class="hb">print</span>(h.bao_cao())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>HinhVuong: 9.0
+TamGiac: 10.0</pre></div>
+</div>
+<h2>3. Khám phá</h2><div data-widget="da_hinh" data-title="Vòng lặp không cần biết đó là hình gì" data-try="bấm “Chạy vòng lặp” và xem mỗi hình dùng công thức nào. Thêm vài hình rồi chạy lại: đoạn mã phía trên có phải sửa không?"></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thêm loại mới</div>
+<p>Thêm hình chữ nhật vào chương trình tính tổng diện tích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chỉ viết thêm một lớp có <code>dien_tich()</code>, không đụng vào mã cũ:</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HinhVuong</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, a): <span class="hm">self</span>.a = a
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.a ** <span class="hn">2</span>
+
+<span class="hk">def</span> <span class="hf">tong</span>(ds):                      <span class="hc"># mã cũ, giữ nguyên</span>
+    <span class="hk">return</span> <span class="hb">sum</span>(h.dien_tich() <span class="hk">for</span> h <span class="hk">in</span> ds)
+
+<span class="hk">class</span> <span class="hf">ChuNhat</span>:                     <span class="hc"># mã mới</span>
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, r, c): <span class="hm">self</span>.r, <span class="hm">self</span>.c = r, c
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.r * <span class="hm">self</span>.c
+
+<span class="hb">print</span>(tong([HinhVuong(<span class="hn">2</span>), ChuNhat(<span class="hn">3</span>, <span class="hn">5</span>)]))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>19</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Gửi thông báo</div>
+<p>Gửi cùng một tin qua email và tin nhắn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">Email</span>:
+    <span class="hk">def</span> <span class="hf">gui</span>(<span class="hm">self</span>, tin): <span class="hk">return</span> <span class="hs">"📧 Email: "</span> + tin
+<span class="hk">class</span> <span class="hf">TinNhan</span>:
+    <span class="hk">def</span> <span class="hf">gui</span>(<span class="hm">self</span>, tin): <span class="hk">return</span> <span class="hs">"📱 SMS: "</span> + tin[:<span class="hn">10</span>] + <span class="hs">"..."</span>
+
+<span class="hk">def</span> <span class="hf">bao_tat_ca</span>(cac_kenh, tin):
+    <span class="hk">for</span> k <span class="hk">in</span> cac_kenh:
+        <span class="hb">print</span>(k.gui(tin))
+
+bao_tat_ca([Email(), TinNhan()], <span class="hs">"Lớp nghỉ học ngày mai"</span>)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>📧 Email: Lớp nghỉ học ngày mai
+📱 SMS: Lớp nghỉ h...</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Đối tượng lạc loài</div>
+<p>Đưa một thứ không có <code>dien_tich()</code> vào danh sách thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HinhVuong</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, a): <span class="hm">self</span>.a = a
+    <span class="hk">def</span> <span class="hf">dien_tich</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.a ** <span class="hn">2</span>
+
+<span class="hk">for</span> h <span class="hk">in</span> [HinhVuong(<span class="hn">2</span>), <span class="hs">"hình tròn"</span>]:
+    <span class="hb">print</span>(h.dien_tich())</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>4
+<span class="err">AttributeError: 'str' object has no attribute 'dien_tich'</span></pre></div>
+</div><p>Lỗi chỉ lộ ra khi chạy tới phần tử đó. Bài sau có cách phát hiện sớm hơn.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Thấy <code>if type(x) == ...</code> hay <code>elif loai == ...</code> lặp lại ở nhiều nơi: đó là dấu hiệu nên dùng đa hình.</li><li>Các lớp phải thống nhất <b>tên</b>, <b>tham số</b> và <b>kiểu trả về</b> của phương thức.</li><li>Một chuỗi <code>if</code> ngắn, chỉ ở một nơi, thì cứ để nguyên.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Phí giao hàng</div>
+<p>Viết hai lớp <code>GiaoThuong</code> và <code>GiaoNhanh</code>, đều có <code>phi(kg)</code>. Giao thường: 5 mỗi kg. Giao nhanh: 20 cộng 8 mỗi kg. Hàm <code>re_nhat</code> đã viết sẵn.</p>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">GiaoThuong</span>:
+    <span class="hk">pass</span>
+
+<span class="hk">class</span> <span class="hf">GiaoNhanh</span>:
+    <span class="hk">pass</span>
+
+<span class="hk">def</span> <span class="hf">re_nhat</span>(cac_cach, kg):
+    <span class="hk">return</span> <span class="hb">min</span>(c.phi(kg) <span class="hk">for</span> c <span class="hk">in</span> cac_cach)</code></pre>
+<script type="text/plain" class="py-tests">assert GiaoThuong().phi(4) == 20, "Giao thường 4 kg phải là 20"
+assert GiaoNhanh().phi(4) == 52, "Giao nhanh 4 kg phải là 20 + 8*4 = 52"
+assert re_nhat([GiaoThuong(), GiaoNhanh()], 10) == 50, "Rẻ nhất cho 10 kg phải là 50"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">GiaoThuong</span>:
+    <span class="hk">def</span> <span class="hf">phi</span>(<span class="hm">self</span>, kg):
+        <span class="hk">return</span> <span class="hn">5</span> * kg
+
+<span class="hk">class</span> <span class="hf">GiaoNhanh</span>:
+    <span class="hk">def</span> <span class="hf">phi</span>(<span class="hm">self</span>, kg):
+        <span class="hk">return</span> <span class="hn">20</span> + <span class="hn">8</span> * kg
+
+<span class="hk">def</span> <span class="hf">re_nhat</span>(cac_cach, kg):
+    <span class="hk">return</span> <span class="hb">min</span>(c.phi(kg) <span class="hk">for</span> c <span class="hk">in</span> cac_cach)</code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Đa hình nghĩa là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>một lớp có nhiều thuộc tính</span></label>
+<label><input type="radio" name="q1" value="b"> <span>một đối tượng thuộc nhiều tệp</span></label>
+<label><input type="radio" name="q1" value="c"> <span>vẽ được nhiều hình</span></label>
+<label><input type="radio" name="q1" value="d"> <span>cùng một lời gọi, mỗi loại đối tượng làm theo cách riêng</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cùng nút bấm, nhiều máy.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>“Kiểu vịt” trong Python quan tâm điều gì?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>Đối tượng có phương thức cần gọi hay không</span></label>
+<label><input type="radio" name="q2" value="b"> <span>Đối tượng thuộc lớp nào</span></label>
+<label><input type="radio" name="q2" value="c"> <span>Lớp cha là gì</span></label>
+<label><input type="radio" name="q2" value="d"> <span>Tên biến</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kêu được như vịt là đủ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">A</span>:
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hn">1</span>
+<span class="hk">class</span> <span class="hf">B</span>:
+    <span class="hk">def</span> <span class="hf">f</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hn">2</span>
+
+<span class="hb">print</span>(<span class="hb">sum</span>(x.f() <span class="hk">for</span> x <span class="hk">in</span> [A(), B(), B()]))</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>3</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>6</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>5</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>TypeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>1 + 2 + 2.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Có 6 hàm, mỗi hàm có chuỗi <code>if loai == ...</code>. Khi thêm một loại mới, cách viết bằng đa hình cần</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>sửa cả 6 hàm</span></label>
+<label><input type="radio" name="q4" value="b"> <span>viết thêm một lớp</span></label>
+<label><input type="radio" name="q4" value="c"> <span>viết lại toàn bộ</span></label>
+<label><input type="radio" name="q4" value="d"> <span>xóa các loại cũ</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mã cũ giữ nguyên.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hb">print</span>(<span class="hs">"ab"</span> + <span class="hs">"c"</span>, <span class="hn">1</span> + <span class="hn">2</span>, [<span class="hn">1</span>] + [<span class="hn">2</span>])</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>abc 3 3</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>abc 3 [1, 2]</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>ab c 12 [1, 2]</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>TypeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dấu <code>+</code> cũng đa hình: chuỗi thì nối, số thì cộng, danh sách thì ghép.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">NV</span>:
+    <span class="hk">def</span> <span class="hf">luong</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hn">10</span>
+    <span class="hk">def</span> <span class="hf">thuong</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.luong() // <span class="hn">2</span>
+<span class="hk">class</span> <span class="hf">Sep</span>(NV):
+    <span class="hk">def</span> <span class="hf">luong</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hn">30</span>
+
+<span class="hb">print</span>([x.thuong() <span class="hk">for</span> x <span class="hk">in</span> [NV(), Sep()]])</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span><code>[5, 15]</code></span></label>
+<label><input type="radio" name="q6" value="b"> <span><code>[5, 5]</code></span></label>
+<label><input type="radio" name="q6" value="c"> <span><code>[10, 30]</code></span></label>
+<label><input type="radio" name="q6" value="d"> <span><code>[15, 15]</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>thuong</code> ở lớp cha gọi <code>self.luong()</code> đúng theo từng loại.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đa hình: nơi gọi nói “làm đi”, mỗi đối tượng tự biết cách làm.</li><li>Python dùng kiểu vịt: có phương thức là dùng được.</li><li>Thêm loại mới bằng cách thêm lớp, không sửa mã cũ.</li><li>Chuỗi <code>if</code> theo loại lặp lại nhiều nơi là dấu hiệu cần đa hình.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

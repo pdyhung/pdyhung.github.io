@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra chương 6 · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · Thiết kế lớp tốt · Kiểm tra chương</div>
+<h1>Kiểm tra chương 6: Thiết kế lớp tốt <span class="en">(Unit test)</span></h1>
+<p class="lead">Ôn kết hợp, dataclass và các nguyên tắc thiết kế.</p>
+<h2>Bài kiểm tra</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Quan hệ nào là “có một”?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Máy tính và bàn phím</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Cá và động vật</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Hình thoi và hình</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Kế toán và nhân viên</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Thử đọc “… có một …”.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p><code>@dataclass</code> hợp nhất với lớp</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>có nhiều phương thức trừu tượng</span></label>
+<label><input type="radio" name="q2" value="b"> <span>không có thuộc tính</span></label>
+<label><input type="radio" name="q2" value="c"> <span>chỉ có phương thức tĩnh</span></label>
+<label><input type="radio" name="q2" value="d"> <span>chủ yếu để chứa dữ liệu</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Tên của nó đã nói lên điều đó.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">Mon</span>:
+    gia: <span class="hb">int</span>
+    sl: <span class="hb">int</span> = <span class="hn">1</span>
+
+<span class="hb">print</span>(<span class="hb">sum</span>(m.gia * m.sl <span class="hk">for</span> m <span class="hk">in</span> [Mon(<span class="hn">10</span>, <span class="hn">2</span>), Mon(<span class="hn">7</span>), Mon(<span class="hn">1</span>, <span class="hn">3</span>)]))</code></pre></div>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>20 + 7 + 3 = 30.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">class</span> <span class="hf">Loa</span>:
+    <span class="hk">def</span> <span class="hf">phat</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hs">"♪"</span>
+<span class="hk">class</span> <span class="hf">DienThoai</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>): <span class="hm">self</span>.loa = Loa()
+    <span class="hk">def</span> <span class="hf">goi</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.loa.phat() * <span class="hn">2</span>
+
+<span class="hb">print</span>(DienThoai().goi())</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>♪♪</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>♪</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>2</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>AttributeError</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Điện thoại giao việc cho loa, rồi nhân đôi chuỗi.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao <code>NganXep</code> không nên kế thừa <code>list</code>?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span>Vì sẽ lộ cả <code>insert</code>, <code>sort</code>… phá quy tắc ngăn xếp</span></label>
+<label><input type="radio" name="q5" value="b"> <span>Vì <code>list</code> không cho kế thừa</span></label>
+<label><input type="radio" name="q5" value="c"> <span>Vì sẽ chạy chậm</span></label>
+<label><input type="radio" name="q5" value="d"> <span>Vì <code>list</code> là lớp trừu tượng</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kế thừa là nhận tất cả.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng</span></div>
+<p>Quán có 6 loại bánh, 3 loại kem, 4 loại sốt, khách chọn tự do. Thiết kế nào gọn nhất?</p>
+<div class="options">
+<label><input type="radio" name="q6" value="a"> <span>Một lớp <code>MonTrangMieng</code> có thuộc tính bánh, kem, sốt</span></label>
+<label><input type="radio" name="q6" value="b"> <span>72 lớp con</span></label>
+<label><input type="radio" name="q6" value="c"> <span>13 lớp cha</span></label>
+<label><input type="radio" name="q6" value="d"> <span>Một hàm với 72 nhánh <code>if</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Kết hợp các mảnh ghép.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 7 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><div class="py py-static"><pre class="py-src"><code><span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass, field
+<span class="hd">@</span>dataclass
+<span class="hk">class</span> <span class="hf">T</span>:
+    ds: <span class="hb">list</span> = field(default_factory=<span class="hb">list</span>)
+
+a, b = T(), T()
+a.ds.append(<span class="hn">1</span>)
+<span class="hb">print</span>(b == T(), a == b)</code></pre></div>
+<div class="options">
+<label><input type="radio" name="q7" value="a"> <span><code>True True</code></span></label>
+<label><input type="radio" name="q7" value="b"> <span><code>False False</code></span></label>
+<label><input type="radio" name="q7" value="c"> <span><code>False True</code></span></label>
+<label><input type="radio" name="q7" value="d"> <span><code>True False</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mỗi đối tượng có danh sách riêng; so sánh theo giá trị.</p></details>
+</div>
+<div class="score" id="score"></div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

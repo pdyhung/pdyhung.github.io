@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự án 2: Chương trình tính dầm · Lập trình hướng đối tượng với Python</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/code-lab.js"></script>
+<script defer src="../assets/js/oop-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Dự án thực hành · Bài 2</div>
+<h1>Bài 2. Dự án 2: Chương trình tính dầm <span class="en">(Project: a beam calculator)</span></h1>
+<p class="lead">Dự án dành cho ai thích kĩ thuật: tính mômen, ứng suất và độ võng của dầm đơn giản. Các công thức cho sẵn, phần thú vị là cách sắp xếp các lớp.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dùng lớp trừu tượng cho tiết diện và tải trọng.</li><li>Dùng kết hợp để lắp dầm từ các bộ phận.</li><li>Cộng tác dụng nhiều tải bằng đa hình.</li><li>Kiểm tra chương trình bằng kết quả tính tay.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Một dầm đơn giản gác trên hai gối, nhịp L. Ta cần biết ứng suất lớn nhất và độ võng giữa nhịp. Chưa học sức bền vật liệu cũng không sao, cứ coi các công thức dưới đây là đề bài.</p><div style="overflow-x:auto"><table>
+<tr><th>Đại lượng</th><th>Lực P ở giữa nhịp</th><th>Tải đều q</th></tr>
+<tr><td>Mômen lớn nhất M</td><td>P·L/4</td><td>q·L²/8</td></tr>
+<tr><td>Độ võng giữa nhịp</td><td>P·L³/(48·E·I)</td><td>5·q·L⁴/(384·E·I)</td></tr>
+</table></div><p>Ứng suất lớn nhất là M/W, với W = I/y_max. Đơn vị dùng thống nhất: <b>N, mm, MPa</b>. Lưu ý 1 kN/m = 1 N/mm.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Bước 1: Ai có gì, ai làm gì?</h3><div style="overflow-x:auto"><table>
+<tr><th>Lớp</th><th>Biết</th><th>Vì sao tách riêng</th></tr>
+<tr><td><code>TietDien</code> (trừu tượng)</td><td>I, y_max, W</td><td>Nhiều hình dạng, mỗi hình một công thức</td></tr>
+<tr><td><code>VatLieu</code></td><td>tên, E, cường độ</td><td>Chỉ là dữ liệu: dataclass</td></tr>
+<tr><td><code>Tai</code> (trừu tượng)</td><td>mômen, độ võng do nó gây ra</td><td>Nhiều loại tải, mỗi loại một công thức</td></tr>
+<tr><td><code>Dam</code></td><td>nhịp, <b>có</b> tiết diện, vật liệu, các tải</td><td>Lắp các phần lại</td></tr>
+</table></div><h3>Bước 2: Tiết diện</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+<span class="hk">import</span> math
+
+<span class="hk">class</span> <span class="hf">TietDien</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">I</span>(<span class="hm">self</span>): ...
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">y_max</span>(<span class="hm">self</span>): ...
+    <span class="hk">def</span> <span class="hf">W</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.I() / <span class="hm">self</span>.y_max()
+
+<span class="hk">class</span> <span class="hf">ChuNhat</span>(TietDien):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, b, h): <span class="hm">self</span>.b, <span class="hm">self</span>.h = b, h
+    <span class="hk">def</span> <span class="hf">I</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.b * <span class="hm">self</span>.h ** <span class="hn">3</span> / <span class="hn">12</span>
+    <span class="hk">def</span> <span class="hf">y_max</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.h / <span class="hn">2</span>
+
+<span class="hk">class</span> <span class="hf">Tron</span>(TietDien):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, d): <span class="hm">self</span>.d = d
+    <span class="hk">def</span> <span class="hf">I</span>(<span class="hm">self</span>): <span class="hk">return</span> math.pi * <span class="hm">self</span>.d ** <span class="hn">4</span> / <span class="hn">64</span>
+    <span class="hk">def</span> <span class="hf">y_max</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.d / <span class="hn">2</span>
+
+<span class="hk">for</span> t <span class="hk">in</span> [ChuNhat(<span class="hn">100</span>, <span class="hn">200</span>), Tron(<span class="hn">200</span>)]:
+    <span class="hb">print</span>(<span class="hb">type</span>(t).<span class="hf">__name__</span>, <span class="hs">f"</span><span class="hs">I = </span>{t.I():<span class="hs">.3e</span>}<span class="hs">  W = </span>{t.W():<span class="hs">.3e</span>}<span class="hs">"</span>)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>ChuNhat I = 6.667e+07  W = 6.667e+05
+Tron I = 7.854e+07  W = 7.854e+05</pre></div>
+</div><h3>Bước 3: Lắp thành chương trình</h3><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Chương trình tính dầm</span></div>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+<span class="hk">from</span> dataclasses <span class="hk">import</span> dataclass
+
+<span class="hk">class</span> <span class="hf">TietDien</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">I</span>(<span class="hm">self</span>): ...
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">y_max</span>(<span class="hm">self</span>): ...
+    <span class="hk">def</span> <span class="hf">W</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.I() / <span class="hm">self</span>.y_max()
+
+<span class="hk">class</span> <span class="hf">ChuNhat</span>(TietDien):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, b, h): <span class="hm">self</span>.b, <span class="hm">self</span>.h = b, h
+    <span class="hk">def</span> <span class="hf">I</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.b * <span class="hm">self</span>.h ** <span class="hn">3</span> / <span class="hn">12</span>
+    <span class="hk">def</span> <span class="hf">y_max</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.h / <span class="hn">2</span>
+
+<span class="hd">@</span>dataclass(frozen=<span class="hk">True</span>)
+<span class="hk">class</span> <span class="hf">VatLieu</span>:
+    ten: <span class="hb">str</span>
+    E: <span class="hb">float</span>            <span class="hc"># MPa</span>
+    cuong_do: <span class="hb">float</span>     <span class="hc"># MPa</span>
+
+<span class="hk">class</span> <span class="hf">Tai</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">mo_men</span>(<span class="hm">self</span>, L): ...
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">do_vong</span>(<span class="hm">self</span>, L, EI): ...
+
+<span class="hk">class</span> <span class="hf">LucGiua</span>(Tai):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, P): <span class="hm">self</span>.P = P                      <span class="hc"># N</span>
+    <span class="hk">def</span> <span class="hf">mo_men</span>(<span class="hm">self</span>, L): <span class="hk">return</span> <span class="hm">self</span>.P * L / <span class="hn">4</span>
+    <span class="hk">def</span> <span class="hf">do_vong</span>(<span class="hm">self</span>, L, EI): <span class="hk">return</span> <span class="hm">self</span>.P * L ** <span class="hn">3</span> / (<span class="hn">48</span> * EI)
+
+<span class="hk">class</span> <span class="hf">TaiDeu</span>(Tai):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, q): <span class="hm">self</span>.q = q                      <span class="hc"># N/mm</span>
+    <span class="hk">def</span> <span class="hf">mo_men</span>(<span class="hm">self</span>, L): <span class="hk">return</span> <span class="hm">self</span>.q * L ** <span class="hn">2</span> / <span class="hn">8</span>
+    <span class="hk">def</span> <span class="hf">do_vong</span>(<span class="hm">self</span>, L, EI): <span class="hk">return</span> <span class="hn">5</span> * <span class="hm">self</span>.q * L ** <span class="hn">4</span> / (<span class="hn">384</span> * EI)
+
+<span class="hk">class</span> <span class="hf">Dam</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, nhip, tiet_dien, vat_lieu):
+        <span class="hk">if</span> nhip &lt;= <span class="hn">0</span>:
+            <span class="hk">raise</span> ValueError(<span class="hs">"Nhịp phải dương"</span>)
+        <span class="hm">self</span>.nhip = nhip
+        <span class="hm">self</span>.tiet_dien = tiet_dien
+        <span class="hm">self</span>.vat_lieu = vat_lieu
+        <span class="hm">self</span>._tai = []
+
+    <span class="hk">def</span> <span class="hf">them_tai</span>(<span class="hm">self</span>, tai):
+        <span class="hm">self</span>._tai.append(tai)
+        <span class="hk">return</span> <span class="hm">self</span>
+
+    <span class="hk">def</span> <span class="hf">mo_men</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hb">sum</span>(t.mo_men(<span class="hm">self</span>.nhip) <span class="hk">for</span> t <span class="hk">in</span> <span class="hm">self</span>._tai)
+
+    <span class="hk">def</span> <span class="hf">ung_suat</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.mo_men() / <span class="hm">self</span>.tiet_dien.W()
+
+    <span class="hk">def</span> <span class="hf">do_vong</span>(<span class="hm">self</span>):
+        EI = <span class="hm">self</span>.vat_lieu.E * <span class="hm">self</span>.tiet_dien.I()
+        <span class="hk">return</span> <span class="hb">sum</span>(t.do_vong(<span class="hm">self</span>.nhip, EI) <span class="hk">for</span> t <span class="hk">in</span> <span class="hm">self</span>._tai)
+
+    <span class="hk">def</span> <span class="hf">__str__</span>(<span class="hm">self</span>):
+        dat = <span class="hs">"ĐẠT"</span> <span class="hk">if</span> <span class="hm">self</span>.ung_suat() &lt;= <span class="hm">self</span>.vat_lieu.cuong_do <span class="hk">else</span> <span class="hs">"KHÔNG ĐẠT"</span>
+        <span class="hk">return</span> (<span class="hs">f"</span><span class="hs">M = </span>{<span class="hm">self</span>.mo_men() / <span class="hn">1e6</span>:<span class="hs">.2f</span>}<span class="hs"> kN·m\n</span><span class="hs">"</span>
+                <span class="hs">f"</span><span class="hs">Ứng suất = </span>{<span class="hm">self</span>.ung_suat():<span class="hs">.1f</span>}<span class="hs"> / </span>{<span class="hm">self</span>.vat_lieu.cuong_do}<span class="hs"> MPa → </span>{dat}<span class="hs">\n</span><span class="hs">"</span>
+                <span class="hs">f"</span><span class="hs">Độ võng = </span>{<span class="hm">self</span>.do_vong():<span class="hs">.2f</span>}<span class="hs"> mm (L/</span>{<span class="hm">self</span>.nhip / <span class="hm">self</span>.do_vong():<span class="hs">.0f</span>}<span class="hs">)</span><span class="hs">"</span>)
+
+thep = VatLieu(<span class="hs">"Thép"</span>, <span class="hn">200_000</span>, <span class="hn">210</span>)
+dam = Dam(<span class="hn">4000</span>, ChuNhat(<span class="hn">100</span>, <span class="hn">200</span>), thep)
+dam.them_tai(LucGiua(<span class="hn">10_000</span>)).them_tai(TaiDeu(<span class="hn">5</span>))
+<span class="hb">print</span>(dam)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>M = 20.00 kN·m
+Ứng suất = 30.0 / 210 MPa → ĐẠT
+Độ võng = 2.25 mm (L/1778)</pre></div>
+</div><h3>Bước 4: So với tính tay</h3><p>M = 10 000·4000/4 + 5·4000²/8 = 10·10⁶ + 10·10⁶ = 20·10⁶ N·mm = 20 kN·m. W = 100·200²/6 = 666 667 mm³. Ứng suất = 20·10⁶/666 667 = 30 MPa. Khớp với chương trình.</p><div class="box luu-y">
+<div class="box-title">⚠️ Giới hạn</div>
+<ul><li>Đây là bài tập lập trình, không phải công cụ thiết kế. Chương trình chưa xét lực cắt, ổn định, trọng lượng bản thân và các hệ số an toàn của tiêu chuẩn.</li></ul>
+</div>
+<h2>3. Khám phá</h2><div data-widget="lap_rap" data-title="Lắp dầm từ tiết diện và vật liệu" data-try="để nhịp 4 m, lực 10 kN, thép, chữ nhật 100×200. Đọc độ võng rồi tự tính lại bằng P·L³/(48·E·I)."></div><p>Trong đoạn mã ở Bước 3, hãy thử tăng nhịp lên 12 000 hoặc đổi vật liệu thành <code>VatLieu(&quot;Gỗ&quot;, 10_000, 13)</code>. Dầm còn đạt không?</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thêm hộp rỗng</div>
+<p>Cần thêm tiết diện hộp rỗng, dày đều t. Phải sửa những lớp nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không sửa lớp nào, chỉ viết thêm một lớp. I bằng I của hình ngoài trừ I của phần rỗng.</p><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">HopRong</span>:                       <span class="hc"># trong chương trình: class HopRong(TietDien)</span>
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, b, h, t):
+        <span class="hm">self</span>.b, <span class="hm">self</span>.h, <span class="hm">self</span>.t = b, h, t
+    <span class="hk">def</span> <span class="hf">I</span>(<span class="hm">self</span>):
+        bt, ht = <span class="hm">self</span>.b - <span class="hn">2</span> * <span class="hm">self</span>.t, <span class="hm">self</span>.h - <span class="hn">2</span> * <span class="hm">self</span>.t
+        <span class="hk">return</span> (<span class="hm">self</span>.b * <span class="hm">self</span>.h ** <span class="hn">3</span> - bt * ht ** <span class="hn">3</span>) / <span class="hn">12</span>
+    <span class="hk">def</span> <span class="hf">y_max</span>(<span class="hm">self</span>):
+        <span class="hk">return</span> <span class="hm">self</span>.h / <span class="hn">2</span>
+
+<span class="hb">print</span>(<span class="hs">f"</span>{HopRong(<span class="hn">100</span>, <span class="hn">200</span>, <span class="hn">8</span>).I():<span class="hs">.4e</span>}<span class="hs">"</span>)</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>2.3060e+07</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tự chọn tiết diện</div>
+<p>Có danh sách tiết diện xếp từ nhỏ tới lớn. Tìm cái đầu tiên chịu được mômen 20 kN·m với cường độ 210 MPa.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">class</span> <span class="hf">ChuNhat</span>:
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, b, h): <span class="hm">self</span>.b, <span class="hm">self</span>.h = b, h
+    <span class="hk">def</span> <span class="hf">W</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hm">self</span>.b * <span class="hm">self</span>.h ** <span class="hn">2</span> / <span class="hn">6</span>
+    <span class="hk">def</span> <span class="hf">__repr__</span>(<span class="hm">self</span>): <span class="hk">return</span> <span class="hs">f"</span><span class="hs">ChuNhat(</span>{<span class="hm">self</span>.b}<span class="hs">, </span>{<span class="hm">self</span>.h}<span class="hs">)</span><span class="hs">"</span>
+
+<span class="hk">def</span> <span class="hf">chon</span>(ds, M, R):
+    <span class="hk">for</span> t <span class="hk">in</span> ds:
+        <span class="hk">if</span> M / t.W() &lt;= R:
+            <span class="hk">return</span> t
+    <span class="hk">raise</span> ValueError(<span class="hs">"Không tiết diện nào đủ"</span>)
+
+ds = [ChuNhat(<span class="hn">50</span>, h) <span class="hk">for</span> h <span class="hk">in</span> <span class="hb">range</span>(<span class="hn">60</span>, <span class="hn">201</span>, <span class="hn">20</span>)]
+<span class="hb">print</span>(chon(ds, <span class="hn">20e6</span>, <span class="hn">210</span>))</code></pre>
+<div class="py-out"><span class="py-lab">Kết quả</span><pre>ChuNhat(50, 120)</pre></div>
+</div><p>Kiểm tra: cần W ≥ 20·10⁶/210 = 95 238 mm³. <code>ChuNhat(50, 100)</code> có 83 333, chưa đủ; <code>ChuNhat(50, 120)</code> có 120 000, đủ.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Vì sao cộng được các tải?</div>
+<p>Hàm <code>mo_men()</code> của <code>Dam</code> chỉ cộng các tải lại. Khi nào cách này đúng?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Khi vật liệu còn đàn hồi, biến dạng nhỏ (nguyên lí cộng tác dụng), và mọi tải đều cho giá trị lớn nhất ở <b>cùng một chỗ</b>, ở đây là giữa nhịp. Nếu thêm lực đặt lệch, phải đổi hợp đồng của <code>Tai</code>: tính mômen tại vị trí <code>x</code> bất kì, rồi <code>Dam</code> quét tìm chỗ lớn nhất.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Ghi đơn vị ngay cạnh thuộc tính. Lẫn đơn vị là lỗi hay gặp nhất trong chương trình kĩ thuật.</li><li>Luôn kiểm tra chương trình bằng một bài đã biết đáp số.</li><li>Chương trình nhỏ mà tách rõ các phần thì thêm tính năng rất dễ.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="py-task" data-pytask>
+<div class="py-task-title">⌨️ Ngẫu lực ở hai đầu</div>
+<p>Viết lớp <code>HaiMoMen(M0)</code> có <code>mo_men(L)</code> trả về <code>M0</code> và <code>do_vong(L, EI)</code> trả về <code>M0·L²/(8·EI)</code> (dầm chịu hai mômen bằng nhau ở hai đầu). Nó phải kế thừa <code>Tai</code>.</p>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+
+<span class="hk">class</span> <span class="hf">Tai</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">mo_men</span>(<span class="hm">self</span>, L): ...
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">do_vong</span>(<span class="hm">self</span>, L, EI): ...
+
+<span class="hk">class</span> <span class="hf">HaiMoMen</span>(Tai):
+    <span class="hk">pass</span></code></pre>
+<script type="text/plain" class="py-tests">t = HaiMoMen(8_000_000)
+assert isinstance(t, Tai), "HaiMoMen phải kế thừa Tai"
+assert t.mo_men(4000) == 8_000_000, "Mômen không phụ thuộc L, luôn bằng M0"
+assert abs(t.do_vong(4000, 1.6e13) - 1.0) &lt; 1e-9, "Độ võng phải là M0*L**2/(8*EI)"</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><div class="py" data-py>
+<div class="py-bar"><span class="py-name">Python</span></div>
+<pre class="py-src"><code><span class="hk">from</span> abc <span class="hk">import</span> ABC, abstractmethod
+
+<span class="hk">class</span> <span class="hf">Tai</span>(ABC):
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">mo_men</span>(<span class="hm">self</span>, L): ...
+    <span class="hd">@</span>abstractmethod
+    <span class="hk">def</span> <span class="hf">do_vong</span>(<span class="hm">self</span>, L, EI): ...
+
+<span class="hk">class</span> <span class="hf">HaiMoMen</span>(Tai):
+    <span class="hk">def</span> <span class="hf">__init__</span>(<span class="hm">self</span>, M0):
+        <span class="hm">self</span>.M0 = M0
+
+    <span class="hk">def</span> <span class="hf">mo_men</span>(<span class="hm">self</span>, L):
+        <span class="hk">return</span> <span class="hm">self</span>.M0
+
+    <span class="hk">def</span> <span class="hf">do_vong</span>(<span class="hm">self</span>, L, EI):
+        <span class="hk">return</span> <span class="hm">self</span>.M0 * L ** <span class="hn">2</span> / (<span class="hn">8</span> * EI)</code></pre>
+<div class="py-out" hidden><span class="py-lab">Kết quả</span><pre></pre></div>
+</div></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Với câu “đoán kết quả”, hãy tự nhẩm trước rồi mới chạy thử. Nhập số thập phân dùng dấu phẩy hoặc dấu chấm đều được.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Quan hệ giữa <code>Dam</code> và <code>TietDien</code> là</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>kế thừa: dầm là một tiết diện</span></label>
+<label><input type="radio" name="q1" value="b"> <span>không liên quan</span></label>
+<label><input type="radio" name="q1" value="c"> <span>kết hợp: dầm có một tiết diện</span></label>
+<label><input type="radio" name="q1" value="d"> <span>đa kế thừa</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Đọc thử hai câu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Thêm loại tải mới thì phải sửa lớp <code>Dam</code> thế nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>Thêm một nhánh <code>if</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span>Thêm một thuộc tính</span></label>
+<label><input type="radio" name="q2" value="c"> <span>Không phải sửa</span></label>
+<label><input type="radio" name="q2" value="d"> <span>Viết lớp con của <code>Dam</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>Dam</code> chỉ gọi <code>t.mo_men(L)</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao <code>W()</code> viết ở lớp cha <code>TietDien</code>?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Vì Python bắt buộc</span></label>
+<label><input type="radio" name="q3" value="b"> <span>Vì lớp con không được có <code>W</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span>Vì nó là phương thức trừu tượng</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Vì W = I / y_max đúng cho mọi hình</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Phần giống nhau viết một lần.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="10" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Dầm nhịp 4000 mm, lực giữa nhịp 10 000 N. Mômen lớn nhất bằng bao nhiêu kN·m?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>P·L/4 = 10 000·4000/4 = 10·10⁶ N·mm = 10 kN·m.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Quên viết <code>do_vong</code> cho loại tải mới (kế thừa <code>Tai</code>). Khi nào phát hiện ra?</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span>Khi gọi <code>do_vong()</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span>Không bao giờ</span></label>
+<label><input type="radio" name="q5" value="c"> <span>Ngay khi tạo đối tượng tải đó</span></label>
+<label><input type="radio" name="q5" value="d"> <span>Khi chương trình kết thúc</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>Tai</code> là lớp trừu tượng.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mỗi thứ thay đổi độc lập (tiết diện, vật liệu, tải) là một nhóm lớp riêng.</li><li>Lớp trừu tượng làm hợp đồng, <code>Dam</code> chỉ dựa vào hợp đồng.</li><li>Thêm tính năng bằng cách thêm lớp.</li><li>Luôn so với kết quả tính tay.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
