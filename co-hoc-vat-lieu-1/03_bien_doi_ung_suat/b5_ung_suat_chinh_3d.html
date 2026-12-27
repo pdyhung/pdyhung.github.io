@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ứng suất chính ba chiều: bài toán trị riêng · Cơ học vật liệu 1: Ứng suất, biến dạng và tải dọc trục</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/dam.js"></script>
+<script defer src="../assets/widgets/dam-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 3 · Biến đổi ứng suất phẳng · Bài 5</div>
+<h1>Bài 5. Ứng suất chính ba chiều: bài toán trị riêng <span class="en">(Principal stresses in 3D: the eigenvalue problem)</span></h1>
+<p class="lead">Với trạng thái ứng suất ba chiều tổng quát, luôn có một cách đặt phân tố sao cho mọi ứng suất tiếp biến mất. Ba ứng suất chính là ba trị riêng của ma trận ứng suất; ba phương chính là ba véc tơ riêng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết bài toán trị riêng $[\sigma]\,\mathbf n = \lambda\,\mathbf n$ cho ứng suất chính.</li><li>Lập phương trình đặc trưng với ba bất biến $I_1$, $I_2$, $I_3$.</li><li>Giải bằng máy tính và diễn giải kết quả.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Ở Động lực học vật rắn ba chiều, ma trận quán tính có các tích quán tính; xoay hệ trục về trục quán tính chính thì chúng biến mất. Ma trận ứng suất cũng là một tenxơ đối xứng, nên cũng có “trục chính”.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Bài toán trị riêng</h3><p>Trên mặt chính, véc tơ ứng suất cùng phương với pháp tuyến $\mathbf n$ (không có thành phần tiếp):</p>$$\begin{bmatrix} \sigma_x & \tau_{xy} & \tau_{xz}\\ \tau_{xy} & \sigma_y & \tau_{yz}\\ \tau_{xz} & \tau_{yz} & \sigma_z \end{bmatrix}\begin{Bmatrix} n_x\\ n_y\\ n_z \end{Bmatrix} = \sigma\begin{Bmatrix} n_x\\ n_y\\ n_z \end{Bmatrix}$$<p>Có nghiệm khác không khi $\det([\sigma] - \sigma[I]) = 0$, tức <b>phương trình đặc trưng</b>:</p><div class="box dinh-ly">
+<div class="box-title">Phương trình đặc trưng và các bất biến</div>
+$$\sigma^3 - I_1\sigma^2 + I_2\sigma - I_3 = 0$$$$I_1 = \sigma_x + \sigma_y + \sigma_z,\quad I_2 = \sigma_x\sigma_y + \sigma_y\sigma_z + \sigma_z\sigma_x - \tau_{xy}^2 - \tau_{yz}^2 - \tau_{zx}^2,\quad I_3 = \det[\sigma]$$<p>$I_1$, $I_2$, $I_3$ không phụ thuộc hệ trục (bất biến). Ba nghiệm thực $\sigma_1 \ge \sigma_2 \ge \sigma_3$ là ba ứng suất chính; ma trận đối xứng nên các véc tơ riêng (cô sin chỉ phương của pháp tuyến các mặt chính) vuông góc nhau.</p>
+</div><p>Trong hệ trục chính, ma trận chỉ còn đường chéo: $\mathrm{diag}(\sigma_1, \sigma_2, \sigma_3)$.</p><h3>Liên hệ với ứng suất phẳng</h3><p>Với ứng suất phẳng, $\sigma_z = \tau_{xz} = \tau_{yz} = 0$: phương trình tách thành $\sigma = 0$ (mặt $z$) và một phương trình bậc hai cho đúng $\sigma_{1,2} = \bar\sigma \pm R$ của Bài 2.</p><h3>Giải bằng máy tính</h3><p>Thực tế dùng phần mềm: MATLAB <code>[V, D] = eig(S)</code>, Python <code>numpy.linalg.eigh(S)</code>. Một số máy tính cầm tay cũng giải được phương trình bậc ba.</p><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Các véc tơ riêng có độ dài 1 (cô sin chỉ phương), dấu có thể đổi mà vẫn cùng một mặt.</li><li>Kiểm tra: $\sigma_1 + \sigma_2 + \sigma_3 = I_1$, $\sigma_1\sigma_2\sigma_3 = I_3$.</li></ul>
+</div>
+<h2>3. Khám phá</h2><p>Phần mềm vòng Mohr của bài trước chỉ cho ứng suất phẳng. Với trạng thái ba chiều, hãy thử: đặt $\sigma_z$ bằng 0 và so sánh. Ứng suất phẳng có ba ứng suất chính $\sigma_1$, $\sigma_2$ và $0$.</p><div data-widget="mohr" data-sx="60" data-sy="30" data-txy="20" data-th="0" data-title="Ứng suất phẳng: trường hợp riêng của bài toán ba chiều" data-try="đặt σx = 60, σy = 30, τxy = 20: trị riêng của ma trận 2×2 là 70 và 20 MPa."></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Trạng thái ba chiều</div>
+<p>Tìm ứng suất chính và phương của $\sigma_1$ cho ma trận ứng suất (MPa) $\begin{bmatrix} 60 & 20 & 10\\ 20 & 30 & -15\\ 10 & -15 & -40 \end{bmatrix}$.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$I_1 = 50$, $I_2 = -2525$, $I_3 = -78\,500$. Phương trình $\sigma^3 - 50\sigma^2 -2525\sigma + 78\,500 = 0$.</p><p>Nghiệm: $\sigma_1 = 70{,}05$, $\sigma_2 = 24{,}92$, $\sigma_3 = -44{,}97$ MPa.</p><p>Véc tơ riêng của $\sigma_1$: $\mathbf n_1 \approx (0,898; 0,44; 0,022)$. Kiểm tra: tổng ba nghiệm $= 50 = I_1$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ứng suất phẳng bằng trị riêng</div>
+<p>$\sigma_x = 60$, $\sigma_y = 30$, $\tau_{xy} = 20$ MPa. Giải bằng trị riêng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$\det\begin{bmatrix} 60 - \sigma & 20\\ 20 & 30 - \sigma\end{bmatrix} = \sigma^2 - 90\sigma + 1400 = 0$ ⇒ $\sigma = 70$ hoặc $20$ MPa. Cộng với $\sigma_z = 0$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Trạng thái thủy tĩnh</div>
+<p>Áp suất nước $p$ ở đáy biển: $\sigma_x = \sigma_y = \sigma_z = -p$, ứng suất tiếp bằng không. Ứng suất chính?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Ma trận đã chéo: $\sigma_1 = \sigma_2 = \sigma_3 = -p$. Mọi phương đều là phương chính, không có ứng suất tiếp trên mặt nào.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Ứng suất chính là trị riêng, phương chính là véc tơ riêng.</li><li>$\sigma^3 - I_1\sigma^2 + I_2\sigma - I_3 = 0$.</li><li>Ba mặt chính vuông góc nhau.</li><li>Ứng suất phẳng là trường hợp riêng.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Nhập số thập phân dùng dấu phẩy hoặc dấu chấm (ví dụ <code>3,46</code>), có thể nhập phân số như <code>2/3</code>. Nhập cả dấu âm nếu đề hỏi “kể cả dấu”. Làm tròn đến hai, ba chữ số có nghĩa là đủ.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Ứng suất chính ba chiều là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> các phần tử đường chéo</label>
+<label><input type="radio" name="q1" value="b"> các trị riêng của ma trận ứng suất</label>
+<label><input type="radio" name="q1" value="c"> các véc tơ riêng</label>
+<label><input type="radio" name="q1" value="d"> định thức ma trận</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Bất biến $I_1$ bằng:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> $\det[\sigma]$</label>
+<label><input type="radio" name="q2" value="b"> $\tau_{xy} + \tau_{yz} + \tau_{zx}$</label>
+<label><input type="radio" name="q2" value="c"> $\sigma_x + \sigma_y + \sigma_z$</label>
+<label><input type="radio" name="q2" value="d"> $\sigma_1\sigma_2$</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Ma trận ứng suất có trị riêng thực và véc tơ riêng vuông góc vì:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> nó chéo</label>
+<label><input type="radio" name="q3" value="b"> nó đối xứng</label>
+<label><input type="radio" name="q3" value="c"> định thức dương</label>
+<label><input type="radio" name="q3" value="d"> vật liệu đẳng hướng</label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="num" data-answer="-10.0" data-tol="0.1">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Ma trận có $\sigma_x = 50$, $\sigma_y = 20$, $\sigma_z = -10$ và mọi ứng suất tiếp bằng 0. $\sigma_3$ (MPa)?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p></p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="90.0" data-tol="0.9">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Ba ứng suất chính 80, 30, −20 MPa. $I_1$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p></p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-48000.0" data-tol="480.0">
+<div class="q-head">Câu 6 <span class="q-level">Vận dụng cao</span></div>
+<p>Câu trước: $I_3$?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>$\sigma_1\sigma_2\sigma_3$.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>$[\sigma]\mathbf n = \sigma\mathbf n$: trị riêng là ứng suất chính.</li><li>Bất biến $I_1$, $I_2$, $I_3$.</li><li>Giải bằng máy tính; kiểm tra bằng bất biến.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
