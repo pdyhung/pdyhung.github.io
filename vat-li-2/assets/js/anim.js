@@ -74,7 +74,8 @@
     s = String(s);
     if (!window.katex) return s.replace(/\$/g, '');
     if (display === 'math') { try { return katex.renderToString(s, { throwOnError: false }); } catch (e) { return s; } }
-    return s.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, function (m, a, b) {
+    return s.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$|\{,\}/g, function (m, a, b) {
+      if (m === '{,}') return ',';   // dấu phẩy thập phân nằm ngoài công thức
       try { return katex.renderToString(a || b, { throwOnError: false, displayMode: !!a }); } catch (e) { return m; }
     });
   }
@@ -580,6 +581,12 @@
   A.hide = function (x, o) { return A.fadeOut.call(this, x, Object.assign({}, o || {}, { dur: 0 })); };
   /* Nội suy các thuộc tính trạng thái: màu (color, fill), độ dày (width), độ mờ (opacity, fillOpacity), pts, pos, v (biến số)… */
   A.set = function (x, props, o) {
+    /* Cho phép viết gộp S.set(v, { v: 5, dur: 2, delay: 1, ease: 'inOut' }): tách thời lượng, độ trễ, nhịp khỏi các thuộc tính cần đổi */
+    if (props && ('dur' in props || 'delay' in props || 'ease' in props)) {
+      var q = {}, tm = {};
+      for (var n in props) (n === 'dur' || n === 'delay' || n === 'ease' ? tm : q)[n] = props[n];
+      props = q; o = Object.assign(tm, o || {});
+    }
     return many(x, function (m) {
       var from = {};
       return anim(o, function () { for (var k in props) from[k] = clone(m.s[k]); }, function (t) {

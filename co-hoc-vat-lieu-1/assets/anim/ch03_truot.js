@@ -21,8 +21,8 @@ GeoAnim.register('ch03_truot', {
     S.step('Mặt phải có ứng suất tiếp $\\tau$ hướng lên. Cân bằng lực đòi mặt trái có $\\tau$ hướng xuống.', [S.create(r), S.write(tr), S.create(l, { delay: 1 }), S.write(m1, { delay: 1.3 })]);
     S.step('Hai lực này ngược chiều, không cùng đường tác dụng: chúng tạo <b>ngẫu lực</b> $M_1$.', [S.write(m2)]);
     S.step('Nếu chỉ có vậy, phân tố sẽ <b>quay</b> ngược chiều kim đồng hồ mãi.', [S.fadeOut([dx, dy]), S.set(th, { v: 90 }, { dur: 2.5, ease: 'inOut' })]);
-    S.step('Nó đứng yên được, nên mặt trên và mặt dưới phải có ứng suất tiếp $\\tau\\,\'$ quay ngược lại.', [S.set(th, { v: 0 }, { dur: 1 }), S.create([top, bot], { delay: 1 }), S.write(tt, { delay: 1.5 }), S.write(m3, { delay: 1.8 })]);
-    S.step('Cân bằng mômen: hai ngẫu lực bằng nhau, nên $\\tau\\,\' = \\tau$ dù $dx \\ne dy$.', [S.write(eq)]);
+    S.step('Nó đứng yên được, nên mặt trên và mặt dưới phải có ứng suất tiếp $\\tau\'$ quay ngược lại.', [S.set(th, { v: 0 }, { dur: 1 }), S.create([top, bot], { delay: 1 }), S.write(tt, { delay: 1.5 }), S.write(m3, { delay: 1.8 })]);
+    S.step('Cân bằng mômen: hai ngẫu lực bằng nhau, nên $\\tau\' = \\tau$ dù $dx \\ne dy$.', [S.write(eq)]);
     S.step('Đó là <b>ứng suất tiếp đối ứng</b>: chúng luôn đi thành bộ bốn, mũi tên chụm vào nhau hoặc rời nhau tại góc.', [S.write(kl), S.indicate([r, top], { delay: 0.6 })], { wait: 1.5 });
   }
 });

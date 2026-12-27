@@ -19,13 +19,13 @@ GeoAnim.register('ch03_dinh_nghia', {
     var tang = S.line(P, function () { return [ta.s.v + 1, f(ta.s.v) + ta.s.v]; }, { color: K.yellow, width: 3 });
     var fp = S.tex([-5.4, 1.3], function () { return "f'(" + S.fmt(ta.s.v, 1) + ') = ' + S.fmt(ta.s.v, 1); }, { color: K.yellow, size: 1, anchor: 'left' });
 
-    S.step('Xét $f(x) = \\dfrac{x^2}{2}$ và một điểm $a$ bất kì. Lấy điểm thứ hai có hoành độ $a + h$: $h$ là &lt;b&gt;số gia&lt;/b&gt; của $x$.',
+    S.step('Xét $f(x) = \\dfrac{x^2}{2}$ và một điểm $a$ bất kì. Lấy điểm thứ hai có hoành độ $a + h$: $h$ là <b>số gia</b> của $x$.',
       [S.create(g, { dur: 1.4 }), S.write(gl, { delay: 1 }), S.create([P, Q], { delay: 1.4 })]);
-    S.step('Cát tuyến $PQ$ có hệ số góc là &lt;b&gt;thương số gia&lt;/b&gt;: độ tăng của $f$ (tím) chia cho độ tăng của $x$ (xanh lá), tức $h$.',
+    S.step('Cát tuyến $PQ$ có hệ số góc là <b>thương số gia</b>: độ tăng của $f$ (tím) chia cho độ tăng của $x$ (xanh lá), tức $h$.',
       [S.create([sec, tr1, tr2], { dur: 1 }), S.write(f1, { delay: 0.8 })]);
     S.step('Cho $h$ giảm dần về $0$: $h = 1,\\ 0{,}3,\\ 0{,}05\\ldots$ Hệ số góc cát tuyến ổn định lại quanh một giá trị.',
       [S.set(th, { v: 0.05, dur: 3.5, ease: 'inOut' })]);
-    S.step('Giới hạn đó (nếu tồn tại) gọi là &lt;b&gt;đạo hàm của $f$ tại $a$&lt;/b&gt;, kí hiệu $f\'(a)$.',
+    S.step('Giới hạn đó (nếu tồn tại) gọi là <b>đạo hàm của $f$ tại $a$</b>, kí hiệu $f\'(a)$.',
       [S.write(def)]);
     S.step('Tính cho $f(x) = \\dfrac{x^2}{2}$: rút gọn $h$ ở tử và mẫu, ta được $a + \\dfrac{h}{2}$, rồi cho $h \\to 0$.',
       [S.write(al1), S.write(al2, { delay: 1.6 })]);

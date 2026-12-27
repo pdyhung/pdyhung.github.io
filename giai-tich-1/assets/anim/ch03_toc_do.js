@@ -30,15 +30,15 @@ GeoAnim.register('ch03_toc_do', {
 
     S.step('Thả một viên đá rơi tự do: quãng đường rơi sau $t$ giây là $s(t) = 5t^2$ mét. Đồ thị của $s$ theo $t$ là một parabol.',
       [S.create([ax, ay], { dur: 0.8 }), S.fadeIn([lt, ls].concat(tk), { delay: 0.6 }), S.create(g, { dur: 1.6, delay: 0.8 }), S.write(gl, { delay: 2 })]);
-    S.step('Ta muốn biết đá rơi nhanh bao nhiêu &lt;b&gt;đúng lúc $t = 2$ s&lt;/b&gt;. Tại thời điểm này $s(2) = ' + s(2) + '$ m.',
+    S.step('Ta muốn biết đá rơi nhanh bao nhiêu <b>đúng lúc $t = 2$ s</b>. Tại thời điểm này $s(2) = ' + s(2) + '$ m.',
       [S.create(P), S.create([dpv, dph], { delay: 0.4 }), S.write(lp, { delay: 0.8 })]);
-    S.step('Một khoảnh khắc thì không có thời gian trôi, nên ta bắt đầu bằng &lt;b&gt;vận tốc trung bình&lt;/b&gt; trên khoảng $[2;\\,3]$: quãng đường đi thêm chia cho thời gian.',
+    S.step('Một khoảnh khắc thì không có thời gian trôi, nên ta bắt đầu bằng <b>vận tốc trung bình</b> trên khoảng $[2;\\,3]$: quãng đường đi thêm chia cho thời gian.',
       [S.create([Q, dq, sec], { dur: 1 }), S.create([tr1, tr2], { delay: 0.8 }), S.write(f1, { delay: 1.2 })]);
     S.step('Thu hẹp khoảng thời gian: $t$ giảm từ $3$ xuống $2{,}5$. Cát tuyến quay dần, vận tốc trung bình giảm về gần $20$.',
       [S.set(tq, { v: 2.5, dur: 2.4, ease: 'inOut' })]);
     S.step('Tiếp tục: $t = 2{,}1$, rồi $2{,}01$. Vận tốc trung bình lần lượt là $' + S.fmt(avg(2.1), 2) + '$ và $' + S.fmt(avg(2.01), 3) + '$ m/s, dồn về một số.',
       [S.set(tq, { v: 2.1, dur: 2, ease: 'inOut' }), S.set(tq, { v: 2.01, dur: 2, delay: 2.1, ease: 'inOut' })]);
-    S.step('Khi khoảng thời gian tiến tới $0$, cát tuyến trở thành &lt;b&gt;tiếp tuyến&lt;/b&gt;. Hệ số góc của tiếp tuyến chính là &lt;b&gt;vận tốc tức thời&lt;/b&gt;.',
+    S.step('Khi khoảng thời gian tiến tới $0$, cát tuyến trở thành <b>tiếp tuyến</b>. Hệ số góc của tiếp tuyến chính là <b>vận tốc tức thời</b>.',
       [S.create(tang, { dur: 1 }), S.fadeOut([sec, tr1, tr2, dq, Q], { delay: 0.3 }), S.fadeOut(f1, { delay: 0.3 })]);
     S.step('Tính chính xác: với $h \\ne 0$, $\\dfrac{s(2+h) - s(2)}{h} = \\dfrac{20h + 5h^2}{h} = 20 + 5h$, và $20 + 5h \\to 20$ khi $h \\to 0$.',
       [S.write(f2), S.write(f3, { delay: 1.5 })]);

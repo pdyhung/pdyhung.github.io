@@ -20,15 +20,15 @@ GeoAnim.register('ch03_cat_tuyen', {
 
     S.step('Cho đồ thị $f(x) = \\dfrac{x^2}{8}$ và điểm $P(2;\\,0{,}5)$ trên đó. Câu hỏi: đường thẳng nào “chỉ chạm” đồ thị tại $P$, tức là tiếp tuyến?',
       [S.create(g, { dur: 1.6 }), S.write(gl, { delay: 1 }), S.create(P, { delay: 1.5 })]);
-    S.step('Chọn thêm điểm $Q$ trên đồ thị, ví dụ $x_Q = 6$. Đường thẳng $PQ$ cắt đồ thị tại hai điểm gọi là &lt;b&gt;cát tuyến&lt;/b&gt;.',
+    S.step('Chọn thêm điểm $Q$ trên đồ thị, ví dụ $x_Q = 6$. Đường thẳng $PQ$ cắt đồ thị tại hai điểm gọi là <b>cát tuyến</b>.',
       [S.create(Q), S.create(sec, { delay: 0.5 })]);
-    S.step('Hệ số góc cát tuyến là tỉ số giữa &lt;b&gt;độ cao&lt;/b&gt; (tím) và &lt;b&gt;độ dài ngang&lt;/b&gt; (xanh lá): $m_{PQ} = \\dfrac{\\Delta y}{\\Delta x}$.',
+    S.step('Hệ số góc cát tuyến là tỉ số giữa <b>độ cao</b> (tím) và <b>độ dài ngang</b> (xanh lá): $m_{PQ} = \\dfrac{\\Delta y}{\\Delta x}$.',
       [S.create([tr1, tr2], { dur: 1 }), S.write(f1, { delay: 1 })]);
     S.step('Cho $Q$ trượt dọc đồ thị về phía $P$: $x_Q = 5,\\ 4,\\ 3$. Cát tuyến quay quanh $P$, hệ số góc giảm dần.',
       [S.set(xq, { v: 3, dur: 3.2, ease: 'inOut' })]);
     S.step('Cho $Q$ tới sát $P$ ($x_Q = 2{,}05$): cát tuyến gần như trùng với một vị trí giới hạn. Phía bên kia của $P$ cũng cho kết quả như vậy.',
       [S.set(xq, { v: 2.05, dur: 3, ease: 'inOut' })]);
-    S.step('Vị trí giới hạn đó là &lt;b&gt;tiếp tuyến&lt;/b&gt; tại $P$. Hệ số góc của nó là giới hạn của $m_{PQ}$ khi $Q \\to P$.',
+    S.step('Vị trí giới hạn đó là <b>tiếp tuyến</b> tại $P$. Hệ số góc của nó là giới hạn của $m_{PQ}$ khi $Q \\to P$.',
       [S.create(tang, { dur: 1 }), S.fadeOut([sec, tr1, tr2, f1], { delay: 0.4 })]);
     S.step('Tính: $m_{PQ} = \\dfrac{x^2/8 - 1/2}{x - 2} = \\dfrac{x + 2}{8}$ (với $x \\ne 2$), nên khi $x \\to 2$ hệ số góc tiến tới $\\dfrac{4}{8} = 0{,}5$.',
       [S.write(f2)]);

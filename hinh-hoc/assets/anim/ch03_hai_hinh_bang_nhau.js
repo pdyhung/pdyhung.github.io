@@ -39,19 +39,19 @@ GeoAnim.register('ch03_hai_hinh_bang_nhau', {
 
     S.step('Đây là tam giác $ABC$. Có một tờ giấy cắt sẵn tam giác thứ hai $DEF$ (nét đứt xanh lá). Hai tam giác có &ldquo;giống hệt nhau&rdquo; không?',
       [S.create(gA, { dur: 1.2 }), S.lag([S.create(A), S.create(B), S.create(C)], 0.2, 0.6), S.create(gT, { delay: 1.2, dur: 1.2 }), S.lag([S.create(D), S.create(E), S.create(F)], 0.2, 1.8)]);
-    S.step('Hãy nhấc bản sao của $ABC$ và &lt;b&gt;xê dịch&lt;/b&gt; sang bên phải: đó là phép tịnh tiến.',
+    S.step('Hãy nhấc bản sao của $ABC$ và <b>xê dịch</b> sang bên phải: đó là phép tịnh tiến.',
       [S.create(cp), S.create(arr, { delay: 0.5 }), S.set(tt, { v: 1 }, { dur: 2.2, delay: 1 })]);
-    S.step('Tiếp theo &lt;b&gt;xoay&lt;/b&gt; nó $90^\\circ$: phép quay.',
+    S.step('Tiếp theo <b>xoay</b> nó $90^\\circ$: phép quay.',
       [S.create(rotArc), S.set(tg, { v: ANG }, { dur: 2, delay: 0.3 })]);
-    S.step('Cuối cùng &lt;b&gt;lật mặt giấy&lt;/b&gt;: phép đối xứng trục. Bản sao chồng khít lên $DEF$!',
+    S.step('Cuối cùng <b>lật mặt giấy</b>: phép đối xứng trục. Bản sao chồng khít lên $DEF$!',
       [S.write(flip), S.set(tf, { v: -1 }, { dur: 2.2, delay: 0.3 }), S.indicate(gT, { delay: 2.6, dur: 1.2 })], { wait: 0.6 });
-    S.step('Ba phép trên đều giữ nguyên khoảng cách, nên là &lt;b&gt;phép dời hình&lt;/b&gt;. Vậy $\\triangle ABC = \\triangle DEF$, các đỉnh viết theo đúng thứ tự tương ứng.',
+    S.step('Ba phép trên đều giữ nguyên khoảng cách, nên là <b>phép dời hình</b>. Vậy $\\triangle ABC = \\triangle DEF$, các đỉnh viết theo đúng thứ tự tương ứng.',
       [S.fadeOut([arr, rotArc, flip]), S.write(cor, { delay: 0.4 })]);
     S.step('Các cạnh tương ứng bằng nhau (cùng số gạch), các góc tương ứng bằng nhau.',
       [S.lag([S.create(AB), S.create(DE), S.create(BC), S.create(EF), S.create(CA), S.create(FD)], 0.25), S.write(side, { delay: 1.8 }), S.write(ang, { delay: 2.6 })]);
     S.step('Hệ quả: hai hình bằng nhau có cùng chu vi và cùng diện tích. Ở đây $P = ' + S.fmt(P1, 2) + '$ và $S = ' + S.fmt(area, 0) + '$ cho cả hai.',
       [S.write(inv)]);
-    S.step('&lt;b&gt;Hai hình bằng nhau&lt;/b&gt; nếu có một phép dời hình biến hình này thành hình kia. Ngược lại, cùng diện tích chưa chắc đã bằng nhau!',
+    S.step('<b>Hai hình bằng nhau</b> nếu có một phép dời hình biến hình này thành hình kia. Ngược lại, cùng diện tích chưa chắc đã bằng nhau!',
       [S.indicate(cor, { dur: 1.2 })], { wait: 1.5 });
   }
 });

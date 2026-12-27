@@ -43,7 +43,7 @@ GeoAnim.register('ch08_in_pdf_dwg_ifc', {
       [S.create(page), S.write(pageT, { delay: 0.5 }), S.create(sheet, { delay: 0.8 }), S.write(sheetT, { delay: 1.2 }), S.create([bar, barT], { delay: 1.6 }), S.write(lost, { delay: 2 })]);
     S.step('Chế độ <b>Fit to Page</b> thu nhỏ sheet cho vừa giấy, với hệ số $\\kappa = \\min(297/420,\\ 210/297)$.',
       [S.fadeOut(lost, { dur: 0.4 }), S.write(e1, { delay: 0.3 }), S.set(kv, { v: kap }, { dur: 2.5, ease: 'inOut', delay: 1 })]);
-    S.step('Hai tỉ số bằng nhau: $\\kappa = ' + f1(kap * 100) + '\\%$. Sheet vừa khít, nhưng đoạn 5 m chỉ còn ' + f1(m5) + ' mm.',
+    S.step('Hai tỉ số bằng nhau: $\\kappa = ' + f1(kap * 100) + '\\%$. Sheet vừa khít, nhưng đoạn 5 m chỉ còn ' + f1(m5).replace('{,}', ',') + ' mm.',
       [S.write(e2), S.indicate(barT, { delay: 0.5 })]);
     S.step('Tỷ lệ thực tế của bản in là $100/\\kappa \\approx ' + Math.round(eff) + '$, tức 1:' + Math.round(eff) + '. Dùng thước 1:100 trên bản này sẽ đo sai.',
       [S.write(e3), S.write(e4, { delay: 1 })]);

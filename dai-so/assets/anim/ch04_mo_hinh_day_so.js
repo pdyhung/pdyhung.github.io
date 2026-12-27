@@ -34,21 +34,21 @@ GeoAnim.register('ch04_mo_hinh_day_so', {
     var gap = S.segment([X(M) + 0.4, Y(simple(M))], [X(M) + 0.4, Y(comp(M))], { color: K.yellow, width: 3 });
     var gt = S.tex([16.2, (Y(simple(M)) + Y(comp(M))) / 2 - 0.0], '', { color: K.yellow, size: 0.8 });
 
-    S.step('Gửi tiết kiệm $100$ triệu đồng, lãi $6\\%$ một năm. Số tiền sau $n$ năm là một &lt;b&gt;dãy số&lt;/b&gt; $u_0 = 100, u_1, u_2, \\dots$',
+    S.step('Gửi tiết kiệm $100$ triệu đồng, lãi $6\\%$ một năm. Số tiền sau $n$ năm là một <b>dãy số</b> $u_0 = 100, u_1, u_2, \\dots$',
       [S.create(axes), S.fadeIn(ticks, { delay: 0.5 }), S.create(p0, { delay: 1 }), S.write(l0, { delay: 1 })]);
-    S.step('&lt;b&gt;Lãi đơn:&lt;/b&gt; mỗi năm chỉ nhận thêm $6\\%$ của số gốc, tức thêm $6$ triệu. Các điểm nằm trên một &lt;b&gt;đường thẳng&lt;/b&gt;.',
+    S.step('<b>Lãi đơn:</b> mỗi năm chỉ nhận thêm $6\\%$ của số gốc, tức thêm $6$ triệu. Các điểm nằm trên một <b>đường thẳng</b>.',
       [S.create(lineA, { dur: 2 }), S.lag(S.create(da), 0.15, 0.2)]);
-    S.step('Tăng một lượng cố định mỗi năm là &lt;b&gt;cấp số cộng&lt;/b&gt; ($d = 6$).',
+    S.step('Tăng một lượng cố định mỗi năm là <b>cấp số cộng</b> ($d = 6$).',
       [S.write(fA)]);
-    S.step('&lt;b&gt;Lãi kép:&lt;/b&gt; lãi nhập vào gốc, nên mỗi năm số tiền được &lt;b&gt;nhân&lt;/b&gt; với $1{,}06$. Đường cong cong lên.',
+    S.step('<b>Lãi kép:</b> lãi nhập vào gốc, nên mỗi năm số tiền được <b>nhân</b> với $1{,}06$. Đường cong cong lên.',
       [S.create(lineB, { dur: 2 }), S.lag(S.create(db), 0.15, 0.2)]);
-    S.step('Tăng theo tỉ lệ cố định là &lt;b&gt;cấp số nhân&lt;/b&gt; ($q = 1{,}06$): $u_n = 100 \\cdot 1{,}06^{\\,n}$.',
+    S.step('Tăng theo tỉ lệ cố định là <b>cấp số nhân</b> ($q = 1{,}06$): $u_n = 100 \\cdot 1{,}06^{\\,n}$.',
       [S.write(fB)]);
     S.step('Cho thời gian chạy từ năm $0$ đến năm $10$ và theo dõi hai số tiền.',
       [S.fadeIn([Pa, Pb, vl, rA, rB]), S.set(w, { v: M, dur: 5, delay: 0.5, ease: 'linear' })]);
     S.step('Sau $10$ năm: lãi đơn được $' + vn(simple(M), 2) + '$ triệu, lãi kép được $' + vn(comp(M), 2) + '$ triệu — hơn $' + vn(comp(M) - simple(M), 2) + '$ triệu.',
       [S.fadeOut([rA, rB, vl, Pa, Pb]), S.write([gA, gB]), S.create(gap, { delay: 0.5 }), S.indicate(gap, { delay: 1 })]);
-    S.step('&lt;b&gt;Tóm lại:&lt;/b&gt; tăng đều theo lượng cố định → cấp số cộng; tăng theo tỉ lệ cố định → cấp số nhân. Nhận ra mô hình rồi viết đúng công thức.',
+    S.step('<b>Tóm lại:</b> tăng đều theo lượng cố định → cấp số cộng; tăng theo tỉ lệ cố định → cấp số nhân. Nhận ra mô hình rồi viết đúng công thức.',
       [S.indicate([fA, fB], { dur: 1.2 })], { wait: 1.5 });
   }
 });

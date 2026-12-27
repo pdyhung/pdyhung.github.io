@@ -26,13 +26,13 @@ GeoAnim.register('ch04_tong_cap_so_cong', {
       [S.lag(byCol.map(function (c) { return S.fadeIn(c, { scale: 0.2, dur: 0.4 }); }), 0.35), S.write(sum1, { delay: 2.2 })]);
     S.step('Đếm tất cả các ô: $S_6 = ' + S6 + '$. Nhưng với $100$ cột thì đếm sao nổi?',
       [S.retex(sum1, 'S_6 = 1 + 2 + 3 + 4 + 5 + 6 = ' + S6)]);
-    S.step('Mẹo của Gauss: lấy &lt;b&gt;một bản sao&lt;/b&gt; của bậc thang này (màu cam).',
+    S.step('Mẹo của Gauss: lấy <b>một bản sao</b> của bậc thang này (màu cam).',
       [S.lag(S.fadeIn(orange, { scale: 0.2, dur: 0.4 }), 0.04)]);
     S.step('Lật ngược bản sao (quay $180^\\circ$) rồi ghép vào chỗ trống phía trên…',
       [S.rotate(orange, 180, c0, { dur: 1.6 }), S.shift(orange, [-8, 0], { dur: 1.6, delay: 1.8 })], { wait: 0.4 });
-    S.step('…hai bậc thang khít nhau thành &lt;b&gt;hình chữ nhật&lt;/b&gt; $6 \\times 7$: mỗi cột cao $1 + 6 = 7$.',
+    S.step('…hai bậc thang khít nhau thành <b>hình chữ nhật</b> $6 \\times 7$: mỗi cột cao $1 + 6 = 7$.',
       [S.create(rect), S.write(side, { delay: 0.5 }), S.write(nlab, { delay: 0.8 })]);
-    S.step('Hình chữ nhật có $6 \\cdot 7 = ' + 2 * S6 + '$ ô, gồm &lt;b&gt;hai&lt;/b&gt; bậc thang bằng nhau, nên $2S_6 = 42$.',
+    S.step('Hình chữ nhật có $6 \\cdot 7 = ' + 2 * S6 + '$ ô, gồm <b>hai</b> bậc thang bằng nhau, nên $2S_6 = 42$.',
       [S.write(t1)]);
     S.step('Suy ra $S_6 = ' + S6 + '$. Tổng quát: $S_n = \\dfrac{n(u_1 + u_n)}{2}$ — số số hạng nhân trung bình cộng của số đầu và số cuối.',
       [S.write(t2), S.write(t3, { delay: 1.2 }), S.indicate(t3, { delay: 2.4 })]);

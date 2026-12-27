@@ -21,7 +21,7 @@ GeoAnim.register('ch03_uoc_luong', {
     var res = S.tex([-7.3, -4.1], "f'(x) = \\cos x", { color: K.green, size: 1.2, anchor: 'left' });
     var step = function (v, d, dl) { return S.set(ta, { v: v, dur: d, delay: dl || 0, ease: 'inOut' }); };
 
-    S.step('Đồ thị trên là $f(x) = \\sin x$ với $0 \\le x \\le 2\\pi$. Ở đồ thị dưới, ta sẽ vẽ &lt;b&gt;độ dốc&lt;/b&gt; của $f$ tại từng điểm, tức $f\'(x)$.',
+    S.step('Đồ thị trên là $f(x) = \\sin x$ với $0 \\le x \\le 2\\pi$. Ở đồ thị dưới, ta sẽ vẽ <b>độ dốc</b> của $f$ tại từng điểm, tức $f\'(x)$.',
       [S.create([base1, base2], { dur: 0.6 }), S.create(g1, { dur: 1.6, delay: 0.4 }), S.write(l1, { delay: 1 }), S.write(l2, { delay: 1.6 })]);
     S.step('Tại $a = 0$, tiếp tuyến dốc lên với hệ số góc $1$. Ta đánh dấu độ dốc $1$ ở đồ thị dưới, cùng hoành độ.',
       [S.create([P, tang], { dur: 0.8 }), S.create([R, link], { delay: 0.5 }), S.write(sl, { delay: 0.6 })]);
@@ -31,7 +31,7 @@ GeoAnim.register('ch03_uoc_luong', {
       [step(PI, 3)]);
     S.step('Tiếp tục qua $a = \\dfrac{3\\pi}{2}$ (đáy sóng, độ dốc $0$) rồi tới $2\\pi$ (lại dốc lên, độ dốc $1$).',
       [step(2 * PI, 5)]);
-    S.step('Vết độ dốc vẽ nên một đường hình sin lệch pha: đó là đồ thị của hàm &lt;b&gt;đạo hàm&lt;/b&gt; $f\'$. Ta nhận ra nó là $\\cos x$.',
+    S.step('Vết độ dốc vẽ nên một đường hình sin lệch pha: đó là đồ thị của hàm <b>đạo hàm</b> $f\'$. Ta nhận ra nó là $\\cos x$.',
       [S.fadeOut([tang, link, sl, l2], { dur: 0.4 }), S.write(res, { delay: 0.6 })]);
     S.step('Đọc đồ thị: $f$ đi lên thì $f\'$ dương; $f$ đi xuống thì $f\'$ âm; $f$ có tiếp tuyến nằm ngang thì $f\'$ bằng $0$.',
       [S.indicate([res, trace], { dur: 1.3 })], { wait: 1.5 });

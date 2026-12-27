@@ -19,13 +19,13 @@ GeoAnim.register('ch03_kha_vi', {
 
     S.step('Ba đồ thị đều đi qua gốc tọa độ và liên tục tại đó. Ta sẽ “soi kính lúp” vào điểm $O$ để xem độ dốc có tồn tại hay không.',
       [S.create(frames, { dur: 0.8 }), S.create(graphs, { dur: 1.6, delay: 0.4 }), S.fadeIn(titles, { delay: 1.2 }), S.create(dots, { delay: 1.6 })]);
-    S.step('Bắt đầu phóng to. Đồ thị $x^2$ ngày càng &lt;b&gt;thẳng&lt;/b&gt; và phẳng hơn, trong khi hai đồ thị kia chưa thay đổi nhiều.',
+    S.step('Bắt đầu phóng to. Đồ thị $x^2$ ngày càng <b>thẳng</b> và phẳng hơn, trong khi hai đồ thị kia chưa thay đổi nhiều.',
       [S.fadeIn(zt), S.set(z, { v: 6, dur: 3, delay: 0.3, ease: 'inOut' })]);
-    S.step('Phóng to nữa: gần $O$, parabol hầu như trùng với đường nằm ngang, tức tiếp tuyến tại $O$ có hệ số góc $0$. Hàm &lt;b&gt;khả vi&lt;/b&gt;.',
+    S.step('Phóng to nữa: gần $O$, parabol hầu như trùng với đường nằm ngang, tức tiếp tuyến tại $O$ có hệ số góc $0$. Hàm <b>khả vi</b>.',
       [S.set(z, { v: 40, dur: 3.5, ease: 'inOut' }), S.fadeIn(caps[0], { delay: 2.5 })]);
-    S.step('Đồ thị $|x|$ vẫn có &lt;b&gt;góc nhọn&lt;/b&gt; dù phóng to bao nhiêu: bên trái dốc $-1$, bên phải dốc $1$. Hai hệ số góc khác nhau nên không có tiếp tuyến.',
+    S.step('Đồ thị $|x|$ vẫn có <b>góc nhọn</b> dù phóng to bao nhiêu: bên trái dốc $-1$, bên phải dốc $1$. Hai hệ số góc khác nhau nên không có tiếp tuyến.',
       [S.indicate(graphs[1], { dur: 1.2 }), S.fadeIn(caps[1], { delay: 0.5 })]);
-    S.step('Đồ thị $\\sqrt[3]{x}$ ngày càng &lt;b&gt;dựng đứng&lt;/b&gt;: tiếp tuyến thẳng đứng không có hệ số góc, nên $f\'(0)$ không tồn tại (thương số gia $\\to \\infty$).',
+    S.step('Đồ thị $\\sqrt[3]{x}$ ngày càng <b>dựng đứng</b>: tiếp tuyến thẳng đứng không có hệ số góc, nên $f\'(0)$ không tồn tại (thương số gia $\\to \\infty$).',
       [S.indicate(graphs[2], { dur: 1.2 }), S.fadeIn(caps[2], { delay: 0.5 })]);
     S.step('Tóm lại: hàm khả vi tại $a$ thì liên tục tại $a$, nhưng hàm liên tục (như $|x|$, $\\sqrt[3]{x}$) có thể không khả vi.',
       [S.fadeOut(zt, { dur: 0.3 }), S.write(concl, { delay: 0.3 })], { wait: 1.5 });

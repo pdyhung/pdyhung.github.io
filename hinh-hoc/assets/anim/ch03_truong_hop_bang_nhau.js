@@ -63,22 +63,22 @@ GeoAnim.register('ch03_truong_hop_bang_nhau', {
 
     S.step('Muốn làm một tam giác giống hệt tam giác mẫu, ta có cần biết cả 6 yếu tố không? Hãy bắt đầu với đoạn $AB = ' + c + '$.',
       [S.create(AB), S.lag([S.create(A), S.create(B)], 0.2, 0.4), S.write(cl, { delay: 0.9 })]);
-    S.step('&lt;b&gt;c.c.c:&lt;/b&gt; biết ba cạnh. Vẽ cung tâm $A$ bán kính $b = ' + S.fmt(b1, 1) + '$ và cung tâm $B$ bán kính $a = ' + a1 + '$: chúng cắt nhau tại $C$.',
+    S.step('<b>c.c.c:</b> biết ba cạnh. Vẽ cung tâm $A$ bán kính $b = ' + S.fmt(b1, 1) + '$ và cung tâm $B$ bán kính $a = ' + a1 + '$: chúng cắt nhau tại $C$.',
       [S.write(tag.retexNow ? tag : tag), S.retex(tag, '\\text{c.c.c}'), S.create(arcA1, { dur: 1.2 }), S.create(arcB1, { dur: 1.2, delay: 0.8 }), S.lag([S.write(bl), S.write(al)], 0.3, 1.4), S.create(Cu, { delay: 2 }), S.create(tri1, { delay: 2.3 })]);
-    S.step('Giao điểm thứ hai $C\'$ nằm đối xứng với $C$ qua $AB$: tam giác $ABC\'$ chỉ là &lt;b&gt;lật&lt;/b&gt; của $ABC$, nên vẫn bằng nhau. Ba cạnh xác định tam giác duy nhất (sai khác phép dời hình).',
+    S.step('Giao điểm thứ hai $C\'$ nằm đối xứng với $C$ qua $AB$: tam giác $ABC\'$ chỉ là <b>lật</b> của $ABC$, nên vẫn bằng nhau. Ba cạnh xác định tam giác duy nhất (sai khác phép dời hình).',
       [S.create(Cd), S.create(tri1m, { delay: 0.4 }), S.indicate(tri1, { delay: 1.2 })]);
-    S.step('Dọn bảng. &lt;b&gt;c.g.c:&lt;/b&gt; biết hai cạnh $c$, $b = ' + b2 + '$ và góc xen giữa $\\widehat{A}$. Đổi góc $\\widehat{A}$ thì $BC$ đổi theo…',
+    S.step('Dọn bảng. <b>c.g.c:</b> biết hai cạnh $c$, $b = ' + b2 + '$ và góc xen giữa $\\widehat{A}$. Đổi góc $\\widehat{A}$ thì $BC$ đổi theo…',
       [S.fadeOut([arcA1, arcB1, Cu, Cd, tri1, tri1m, bl, al]), S.retex(tag, '\\text{c.g.c}'), S.create([C2, AC2, BC2, tri2], { delay: 0.5 }), S.create(ang2, { delay: 0.8 }), S.write(angTx, { delay: 1 }),
        S.set(tA, { v: 80 }, { dur: 2, delay: 1.6 }), S.set(tA, { v: 45 }, { dur: 1.5, delay: 3.8 })]);
     S.step('…nhưng khi góc xen giữa đã cho, cả ba yếu tố cố định thì $C$ cũng cố định: tam giác hoàn toàn xác định.',
       [S.indicate([ang2, AC2], { dur: 1.2 }), S.indicate(BC2, { delay: 0.8, dur: 1.2 })]);
-    S.step('&lt;b&gt;g.c.g:&lt;/b&gt; biết cạnh $AB$ và hai góc kề $\\widehat{A} = ' + gA + '^\\circ$, $\\widehat{B} = ' + gB + '^\\circ$. Hai tia chỉ cắt nhau tại đúng một điểm $C$.',
+    S.step('<b>g.c.g:</b> biết cạnh $AB$ và hai góc kề $\\widehat{A} = ' + gA + '^\\circ$, $\\widehat{B} = ' + gB + '^\\circ$. Hai tia chỉ cắt nhau tại đúng một điểm $C$.',
       [S.fadeOut([C2, AC2, BC2, ang2, angTx, tri2]), S.retex(tag, '\\text{g.c.g}'), S.create([r3a, r3b], { delay: 0.6, dur: 1.4 }), S.create([angA3, angB3], { delay: 1.2 }), S.write(t3, { delay: 1.5 }), S.create(C3p, { delay: 2.2 }), S.create(tri3, { delay: 2.5 })]);
-    S.step('Còn &lt;b&gt;c.c.g&lt;/b&gt;, hai cạnh và góc &lt;i&gt;không&lt;/i&gt; xen giữa: với $\\widehat{A} = 30^\\circ$, $AB = 6$, $BC = 4$, cung tâm $B$ cắt tia $Ax$ tại &lt;b&gt;hai&lt;/b&gt; điểm.',
+    S.step('Còn <b>c.c.g</b>, hai cạnh và góc <i>không</i> xen giữa: với $\\widehat{A} = 30^\\circ$, $AB = 6$, $BC = 4$, cung tâm $B$ cắt tia $Ax$ tại <b>hai</b> điểm.',
       [S.fadeOut([r3a, r3b, angA3, angB3, t3, C3p, tri3]), S.retex(tag, '\\text{c.c.g}'), S.create(rayA, { delay: 0.5 }), S.create(angA4, { delay: 0.8 }), S.create(arc4, { delay: 1.4, dur: 1.2 }), S.lag([S.create(X1), S.create(X2)], 0.4, 2.7)]);
-    S.step('Hai tam giác $ABC_1$ và $ABC_2$ cùng thỏa mãn các số liệu nhưng $AC_1 \\neq AC_2$: không bằng nhau. Vậy c.c.g &lt;b&gt;không&lt;/b&gt; là trường hợp bằng nhau.',
+    S.step('Hai tam giác $ABC_1$ và $ABC_2$ cùng thỏa mãn các số liệu nhưng $AC_1 \\neq AC_2$: không bằng nhau. Vậy c.c.g <b>không</b> là trường hợp bằng nhau.',
       [S.create(tr41), S.create(tr42, { delay: 0.5 }), S.write(t4, { delay: 1 }), S.write(t4b, { delay: 1.6 })]);
-    S.step('&lt;b&gt;Tổng kết:&lt;/b&gt; c.c.c, c.g.c (góc &lt;i&gt;xen giữa&lt;/i&gt;), g.c.g và g.g.c cho tam giác bằng nhau; c.c.g thì không.',
+    S.step('<b>Tổng kết:</b> c.c.c, c.g.c (góc <i>xen giữa</i>), g.c.g và g.g.c cho tam giác bằng nhau; c.c.g thì không.',
       [S.indicate(tag, { dur: 1.2 })], { wait: 1.5 });
   }
 });

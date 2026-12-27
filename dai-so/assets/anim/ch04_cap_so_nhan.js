@@ -25,19 +25,19 @@ GeoAnim.register('ch04_cap_so_nhan', {
 
     S.step('Một tế bào phân chia. Lượt đầu có $1$ tế bào: $u_1 = 1$.',
       [S.create(rows[0][0]), S.write(labs[0], { delay: 0.4 })]);
-    S.step('Sau mỗi lượt, &lt;b&gt;mỗi&lt;/b&gt; tế bào lại tách thành $2$ tế bào: số tế bào &lt;b&gt;nhân đôi&lt;/b&gt;.',
+    S.step('Sau mỗi lượt, <b>mỗi</b> tế bào lại tách thành $2$ tế bào: số tế bào <b>nhân đôi</b>.',
       [S.create(links[0]), S.create(rows[1], { delay: 0.5 }), S.write(labs[1], { delay: 0.9 }), S.write(mul[0], { delay: 0.9 })]);
     S.step('Cứ thế tiếp tục: $4$, rồi $8$, rồi $16$ tế bào. Dãy bùng nổ rất nhanh.',
       [S.lag([S.create(links[1]), S.create(rows[2]), S.write(labs[2]), S.write(mul[1]),
         S.create(links[2]), S.create(rows[3]), S.write(labs[3]), S.write(mul[2]),
         S.create(links[3]), S.create(rows[4]), S.write(labs[4]), S.write(mul[3])], 0.6)], { wait: 0.5 });
-    S.step('Số hạng sau luôn gấp số hạng trước một số lần &lt;b&gt;không đổi&lt;/b&gt;: đó là &lt;b&gt;công bội&lt;/b&gt; $q = ' + q + '$. Dãy này là &lt;b&gt;cấp số nhân&lt;/b&gt;.',
+    S.step('Số hạng sau luôn gấp số hạng trước một số lần <b>không đổi</b>: đó là <b>công bội</b> $q = ' + q + '$. Dãy này là <b>cấp số nhân</b>.',
       [S.write(A), S.indicate(mul, { delay: 0.8 })]);
-    S.step('Mỗi số hạng bằng số hạng trước nhân $q$: &lt;b&gt;công thức truy hồi&lt;/b&gt; $u_n = q\\,u_{n-1}$.',
+    S.step('Mỗi số hạng bằng số hạng trước nhân $q$: <b>công thức truy hồi</b> $u_n = q\\,u_{n-1}$.',
       [S.write(B)]);
     S.step('Từ $u_1$ nhân với $q$ đúng $n-1$ lần: $u_n = u_1 q^{n-1}$. Chẳng hạn $u_5 = 1 \\cdot 2^4 = 16$, khớp với hàng cuối.',
       [S.write(Cc), S.write(Dd, { delay: 1 }), S.indicate(rows[4], { delay: 1.8 })]);
-    S.step('Tóm lại: $q &gt; 1$ dãy tăng nhanh dần; $0 &lt; q &lt; 1$ dãy giảm về $0$; $q &lt; 0$ dấu đổi luân phiên.',
+    S.step('Tóm lại: $q > 1$ dãy tăng nhanh dần; $0 < q < 1$ dãy giảm về $0$; $q < 0$ dấu đổi luân phiên.',
       [S.indicate(Cc, { dur: 1.2 })], { wait: 1.5 });
   }
 });

@@ -23,19 +23,19 @@ GeoAnim.register('ch04_cap_so_cong', {
     var ro = S.tex([10.7, 3.1], function () { var m = Math.round(v.s.v); return 'n = ' + m + ':\\; u_n = ' + vn(u(m)); }, { color: K.white, size: 0.9 });
     var t20 = S.tex([10.7, 1.5], 'u_{20} = ' + u1 + ' + 19 \\cdot ' + vn(d) + ' = ' + vn(u(20)), { color: K.yellow, size: 0.95 });
 
-    S.step('Một chiếc &lt;b&gt;cầu thang&lt;/b&gt;: mỗi bậc cao hơn bậc trước. Các số hạng $u_1, u_2, \\dots$ là chiều cao các bậc, bậc đầu cao $' + u1 + '$.',
+    S.step('Một chiếc <b>cầu thang</b>: mỗi bậc cao hơn bậc trước. Các số hạng $u_1, u_2, \\dots$ là chiều cao các bậc, bậc đầu cao $' + u1 + '$.',
       [S.create(base), S.lag(S.create(bars), 0.3), S.lag(S.fadeIn(labs), 0.3, 0.8), S.lag(S.fadeIn(idx), 0.3, 0.8)]);
-    S.step('Hãy nhìn phần cao thêm giữa hai bậc liền nhau: ở đâu cũng &lt;b&gt;bằng nhau&lt;/b&gt;.',
+    S.step('Hãy nhìn phần cao thêm giữa hai bậc liền nhau: ở đâu cũng <b>bằng nhau</b>.',
       [S.lag(S.create(gaps, { dur: 0.7 }), 0.4)]);
-    S.step('Phần cao thêm không đổi ấy là &lt;b&gt;công sai&lt;/b&gt; $d = ' + vn(d) + '$. Dãy như thế gọi là &lt;b&gt;cấp số cộng&lt;/b&gt;.',
+    S.step('Phần cao thêm không đổi ấy là <b>công sai</b> $d = ' + vn(d) + '$. Dãy như thế gọi là <b>cấp số cộng</b>.',
       [S.write(td), S.indicate(gaps, { delay: 0.8 })]);
-    S.step('Mỗi bậc bằng bậc trước cộng $d$. Đó là &lt;b&gt;công thức truy hồi&lt;/b&gt;: đi từng bước một.',
+    S.step('Mỗi bậc bằng bậc trước cộng $d$. Đó là <b>công thức truy hồi</b>: đi từng bước một.',
       [S.write(tr)]);
     S.step('Muốn lên bậc 5 từ bậc 1, ta bước đúng $4$ lần, mỗi lần cộng $d$: $u_5 = u_1 + 4d = ' + vn(u(5)) + '$.',
       [S.indicate(gaps.slice(0, 4), { dur: 1.2 }), S.indicate(bars[4], { delay: 0.8 }), S.write(t5, { delay: 0.4 })]);
-    S.step('Tổng quát, đến bậc $n$ phải bước $n-1$ lần: &lt;b&gt;công thức tổng quát&lt;/b&gt; $u_n = u_1 + (n-1)d$. Các đỉnh bậc nằm trên một đường thẳng.',
+    S.step('Tổng quát, đến bậc $n$ phải bước $n-1$ lần: <b>công thức tổng quát</b> $u_n = u_1 + (n-1)d$. Các đỉnh bậc nằm trên một đường thẳng.',
       [S.write(tg), S.create(ln, { delay: 0.8 }), S.fadeIn([P, ro], { delay: 0.8 }), S.set(v, { v: N, dur: 3.5, delay: 1.5, ease: 'linear' })]);
-    S.step('Không cần đi hết 20 bậc: $u_{20} = u_1 + 19d = ' + vn(u(20)) + '$. Nếu $d &lt; 0$, cầu thang đi xuống.',
+    S.step('Không cần đi hết 20 bậc: $u_{20} = u_1 + 19d = ' + vn(u(20)) + '$. Nếu $d < 0$, cầu thang đi xuống.',
       [S.write(t20), S.indicate(tg, { delay: 0.8 })], { wait: 1.5 });
   }
 });
