@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thêm và tìm dữ liệu: INSERT, SELECT · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Cơ sở dữ liệu MySQL · Bài 2</div>
+<h1>Bài 2. Thêm và tìm dữ liệu: INSERT, SELECT <span class="en">(INSERT and SELECT)</span></h1>
+<p class="lead"><code>SELECT</code> là lệnh bạn sẽ dùng nhiều nhất. Nó đọc gần như một câu tiếng Anh: chọn cột nào, từ bảng nào, với điều kiện gì.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Thêm dòng bằng <code>INSERT</code>.</li><li>Lọc bằng <code>WHERE</code>, <code>LIKE</code>, <code>IS NULL</code>; sắp xếp và giới hạn.</li><li>Đếm, tính trung bình, gom nhóm.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>“Cho tôi tên các bạn lớp 10A có điểm trên 8, xếp từ cao xuống.” Bạn vừa đọc một câu <code>SELECT</code>.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>INSERT</h3><div class="wl" data-wl="sql">
+<pre class="wl-src">INSERT INTO hoc_sinh (ho_ten, lop, diem)
+VALUES ('Mai Khoa', '10A', 7);
+
+SELECT * FROM hoc_sinh;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-note">✔ INSERT INTO hoc_sinh… → 1 dòng bị ảnh hưởng</p><p class="sql-q">SELECT * FROM hoc_sinh</p><div class="sql-tb"><table><tr><th>id</th><th>ho_ten</th><th>lop</th><th>diem</th></tr><tr><td class="so">1</td><td>Lê An</td><td>10A</td><td class="so">8.5</td></tr><tr><td class="so">2</td><td>Trần Bình</td><td>10B</td><td class="so">6</td></tr><tr><td class="so">3</td><td>Phạm Chi</td><td>10A</td><td class="so">9</td></tr><tr><td class="so">4</td><td>Võ Dũng</td><td>11A</td><td class="so">4.5</td></tr><tr><td class="so">5</td><td>Hồ Em</td><td>10B</td><td class="so">7.5</td></tr><tr><td class="so">6</td><td>Đỗ Giang</td><td>11A</td><td class="nul">NULL</td></tr><tr><td class="so">7</td><td>Mai Khoa</td><td>10A</td><td class="so">7</td></tr></table></div></div>
+</div><p>Không cần ghi <code>id</code>: máy tự điền. Chữ đặt trong nháy đơn, số thì không. <code>*</code> nghĩa là mọi cột.</p><h3>SELECT … WHERE … ORDER BY</h3><div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT ho_ten, diem
+FROM hoc_sinh
+WHERE lop = '10A' AND diem &gt; 8
+ORDER BY diem DESC;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><div class="sql-tb"><table><tr><th>ho_ten</th><th>diem</th></tr><tr><td>Phạm Chi</td><td class="so">9</td></tr><tr><td>Lê An</td><td class="so">8.5</td></tr></table></div></div>
+</div><div style="overflow-x:auto"><table>
+<tr><th>Mệnh đề</th><th>Ví dụ</th></tr>
+<tr><td>So sánh</td><td><code>diem &gt;= 5</code>, <code>lop &lt;&gt; &#x27;10A&#x27;</code> (khác)</td></tr>
+<tr><td>Kết hợp</td><td><code>AND</code>, <code>OR</code>, <code>NOT</code></td></tr>
+<tr><td>Trong khoảng, danh sách</td><td><code>diem BETWEEN 5 AND 8</code>; <code>lop IN (&#x27;10A&#x27;, &#x27;10B&#x27;)</code></td></tr>
+<tr><td>Gần giống</td><td><code>ho_ten LIKE &#x27;Lê%&#x27;</code>; <code>%</code> là chuỗi bất kỳ</td></tr>
+<tr><td>Trống</td><td><code>diem IS NULL</code>, <code>diem IS NOT NULL</code></td></tr>
+<tr><td>Sắp xếp</td><td><code>ORDER BY diem DESC</code> giảm, <code>ASC</code> tăng</td></tr>
+<tr><td>Giới hạn</td><td><code>LIMIT 3</code></td></tr>
+</table></div><h3>Tính trên nhiều dòng</h3><div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT COUNT(*) AS so_hs, AVG(diem) AS trung_binh, MAX(diem) AS cao_nhat
+FROM hoc_sinh;
+
+SELECT lop, COUNT(*) AS so_hs
+FROM hoc_sinh
+GROUP BY lop;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-q">SELECT COUNT(*) AS so_hs, AVG(diem) AS trung_binh, MAX(diem) AS cao_nhat FROM hoc_sinh</p><div class="sql-tb"><table><tr><th>so_hs</th><th>trung_binh</th><th>cao_nhat</th></tr><tr><td class="so">6</td><td class="so">7.1</td><td class="so">9</td></tr></table></div><p class="sql-q">SELECT lop, COUNT(*) AS so_hs FROM hoc_sinh GROUP BY lop</p><div class="sql-tb"><table><tr><th>lop</th><th>so_hs</th></tr><tr><td>10A</td><td class="so">2</td></tr><tr><td>10B</td><td class="so">2</td></tr><tr><td>11A</td><td class="so">2</td></tr></table></div></div>
+</div><p><code>AS</code> đặt tên cho cột kết quả. <code>GROUP BY lop</code> gom các dòng cùng lớp lại rồi mới đếm. <code>AVG</code> bỏ qua các giá trị <code>NULL</code>.</p>
+<h2>3. Khám phá</h2><p>Bẫy <code>NULL</code>: câu dưới không trả về dòng nào, dù bạn Giang chưa có điểm. Sửa thành <code>IS NULL</code> rồi chạy lại.</p><div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT * FROM hoc_sinh WHERE diem = NULL;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-note">Không có dòng nào.</p></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Ba bạn điểm cao nhất</div>
+<p>Lấy tên và điểm của ba bạn cao điểm nhất.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT ho_ten, diem FROM hoc_sinh
+ORDER BY diem DESC
+LIMIT 3;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><div class="sql-tb"><table><tr><th>ho_ten</th><th>diem</th></tr><tr><td>Phạm Chi</td><td class="so">9</td></tr><tr><td>Lê An</td><td class="so">8.5</td></tr><tr><td>Hồ Em</td><td class="so">7.5</td></tr></table></div></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. AND và OR lẫn nhau</div>
+<p>Tìm học sinh lớp 10A hoặc 10B có điểm từ 8. Câu nào đúng?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>AND</code> được tính trước <code>OR</code>, nên thiếu ngoặc sẽ ra kết quả khác. Hãy dùng ngoặc hoặc <code>IN</code>.</p><div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT ho_ten, lop, diem FROM hoc_sinh
+WHERE lop = '10A' OR lop = '10B' AND diem &gt;= 8;
+
+SELECT ho_ten, lop, diem FROM hoc_sinh
+WHERE (lop = '10A' OR lop = '10B') AND diem &gt;= 8;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-q">SELECT ho_ten, lop, diem FROM hoc_sinh WHERE lop = '10A' OR lop = '10B' AND diem &gt;= 8</p><div class="sql-tb"><table><tr><th>ho_ten</th><th>lop</th><th>diem</th></tr><tr><td>Lê An</td><td>10A</td><td class="so">8.5</td></tr><tr><td>Phạm Chi</td><td>10A</td><td class="so">9</td></tr></table></div><p class="sql-q">SELECT ho_ten, lop, diem FROM hoc_sinh WHERE (lop = '10A' OR lop = '10B') AND diem &gt;= 8</p><div class="sql-tb"><table><tr><th>ho_ten</th><th>lop</th><th>diem</th></tr><tr><td>Lê An</td><td>10A</td><td class="so">8.5</td></tr><tr><td>Phạm Chi</td><td>10A</td><td class="so">9</td></tr></table></div></div>
+</div><p>Với dữ liệu này hai câu ra <b>giống nhau</b> vì tình cờ hai bạn 10A đều trên 8. Đó là lý do lỗi kiểu này khó phát hiện: thử thêm một bạn 10A điểm 3 vào đầu ô lệnh.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Lọc sau khi gom nhóm</div>
+<p>Lớp nào có điểm trung bình từ 7?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>WHERE</code> lọc dòng trước khi gom, <code>HAVING</code> lọc nhóm sau khi gom.</p><div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT lop, AVG(diem) AS tb
+FROM hoc_sinh
+GROUP BY lop
+HAVING AVG(diem) &gt;= 7;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><div class="sql-tb"><table><tr><th>lop</th><th>tb</th></tr><tr><td>10A</td><td class="so">8.75</td></tr></table></div></div>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>So sánh bằng trong SQL chỉ có một dấu <code>=</code>.</li><li><code>LIKE &#x27;%an%&#x27;</code> tìm chữ “an” ở bất cứ đâu; trên bảng lớn sẽ chậm.</li><li>Không có <code>ORDER BY</code> thì thứ tự dòng không được đảm bảo.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Danh sách cần nhắc</div>
+<div class="tk-de"><p>Lấy <code>ho_ten</code> và <code>lop</code> của các bạn có điểm dưới 5 <b>hoặc</b> chưa có điểm, xếp theo <code>id</code> tăng dần.</p></div>
+<script type="application/json" class="tk">{"t":"tsql","code":"SELECT ho_ten, lop FROM hoc_sinh;","setup":"\nCREATE TABLE hoc_sinh (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  ho_ten VARCHAR(60) NOT NULL,\n  lop VARCHAR(10) NOT NULL,\n  diem DECIMAL(4,1)\n);\nINSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES\n  ('Lê An', '10A', 8.5),\n  ('Trần Bình', '10B', 6),\n  ('Phạm Chi', '10A', 9),\n  ('Võ Dũng', '11A', 4.5),\n  ('Hồ Em', '10B', 7.5),\n  ('Đỗ Giang', '11A', NULL);\n","check":"","want":[["Võ Dũng","11A"],["Đỗ Giang","11A"]]}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="sql">SELECT ho_ten, lop FROM hoc_sinh
+WHERE diem &lt; 5 OR diem IS NULL
+ORDER BY id;</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh lấy dữ liệu ra xem:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>INSERT</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>CREATE</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>SELECT</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>UPDATE</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Tìm họ tên bắt đầu bằng “Trần”:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>WHERE ho_ten = &#x27;Trần%&#x27;</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>WHERE ho_ten LIKE &#x27;Trần%&#x27;</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>WHERE ho_ten LIKE &#x27;%Trần&#x27;</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>WHERE ho_ten IN &#x27;Trần&#x27;</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>%</code> đứng sau.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Tìm bạn chưa có điểm:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>WHERE diem = NULL</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>WHERE diem = 0</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>WHERE diem = &#x27;&#x27;</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>WHERE diem IS NULL</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="num" data-answer="3" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Với bảng trong bài, <code>SELECT COUNT(*) FROM hoc_sinh WHERE diem BETWEEN 6 AND 8.5</code> trả về bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>An 8,5; Bình 6; Em 7,5. <code>BETWEEN</code> tính cả hai đầu.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>INSERT INTO bảng (cột…) VALUES (…)</code>.</li><li><code>SELECT cột FROM bảng WHERE … ORDER BY … LIMIT …</code>, đúng thứ tự đó.</li><li><code>NULL</code> phải dùng <code>IS NULL</code>.</li><li><code>COUNT</code>, <code>AVG</code>, <code>GROUP BY</code> để thống kê.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

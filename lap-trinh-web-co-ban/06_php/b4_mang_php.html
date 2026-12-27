@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mảng trong PHP · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · PHP: mã chạy trên máy chủ · Bài 4</div>
+<h1>Bài 4. Mảng trong PHP <span class="en">(PHP arrays)</span></h1>
+<p class="lead">Mảng PHP vừa là danh sách đánh số, vừa là bảng tra theo tên. Dữ liệu form và dữ liệu lấy từ cơ sở dữ liệu đều tới tay bạn dưới dạng mảng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo mảng, thêm, sửa, xóa phần tử.</li><li>Duyệt bằng <code>foreach</code>, có và không có khóa.</li><li>Tìm, đếm, sắp xếp, tính tổng.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>JavaScript có mảng <code>[ ]</code> và đối tượng <code>{ }</code>. PHP gộp cả hai vào một thứ: mảng.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Mảng đánh số</h3><div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+$mon = ["trà", "cà phê", "nước cam"];
+echo $mon[0] . ", có " . count($mon) . " món\n";
+$mon[] = "sữa";                     // thêm vào cuối
+$mon[1] = "ca cao";                 // sửa
+unset($mon[0]);                     // xóa, các vị trí khác giữ nguyên
+print_r($mon);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>trà, có 3 món
+Array
+(
+    [1] =&gt; ca cao
+    [2] =&gt; nước cam
+    [3] =&gt; sữa
+)</pre></div>
+</div><p>Sau <code>unset</code>, vị trí 0 bị trống. Muốn đánh số lại: <code>$mon = array_values($mon);</code>.</p><h3>Mảng có khóa</h3><div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+$gia = ["toan" =&gt; 400, "web" =&gt; 700, "python" =&gt; 800];
+echo $gia["web"] . "\n";
+$gia["game"] = 300;
+
+$tong = 0;
+foreach ($gia as $ten =&gt; $so) {     // lấy cả khóa lẫn giá trị
+  echo "$ten: $so\n";
+  $tong += $so;
+}
+echo "Tổng: $tong, hoặc dùng sẵn: " . array_sum($gia);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>700
+toan: 400
+web: 700
+python: 800
+game: 300
+Tổng: 2200, hoặc dùng sẵn: 2200</pre></div>
+</div><div style="overflow-x:auto"><table>
+<tr><th>Hàm</th><th>Việc</th></tr>
+<tr><td><code>count($a)</code></td><td>Số phần tử</td></tr>
+<tr><td><code>in_array($x, $a, true)</code></td><td>Có giá trị <code>$x</code> không; <code>true</code> để so cả kiểu</td></tr>
+<tr><td><code>array_search($x, $a, true)</code></td><td>Vị trí của <code>$x</code>, hoặc <code>false</code></td></tr>
+<tr><td><code>isset($a[&quot;k&quot;])</code></td><td>Có khóa <code>k</code> và khác <code>null</code> không</td></tr>
+<tr><td><code>sort($a)</code>, <code>rsort($a)</code></td><td>Sắp xếp tăng, giảm (sửa thẳng mảng)</td></tr>
+<tr><td><code>asort($a)</code>, <code>ksort($a)</code></td><td>Sắp theo giá trị, theo khóa, giữ cặp</td></tr>
+<tr><td><code>array_sum</code>, <code>max</code>, <code>min</code></td><td>Tổng, lớn nhất, nhỏ nhất</td></tr>
+<tr><td><code>implode(&quot;, &quot;, $a)</code></td><td>Nối thành chuỗi, như <code>join</code> của JS</td></tr>
+<tr><td><code>explode(&quot;,&quot;, $s)</code></td><td>Tách chuỗi thành mảng</td></tr>
+</table></div>
+<h2>3. Khám phá</h2><p>Danh sách khóa học dạng mảng của các mảng, đúng hình dạng dữ liệu sẽ lấy từ MySQL ở Chương 8. Thêm một khóa và xem lưới tự dài ra.</p><div class="wl site" data-site data-opts="{&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;table border=\&quot;1\&quot; cellpadding=\&quot;6\&quot;&gt;\n  &lt;tr&gt;&lt;th&gt;Khóa học&lt;\/th&gt;&lt;th&gt;Học phí&lt;\/th&gt;&lt;\/tr&gt;\n      &lt;tr&gt;&lt;td&gt;Toán tư duy&lt;\/td&gt;&lt;td&gt;400k&lt;\/td&gt;&lt;\/tr&gt;\n      &lt;tr&gt;&lt;td&gt;Web cơ bản&lt;\/td&gt;&lt;td&gt;700k&lt;\/td&gt;&lt;\/tr&gt;\n      &lt;tr&gt;&lt;td&gt;Python&lt;\/td&gt;&lt;td&gt;800k&lt;\/td&gt;&lt;\/tr&gt;\n  &lt;\/table&gt;\n&lt;p&gt;Tổng: 1900k&lt;\/p&gt;&quot;}">
+<pre data-file="index.php">&lt;?php
+$khoa = [
+  ["ten" =&gt; "Toán tư duy", "gia" =&gt; 400],
+  ["ten" =&gt; "Web cơ bản",  "gia" =&gt; 700],
+  ["ten" =&gt; "Python",      "gia" =&gt; 800],
+];
+?&gt;
+&lt;table border="1" cellpadding="6"&gt;
+  &lt;tr&gt;&lt;th&gt;Khóa học&lt;/th&gt;&lt;th&gt;Học phí&lt;/th&gt;&lt;/tr&gt;
+  &lt;?php foreach ($khoa as $k): ?&gt;
+    &lt;tr&gt;&lt;td&gt;&lt;?= $k["ten"] ?&gt;&lt;/td&gt;&lt;td&gt;&lt;?= $k["gia"] ?&gt;k&lt;/td&gt;&lt;/tr&gt;
+  &lt;?php endforeach; ?&gt;
+&lt;/table&gt;
+&lt;p&gt;Tổng: &lt;?= array_sum(array_column($khoa, "gia")) ?&gt;k&lt;/p&gt;</pre>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tìm và báo không thấy</div>
+<p>Tìm vị trí của một tên trong mảng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>array_search</code> trả về vị trí, có thể là <b>0</b>. Trong <code>if</code>, 0 bị coi là sai. Phải so <code>!== false</code>.</p><div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+$a = ["An", "Bình", "Chi"];
+$i = array_search("An", $a, true);
+if ($i !== false) {
+  echo "Thấy ở vị trí $i\n";
+}
+echo array_search("Dũng", $a, true) === false ? "Không có Dũng" : "Có Dũng";</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>Thấy ở vị trí 0
+Không có Dũng</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Sắp xếp</div>
+<p>Sắp bảng điểm từ cao xuống thấp mà vẫn biết điểm của ai.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+$diem = ["An" =&gt; 8, "Bình" =&gt; 9.5, "Chi" =&gt; 7];
+arsort($diem);                        // giảm theo giá trị, giữ tên
+foreach ($diem as $ten =&gt; $d) echo "$ten $d\n";
+echo "Cao nhất: " . array_key_first($diem);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>Bình 9.5
+An 8
+Chi 7
+Cao nhất: Bình</pre></div>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>echo $mang</code> chỉ in chữ “Array” kèm cảnh báo. Xem nội dung bằng <code>print_r</code> hoặc <code>var_dump</code>.</li><li>Đọc khóa không tồn tại sinh Warning. Dùng <code>$a[&quot;k&quot;] ?? &quot;mặc định&quot;</code>: có thì lấy, không thì dùng giá trị sau <code>??</code>.</li><li><code>sort</code> sửa thẳng mảng và trả về <code>true</code>; đừng viết <code>$a = sort($a)</code>.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Tổng giỏ hàng</div>
+<div class="tk-de"><p>Viết hàm <code>tongGio($gio, $gia)</code>: <code>$gio</code> là mảng mã khóa học, <code>$gia</code> là bảng giá theo mã. Trả về tổng tiền. Mã nào không có trong bảng giá thì bỏ qua.</p></div>
+<script type="application/json" class="tk">{"t":"tphp","code":"<?php\nfunction tongGio($gio, $gia) {\n\n}","tests":"$g = [\"toan\" => 400, \"web\" => 700];\nkt(tongGio([\"toan\", \"web\"], $g) === 1100, \"toan + web phải là 1100.\");\nkt(tongGio([], $g) === 0, \"giỏ rỗng phải là 0.\");\nkt(tongGio([\"web\", \"abc\"], $g) === 700, \"mã lạ 'abc' phải được bỏ qua: dùng isset.\");"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="php">&lt;?php
+function tongGio($gio, $gia) {
+  $tong = 0;
+  foreach ($gio as $ma) {
+    if (isset($gia[$ma])) {
+      $tong += $gia[$ma];
+    }
+  }
+  return $tong;
+}</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Thêm phần tử vào cuối mảng <code>$a</code>:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>$a[] = 5;</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>$a.push(5);</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>$a + 5;</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>add($a, 5);</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="php">&lt;?php
+$a = ["x" =&gt; 1, "y" =&gt; 2];
+foreach ($a as $k =&gt; $v) echo $k . $v;</pre>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>x1y2</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>12</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>xy</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>1x2y</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="php">&lt;?php
+$a = [];
+echo $a["ten"] ?? "Khách";</pre>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>ten</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>null</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>Array</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>Khách</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>??</code> cho giá trị thay thế.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra số nào?</p><pre class="wl-static" data-lang="php">&lt;?php
+$a = [3, 9, 4];
+sort($a);
+echo $a[2] - $a[0];</pre>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Sau khi sắp: 3, 4, 9. Hiệu 9 − 3 = 6.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>[…]</code> đánh số từ 0; <code>[&quot;khóa&quot; =&gt; giá_trị]</code> tra theo tên.</li><li><code>foreach ($a as $k =&gt; $v)</code> duyệt cả khóa và giá trị.</li><li><code>??</code> và <code>isset</code> tránh lỗi thiếu khóa.</li><li><code>implode</code>, <code>explode</code> đổi qua lại giữa mảng và chuỗi.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session và chuyển trang · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · PHP: mã chạy trên máy chủ · Bài 6</div>
+<h1>Bài 6. Session và chuyển trang <span class="en">(Sessions and redirects)</span></h1>
+<p class="lead">Máy chủ quên bạn ngay sau mỗi yêu cầu. <code>$_SESSION</code> giúp nó nhớ: giỏ hàng, trạng thái đăng nhập, dữ liệu qua nhiều trang.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Dùng <code>session_start()</code> và <code>$_SESSION</code>.</li><li>Chuyển trang bằng <code>header(&quot;Location: …&quot;)</code>.</li><li>Phân biệt <code>$_SESSION</code> với <code>sessionStorage</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Mỗi lần đến quầy, nhân viên lại hỏi “bạn là ai?”. Quán phát cho bạn một thẻ số; lần sau chỉ cần đưa thẻ. Thẻ đó là mã phiên.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Session</div>
+<p>Lần đầu bạn vào, máy chủ tạo một <b>phiên</b> <span class="en">(session)</span> với mã ngẫu nhiên, gửi mã đó về trong một <b>cookie</b>. Các lần sau trình duyệt gửi kèm mã, máy chủ tìm lại đúng dữ liệu của bạn.</p>
+</div><div class="wl site" data-site data-opts="{&quot;session&quot;:true,&quot;log&quot;:true,&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;h1&gt;Bạn đã xem trang này 1 lần&lt;\/h1&gt;\n&lt;p&gt;&lt;a href=\&quot;index.php\&quot;&gt;Tải lại&lt;\/a&gt; · &lt;a href=\&quot;xoa.php\&quot;&gt;Quên tôi đi&lt;\/a&gt;&lt;\/p&gt;&quot;}">
+<pre data-file="index.php">&lt;?php
+session_start();                                  // luôn ở dòng đầu
+$_SESSION["luot"] = ($_SESSION["luot"] ?? 0) + 1;
+?&gt;
+&lt;h1&gt;Bạn đã xem trang này &lt;?= $_SESSION["luot"] ?&gt; lần&lt;/h1&gt;
+&lt;p&gt;&lt;a href="index.php"&gt;Tải lại&lt;/a&gt; · &lt;a href="xoa.php"&gt;Quên tôi đi&lt;/a&gt;&lt;/p&gt;</pre>
+<pre data-file="xoa.php">&lt;?php
+session_start();
+session_destroy();
+header("Location: index.php");                    // chuyển trang
+exit;                                             // dừng ngay tại đây</pre>
+</div><div class="box dinh-ly">
+<div class="box-title">header phải đi trước</div>
+<p><code>header()</code> và <code>session_start()</code> gửi thông tin ở <b>đầu</b> phản hồi. Nếu đã in ra bất cứ thứ gì trước đó, kể cả một dấu cách ngoài <code>&lt;?php</code>, PHP có thể báo <code>headers already sent</code>. Và luôn viết <code>exit;</code> ngay sau <code>header(&quot;Location: …&quot;)</code>: chuyển trang không tự dừng mã.</p>
+</div><div style="overflow-x:auto"><table>
+<tr><th></th><th><code>sessionStorage</code> (JS)</th><th><code>$_SESSION</code> (PHP)</th></tr>
+<tr><td>Dữ liệu nằm ở</td><td>Trình duyệt</td><td>Máy chủ</td></tr>
+<tr><td>Người dùng sửa được?</td><td>Có</td><td>Không trực tiếp</td></tr>
+<tr><td>Hợp với</td><td>Nhớ form đang điền</td><td>Đăng nhập, giỏ hàng, dữ liệu tin cậy</td></tr>
+</table></div>
+<h2>3. Khám phá</h2><p>Form hai bước, dữ liệu giữ ở máy chủ. So với bản <code>sessionStorage</code> ở Chương 5: tổng tiền giờ do PHP tính nên người dùng không sửa được.</p><div class="wl site" data-site data-opts="{&quot;session&quot;:true,&quot;log&quot;:true,&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;h1&gt;Đăng ký&lt;\/h1&gt;\n&lt;p style=\&quot;color:red\&quot;&gt;&lt;\/p&gt;\n&lt;form method=\&quot;post\&quot;&gt;\n  &lt;p&gt;Tên: &lt;input name=\&quot;ten\&quot; value=\&quot;\&quot;&gt;&lt;\/p&gt;\n      &lt;label&gt;&lt;input type=\&quot;checkbox\&quot; name=\&quot;khoa[]\&quot; value=\&quot;toan\&quot;\n      &gt; Toán&lt;\/label&gt;\n      &lt;label&gt;&lt;input type=\&quot;checkbox\&quot; name=\&quot;khoa[]\&quot; value=\&quot;web\&quot;\n      &gt; Web&lt;\/label&gt;\n      &lt;label&gt;&lt;input type=\&quot;checkbox\&quot; name=\&quot;khoa[]\&quot; value=\&quot;python\&quot;\n      &gt; Python&lt;\/label&gt;\n    &lt;button&gt;Tiếp tục&lt;\/button&gt;\n&lt;\/form&gt;&quot;}">
+<pre data-file="index.php">&lt;?php
+session_start();
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+  $ten = trim($_POST["ten"] ?? "");
+  $khoa = array_intersect($_POST["khoa"] ?? [], ["toan", "web", "python"]);
+  if ($ten !== "" &amp;&amp; $khoa) {
+    $_SESSION["dk"] = ["ten" =&gt; $ten, "khoa" =&gt; array_values($khoa)];
+    header("Location: xacnhan.php");
+    exit;
+  }
+  $loi = "Hãy nhập tên và chọn ít nhất một khóa.";
+}
+$cu = $_SESSION["dk"] ?? ["ten" =&gt; "", "khoa" =&gt; []];
+?&gt;
+&lt;h1&gt;Đăng ký&lt;/h1&gt;
+&lt;p style="color:red"&gt;&lt;?= $loi ?? "" ?&gt;&lt;/p&gt;
+&lt;form method="post"&gt;
+  &lt;p&gt;Tên: &lt;input name="ten" value="&lt;?= htmlspecialchars($cu["ten"]) ?&gt;"&gt;&lt;/p&gt;
+  &lt;?php foreach (["toan" =&gt; "Toán", "web" =&gt; "Web", "python" =&gt; "Python"] as $ma =&gt; $ten): ?&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa[]" value="&lt;?= $ma ?&gt;"
+      &lt;?= in_array($ma, $cu["khoa"], true) ? "checked" : "" ?&gt;&gt; &lt;?= $ten ?&gt;&lt;/label&gt;
+  &lt;?php endforeach; ?&gt;
+  &lt;button&gt;Tiếp tục&lt;/button&gt;
+&lt;/form&gt;</pre>
+<pre data-file="xacnhan.php">&lt;?php
+session_start();
+if (!isset($_SESSION["dk"])) {          // chưa điền form mà vào thẳng
+  header("Location: index.php");
+  exit;
+}
+$dk = $_SESSION["dk"];
+$gia = ["toan" =&gt; 400, "web" =&gt; 700, "python" =&gt; 800];
+$tong = 0;
+foreach ($dk["khoa"] as $k) $tong += $gia[$k];
+if (count($dk["khoa"]) &gt;= 3) $tong *= 0.8;
+?&gt;
+&lt;h1&gt;Xác nhận&lt;/h1&gt;
+&lt;p&gt;&lt;?= htmlspecialchars($dk["ten"]) ?&gt;: &lt;?= implode(", ", $dk["khoa"]) ?&gt;&lt;/p&gt;
+&lt;p&gt;Tổng: &lt;b&gt;&lt;?= $tong ?&gt;&lt;/b&gt; nghìn đồng&lt;/p&gt;
+&lt;p&gt;&lt;a href="index.php"&gt;← Sửa lại&lt;/a&gt;&lt;/p&gt;</pre>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Trang cần đăng nhập</div>
+<p>Chỉ cho người đã đăng nhập xem trang quản trị.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đặt khối kiểm tra ở đầu <b>mọi</b> trang cần bảo vệ (hoặc <code>require</code> nó). Quên <code>exit</code> thì phần dưới vẫn được gửi đi, kẻ xấu đọc được.</p><pre class="wl-static" data-lang="php">&lt;?php
+session_start();
+if (empty($_SESSION["nguoi_dung"])) {
+  header("Location: dangnhap.php");
+  exit;
+}
+?&gt;
+&lt;h1&gt;Trang quản trị&lt;/h1&gt;</pre>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Lưu mật khẩu</div>
+<p>Lưu mật khẩu người dùng thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không bao giờ lưu nguyên văn. Dùng <code>password_hash</code> để băm và <code>password_verify</code> để kiểm tra. Mỗi lần băm ra một chuỗi khác nhau, nhưng đều kiểm tra được.</p><div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+$bam = password_hash("mat-khau-thu", PASSWORD_DEFAULT);
+echo strlen($bam) &gt; 50 ? "đã băm\n" : "";
+var_dump(password_verify("mat-khau-thu", $bam));
+var_dump(password_verify("doan-mo", $bam));</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>đã băm
+bool(true)
+bool(false)</pre></div>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Mỗi trang dùng <code>$_SESSION</code> đều phải gọi <code>session_start()</code>.</li><li>Sau khi đăng nhập thành công, gọi <code>session_regenerate_id(true)</code> để đổi mã phiên, chống chiếm phiên.</li><li>GET cũng chuyển được dữ liệu qua địa chỉ: <code>header(&quot;Location: xem.php?id=5&quot;)</code>, nhưng người dùng thấy và sửa được.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Trước khi dùng <code>$_SESSION</code> phải gọi:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>session_open()</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>start()</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>header()</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>session_start()</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Sau <code>header(&quot;Location: a.php&quot;);</code> nên viết ngay:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>echo &quot;OK&quot;;</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>exit;</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>session_start();</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>return true;</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Để mã bên dưới không chạy tiếp.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Trạng thái “đã đăng nhập” nên giữ ở:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>sessionStorage</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>$_SESSION</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>localStorage</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span>Một ô ẩn trong form</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Người dùng không sửa trực tiếp được.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Lỗi <code>headers already sent</code> thường do:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>Thiếu cơ sở dữ liệu</span></label>
+<label><input type="radio" name="q4" value="b"> <span>Dùng quá nhiều biến</span></label>
+<label><input type="radio" name="q4" value="c"> <span>Trình duyệt quá cũ</span></label>
+<label><input type="radio" name="q4" value="d"> <span>Đã in ra gì đó trước <code>header()</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>session_start()</code> ở đầu, rồi đọc ghi <code>$_SESSION</code>.</li><li><code>header(&quot;Location: …&quot;); exit;</code> để chuyển trang.</li><li>Dữ liệu tin cậy giữ ở máy chủ, không ở trình duyệt.</li><li>Mật khẩu: <code>password_hash</code>, <code>password_verify</code>.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

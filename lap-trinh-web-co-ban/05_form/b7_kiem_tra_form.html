@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra form và hoàn thiện dự án · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Form với HTML và JavaScript · Bài 7</div>
+<h1>Bài 7. Kiểm tra form và hoàn thiện dự án <span class="en">(Validation)</span></h1>
+<p class="lead">Ghép tất cả: kiểm tra R1 đến R5, báo lỗi rõ ràng, lưu, xác nhận, tính tiền, quay lại sửa. Đây là một dự án JavaScript hoàn chỉnh.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Chặn gửi form bằng <code>preventDefault</code> khi dữ liệu sai.</li><li>Tách việc đọc, kiểm tra, hiện lỗi thành các hàm riêng.</li><li>Viết thông báo lỗi giúp người dùng biết phải sửa gì.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>“Dữ liệu không hợp lệ.” Bạn đã bao giờ gặp thông báo như vậy và không biết sai ở đâu? Hãy viết thông báo mà chính mình muốn đọc.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-ly">
+<div class="box-title">Quy trình khi bấm gửi</div>
+<ol><li>Đọc form thành một đối tượng dữ liệu.</li><li>Kiểm tra, gom <b>mọi</b> lỗi vào mảng, đừng dừng ở lỗi đầu tiên.</li><li>Có lỗi: <code>e.preventDefault()</code> để chặn gửi, rồi hiện danh sách lỗi.</li><li>Không lỗi: lưu vào <code>sessionStorage</code> và để form đi tiếp.</li></ol>
+</div><div class="box dinh-nghia">
+<div class="box-title">preventDefault</div>
+<p>Mỗi sự kiện có hành động mặc định của trình duyệt: bấm liên kết thì mở trang, submit thì gửi form. <code>e.preventDefault()</code> hủy hành động đó. <code>e</code> là đối tượng sự kiện, được truyền vào hàm của bạn.</p>
+</div><p>Thuộc tính <code>novalidate</code> trên form tắt phần kiểm tra có sẵn của trình duyệt, để ta tự làm chủ thông báo.</p><h3>Dự án hoàn chỉnh</h3><p>Hãy cố tình nhập sai từng ô. Sau đó nhập đúng, xác nhận, bấm Sửa lại và thấy dữ liệu còn nguyên.</p><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;register.js&quot;,&quot;start&quot;:&quot;register.html&quot;}">
+<pre data-file="register.html">&lt;!DOCTYPE html&gt;
+&lt;html lang="vi"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Đăng ký lớp Sao Mai&lt;/title&gt;
+  &lt;script src="register.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Đăng ký lớp Sao Mai&lt;/h1&gt;
+&lt;ul id="loi" style="color: red"&gt;&lt;/ul&gt;
+&lt;form id="form" action="confirm.html" novalidate&gt;
+  &lt;p&gt;
+    &lt;label for="hoten"&gt;Họ tên:&lt;/label&gt;
+    &lt;input type="text" id="hoten" name="hoten"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="email"&gt;Email:&lt;/label&gt;
+    &lt;input type="email" id="email" name="email"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="sdt"&gt;Điện thoại:&lt;/label&gt;
+    &lt;input type="tel" id="sdt" name="sdt"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="tuoi"&gt;Tuổi:&lt;/label&gt;
+    &lt;input type="text" id="tuoi" name="tuoi" inputmode="numeric"&gt;
+  &lt;/p&gt;
+  &lt;fieldset id="nghe"&gt;
+    &lt;legend&gt;Bạn đang&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="hocsinh"&gt; Học phổ thông&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="sinhvien"&gt; Học đại học&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="dilam"&gt; Đi làm&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;fieldset id="khoa"&gt;
+    &lt;legend&gt;Chọn khóa học&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="toan"&gt; Toán tư duy – 400k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="web"&gt; Web cơ bản – 700k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="python"&gt; Python – 800k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="game"&gt; Làm game – 300k&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;button type="submit"&gt;Tiếp tục&lt;/button&gt;
+&lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<pre data-file="register.js">const lay = (id) =&gt; document.getElementById(id);
+const O_CHU = ["hoten", "email", "sdt", "tuoi"];
+
+function docForm() {
+  const d = {};
+  for (const id of O_CHU) d[id] = lay(id).value.trim();
+  const oNghe = document.querySelector("#nghe input:checked");
+  d.nghe = oNghe === null ? "" : oNghe.value;
+  d.khoa = [];
+  for (const o of document.querySelectorAll("#khoa input:checked")) {
+    d.khoa.push(o.value);
+  }
+  return d;
+}
+
+// Trả về mảng các lỗi; mảng rỗng là hợp lệ
+function kiemTra(d) {
+  const loi = [];
+  if (!/^[\p{L} ]{2,40}$/u.test(d.hoten))
+    loi.push("Họ tên chỉ gồm chữ, dài 2 đến 40 ký tự.");            // R1
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))
+    loi.push("Email chưa đúng, ví dụ: an@mail.vn.");                // R2
+  if (!/^(0|\+84)\d{9}$/.test(d.sdt))
+    loi.push("Điện thoại bắt đầu bằng 0 hoặc +84, rồi 9 chữ số.");  // R3
+  const tuoi = Number(d.tuoi);
+  if (!/^\d+$/.test(d.tuoi) || tuoi &lt; 6 || tuoi &gt; 100)
+    loi.push("Tuổi là số nguyên từ 6 đến 100.");                    // R4
+  else if (d.nghe === "hocsinh" &amp;&amp; tuoi &gt; 18)
+    loi.push("Học sinh phổ thông không quá 18 tuổi.");              // R5
+  if (d.nghe === "") loi.push("Hãy chọn bạn đang học hay đi làm.");
+  if (d.khoa.length === 0) loi.push("Hãy chọn ít nhất một khóa học.");
+  return loi;
+}
+
+function hienLoi(loi) {
+  lay("loi").textContent = "";
+  for (const l of loi) {
+    const li = document.createElement("li");
+    li.textContent = l;
+    lay("loi").appendChild(li);
+  }
+}
+
+lay("form").addEventListener("submit", function (e) {
+  const d = docForm();
+  const loi = kiemTra(d);
+  hienLoi(loi);
+  if (loi.length &gt; 0) {
+    e.preventDefault();            // chặn, không cho gửi
+  } else {
+    sessionStorage.setItem("dangky", JSON.stringify(d));
+  }
+});
+
+// Quay lại từ trang xác nhận: điền lại
+const cu = JSON.parse(sessionStorage.getItem("dangky"));
+if (cu !== null) {
+  for (const id of O_CHU) lay(id).value = cu[id];
+  for (const o of document.querySelectorAll("#nghe input")) o.checked = o.value === cu.nghe;
+  for (const o of document.querySelectorAll("#khoa input")) o.checked = cu.khoa.includes(o.value);
+}</pre>
+<pre data-file="confirm.html">&lt;!DOCTYPE html&gt;
+&lt;html lang="vi"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Xác nhận đăng ký&lt;/title&gt;
+  &lt;script src="confirm.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Xác nhận&lt;/h1&gt;
+&lt;p&gt;Họ tên: &lt;strong id="hoten"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Email: &lt;strong id="email"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Điện thoại: &lt;strong id="sdt"&gt;&lt;/strong&gt;, tuổi: &lt;strong id="tuoi"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Khóa học: &lt;strong id="khoa"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Tổng tiền: &lt;strong id="tong"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;
+  &lt;button type="button" id="sua"&gt;← Sửa lại&lt;/button&gt;
+  &lt;button type="button" id="gui"&gt;Xác nhận&lt;/button&gt;
+&lt;/p&gt;
+&lt;p id="xong"&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<pre data-file="confirm.js">const BANG_GIA = { toan: 400, web: 700, python: 800, game: 300 };
+
+function tinhTien(khoa, nghe) {
+  let tong = 0;
+  for (const k of khoa) {
+    tong += BANG_GIA[k];
+  }
+  if (khoa.length &gt;= 3) {
+    tong = tong * 0.8;             // giảm 20%
+  }
+  if (nghe === "hocsinh") {
+    tong = tong * 0.9;             // giảm thêm 10% trên phần còn lại
+  }
+  return Math.round(tong);
+}
+
+const d = JSON.parse(sessionStorage.getItem("dangky"));
+
+if (d === null) {                       // mở thẳng trang này, chưa điền form
+  window.location.href = "register.html";
+} else {
+  for (const id of ["hoten", "email", "sdt", "tuoi"]) {
+    document.getElementById(id).textContent = d[id];
+  }
+  document.getElementById("khoa").textContent = d.khoa.join(", ");
+  const tien = tinhTien(d.khoa, d.nghe) * 1000;
+  document.getElementById("tong").textContent = tien.toLocaleString("vi-VN") + " đồng";
+}
+
+document.getElementById("sua").addEventListener("click", function () {
+  window.location.href = "register.html";
+});
+document.getElementById("gui").addEventListener("click", function () {
+  document.getElementById("xong").textContent = "Đã xác nhận! (Chương 8 sẽ gửi về máy chủ.)";
+});</pre>
+</div>
+<h2>3. Khám phá</h2><p>Nâng cấp dự án: (a) hiện lỗi ngay cạnh từng ô thay vì dồn lên đầu; (b) thêm quy tắc “khóa Python cần từ 12 tuổi”; (c) khi mở thẳng <code>confirm.html</code>, trang tự về form. Phần (c) đã có trong mã, hãy tìm nó.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Vì sao tách hàm kiemTra?</div>
+<p>Lợi gì so với viết hết trong hàm submit?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>kiemTra(d)</code> chỉ nhận dữ liệu và trả về mảng, không đụng tới trang. Nhờ vậy thử được hàng loạt trường hợp mà không cần gõ form.</p><div class="wl" data-wl="js">
+<pre class="wl-src">function kiemTraTuoi(tuoi, nghe) {
+  const loi = [];
+  if (!/^\d+$/.test(tuoi) || Number(tuoi) &lt; 6 || Number(tuoi) &gt; 100) loi.push("Tuổi sai");
+  else if (nghe === "hocsinh" &amp;&amp; Number(tuoi) &gt; 18) loi.push("Quá tuổi học sinh");
+  return loi;
+}
+console.log(kiemTraTuoi("18", "hocsinh"));
+console.log(kiemTraTuoi("19", "hocsinh"));
+console.log(kiemTraTuoi("19", "dilam"));
+console.log(kiemTraTuoi("", "dilam"));</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>[]
+['Quá tuổi học sinh']
+[]
+['Tuổi sai']</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Viết lại thông báo</div>
+<p>Sửa cho dễ hiểu: “Invalid phone”, “Lỗi R4”.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>“Điện thoại cần bắt đầu bằng 0 và có 10 chữ số.” và “Tuổi phải là số từ 6 đến 100.” Nói rõ <b>ô nào</b>, <b>cần thế nào</b>, không đổ lỗi.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Kiểm tra bằng JavaScript là để <b>tiện cho người dùng</b>, không phải để bảo mật. Ai cũng tắt được JS hoặc gửi thẳng dữ liệu tới máy chủ. Chương 6 sẽ kiểm tra lại bằng PHP.</li><li>Quên tham số <code>e</code> trong <code>function (e)</code> thì gọi <code>e.preventDefault()</code> sẽ lỗi, và form vẫn được gửi.</li><li><code>trim()</code> cắt khoảng trắng thừa ở hai đầu, nên “ an@mail.vn ” vẫn qua.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Mật khẩu nhập hai lần</div>
+<div class="tk-de"><p>Khi gửi form: nếu mật khẩu ngắn hơn 8 ký tự hiện “Mật khẩu cần ít nhất 8 ký tự” trong <code>#loi</code>; nếu hai ô khác nhau hiện “Hai mật khẩu không khớp”. Có lỗi thì chặn gửi. Hợp lệ thì để <code>#loi</code> trống và cho gửi.</p></div>
+<script type="application/json" class="tk">{"t":"tweb","files":{"index.html":"<form id=\"form\" action=\"xong.html\">\n  <input id=\"mk1\" type=\"password\">\n  <input id=\"mk2\" type=\"password\">\n  <button>Đăng ký<\/button>\n<\/form>\n<p id=\"loi\"><\/p>\n<script src=\"script.js\"><\/script>","xong.html":"<p>Xong!<\/p>","script.js":"document.getElementById(\"form\").addEventListener(\"submit\", function (e) {\n\n});"},"start":"index.html","tests":[["(window.thu = function (a, b) { nhap(\"mk1\", a); nhap(\"mk2\", b); return q(\"#form\").dispatchEvent(new Event(\"submit\", { cancelable: true })); }) && thu(\"abc\", \"abc\") === false","mật khẩu 3 ký tự phải bị chặn bằng e.preventDefault()."],["q(\"#loi\").textContent.includes(\"ít nhất 8\")","chưa hiện lời báo “Mật khẩu cần ít nhất 8 ký tự”."],["thu(\"abcd1234\", \"abcd1235\") === false && q(\"#loi\").textContent.includes(\"không khớp\")","hai mật khẩu khác nhau phải bị chặn và báo “Hai mật khẩu không khớp”."],["thu(\"abcd1234\", \"abcd1234\") === true && q(\"#loi\").textContent.trim() === \"\"","mật khẩu hợp lệ thì không được chặn và #loi phải trống."]],"mo":"script.js"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="js">document.getElementById("form").addEventListener("submit", function (e) {
+  const a = document.getElementById("mk1").value;
+  const b = document.getElementById("mk2").value;
+  let loi = "";
+  if (a.length &lt; 8) {
+    loi = "Mật khẩu cần ít nhất 8 ký tự";
+  } else if (a !== b) {
+    loi = "Hai mật khẩu không khớp";
+  }
+  document.getElementById("loi").textContent = loi;
+  if (loi !== "") e.preventDefault();
+});</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh chặn form gửi đi:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>e.stop()</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>e.preventDefault()</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>form.cancel()</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>sessionStorage.clear()</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Nên hiện lỗi thế nào khi có ba ô sai?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>Hiện lỗi đầu tiên, sửa xong mới hiện tiếp</span></label>
+<label><input type="radio" name="q2" value="b"> <span>Hiện cả ba lỗi cùng lúc</span></label>
+<label><input type="radio" name="q2" value="c"> <span>Chỉ ghi “Có lỗi”</span></label>
+<label><input type="radio" name="q2" value="d"> <span>Xóa hết form</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Để người dùng sửa một lượt.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>R5 dùng <code>else if</code> sau R4 vì:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>JS chỉ cho hai lệnh <code>if</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span>Tuổi đã sai định dạng thì so sánh với 18 không có nghĩa</span></label>
+<label><input type="radio" name="q3" value="c"> <span>Để chạy nhanh hơn</span></label>
+<label><input type="radio" name="q3" value="d"> <span>R5 quan trọng hơn R4</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Đã kiểm tra kỹ bằng JavaScript, máy chủ có cần kiểm tra lại?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>Không, làm hai lần là thừa</span></label>
+<label><input type="radio" name="q4" value="b"> <span>Có, vì người dùng có thể bỏ qua JavaScript</span></label>
+<label><input type="radio" name="q4" value="c"> <span>Chỉ khi form dùng GET</span></label>
+<label><input type="radio" name="q4" value="d"> <span>Chỉ khi có mật khẩu</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Đọc → kiểm tra → báo lỗi hoặc lưu và đi tiếp.</li><li><code>e.preventDefault()</code> chặn hành động mặc định.</li><li>Gom mọi lỗi, viết thông báo cụ thể.</li><li>Kiểm tra ở trình duyệt cho tiện, ở máy chủ mới là chắc.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

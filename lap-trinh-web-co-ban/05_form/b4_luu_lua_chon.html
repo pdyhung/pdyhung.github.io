@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lưu radio và checkbox bằng mảng, vòng lặp · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Form với HTML và JavaScript · Bài 4</div>
+<h1>Bài 4. Lưu radio và checkbox bằng mảng, vòng lặp <span class="en">(Saving choices with loops)</span></h1>
+<p class="lead">Có bốn khóa học thì viết bốn lệnh <code>if</code> cũng được. Có bốn mươi khóa thì sao? Vòng lặp sẽ làm thay bạn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Lưu và điền lại radio, từ cách thủ công tới vòng lặp.</li><li>Lưu nhiều checkbox thành một mảng.</li><li>Điền lại <code>&lt;select&gt;</code> bằng cách gán <code>value</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Hãy tự hỏi mỗi khi thấy mình chép dán mã: “phần nào giống, phần nào khác?”. Phần giống đưa vào vòng lặp, phần khác là biến.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Cách 1: hỏi từng nút</h3><pre class="wl-static" data-lang="js">if (document.getElementById("hocsinh").checked) {
+  sessionStorage.nghe = "hocsinh";
+}
+if (document.getElementById("sinhvien").checked) {
+  sessionStorage.nghe = "sinhvien";
+}
+// … thêm một nghề là thêm một khối if</pre><h3>Cách 2: vòng lặp qua nhóm</h3><p>Lấy mọi ô trong <code>&lt;fieldset id=&quot;nghe&quot;&gt;</code>, duyệt để tìm ô đang chọn. Thêm nghề mới chỉ cần sửa HTML.</p><pre class="wl-static" data-lang="js">const cacNghe = document.querySelectorAll("#nghe input");
+for (const o of cacNghe) {
+  if (o.checked) {
+    sessionStorage.nghe = o.value;
+  }
+}</pre><h3>Checkbox: gom vào mảng</h3><pre class="wl-static" data-lang="js">const chon = [];
+for (const o of document.querySelectorAll("#khoa input")) {
+  if (o.checked) chon.push(o.value);
+}
+sessionStorage.khoa = JSON.stringify(chon);      // ["web","game"]</pre><h3>Điền lại</h3><p>Đi ngược: với mỗi ô, hỏi “giá trị của nó có trong dữ liệu đã lưu không?”. <code>&lt;select&gt;</code> thì chỉ cần gán <code>value</code>.</p><div class="wl site" data-site data-opts="{&quot;ss&quot;:true,&quot;mo&quot;:&quot;register.js&quot;,&quot;start&quot;:&quot;register.html&quot;}">
+<pre data-file="register.html">&lt;form id="form" action="confirm.html"&gt;
+  &lt;fieldset id="nghe"&gt;
+    &lt;legend&gt;Bạn đang&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="hocsinh"&gt; Học phổ thông&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="sinhvien"&gt; Học đại học&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="dilam"&gt; Đi làm&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;fieldset id="khoa"&gt;
+    &lt;legend&gt;Chọn khóa học&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="toan"&gt; Toán tư duy – 400k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="web"&gt; Web cơ bản – 700k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="python"&gt; Python – 800k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="game"&gt; Làm game – 300k&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;p&gt;
+    &lt;label for="thanhtoan"&gt;Thanh toán:&lt;/label&gt;
+    &lt;select id="thanhtoan" name="thanhtoan"&gt;
+      &lt;option value=""&gt;-- Chọn --&lt;/option&gt;
+      &lt;option value="chuyenkhoan"&gt;Chuyển khoản&lt;/option&gt;
+      &lt;option value="tienmat"&gt;Tiền mặt&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/p&gt;
+  &lt;button type="submit"&gt;Tiếp tục&lt;/button&gt;
+&lt;/form&gt;
+&lt;script src="register.js"&gt;&lt;/script&gt;</pre>
+<pre data-file="register.js">const cacNghe = document.querySelectorAll("#nghe input");
+const cacKhoa = document.querySelectorAll("#khoa input");
+const thanhtoan = document.getElementById("thanhtoan");
+
+document.getElementById("form").addEventListener("submit", function () {
+  for (const o of cacNghe) {
+    if (o.checked) sessionStorage.nghe = o.value;
+  }
+  const chon = [];
+  for (const o of cacKhoa) {
+    if (o.checked) chon.push(o.value);
+  }
+  sessionStorage.khoa = JSON.stringify(chon);
+  sessionStorage.thanhtoan = thanhtoan.value;
+});
+
+if (sessionStorage.khoa !== undefined) {
+  const daChon = JSON.parse(sessionStorage.khoa);
+  for (const o of cacNghe) o.checked = (o.value === sessionStorage.nghe);
+  for (const o of cacKhoa) o.checked = daChon.includes(o.value);
+  thanhtoan.value = sessionStorage.thanhtoan;
+}</pre>
+<pre data-file="confirm.html">&lt;h1&gt;Xác nhận&lt;/h1&gt;
+&lt;p&gt;Bạn đang: &lt;strong id="nghe"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Khóa học: &lt;strong id="khoa"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Thanh toán: &lt;strong id="tt"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href="register.html"&gt;← Sửa lại&lt;/a&gt;&lt;/p&gt;
+&lt;script src="confirm.js"&gt;&lt;/script&gt;</pre>
+<pre data-file="confirm.js">document.getElementById("nghe").textContent = sessionStorage.nghe;
+document.getElementById("khoa").textContent =
+  JSON.parse(sessionStorage.khoa).join(", ");
+document.getElementById("tt").textContent = sessionStorage.thanhtoan;</pre>
+</div>
+<h2>3. Khám phá</h2><p>Thêm khóa thứ năm “Vẽ kỹ thuật” vào <code>register.html</code> của ví dụ trên. Bạn có phải sửa dòng JavaScript nào không? Đó là lợi ích của vòng lặp.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Dừng sớm bằng break</div>
+<p>Radio chỉ có một ô được chọn. Tìm thấy rồi có cần duyệt tiếp?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không. <code>break</code> thoát vòng lặp ngay.</p><div class="wl" data-wl="js">
+<pre class="wl-src">const o = [
+  { value: "S", checked: false },
+  { value: "M", checked: true },
+  { value: "L", checked: false }
+];
+for (const x of o) {
+  console.log("xét", x.value);
+  if (x.checked) {
+    console.log("chọn", x.value);
+    break;
+  }
+}</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>xét S
+xét M
+chọn M</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Viết bằng while</div>
+<p>Cũng việc đó bằng <code>while</code>?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="wl" data-wl="js">
+<pre class="wl-src">const o = [
+  { value: "S", checked: false },
+  { value: "M", checked: true },
+  { value: "L", checked: false }
+];
+let i = 0;
+while (i &lt; o.length &amp;&amp; !o[i].checked) {
+  i++;
+}
+console.log(i &lt; o.length ? o[i].value : "chưa chọn");</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>M</pre></div>
+</div><p><code>đk ? a : b</code> là cách viết gọn của <code>if else</code>: đúng thì <code>a</code>, sai thì <code>b</code>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tổng hợp gọn bằng filter và map</div>
+<p>Mã hiện đại hay viết thế này. Đọc hiểu nó:</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>[...ds]</code> đổi danh sách thành mảng; <code>filter</code> giữ phần tử thỏa điều kiện; <code>map</code> đổi từng phần tử.</p><div class="wl" data-wl="js">
+<pre class="wl-src">const o = [{ value: "toan", checked: true }, { value: "web", checked: false }, { value: "game", checked: true }];
+const chon = o.filter(x =&gt; x.checked).map(x =&gt; x.value);
+console.log(chon);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>['toan', 'game']</pre></div>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>join(&quot;, &quot;)</code> nối mảng thành chuỗi mà không bị dấu phẩy thừa ở cuối.</li><li>Người dùng quay lại bỏ hết lựa chọn: mảng rỗng <code>[]</code> vẫn phải được lưu, nếu không dữ liệu cũ còn sót.</li><li>Nếu chưa chọn radio nào, <code>sessionStorage.nghe</code> giữ giá trị lần trước. Bài 7 sẽ bắt buộc chọn.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Gom lựa chọn</div>
+<div class="tk-de"><p>Viết <code>gom(o)</code>: <code>o</code> là mảng các đối tượng <code>{ value, checked }</code>. Trả về mảng <code>value</code> của những ô được chọn.</p></div>
+<script type="application/json" class="tk">{"t":"tjs","code":"function gom(o) {\n\n}","tests":"const m = [{ value: \"a\", checked: true }, { value: \"b\", checked: false }, { value: \"c\", checked: true }];\nkt(Array.isArray(gom(m)), \"hàm phải trả về một mảng.\");\nkt(JSON.stringify(gom(m)) === '[\"a\",\"c\"]', \"với a, c được chọn, kết quả phải là ['a', 'c'].\");\nkt(gom([]).length === 0, \"không có ô nào thì trả về mảng rỗng.\");"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="js">function gom(o) {
+  const chon = [];
+  for (const x of o) {
+    if (x.checked) chon.push(x.value);
+  }
+  return chon;
+}</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lấy mọi <code>&lt;input&gt;</code> trong phần tử có <code>id=&quot;khoa&quot;</code>:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>document.querySelector(&quot;#khoa input&quot;)</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>document.getElementById(&quot;input&quot;)</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>document.querySelectorAll(&quot;khoa&quot;)</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>document.querySelectorAll(&quot;#khoa input&quot;)</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cần danh sách, không phải phần tử đầu.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="js">console.log(["web", "game"].join(" + "));</pre>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>web + game</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>web, game</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>['web', 'game']</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>web + game +</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Để chọn sẵn mục có <code>value=&quot;tienmat&quot;</code> trong select <code>s</code>:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>s.checked = &quot;tienmat&quot;</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>s.textContent = &quot;tienmat&quot;</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>s.value = &quot;tienmat&quot;</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>s.option = &quot;tienmat&quot;</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="js">const daChon = JSON.parse('["web"]');
+console.log(daChon.includes("web"), daChon.includes("we"));</pre>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>true true</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>true false</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>false false</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>false true</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>includes</code> của mảng so cả phần tử, không so một phần.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Duyệt nhóm ô bằng <code>querySelectorAll</code> và <code>for…of</code>.</li><li>Nhiều lựa chọn → mảng → <code>JSON.stringify</code>.</li><li>Điền lại: <code>o.checked = daChon.includes(o.value)</code>.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biểu thức chính quy (Regex) · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Form với HTML và JavaScript · Bài 6</div>
+<h1>Bài 6. Biểu thức chính quy (Regex) <span class="en">(Regular expressions)</span></h1>
+<p class="lead">“Số điện thoại bắt đầu bằng 0 và có 10 chữ số”: viết bằng <code>if</code> rất dài, viết bằng regex chỉ một dòng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc và viết các mẫu regex cơ bản.</li><li>Dùng regex trong JavaScript bằng <code>test</code> và trong HTML bằng <code>pattern</code>.</li><li>Viết mẫu cho họ tên, email, điện thoại, tuổi.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bạn nhận ra ngay <code>0912 345 678</code> là số điện thoại, còn <code>12/05/2026</code> là ngày tháng, dù chưa gặp chúng bao giờ. Mắt bạn khớp <b>khuôn mẫu</b>. Regex là cách viết khuôn mẫu đó cho máy.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Regex</div>
+<p><b>Biểu thức chính quy</b> <span class="en">(regular expression)</span> là một mẫu mô tả các chuỗi hợp lệ. Trong JS viết giữa hai dấu <code>/</code>, và <code>mẫu.test(chuỗi)</code> trả về <code>true</code> nếu khớp.</p>
+</div><div class="wl" data-wl="js">
+<pre class="wl-src">const mau = /^0[0-9]{9}$/;
+console.log(mau.test("0912345678"));   // đúng
+console.log(mau.test("912345678"));    // không bắt đầu bằng 0
+console.log(mau.test("09123456789"));  // thừa một số</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>true
+false
+false</pre></div>
+</div><div style="overflow-x:auto"><table>
+<tr><th>Ký hiệu</th><th>Nghĩa</th><th>Ví dụ khớp</th></tr>
+<tr><td><code>^</code> và <code>$</code></td><td>Đầu và cuối chuỗi</td><td><code>^a</code>: bắt đầu bằng a</td></tr>
+<tr><td><code>[abc]</code>, <code>[a-z]</code></td><td>Một ký tự trong nhóm, trong khoảng</td><td><code>[0-9]</code>: một chữ số</td></tr>
+<tr><td><code>[^ab]</code></td><td>Một ký tự <b>không</b> thuộc nhóm</td><td></td></tr>
+<tr><td><code>\d</code>, <code>\s</code></td><td>Chữ số; khoảng trắng</td><td></td></tr>
+<tr><td><code>.</code></td><td>Một ký tự bất kỳ</td><td></td></tr>
+<tr><td><code>{3}</code>, <code>{2,5}</code></td><td>Lặp đúng 3 lần; từ 2 đến 5 lần</td><td><code>\d{4}</code>: 4 chữ số</td></tr>
+<tr><td><code>+</code>, <code>*</code>, <code>?</code></td><td>Từ 1 lần; từ 0 lần; 0 hoặc 1 lần</td><td><code>ab+</code>: ab, abb…</td></tr>
+<tr><td><code>(a|b)</code></td><td>a hoặc b</td><td><code>(0|\+84)</code></td></tr>
+<tr><td><code>\.</code>, <code>\+</code></td><td>Chính dấu chấm, dấu cộng</td><td></td></tr>
+</table></div><div class="box dinh-ly">
+<div class="box-title">Đừng quên neo ^ và $</div>
+<p><code>/\d{4}/</code> khớp cả <code>&quot;abc12345xyz&quot;</code> vì <b>bên trong</b> có 4 chữ số. Muốn cả chuỗi phải đúng mẫu, bọc bằng <code>^…$</code>.</p>
+</div><div data-widget="regex" data-title="Phòng thử regex" data-try="chọn mẫu có sẵn, sửa mẫu hoặc chuỗi thử; dòng xanh là khớp."></div><h3>Bốn mẫu cho form của ta</h3><div class="wl" data-wl="js">
+<pre class="wl-src">const HO_TEN = /^[\p{L} ]{2,40}$/u;           // \p{L}: chữ của mọi ngôn ngữ
+const EMAIL  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SDT    = /^(0|\+84)\d{9}$/;
+const SO     = /^\d{1,3}$/;
+
+console.log(HO_TEN.test("Nguyễn Thị Ánh"), HO_TEN.test("An 2"));
+console.log(EMAIL.test("an@mail.vn"), EMAIL.test("an@mail"));
+console.log(SDT.test("0912345678"), SDT.test("+84912345678"), SDT.test("84912345678"));
+console.log(SO.test("18"), SO.test("-5"), SO.test("mười"));</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>true false
+true false
+true true false
+true false false</pre></div>
+</div><p>Nhiều hướng dẫn dùng <code>[A-Za-z ]</code> cho họ tên; mẫu đó từ chối “Nguyễn Thị Ánh” vì chữ có dấu không nằm trong A đến Z. <code>\p{L}</code> kèm cờ <code>u</code> ở cuối nhận mọi chữ cái.</p>
+<h2>3. Khám phá</h2><p>Trong HTML, thuộc tính <code>pattern</code> dùng regex mà không cần JS (tự có <code>^</code> và <code>$</code>). Bấm Gửi với mã sai để thấy trình duyệt chặn lại. Nhược điểm: lời báo chung chung, khó kiểm soát.</p><div class="wl site" data-site data-opts="{&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;form action="xong.html"&gt;
+  &lt;label for="ma"&gt;Mã lớp (2 chữ hoa, 3 số):&lt;/label&gt;
+  &lt;input id="ma" name="ma" pattern="[A-Z]{2}[0-9]{3}" required
+         title="Ví dụ: WB101"&gt;
+  &lt;button&gt;Gửi&lt;/button&gt;
+&lt;/form&gt;</pre>
+<pre data-file="xong.html">&lt;p&gt;Mã hợp lệ. &lt;a href="index.html"&gt;Thử lại&lt;/a&gt;&lt;/p&gt;</pre>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đọc mẫu</div>
+<p><code>/^[A-Z]\d{2}-\d{3}$/</code> khớp chuỗi nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Một chữ hoa, hai chữ số, dấu gạch ngang, ba chữ số, không thừa gì: <code>B12-345</code>.</p><div class="wl" data-wl="js">
+<pre class="wl-src">const m = /^[A-Z]\d{2}-\d{3}$/;
+console.log(m.test("B12-345"), m.test("b12-345"), m.test("B12-3456"));</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>true false false</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tuổi từ 0 đến 150 bằng regex</div>
+<p>Khóa gốc dùng mẫu <code>^(\d|\d\d|1[0-4]\d|150)$</code>. Có cách dễ hơn?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Regex giỏi về <b>hình dạng</b>, dở về <b>độ lớn</b>. Dùng regex kiểm tra “toàn chữ số”, rồi so sánh bằng số.</p><div class="wl" data-wl="js">
+<pre class="wl-src">function tuoiHopLe(s) {
+  return /^\d{1,3}$/.test(s) &amp;&amp; Number(s) &gt;= 6 &amp;&amp; Number(s) &lt;= 100;
+}
+console.log(tuoiHopLe("18"), tuoiHopLe("5"), tuoiHopLe("200"), tuoiHopLe("18.5"));</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>true false false false</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tìm và thay</div>
+<p>Regex còn dùng để lọc và thay chữ:</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="wl" data-wl="js">
+<pre class="wl-src">const s = "Gọi 0912345678 hoặc 0987654321 nhé";
+console.log(s.match(/0\d{9}/g));            // g: tìm tất cả
+console.log(s.replace(/0\d{9}/g, "***"));</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>['0912345678', '0987654321']
+Gọi *** hoặc *** nhé</pre></div>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Viết mẫu dạng <code>/…/</code>. Nếu đặt mẫu trong chuỗi <code>&quot;…&quot;</code>, mỗi dấu <code>\</code> phải viết đôi, rất dễ sai: <code>&quot;^(\+84)&quot;</code> trong chuỗi mất dấu <code>\</code>.</li><li>Regex email hoàn hảo là không có. Mẫu trên lọc lỗi gõ nhầm; cách chắc chắn là gửi thư xác nhận.</li><li>Trang <a href="https://regex101.com">regex101.com</a> giải thích từng phần của mẫu.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Biển số xe</div>
+<div class="tk-de"><p>Viết mẫu <code>BIEN</code> khớp biển số kiểu <code>75A-123.45</code>: 2 chữ số, 1 chữ hoa A–Z, gạch ngang, 3 chữ số, dấu chấm, 2 chữ số. Không thừa ký tự nào.</p></div>
+<script type="application/json" class="tk">{"t":"tjs","code":"const BIEN = /^$/;\nconsole.log(BIEN.test(\"75A-123.45\"));","tests":"kt(BIEN.test(\"75A-123.45\"), \"75A-123.45 phải hợp lệ.\");\nkt(!BIEN.test(\"75a-123.45\"), \"chữ thường phải bị loại.\");\nkt(!BIEN.test(\"75A-123x45\"), \"75A-123x45 phải bị loại: dấu chấm cần viết là \\\\.\");\nkt(!BIEN.test(\"X75A-123.45\") && !BIEN.test(\"75A-123.456\"), \"thừa ký tự phải bị loại: nhớ ^ và $.\");"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="js">const BIEN = /^\d{2}[A-Z]-\d{3}\.\d{2}$/;
+console.log(BIEN.test("75A-123.45"));</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p><code>\d{3}</code> khớp với:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Ba chữ số</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Ba chữ cái</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Số 3</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Chữ d lặp ba lần</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="js">console.log(/^[a-z]+$/.test("abc1"), /[a-z]+/.test("abc1"));</pre>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>false true</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>true true</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>false false</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>true false</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mẫu đầu có neo.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Mẫu khớp đúng <code>.vn</code> hoặc <code>.com</code> ở cuối chuỗi:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>/^.vn.com/</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>/\.(vn|com)$/</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>/[vn|com]$/</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>/.(vn,com)$/</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhóm lựa chọn dùng ngoặc tròn.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="js">console.log(/^colou?r$/.test("color"), /^a.c$/.test("ac"));</pre>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>true true</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>true false</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>false false</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>false true</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>?</code> là 0 hoặc 1 lần; <code>.</code> cần đúng một ký tự.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>^</code> đầu, <code>$</code> cuối, <code>[ ]</code> nhóm ký tự, <code>{ }</code> số lần, <code>|</code> hoặc.</li><li><code>/mẫu/.test(chuỗi)</code> trả về <code>true</code> hoặc <code>false</code>.</li><li>Regex kiểm tra hình dạng; độ lớn thì so bằng số.</li><li>Tiếng Việt: <code>\p{L}</code> với cờ <code>u</code>.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

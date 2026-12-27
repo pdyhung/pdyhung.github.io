@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng tra JavaScript, PHP, SQL · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Phụ lục · Bảng tra JavaScript, PHP, SQL</div>
+<h1>Phụ lục B. Bảng tra JavaScript, PHP, SQL <span class="en">(JS, PHP & SQL cheat sheet)</span></h1>
+<p class="lead">JavaScript và PHP đặt cạnh nhau để khỏi nhầm, kèm mẫu SQL và cách đọc lỗi.</p>
+<h2>JavaScript và PHP đặt cạnh nhau</h2><div style="overflow-x:auto"><table>
+<tr><th>Việc</th><th>JavaScript</th><th>PHP</th></tr>
+<tr><td>Biến</td><td><code>let x = 5;</code> <code>const y = 6;</code></td><td><code>$x = 5;</code></td></tr>
+<tr><td>In ra</td><td><code>console.log(x);</code></td><td><code>echo $x;</code></td></tr>
+<tr><td>Nối chuỗi</td><td><code>&quot;a&quot; + b</code></td><td><code>&quot;a&quot; . $b</code></td></tr>
+<tr><td>Hàm</td><td><code>function f(a) { return a; }</code></td><td><code>function f($a) { return $a; }</code></td></tr>
+<tr><td>Mảng</td><td><code>[1, 2]</code></td><td><code>[1, 2]</code></td></tr>
+<tr><td>Theo khóa</td><td><code>{ a: 1 }</code> → <code>o.a</code></td><td><code>[&quot;a&quot; =&gt; 1]</code> → <code>$o[&quot;a&quot;]</code></td></tr>
+<tr><td>Số phần tử</td><td><code>a.length</code></td><td><code>count($a)</code></td></tr>
+<tr><td>Thêm vào cuối</td><td><code>a.push(x)</code></td><td><code>$a[] = $x</code></td></tr>
+<tr><td>Duyệt</td><td><code>for (const x of a) { … }</code></td><td><code>foreach ($a as $x) { … }</code></td></tr>
+<tr><td>Nối mảng</td><td><code>a.join(&quot;, &quot;)</code></td><td><code>implode(&quot;, &quot;, $a)</code></td></tr>
+<tr><td>Đổi sang số</td><td><code>Number(s)</code></td><td><code>(int) $s</code>, <code>(float) $s</code></td></tr>
+<tr><td>Regex</td><td><code>/^\d+$/.test(s)</code></td><td><code>preg_match(&#x27;/^\d+$/&#x27;, $s)</code></td></tr>
+<tr><td>Nhớ qua trang</td><td><code>sessionStorage</code></td><td><code>$_SESSION</code></td></tr>
+</table></div><h2>JavaScript với trang</h2><pre class="wl-static" data-lang="js">const o = document.getElementById("ten");        // tìm
+o.value;                                         // chữ trong ô nhập
+o.textContent = "Mới";                           // đổi chữ
+o.classList.toggle("an");                        // bật tắt class
+form.addEventListener("submit", function (e) {   // nghe sự kiện
+  e.preventDefault();                            // chặn gửi
+});</pre><h2>PHP với form và session</h2><pre class="wl-static" data-lang="php">&lt;?php
+session_start();                                 // trước mọi thứ in ra
+$ten = trim($_POST["ten"] ?? "");                // đọc, có giá trị thay thế
+echo htmlspecialchars($ten);                     // in an toàn
+$_SESSION["ten"] = $ten;                         // nhớ
+header("Location: index.php");                   // chuyển trang (trước khi in)
+exit;</pre><h2>PHP với MySQL</h2><pre class="wl-static" data-lang="php">&lt;?php
+$db = new mysqli("localhost", "root", "", "sao_mai");
+$db-&gt;set_charset("utf8mb4");
+
+$ch = $db-&gt;prepare("SELECT * FROM hoc_sinh WHERE lop = ? AND diem &gt;= ?");
+$ch-&gt;bind_param("sd", $lop, $diem);              // s chuỗi, i nguyên, d thập phân
+$ch-&gt;execute();
+foreach ($ch-&gt;get_result() as $d) {
+  echo htmlspecialchars($d["ho_ten"]);
+}</pre><h2>SQL</h2><p>Sửa và chạy thử ngay tại đây với các bảng <code>hoc_sinh</code>, <code>khoa_hoc</code>, <code>dang_ky</code>.</p><div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT lop, COUNT(*) AS so_hs FROM hoc_sinh GROUP BY lop;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+
+CREATE TABLE khoa_hoc (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ten VARCHAR(60) NOT NULL,
+  gia INT NOT NULL
+);
+CREATE TABLE dang_ky (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  hoc_sinh_id INT NOT NULL,
+  khoa_hoc_id INT NOT NULL,
+  FOREIGN KEY (hoc_sinh_id) REFERENCES hoc_sinh(id),
+  FOREIGN KEY (khoa_hoc_id) REFERENCES khoa_hoc(id)
+);
+INSERT INTO khoa_hoc (ten, gia) VALUES ('Toán tư duy', 400), ('Web cơ bản', 700), ('Python', 800);
+INSERT INTO dang_ky (hoc_sinh_id, khoa_hoc_id) VALUES (1, 2), (1, 3), (3, 2), (5, 1);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><div class="sql-tb"><table><tr><th>lop</th><th>so_hs</th></tr><tr><td>10A</td><td class="so">2</td></tr><tr><td>10B</td><td class="so">2</td></tr><tr><td>11A</td><td class="so">2</td></tr></table></div></div>
+</div><div style="overflow-x:auto"><table>
+<tr><th>Lệnh</th><th>Mẫu</th></tr>
+<tr><td>Tạo bảng</td><td><code>CREATE TABLE t (id INT AUTO_INCREMENT PRIMARY KEY, ten VARCHAR(60) NOT NULL)</code></td></tr>
+<tr><td>Thêm</td><td><code>INSERT INTO t (ten) VALUES (&#x27;An&#x27;)</code></td></tr>
+<tr><td>Xem</td><td><code>SELECT ten FROM t WHERE id &gt; 3 ORDER BY ten LIMIT 10</code></td></tr>
+<tr><td>Sửa</td><td><code>UPDATE t SET ten = &#x27;Bình&#x27; WHERE id = 1</code></td></tr>
+<tr><td>Xóa</td><td><code>DELETE FROM t WHERE id = 1</code></td></tr>
+<tr><td>Nối</td><td><code>SELECT … FROM a JOIN b ON b.id = a.b_id</code></td></tr>
+</table></div><h2>Đọc nhanh lỗi thường gặp</h2><div style="overflow-x:auto"><table>
+<tr><th>Lỗi</th><th>Thường là do</th></tr>
+<tr><td><code>ReferenceError: x is not defined</code> (JS)</td><td>Sai tên biến hoặc hàm.</td></tr>
+<tr><td><code>Cannot read properties of null</code> (JS)</td><td>Không tìm thấy phần tử: sai <code>id</code>, hoặc mã chạy trước khi trang tải xong.</td></tr>
+<tr><td><code>NaN</code> (JS)</td><td>Đổi sang số một chuỗi không phải số.</td></tr>
+<tr><td><code>Undefined variable</code>, <code>Undefined array key</code> (PHP)</td><td>Sai tên, quên <code>$</code>, hoặc form chưa gửi. Dùng <code>??</code>.</td></tr>
+<tr><td><code>unexpected …, expecting &quot;;&quot;</code> (PHP)</td><td>Thiếu chấm phẩy ở dòng trước.</td></tr>
+<tr><td><code>headers already sent</code> (PHP)</td><td>Đã in ra trước <code>header()</code> hoặc <code>session_start()</code>.</td></tr>
+<tr><td><code>Access denied for user</code> (MySQL)</td><td>Sai tên hoặc mật khẩu.</td></tr>
+<tr><td><code>You have an error in your SQL syntax</code> (MySQL)</td><td>Xem chữ ngay sau “near”: lỗi ở đó hoặc ngay trước đó.</td></tr>
+</table></div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự án: trang quản lý đăng ký · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · PHP và MySQL: website có dữ liệu · Bài 4</div>
+<h1>Bài 4. Dự án: trang quản lý đăng ký <span class="en">(Final project)</span></h1>
+<p class="lead">Ghép mọi thứ từ đầu sách: HTML, CSS, form, PHP, session, MySQL. Kết quả là một website nhỏ có thêm, xem, tìm, sửa, xóa.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tổ chức dự án nhiều tệp.</li><li>Sửa và xóa theo <code>id</code> an toàn.</li><li>Biết bước tiếp theo sau cuốn sách này.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bốn thao tác Thêm, Xem, Sửa, Xóa (CRUD) có mặt ở hầu như mọi website: quản lý đơn hàng, bài viết, thành viên. Làm được một lần là làm được mãi.</p>
+<h2>2. Kiến thức trọng tâm</h2><div style="overflow-x:auto"><table>
+<tr><th>Tệp</th><th>Việc</th></tr>
+<tr><td><code>ketnoi.php</code></td><td>Kết nối, hàm <code>h()</code></td></tr>
+<tr><td><code>index.php</code></td><td>Tìm và hiện danh sách</td></tr>
+<tr><td><code>sua.php</code></td><td>Form dùng chung cho thêm và sửa</td></tr>
+<tr><td><code>xoa.php</code></td><td>Xóa một dòng, chỉ nhận POST</td></tr>
+<tr><td><code>style.css</code></td><td>Giao diện</td></tr>
+</table></div><div class="box luu-y">
+<div class="box-title">⚠️ Đừng xóa bằng liên kết</div>
+<p>Việc làm thay đổi dữ liệu phải dùng <b>POST</b>. Nếu xóa bằng liên kết <code>xoa.php?id=3</code>, một công cụ tìm kiếm đi qua các liên kết có thể vô tình xóa sạch dữ liệu.</p>
+</div><div class="wl site" data-site data-opts="{&quot;db&quot;:&quot;\nCREATE TABLE hoc_sinh (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  ho_ten VARCHAR(60) NOT NULL,\n  lop VARCHAR(10) NOT NULL,\n  diem DECIMAL(4,1)\n);\nINSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES\n  (&#x27;Lê An&#x27;, &#x27;10A&#x27;, 8.5),\n  (&#x27;Trần Bình&#x27;, &#x27;10B&#x27;, 6),\n  (&#x27;Phạm Chi&#x27;, &#x27;10A&#x27;, 9),\n  (&#x27;Võ Dũng&#x27;, &#x27;11A&#x27;, 4.5),\n  (&#x27;Hồ Em&#x27;, &#x27;10B&#x27;, 7.5),\n  (&#x27;Đỗ Giang&#x27;, &#x27;11A&#x27;, NULL);\n&quot;,&quot;session&quot;:true,&quot;log&quot;:true,&quot;bang&quot;:&quot;hoc_sinh&quot;,&quot;doc&quot;:true,&quot;cao&quot;:460,&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;!DOCTYPE html&gt;\n&lt;html lang=\&quot;vi\&quot;&gt;\n&lt;head&gt;\n  &lt;meta charset=\&quot;utf-8\&quot;&gt;&lt;title&gt;Lớp Sao Mai&lt;\/title&gt;\n  &lt;link rel=\&quot;stylesheet\&quot; href=\&quot;style.css\&quot;&gt;\n&lt;\/head&gt;\n&lt;body&gt;\n&lt;h1&gt;Học sinh lớp Sao Mai&lt;\/h1&gt;\n&lt;form class=\&quot;tim\&quot;&gt;\n  &lt;input name=\&quot;tu\&quot; value=\&quot;\&quot; placeholder=\&quot;Tìm theo tên\&quot;&gt;\n  &lt;button&gt;Tìm&lt;\/button&gt;\n  &lt;a href=\&quot;sua.php\&quot;&gt;+ Thêm&lt;\/a&gt;\n&lt;\/form&gt;\n&lt;table&gt;\n  &lt;tr&gt;&lt;th&gt;Họ tên&lt;\/th&gt;&lt;th&gt;Lớp&lt;\/th&gt;&lt;th&gt;Điểm&lt;\/th&gt;&lt;th&gt;&lt;\/th&gt;&lt;\/tr&gt;\n    &lt;tr&gt;\n    &lt;td&gt;Lê An&lt;\/td&gt;\n    &lt;td&gt;10A&lt;\/td&gt;\n    &lt;td&gt;8.5&lt;\/td&gt;\n    &lt;td class=\&quot;nut\&quot;&gt;\n      &lt;a href=\&quot;sua.php?id=1\&quot;&gt;Sửa&lt;\/a&gt;\n      &lt;form action=\&quot;xoa.php\&quot; method=\&quot;post\&quot;&gt;\n        &lt;input type=\&quot;hidden\&quot; name=\&quot;id\&quot; value=\&quot;1\&quot;&gt;\n        &lt;button&gt;Xóa&lt;\/button&gt;\n      &lt;\/form&gt;\n    &lt;\/td&gt;\n  &lt;\/tr&gt;\n    &lt;tr&gt;\n    &lt;td&gt;Phạm Chi&lt;\/td&gt;\n    &lt;td&gt;10A&lt;\/td&gt;\n    &lt;td&gt;9&lt;\/td&gt;\n    &lt;td class=\&quot;nut\&quot;&gt;\n      &lt;a href=\&quot;sua.php?id=3\&quot;&gt;Sửa&lt;\/a&gt;\n      &lt;form action=\&quot;xoa.php\&quot; method=\&quot;post\&quot;&gt;\n        &lt;input type=\&quot;hidden\&quot; name=\&quot;id\&quot; value=\&quot;3\&quot;&gt;\n        &lt;button&gt;Xóa&lt;\/button&gt;\n      &lt;\/form&gt;\n    &lt;\/td&gt;\n  &lt;\/tr&gt;\n    &lt;tr&gt;\n    &lt;td&gt;Hồ Em&lt;\/td&gt;\n    &lt;td&gt;10B&lt;\/td&gt;\n    &lt;td&gt;7.5&lt;\/td&gt;\n    &lt;td class=\&quot;nut\&quot;&gt;\n      &lt;a href=\&quot;sua.php?id=5\&quot;&gt;Sửa&lt;\/a&gt;\n      &lt;form action=\&quot;xoa.php\&quot; method=\&quot;post\&quot;&gt;\n        &lt;input type=\&quot;hidden\&quot; name=\&quot;id\&quot; value=\&quot;5\&quot;&gt;\n        &lt;button&gt;Xóa&lt;\/button&gt;\n      &lt;\/form&gt;\n    &lt;\/td&gt;\n  &lt;\/tr&gt;\n    &lt;tr&gt;\n    &lt;td&gt;Trần Bình&lt;\/td&gt;\n    &lt;td&gt;10B&lt;\/td&gt;\n    &lt;td&gt;6&lt;\/td&gt;\n    &lt;td class=\&quot;nut\&quot;&gt;\n      &lt;a href=\&quot;sua.php?id=2\&quot;&gt;Sửa&lt;\/a&gt;\n      &lt;form action=\&quot;xoa.php\&quot; method=\&quot;post\&quot;&gt;\n        &lt;input type=\&quot;hidden\&quot; name=\&quot;id\&quot; value=\&quot;2\&quot;&gt;\n        &lt;button&gt;Xóa&lt;\/button&gt;\n      &lt;\/form&gt;\n    &lt;\/td&gt;\n  &lt;\/tr&gt;\n    &lt;tr&gt;\n    &lt;td&gt;Võ Dũng&lt;\/td&gt;\n    &lt;td&gt;11A&lt;\/td&gt;\n    &lt;td&gt;4.5&lt;\/td&gt;\n    &lt;td class=\&quot;nut\&quot;&gt;\n      &lt;a href=\&quot;sua.php?id=4\&quot;&gt;Sửa&lt;\/a&gt;\n      &lt;form action=\&quot;xoa.php\&quot; method=\&quot;post\&quot;&gt;\n        &lt;input type=\&quot;hidden\&quot; name=\&quot;id\&quot; value=\&quot;4\&quot;&gt;\n        &lt;button&gt;Xóa&lt;\/button&gt;\n      &lt;\/form&gt;\n    &lt;\/td&gt;\n  &lt;\/tr&gt;\n    &lt;tr&gt;\n    &lt;td&gt;Đỗ Giang&lt;\/td&gt;\n    &lt;td&gt;11A&lt;\/td&gt;\n    &lt;td&gt;–&lt;\/td&gt;\n    &lt;td class=\&quot;nut\&quot;&gt;\n      &lt;a href=\&quot;sua.php?id=6\&quot;&gt;Sửa&lt;\/a&gt;\n      &lt;form action=\&quot;xoa.php\&quot; method=\&quot;post\&quot;&gt;\n        &lt;input type=\&quot;hidden\&quot; name=\&quot;id\&quot; value=\&quot;6\&quot;&gt;\n        &lt;button&gt;Xóa&lt;\/button&gt;\n      &lt;\/form&gt;\n    &lt;\/td&gt;\n  &lt;\/tr&gt;\n  &lt;\/table&gt;\n&lt;p&gt;6 bạn&lt;\/p&gt;\n&lt;\/body&gt;\n&lt;\/html&gt;&quot;}">
+<pre data-file="index.php">&lt;?php
+session_start();
+require "ketnoi.php";
+$tu = trim($_GET["tu"] ?? "");
+$mau = "%$tu%";
+$ch = $db-&gt;prepare("SELECT * FROM hoc_sinh WHERE ho_ten LIKE ? ORDER BY lop, ho_ten");
+$ch-&gt;bind_param("s", $mau);
+$ch-&gt;execute();
+$kq = $ch-&gt;get_result();
+$tin = $_SESSION["tin"] ?? "";
+unset($_SESSION["tin"]);
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="vi"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;&lt;title&gt;Lớp Sao Mai&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Học sinh lớp Sao Mai&lt;/h1&gt;
+&lt;?php if ($tin): ?&gt;&lt;p class="tin"&gt;&lt;?= h($tin) ?&gt;&lt;/p&gt;&lt;?php endif; ?&gt;
+&lt;form class="tim"&gt;
+  &lt;input name="tu" value="&lt;?= h($tu) ?&gt;" placeholder="Tìm theo tên"&gt;
+  &lt;button&gt;Tìm&lt;/button&gt;
+  &lt;a href="sua.php"&gt;+ Thêm&lt;/a&gt;
+&lt;/form&gt;
+&lt;table&gt;
+  &lt;tr&gt;&lt;th&gt;Họ tên&lt;/th&gt;&lt;th&gt;Lớp&lt;/th&gt;&lt;th&gt;Điểm&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;
+  &lt;?php foreach ($kq as $d): ?&gt;
+  &lt;tr&gt;
+    &lt;td&gt;&lt;?= h($d["ho_ten"]) ?&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;?= h($d["lop"]) ?&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;?= h($d["diem"] ?? "–") ?&gt;&lt;/td&gt;
+    &lt;td class="nut"&gt;
+      &lt;a href="sua.php?id=&lt;?= $d["id"] ?&gt;"&gt;Sửa&lt;/a&gt;
+      &lt;form action="xoa.php" method="post"&gt;
+        &lt;input type="hidden" name="id" value="&lt;?= $d["id"] ?&gt;"&gt;
+        &lt;button&gt;Xóa&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;?php endforeach; ?&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;?= $kq-&gt;num_rows ?&gt; bạn&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<pre data-file="sua.php">&lt;?php
+session_start();
+require "ketnoi.php";
+$id = (int) ($_GET["id"] ?? 0);              // 0 nghĩa là thêm mới
+$hs = ["ho_ten" =&gt; "", "lop" =&gt; "", "diem" =&gt; ""];
+$loi = [];
+
+if ($id &gt; 0) {                               // sửa: đọc dữ liệu cũ
+  $ch = $db-&gt;prepare("SELECT * FROM hoc_sinh WHERE id = ?");
+  $ch-&gt;bind_param("i", $id);
+  $ch-&gt;execute();
+  $hs = $ch-&gt;get_result()-&gt;fetch_assoc();
+  if ($hs === null) {
+    http_response_code(404);
+    exit("Không có học sinh này.");
+  }
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+  foreach (["ho_ten", "lop", "diem"] as $k) $hs[$k] = trim($_POST[$k] ?? "");
+  if (!preg_match('/^[\p{L} \']{2,60}$/u', $hs["ho_ten"])) $loi[] = "Họ tên chưa đúng.";
+  if (!preg_match('/^1[0-2][A-Z]$/', $hs["lop"])) $loi[] = "Lớp có dạng 10A.";
+  $diem = $hs["diem"] === "" ? null : $hs["diem"];      // để trống: chưa có điểm
+  if ($diem !== null &amp;&amp; (!is_numeric($diem) || $diem &lt; 0 || $diem &gt; 10))
+    $loi[] = "Điểm từ 0 đến 10, hoặc để trống.";
+
+  if (!$loi) {
+    if ($id &gt; 0) {
+      $ch = $db-&gt;prepare("UPDATE hoc_sinh SET ho_ten = ?, lop = ?, diem = ? WHERE id = ?");
+      $ch-&gt;bind_param("ssdi", $hs["ho_ten"], $hs["lop"], $diem, $id);
+    } else {
+      $ch = $db-&gt;prepare("INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES (?, ?, ?)");
+      $ch-&gt;bind_param("ssd", $hs["ho_ten"], $hs["lop"], $diem);
+    }
+    $ch-&gt;execute();
+    $_SESSION["tin"] = "Đã lưu " . $hs["ho_ten"] . ".";
+    header("Location: index.php");
+    exit;
+  }
+}
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="vi"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;&lt;title&gt;Học sinh&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;&lt;?= $id &gt; 0 ? "Sửa" : "Thêm" ?&gt; học sinh&lt;/h1&gt;
+&lt;?php foreach ($loi as $l): ?&gt;&lt;p class="loi"&gt;&lt;?= h($l) ?&gt;&lt;/p&gt;&lt;?php endforeach; ?&gt;
+&lt;form method="post" action="sua.php?id=&lt;?= $id ?&gt;"&gt;
+  &lt;p&gt;&lt;label&gt;Họ tên&lt;br&gt;&lt;input name="ho_ten" value="&lt;?= h($hs["ho_ten"]) ?&gt;"&gt;&lt;/label&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label&gt;Lớp&lt;br&gt;&lt;input name="lop" value="&lt;?= h($hs["lop"]) ?&gt;"&gt;&lt;/label&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label&gt;Điểm&lt;br&gt;&lt;input name="diem" value="&lt;?= h($hs["diem"]) ?&gt;"&gt;&lt;/label&gt;&lt;/p&gt;
+  &lt;button&gt;Lưu&lt;/button&gt; &lt;a href="index.php"&gt;Hủy&lt;/a&gt;
+&lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<pre data-file="xoa.php">&lt;?php
+session_start();
+require "ketnoi.php";
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+  $id = (int) ($_POST["id"] ?? 0);
+  $ch = $db-&gt;prepare("DELETE FROM hoc_sinh WHERE id = ?");
+  $ch-&gt;bind_param("i", $id);
+  $ch-&gt;execute();
+  $_SESSION["tin"] = "Đã xóa " . $ch-&gt;affected_rows . " bạn.";
+}
+header("Location: index.php");
+exit;</pre>
+<pre data-file="ketnoi.php">&lt;?php
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);   // lỗi SQL thành ngoại lệ
+$db = new mysqli("localhost", "root", "", "sao_mai");        // máy, tên, mật khẩu, CSDL
+$db-&gt;set_charset("utf8mb4");                                 // tiếng Việt
+
+function h($s) {
+  return htmlspecialchars((string) $s);
+}</pre>
+<pre data-file="style.css">body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 12px; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { padding: 8px; border-bottom: 1px solid #dddddd; text-align: left; }
+.tim, .nut { display: flex; gap: 8px; align-items: center; }
+.tin { background: #e3f6e8; padding: 8px; border-radius: 6px; }
+.loi { color: #c0262d; }
+input { padding: 6px; }</pre>
+</div>
+<h2>3. Khám phá</h2><p>Mở rộng dự án trên XAMPP của bạn, theo thứ tự khó dần:</p><ol><li>Sắp xếp theo điểm khi bấm vào tiêu đề cột (dùng danh sách tên cột cho phép, vì <code>?</code> không thay được tên cột).</li><li>Thêm bảng <code>khoa_hoc</code> và <code>dang_ky</code>, hiện các khóa mỗi bạn đã đăng ký bằng <code>JOIN</code>.</li><li>Nối form đăng ký ở Chương 5 với máy chủ: PHP kiểm tra lại R1 đến R5 và tính lại tiền.</li><li>Thêm trang đăng nhập với <code>password_hash</code>, chỉ người đã đăng nhập mới sửa, xóa.</li></ol>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Xóa nhầm</div>
+<p>Làm sao hỏi lại trước khi xóa?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thêm vào form: <code>onsubmit=&quot;return confirm(&#x27;Xóa bạn này?&#x27;)&quot;</code>. <code>confirm</code> trả về <code>false</code> khi bấm Hủy, và form không gửi. Dữ liệu quan trọng thì đừng xóa thật: thêm cột <code>da_xoa</code> và chỉ đánh dấu.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Còn thiếu gì để lên mạng thật?</div>
+<p>Dự án này đã đủ an toàn để công khai chưa?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chưa. Cần ít nhất:</p><ul><li>Đăng nhập cho trang quản trị.</li><li>Mã chống giả mạo yêu cầu (CSRF token) trong mọi form POST.</li><li>Tài khoản MySQL riêng, ít quyền, mật khẩu mạnh.</li><li>Tắt hiện lỗi cho người dùng, ghi vào nhật ký.</li><li>HTTPS và sao lưu định kỳ.</li></ul>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Học gì tiếp?</div>
+<p>Sau cuốn sách này nên học gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ul><li>Củng cố: tự làm một website của riêng bạn, dù nhỏ.</li><li>Git đúng cách: nhánh, lịch sử, làm việc nhóm.</li><li>JavaScript sâu hơn: <code>fetch</code>, xử lý bất đồng bộ; rồi một thư viện như React hoặc Vue.</li><li>Phía máy chủ: lập trình hướng đối tượng trong PHP, rồi Laravel.</li><li>Tra cứu: <a href="https://developer.mozilla.org">MDN</a> cho HTML, CSS, JS; <a href="https://www.php.net/manual">php.net</a> cho PHP.</li></ul>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>(int)</code> với <code>id</code> là đủ: chữ lạ thành 0, và không có dòng nào mang <code>id</code> 0.</li><li>Ô ẩn <code>type=&quot;hidden&quot;</code> không phải bí mật: người dùng sửa được. Máy chủ phải tự kiểm tra quyền.</li><li>Dùng chung một form cho thêm và sửa giúp không viết quy tắc kiểm tra hai lần.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>CRUD là bốn thao tác:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Chạy, đọc, ghi, dừng</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Thêm, xem, sửa, xóa</span></label>
+<label><input type="radio" name="q1" value="c"> <span>HTML, CSS, JS, PHP</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Kết nối, hỏi, duyệt, in</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Create, Read, Update, Delete.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Xóa nên dùng POST vì:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>GET không gửi được số</span></label>
+<label><input type="radio" name="q2" value="b"> <span>Liên kết GET có thể bị mở tự động hoặc vô tình</span></label>
+<label><input type="radio" name="q2" value="c"> <span>POST nhanh hơn</span></label>
+<label><input type="radio" name="q2" value="d"> <span>MySQL chỉ nhận POST</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p><code>sua.php</code> biết đang thêm hay sửa nhờ:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Có <code>id</code> trên địa chỉ hay không</span></label>
+<label><input type="radio" name="q3" value="b"> <span>Tên học sinh</span></label>
+<label><input type="radio" name="q3" value="c"> <span>Màu của nút</span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>sessionStorage</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Người dùng đổi <code>id</code> trong ô ẩn thành của người khác rồi gửi. Phòng tránh bằng cách:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>Kiểm tra quyền ở máy chủ trước khi sửa, xóa</span></label>
+<label><input type="radio" name="q4" value="b"> <span>Đổi ô ẩn thành <code>type=&quot;password&quot;</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span>Mã hóa bằng JavaScript</span></label>
+<label><input type="radio" name="q4" value="d"> <span>Tắt chuột phải</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Mỗi tệp một việc; phần chung để ở <code>ketnoi.php</code>.</li><li>Thay đổi dữ liệu: POST + kiểm tra + <code>prepare</code> + chuyển hướng.</li><li>Trước khi công khai: đăng nhập, CSRF, quyền tối thiểu, sao lưu.</li><li>Bạn đã đi từ thẻ <code>&lt;p&gt;</code> đầu tiên tới một website có cơ sở dữ liệu.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

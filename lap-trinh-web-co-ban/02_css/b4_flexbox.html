@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chia bố cục bằng Flexbox · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · CSS: hình thức và bố cục · Bài 4</div>
+<h1>Bài 4. Chia bố cục bằng Flexbox <span class="en">(Flexbox layout)</span></h1>
+<p class="lead">Flexbox xếp các phần tử con thành hàng hoặc cột và chia chỗ trống giúp bạn. Đây là công cụ bố cục dùng nhiều nhất hiện nay.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Bật Flexbox và phân biệt trục chính, trục phụ.</li><li>Căn chỉnh bằng <code>justify-content</code>, <code>align-items</code>, <code>gap</code>.</li><li>Chia tỉ lệ cột bằng <code>flex</code>, cho xuống hàng bằng <code>flex-wrap</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Kê 5 chiếc ghế vào một căn phòng: dồn về một góc, rải đều, hay để ghế giữa rộng gấp đôi? Trước đây phải tính tay từng khoảng cách. Với Flexbox bạn chỉ cần nói ý muốn.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Hộp flex</div>
+<p>Đặt <code>display: flex</code> cho phần tử <b>cha</b>. Các con trực tiếp trở thành <b>mục flex</b>, xếp dọc theo <b>trục chính</b> <span class="en">(main axis)</span>. Trục vuông góc là <b>trục phụ</b> <span class="en">(cross axis)</span>. Mặc định trục chính nằm ngang.</p>
+</div><div data-widget="flex" data-title="Bàn thử Flexbox" data-try="đổi &lt;code&gt;flex-direction&lt;/code&gt; sang &lt;code&gt;column&lt;/code&gt; và để ý &lt;code&gt;justify-content&lt;/code&gt;, &lt;code&gt;align-items&lt;/code&gt; đổi vai cho nhau."></div><div style="overflow-x:auto"><table>
+<tr><th>Đặt ở cha</th><th>Tác dụng</th></tr>
+<tr><td><code>flex-direction</code></td><td><code>row</code> (ngang) hoặc <code>column</code> (dọc)</td></tr>
+<tr><td><code>justify-content</code></td><td>Căn theo trục chính: <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>space-between</code>, <code>space-around</code></td></tr>
+<tr><td><code>align-items</code></td><td>Căn theo trục phụ: <code>stretch</code>, <code>flex-start</code>, <code>center</code>, <code>flex-end</code></td></tr>
+<tr><td><code>gap</code></td><td>Khoảng cách giữa các mục</td></tr>
+<tr><td><code>flex-wrap</code></td><td><code>nowrap</code> ép một hàng; <code>wrap</code> cho xuống hàng</td></tr>
+</table></div><div class="box dinh-ly">
+<div class="box-title">Chia chỗ bằng flex</div>
+<p><code>flex: 1</code> nghĩa là “nhận 1 phần chỗ trống”. Cha rộng 900px, con A <code>flex: 1</code>, con B <code>flex: 2</code> thì A được 300px, B được 600px (khi không có gap và padding).</p>
+</div><h3>Bố cục hai cột</h3><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;style.css&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;div class="khung"&gt;
+  &lt;aside&gt;
+    &lt;h2&gt;Về mình&lt;/h2&gt;
+    &lt;p&gt;Sinh viên năm nhất, thích chụp ảnh.&lt;/p&gt;
+  &lt;/aside&gt;
+  &lt;main&gt;
+    &lt;h2&gt;Dự án&lt;/h2&gt;
+    &lt;p&gt;Trang web cho câu lạc bộ bóng đá của trường.&lt;/p&gt;
+  &lt;/main&gt;
+&lt;/div&gt;</pre>
+<pre data-file="style.css">* { box-sizing: border-box; margin: 0; }
+.khung {
+  display: flex;
+  gap: 16px;
+}
+aside {
+  flex: 3;               /* 3 phần */
+  background: #ffe9c7;
+  padding: 16px;
+}
+main {
+  flex: 7;               /* 7 phần */
+  background: #dbe8ff;
+  padding: 16px;
+}</pre>
+</div><h3>Căn giữa cả hai chiều</h3><p>Bài toán kinh điển, giờ chỉ còn ba dòng:</p><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;style.css&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;div class="man-hinh"&gt;&lt;b&gt;Ở chính giữa&lt;/b&gt;&lt;/div&gt;</pre>
+<pre data-file="style.css">.man-hinh {
+  height: 140px;
+  background: #e6f4ea;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}</pre>
+</div>
+<h2>3. Khám phá</h2><p>Trong bố cục hai cột: đổi <code>flex: 3</code> và <code>flex: 7</code> thành <code>1</code> và <code>1</code>; thêm <code>flex-direction: column</code> cho <code>.khung</code>; đảo thứ tự hai cột bằng <code>flex-direction: row-reverse</code>.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tính bề rộng</div>
+<p>Cha rộng 800px, <code>gap: 20px</code>, ba con <code>flex: 1</code>, <code>flex: 1</code>, <code>flex: 2</code>, không padding. Mỗi con rộng bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Trừ hai khe: 800 − 2 × 20 = 760px. Tổng 4 phần, mỗi phần 190px. Vậy: 190px, 190px, 380px.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. 30% + 70% mà không vừa</div>
+<p>Hai cột <code>flex-basis: 30%</code> và <code>70%</code> trong cha <code>flex-wrap: wrap</code> lại rớt xuống hai hàng. Vì sao, sửa thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>30% + 70% = 100%, nhưng padding, border hoặc gap cộng thêm nên vượt quá. Cách sửa tốt nhất: <code>box-sizing: border-box</code> cho padding, và thay phần trăm bằng <code>flex: 3</code>, <code>flex: 7</code> để Flexbox tự trừ gap. Giảm số xuống 25% và 70% cho “chừa chỗ” chỉ đỡ tạm thời: màn hình hẹp lại một chút là rớt tiếp.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Chân trang luôn ở đáy</div>
+<p>Trang ít nội dung thì <code>&lt;footer&gt;</code> lơ lửng giữa màn hình. Sửa?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<pre class="wl-static" data-lang="css">body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;     /* cao ít nhất bằng màn hình */
+}
+main { flex: 1; }        /* nội dung chiếm hết chỗ còn lại */</pre>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>display: flex</code> đặt ở <b>cha</b>, nhưng <code>flex: 1</code> đặt ở <b>con</b>. Đây là nhầm lẫn phổ biến nhất.</li><li>Flexbox chỉ tác động lên con <b>trực tiếp</b>, không lên cháu.</li><li>Ảnh trong hộp flex bị kéo dãn: do <code>align-items: stretch</code>; đặt <code>align-items: flex-start</code>.</li><li>Bố cục dạng lưới nhiều hàng nhiều cột: tìm hiểu thêm CSS Grid.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Hai cột</div>
+<div class="tk-de"><p>Cho <code>.khung</code> thành hộp flex, khoảng cách 20px. Cột <code>.trai</code> nhận 1 phần, <code>.phai</code> nhận 2 phần.</p></div>
+<script type="application/json" class="tk">{"t":"tweb","files":{"index.html":"<link rel=\"stylesheet\" href=\"style.css\">\n<div class=\"khung\">\n  <div class=\"trai\">Ảnh và liên hệ<\/div>\n  <div class=\"phai\">Bài viết mới nhất<\/div>\n<\/div>","style.css":".trai { background: #ffe9c7; }\n.phai { background: #dbe8ff; }"},"start":"index.html","tests":[["css(\".khung\", \"display\") === \"flex\"",".khung cần display: flex."],["Math.round(q(\".phai\").getBoundingClientRect().left - q(\".trai\").getBoundingClientRect().right) === 20","khoảng cách giữa hai cột phải là 20px (gap)."],["Math.abs(q(\".phai\").offsetWidth / q(\".trai\").offsetWidth - 2) < 0.05","cột phải cần rộng gấp đôi cột trái: flex: 1 và flex: 2."]],"mo":"style.css"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="css">.khung {
+  display: flex;
+  gap: 20px;
+}
+.trai { background: #ffe9c7; flex: 1; }
+.phai { background: #dbe8ff; flex: 2; }</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p><code>display: flex</code> đặt cho:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Phần tử cha</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Từng phần tử con</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Thẻ <code>&lt;body&gt;</code> mới được</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Thẻ <code>&lt;head&gt;</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Ai là người sắp xếp?</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Rải đều các mục, mục đầu và cuối sát mép:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>align-items: center</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>justify-content: space-between</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>flex-wrap: wrap</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>justify-content: center</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>“khoảng trống ở giữa”.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="800" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cha rộng 1000px, không gap. Con A <code>flex: 1</code>, con B <code>flex: 4</code>. Con B rộng bao nhiêu px?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>1000 × 4 / 5 = 800.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="200" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Cha rộng 660px, <code>gap: 30px</code>, ba con đều <code>flex: 1</code>. Mỗi con rộng bao nhiêu px?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>(660 − 2 × 30) / 3 = 200.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Với <code>flex-direction: column</code>, muốn căn giữa theo chiều <b>ngang</b> dùng:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>justify-content: center</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>flex-wrap: wrap</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>align-items: center</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>gap: center</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trục chính đang dọc, trục phụ nằm ngang.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cha: <code>display: flex</code>, <code>justify-content</code>, <code>align-items</code>, <code>gap</code>, <code>flex-wrap</code>.</li><li>Con: <code>flex: n</code> nhận n phần chỗ trống.</li><li><code>justify-content</code> theo trục chính, <code>align-items</code> theo trục phụ.</li><li>Dùng <code>flex</code> tỉ lệ thay cho phần trăm để không bị tràn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

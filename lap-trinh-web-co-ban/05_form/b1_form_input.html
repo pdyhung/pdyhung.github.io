@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form và ô nhập · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Form với HTML và JavaScript · Bài 1</div>
+<h1>Bài 1. Form và ô nhập <span class="en">(Forms and inputs)</span></h1>
+<p class="lead">Trong chương này ta xây trọn một form đăng ký lớp học gồm hai trang: <code>register.html</code> để điền và <code>confirm.html</code> để xác nhận. Bài đầu tiên tạo form và các ô nhập chữ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu bức tranh chung của dự án.</li><li>Dùng <code>&lt;form&gt;</code>, <code>&lt;label&gt;</code>, <code>&lt;input&gt;</code> và các <code>type</code> phổ biến.</li><li>Phân biệt <code>id</code>, <code>name</code>, <code>value</code>, và GET với POST.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Đăng ký tài khoản, đặt hàng, tìm kiếm, bình luận: hầu như mọi việc bạn <i>gửi</i> lên mạng đều đi qua một form.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Bản thiết kế dự án</h3><div style="overflow-x:auto"><table>
+<tr><th>Trang</th><th>Phải làm gì</th></tr>
+<tr><td><code>register.html</code></td><td>Nhập họ tên, email, điện thoại, tuổi; chọn nghề nghiệp, khóa học, cách thanh toán. Kiểm tra dữ liệu trước khi đi tiếp.</td></tr>
+<tr><td><code>confirm.html</code></td><td>Hiện lại thông tin và tổng tiền. Nút “Sửa lại” quay về form, các ô vẫn còn nguyên dữ liệu.</td></tr>
+</table></div><p>Năm yêu cầu kiểm tra (ta gọi là R1 đến R5, làm ở bài 7):</p><ol><li>Họ tên chỉ gồm chữ và khoảng trắng, dài 2 đến 40 ký tự.</li><li>Email có dạng <code>ten@mien.duoi</code>.</li><li>Điện thoại bắt đầu bằng <code>0</code> hoặc <code>+84</code>, theo sau là đúng 9 chữ số.</li><li>Tuổi là số nguyên từ 6 đến 100.</li><li>Người chọn “Học phổ thông” không quá 18 tuổi.</li></ol><div class="box dinh-nghia">
+<div class="box-title">Form</div>
+<p><code>&lt;form&gt;</code> bao quanh các ô nhập. Khi bấm nút gửi, trình duyệt gom dữ liệu thành các cặp <code>name=value</code> rồi gửi tới địa chỉ trong <code>action</code> bằng cách ghi trong <code>method</code>.</p>
+</div><div class="wl site" data-site data-opts="{&quot;log&quot;:true,&quot;start&quot;:&quot;register.html&quot;}">
+<pre data-file="register.html">&lt;h1&gt;Đăng ký lớp Sao Mai&lt;/h1&gt;
+&lt;form action="nhan.html" method="get"&gt;
+  &lt;p&gt;
+    &lt;label for="hoten"&gt;Họ tên:&lt;/label&gt;
+    &lt;input type="text" id="hoten" name="hoten"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="email"&gt;Email:&lt;/label&gt;
+    &lt;input type="email" id="email" name="email"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="tuoi"&gt;Tuổi:&lt;/label&gt;
+    &lt;input type="number" id="tuoi" name="tuoi"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;button type="submit"&gt;Gửi&lt;/button&gt;
+    &lt;button type="reset"&gt;Xóa hết&lt;/button&gt;
+  &lt;/p&gt;
+&lt;/form&gt;</pre>
+<pre data-file="nhan.html">&lt;h1&gt;Đã tới trang nhận&lt;/h1&gt;
+&lt;p&gt;Hãy nhìn thanh địa chỉ ở trên.&lt;/p&gt;
+&lt;p&gt;&lt;a href="register.html"&gt;Quay lại&lt;/a&gt;&lt;/p&gt;</pre>
+</div><p>Điền rồi bấm Gửi. Thanh địa chỉ sẽ có dạng <code>nhan.html?hoten=…&amp;email=…</code>: đó là dữ liệu đi theo cách GET.</p><div style="overflow-x:auto"><table>
+<tr><th>Thuộc tính</th><th>Dùng cho</th></tr>
+<tr><td><code>id</code></td><td>JavaScript, CSS và <code>&lt;label for&gt;</code> tìm tới ô này</td></tr>
+<tr><td><code>name</code></td><td>Tên của dữ liệu khi gửi đi. <b>Không có name thì ô không được gửi.</b></td></tr>
+<tr><td><code>value</code></td><td>Giá trị đang có trong ô</td></tr>
+<tr><td><code>placeholder</code></td><td>Chữ mờ gợi ý, mất khi gõ</td></tr>
+<tr><td><code>required</code></td><td>Bắt buộc điền</td></tr>
+</table></div><div style="overflow-x:auto"><table>
+<tr><th></th><th>GET</th><th>POST</th></tr>
+<tr><td>Dữ liệu nằm ở</td><td>Thanh địa chỉ</td><td>Thân yêu cầu, không hiện trên địa chỉ</td></tr>
+<tr><td>Hợp với</td><td>Tìm kiếm, lọc; chia sẻ được đường dẫn</td><td>Đăng ký, đăng nhập, thay đổi dữ liệu</td></tr>
+<tr><td>Tránh dùng cho</td><td>Mật khẩu, thông tin riêng</td><td>Trang cần đánh dấu lại</td></tr>
+</table></div><p>POST chỉ <i>không hiện</i> trên địa chỉ chứ không mã hóa. Bảo vệ trên đường truyền là việc của HTTPS.</p>
+<h2>3. Khám phá</h2><p>Các loại ô nhập khác nhau. Trên điện thoại, chọn đúng <code>type</code> sẽ hiện đúng bàn phím.</p><div class="wl site" data-site data-opts="{&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;p&gt;text: &lt;input type="text" placeholder="Chữ bất kỳ"&gt;&lt;/p&gt;
+&lt;p&gt;password: &lt;input type="password" value="bimat"&gt;&lt;/p&gt;
+&lt;p&gt;number: &lt;input type="number" min="1" max="10" value="5"&gt;&lt;/p&gt;
+&lt;p&gt;date: &lt;input type="date"&gt;&lt;/p&gt;
+&lt;p&gt;color: &lt;input type="color" value="#1f6feb"&gt;&lt;/p&gt;
+&lt;p&gt;range: &lt;input type="range"&gt;&lt;/p&gt;
+&lt;p&gt;textarea:&lt;br&gt;&lt;textarea rows="3" cols="30"&gt;Nhiều dòng&lt;/textarea&gt;&lt;/p&gt;</pre>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Vì sao cần label?</div>
+<p>Viết <code>Họ tên: &lt;input&gt;</code> không có <code>&lt;label&gt;</code> cũng hiện như vậy. Thêm label để làm gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Bấm vào chữ là con trỏ nhảy vào ô, rất tiện trên điện thoại; và trình đọc màn hình đọc được tên ô. Nối bằng <code>for</code> trùng <code>id</code>, hoặc bọc ô trong <code>&lt;label&gt;</code>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Gửi mà thiếu dữ liệu</div>
+<p>Form có <code>&lt;input id=&quot;sdt&quot;&gt;</code>, trang nhận không thấy số điện thoại. Vì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thiếu <code>name</code>. Trình duyệt chỉ gửi những ô có <code>name</code>. Sửa: <code>&lt;input id=&quot;sdt&quot; name=&quot;sdt&quot;&gt;</code>.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>&lt;button&gt;</code> trong form mặc định là <code>type=&quot;submit&quot;</code>.</li><li>Nhấn Enter trong ô nhập cũng gửi form.</li><li><code>type=&quot;email&quot;</code> và <code>required</code> kiểm tra giúp phần dễ, nhưng người dùng tắt được. Kiểm tra ở máy chủ vẫn là bắt buộc.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Form liên hệ</div>
+<div class="tk-de"><p>Tạo form gửi tới <code>cam-on.html</code> bằng POST, gồm: ô chữ <code>id</code> và <code>name</code> là <code>ten</code> có <code>&lt;label&gt;</code> nối đúng; ô nhiều dòng <code>&lt;textarea&gt;</code> có <code>name=&quot;loinhan&quot;</code>; nút gửi.</p></div>
+<script type="application/json" class="tk">{"t":"tweb","files":{"index.html":"<form>\n\n<\/form>"},"start":"index.html","tests":[["q(\"form\").getAttribute(\"action\") === \"cam-on.html\"","form cần action=\"cam-on.html\"."],["q(\"form\").method === \"post\"","form cần method=\"post\"."],["q(\"#ten\").name === \"ten\"","ô tên cần id=\"ten\" và name=\"ten\"."],["q(\"#ten\").labels.length > 0","label chưa nối với ô tên: for phải trùng id."],["!!q(\"textarea[name=loinhan]\")","thiếu textarea có name=\"loinhan\"."],["!!q(\"form button:not([type=button]), form input[type=submit]\")","thiếu nút gửi."]],"mo":"index.html"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="html">&lt;form action="cam-on.html" method="post"&gt;
+  &lt;p&gt;
+    &lt;label for="ten"&gt;Tên của bạn:&lt;/label&gt;
+    &lt;input type="text" id="ten" name="ten"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    Lời nhắn:&lt;br&gt;
+    &lt;textarea name="loinhan" rows="4"&gt;&lt;/textarea&gt;
+  &lt;/p&gt;
+  &lt;button type="submit"&gt;Gửi&lt;/button&gt;
+&lt;/form&gt;</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Thuộc tính quyết định tên của dữ liệu khi gửi form:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>id</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>class</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>name</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>placeholder</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Form đăng nhập nên dùng <code>method</code> nào?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>GET</span></label>
+<label><input type="radio" name="q2" value="b"> <span>SEND</span></label>
+<label><input type="radio" name="q2" value="c"> <span>POST</span></label>
+<label><input type="radio" name="q2" value="d"> <span>Cách nào cũng như nhau</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mật khẩu không nên nằm trên thanh địa chỉ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p><code>&lt;label for=&quot;sdt&quot;&gt;</code> nối với ô nào?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Ô có <code>name=&quot;sdt&quot;</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span>Ô có <code>class=&quot;sdt&quot;</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span>Ô đứng ngay sau nó</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Ô có <code>id=&quot;sdt&quot;</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>for</code> đi với <code>id</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Địa chỉ sau khi gửi là <code>tim.html?q=tra+dao</code>. Điều gì đúng?</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>Form dùng GET và có ô <code>name=&quot;q&quot;</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span>Form dùng POST</span></label>
+<label><input type="radio" name="q4" value="c"> <span>Ô nhập có <code>id=&quot;tim&quot;</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span>Trang tên là <code>q</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dấu <code>?</code> mở đầu dữ liệu GET.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>&lt;form action method&gt;</code> gom và gửi dữ liệu.</li><li>Mỗi ô cần <code>name</code> để được gửi, <code>id</code> để JS và label tìm thấy.</li><li>GET cho tìm kiếm, POST cho đăng ký và thay đổi.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

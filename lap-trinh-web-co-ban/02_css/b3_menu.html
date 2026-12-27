@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thanh menu: hover, display, float · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · CSS: hình thức và bố cục · Bài 3</div>
+<h1>Bài 3. Thanh menu: hover, display, float <span class="en">(Navigation bar)</span></h1>
+<p class="lead">Biến mấy liên kết trơ trọi thành thanh menu thật sự, có hiệu ứng khi rê chuột.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo hiệu ứng với <code>:hover</code>, <code>:visited</code>, <code>:focus</code>.</li><li>Dùng <code>display: block</code>, <code>float</code> và <code>overflow</code> để dựng menu ngang.</li><li>Hiểu vì sao hộp cha “xẹp” khi con dùng <code>float</code>.</li><li>Làm lại menu đó gọn hơn bằng Flexbox.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Rê chuột lên nút và nút đổi màu: một phản hồi nhỏ, nhưng nhờ nó người dùng biết “bấm được”.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Lớp giả</div>
+<p><b>Lớp giả</b> <span class="en">(pseudo-class)</span> viết sau dấu hai chấm, chọn phần tử theo <b>trạng thái</b>.</p><div style="overflow-x:auto"><table>
+<tr><th>Viết</th><th>Khi nào</th></tr>
+<tr><td><code>a:hover</code></td><td>Con trỏ đang ở trên</td></tr>
+<tr><td><code>a:focus</code></td><td>Đang được chọn bằng phím Tab</td></tr>
+<tr><td><code>a:active</code></td><td>Đang nhấn giữ</td></tr>
+<tr><td><code>a:visited</code></td><td>Liên kết đã từng mở</td></tr>
+<tr><td><code>li:first-child</code></td><td>Mục đầu tiên trong cha</td></tr>
+</table></div>
+</div><h3>Menu bằng float</h3><p>Nhiều trang cũ dùng cách này. Đọc hiểu nó giúp bạn sửa được mã của người khác. Rê chuột lên menu:</p><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;style.css&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;nav&gt;
+  &lt;a href="#" class="trai"&gt;Giới thiệu&lt;/a&gt;
+  &lt;a href="#" class="trai"&gt;Học vấn&lt;/a&gt;
+  &lt;a href="#" class="phai"&gt;Liên hệ&lt;/a&gt;
+&lt;/nav&gt;
+&lt;p&gt;Nội dung trang…&lt;/p&gt;</pre>
+<pre data-file="style.css">* { margin: 0; padding: 0; box-sizing: border-box; }
+nav {
+  background: #1f4e9e;
+  overflow: hidden;       /* ôm trọn các con float */
+}
+nav a {
+  display: block;         /* thành khối, nhận padding đủ 4 phía */
+  padding: 14px 18px;
+  color: white;
+  text-decoration: none;  /* bỏ gạch chân */
+}
+.trai { float: left; }
+.phai { float: right; }
+nav a:hover {
+  background: #ffc83d;
+  color: black;
+}
+p { padding: 16px; }</pre>
+</div><div class="box dinh-ly">
+<div class="box-title">Vì sao cần overflow: hidden?</div>
+<p>Phần tử <code>float</code> bị nhấc khỏi dòng chảy bình thường. Hộp cha chỉ đo các con <i>không</i> float, nên cao bằng 0 và mất nền. <code>overflow: hidden</code> (hoặc cách mới, rõ nghĩa hơn: <code>display: flow-root</code>) buộc cha đo cả con float.</p>
+</div><h3>Menu bằng Flexbox</h3><p>Cách nên dùng cho trang mới. Bài sau sẽ học kỹ, ở đây chỉ cần thấy nó ngắn hơn: cha tự xếp các con thành hàng, <code>margin-left: auto</code> đẩy mục cuối sang phải.</p><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;style.css&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;nav&gt;
+  &lt;a href="#"&gt;Giới thiệu&lt;/a&gt;
+  &lt;a href="#"&gt;Học vấn&lt;/a&gt;
+  &lt;a href="#" class="phai"&gt;Liên hệ&lt;/a&gt;
+&lt;/nav&gt;</pre>
+<pre data-file="style.css">* { margin: 0; padding: 0; box-sizing: border-box; }
+nav { display: flex; background: #1f4e9e; }
+nav a {
+  padding: 14px 18px;
+  color: white;
+  text-decoration: none;
+}
+.phai { margin-left: auto; }
+nav a:hover, nav a:focus { background: #ffc83d; color: black; }</pre>
+</div>
+<h2>3. Khám phá</h2><p>Quay lại menu float và làm hỏng nó có chủ đích: xóa dòng <code>overflow: hidden</code> (nền biến mất), rồi xóa <code>display: block</code> (chiều cao nền không còn ôm khít). Mỗi dòng CSS ở đó đều có lý do.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chuyển màu mượt</div>
+<p>Làm cho màu đổi từ từ thay vì đột ngột?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thêm <code>transition</code> vào phần tử lúc <b>bình thường</b>, không phải trong <code>:hover</code>.</p><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;style.css&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;a href="#" class="nut"&gt;Đăng ký ngay&lt;/a&gt;</pre>
+<pre data-file="style.css">body { padding: 20px; }
+.nut {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: #1a7f37;
+  color: white;
+  text-decoration: none;
+  transition: background 0.3s, transform 0.3s;
+}
+.nut:hover {
+  background: #0f5323;
+  transform: scale(1.05);
+}</pre>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Menu dính trên cùng</div>
+<p>Cuộn trang mà menu vẫn ở trên?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thêm <code>position: sticky; top: 0;</code> cho <code>nav</code>.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>a: hover</code> (có dấu cách) là sai. Phải viết liền <code>a:hover</code>.</li><li>Điện thoại không có “rê chuột”: đừng giấu thông tin quan trọng sau <code>:hover</code>.</li><li>Đừng bỏ hẳn viền <code>:focus</code>; người dùng bàn phím cần nó để biết mình đang ở đâu.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Menu quán cà phê</div>
+<div class="tk-de"><p>Làm menu ngang bằng cách bạn thích: các liên kết nằm cùng hàng; <code>nav</code> có nền <code>#4b2e1a</code> và cao hơn 0; chữ <code>white</code>, không gạch chân; padding trên của mỗi liên kết là 12px.</p></div>
+<script type="application/json" class="tk">{"t":"tweb","files":{"index.html":"<link rel=\"stylesheet\" href=\"style.css\">\n<nav>\n  <a href=\"#\">Trang chủ<\/a>\n  <a href=\"#\">Thực đơn<\/a>\n  <a href=\"#\">Liên hệ<\/a>\n<\/nav>","style.css":"nav {\n}\nnav a {\n}"},"start":"index.html","tests":[["css(\"nav\", \"background-color\") === \"rgb(75, 46, 26)\"","nav cần nền #4b2e1a."],["css(\"nav a\", \"color\") === \"rgb(255, 255, 255)\"","chữ liên kết cần màu white."],["css(\"nav a\", \"text-decoration-line\") === \"none\"","bỏ gạch chân bằng text-decoration: none."],["css(\"nav a\", \"padding-top\") === \"12px\"","liên kết cần padding trên 12px."],["new Set(qa(\"nav a\").map(a => Math.round(a.getBoundingClientRect().top))).size === 1","các liên kết phải nằm cùng một hàng."],["q(\"nav\").offsetHeight >= q(\"nav a\").offsetHeight && css(\"nav a\", \"display\") !== \"inline\"","nền nav phải ôm trọn liên kết: dùng display: flex cho nav, hoặc block + float + overflow."]],"mo":"style.css"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="css">nav {
+  display: flex;
+  background: #4b2e1a;
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  padding: 12px 16px;
+}</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Đổi nền liên kết khi rê chuột:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>a.hover { background: gold; }</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>a: hover { background: gold; }</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>a:hover { background: gold; }</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>hover a { background: gold; }</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lớp giả viết liền sau dấu hai chấm.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Mọi con của <code>&lt;nav&gt;</code> đều <code>float: left</code> và nền của <code>&lt;nav&gt;</code> biến mất, vì:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>Chiều cao của <code>&lt;nav&gt;</code> bằng 0</span></label>
+<label><input type="radio" name="q2" value="b"> <span>Float xóa màu nền</span></label>
+<label><input type="radio" name="q2" value="c"> <span>Thiếu <code>:hover</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span>Con che mất nền của cha</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Cha không đo con float.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p><code>text-decoration: none</code> dùng để:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Bỏ in đậm</span></label>
+<label><input type="radio" name="q3" value="b"> <span>Bỏ gạch chân liên kết</span></label>
+<label><input type="radio" name="q3" value="c"> <span>Ẩn chữ</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Xóa màu chữ</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Trang trí chữ.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p><code>transition: background 0.3s</code> nên đặt ở:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>Chỉ trong <code>:hover</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span>Trong <code>&lt;body&gt;</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span>Trong thẻ <code>&lt;meta&gt;</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span>Quy tắc của phần tử lúc bình thường</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Để mượt cả lúc vào lẫn lúc ra.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Trong <code>nav</code> dùng <code>display: flex</code>, cách đẩy riêng mục cuối sang phải:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>text-align: right</code> cho mục đó</span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>float: none</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>margin-left: auto</code> cho mục đó</span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>padding: auto</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lề tự động chiếm hết chỗ trống.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Lớp giả <code>:hover</code>, <code>:focus</code>, <code>:visited</code> chọn theo trạng thái.</li><li>Con float làm cha xẹp; sửa bằng <code>overflow: hidden</code> hoặc <code>display: flow-root</code>.</li><li>Trang mới: dùng <code>display: flex</code> cho menu.</li><li><code>transition</code> làm thay đổi mượt hơn.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

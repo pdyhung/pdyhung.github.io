@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhận và kiểm tra dữ liệu form · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · PHP: mã chạy trên máy chủ · Bài 5</div>
+<h1>Bài 5. Nhận và kiểm tra dữ liệu form <span class="en">(Handling form data)</span></h1>
+<p class="lead">Đây là lúc form của Chương 5 gặp máy chủ. Nguyên tắc duy nhất phải nhớ: <b>không bao giờ tin dữ liệu gửi tới</b>.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đọc dữ liệu bằng <code>$_GET</code> và <code>$_POST</code>.</li><li>Kiểm tra dữ liệu ở máy chủ, báo lỗi và giữ lại giá trị đã nhập.</li><li>Chống chèn mã bằng <code>htmlspecialchars</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Form có <code>required</code>, có cả JavaScript kiểm tra. Nhưng ai đó gửi thẳng dữ liệu tới máy chủ mà không qua form của bạn thì sao?</p>
+<h2>2. Kiến thức trọng tâm</h2><div style="overflow-x:auto"><table>
+<tr><th>Form</th><th>PHP đọc</th></tr>
+<tr><td><code>method=&quot;get&quot;</code>, <code>name=&quot;n&quot;</code></td><td><code>$_GET[&quot;n&quot;]</code></td></tr>
+<tr><td><code>method=&quot;post&quot;</code>, <code>name=&quot;n&quot;</code></td><td><code>$_POST[&quot;n&quot;]</code></td></tr>
+<tr><td>Nhiều checkbox: <code>name=&quot;khoa[]&quot;</code></td><td><code>$_POST[&quot;khoa&quot;]</code> là một mảng</td></tr>
+</table></div><p>Bài toán: nhập số nguyên dương <i>n</i>, tính 1 + 2 + … + <i>n</i>. Xem dữ liệu gửi đi ở phần nhật ký.</p><div class="wl site" data-site data-opts="{&quot;log&quot;:true,&quot;mo&quot;:&quot;tinh.php&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;h1&gt;Tính tổng 1 đến n&lt;/h1&gt;
+&lt;form action="tinh.php" method="post"&gt;
+  &lt;label for="n"&gt;n =&lt;/label&gt;
+  &lt;input id="n" name="n" value="10"&gt;
+  &lt;button&gt;Tính&lt;/button&gt;
+&lt;/form&gt;</pre>
+<pre data-file="tinh.php">&lt;?php
+$n = $_POST["n"] ?? "";                      // chưa gửi thì là chuỗi rỗng
+
+if (!preg_match('/^[1-9][0-9]{0,5}$/', $n)) {
+  echo "&lt;p&gt;Hãy nhập số nguyên dương, tối đa 6 chữ số.&lt;/p&gt;";
+} else {
+  $n = (int) $n;
+  $tong = 0;
+  for ($i = 1; $i &lt;= $n; $i++) {
+    $tong += $i;
+  }
+  echo "&lt;p&gt;Tổng là &lt;b&gt;$tong&lt;/b&gt;&lt;/p&gt;";
+}
+?&gt;
+&lt;p&gt;&lt;a href="index.html"&gt;Làm lại&lt;/a&gt;&lt;/p&gt;</pre>
+</div><div class="box dinh-nghia">
+<div class="box-title">Tấn công XSS</div>
+<p>Nếu in thẳng dữ liệu người dùng vào trang, họ có thể gửi một thẻ <code>&lt;script&gt;</code> và mã đó chạy trên máy người khác. <code>htmlspecialchars($s)</code> đổi <code>&lt;</code> thành <code>&amp;lt;</code>, biến mã thành chữ vô hại.</p>
+</div><div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+$ten = '&lt;b onclick="xau()"&gt;An&lt;/b&gt;';
+echo $ten . "\n";
+echo htmlspecialchars($ten);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>&lt;b onclick="xau()"&gt;An&lt;/b&gt;
+&amp;lt;b onclick=&amp;quot;xau()&amp;quot;&amp;gt;An&amp;lt;/b&amp;gt;</pre></div>
+</div><div class="box dinh-ly">
+<div class="box-title">Hai quy tắc an toàn</div>
+<ol><li><b>Kiểm tra khi nhận</b>: đúng kiểu, đúng khoảng, đúng danh sách cho phép.</li><li><b>Thoát ký tự khi in</b>: mọi dữ liệu không do bạn viết ra phải qua <code>htmlspecialchars</code>.</li></ol>
+</div>
+<h2>3. Khám phá</h2><p>Form tự gửi về chính nó: sai thì hiện lỗi <b>và giữ nguyên chữ đã nhập</b>. Bấm Gửi khi để trống, rồi nhập tên có dấu <code>&lt;</code> xem trang có vỡ không.</p><div class="wl site" data-site data-opts="{&quot;log&quot;:true,&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;    &lt;form method=\&quot;post\&quot;&gt;\n    &lt;p&gt;Tên: &lt;input name=\&quot;ten\&quot; value=\&quot;\&quot;&gt;&lt;\/p&gt;\n    &lt;p&gt;Tuổi: &lt;input name=\&quot;tuoi\&quot; value=\&quot;\&quot;&gt;&lt;\/p&gt;\n    &lt;button&gt;Gửi&lt;\/button&gt;\n  &lt;\/form&gt;\n&quot;}">
+<pre data-file="index.php">&lt;?php
+function h($s) { return htmlspecialchars($s); }      // tên ngắn cho tiện
+
+$ten = trim($_POST["ten"] ?? "");
+$tuoi = trim($_POST["tuoi"] ?? "");
+$loi = [];
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+  if ($ten === "") $loi[] = "Hãy nhập tên.";
+  $so = filter_var($tuoi, FILTER_VALIDATE_INT,
+                   ["options" =&gt; ["min_range" =&gt; 6, "max_range" =&gt; 100]]);
+  if ($so === false) $loi[] = "Tuổi là số nguyên từ 6 đến 100.";
+}
+?&gt;
+&lt;?php if ($_SERVER["REQUEST_METHOD"] === "POST" &amp;&amp; !$loi): ?&gt;
+  &lt;h1&gt;Chào &lt;?= h($ten) ?&gt;, &lt;?= $so ?&gt; tuổi!&lt;/h1&gt;
+&lt;?php else: ?&gt;
+  &lt;?php foreach ($loi as $l): ?&gt;&lt;p style="color:red"&gt;&lt;?= $l ?&gt;&lt;/p&gt;&lt;?php endforeach; ?&gt;
+  &lt;form method="post"&gt;
+    &lt;p&gt;Tên: &lt;input name="ten" value="&lt;?= h($ten) ?&gt;"&gt;&lt;/p&gt;
+    &lt;p&gt;Tuổi: &lt;input name="tuoi" value="&lt;?= h($tuoi) ?&gt;"&gt;&lt;/p&gt;
+    &lt;button&gt;Gửi&lt;/button&gt;
+  &lt;/form&gt;
+&lt;?php endif; ?&gt;</pre>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Checkbox nhiều giá trị</div>
+<p>Đặt <code>name=&quot;khoa&quot;</code> cho bốn checkbox, chọn ba, PHP chỉ nhận được một. Vì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Các giá trị cùng tên ghi đè nhau. Thêm ngoặc vuông: <code>name=&quot;khoa[]&quot;</code>, PHP sẽ gom thành mảng. Đồng thời lọc theo danh sách cho phép:</p><div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+$_POST["khoa"] = ["web", "game", "hack"];      // giả sử form gửi tới
+$choPhep = ["toan", "web", "python", "game"];
+$khoa = array_values(array_intersect($_POST["khoa"], $choPhep));
+echo implode(", ", $khoa);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>web, game</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. is_numeric có đủ không?</div>
+<p>Dùng <code>is_numeric</code> để kiểm tra số nguyên dương?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không: nó chấp nhận cả số âm, số thập phân, dạng <code>1e5</code>.</p><div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+foreach (["12", "-3", "2.5", "1e5", "abc"] as $s) {
+  echo $s . ": " . (is_numeric($s) ? "có" : "không")
+     . " / " . (ctype_digit($s) ? "có" : "không") . "\n";
+}</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>12: có / có
+-3: có / không
+2.5: có / không
+1e5: có / không
+abc: không / không</pre></div>
+</div><p>Cột sau dùng <code>ctype_digit</code>: chỉ đúng khi mọi ký tự là chữ số.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>Undefined array key &quot;n&quot;</code>: trang được mở thẳng, không qua form; hoặc <code>name</code> viết khác. Dùng <code>?? &quot;&quot;</code>.</li><li>Giới hạn độ lớn của <code>n</code>: người xấu có thể gửi số cực lớn làm máy chủ chạy mãi.</li><li>Tính tiền lại ở máy chủ từ danh sách khóa học, không nhận tổng tiền do trình duyệt gửi.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Form dùng <code>method=&quot;post&quot;</code>, ô <code>name=&quot;email&quot;</code>. PHP đọc bằng:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>$_GET[&quot;email&quot;]</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>$email</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>$_POST[&quot;email&quot;]</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>POST.email</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>In tên người dùng ra trang an toàn:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>echo $ten;</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>echo &quot;&lt;b&gt;$ten&lt;/b&gt;&quot;;</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>print_r($ten);</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>echo htmlspecialchars($ten);</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao vẫn kiểm tra bằng PHP khi đã có JavaScript?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>PHP chạy nhanh hơn</span></label>
+<label><input type="radio" name="q3" value="b"> <span>Người dùng có thể bỏ qua JavaScript</span></label>
+<label><input type="radio" name="q3" value="c"> <span>JavaScript không có <code>if</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span>Để trang đẹp hơn</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="php">&lt;?php
+echo (int) "12abc", " ", ctype_digit("12abc") ? "số" : "không phải số";</pre>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>0 không phải số</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>12 số</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>12abc số</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>12 không phải số</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>(int)</code> lấy phần số ở đầu.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>$_GET</code>, <code>$_POST</code> kèm <code>?? &quot;&quot;</code>.</li><li>Kiểm tra khi nhận; <code>htmlspecialchars</code> khi in.</li><li>Nhiều checkbox: <code>name=&quot;khoa[]&quot;</code>.</li><li>Sai thì báo lỗi và giữ lại dữ liệu đã nhập.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

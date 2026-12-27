@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lưu dữ liệu form an toàn · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · PHP và MySQL: website có dữ liệu · Bài 2</div>
+<h1>Bài 2. Lưu dữ liệu form an toàn <span class="en">(INSERT and prepared statements)</span></h1>
+<p class="lead">Đưa dữ liệu từ form vào bảng chỉ mất vài dòng. Làm sai cách thì cũng chỉ một dòng đủ để người lạ xóa sạch dữ liệu của bạn.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Thêm dòng vào bảng từ dữ liệu form.</li><li>Hiểu tấn công SQL injection.</li><li>Dùng câu lệnh chuẩn bị sẵn với <code>prepare</code> và <code>bind_param</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Người dùng tên là <i>O'Neil</i>, có một dấu nháy đơn. Câu SQL của bạn cũng dùng nháy đơn để bọc chữ. Chuyện gì xảy ra?</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">SQL injection</div>
+<p>Nếu nối thẳng dữ liệu người dùng vào câu SQL, họ có thể gõ những ký tự làm <b>đổi nghĩa câu lệnh</b>. Đây là một trong những lỗ hổng phổ biến và nguy hiểm nhất của web.</p>
+</div><div data-widget="tiem_ma" data-title="Nối chuỗi và câu lệnh chuẩn bị sẵn" data-try="chọn các dữ liệu mẫu, xem câu SQL bị biến dạng ra sao ở cách nối chuỗi."></div><div class="box dinh-ly">
+<div class="box-title">Cách đúng: câu lệnh chuẩn bị sẵn</div>
+<ol><li>Viết câu SQL với dấu <code>?</code> ở chỗ dữ liệu: <code>$ch = $db-&gt;prepare(&quot;INSERT … VALUES (?, ?, ?)&quot;)</code>.</li><li>Gắn dữ liệu: <code>$ch-&gt;bind_param(&quot;ssd&quot;, $ten, $lop, $diem)</code>. Chữ <code>s</code> là chuỗi, <code>i</code> số nguyên, <code>d</code> số thập phân.</li><li>Chạy: <code>$ch-&gt;execute()</code>.</li></ol><p>MySQL nhận câu lệnh và dữ liệu <b>riêng biệt</b>, nên dữ liệu không bao giờ được hiểu thành lệnh.</p>
+</div><div class="wl site" data-site data-opts="{&quot;db&quot;:&quot;\nCREATE TABLE hoc_sinh (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  ho_ten VARCHAR(60) NOT NULL,\n  lop VARCHAR(10) NOT NULL,\n  diem DECIMAL(4,1)\n);\nINSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES\n  (&#x27;Lê An&#x27;, &#x27;10A&#x27;, 8.5),\n  (&#x27;Trần Bình&#x27;, &#x27;10B&#x27;, 6),\n  (&#x27;Phạm Chi&#x27;, &#x27;10A&#x27;, 9),\n  (&#x27;Võ Dũng&#x27;, &#x27;11A&#x27;, 4.5),\n  (&#x27;Hồ Em&#x27;, &#x27;10B&#x27;, 7.5),\n  (&#x27;Đỗ Giang&#x27;, &#x27;11A&#x27;, NULL);\n&quot;,&quot;bang&quot;:&quot;hoc_sinh&quot;,&quot;log&quot;:true,&quot;mo&quot;:&quot;them.php&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;h1&gt;Thêm học sinh&lt;/h1&gt;
+&lt;form action="them.php" method="post"&gt;
+  &lt;p&gt;&lt;label&gt;Họ tên: &lt;input name="ho_ten"&gt;&lt;/label&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label&gt;Lớp: &lt;input name="lop" value="10A"&gt;&lt;/label&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label&gt;Điểm: &lt;input name="diem"&gt;&lt;/label&gt;&lt;/p&gt;
+  &lt;button&gt;Lưu&lt;/button&gt;
+&lt;/form&gt;</pre>
+<pre data-file="them.php">&lt;?php
+require "ketnoi.php";
+$ten  = trim($_POST["ho_ten"] ?? "");
+$lop  = trim($_POST["lop"] ?? "");
+$diem = trim($_POST["diem"] ?? "");
+
+$loi = [];
+if (!preg_match('/^[\p{L} \']{2,60}$/u', $ten)) $loi[] = "Họ tên chưa đúng.";
+if (!preg_match('/^1[0-2][A-Z]$/', $lop)) $loi[] = "Lớp có dạng 10A.";
+if (!is_numeric($diem) || $diem &lt; 0 || $diem &gt; 10) $loi[] = "Điểm từ 0 đến 10.";
+
+if ($loi) {
+  echo "&lt;p&gt;" . implode("&lt;br&gt;", $loi) . "&lt;/p&gt;";
+} else {
+  $ch = $db-&gt;prepare("INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES (?, ?, ?)");
+  $ch-&gt;bind_param("ssd", $ten, $lop, $diem);
+  $ch-&gt;execute();
+  echo "&lt;p&gt;Đã lưu " . h($ten) . ", mã số " . $db-&gt;insert_id . ".&lt;/p&gt;";
+}
+?&gt;
+&lt;p&gt;&lt;a href="index.html"&gt;Nhập tiếp&lt;/a&gt;&lt;/p&gt;</pre>
+<pre data-file="ketnoi.php">&lt;?php
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);   // lỗi SQL thành ngoại lệ
+$db = new mysqli("localhost", "root", "", "sao_mai");        // máy, tên, mật khẩu, CSDL
+$db-&gt;set_charset("utf8mb4");                                 // tiếng Việt
+
+function h($s) {
+  return htmlspecialchars((string) $s);
+}</pre>
+</div>
+<h2>3. Khám phá</h2><p>Bản dưới nối chuỗi. Bấm tìm với tên có sẵn, rồi thử nhập nguyên văn <code>&#x27; OR &#x27;1&#x27;=&#x27;1</code> và xem nó lộ cả bảng. Sau đó sửa sang <code>prepare</code>. Đây là dữ liệu giả trong trang sách; thử trên website của người khác là phạm pháp.</p><div class="wl site" data-site data-opts="{&quot;db&quot;:&quot;\nCREATE TABLE hoc_sinh (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  ho_ten VARCHAR(60) NOT NULL,\n  lop VARCHAR(10) NOT NULL,\n  diem DECIMAL(4,1)\n);\nINSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES\n  (&#x27;Lê An&#x27;, &#x27;10A&#x27;, 8.5),\n  (&#x27;Trần Bình&#x27;, &#x27;10B&#x27;, 6),\n  (&#x27;Phạm Chi&#x27;, &#x27;10A&#x27;, 9),\n  (&#x27;Võ Dũng&#x27;, &#x27;11A&#x27;, 4.5),\n  (&#x27;Hồ Em&#x27;, &#x27;10B&#x27;, 7.5),\n  (&#x27;Đỗ Giang&#x27;, &#x27;11A&#x27;, NULL);\n&quot;,&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;form&gt;\n  &lt;input name=\&quot;ten\&quot; value=\&quot;Lê An\&quot; size=\&quot;24\&quot;&gt; &lt;button&gt;Tìm&lt;\/button&gt;\n&lt;\/form&gt;\n&lt;p&gt;&lt;code&gt;SELECT ho_ten, diem FROM hoc_sinh WHERE ho_ten = &amp;#039;Lê An&amp;#039;&lt;\/code&gt;&lt;\/p&gt;\n&lt;ul&gt;\n  &lt;li&gt;Lê An: 8.5&lt;\/li&gt;\n&lt;\/ul&gt;&quot;}">
+<pre data-file="index.php">&lt;?php
+require "ketnoi.php";
+$ten = $_GET["ten"] ?? "Lê An";
+$sql = "SELECT ho_ten, diem FROM hoc_sinh WHERE ho_ten = '$ten'";   // NGUY HIỂM
+?&gt;
+&lt;form&gt;
+  &lt;input name="ten" value="&lt;?= h($ten) ?&gt;" size="24"&gt; &lt;button&gt;Tìm&lt;/button&gt;
+&lt;/form&gt;
+&lt;p&gt;&lt;code&gt;&lt;?= h($sql) ?&gt;&lt;/code&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;?php foreach ($db-&gt;query($sql) as $d): ?&gt;
+  &lt;li&gt;&lt;?= h($d["ho_ten"]) ?&gt;: &lt;?= h($d["diem"]) ?&gt;&lt;/li&gt;
+&lt;?php endforeach; ?&gt;
+&lt;/ul&gt;</pre>
+<pre data-file="ketnoi.php">&lt;?php
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);   // lỗi SQL thành ngoại lệ
+$db = new mysqli("localhost", "root", "", "sao_mai");        // máy, tên, mật khẩu, CSDL
+$db-&gt;set_charset("utf8mb4");                                 // tiếng Việt
+
+function h($s) {
+  return htmlspecialchars((string) $s);
+}</pre>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. SELECT với prepare</div>
+<p>Viết lại phần tìm kiếm ở trên cho an toàn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Sau <code>execute()</code>, lấy kết quả bằng <code>get_result()</code>.</p><div class="wl site" data-site data-opts="{&quot;db&quot;:&quot;\nCREATE TABLE hoc_sinh (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  ho_ten VARCHAR(60) NOT NULL,\n  lop VARCHAR(10) NOT NULL,\n  diem DECIMAL(4,1)\n);\nINSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES\n  (&#x27;Lê An&#x27;, &#x27;10A&#x27;, 8.5),\n  (&#x27;Trần Bình&#x27;, &#x27;10B&#x27;, 6),\n  (&#x27;Phạm Chi&#x27;, &#x27;10A&#x27;, 9),\n  (&#x27;Võ Dũng&#x27;, &#x27;11A&#x27;, 4.5),\n  (&#x27;Hồ Em&#x27;, &#x27;10B&#x27;, 7.5),\n  (&#x27;Đỗ Giang&#x27;, &#x27;11A&#x27;, NULL);\n&quot;,&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;form&gt;\n  &lt;input name=\&quot;ten\&quot; value=\&quot;Lê An\&quot; size=\&quot;24\&quot;&gt; &lt;button&gt;Tìm&lt;\/button&gt;\n&lt;\/form&gt;\n&lt;p&gt;Tìm thấy 1 bạn.&lt;\/p&gt;\n  &lt;p&gt;Lê An: 8.5&lt;\/p&gt;\n&quot;}">
+<pre data-file="index.php">&lt;?php
+require "ketnoi.php";
+$ten = $_GET["ten"] ?? "Lê An";
+$ch = $db-&gt;prepare("SELECT ho_ten, diem FROM hoc_sinh WHERE ho_ten = ?");
+$ch-&gt;bind_param("s", $ten);
+$ch-&gt;execute();
+$kq = $ch-&gt;get_result();
+?&gt;
+&lt;form&gt;
+  &lt;input name="ten" value="&lt;?= h($ten) ?&gt;" size="24"&gt; &lt;button&gt;Tìm&lt;/button&gt;
+&lt;/form&gt;
+&lt;p&gt;Tìm thấy &lt;?= $kq-&gt;num_rows ?&gt; bạn.&lt;/p&gt;
+&lt;?php foreach ($kq as $d): ?&gt;
+  &lt;p&gt;&lt;?= h($d["ho_ten"]) ?&gt;: &lt;?= h($d["diem"]) ?&gt;&lt;/p&gt;
+&lt;?php endforeach; ?&gt;</pre>
+<pre data-file="ketnoi.php">&lt;?php
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);   // lỗi SQL thành ngoại lệ
+$db = new mysqli("localhost", "root", "", "sao_mai");        // máy, tên, mật khẩu, CSDL
+$db-&gt;set_charset("utf8mb4");                                 // tiếng Việt
+
+function h($s) {
+  return htmlspecialchars((string) $s);
+}</pre>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đếm dấu hỏi</div>
+<p><code>bind_param(&quot;ss&quot;, $a, $b, $c)</code> báo lỗi. Vì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số ký tự trong chuỗi kiểu, số biến và số dấu <code>?</code> phải bằng nhau. Ở đây có ba biến nhưng chỉ hai chữ <code>s</code>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tìm gần đúng</div>
+<p>Dùng <code>LIKE</code> với <code>?</code> thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Dấu <code>%</code> nằm trong <b>dữ liệu</b>, không nằm trong câu SQL:</p><pre class="wl-static" data-lang="php">$mau = "%" . $tu . "%";
+$ch = $db-&gt;prepare("SELECT * FROM hoc_sinh WHERE ho_ten LIKE ?");
+$ch-&gt;bind_param("s", $mau);</pre>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Không đặt nháy quanh <code>?</code>: viết <code>VALUES (?, ?)</code>, không phải <code>(&#x27;?&#x27;)</code>.</li><li><code>?</code> chỉ thay cho <b>giá trị</b>, không thay được tên bảng hay tên cột.</li><li>Hai lớp phòng thủ khác nhau: <code>prepare</code> khi đưa <b>vào</b> cơ sở dữ liệu, <code>htmlspecialchars</code> khi đưa <b>ra</b> trang.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cách chống SQL injection đúng nhất:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Kiểm tra bằng JavaScript</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Dùng <code>prepare</code> và <code>bind_param</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span>Đổi GET thành POST</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Đặt tên bảng khó đoán</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Chuỗi kiểu cho (tên, tuổi nguyên, điểm lẻ):</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>&quot;sss&quot;</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>&quot;sid&quot;</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>&quot;dis&quot;</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>&quot;nnn&quot;</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>s chuỗi, i nguyên, d thập phân.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Người dùng nhập <code>&#x27; OR &#x27;1&#x27;=&#x27;1</code> vào câu lệnh <b>chuẩn bị sẵn</b>:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>MySQL tìm đúng chuỗi ký tự đó, không thấy ai</span></label>
+<label><input type="radio" name="q3" value="b"> <span>Lộ toàn bộ bảng</span></label>
+<label><input type="radio" name="q3" value="c"> <span>Bảng bị xóa</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Trang web bị sập</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Lưu tên có thẻ HTML vào cơ sở dữ liệu bằng <code>prepare</code>, rồi <code>echo $ten</code> thẳng ra trang. Kết quả:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>An toàn hoàn toàn</span></label>
+<label><input type="radio" name="q4" value="b"> <span>Bị SQL injection</span></label>
+<label><input type="radio" name="q4" value="c"> <span>Không lưu được</span></label>
+<label><input type="radio" name="q4" value="d"> <span>An toàn SQL nhưng vẫn dính XSS</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Hai lớp phòng thủ khác nhau.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>prepare</code> với <code>?</code> → <code>bind_param</code> → <code>execute</code> → <code>get_result</code>.</li><li>Không bao giờ nối dữ liệu người dùng vào câu SQL.</li><li>Kiểm tra dữ liệu trước khi lưu.</li><li><code>$db-&gt;insert_id</code> là <code>id</code> vừa tạo.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

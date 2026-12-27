@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hàm và tách tệp · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 6 · PHP: mã chạy trên máy chủ · Bài 3</div>
+<h1>Bài 3. Hàm và tách tệp <span class="en">(Functions and include)</span></h1>
+<p class="lead">Hàm giúp không viết lặp trong một tệp; <code>require</code> giúp không viết lặp giữa nhiều tệp.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết hàm có tham số, kiểu và giá trị trả về.</li><li>Hiểu phạm vi biến trong PHP, khác JavaScript ở đâu.</li><li>Tách phần đầu, chân trang bằng <code>require</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Trang web có 10 trang, cùng một menu. Thêm một mục vào menu thì phải sửa 10 tệp?</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+function tien(int $nghin): string {
+  return number_format($nghin * 1000, 0, ",", ".") . " đ";
+}
+echo tien(700) . "\n";
+echo tien(1296);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>700.000 đ
+1.296.000 đ</pre></div>
+</div><p><code>int</code> và <code>string</code> là <b>khai báo kiểu</b>: không bắt buộc, nhưng giúp PHP báo lỗi sớm khi đưa vào thứ sai.</p><div class="box dinh-ly">
+<div class="box-title">Phạm vi biến</div>
+<p>Khác JavaScript: hàm PHP <b>không nhìn thấy</b> biến bên ngoài. Cần gì thì truyền qua tham số.</p>
+</div><div class="wl" data-wl="php" data-name="Biến ngoài không vào được hàm">
+<pre class="wl-src">&lt;?php
+$heSo = 2;
+function nhan($x) {
+  return $x * $heSo;      // $heSo ở đây chưa hề có
+}
+echo nhan(5);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre><span class="err">Warning: Undefined variable $heSo in /www/vidu.php on line 4</span>
+0</pre></div>
+</div><div class="wl" data-wl="php">
+<pre class="wl-src">&lt;?php
+function nhan($x, $heSo = 2) {      // giá trị mặc định
+  return $x * $heSo;
+}
+echo nhan(5) . " " . nhan(5, 10);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>10 50</pre></div>
+</div><p>Từ khóa <code>global $heSo;</code> trong hàm cũng lấy được biến ngoài, nhưng làm mã khó theo dõi. Ưu tiên tham số.</p><h3>Dùng chung bằng require</h3><div class="wl site" data-site data-opts="{&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;!DOCTYPE html&gt;\n&lt;html lang=\&quot;vi\&quot;&gt;\n&lt;head&gt;&lt;meta charset=\&quot;utf-8\&quot;&gt;&lt;title&gt;Trang chủ&lt;\/title&gt;&lt;\/head&gt;\n&lt;body&gt;\n&lt;nav&gt;&lt;a href=\&quot;index.php\&quot;&gt;Trang chủ&lt;\/a&gt; | &lt;a href=\&quot;khoahoc.php\&quot;&gt;Khóa học&lt;\/a&gt;&lt;\/nav&gt;\n&lt;h1&gt;Trang chủ&lt;\/h1&gt;&lt;p&gt;Chào mừng đến lớp Sao Mai.&lt;\/p&gt;\n&lt;hr&gt;&lt;small&gt;© Lớp học Sao Mai&lt;\/small&gt;\n&lt;\/body&gt;\n&lt;\/html&gt;&quot;}">
+<pre data-file="index.php">&lt;?php $tieuDe = "Trang chủ"; require "dau.php"; ?&gt;
+&lt;p&gt;Chào mừng đến lớp Sao Mai.&lt;/p&gt;
+&lt;?php require "chan.php"; ?&gt;</pre>
+<pre data-file="khoahoc.php">&lt;?php $tieuDe = "Khóa học"; require "dau.php"; ?&gt;
+&lt;p&gt;Toán, Web, Python, Game.&lt;/p&gt;
+&lt;?php require "chan.php"; ?&gt;</pre>
+<pre data-file="dau.php">&lt;!DOCTYPE html&gt;
+&lt;html lang="vi"&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;&lt;?= $tieuDe ?&gt;&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;nav&gt;&lt;a href="index.php"&gt;Trang chủ&lt;/a&gt; | &lt;a href="khoahoc.php"&gt;Khóa học&lt;/a&gt;&lt;/nav&gt;
+&lt;h1&gt;&lt;?= $tieuDe ?&gt;&lt;/h1&gt;</pre>
+<pre data-file="chan.php">&lt;hr&gt;&lt;small&gt;© Lớp học Sao Mai&lt;/small&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</div><p>Sửa menu trong <code>dau.php</code> một lần, mọi trang đổi theo.</p>
+<h2>3. Khám phá</h2><p>Thêm mục “Liên hệ” vào <code>dau.php</code> và tạo trang mới. Trên trang nào menu có mục mới?</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Hàm sinh HTML</div>
+<p>Viết hàm in <code>&lt;select&gt;</code> từ một mảng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="wl site" data-site data-opts="{&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;select name=\&quot;tt\&quot;&gt;&lt;option value=\&quot;ck\&quot;&gt;Chuyển khoản&lt;\/option&gt;&lt;option value=\&quot;tm\&quot;&gt;Tiền mặt&lt;\/option&gt;&lt;\/select&gt;&quot;}">
+<pre data-file="index.php">&lt;?php
+function hopChon(string $name, array $muc): string {
+  $h = "&lt;select name=\"$name\"&gt;";
+  foreach ($muc as $gt =&gt; $chu) {
+    $h .= "&lt;option value=\"$gt\"&gt;$chu&lt;/option&gt;";
+  }
+  return $h . "&lt;/select&gt;";
+}
+echo hopChon("tt", ["ck" =&gt; "Chuyển khoản", "tm" =&gt; "Tiền mặt"]);</pre>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. require hay include?</div>
+<p>Khác nhau ở đâu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không tìm thấy tệp: <code>include</code> cảnh báo rồi chạy tiếp, <code>require</code> dừng hẳn. Tệp cần thiết thì dùng <code>require</code>. <code>require_once</code> chỉ nạp một lần, hợp với tệp chứa hàm.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>echo</code> trong hàm và <code>return</code> từ hàm là hai việc khác nhau. Ưu tiên <code>return</code> để nơi gọi tự quyết định.</li><li><code>.=</code> là nối thêm vào chuỗi, tương tự <code>+=</code> với số.</li><li>Đừng để người dùng quyết định tên tệp trong <code>require</code>: họ có thể đọc tệp bí mật của bạn.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Tính học phí</div>
+<div class="tk-de"><p>Viết hàm <code>hocPhi($soKhoa, $laHocSinh)</code>: mỗi khóa 500 (nghìn đồng); từ 3 khóa giảm 20%; học sinh giảm thêm 10% phần còn lại.</p></div>
+<script type="application/json" class="tk">{"t":"tphp","code":"<?php\nfunction hocPhi($soKhoa, $laHocSinh) {\n\n}","tests":"kt(hocPhi(1, false) !== null, \"hàm chưa return gì.\");\nkt(abs(hocPhi(2, false) - 1000) < 0.01, \"2 khóa, không phải học sinh: 1000.\");\nkt(abs(hocPhi(3, false) - 1200) < 0.01, \"3 khóa: 1500 giảm 20% còn 1200.\");\nkt(abs(hocPhi(3, true) - 1080) < 0.01, \"3 khóa, học sinh: 1080.\");"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="php">&lt;?php
+function hocPhi($soKhoa, $laHocSinh) {
+  $tong = $soKhoa * 500;
+  if ($soKhoa &gt;= 3) $tong = $tong * 0.8;
+  if ($laHocSinh) $tong = $tong * 0.9;
+  return $tong;
+}</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Thông hiểu</span></div>
+<p>Hàm PHP muốn dùng biến <code>$gia</code> ở ngoài, cách nên chọn là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Không cần làm gì, hàm tự thấy</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Đổi tên thành <code>gia</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span>Truyền vào qua tham số</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Viết biến bằng chữ hoa</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="php">&lt;?php
+function f($a, $b = 3) {
+  return $a * $b;
+}
+echo f(2) + f(2, 5);</pre>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>10</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>20</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>6 10</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>16</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>6 + 10.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Nhận biết</span></div>
+<p>Lệnh nạp tệp và <b>dừng</b> nếu thiếu tệp:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>require</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>include</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>import</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>load</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Menu dùng chung cho 10 trang nên:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>Chép vào cả 10 tệp</span></label>
+<label><input type="radio" name="q4" value="b"> <span>Để trong một tệp rồi <code>require</code> ở từng trang</span></label>
+<label><input type="radio" name="q4" value="c"> <span>Chỉ đặt ở trang chủ</span></label>
+<label><input type="radio" name="q4" value="d"> <span>Viết trong <code>sessionStorage</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>function ten($a, $b = mặc_định) { return …; }</code></li><li>Hàm PHP không thấy biến ngoài: truyền tham số.</li><li><code>require</code> dùng chung đầu trang, chân trang, hàm.</li><li><code>number_format</code> hiện số tiền đẹp.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

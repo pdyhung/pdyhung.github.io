@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript điều khiển trang · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · JavaScript cơ bản · Bài 5</div>
+<h1>Bài 5. JavaScript điều khiển trang <span class="en">(The DOM and events)</span></h1>
+<p class="lead">Đây là bài quan trọng nhất của chương: tìm phần tử, đổi nội dung, đổi kiểu, và phản ứng khi bấm nút.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tìm phần tử bằng <code>getElementById</code> và <code>querySelector</code>.</li><li>Đọc và đổi <code>textContent</code>, <code>value</code>, <code>style</code>, <code>classList</code>.</li><li>Gắn hàm vào sự kiện bấm, gõ.</li><li>Tạo phần tử mới từ mảng dữ liệu.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bấm nút trái tim, số lượt thích tăng lên. Trang không tải lại, chỉ một con số đổi. Ai đã đổi nó?</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">DOM</div>
+<p>Khi đọc HTML, trình duyệt dựng một cây các <b>đối tượng</b>, gọi là <b>DOM</b>. JavaScript cầm được từng phần tử trong cây; đổi đối tượng thì trang đổi theo ngay.</p>
+</div><div class="box dinh-ly">
+<div class="box-title">Ba bước cho mọi tương tác</div>
+<ol><li><b>Tìm</b> phần tử: <code>document.getElementById(&quot;nut&quot;)</code>.</li><li><b>Nghe</b> sự kiện: <code>nut.addEventListener(&quot;click&quot;, ham)</code>.</li><li><b>Đổi</b> trang bên trong hàm: <code>o.textContent = …</code>.</li></ol>
+</div><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;script.js&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;p&gt;Lượt thích: &lt;strong id="so"&gt;0&lt;/strong&gt;&lt;/p&gt;
+&lt;button id="nut"&gt;♥ Thích&lt;/button&gt;
+&lt;button id="xoa"&gt;Về 0&lt;/button&gt;
+
+&lt;script src="script.js"&gt;&lt;/script&gt;</pre>
+<pre data-file="script.js">const oSo = document.getElementById("so");
+const nut = document.getElementById("nut");
+let dem = 0;
+
+function thich() {
+  dem++;
+  oSo.textContent = dem;
+}
+
+nut.addEventListener("click", thich);     // không có ngoặc sau thich
+
+document.getElementById("xoa").addEventListener("click", function () {
+  dem = 0;
+  oSo.textContent = dem;
+});</pre>
+</div><div style="overflow-x:auto"><table>
+<tr><th>Tìm phần tử</th><th>Trả về</th></tr>
+<tr><td><code>getElementById(&quot;a&quot;)</code></td><td>Phần tử có id đó, hoặc <code>null</code></td></tr>
+<tr><td><code>querySelector(&quot;.the h3&quot;)</code></td><td>Phần tử <b>đầu tiên</b> khớp bộ chọn CSS</td></tr>
+<tr><td><code>querySelectorAll(&quot;li&quot;)</code></td><td>Danh sách <b>mọi</b> phần tử khớp</td></tr>
+<tr><td><code>getElementsByTagName(&quot;input&quot;)</code></td><td>Mọi thẻ cùng tên</td></tr>
+</table></div><div style="overflow-x:auto"><table>
+<tr><th>Đổi</th><th>Ví dụ</th></tr>
+<tr><td>Chữ</td><td><code>p.textContent = &quot;Mới&quot;</code></td></tr>
+<tr><td>Ô nhập</td><td><code>o.value</code> (đọc và ghi)</td></tr>
+<tr><td>Kiểu</td><td><code>p.style.color = &quot;red&quot;</code>; tên có gạch ngang viết liền: <code>backgroundColor</code></td></tr>
+<tr><td>Class</td><td><code>p.classList.add(&quot;an&quot;)</code>, <code>.remove</code>, <code>.toggle</code></td></tr>
+<tr><td>Thuộc tính</td><td><code>anh.src = &quot;moi.jpg&quot;</code>, <code>nut.disabled = true</code></td></tr>
+</table></div><h3>Đọc ô nhập: máy tính tuổi</h3><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;script.js&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;label for="nam"&gt;Năm sinh:&lt;/label&gt;
+&lt;input id="nam" type="number" value="2008"&gt;
+&lt;button id="tinh"&gt;Tính tuổi&lt;/button&gt;
+&lt;p id="kq"&gt;&lt;/p&gt;
+
+&lt;script src="script.js"&gt;&lt;/script&gt;</pre>
+<pre data-file="script.js">document.getElementById("tinh").addEventListener("click", function () {
+  const nam = Number(document.getElementById("nam").value);
+  const tuoi = 2026 - nam;
+  const kq = document.getElementById("kq");
+
+  if (nam === 0 || tuoi &lt; 0 || tuoi &gt; 150) {
+    kq.textContent = "Năm sinh chưa hợp lệ.";
+    kq.style.color = "red";
+  } else {
+    kq.textContent = "Bạn " + tuoi + " tuổi.";
+    kq.style.color = "green";
+  }
+});</pre>
+</div>
+<h2>3. Khám phá</h2><p>Dựng danh sách từ mảng: dữ liệu ở một nơi, trang tự vẽ theo. Gõ vào ô để lọc món. Hãy thêm món mới vào mảng.</p><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;script.js&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;input id="tim" placeholder="Gõ để tìm món…"&gt;
+&lt;ul id="ds"&gt;&lt;/ul&gt;
+
+&lt;script src="script.js"&gt;&lt;/script&gt;</pre>
+<pre data-file="script.js">const mon = ["Trà đào", "Trà sữa", "Cà phê đen", "Cà phê sữa", "Nước cam"];
+const ds = document.getElementById("ds");
+const tim = document.getElementById("tim");
+
+function ve() {
+  ds.textContent = "";                              // xóa danh sách cũ
+  const tu = tim.value.toLowerCase();
+  for (const m of mon) {
+    if (m.toLowerCase().includes(tu)) {
+      const li = document.createElement("li");      // tạo thẻ mới
+      li.textContent = m;
+      ds.appendChild(li);                           // gắn vào trang
+    }
+  }
+}
+
+tim.addEventListener("input", ve);                  // mỗi lần gõ
+ve();                                               // vẽ lần đầu</pre>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Nút sáng/tối</div>
+<p>Bấm nút để đổi giao diện tối.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>JS chỉ bật tắt một class; màu sắc để CSS lo. Cách này gọn hơn đổi từng <code>style</code>.</p><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;script.js&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;button id="nut"&gt;Sáng / Tối&lt;/button&gt;
+&lt;p&gt;Nội dung trang.&lt;/p&gt;
+&lt;script src="script.js"&gt;&lt;/script&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;</pre>
+<pre data-file="style.css">body { padding: 12px; }
+.toi { background: #14171c; color: #eeeeee; }</pre>
+<pre data-file="script.js">document.getElementById("nut").addEventListener("click", function () {
+  document.body.classList.toggle("toi");
+});</pre>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Bấm mà không chạy</div>
+<p><code>nut.addEventListener(&quot;click&quot;, thich())</code> sai ở đâu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>thich()</code> có ngoặc nên hàm chạy <b>ngay lúc tải trang</b>, và thứ được gắn vào là kết quả của nó (<code>undefined</code>). Phải đưa <b>chính cái hàm</b>: <code>thich</code>, không ngoặc.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. textContent hay innerHTML?</div>
+<p>Khi nào dùng <code>innerHTML</code>?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>innerHTML</code> hiểu thẻ HTML trong chuỗi, còn <code>textContent</code> coi tất cả là chữ. <b>Không bao giờ</b> đưa chữ người dùng gõ vào <code>innerHTML</code>: họ có thể chèn mã độc (tấn công XSS). Mặc định hãy dùng <code>textContent</code>.</p><div class="wl site" data-site data-opts="{&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;p id="a"&gt;&lt;/p&gt; &lt;p id="b"&gt;&lt;/p&gt;
+&lt;script&gt;
+  const go = "&lt;b&gt;Đậm&lt;/b&gt; không?";
+  document.getElementById("a").innerHTML = go;
+  document.getElementById("b").textContent = go;
+&lt;/script&gt;</pre>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>Cannot read properties of null</code>: không tìm thấy phần tử. Kiểm tra id, và <code>&lt;script&gt;</code> có chạy sau phần tử không.</li><li>Trong <code>getElementById(&quot;so&quot;)</code> <b>không</b> có dấu <code>#</code>; trong <code>querySelector(&quot;#so&quot;)</code> thì có.</li><li><code>value</code> luôn là chuỗi.</li><li><code>&lt;button&gt;</code> nằm trong <code>&lt;form&gt;</code> mặc định sẽ gửi form. Nếu chỉ muốn chạy JS, thêm <code>type=&quot;button&quot;</code>.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Máy cộng</div>
+<div class="tk-de"><p>Khi bấm nút <code>cong</code>, cộng hai số trong ô <code>a</code> và <code>b</code> rồi hiện kết quả trong <code>&lt;p id=&quot;kq&quot;&gt;</code>, chỉ gồm con số.</p></div>
+<script type="application/json" class="tk">{"t":"tweb","files":{"index.html":"<input id=\"a\" value=\"2\"> + <input id=\"b\" value=\"3\">\n<button id=\"cong\">=<\/button>\n<p id=\"kq\"><\/p>\n<script src=\"script.js\"><\/script>","script.js":"document.getElementById(\"cong\").addEventListener(\"click\", function () {\n\n});"},"start":"index.html","tests":[["bam(\"#cong\") && q(\"#kq\").textContent.trim() !== \"\"","bấm nút mà chưa thấy kết quả trong p."],["bam(\"#cong\") && q(\"#kq\").textContent.trim() === \"5\"","2 + 3 phải ra 5; nếu ra 23 là bạn đang nối chuỗi."],["nhap(\"a\", \"10\") && nhap(\"b\", \"-4\") && bam(\"#cong\") && q(\"#kq\").textContent.trim() === \"6\"","đổi số thành 10 và -4 thì kết quả phải là 6: hãy đọc value lúc bấm."]],"mo":"script.js"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="js">document.getElementById("cong").addEventListener("click", function () {
+  const a = Number(document.getElementById("a").value);
+  const b = Number(document.getElementById("b").value);
+  document.getElementById("kq").textContent = a + b;
+});</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Lấy phần tử <code>&lt;p id=&quot;gia&quot;&gt;</code>:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>document.getElementById(&quot;#gia&quot;)</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>document.querySelector(&quot;gia&quot;)</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>document.getElementById(&quot;gia&quot;)</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>getElement(&quot;p&quot;)</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không cần dấu thăng.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Đọc chữ người dùng gõ trong ô nhập <code>o</code>:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>o.value</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>o.textContent</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>o.text</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>o.name</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bấm nút một lần, trang in ra ngay khi tải mà không đợi bấm. Lỗi là:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Quên <code>id</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span>Viết <code>addEventListener(&quot;click&quot;, chao())</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span>Thiếu CSS</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Dùng <code>const</code> thay <code>let</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Có ngoặc là gọi ngay.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Muốn đổi màu nền của <code>p</code> bằng JS:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>p.style.background-color = &quot;gold&quot;</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>p.css.background = &quot;gold&quot;</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>p.color = &quot;gold&quot;</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>p.style.backgroundColor = &quot;gold&quot;</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Dấu gạch ngang là phép trừ trong JS.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Hiện tên khách vừa nhập lên trang, cách an toàn là:</p>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>o.textContent = ten</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>o.innerHTML = ten</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>document.write(ten)</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>eval(ten)</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Coi mọi thứ là chữ.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Tìm → nghe → đổi.</li><li><code>getElementById</code>, <code>querySelector</code>, <code>querySelectorAll</code>.</li><li><code>textContent</code> cho chữ, <code>value</code> cho ô nhập, <code>classList</code> cho kiểu.</li><li>Đưa hàm vào sự kiện không kèm ngoặc.</li><li>Không đưa dữ liệu người dùng vào <code>innerHTML</code>.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

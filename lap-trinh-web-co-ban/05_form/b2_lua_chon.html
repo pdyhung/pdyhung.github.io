@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio, checkbox và danh sách thả xuống · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Form với HTML và JavaScript · Bài 2</div>
+<h1>Bài 2. Radio, checkbox và danh sách thả xuống <span class="en">(Radio, checkbox, select)</span></h1>
+<p class="lead">Khi câu trả lời nằm trong một số lựa chọn có sẵn, đừng bắt người dùng gõ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tạo nhóm radio chọn một, checkbox chọn nhiều.</li><li>Tạo danh sách thả xuống <code>&lt;select&gt;</code>.</li><li>Chọn đúng loại ô cho từng câu hỏi; đọc giá trị bằng JavaScript.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>“Bạn đang học hay đi làm?” chỉ có một câu trả lời. “Bạn muốn học khóa nào?” có thể có nhiều. Hai câu hỏi khác nhau cần hai loại ô khác nhau.</p>
+<h2>2. Kiến thức trọng tâm</h2><div style="overflow-x:auto"><table>
+<tr><th>Loại</th><th>Chọn được</th><th>Dùng khi</th></tr>
+<tr><td><code>type=&quot;radio&quot;</code></td><td>Đúng một</td><td>Ít lựa chọn (2 đến 5), muốn thấy hết</td></tr>
+<tr><td><code>type=&quot;checkbox&quot;</code></td><td>Không, một, hay nhiều</td><td>Bật tắt, chọn nhiều mục</td></tr>
+<tr><td><code>&lt;select&gt;</code></td><td>Một</td><td>Nhiều lựa chọn, tiết kiệm chỗ</td></tr>
+</table></div><div class="box dinh-ly">
+<div class="box-title">Nhóm radio</div>
+<p>Các radio <b>cùng <code>name</code></b> là một nhóm: chọn cái này thì cái kia tự tắt. Mỗi cái phải có <code>value</code> khác nhau, vì đó là thứ được gửi đi.</p>
+</div><div class="wl site" data-site data-opts="{&quot;log&quot;:true,&quot;start&quot;:&quot;register.html&quot;}">
+<pre data-file="register.html">&lt;form action="nhan.html" method="get"&gt;
+  &lt;fieldset id="nghe"&gt;
+    &lt;legend&gt;Bạn đang&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="hocsinh"&gt; Học phổ thông&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="sinhvien"&gt; Học đại học&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="dilam"&gt; Đi làm&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;fieldset id="khoa"&gt;
+    &lt;legend&gt;Chọn khóa học&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="toan"&gt; Toán tư duy – 400k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="web"&gt; Web cơ bản – 700k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="python"&gt; Python – 800k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="game"&gt; Làm game – 300k&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;p&gt;
+    &lt;label for="thanhtoan"&gt;Thanh toán:&lt;/label&gt;
+    &lt;select id="thanhtoan" name="thanhtoan"&gt;
+      &lt;option value=""&gt;-- Chọn --&lt;/option&gt;
+      &lt;option value="chuyenkhoan"&gt;Chuyển khoản&lt;/option&gt;
+      &lt;option value="tienmat"&gt;Tiền mặt&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/p&gt;
+  &lt;button type="submit"&gt;Gửi&lt;/button&gt;
+&lt;/form&gt;</pre>
+<pre data-file="nhan.html">&lt;p&gt;Xem dữ liệu ở thanh địa chỉ. &lt;a href="register.html"&gt;Quay lại&lt;/a&gt;&lt;/p&gt;</pre>
+</div><p>Chọn vài khóa rồi gửi: địa chỉ có <code>khoa=web&amp;khoa=game</code>. Ô không được chọn thì <b>không gửi gì cả</b>. <code>&lt;fieldset&gt;</code> kẻ khung quanh nhóm, <code>&lt;legend&gt;</code> là tên nhóm.</p><h3>Đọc bằng JavaScript</h3><div style="overflow-x:auto"><table>
+<tr><th>Ô</th><th>Đọc</th></tr>
+<tr><td>Radio, checkbox</td><td><code>o.checked</code> là <code>true</code> hoặc <code>false</code></td></tr>
+<tr><td>Radio đang chọn trong nhóm</td><td><code>document.querySelector(&#x27;input[name=&quot;nghe&quot;]:checked&#x27;)</code>, là <code>null</code> nếu chưa chọn</td></tr>
+<tr><td>Select</td><td><code>sel.value</code> là <code>value</code> của mục đang chọn</td></tr>
+</table></div>
+<h2>3. Khám phá</h2><p>Đánh dấu và xem JavaScript đọc được gì. Thử xóa <code>name</code> của một radio: bạn sẽ chọn được hai cái cùng lúc.</p><div class="wl site" data-site data-opts="{&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;form id="f"&gt;
+  &lt;label&gt;&lt;input type="radio" name="co" value="S"&gt; Nhỏ&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="co" value="M" checked&gt; Vừa&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="co" value="L"&gt; Lớn&lt;/label&gt;&lt;br&gt;
+  &lt;label&gt;&lt;input type="checkbox" id="da"&gt; Thêm đá&lt;/label&gt;
+  &lt;select id="duong"&gt;
+    &lt;option value="0"&gt;Không đường&lt;/option&gt;
+    &lt;option value="50" selected&gt;50% đường&lt;/option&gt;
+    &lt;option value="100"&gt;100% đường&lt;/option&gt;
+  &lt;/select&gt;
+&lt;/form&gt;
+&lt;p id="kq"&gt;&lt;/p&gt;
+&lt;script src="script.js"&gt;&lt;/script&gt;</pre>
+<pre data-file="script.js">function doc() {
+  const co = document.querySelector('input[name="co"]:checked').value;
+  const da = document.getElementById("da").checked;
+  const duong = document.getElementById("duong").value;
+  document.getElementById("kq").textContent =
+    "Cỡ " + co + ", đá: " + da + ", đường " + duong + "%";
+}
+document.getElementById("f").addEventListener("change", doc);
+doc();</pre>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Chọn loại ô</div>
+<p>Chọn loại ô cho: giới tính (3 lựa chọn), tỉnh thành (34 lựa chọn), đồng ý điều khoản, sở thích.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Radio; <code>&lt;select&gt;</code>; một checkbox; nhiều checkbox.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mục đầu của select</div>
+<p>Vì sao mục đầu nên là <code>&lt;option value=&quot;&quot;&gt;-- Chọn --&lt;/option&gt;</code>?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nếu không, mục đầu tiên có nghĩa sẽ được chọn sẵn, và bạn không biết người dùng đã chọn hay chỉ bỏ qua. <code>value</code> rỗng cho phép <code>required</code> và JavaScript phát hiện chưa chọn.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Radio quên <code>value</code> thì gửi đi chữ <code>on</code>, không biết chọn cái nào.</li><li>Đừng đánh dấu sẵn ô “đồng ý nhận quảng cáo”: đó là gài người dùng.</li><li>Bọc chữ và ô trong <code>&lt;label&gt;</code> để bấm vào chữ cũng chọn được.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Form đặt trà</div>
+<div class="tk-de"><p>Trong form: nhóm radio <code>name=&quot;co&quot;</code> có ba giá trị <code>S</code>, <code>M</code>, <code>L</code>, chọn sẵn <code>M</code>; hai checkbox <code>name=&quot;them&quot;</code> với giá trị <code>tranchau</code>, <code>pudding</code>; một <code>&lt;select name=&quot;giao&quot;&gt;</code> có mục đầu <code>value</code> rỗng và ít nhất hai mục khác.</p></div>
+<script type="application/json" class="tk">{"t":"tweb","files":{"index.html":"<form>\n\n<\/form>"},"start":"index.html","tests":[["qa(\"input[type=radio][name=co]\").map(r => r.value).join() === \"S,M,L\"","cần 3 radio name=\"co\" với value S, M, L."],["q(\"input[name=co]:checked\").value === \"M\"","M phải được chọn sẵn bằng checked."],["qa(\"input[type=checkbox][name=them]\").map(r => r.value).join() === \"tranchau,pudding\"","cần 2 checkbox name=\"them\" với value tranchau, pudding."],["q(\"select[name=giao]\").options.length >= 3 && q(\"select[name=giao]\").value === \"\"","select name=\"giao\" cần mục đầu value=\"\" và ít nhất 2 mục khác."]],"mo":"index.html"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="html">&lt;form&gt;
+  &lt;label&gt;&lt;input type="radio" name="co" value="S"&gt; S&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="co" value="M" checked&gt; M&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="co" value="L"&gt; L&lt;/label&gt;
+
+  &lt;label&gt;&lt;input type="checkbox" name="them" value="tranchau"&gt; Trân châu&lt;/label&gt;
+  &lt;label&gt;&lt;input type="checkbox" name="them" value="pudding"&gt; Pudding&lt;/label&gt;
+
+  &lt;select name="giao"&gt;
+    &lt;option value=""&gt;-- Nhận hàng --&lt;/option&gt;
+    &lt;option value="taiquan"&gt;Tại quán&lt;/option&gt;
+    &lt;option value="tannha"&gt;Giao tận nhà&lt;/option&gt;
+  &lt;/select&gt;
+&lt;/form&gt;</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Câu hỏi cho phép chọn nhiều đáp án dùng:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Checkbox</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Radio</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Select thường</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Ô chữ</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Ba radio chọn được cùng lúc cả ba. Lỗi là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>Chúng có <code>value</code> khác nhau</span></label>
+<label><input type="radio" name="q2" value="b"> <span>Thiếu <code>&lt;label&gt;</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span>Thiếu <code>id</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span>Chúng có <code>name</code> khác nhau</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Nhóm được tạo bởi <code>name</code>.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Checkbox không được đánh dấu khi gửi form thì:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Không được gửi</span></label>
+<label><input type="radio" name="q3" value="b"> <span>Gửi <code>false</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span>Gửi chuỗi rỗng</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Gửi <code>off</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Biết checkbox <code>c</code> có được đánh dấu không:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>c.checked</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>c.value</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>c.selected</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>c.textContent</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>value</code> không đổi dù có đánh dấu hay không.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Radio cùng <code>name</code>: chọn một. Checkbox: chọn nhiều. Select: danh sách dài.</li><li>Đọc: <code>.checked</code> và <code>.value</code>.</li><li>Mục đầu của select nên có <code>value=&quot;&quot;</code>.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

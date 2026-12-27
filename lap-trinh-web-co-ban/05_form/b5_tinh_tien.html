@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính tổng tiền và giảm giá · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Form với HTML và JavaScript · Bài 5</div>
+<h1>Bài 5. Tính tổng tiền và giảm giá <span class="en">(Totals and discounts)</span></h1>
+<p class="lead">Từ các khóa đã chọn, tính tổng tiền theo quy định của lớp. Bài học thật sự ở đây: tách phần tính toán thành hàm riêng để kiểm tra được.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Tra giá bằng đối tượng thay cho chuỗi <code>if</code> dài.</li><li>Tính giảm giá theo đúng thứ tự.</li><li>Hiện số tiền đẹp bằng <code>toLocaleString</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Giảm 20% rồi giảm thêm 10% có phải là giảm 30% không? Hãy tính với 1000 trước khi đọc tiếp.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Quy định</h3><ul><li>Giá (nghìn đồng): Toán 400, Web 700, Python 800, Game 300.</li><li>Đăng ký từ 3 khóa trở lên: giảm 20%.</li><li>Học sinh phổ thông: giảm <b>thêm</b> 10% trên số tiền còn lại.</li></ul><div class="box dinh-ly">
+<div class="box-title">Đối tượng làm bảng tra</div>
+<p><code>BANG_GIA[&quot;web&quot;]</code> lấy giá theo tên. Thêm khóa mới chỉ là thêm một cặp, không thêm lệnh <code>if</code>.</p>
+</div><div class="wl" data-wl="js">
+<pre class="wl-src">const BANG_GIA = { toan: 400, web: 700, python: 800, game: 300 };
+
+function tinhTien(khoa, nghe) {
+  let tong = 0;
+  for (const k of khoa) {
+    tong += BANG_GIA[k];
+  }
+  if (khoa.length &gt;= 3) {
+    tong = tong * 0.8;             // giảm 20%
+  }
+  if (nghe === "hocsinh") {
+    tong = tong * 0.9;             // giảm thêm 10% trên phần còn lại
+  }
+  return Math.round(tong);
+}
+
+console.log(tinhTien(["web"], "sinhvien"));
+console.log(tinhTien(["web", "python", "game"], "sinhvien"));
+console.log(tinhTien(["web", "python", "game"], "hocsinh"));</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>700
+1440
+1296</pre></div>
+</div><p>Dòng cuối: 1800 → giảm 20% còn 1440 → giảm 10% còn 1296. Tức giảm tổng cộng 28%, không phải 30%, vì 10% sau tính trên số đã giảm.</p><h3>Gắn vào form, cập nhật tức thì</h3><div class="wl site" data-site data-opts="{&quot;mo&quot;:&quot;script.js&quot;,&quot;start&quot;:&quot;index.html&quot;}">
+<pre data-file="index.html">&lt;form id="form"&gt;
+  &lt;fieldset id="nghe"&gt;
+    &lt;legend&gt;Bạn đang&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="hocsinh"&gt; Học phổ thông&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="sinhvien"&gt; Học đại học&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="nghe" value="dilam"&gt; Đi làm&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;fieldset id="khoa"&gt;
+    &lt;legend&gt;Chọn khóa học&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="toan"&gt; Toán tư duy – 400k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="web"&gt; Web cơ bản – 700k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="python"&gt; Python – 800k&lt;/label&gt;&lt;br&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="khoa" value="game"&gt; Làm game – 300k&lt;/label&gt;
+  &lt;/fieldset&gt;
+&lt;/form&gt;
+&lt;p&gt;Tổng: &lt;strong id="tong"&gt;0&lt;/strong&gt; đồng&lt;/p&gt;
+&lt;script src="script.js"&gt;&lt;/script&gt;</pre>
+<pre data-file="script.js">const BANG_GIA = { toan: 400, web: 700, python: 800, game: 300 };
+
+function tinhTien(khoa, nghe) {
+  let tong = 0;
+  for (const k of khoa) {
+    tong += BANG_GIA[k];
+  }
+  if (khoa.length &gt;= 3) {
+    tong = tong * 0.8;             // giảm 20%
+  }
+  if (nghe === "hocsinh") {
+    tong = tong * 0.9;             // giảm thêm 10% trên phần còn lại
+  }
+  return Math.round(tong);
+}
+
+function capNhat() {
+  const khoa = [];
+  for (const o of document.querySelectorAll("#khoa input")) {
+    if (o.checked) khoa.push(o.value);
+  }
+  const oNghe = document.querySelector("#nghe input:checked");
+  const nghe = oNghe === null ? "" : oNghe.value;
+  const tien = tinhTien(khoa, nghe) * 1000;
+  document.getElementById("tong").textContent = tien.toLocaleString("vi-VN");
+}
+document.getElementById("form").addEventListener("change", capNhat);</pre>
+</div>
+<h2>3. Khám phá</h2><p>Thử nghiệm: đổi quy định thành “từ 2 khóa giảm 10%, từ 4 khóa giảm 25%”. Phải xét mức nào trước? Nhớ lại bài thứ tự nhánh <code>if</code>.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thử hàm bằng tay</div>
+<p>Làm sao biết <code>tinhTien</code> đúng ở ranh giới?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Thử ngay tại mép: 2 khóa (không giảm), 3 khóa (giảm), 0 khóa. Lỗi thường nằm ở <code>&gt;</code> hay <code>&gt;=</code>.</p><div class="wl" data-wl="js">
+<pre class="wl-src">const BANG_GIA = { toan: 400, web: 700, python: 800, game: 300 };
+
+function tinhTien(khoa, nghe) {
+  let tong = 0;
+  for (const k of khoa) {
+    tong += BANG_GIA[k];
+  }
+  if (khoa.length &gt;= 3) {
+    tong = tong * 0.8;             // giảm 20%
+  }
+  if (nghe === "hocsinh") {
+    tong = tong * 0.9;             // giảm thêm 10% trên phần còn lại
+  }
+  return Math.round(tong);
+}
+
+console.log(tinhTien([], "hocsinh"));
+console.log(tinhTien(["toan", "game"], ""));
+console.log(tinhTien(["toan", "game", "web"], ""));</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>0
+700
+1120</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Có nên tin tổng tiền này?</div>
+<p>Trang xác nhận gửi tổng tiền về máy chủ để thu. Có an toàn không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không. Người dùng mở F12 là sửa được thành 1 đồng. JavaScript tính để <b>hiển thị</b> cho tiện; máy chủ phải tự tính lại từ danh sách khóa học.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>0.1 + 0.2</code> không đúng bằng <code>0.3</code>; làm tròn tiền bằng <code>Math.round</code>.</li><li>Khóa không có trong bảng: <code>BANG_GIA[&quot;abc&quot;]</code> là <code>undefined</code>, cộng vào thành <code>NaN</code>.</li><li>Thứ tự hai lần giảm phần trăm không làm đổi kết quả, nhưng nếu có khoản cộng cố định (phí 20 nghìn) thì thứ tự rất quan trọng.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Phụ phí</div>
+<div class="tk-de"><p>Viết <code>cuoiCung(tong, cach)</code>: nếu <code>cach</code> là <code>&quot;the&quot;</code> thì cộng phụ phí 2% vào <code>tong</code>; nếu là <code>&quot;tienmat&quot;</code> thì giữ nguyên; sau đó làm tròn bằng <code>Math.round</code>.</p></div>
+<script type="application/json" class="tk">{"t":"tjs","code":"function cuoiCung(tong, cach) {\n\n}","tests":"kt(cuoiCung(1000, \"the\") === 1020, \"1000 trả bằng thẻ phải là 1020.\");\nkt(cuoiCung(1000, \"tienmat\") === 1000, \"tiền mặt giữ nguyên 1000.\");\nkt(cuoiCung(1296, \"the\") === 1322, \"1296 × 1.02 = 1321,92, làm tròn thành 1322.\");"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="js">function cuoiCung(tong, cach) {
+  if (cach === "the") {
+    tong = tong * 1.02;
+  }
+  return Math.round(tong);
+}</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="num" data-answer="1120" data-tol="0.001">
+<div class="q-head">Câu 1 <span class="q-level">Thông hiểu</span></div>
+<p>Theo quy định trong bài, sinh viên đăng ký Toán, Web, Game trả bao nhiêu nghìn đồng?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>(400 + 700 + 300) × 0,8 = 1400 × 0,8 = 1120.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1584" data-tol="0.001">
+<div class="q-head">Câu 2 <span class="q-level">Vận dụng</span></div>
+<p>Học sinh đăng ký cả bốn khóa trả bao nhiêu nghìn đồng?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>2200 × 0,8 × 0,9 = 1584.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="js">const gia = { a: 5, b: 7 };
+const k = "b";
+console.log(gia[k], gia.k);</pre>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>7 undefined</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>7 7</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>5 7</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>undefined 7</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>gia.k</code> tìm khóa tên đúng là “k”.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Giảm 20% rồi giảm tiếp 10% bằng giảm một lần:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>30%</span></label>
+<label><input type="radio" name="q4" value="b"> <span>28%</span></label>
+<label><input type="radio" name="q4" value="c"> <span>25%</span></label>
+<label><input type="radio" name="q4" value="d"> <span>18%</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>0,8 × 0,9 = 0,72.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bảng giá là đối tượng, tra bằng <code>[khóa]</code>.</li><li>Tách tính toán thành hàm, thử ở các giá trị ranh giới.</li><li>Tính tiền ở trình duyệt chỉ để hiển thị; máy chủ phải tính lại.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

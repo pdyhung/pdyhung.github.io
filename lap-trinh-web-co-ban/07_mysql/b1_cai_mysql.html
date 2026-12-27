@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cơ sở dữ liệu, phpMyAdmin và bảng đầu tiên · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Cơ sở dữ liệu MySQL · Bài 1</div>
+<h1>Bài 1. Cơ sở dữ liệu, phpMyAdmin và bảng đầu tiên <span class="en">(Databases and tables)</span></h1>
+<p class="lead">Session mất khi đóng trình duyệt. Muốn dữ liệu sống lâu, tìm nhanh, nhiều người dùng chung, ta cần cơ sở dữ liệu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu cơ sở dữ liệu, bảng, dòng, cột, khóa chính.</li><li>Khởi động MySQL trong XAMPP, mở phpMyAdmin, xử lý lỗi thường gặp.</li><li>Tạo bảng và chọn kiểu dữ liệu cho cột.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Sổ điểm của lớp là một bảng: mỗi học sinh một dòng, mỗi loại thông tin một cột. Cơ sở dữ liệu là một tủ nhiều cuốn sổ như vậy, tra cứu trong tích tắc.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Từ cần biết</div>
+<ul><li><b>Cơ sở dữ liệu</b> <span class="en">(database)</span>: tập hợp nhiều bảng của một ứng dụng. Ta dùng tên <code>sao_mai</code>.</li><li><b>Bảng</b> <span class="en">(table)</span>: ví dụ <code>hoc_sinh</code>. Mỗi <b>dòng</b> là một học sinh, mỗi <b>cột</b> là một thông tin.</li><li><b>Khóa chính</b> <span class="en">(primary key)</span>: cột có giá trị không trùng để chỉ đúng một dòng, thường là <code>id</code> tự tăng.</li><li><b>SQL</b>: ngôn ngữ ra lệnh cho cơ sở dữ liệu. <b>MySQL</b> là một hệ quản trị cơ sở dữ liệu dùng SQL.</li></ul>
+</div><h3>Khởi động</h3><ol><li>Trong XAMPP Control Panel, bấm <b>Start</b> ở cả <b>Apache</b> và <b>MySQL</b>.</li><li>Mở <code>http://localhost/phpmyadmin</code>.</li><li>Bấm <b>New</b> (Mới), đặt tên <code>sao_mai</code>, chọn bảng mã <code>utf8mb4_unicode_ci</code> để lưu đúng tiếng Việt, bấm <b>Create</b>.</li><li>Chọn <code>sao_mai</code>, mở thẻ <b>SQL</b>, dán lệnh dưới đây, bấm <b>Go</b>.</li></ol><div class="wl" data-wl="sql">
+<pre class="wl-src">CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+DESCRIBE hoc_sinh;</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-note">✔ CREATE TABLE hoc_sinh… → xong</p><p class="sql-q">DESCRIBE hoc_sinh</p><div class="sql-tb"><table><tr><th>Field</th><th>Type</th><th>Null</th><th>Key</th><th>Default</th><th>Extra</th></tr><tr><td>id</td><td>int(11)</td><td>NO</td><td>PRI</td><td class="nul">NULL</td><td>auto_increment</td></tr><tr><td>ho_ten</td><td>varchar(60)</td><td>NO</td><td></td><td class="nul">NULL</td><td></td></tr><tr><td>lop</td><td>varchar(10)</td><td>NO</td><td></td><td class="nul">NULL</td><td></td></tr><tr><td>diem</td><td>decimal(4,1)</td><td>YES</td><td></td><td class="nul">NULL</td><td></td></tr></table></div></div>
+</div><p>Các ô SQL trong sách chạy ngay trên trang bằng SQLite đóng vai MySQL. Những lệnh cơ bản ở đây giống nhau, nhưng có khác biệt nhỏ: SQLite không ép độ dài <code>VARCHAR</code> dễ dãi hơn về kiểu, và hiện điểm 6 là <code>6</code> trong khi MySQL hiện <code>6.0</code>. Khi làm bài thật, hãy chạy lại trong phpMyAdmin.</p><div style="overflow-x:auto"><table>
+<tr><th>Kiểu</th><th>Dùng cho</th></tr>
+<tr><td><code>INT</code></td><td>Số nguyên: tuổi, số lượng, số tiền (đồng)</td></tr>
+<tr><td><code>DECIMAL(4,1)</code></td><td>Số thập phân chính xác: 4 chữ số, 1 số lẻ</td></tr>
+<tr><td><code>VARCHAR(60)</code></td><td>Chữ, tối đa 60 ký tự</td></tr>
+<tr><td><code>TEXT</code></td><td>Đoạn văn dài</td></tr>
+<tr><td><code>DATE</code>, <code>DATETIME</code></td><td>Ngày; ngày giờ</td></tr>
+<tr><td><code>BOOLEAN</code></td><td>Đúng sai, lưu thành 1 và 0</td></tr>
+</table></div><ul><li><code>NOT NULL</code>: bắt buộc có giá trị. <code>NULL</code> nghĩa là “chưa biết”, khác với 0 và khác chuỗi rỗng.</li><li><code>AUTO_INCREMENT</code>: tự điền số tiếp theo khi thêm dòng.</li><li><code>UNIQUE</code>: không cho trùng, hợp với email.</li></ul>
+<h2>3. Khám phá</h2><p>Viết lệnh tạo bảng <code>khoa_hoc</code> gồm <code>id</code>, <code>ten</code>, <code>gia</code>, <code>ngay_mo</code>. Đoạn dưới có lỗi thừa dấu phẩy trước ngoặc đóng, lỗi mà ai cũng mắc. Hãy sửa.</p><div class="wl" data-wl="sql" data-name="Sửa lỗi này">
+<pre class="wl-src">CREATE TABLE khoa_hoc (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ten VARCHAR(60) NOT NULL,
+  gia INT NOT NULL,
+);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-err">✘ You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ')'</p></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. MySQL không khởi động trong XAMPP</div>
+<p>Bấm Start, MySQL vàng rồi tắt, báo “MySQL shutdown unexpectedly”. Làm gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<ol><li>Bấm <b>Logs</b> cạnh MySQL, đọc vài dòng cuối của <code>mysql_error.log</code>.</li><li>Nếu do <b>cổng 3306 bị chiếm</b> (máy đã cài MySQL khác): tắt dịch vụ đó trong Services của Windows, hoặc đổi cổng trong <code>my.ini</code>.</li><li><b>Sao chép toàn bộ</b> thư mục <code>C:\xampp\mysql\data</code> ra chỗ khác trước khi thử bất cứ cách sửa nào trên mạng. Nhiều hướng dẫn bảo xóa hoặc thay thư mục này và bạn sẽ mất dữ liệu.</li><li>Thường xuyên xuất dữ liệu bằng thẻ <b>Export</b> của phpMyAdmin; khi hỏng nặng chỉ việc cài lại rồi <b>Import</b>.</li></ol>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. phpMyAdmin báo Access denied</div>
+<p>“Access denied for user 'root'@'localhost'” nghĩa là gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Tên hoặc mật khẩu không khớp. XAMPP mặc định dùng <code>root</code> và mật khẩu trống. Nếu bạn đã đặt mật khẩu cho root, phải ghi mật khẩu đó vào <code>C:\xampp\phpMyAdmin\config.inc.php</code>. Trên máy chủ thật, luôn đặt mật khẩu mạnh và không dùng <code>root</code> cho ứng dụng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Số điện thoại kiểu gì?</div>
+<p>Lưu số điện thoại bằng <code>INT</code> được không?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Không: số 0 ở đầu bị mất, và không lưu được <code>+84</code>. Thứ gì không dùng để tính toán thì lưu bằng <code>VARCHAR</code>.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đặt tên bảng, cột không dấu, không cách: <code>ho_ten</code>.</li><li>Đừng lưu tuổi, hãy lưu ngày sinh: tuổi đổi mỗi năm.</li><li>Tạo bảng bằng giao diện phpMyAdmin cũng được; hãy bấm “Preview SQL” để học lệnh nó sinh ra.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cột dùng để chỉ đúng một dòng gọi là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Cột phụ</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Khóa chính</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Bảng</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Session</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Nhận biết</span></div>
+<p>Địa chỉ mở phpMyAdmin trong XAMPP:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>http://mysql.com</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>file:///phpmyadmin</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>http://localhost/phpmyadmin</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>http://sao_mai</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Kiểu phù hợp cho số điện thoại:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>INT</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>VARCHAR(15)</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>DECIMAL(10,1)</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>DATE</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Giữ số 0 đầu và dấu +.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p><code>diem</code> là <code>NULL</code> nghĩa là:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>Được 0 điểm</span></label>
+<label><input type="radio" name="q4" value="b"> <span>Bị lỗi</span></label>
+<label><input type="radio" name="q4" value="c"> <span>Chưa có điểm</span></label>
+<label><input type="radio" name="q4" value="d"> <span>Chuỗi rỗng</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Cơ sở dữ liệu > bảng > dòng và cột.</li><li>Mỗi bảng có khóa chính <code>id INT AUTO_INCREMENT PRIMARY KEY</code>.</li><li>Bảng mã <code>utf8mb4</code> cho tiếng Việt.</li><li>Sao lưu thư mục <code>data</code> và Export trước khi sửa lỗi MySQL.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

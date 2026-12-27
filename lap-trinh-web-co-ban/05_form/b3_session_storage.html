@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhớ dữ liệu bằng sessionStorage · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Form với HTML và JavaScript · Bài 3</div>
+<h1>Bài 3. Nhớ dữ liệu bằng sessionStorage <span class="en">(Session storage)</span></h1>
+<p class="lead">Mỗi lần sang trang mới, JavaScript quên sạch biến cũ. <code>sessionStorage</code> là ngăn kéo nhỏ giúp mang dữ liệu từ trang đăng ký sang trang xác nhận, rồi điền lại khi quay về.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Lưu, đọc, xóa dữ liệu trong <code>sessionStorage</code>.</li><li>Chuyển dữ liệu form sang trang khác.</li><li>Điền lại form khi người dùng quay về sửa.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bạn điền xong form dài, bấm “quay lại” để sửa một chữ, và mọi thứ trắng tinh. Bực mình không? Ta sẽ không để người dùng của mình gặp cảnh đó.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">sessionStorage</div>
+<p>Ngăn lưu trong trình duyệt, giữ các cặp <b>khóa – giá trị</b>, dùng chung cho các trang của cùng một website trong <b>một thẻ</b>. Đóng thẻ là mất. <code>localStorage</code> dùng y hệt nhưng còn mãi tới khi bị xóa.</p>
+</div><div style="overflow-x:auto"><table>
+<tr><th>Lệnh</th><th>Tác dụng</th></tr>
+<tr><td><code>sessionStorage.setItem(&quot;ten&quot;, &quot;An&quot;)</code></td><td>Lưu. Viết gọn: <code>sessionStorage.ten = &quot;An&quot;</code></td></tr>
+<tr><td><code>sessionStorage.getItem(&quot;ten&quot;)</code></td><td>Đọc; chưa có thì trả về <code>null</code></td></tr>
+<tr><td><code>sessionStorage.removeItem(&quot;ten&quot;)</code></td><td>Xóa một khóa</td></tr>
+<tr><td><code>sessionStorage.clear()</code></td><td>Xóa hết</td></tr>
+</table></div><div class="box luu-y">
+<div class="box-title">⚠️ Chỉ lưu được chuỗi</div>
+<p>Mọi giá trị đều bị đổi thành <b>chuỗi</b>. Lưu <code>true</code>, đọc ra là chuỗi <code>&quot;true&quot;</code>; lưu <code>5</code>, đọc ra <code>&quot;5&quot;</code>. Khi so sánh phải viết <code>=== &quot;true&quot;</code>.</p>
+</div><div class="box dinh-ly">
+<div class="box-title">Ba bước mang dữ liệu sang trang khác</div>
+<ol><li>Khi gửi form, đọc các ô bằng <code>.value</code>.</li><li>Lưu vào <code>sessionStorage</code>.</li><li>Ở trang mới, đọc ra và ghi vào <code>textContent</code>.</li></ol>
+</div><p>Bảng <code>sessionStorage</code> dưới khung xem cho thấy ngăn kéo đang chứa gì. Điền, bấm Tiếp tục, rồi bấm Sửa lại:</p><div class="wl site" data-site data-opts="{&quot;ss&quot;:true,&quot;mo&quot;:&quot;register.js&quot;,&quot;start&quot;:&quot;register.html&quot;}">
+<pre data-file="register.html">&lt;h1&gt;Đăng ký&lt;/h1&gt;
+&lt;form id="form" action="confirm.html"&gt;
+  &lt;p&gt;
+    &lt;label for="hoten"&gt;Họ tên:&lt;/label&gt;
+    &lt;input type="text" id="hoten" name="hoten"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="email"&gt;Email:&lt;/label&gt;
+    &lt;input type="email" id="email" name="email"&gt;
+  &lt;/p&gt;
+  &lt;button type="submit"&gt;Tiếp tục&lt;/button&gt;
+&lt;/form&gt;
+&lt;script src="register.js"&gt;&lt;/script&gt;</pre>
+<pre data-file="register.js">const form = document.getElementById("form");
+const hoten = document.getElementById("hoten");
+const email = document.getElementById("email");
+
+form.addEventListener("submit", function () {
+  sessionStorage.setItem("hoten", hoten.value);
+  sessionStorage.setItem("email", email.value);
+});
+
+// điền lại nếu đã từng lưu
+if (sessionStorage.getItem("hoten") !== null) {
+  hoten.value = sessionStorage.getItem("hoten");
+  email.value = sessionStorage.getItem("email");
+}</pre>
+<pre data-file="confirm.html">&lt;h1&gt;Xác nhận&lt;/h1&gt;
+&lt;p&gt;Họ tên: &lt;strong id="x_hoten"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Email: &lt;strong id="x_email"&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;button type="button" id="sua"&gt;← Sửa lại&lt;/button&gt;
+&lt;script src="confirm.js"&gt;&lt;/script&gt;</pre>
+<pre data-file="confirm.js">document.getElementById("x_hoten").textContent = sessionStorage.getItem("hoten");
+document.getElementById("x_email").textContent = sessionStorage.getItem("email");
+
+document.getElementById("sua").addEventListener("click", function () {
+  window.location.href = "register.html";     // chuyển trang bằng JS
+});</pre>
+</div>
+<h2>3. Khám phá</h2><p>Trong ví dụ trên, xóa phần “điền lại” rồi thử quay về để thấy khác biệt. Trên trang thật, xem ngăn kéo bằng F12 → <b>Application</b> → Session Storage.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Lưu cả một đối tượng</div>
+<p>Lưu giỏ hàng là một mảng đối tượng thế nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Đổi thành chuỗi bằng <code>JSON.stringify</code>, lúc đọc đổi ngược bằng <code>JSON.parse</code>.</p><div class="wl" data-wl="js">
+<pre class="wl-src">const gio = [{ ten: "Trà", sl: 2 }, { ten: "Bánh", sl: 1 }];
+const chuoi = JSON.stringify(gio);
+console.log(chuoi);
+console.log(typeof chuoi);
+const lai = JSON.parse(chuoi);
+console.log(lai[0].ten, lai.length);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>[{"ten":"Trà","sl":2},{"ten":"Bánh","sl":1}]
+string
+Trà 2</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. session hay local?</div>
+<p>Nên lưu ở đâu: (a) form đang điền dở, (b) giao diện sáng/tối đã chọn, (c) mật khẩu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>(a) <code>sessionStorage</code>; (b) <code>localStorage</code> để lần sau còn; (c) <b>không lưu</b> ở cả hai: bất kỳ đoạn JavaScript nào trên trang cũng đọc được.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Chuyển trang bằng JS: <code>window.location.href = &quot;trang.html&quot;</code>.</li><li>Đọc khóa chưa có: <code>getItem</code> trả về <code>null</code>, còn <code>sessionStorage.ten</code> trả về <code>undefined</code>. Nhớ kiểm tra trước khi dùng.</li><li><code>addEventListener(&quot;submit&quot;, …)</code> gắn vào <b>form</b>, không gắn vào nút: nhấn Enter cũng gửi form.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Đếm lượt bấm không quên</div>
+<div class="tk-de"><p>Mỗi lần bấm nút <code>#nut</code>, tăng khóa <code>luot</code> trong <code>sessionStorage</code> thêm 1 (lần đầu là 1) và hiện số đó trong <code>#so</code>.</p></div>
+<script type="application/json" class="tk">{"t":"tweb","files":{"index.html":"<button id=\"nut\">Bấm<\/button> <span id=\"so\"><\/span>\n<script src=\"script.js\"><\/script>","script.js":"document.getElementById(\"nut\").addEventListener(\"click\", function () {\n\n});"},"start":"index.html","tests":[["bam(\"#nut\") && sessionStorage.getItem(\"luot\") === \"1\"","sau lần bấm đầu, khóa luot phải là 1."],["bam(\"#nut\") && bam(\"#nut\") && sessionStorage.getItem(\"luot\") === \"3\"","sau 3 lần bấm phải là 3; nếu ra 111 là bạn đang nối chuỗi."],["q(\"#so\").textContent.trim() === \"3\"","hiện số lượt trong #so."]],"mo":"script.js"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="js">document.getElementById("nut").addEventListener("click", function () {
+  const cu = Number(sessionStorage.getItem("luot"));   // null thành 0
+  sessionStorage.setItem("luot", cu + 1);
+  document.getElementById("so").textContent = cu + 1;
+});</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Dữ liệu trong <code>sessionStorage</code> mất khi:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Tải lại trang</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Đóng thẻ trình duyệt</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Chuyển sang trang khác cùng website</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Cuộn trang</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Sau <code>sessionStorage.setItem(&quot;a&quot;, true)</code>, phép so sánh nào đúng?</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>sessionStorage.getItem(&quot;a&quot;) === true</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>sessionStorage.getItem(&quot;a&quot;) === 1</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>sessionStorage.getItem(&quot;a&quot;) === null</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>sessionStorage.getItem(&quot;a&quot;) === &quot;true&quot;</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Mọi thứ thành chuỗi.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đọc một khóa chưa từng lưu bằng <code>getItem</code> được:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>null</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>0</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span>Chuỗi rỗng</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Lỗi, dừng chương trình</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="js">const s = JSON.stringify({ a: 1, b: [2, 3] });
+console.log(JSON.parse(s).b[1], s.length &gt; 5);</pre>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span><code>2 true</code></span></label>
+<label><input type="radio" name="q4" value="b"> <span><code>3 false</code></span></label>
+<label><input type="radio" name="q4" value="c"> <span><code>undefined true</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span><code>3 true</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p><code>JSON.parse</code> dựng lại đúng đối tượng ban đầu.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>setItem</code>, <code>getItem</code>, <code>removeItem</code>, <code>clear</code>.</li><li>Chỉ lưu chuỗi; đối tượng dùng <code>JSON.stringify</code> / <code>JSON.parse</code>.</li><li>Đọc → lưu → sang trang → hiện; quay về thì điền lại.</li><li>Không lưu mật khẩu.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

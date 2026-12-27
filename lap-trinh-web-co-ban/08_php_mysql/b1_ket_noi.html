@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết nối và hiện dữ liệu · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/anim.js"></script>
+<script defer src="../assets/anim/ch08_luong.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 8 · PHP và MySQL: website có dữ liệu · Bài 1</div>
+<h1>Bài 1. Kết nối và hiện dữ liệu <span class="en">(Connecting and reading)</span></h1>
+<p class="lead">Trình duyệt nói chuyện với PHP, PHP nói chuyện với MySQL. Bài này nối mắt xích cuối cùng và hiện danh sách học sinh từ cơ sở dữ liệu.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Kết nối MySQL bằng <code>mysqli</code>.</li><li>Chạy <code>SELECT</code> và duyệt kết quả thành bảng HTML.</li><li>Để thông tin kết nối trong một tệp dùng chung.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Trang danh sách 5 học sinh và trang danh sách 5000 học sinh khác nhau bao nhiêu dòng mã? Không dòng nào, nếu dữ liệu nằm trong cơ sở dữ liệu.</p>
+<h2>2. Kiến thức trọng tâm</h2><div data-anim="ch08_luong" data-title="Đường đi của một lần bấm Gửi"></div><div class="box dinh-ly">
+<div class="box-title">Bốn bước</div>
+<ol><li><b>Kết nối</b>: <code>$db = new mysqli(máy, tên, mật_khẩu, csdl)</code>.</li><li><b>Hỏi</b>: <code>$kq = $db-&gt;query(&quot;SELECT …&quot;)</code>.</li><li><b>Duyệt</b>: <code>foreach ($kq as $dong)</code>, mỗi <code>$dong</code> là một mảng có khóa là tên cột.</li><li><b>In</b> qua <code>htmlspecialchars</code>.</li></ol>
+</div><div class="wl site" data-site data-opts="{&quot;db&quot;:&quot;\nCREATE TABLE hoc_sinh (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  ho_ten VARCHAR(60) NOT NULL,\n  lop VARCHAR(10) NOT NULL,\n  diem DECIMAL(4,1)\n);\nINSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES\n  (&#x27;Lê An&#x27;, &#x27;10A&#x27;, 8.5),\n  (&#x27;Trần Bình&#x27;, &#x27;10B&#x27;, 6),\n  (&#x27;Phạm Chi&#x27;, &#x27;10A&#x27;, 9),\n  (&#x27;Võ Dũng&#x27;, &#x27;11A&#x27;, 4.5),\n  (&#x27;Hồ Em&#x27;, &#x27;10B&#x27;, 7.5),\n  (&#x27;Đỗ Giang&#x27;, &#x27;11A&#x27;, NULL);\n&quot;,&quot;bang&quot;:&quot;hoc_sinh&quot;,&quot;log&quot;:true,&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;h1&gt;Danh sách học sinh&lt;\/h1&gt;\n&lt;p&gt;Có 6 bạn.&lt;\/p&gt;\n&lt;table border=\&quot;1\&quot; cellpadding=\&quot;6\&quot;&gt;\n  &lt;tr&gt;&lt;th&gt;Họ tên&lt;\/th&gt;&lt;th&gt;Lớp&lt;\/th&gt;&lt;th&gt;Điểm&lt;\/th&gt;&lt;\/tr&gt;\n      &lt;tr&gt;\n      &lt;td&gt;Hồ Em&lt;\/td&gt;\n      &lt;td&gt;10B&lt;\/td&gt;\n      &lt;td&gt;7.5&lt;\/td&gt;\n    &lt;\/tr&gt;\n      &lt;tr&gt;\n      &lt;td&gt;Lê An&lt;\/td&gt;\n      &lt;td&gt;10A&lt;\/td&gt;\n      &lt;td&gt;8.5&lt;\/td&gt;\n    &lt;\/tr&gt;\n      &lt;tr&gt;\n      &lt;td&gt;Phạm Chi&lt;\/td&gt;\n      &lt;td&gt;10A&lt;\/td&gt;\n      &lt;td&gt;9&lt;\/td&gt;\n    &lt;\/tr&gt;\n      &lt;tr&gt;\n      &lt;td&gt;Trần Bình&lt;\/td&gt;\n      &lt;td&gt;10B&lt;\/td&gt;\n      &lt;td&gt;6&lt;\/td&gt;\n    &lt;\/tr&gt;\n      &lt;tr&gt;\n      &lt;td&gt;Võ Dũng&lt;\/td&gt;\n      &lt;td&gt;11A&lt;\/td&gt;\n      &lt;td&gt;4.5&lt;\/td&gt;\n    &lt;\/tr&gt;\n      &lt;tr&gt;\n      &lt;td&gt;Đỗ Giang&lt;\/td&gt;\n      &lt;td&gt;11A&lt;\/td&gt;\n      &lt;td&gt;chưa có&lt;\/td&gt;\n    &lt;\/tr&gt;\n  &lt;\/table&gt;&quot;}">
+<pre data-file="index.php">&lt;?php
+require "ketnoi.php";
+$kq = $db-&gt;query("SELECT ho_ten, lop, diem FROM hoc_sinh ORDER BY ho_ten");
+?&gt;
+&lt;h1&gt;Danh sách học sinh&lt;/h1&gt;
+&lt;p&gt;Có &lt;?= $kq-&gt;num_rows ?&gt; bạn.&lt;/p&gt;
+&lt;table border="1" cellpadding="6"&gt;
+  &lt;tr&gt;&lt;th&gt;Họ tên&lt;/th&gt;&lt;th&gt;Lớp&lt;/th&gt;&lt;th&gt;Điểm&lt;/th&gt;&lt;/tr&gt;
+  &lt;?php foreach ($kq as $d): ?&gt;
+    &lt;tr&gt;
+      &lt;td&gt;&lt;?= h($d["ho_ten"]) ?&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;?= h($d["lop"]) ?&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;?= h($d["diem"] ?? "chưa có") ?&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;?php endforeach; ?&gt;
+&lt;/table&gt;</pre>
+<pre data-file="ketnoi.php">&lt;?php
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);   // lỗi SQL thành ngoại lệ
+$db = new mysqli("localhost", "root", "", "sao_mai");        // máy, tên, mật khẩu, CSDL
+$db-&gt;set_charset("utf8mb4");                                 // tiếng Việt
+
+function h($s) {
+  return htmlspecialchars((string) $s);
+}</pre>
+</div><p>Trong sách, cơ sở dữ liệu <code>sao_mai</code> được giả lập ngay trong trang (SQLite đóng vai MySQL, qua một lớp <code>mysqli</code> thu gọn). Trên XAMPP, chép hai tệp này vào <code>htdocs/saomai</code> và tạo bảng như Chương 7 là chạy.</p><ul><li><code>-&gt;</code> là cách gọi thuộc tính, phương thức của đối tượng trong PHP, như dấu chấm của JavaScript.</li><li><code>ketnoi.php</code> tách riêng: đổi mật khẩu chỉ sửa một chỗ.</li></ul>
+<h2>3. Khám phá</h2><p>Thêm <code>WHERE lop = &#x27;10A&#x27;</code> vào câu lệnh. Rồi thử đổi tên cơ sở dữ liệu trong <code>ketnoi.php</code> thành <code>sao_moi</code> và đọc thông báo lỗi.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đọc thông báo lỗi</div>
+<p>Các lỗi sau nói gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div style="overflow-x:auto"><table>
+<tr><th>Thông báo</th><th>Kiểm tra</th></tr>
+<tr><td><code>Access denied for user &#x27;root&#x27;</code></td><td>Sai tên hoặc mật khẩu MySQL</td></tr>
+<tr><td><code>Unknown database &#x27;sao_moi&#x27;</code></td><td>Sai tên cơ sở dữ liệu, hoặc chưa tạo</td></tr>
+<tr><td><code>Table … doesn&#x27;t exist</code></td><td>Sai tên bảng</td></tr>
+<tr><td><code>No connection could be made</code></td><td>Chưa bấm Start MySQL trong XAMPP</td></tr>
+<tr><td><code>You have an error in your SQL syntax</code></td><td>In câu SQL ra và chạy thử trong phpMyAdmin</td></tr>
+</table></div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Chỉ lấy một dòng</div>
+<p>Lấy thống kê: số học sinh và điểm trung bình.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>fetch_assoc()</code> lấy một dòng thành mảng.</p><div class="wl site" data-site data-opts="{&quot;db&quot;:&quot;\nCREATE TABLE hoc_sinh (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  ho_ten VARCHAR(60) NOT NULL,\n  lop VARCHAR(10) NOT NULL,\n  diem DECIMAL(4,1)\n);\nINSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES\n  (&#x27;Lê An&#x27;, &#x27;10A&#x27;, 8.5),\n  (&#x27;Trần Bình&#x27;, &#x27;10B&#x27;, 6),\n  (&#x27;Phạm Chi&#x27;, &#x27;10A&#x27;, 9),\n  (&#x27;Võ Dũng&#x27;, &#x27;11A&#x27;, 4.5),\n  (&#x27;Hồ Em&#x27;, &#x27;10B&#x27;, 7.5),\n  (&#x27;Đỗ Giang&#x27;, &#x27;11A&#x27;, NULL);\n&quot;,&quot;start&quot;:&quot;index.php&quot;,&quot;first&quot;:&quot;&lt;p&gt;Có 6 bạn, điểm trung bình 7.1.&lt;\/p&gt;&quot;}">
+<pre data-file="index.php">&lt;?php
+require "ketnoi.php";
+$d = $db-&gt;query("SELECT COUNT(*) AS n, AVG(diem) AS tb FROM hoc_sinh")-&gt;fetch_assoc();
+?&gt;
+&lt;p&gt;Có &lt;?= $d["n"] ?&gt; bạn, điểm trung bình &lt;?= round($d["tb"], 2) ?&gt;.&lt;/p&gt;</pre>
+<pre data-file="ketnoi.php">&lt;?php
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);   // lỗi SQL thành ngoại lệ
+$db = new mysqli("localhost", "root", "", "sao_mai");        // máy, tên, mật khẩu, CSDL
+$db-&gt;set_charset("utf8mb4");                                 // tiếng Việt
+
+function h($s) {
+  return htmlspecialchars((string) $s);
+}</pre>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Trên trang thật, không in lỗi SQL cho người dùng thấy: nó lộ cấu trúc dữ liệu. Ghi vào nhật ký, hiện lời báo chung.</li><li>Tệp chứa mật khẩu không đưa lên GitHub.</li><li>Hàm kiểu cũ <code>mysql_connect</code> đã bị bỏ khỏi PHP. Dùng <code>mysqli</code> hoặc PDO.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p><code>new mysqli(&quot;localhost&quot;, &quot;root&quot;, &quot;&quot;, &quot;sao_mai&quot;)</code>: tham số cuối là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Mật khẩu</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Tên bảng</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Tên máy chủ</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Tên cơ sở dữ liệu</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Trong <code>foreach ($kq as $d)</code>, lấy cột <code>lop</code> bằng:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span><code>$d[&quot;lop&quot;]</code></span></label>
+<label><input type="radio" name="q2" value="b"> <span><code>$kq[&quot;lop&quot;]</code></span></label>
+<label><input type="radio" name="q2" value="c"> <span><code>$d.lop</code></span></label>
+<label><input type="radio" name="q2" value="d"> <span><code>lop($d)</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Vì sao để thông tin kết nối trong <code>ketnoi.php</code>?</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>Để chạy nhanh hơn</span></label>
+<label><input type="radio" name="q3" value="b"> <span>MySQL bắt buộc</span></label>
+<label><input type="radio" name="q3" value="c"> <span>Để JavaScript đọc được</span></label>
+<label><input type="radio" name="q3" value="d"> <span>Sửa một chỗ, mọi trang dùng chung</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Trang báo <code>Unknown database</code>. Việc nên làm:</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>Cài lại Windows</span></label>
+<label><input type="radio" name="q4" value="b"> <span>Mở phpMyAdmin xem tên cơ sở dữ liệu có đúng không</span></label>
+<label><input type="radio" name="q4" value="c"> <span>Xóa bảng <code>hoc_sinh</code></span></label>
+<label><input type="radio" name="q4" value="d"> <span>Đổi trình duyệt</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Kết nối → hỏi → duyệt → in.</li><li><code>foreach ($db-&gt;query(&quot;SELECT …&quot;) as $d)</code>.</li><li><code>ketnoi.php</code> dùng chung; <code>utf8mb4</code> cho tiếng Việt.</li><li>In dữ liệu luôn qua <code>htmlspecialchars</code>.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

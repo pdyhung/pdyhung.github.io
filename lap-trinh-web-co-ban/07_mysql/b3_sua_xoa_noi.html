@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sửa, xóa và nối bảng · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 7 · Cơ sở dữ liệu MySQL · Bài 3</div>
+<h1>Bài 3. Sửa, xóa và nối bảng <span class="en">(UPDATE, DELETE, JOIN)</span></h1>
+<p class="lead">Hai lệnh nguy hiểm nhất và một lệnh mạnh nhất của SQL.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Sửa bằng <code>UPDATE</code>, xóa bằng <code>DELETE</code>, luôn kèm <code>WHERE</code>.</li><li>Tách dữ liệu thành nhiều bảng, liên kết bằng khóa ngoại.</li><li>Ghép bảng bằng <code>JOIN</code>.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>An đăng ký hai khóa, Chi đăng ký một khóa. Nhét danh sách khóa học vào một ô của bảng học sinh có ổn không? Muốn đếm số người học Web thì sao?</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>UPDATE và DELETE</h3><div class="wl" data-wl="sql">
+<pre class="wl-src">UPDATE hoc_sinh SET diem = 5 WHERE id = 4;
+DELETE FROM hoc_sinh WHERE id = 2;
+SELECT * FROM hoc_sinh;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-note">✔ UPDATE hoc_sinh SET… → 1 dòng bị ảnh hưởng</p><p class="sql-note">✔ DELETE FROM hoc_sinh… → 1 dòng bị ảnh hưởng</p><p class="sql-q">SELECT * FROM hoc_sinh</p><div class="sql-tb"><table><tr><th>id</th><th>ho_ten</th><th>lop</th><th>diem</th></tr><tr><td class="so">1</td><td>Lê An</td><td>10A</td><td class="so">8.5</td></tr><tr><td class="so">3</td><td>Phạm Chi</td><td>10A</td><td class="so">9</td></tr><tr><td class="so">4</td><td>Võ Dũng</td><td>11A</td><td class="so">5</td></tr><tr><td class="so">5</td><td>Hồ Em</td><td>10B</td><td class="so">7.5</td></tr><tr><td class="so">6</td><td>Đỗ Giang</td><td>11A</td><td class="nul">NULL</td></tr></table></div></div>
+</div><div class="box luu-y">
+<div class="box-title">⚠️ Đừng bao giờ quên WHERE</div>
+<p>Thiếu <code>WHERE</code> là sửa hoặc xóa <b>toàn bộ bảng</b>, không có nút hoàn tác. Thói quen tốt: viết <code>SELECT … WHERE …</code> trước, thấy đúng dòng rồi mới đổi thành <code>DELETE</code> hay <code>UPDATE</code>.</p>
+</div><div class="wl" data-wl="sql" data-name="Quên WHERE: cả lớp được 10">
+<pre class="wl-src">UPDATE hoc_sinh SET diem = 10;
+SELECT ho_ten, diem FROM hoc_sinh;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-note">✔ UPDATE hoc_sinh SET… → 6 dòng bị ảnh hưởng</p><p class="sql-q">SELECT ho_ten, diem FROM hoc_sinh</p><div class="sql-tb"><table><tr><th>ho_ten</th><th>diem</th></tr><tr><td>Lê An</td><td class="so">10</td></tr><tr><td>Trần Bình</td><td class="so">10</td></tr><tr><td>Phạm Chi</td><td class="so">10</td></tr><tr><td>Võ Dũng</td><td class="so">10</td></tr><tr><td>Hồ Em</td><td class="so">10</td></tr><tr><td>Đỗ Giang</td><td class="so">10</td></tr></table></div></div>
+</div><h3>Tách bảng và khóa ngoại</h3><p>Một học sinh có nhiều khóa, một khóa có nhiều học sinh. Ta thêm bảng thứ ba <code>dang_ky</code>, mỗi dòng là một lượt đăng ký, ghi <code>id</code> của học sinh và của khóa học. Cột trỏ tới <code>id</code> của bảng khác gọi là <b>khóa ngoại</b> <span class="en">(foreign key)</span>.</p><div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT * FROM khoa_hoc;
+SELECT * FROM dang_ky;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+
+CREATE TABLE khoa_hoc (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ten VARCHAR(60) NOT NULL,
+  gia INT NOT NULL
+);
+CREATE TABLE dang_ky (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  hoc_sinh_id INT NOT NULL,
+  khoa_hoc_id INT NOT NULL,
+  FOREIGN KEY (hoc_sinh_id) REFERENCES hoc_sinh(id),
+  FOREIGN KEY (khoa_hoc_id) REFERENCES khoa_hoc(id)
+);
+INSERT INTO khoa_hoc (ten, gia) VALUES ('Toán tư duy', 400), ('Web cơ bản', 700), ('Python', 800);
+INSERT INTO dang_ky (hoc_sinh_id, khoa_hoc_id) VALUES (1, 2), (1, 3), (3, 2), (5, 1);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-q">SELECT * FROM khoa_hoc</p><div class="sql-tb"><table><tr><th>id</th><th>ten</th><th>gia</th></tr><tr><td class="so">1</td><td>Toán tư duy</td><td class="so">400</td></tr><tr><td class="so">2</td><td>Web cơ bản</td><td class="so">700</td></tr><tr><td class="so">3</td><td>Python</td><td class="so">800</td></tr></table></div><p class="sql-q">SELECT * FROM dang_ky</p><div class="sql-tb"><table><tr><th>id</th><th>hoc_sinh_id</th><th>khoa_hoc_id</th></tr><tr><td class="so">1</td><td class="so">1</td><td class="so">2</td></tr><tr><td class="so">2</td><td class="so">1</td><td class="so">3</td></tr><tr><td class="so">3</td><td class="so">3</td><td class="so">2</td></tr><tr><td class="so">4</td><td class="so">5</td><td class="so">1</td></tr></table></div></div>
+</div><h3>JOIN</h3><p><code>JOIN … ON …</code> ghép các dòng có khóa khớp nhau:</p><div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT hoc_sinh.ho_ten, khoa_hoc.ten, khoa_hoc.gia
+FROM dang_ky
+JOIN hoc_sinh ON hoc_sinh.id = dang_ky.hoc_sinh_id
+JOIN khoa_hoc ON khoa_hoc.id = dang_ky.khoa_hoc_id
+ORDER BY dang_ky.id;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+
+CREATE TABLE khoa_hoc (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ten VARCHAR(60) NOT NULL,
+  gia INT NOT NULL
+);
+CREATE TABLE dang_ky (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  hoc_sinh_id INT NOT NULL,
+  khoa_hoc_id INT NOT NULL,
+  FOREIGN KEY (hoc_sinh_id) REFERENCES hoc_sinh(id),
+  FOREIGN KEY (khoa_hoc_id) REFERENCES khoa_hoc(id)
+);
+INSERT INTO khoa_hoc (ten, gia) VALUES ('Toán tư duy', 400), ('Web cơ bản', 700), ('Python', 800);
+INSERT INTO dang_ky (hoc_sinh_id, khoa_hoc_id) VALUES (1, 2), (1, 3), (3, 2), (5, 1);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><div class="sql-tb"><table><tr><th>ho_ten</th><th>ten</th><th>gia</th></tr><tr><td>Lê An</td><td>Web cơ bản</td><td class="so">700</td></tr><tr><td>Lê An</td><td>Python</td><td class="so">800</td></tr><tr><td>Phạm Chi</td><td>Web cơ bản</td><td class="so">700</td></tr><tr><td>Hồ Em</td><td>Toán tư duy</td><td class="so">400</td></tr></table></div></div>
+</div>
+<h2>3. Khám phá</h2><p>Khóa ngoại bảo vệ dữ liệu: không đăng ký được cho học sinh không tồn tại. Đổi 99 thành một <code>id</code> có thật.</p><div class="wl" data-wl="sql">
+<pre class="wl-src">INSERT INTO dang_ky (hoc_sinh_id, khoa_hoc_id) VALUES (99, 1);</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+
+CREATE TABLE khoa_hoc (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ten VARCHAR(60) NOT NULL,
+  gia INT NOT NULL
+);
+CREATE TABLE dang_ky (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  hoc_sinh_id INT NOT NULL,
+  khoa_hoc_id INT NOT NULL,
+  FOREIGN KEY (hoc_sinh_id) REFERENCES hoc_sinh(id),
+  FOREIGN KEY (khoa_hoc_id) REFERENCES khoa_hoc(id)
+);
+INSERT INTO khoa_hoc (ten, gia) VALUES ('Toán tư duy', 400), ('Web cơ bản', 700), ('Python', 800);
+INSERT INTO dang_ky (hoc_sinh_id, khoa_hoc_id) VALUES (1, 2), (1, 3), (3, 2), (5, 1);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-err">✘ Cannot add or update a child row: a foreign key constraint fails</p></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Doanh thu từng khóa</div>
+<p>Mỗi khóa có bao nhiêu người, thu bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT khoa_hoc.ten, COUNT(*) AS so_nguoi, SUM(khoa_hoc.gia) AS thu
+FROM dang_ky
+JOIN khoa_hoc ON khoa_hoc.id = dang_ky.khoa_hoc_id
+GROUP BY khoa_hoc.id, khoa_hoc.ten
+ORDER BY thu DESC;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+
+CREATE TABLE khoa_hoc (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ten VARCHAR(60) NOT NULL,
+  gia INT NOT NULL
+);
+CREATE TABLE dang_ky (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  hoc_sinh_id INT NOT NULL,
+  khoa_hoc_id INT NOT NULL,
+  FOREIGN KEY (hoc_sinh_id) REFERENCES hoc_sinh(id),
+  FOREIGN KEY (khoa_hoc_id) REFERENCES khoa_hoc(id)
+);
+INSERT INTO khoa_hoc (ten, gia) VALUES ('Toán tư duy', 400), ('Web cơ bản', 700), ('Python', 800);
+INSERT INTO dang_ky (hoc_sinh_id, khoa_hoc_id) VALUES (1, 2), (1, 3), (3, 2), (5, 1);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><div class="sql-tb"><table><tr><th>ten</th><th>so_nguoi</th><th>thu</th></tr><tr><td>Web cơ bản</td><td class="so">2</td><td class="so">1400</td></tr><tr><td>Python</td><td class="so">1</td><td class="so">800</td></tr><tr><td>Toán tư duy</td><td class="so">1</td><td class="so">400</td></tr></table></div></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Ai chưa đăng ký?</div>
+<p>Tìm học sinh chưa đăng ký khóa nào.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>LEFT JOIN</code> giữ mọi dòng của bảng bên trái, kể cả khi không có dòng khớp; phần thiếu là <code>NULL</code>.</p><div class="wl" data-wl="sql">
+<pre class="wl-src">SELECT hoc_sinh.ho_ten
+FROM hoc_sinh
+LEFT JOIN dang_ky ON dang_ky.hoc_sinh_id = hoc_sinh.id
+WHERE dang_ky.id IS NULL
+ORDER BY hoc_sinh.id;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+
+CREATE TABLE khoa_hoc (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ten VARCHAR(60) NOT NULL,
+  gia INT NOT NULL
+);
+CREATE TABLE dang_ky (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  hoc_sinh_id INT NOT NULL,
+  khoa_hoc_id INT NOT NULL,
+  FOREIGN KEY (hoc_sinh_id) REFERENCES hoc_sinh(id),
+  FOREIGN KEY (khoa_hoc_id) REFERENCES khoa_hoc(id)
+);
+INSERT INTO khoa_hoc (ten, gia) VALUES ('Toán tư duy', 400), ('Web cơ bản', 700), ('Python', 800);
+INSERT INTO dang_ky (hoc_sinh_id, khoa_hoc_id) VALUES (1, 2), (1, 3), (3, 2), (5, 1);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><div class="sql-tb"><table><tr><th>ho_ten</th></tr><tr><td>Trần Bình</td></tr><tr><td>Võ Dũng</td></tr><tr><td>Đỗ Giang</td></tr></table></div></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tăng giá</div>
+<p>Tăng 10% học phí các khóa từ 700 trở lên.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="wl" data-wl="sql">
+<pre class="wl-src">UPDATE khoa_hoc SET gia = ROUND(gia * 1.1) WHERE gia &gt;= 700;
+SELECT * FROM khoa_hoc;</pre><pre class="wl-setup" hidden>
+CREATE TABLE hoc_sinh (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ho_ten VARCHAR(60) NOT NULL,
+  lop VARCHAR(10) NOT NULL,
+  diem DECIMAL(4,1)
+);
+INSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES
+  ('Lê An', '10A', 8.5),
+  ('Trần Bình', '10B', 6),
+  ('Phạm Chi', '10A', 9),
+  ('Võ Dũng', '11A', 4.5),
+  ('Hồ Em', '10B', 7.5),
+  ('Đỗ Giang', '11A', NULL);
+
+CREATE TABLE khoa_hoc (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ten VARCHAR(60) NOT NULL,
+  gia INT NOT NULL
+);
+CREATE TABLE dang_ky (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  hoc_sinh_id INT NOT NULL,
+  khoa_hoc_id INT NOT NULL,
+  FOREIGN KEY (hoc_sinh_id) REFERENCES hoc_sinh(id),
+  FOREIGN KEY (khoa_hoc_id) REFERENCES khoa_hoc(id)
+);
+INSERT INTO khoa_hoc (ten, gia) VALUES ('Toán tư duy', 400), ('Web cơ bản', 700), ('Python', 800);
+INSERT INTO dang_ky (hoc_sinh_id, khoa_hoc_id) VALUES (1, 2), (1, 3), (3, 2), (5, 1);
+</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><p class="sql-note">✔ UPDATE khoa_hoc SET… → 2 dòng bị ảnh hưởng</p><p class="sql-q">SELECT * FROM khoa_hoc</p><div class="sql-tb"><table><tr><th>id</th><th>ten</th><th>gia</th></tr><tr><td class="so">1</td><td>Toán tư duy</td><td class="so">400</td></tr><tr><td class="so">2</td><td>Web cơ bản</td><td class="so">770</td></tr><tr><td class="so">3</td><td>Python</td><td class="so">880</td></tr></table></div></div>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>DELETE FROM bảng</code> xóa dòng, <code>DROP TABLE bảng</code> xóa luôn cả bảng.</li><li>Quên <code>ON</code> khi nối bảng thì mỗi dòng bảng này ghép với <b>mọi</b> dòng bảng kia.</li><li>Sao lưu bằng Export trước khi sửa hàng loạt.</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Cộng điểm khuyến khích</div>
+<div class="tk-de"><p>Cộng thêm 1 điểm cho các bạn lớp <code>10B</code>, các lớp khác giữ nguyên. (Máy sẽ so cả bảng sau khi chạy lệnh của bạn.)</p></div>
+<script type="application/json" class="tk">{"t":"tsql","code":"UPDATE hoc_sinh SET diem = 1;","setup":"\nCREATE TABLE hoc_sinh (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  ho_ten VARCHAR(60) NOT NULL,\n  lop VARCHAR(10) NOT NULL,\n  diem DECIMAL(4,1)\n);\nINSERT INTO hoc_sinh (ho_ten, lop, diem) VALUES\n  ('Lê An', '10A', 8.5),\n  ('Trần Bình', '10B', 6),\n  ('Phạm Chi', '10A', 9),\n  ('Võ Dũng', '11A', 4.5),\n  ('Hồ Em', '10B', 7.5),\n  ('Đỗ Giang', '11A', NULL);\n","check":"SELECT * FROM hoc_sinh ORDER BY id","want":[[1,"Lê An","10A",8.5],[2,"Trần Bình","10B",7],[3,"Phạm Chi","10A",9],[4,"Võ Dũng","11A",4.5],[5,"Hồ Em","10B",8.5],[6,"Đỗ Giang","11A",null]]}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="sql">UPDATE hoc_sinh SET diem = diem + 1 WHERE lop = '10B';</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p><code>DELETE FROM hoc_sinh;</code> sẽ:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Xóa dòng đầu tiên</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Báo lỗi vì thiếu <code>WHERE</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span>Hỏi xác nhận trước</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Xóa mọi dòng của bảng</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Cột <code>hoc_sinh_id</code> trong bảng <code>dang_ky</code> là:</p>
+<div class="options">
+<label><input type="radio" name="q2" value="a"> <span>Khóa chính</span></label>
+<label><input type="radio" name="q2" value="b"> <span>Tên học sinh</span></label>
+<label><input type="radio" name="q2" value="c"> <span>Khóa ngoại</span></label>
+<label><input type="radio" name="q2" value="d"> <span>Số thứ tự của lớp</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Cú pháp sửa đúng:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>UPDATE khoa_hoc SET gia = 500 WHERE id = 1</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>UPDATE khoa_hoc gia = 500 WHERE id = 1</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>SET khoa_hoc gia = 500 WHERE id = 1</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>UPDATE FROM khoa_hoc SET gia = 500</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="num" data-answer="1500" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Với dữ liệu trong bài, tổng học phí của An (id 1) là bao nhiêu nghìn đồng?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>An học Web (700) và Python (800).</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>UPDATE … SET … WHERE …</code>; <code>DELETE FROM … WHERE …</code>.</li><li>Thử bằng <code>SELECT</code> trước khi sửa, xóa.</li><li>Quan hệ nhiều – nhiều cần bảng trung gian với hai khóa ngoại.</li><li><code>JOIN … ON …</code> ghép các bảng.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

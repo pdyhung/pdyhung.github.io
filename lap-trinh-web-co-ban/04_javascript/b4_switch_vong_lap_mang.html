@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch, vòng lặp và mảng · Lập trình web cơ bản</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/web-lab.js"></script>
+<script defer src="../assets/js/web-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 4 · JavaScript cơ bản · Bài 4</div>
+<h1>Bài 4. Switch, vòng lặp và mảng <span class="en">(Switch, loops, arrays)</span></h1>
+<p class="lead">Khi phải so một giá trị với nhiều lựa chọn, dùng <code>switch</code>. Khi phải lặp lại, dùng vòng lặp. Khi có cả một danh sách, dùng mảng.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Viết <code>switch</code> với <code>break</code> và <code>default</code>.</li><li>Viết vòng <code>for</code>, <code>while</code> và theo dõi biến đếm.</li><li>Tạo mảng, lấy phần tử, thêm phần tử, duyệt mảng.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>In 100 dòng “Tôi sẽ làm bài tập”: chép tay thì cả tiếng, viết vòng lặp thì ba dòng.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>switch</h3><div class="wl" data-wl="js">
+<pre class="wl-src">function tenThu(so) {
+  switch (so) {
+    case 2: return "Thứ hai";
+    case 3: return "Thứ ba";
+    case 8: return "Chủ nhật";
+    default: return "Không rõ";
+  }
+}
+console.log(tenThu(3), tenThu(8), tenThu(20));</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>Thứ ba Chủ nhật Không rõ</pre></div>
+</div><p>Nếu không dùng <code>return</code> thì cuối mỗi <code>case</code> phải có <code>break</code>. Quên <code>break</code>, máy chạy <b>tuột</b> xuống các case dưới.</p><div class="wl" data-wl="js" data-name="Quên break">
+<pre class="wl-src">const mon = "trà";
+switch (mon) {
+  case "trà":
+    console.log("Pha trà");      // quên break
+  case "cà phê":
+    console.log("Pha cà phê");
+    break;
+  default:
+    console.log("Hết món");
+}</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>Pha trà
+Pha cà phê</pre></div>
+</div><div class="box dinh-nghia">
+<div class="box-title">Vòng for</div>
+<p><code>for (khởi tạo; điều kiện; bước) { … }</code>. Khởi tạo chạy một lần. Trước mỗi vòng, xét điều kiện: đúng thì chạy thân vòng lặp, rồi chạy bước, rồi xét lại.</p>
+</div><div class="wl" data-wl="js">
+<pre class="wl-src">for (let i = 1; i &lt;= 3; i++) {      // i++ nghĩa là i = i + 1
+  console.log("Lần", i);
+}</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>Lần 1
+Lần 2
+Lần 3</pre></div>
+</div><div data-widget="vong_lap" data-title="Theo dõi vòng lặp" data-try="bấm “Bước tiếp” và nhìn &lt;code&gt;i&lt;/code&gt;, &lt;code&gt;tong&lt;/code&gt; thay đổi; đổi điểm đầu, điểm cuối, bước nhảy."></div><h3>while</h3><p>Dùng khi chưa biết trước số lần lặp. Nhớ làm cho điều kiện có lúc sai, nếu không sẽ thành <b>vòng lặp vô hạn</b>.</p><div class="wl" data-wl="js">
+<pre class="wl-src">let tien = 100, nam = 0;
+while (tien &lt; 200) {        // gửi 8% một năm, bao lâu thì gấp đôi?
+  tien = tien * 1.08;
+  nam++;
+}
+console.log("Sau", nam, "năm");</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>Sau 10 năm</pre></div>
+</div><h3>Mảng</h3><div class="box dinh-nghia">
+<div class="box-title">Mảng</div>
+<p><b>Mảng</b> <span class="en">(array)</span> là danh sách có thứ tự. Vị trí đếm <b>từ 0</b>. <code>a.length</code> là số phần tử, nên phần tử cuối là <code>a[a.length - 1]</code>.</p>
+</div><div class="wl" data-wl="js">
+<pre class="wl-src">const mon = ["trà", "cà phê", "nước cam"];
+console.log(mon[0], mon[2], mon.length);
+mon.push("sữa");                        // thêm vào cuối
+console.log(mon.includes("trà"), mon.indexOf("sữa"));
+
+for (let i = 0; i &lt; mon.length; i++) {  // duyệt theo vị trí
+  console.log(i, mon[i]);
+}
+for (const m of mon) {                  // duyệt từng phần tử, gọn hơn
+  console.log("•", m);
+}</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>trà nước cam 3
+true 3
+0 trà
+1 cà phê
+2 nước cam
+3 sữa
+• trà
+• cà phê
+• nước cam
+• sữa</pre></div>
+</div>
+<h2>3. Khám phá</h2><p>Sửa đoạn dưới để: (a) tính tổng các số chẵn từ 1 đến 10; (b) đếm ngược từ 5 về 1. Gợi ý: <code>i % 2 === 0</code> kiểm tra số chẵn, vì <code>%</code> là phép lấy dư.</p><div class="wl" data-wl="js">
+<pre class="wl-src">let tong = 0;
+for (let i = 1; i &lt;= 10; i++) {
+  tong = tong + i;
+}
+console.log(tong);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>55</pre></div>
+</div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tìm lớn nhất</div>
+<p>Tìm điểm cao nhất trong mảng mà không dùng hàm có sẵn.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Giữ “kỷ lục tạm thời”, gặp số lớn hơn thì cập nhật.</p><div class="wl" data-wl="js">
+<pre class="wl-src">const diem = [7, 9.5, 6, 8];
+let max = diem[0];
+for (const d of diem) {
+  if (d &gt; max) max = d;
+}
+console.log(max);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>9.5</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Tính tổng giỏ hàng</div>
+<p>Mỗi món là một đối tượng có tên, giá, số lượng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><b>Đối tượng</b> gom nhiều giá trị có tên trong <code>{ }</code>, lấy ra bằng dấu chấm.</p><div class="wl" data-wl="js">
+<pre class="wl-src">const gio = [
+  { ten: "Trà đào", gia: 35, soLuong: 2 },
+  { ten: "Bánh mì", gia: 25, soLuong: 1 }
+];
+let tong = 0;
+for (const m of gio) {
+  tong += m.gia * m.soLuong;      // tong += x là tong = tong + x
+}
+console.log(`Tổng: ${tong} nghìn`);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>Tổng: 95 nghìn</pre></div>
+</div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Bảng nhân</div>
+<p>In bảng nhân 3 gọn trên một dòng.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<div class="wl" data-wl="js">
+<pre class="wl-src">let dong = "";
+for (let i = 1; i &lt;= 10; i++) {
+  dong += 3 * i + " ";
+}
+console.log(dong);</pre>
+<div class="wl-out"><span class="wl-lab">Kết quả</span><pre>3 6 9 12 15 18 21 24 27 30 </pre></div>
+</div>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li><code>i &lt;= mang.length</code> là lỗi kinh điển: lần cuối vượt ra ngoài mảng và nhận <code>undefined</code>. Dùng <code>&lt;</code>.</li><li><code>const</code> với mảng chỉ cấm gán lại cả mảng, vẫn <code>push</code> thêm được.</li><li>Trình duyệt đơ cứng: có thể do vòng lặp vô hạn. Đóng thẻ, kiểm tra điều kiện dừng. (Trong sách, mã quá 3 giây tự dừng.)</li></ul>
+</div>
+<h2>Tự viết mã</h2><div class="tk" data-task>
+<div class="tk-t">⌨️ Đếm học sinh đạt</div>
+<div class="tk-de"><p>Viết <code>demDat(diem)</code> nhận một mảng điểm, trả về số lượng điểm từ 5 trở lên.</p></div>
+<script type="application/json" class="tk">{"t":"tjs","code":"function demDat(diem) {\n  let dem = 0;\n\n  return dem;\n}\nconsole.log(demDat([4, 5, 9]));","tests":"kt(demDat([4, 5, 9]) === 2, \"demDat([4, 5, 9]) phải là 2.\");\nkt(demDat([]) === 0, \"mảng rỗng phải cho 0.\");\nkt(demDat([10, 10, 10, 1]) === 3, \"nhớ xét mọi phần tử, kể cả đầu và cuối.\");"}</script>
+<details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="js">function demDat(diem) {
+  let dem = 0;
+  for (const d of diem) {
+    if (d &gt;= 5) dem++;
+  }
+  return dem;
+}
+console.log(demDat([4, 5, 9]));</pre></details>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="num" data-answer="30" data-tol="0.001">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Với <code>const a = [10, 20, 30, 40]</code>, giá trị <code>a[2]</code> là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Vị trí đếm từ 0: <code>a[0] = 10</code>, <code>a[1] = 20</code>, <code>a[2] = 30</code>.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="20" data-tol="0.001">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra số nào?</p><pre class="wl-static" data-lang="js">let t = 0;
+for (let i = 2; i &lt;= 8; i += 2) {
+  t += i;
+}
+console.log(t);</pre>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>2 + 4 + 6 + 8 = 20.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="js">switch (2) {
+  case 1: console.log("một");
+  case 2: console.log("hai");
+  case 3: console.log("ba");
+}</pre>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>hai<br>ba</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>hai</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>một<br>hai<br>ba</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>ba</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Không có <code>break</code>.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="6" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra số nào?</p><pre class="wl-static" data-lang="js">let n = 40, dem = 0;
+while (n &gt; 1) {
+  n = n / 2;
+  dem++;
+}
+console.log(dem);</pre>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>40 → 20 → 10 → 5 → 2,5 → 1,25 → 0,625: 6 lần chia.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Đoạn mã sau in ra gì?</p><pre class="wl-static" data-lang="js">const a = [1, 2];
+a.push(a.length);
+console.log(a[2], a[3]);</pre>
+<div class="options">
+<label><input type="radio" name="q5" value="a"> <span><code>3 undefined</code></span></label>
+<label><input type="radio" name="q5" value="b"> <span><code>2 3</code></span></label>
+<label><input type="radio" name="q5" value="c"> <span><code>2 undefined</code></span></label>
+<label><input type="radio" name="q5" value="d"> <span><code>undefined undefined</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Lúc <code>push</code>, <code>a.length</code> là 2. Không có <code>a[3]</code>.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li><code>switch</code> so một giá trị với nhiều hằng; nhớ <code>break</code>.</li><li><code>for</code> khi biết số lần, <code>while</code> khi chưa biết.</li><li>Mảng đếm từ 0; <code>length</code>, <code>push</code>, <code>includes</code>.</li><li><code>for (const x of mang)</code> duyệt gọn nhất.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
