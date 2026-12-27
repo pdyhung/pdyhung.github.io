@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự án: máy quẹt thẻ xe · Toán tư duy và logic</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/math-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Lưu đồ và mã giả · Bài 7</div>
+<h1>Bài 7. Dự án: máy quẹt thẻ xe <span class="en">(Smart card gate)</span></h1>
+<p class="lead">Quẹt thẻ, cổng mở. Phía sau tiếng “bíp” là một lưu đồ với nhiều câu hỏi. Ta dựng nó từ đơn giản đến đầy đủ.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Phân tích yêu cầu đời thực thành điều kiện.</li><li>Thiết kế lưu đồ nhiều nhánh.</li><li>Lập bảng trường hợp thử.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Hãy liệt kê mọi chuyện có thể xảy ra khi quẹt thẻ xe buýt: thẻ hết tiền, thẻ bị khóa, thẻ học sinh… Mỗi chuyện là một hình thoi.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Bản 1: đủ tiền thì mở</h3><div data-widget="luu_do" data-title="Cổng quẹt thẻ" data-try="thử số dư 20 và 5 với giá vé 7." data-opts="{&quot;sp&quot;:{&quot;vars&quot;:[&quot;sodu&quot;,&quot;gia&quot;],&quot;nodes&quot;:{&quot;s&quot;:[&quot;bd&quot;,0,0,&quot;Bắt đầu&quot;],&quot;v&quot;:[&quot;vao&quot;,0,1,&quot;Nhập sodu, gia&quot;],&quot;d&quot;:[&quot;re&quot;,0,2.1,&quot;sodu ≥ gia ?&quot;],&quot;t&quot;:[&quot;xl&quot;,-1,3.2,&quot;sodu ← sodu - gia&quot;],&quot;m&quot;:[&quot;ra&quot;,-1,4.2,&quot;Xuất \&quot;Mở cổng\&quot;&quot;],&quot;x&quot;:[&quot;ra&quot;,1,3.2,&quot;Xuất \&quot;Nạp thêm\&quot;&quot;],&quot;k&quot;:[&quot;kt&quot;,0,5.2,&quot;Kết thúc&quot;]},&quot;edges&quot;:[{&quot;a&quot;:&quot;s&quot;,&quot;b&quot;:&quot;v&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;v&quot;,&quot;b&quot;:&quot;d&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;d&quot;,&quot;b&quot;:&quot;t&quot;,&quot;nhan&quot;:&quot;Đúng&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;d&quot;,&quot;b&quot;:&quot;x&quot;,&quot;nhan&quot;:&quot;Sai&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;t&quot;,&quot;b&quot;:&quot;m&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;m&quot;,&quot;b&quot;:&quot;k&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;B&gt;L&quot;},{&quot;a&quot;:&quot;x&quot;,&quot;b&quot;:&quot;k&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;B&gt;R&quot;}]},&quot;nhap&quot;:{&quot;sodu&quot;:&quot;20&quot;,&quot;gia&quot;:&quot;7&quot;}}"></div><h3>Bản 2: yêu cầu đầy đủ</h3><ol><li>Thẻ bị khóa: từ chối ngay.</li><li>Học sinh đi nửa giá.</li><li>Quẹt lại trong vòng 60 phút kể từ lần trước: chuyển tuyến miễn phí.</li><li>Không đủ tiền: từ chối, không trừ.</li><li>Mở cổng, và nếu số dư còn dưới 10 thì nhắc nạp tiền.</li></ol><div data-widget="ma_gia" data-title="Mã giả: sửa và chạy" data-try="" data-opts="{&quot;ma&quot;:&quot;NHẬP khoa, hocsinh, phut, sodu    // khoa, hocsinh: 1 là có, 0 là không\ngia ← 7\nNẾU khoa = 1 THÌ\n  XUẤT \&quot;Thẻ bị khóa\&quot;\nKHÁC\n  NẾU phut ≤ 60 THÌ\n    gia ← 0\n  KHÁC NẾU hocsinh = 1 THÌ\n    gia ← gia / 2\n  HẾT NẾU\n  NẾU sodu &lt; gia THÌ\n    XUẤT \&quot;Không đủ tiền\&quot;\n  KHÁC\n    sodu ← sodu - gia\n    XUẤT \&quot;Mở cổng, còn\&quot;, sodu\n    NẾU sodu &lt; 10 THÌ\n      XUẤT \&quot;Sắp hết tiền\&quot;\n    HẾT NẾU\n  HẾT NẾU\nHẾT NẾU&quot;,&quot;nhap&quot;:&quot;0; 1; 500; 12&quot;}"></div><p>Thứ tự nhập: khóa, học sinh, số phút từ lần quẹt trước, số dư.</p>
+<h2>3. Khám phá</h2><p>Lập bảng thử, mỗi dòng nhắm vào một nhánh. Dự đoán rồi nhập vào ô chạy ở trên.</p><div style="overflow-x:auto"><table>
+<tr><th>Khóa; học sinh; phút; số dư</th><th>Mong đợi</th></tr>
+<tr><td><code>1; 0; 500; 50</code></td><td>Thẻ bị khóa</td></tr>
+<tr><td><code>0; 0; 500; 50</code></td><td>Mở cổng, còn 43</td></tr>
+<tr><td><code>0; 0; 30; 0</code></td><td>Mở cổng, còn 0; Sắp hết tiền</td></tr>
+<tr><td><code>0; 1; 500; 3</code></td><td>Không đủ tiền</td></tr>
+<tr><td><code>0; 0; 60; 5</code></td><td>Mở cổng, còn 5; Sắp hết tiền</td></tr>
+</table></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Thứ tự câu hỏi</div>
+<p>Vì sao hỏi “thẻ bị khóa?” đầu tiên?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Vì nó loại ngay mọi việc còn lại. Quy tắc chung: điều kiện <b>chặn</b> xét trước, phần chính nằm sau.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Trừ tiền trước khi hỏi</div>
+<p>Nếu trừ tiền rồi mới kiểm tra đủ hay không thì sao?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Số dư bị âm trong lúc thẻ bị từ chối. Luôn <b>kiểm tra trước, thay đổi sau</b>.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Số trường hợp</div>
+<p>Ba câu hỏi Có/Không độc lập tạo ra bao nhiêu tổ hợp?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$2 \cdot 2 \cdot 2 = 8$. Thêm mỗi câu hỏi là gấp đôi số trường hợp cần thử. Chương 5 sẽ học cách đếm như vậy.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Đừng nhét mọi thứ vào một hình thoi. Nhiều câu hỏi nhỏ dễ kiểm tra hơn.</li><li>Mỗi nhánh cần ít nhất một bộ dữ liệu thử.</li><li>Yêu cầu mơ hồ (“trong vòng 60 phút” có gồm đúng phút 60?) phải hỏi lại, đừng đoán.</li></ul>
+</div>
+<h2>Tự viết mã</h2><p>Nhập số giờ gửi <code>g</code>. Hai giờ đầu: 5 nghìn trọn gói. Từ giờ thứ ba, mỗi giờ thêm 3 nghìn. Tối đa 30 nghìn. Xuất số tiền.</p><div data-widget="ma_gia" data-title="Phí gửi xe" data-try="" data-opts="{&quot;ma&quot;:&quot;NHẬP g\nXUẤT 5&quot;,&quot;nhap&quot;:&quot;1&quot;,&quot;cham&quot;:[[&quot;1&quot;,&quot;5&quot;],[&quot;2&quot;,&quot;5&quot;],[&quot;3&quot;,&quot;8&quot;],[&quot;5&quot;,&quot;14&quot;],[&quot;10&quot;,&quot;29&quot;],[&quot;11&quot;,&quot;30&quot;],[&quot;24&quot;,&quot;30&quot;]]}"></div><details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="mg">NHẬP g
+NẾU g ≤ 2 THÌ
+  phi ← 5
+KHÁC
+  phi ← 5 + (g - 2) × 3
+HẾT NẾU
+NẾU phi &gt; 30 THÌ
+  phi ← 30
+HẾT NẾU
+XUẤT phi</pre></details>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 1 <span class="q-level">Thông hiểu</span></div>
+<p>Điều kiện nào nên xét trước tiên?</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span>Điều kiện hiếm gặp nhất</span></label>
+<label><input type="radio" name="q1" value="b"> <span>Điều kiện khiến mọi bước sau không cần làm</span></label>
+<label><input type="radio" name="q1" value="c"> <span>Điều kiện dài nhất</span></label>
+<label><input type="radio" name="q1" value="d"> <span>Thứ tự nào cũng như nhau</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="num" data-answer="32" data-tol="0.001">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Với 5 câu hỏi Có/Không độc lập, có bao nhiêu tổ hợp trả lời?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>2 mũ 5.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="8.5" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Vận dụng</span></div>
+<p>Trong bản 2, thẻ học sinh có số dư 12, quẹt cách lần trước 500 phút. Còn lại bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>12 − 3,5 = 8,5.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Liệt kê trường hợp, mỗi trường hợp một câu hỏi.</li><li>Chặn trước, xử lý sau; kiểm tra trước, thay đổi sau.</li><li>Bảng thử phủ hết các nhánh và các ranh giới.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

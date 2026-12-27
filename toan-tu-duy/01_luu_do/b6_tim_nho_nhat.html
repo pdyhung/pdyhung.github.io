@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tìm số nhỏ nhất trong danh sách · Toán tư duy và logic</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/math-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Lưu đồ và mã giả · Bài 6</div>
+<h1>Bài 6. Tìm số nhỏ nhất trong danh sách <span class="en">(Finding the minimum)</span></h1>
+<p class="lead">Mắt bạn liếc qua là thấy số nhỏ nhất trong năm số. Với năm triệu số, phải có một cách làm rõ ràng. Cách đó chỉ cần nhớ một số duy nhất.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu danh sách và chỉ số.</li><li>Tìm giá trị nhỏ nhất bằng “kỷ lục tạm thời”.</li><li>Biến đổi thuật toán: lớn nhất, vị trí, đếm.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Bạn chấm thi nhảy xa. Bạn không cần nhớ hết mọi thành tích, chỉ cần nhớ kỷ lục hiện tại và so với người vừa nhảy.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Danh sách và chỉ số</div>
+<p>Danh sách <code>a = [7, 3, 9, 1, 5]</code> có 5 phần tử. <code>a[i]</code> là phần tử ở vị trí <code>i</code>, <b>đếm từ 0</b>: <code>a[0] = 7</code>, <code>a[4] = 5</code>. <code>ĐỘ_DÀI(a)</code> là số phần tử, nên vị trí cuối là <code>ĐỘ_DÀI(a) - 1</code>.</p>
+</div><div data-widget="luu_do" data-title="Tìm số nhỏ nhất" data-try="theo dõi cột nho: nó chỉ đổi khi gặp kỷ lục mới." data-opts="{&quot;sp&quot;:{&quot;vars&quot;:[&quot;a&quot;,&quot;i&quot;,&quot;nho&quot;],&quot;nodes&quot;:{&quot;s&quot;:[&quot;bd&quot;,0,0,&quot;Bắt đầu&quot;],&quot;v&quot;:[&quot;vao&quot;,0,1,&quot;Nhập a&quot;],&quot;i&quot;:[&quot;xl&quot;,0,2,&quot;nho ← a[0]|i ← 1&quot;],&quot;d&quot;:[&quot;re&quot;,0,3.3,&quot;i &lt; ĐỘ_DÀI(a) ?&quot;],&quot;q&quot;:[&quot;re&quot;,0,4.6,&quot;a[i] &lt; nho ?&quot;],&quot;c&quot;:[&quot;xl&quot;,1,4.6,&quot;nho ← a[i]&quot;],&quot;t&quot;:[&quot;xl&quot;,0,5.9,&quot;i ← i + 1&quot;],&quot;x&quot;:[&quot;ra&quot;,1,3.3,&quot;Xuất nho&quot;],&quot;k&quot;:[&quot;kt&quot;,1,2.3,&quot;Kết thúc&quot;]},&quot;edges&quot;:[{&quot;a&quot;:&quot;s&quot;,&quot;b&quot;:&quot;v&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;v&quot;,&quot;b&quot;:&quot;i&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;i&quot;,&quot;b&quot;:&quot;d&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;d&quot;,&quot;b&quot;:&quot;q&quot;,&quot;nhan&quot;:&quot;Đúng&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;d&quot;,&quot;b&quot;:&quot;x&quot;,&quot;nhan&quot;:&quot;Sai&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;x&quot;,&quot;b&quot;:&quot;k&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;T&gt;B&quot;},{&quot;a&quot;:&quot;q&quot;,&quot;b&quot;:&quot;c&quot;,&quot;nhan&quot;:&quot;Đúng&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;q&quot;,&quot;b&quot;:&quot;t&quot;,&quot;nhan&quot;:&quot;Sai&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;c&quot;,&quot;b&quot;:&quot;t&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;B&gt;R&quot;},{&quot;a&quot;:&quot;t&quot;,&quot;b&quot;:&quot;d&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;L&gt;L&quot;}]},&quot;nhap&quot;:{&quot;a&quot;:&quot;7, 3, 9, 1, 5&quot;}}"></div><h3>Cùng thuật toán bằng mã giả</h3><div data-widget="ma_gia" data-title="Mã giả: sửa và chạy" data-try="" data-opts="{&quot;ma&quot;:&quot;NHẬP a\nnho ← a[0]\nVỚI i TỪ 1 ĐẾN ĐỘ_DÀI(a) - 1 LÀM\n  NẾU a[i] &lt; nho THÌ\n    nho ← a[i]\n  HẾT NẾU\nHẾT VỚI\nXUẤT nho&quot;,&quot;nhap&quot;:&quot;7, 3, 9, 1, 5&quot;}"></div><div class="box dinh-ly">
+<div class="box-title">Vì sao đúng?</div>
+<p>Sau khi xét tới vị trí <code>i</code>, <code>nho</code> luôn là số nhỏ nhất trong các phần tử <b>đã xét</b>. Lúc đầu đúng (mới xét một số), mỗi vòng giữ cho điều đó tiếp tục đúng, nên khi xét hết danh sách thì <code>nho</code> là đáp số. Tính chất luôn đúng như vậy gọi là <b>bất biến</b> của vòng lặp.</p>
+</div><p>Danh sách $n$ phần tử cần đúng $n - 1$ lần so sánh.</p>
+<h2>3. Khám phá</h2><p>Vì sao không khởi tạo <code>nho ← 0</code>? Đổi dòng thứ hai của mã giả trên thành <code>nho ← 0</code>, chạy lại với danh sách toàn số dương và xem kết quả.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Tìm cả vị trí</div>
+<p>Cần biết số nhỏ nhất nằm ở đâu.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Nhớ <b>vị trí</b> thay vì giá trị; biết vị trí thì lấy được giá trị.</p><div data-widget="ma_gia" data-title="Mã giả: sửa và chạy" data-try="" data-opts="{&quot;ma&quot;:&quot;NHẬP a\nvt ← 0\nVỚI i TỪ 1 ĐẾN ĐỘ_DÀI(a) - 1 LÀM\n  NẾU a[i] &lt; a[vt] THÌ\n    vt ← i\n  HẾT NẾU\nHẾT VỚI\nXUẤT \&quot;Vị trí\&quot;, vt, \&quot;giá trị\&quot;, a[vt]&quot;,&quot;nhap&quot;:&quot;7, 3, 9, 1, 5&quot;}"></div>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Có số trùng nhau</div>
+<p>Danh sách <code>4, 1, 6, 1</code>. Mã trên trả về vị trí nào? Muốn lấy vị trí cuối thì sửa gì?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Vị trí 1, vì <code>&lt;</code> không thay khi bằng nhau. Đổi thành <code>≤</code> sẽ ra vị trí 3.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Vừa nhỏ nhất vừa lớn nhất</div>
+<p>Tìm cả hai trong danh sách 100 số cần bao nhiêu lần so sánh?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Làm riêng: 99 + 99 = 198. Có mẹo chỉ cần khoảng 150: chia thành 50 cặp, so trong từng cặp (50 lần), rồi tìm nhỏ nhất trong 50 số bé (49 lần) và lớn nhất trong 50 số to (49 lần): tổng 148.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Khởi tạo bằng <b>phần tử đầu tiên</b>, không phải số 0 hay một số “thật to”.</li><li>Danh sách rỗng không có số nhỏ nhất; chương trình thật phải kiểm tra trước.</li><li>Chỉ số từ 0: vòng lặp tới <code>ĐỘ_DÀI(a) - 1</code>, không phải <code>ĐỘ_DÀI(a)</code>.</li></ul>
+</div>
+<h2>Tự viết mã</h2><p>Nhập danh sách <code>a</code>. Xuất số lượng phần tử <b>lớn hơn</b> trung bình cộng của danh sách.</p><div data-widget="ma_gia" data-title="Đếm số trên trung bình" data-try="" data-opts="{&quot;ma&quot;:&quot;NHẬP a\ns ← 0\n\nXUẤT s&quot;,&quot;nhap&quot;:&quot;1, 2, 3, 10&quot;,&quot;cham&quot;:[[&quot;1, 2, 3, 10&quot;,&quot;1&quot;],[&quot;5, 5, 5&quot;,&quot;0&quot;],[&quot;1, 9, 9&quot;,&quot;2&quot;]]}"></div><details class="loi-giai"><summary>Lời giải mẫu</summary><pre class="wl-static" data-lang="mg">NHẬP a
+s ← 0
+VỚI i TỪ 0 ĐẾN ĐỘ_DÀI(a) - 1 LÀM
+  s ← s + a[i]
+HẾT VỚI
+tb ← s / ĐỘ_DÀI(a)
+dem ← 0
+VỚI i TỪ 0 ĐẾN ĐỘ_DÀI(a) - 1 LÀM
+  NẾU a[i] &gt; tb THÌ
+    dem ← dem + 1
+  HẾT NẾU
+HẾT VỚI
+XUẤT dem</pre></details>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="num" data-answer="15" data-tol="0.001">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Cho <code>a = [4, 8, 15, 16, 23]</code>. <code>a[2]</code> bằng bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Đếm từ 0.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="999" data-tol="0.001">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Tìm số nhỏ nhất trong 1000 số cần bao nhiêu lần so sánh?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>n − 1.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="d">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Để tìm số <b>lớn nhất</b>, sửa điều kiện thành:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span><code>a[i] = nho</code></span></label>
+<label><input type="radio" name="q3" value="b"> <span><code>a[i] ≤ nho</code></span></label>
+<label><input type="radio" name="q3" value="c"> <span><code>i &gt; nho</code></span></label>
+<label><input type="radio" name="q3" value="d"> <span><code>a[i] &gt; nho</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Và nên đổi tên biến cho hợp nghĩa.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="2" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Danh sách 5, 9, 3, 7, 2, 8. Biến <code>nho</code> được gán lại (không tính lần khởi tạo) mấy lần?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Tại 3 và 2.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Kỷ lục tạm thời khởi tạo bằng phần tử đầu.</li><li>So từng phần tử, thay khi gặp số nhỏ hơn.</li><li>Bất biến giải thích vì sao thuật toán đúng.</li><li>Cần n − 1 lần so sánh.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

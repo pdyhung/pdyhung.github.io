@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Số nhị phân âm · Toán tư duy và logic</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/math-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 2 · Hệ nhị phân và thập lục phân · Bài 6</div>
+<h1>Bài 6. Số nhị phân âm <span class="en">(Negative binary numbers)</span></h1>
+<p class="lead">Trong ô nhớ không có chỗ cho dấu trừ. Cách máy tính giải quyết rất khéo: cho bit đầu tiên mang giá trị âm.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Hiểu biểu diễn bù hai.</li><li>Đổi số âm sang bù hai và ngược lại.</li><li>Trừ bằng cách cộng.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Đồng hồ treo tường: lùi 3 giờ cũng như tiến 9 giờ. Trên một vòng quay hữu hạn, <b>trừ</b> có thể thay bằng <b>cộng</b>. Ô 8 bit cũng là một vòng, có 256 vạch.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-nghia">
+<div class="box-title">Bù hai</div>
+<p>Trong <b>bù hai</b> <span class="en">(two's complement)</span> 8 bit, các hàng là $-128, 64, 32, 16, 8, 4, 2, 1$. Bit đầu bằng 1 thì số âm. Phạm vi: từ $-128$ đến $127$. Tổng quát với $n$ bit: từ $-2^{n-1}$ đến $2^{n-1} - 1$.</p>
+</div><div data-widget="bit" data-title="Số có dấu" data-try="tạo −1, −128, −5; bật tắt ô “bù hai” để thấy cùng dãy bit đọc theo hai cách." data-opts="{&quot;v&quot;:-5,&quot;am&quot;:true}"></div><div class="box dinh-ly">
+<div class="box-title">Lấy số đối: đảo bit, cộng 1</div>
+<p>$5 = 00000101$. Đảo mọi bit: $11111010$. Cộng 1: $11111011$, là $-5$.</p><p>Vì sao? Một số cộng với bản đảo của nó cho toàn bit 1, tức là $-1$. Vậy $x + \bar{x} = -1$, suy ra $-x = \bar{x} + 1$.</p>
+</div><h3>Trừ là cộng với số đối</h3><p>$12 - 5 = 12 + (-5)$: $00001100 + 11111011 = 1\,00000111$. Bỏ bit thứ chín, còn $00000111 = 7$. Máy chỉ cần một mạch cộng cho cả hai phép tính.</p>
+<h2>3. Khám phá</h2><p>Đặt 127 rồi bấm +1. Kết quả là −128! Trong trò chơi hay ngân hàng, lỗi này có thể biến điểm thật cao thành số âm.</p><div data-widget="bit" data-title="Tràn số có dấu" data-try="bấm +1." data-opts="{&quot;v&quot;:127,&quot;am&quot;:true}"></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Đổi −20</div>
+<p>Viết −20 bằng bù hai 8 bit.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$20 = 00010100$, đảo thành $11101011$, cộng 1: $11101100$. Thử lại: $-128 + 64 + 32 + 8 + 4 = -20$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Đọc số</div>
+<p>Dãy $10000011$ (bù hai) là số nào?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$-128 + 2 + 1 = -125$. Nếu hiểu là không dấu thì bằng 131. Với dãy bắt đầu bằng 1, hai cách đọc luôn chênh nhau 256.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Vì sao không dùng bit dấu đơn giản?</div>
+<p>Cho bit đầu là dấu, các bit sau là độ lớn. Có gì bất tiện?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Có hai số 0 (+0 và −0), và phép cộng thường cho kết quả sai: $5 + (-5)$ thành $00000101 + 10000101 = 10001010$, tức $-10$. Bù hai tránh được cả hai.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Phải biết <b>số bit</b> mới viết được bù hai: −5 với 4 bit là 1011, với 8 bit là 11111011.</li><li>Khoảng không cân: có −128 nhưng không có +128.</li><li>Đảo bit rồi <b>nhớ cộng 1</b>.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="num" data-answer="-1" data-tol="0.001">
+<div class="q-head">Câu 1 <span class="q-level">Thông hiểu</span></div>
+<p>Dãy $11111111$ hiểu theo bù hai là số nào?</p>
+<div class="q-actions"><input type="text" inputmode="text" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>−128 + 127.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-16" data-tol="0.001">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Dãy $11110000$ hiểu theo bù hai là số nào?</p>
+<div class="q-actions"><input type="text" inputmode="text" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>−128 + 64 + 32 + 16.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="b">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>−3 viết bằng bù hai 8 bit:</p>
+<div class="options">
+<label><input type="radio" name="q3" value="a"> <span>10000011</span></label>
+<label><input type="radio" name="q3" value="b"> <span>11111101</span></label>
+<label><input type="radio" name="q3" value="c"> <span>11111100</span></label>
+<label><input type="radio" name="q3" value="d"> <span>00000011</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>3 = 00000011, đảo rồi cộng 1.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="127" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Nhận biết</span></div>
+<p>Số lớn nhất của kiểu bù hai 8 bit?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>01111111.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="-32768" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Kiểu bù hai 16 bit có số nhỏ nhất là bao nhiêu?</p>
+<div class="q-actions"><input type="text" inputmode="text" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>−2 mũ 15.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Bit đầu mang giá trị âm.</li><li>Số đối: đảo bit, cộng 1.</li><li>Trừ = cộng số đối, bỏ bit tràn.</li><li>8 bit: từ −128 đến 127.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

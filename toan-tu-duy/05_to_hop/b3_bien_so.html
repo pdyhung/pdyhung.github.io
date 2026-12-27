@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biển số xe và mật khẩu · Toán tư duy và logic</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/math-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 5 · Tổ hợp: nghệ thuật đếm · Bài 3</div>
+<h1>Bài 3. Biển số xe và mật khẩu <span class="en">(License plates and passwords)</span></h1>
+<p class="lead">Mỗi vị trí là một lần chọn. Đi từ vị trí khó nhất trước.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Đếm chuỗi có lặp và không lặp.</li><li>Xử lý ràng buộc ở từng vị trí.</li><li>Ước lượng độ mạnh mật khẩu.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Mã PIN 4 số có 10 000 khả năng. Thêm một số nữa thành 100 000. Thêm một ký tự thì nhân lên, chứ không cộng thêm.</p>
+<h2>2. Kiến thức trọng tâm</h2><div class="box dinh-ly">
+<div class="box-title">Chọn có lặp</div>
+<p>Chuỗi dài $k$, mỗi vị trí có $n$ lựa chọn độc lập: $n^k$ chuỗi.</p>
+</div><p><b>Ví dụ.</b> Biển gồm 2 chữ cái (26 chữ) và 3 chữ số.</p><div style="overflow-x:auto"><table>
+<tr><th>Yêu cầu</th><th>Cách đếm</th><th>Kết quả</th></tr>
+<tr><td>Không ràng buộc</td><td>$26^2 \cdot 10^3$</td><td>676 000</td></tr>
+<tr><td>Mọi ký tự khác nhau</td><td>$26 \cdot 25 \cdot 10 \cdot 9 \cdot 8$</td><td>468 000</td></tr>
+<tr><td>Số đầu khác 0</td><td>$26^2 \cdot 9 \cdot 10^2$</td><td>608 400</td></tr>
+<tr><td>Có ít nhất một số 7</td><td>$26^2 (10^3 - 9^3)$</td><td>183 196</td></tr>
+</table></div><p><b>Vị trí bị ràng buộc xét trước.</b> Đếm số chẵn có 3 chữ số khác nhau: hàng đơn vị phải chẵn, hàng trăm phải khác 0. Nếu đơn vị là 0: $9 \cdot 8 = 72$. Nếu là 2, 4, 6, 8: $4 \cdot 8 \cdot 8 = 256$. Tổng 328.</p>
+<h2>3. Khám phá</h2><div data-widget="liet_ke" data-title="Có lặp và không lặp" data-try="n = 4, k = 3: bật “được chọn lặp lại” và so sánh 24 với 64." data-opts="{&quot;n&quot;:4,&quot;k&quot;:3,&quot;lai&quot;:true}"></div>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Biển đối xứng</div>
+<p>Bao nhiêu số 5 chữ số đọc xuôi ngược như nhau?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>Chọn 3 chữ số đầu, hai chữ số sau bị quyết định: $9 \cdot 10 \cdot 10 = 900$.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Mật khẩu</div>
+<p>Mật khẩu 8 chữ thường so với 8 ký tự gồm chữ thường, chữ hoa, chữ số: gấp mấy lần?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$62^8 / 26^8 \approx 1046$ lần. Còn 12 chữ thường nhiều hơn 8 ký tự hỗn hợp khoảng 437 lần: <b>độ dài</b> thắng.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Có ít nhất một chữ số lặp</div>
+<p>PIN 4 số có ít nhất hai số giống nhau?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$10^4 - 10 \cdot 9 \cdot 8 \cdot 7 = 4960$. Gần một nửa.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>Số có nhiều chữ số không bắt đầu bằng 0, nhưng <b>mã</b> thì có thể.</li><li>Có hai ràng buộc va nhau thì chia trường hợp.</li><li>“Ít nhất một số 7” không phải $3 \cdot 10^2$: cách đó đếm trùng 77x.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="num" data-answer="1000" data-tol="0.001">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>Mã 3 ký tự, mỗi ký tự là chữ số 0–9. Bao nhiêu mã?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>10 mũ 3.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="5040" data-tol="0.001">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Mã 4 chữ số khác nhau đôi một?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>10 × 9 × 8 × 7.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="648" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Bao nhiêu số tự nhiên có 3 chữ số khác nhau?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Hàng trăm khác 0.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="271" data-tol="0.001">
+<div class="q-head">Câu 4 <span class="q-level">Vận dụng</span></div>
+<p>Mã 3 chữ số có ít nhất một chữ số 0?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>1000 − 9 mũ 3.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="320" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Số lẻ có 3 chữ số khác nhau?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>Đơn vị 5 cách, trăm 8 cách, chục 8 cách.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Có lặp: $n^k$.</li><li>Xét vị trí bị ràng buộc trước.</li><li>Độ dài làm số khả năng tăng theo lũy thừa.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>

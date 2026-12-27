@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rẽ nhánh: tính tiền giảm giá · Toán tư duy và logic</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/book.css">
+<script>try{var t=localStorage.getItem('book-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/js/widget-core.js"></script>
+<script defer src="../assets/js/math-widgets.js"></script>
+<script defer src="../assets/js/book-config.js"></script>
+<script defer src="../assets/js/book.js"></script>
+</head>
+<body data-root="../">
+<main>
+<article class="prose">
+<div class="breadcrumb">Chương 1 · Lưu đồ và mã giả · Bài 2</div>
+<h1>Bài 2. Rẽ nhánh: tính tiền giảm giá <span class="en">(Decisions: discounts)</span></h1>
+<p class="lead">Cửa hàng giảm 10% cho hóa đơn từ 500 nghìn. Một câu ngắn, nhưng có vài cái bẫy ở đúng con số 500.</p>
+<div class="box muc-tieu">
+<div class="box-title">🎯 Mục tiêu bài học</div>
+<ul><li>Vẽ lưu đồ có một và nhiều điều kiện.</li><li>Kiểm tra lưu đồ ở giá trị ranh giới.</li><li>Xếp các điều kiện nối tiếp đúng thứ tự.</li></ul>
+</div>
+<h2>1. Khởi động</h2><p>Hóa đơn đúng 500 nghìn có được giảm không? “Từ 500” và “trên 500” khác nhau đúng một trường hợp, và đó là chỗ khách hàng sẽ cãi nhau với bạn.</p>
+<h2>2. Kiến thức trọng tâm</h2><h3>Một điều kiện</h3><div data-widget="luu_do" data-title="Giảm 10% từ 500 nghìn" data-try="chạy với 499, 500, 501 và so sánh." data-opts="{&quot;sp&quot;:{&quot;vars&quot;:[&quot;tien&quot;,&quot;giam&quot;,&quot;tra&quot;],&quot;nodes&quot;:{&quot;s&quot;:[&quot;bd&quot;,0,0,&quot;Bắt đầu&quot;],&quot;v&quot;:[&quot;vao&quot;,0,1,&quot;Nhập tien&quot;],&quot;d&quot;:[&quot;re&quot;,0,2.1,&quot;tien ≥ 500 ?&quot;],&quot;g&quot;:[&quot;xl&quot;,-1,3.2,&quot;giam ← tien × 0.1&quot;],&quot;z&quot;:[&quot;xl&quot;,1,3.2,&quot;giam ← 0&quot;],&quot;t&quot;:[&quot;xl&quot;,0,4.2,&quot;tra ← tien - giam&quot;],&quot;x&quot;:[&quot;ra&quot;,0,5.2,&quot;Xuất tra&quot;],&quot;k&quot;:[&quot;kt&quot;,0,6.2,&quot;Kết thúc&quot;]},&quot;edges&quot;:[{&quot;a&quot;:&quot;s&quot;,&quot;b&quot;:&quot;v&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;v&quot;,&quot;b&quot;:&quot;d&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;d&quot;,&quot;b&quot;:&quot;g&quot;,&quot;nhan&quot;:&quot;Đúng&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;d&quot;,&quot;b&quot;:&quot;z&quot;,&quot;nhan&quot;:&quot;Sai&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;g&quot;,&quot;b&quot;:&quot;t&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;B&gt;L&quot;},{&quot;a&quot;:&quot;z&quot;,&quot;b&quot;:&quot;t&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;B&gt;R&quot;},{&quot;a&quot;:&quot;t&quot;,&quot;b&quot;:&quot;x&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;x&quot;,&quot;b&quot;:&quot;k&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;}]},&quot;nhap&quot;:{&quot;tien&quot;:&quot;500&quot;}}"></div><div class="box dinh-ly">
+<div class="box-title">Kiểm tra ranh giới</div>
+<p>Với điều kiện có mốc $m$, luôn thử ba giá trị: ngay dưới $m$, đúng $m$, ngay trên $m$. Phần lớn lỗi điều kiện nằm ở dấu $\ge$ hay $>$.</p>
+</div><h3>Nhiều mức giảm</h3><p>Từ 1000 nghìn giảm 20%, từ 500 nghìn giảm 10%, còn lại không giảm. Hai hình thoi nối tiếp nhau, <b>mức cao xét trước</b>:</p><div data-widget="luu_do" data-title="Hai mức giảm giá" data-try="chạy với 400, 700, 1000; rồi nghĩ xem nếu đổi chỗ hai hình thoi thì 1000 được giảm bao nhiêu." data-opts="{&quot;sp&quot;:{&quot;vars&quot;:[&quot;tien&quot;,&quot;tile&quot;,&quot;tra&quot;],&quot;nodes&quot;:{&quot;s&quot;:[&quot;bd&quot;,0,0,&quot;Bắt đầu&quot;],&quot;v&quot;:[&quot;vao&quot;,0,1,&quot;Nhập tien&quot;],&quot;a&quot;:[&quot;re&quot;,0,2.1,&quot;tien ≥ 1000 ?&quot;],&quot;b&quot;:[&quot;re&quot;,0,3.4,&quot;tien ≥ 500 ?&quot;],&quot;h&quot;:[&quot;xl&quot;,1,2.1,&quot;tile ← 0.2&quot;],&quot;m&quot;:[&quot;xl&quot;,1,3.4,&quot;tile ← 0.1&quot;],&quot;z&quot;:[&quot;xl&quot;,0,4.6,&quot;tile ← 0&quot;],&quot;t&quot;:[&quot;xl&quot;,0,5.7,&quot;tra ← tien × (1 - tile)&quot;],&quot;x&quot;:[&quot;ra&quot;,0,6.7,&quot;Xuất tra&quot;],&quot;k&quot;:[&quot;kt&quot;,0,7.7,&quot;Kết thúc&quot;]},&quot;edges&quot;:[{&quot;a&quot;:&quot;s&quot;,&quot;b&quot;:&quot;v&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;v&quot;,&quot;b&quot;:&quot;a&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;a&quot;,&quot;b&quot;:&quot;h&quot;,&quot;nhan&quot;:&quot;Đúng&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;a&quot;,&quot;b&quot;:&quot;b&quot;,&quot;nhan&quot;:&quot;Sai&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;b&quot;,&quot;b&quot;:&quot;m&quot;,&quot;nhan&quot;:&quot;Đúng&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;b&quot;,&quot;b&quot;:&quot;z&quot;,&quot;nhan&quot;:&quot;Sai&quot;,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;z&quot;,&quot;b&quot;:&quot;t&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;h&quot;,&quot;b&quot;:&quot;t&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;R&gt;R&quot;},{&quot;a&quot;:&quot;m&quot;,&quot;b&quot;:&quot;t&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;B&gt;R&quot;},{&quot;a&quot;:&quot;t&quot;,&quot;b&quot;:&quot;x&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;},{&quot;a&quot;:&quot;x&quot;,&quot;b&quot;:&quot;k&quot;,&quot;nhan&quot;:null,&quot;di&quot;:&quot;&quot;}]},&quot;nhap&quot;:{&quot;tien&quot;:&quot;1000&quot;}}"></div>
+<h2>3. Khám phá</h2><p>Giảm 10% rồi giảm tiếp 20% có bằng giảm 30% không? Lấy 1000: sau lần đầu còn 900, sau lần hai còn 720. Tức là giảm 28%. Tổng quát, giảm $a$ rồi $b$ thì còn lại $(1-a)(1-b)$ phần.</p><p>Đổi thứ tự hai lần giảm có làm thay đổi kết quả không? Dùng công thức vừa rồi để trả lời.</p>
+<h2>4. Ví dụ minh họa</h2>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 1. Xếp thứ tự sai</div>
+<p>Ai đó xét “tien ≥ 500” trước, “tien ≥ 1000” sau. Hóa đơn 1200 phải trả bao nhiêu?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>1200 ≥ 500 là Đúng nên đi vào nhánh giảm 10%, trả <b>1080</b>. Hình thoi thứ hai không bao giờ được hỏi tới với số lớn. Đáng lẽ phải trả 960.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 2. Khoảng giá trị</div>
+<p>Sinh viên từ 18 đến 25 tuổi được giảm. Viết điều kiện.</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p><code>tuoi ≥ 18 VÀ tuoi ≤ 25</code>. Viết <code>18 ≤ tuoi ≤ 25</code> như trong toán thì nhiều ngôn ngữ lập trình hiểu sai.</p>
+</details>
+</div>
+<div class="box vi-du">
+<div class="box-title">Ví dụ 3. Tính ngược</div>
+<p>Khách trả 540 nghìn sau khi giảm 10%. Giá gốc?</p>
+<details class="loi-giai"><summary>Lời giải</summary>
+<p>$x \cdot 0{,}9 = 540 \Rightarrow x = 600$. Không phải $540 \times 1{,}1 = 594$.</p>
+</details>
+</div>
+<h2>5. Lưu ý và lỗi thường gặp</h2><div class="box luu-y">
+<div class="box-title">⚠️ Lưu ý</div>
+<ul><li>“Từ 500” là ≥; “trên 500” là >; “dưới 500” là <; “không quá 500” là ≤.</li><li>Giảm rồi tăng cùng tỉ lệ không về giá cũ: $100 \to 90 \to 99$.</li><li>Tiền thật nên tính bằng số nguyên đồng, tránh sai số của số thập phân.</li></ul>
+</div>
+<h2>Luyện tập</h2>
+<p>Hãy tự nhẩm trước rồi mới chạy thử hoặc xem gợi ý.</p>
+<div class="quiz" data-type="mc" data-answer="a">
+<div class="q-head">Câu 1 <span class="q-level">Nhận biết</span></div>
+<p>“Miễn phí cho trẻ dưới 6 tuổi” viết là:</p>
+<div class="options">
+<label><input type="radio" name="q1" value="a"> <span><code>tuoi &lt; 6</code></span></label>
+<label><input type="radio" name="q1" value="b"> <span><code>tuoi ≤ 6</code></span></label>
+<label><input type="radio" name="q1" value="c"> <span><code>tuoi &gt; 6</code></span></label>
+<label><input type="radio" name="q1" value="d"> <span><code>tuoi = 6</code></span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+
+</div>
+<div class="quiz" data-type="num" data-answer="899.1" data-tol="0.001">
+<div class="q-head">Câu 2 <span class="q-level">Thông hiểu</span></div>
+<p>Theo bảng hai mức giảm ở trên, hóa đơn 999 nghìn phải trả bao nhiêu nghìn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>999 chưa tới 1000 nên chỉ giảm 10%: 899,1.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="40" data-tol="0.001">
+<div class="q-head">Câu 3 <span class="q-level">Thông hiểu</span></div>
+<p>Giảm 20% rồi giảm thêm 25% tương đương giảm một lần bao nhiêu phần trăm?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>0,8 × 0,75 = 0,6, tức giảm 40%.</p></details>
+</div>
+<div class="quiz" data-type="mc" data-answer="c">
+<div class="q-head">Câu 4 <span class="q-level">Thông hiểu</span></div>
+<p>Ba giá trị nên thử cho điều kiện <code>diem ≥ 8</code> (điểm nguyên):</p>
+<div class="options">
+<label><input type="radio" name="q4" value="a"> <span>0, 5, 10</span></label>
+<label><input type="radio" name="q4" value="b"> <span>8, 9, 10</span></label>
+<label><input type="radio" name="q4" value="c"> <span>7, 8, 9</span></label>
+<label><input type="radio" name="q4" value="d"> <span>1, 2, 3</span></label>
+</div>
+<div class="q-actions"><button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Gợi ý</summary><p>Quanh ranh giới.</p></details>
+</div>
+<div class="quiz" data-type="num" data-answer="1250" data-tol="0.001">
+<div class="q-head">Câu 5 <span class="q-level">Vận dụng</span></div>
+<p>Hóa đơn sau khi giảm 20% còn 1000 nghìn. Giá gốc bao nhiêu nghìn?</p>
+<div class="q-actions"><input type="text" inputmode="decimal" aria-label="Đáp số"> <button class="btn check-btn" type="button">Kiểm tra</button><span class="feedback"></span></div>
+<details><summary>Lời giải</summary><p>1000 / 0,8 = 1250.</p></details>
+</div>
+<div class="score" id="score"></div>
+<h2>Tóm tắt</h2>
+<div class="box tom-tat">
+<ul><li>Hình thoi luôn có hai lối ra.</li><li>Nhiều mức: xét mức chặt nhất trước.</li><li>Luôn thử giá trị ngay tại ranh giới.</li><li>Giảm liên tiếp thì nhân các phần còn lại.</li></ul>
+</div>
+<nav class="pager" data-auto aria-label="Chuyển bài"></nav>
+</article>
+</main>
+</body>
+</html>
