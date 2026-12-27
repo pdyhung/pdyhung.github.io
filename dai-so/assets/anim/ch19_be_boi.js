@@ -36,7 +36,7 @@ GeoAnim.register('ch19_be_boi', {
     var sm = S.tex([X, -1.9], 'V = abh,\\quad t = V : Q', { color: K.yellow, size: 1 });
 
     S.step('Bơm đầy một bể bơi mất bao lâu? Việc đầu tiên là liệt kê các <b>đại lượng</b>: ba kích thước của bể.',
-      [S.lag(hid, 0.2), S.create(front, { dur: 1.2 }), S.create(right, { delay: 0.6, dur: 1.2 }), S.create(top, { delay: 1.2, dur: 1.2 }), S.write(la, { delay: 2 }), S.write(lb, { delay: 2.4 }), S.write(lh, { delay: 2.8 })]);
+      [S.lag(S.create(hid), 0.2), S.create(front, { dur: 1.2 }), S.create(right, { delay: 0.6, dur: 1.2 }), S.create(top, { delay: 1.2, dur: 1.2 }), S.write(la, { delay: 2 }), S.write(lb, { delay: 2.4 }), S.write(lh, { delay: 2.8 })]);
     S.step('Biết thêm lưu lượng máy bơm $Q = 4000$ lít/giờ. Chú ý: kích thước tính bằng m, lưu lượng bằng lít — <b>đơn vị chưa cùng hệ</b>.',
       [S.write(q), S.indicate(q, { delay: 1 })]);
     S.step('Thể tích hình hộp $V = abh$: $10 \\cdot 5 \\cdot 1{,}6 = ' + V + '$ m³.',

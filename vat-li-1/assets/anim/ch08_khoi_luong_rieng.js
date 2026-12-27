@@ -37,7 +37,7 @@ GeoAnim.register('ch08_khoi_luong_rieng', {
     function run(sec) { tgt += sec * 1.5; return S.set(tt, { v: tgt, dur: sec, ease: 'linear' }); }
 
     S.step('Lấy ba hộp, mỗi hộp chứa đúng <b>1 lít</b> ($V = 10^{-3}$ m³) của ba chất: không khí, nước và thủy ngân.',
-      [S.lag(faces.map(function (f) { return S.create(f); }), 0.15), S.lag(names, 0.3, 0.8), S.lag(vls, 0.3, 1.4)]);
+      [S.lag(faces.map(function (f) { return S.create(f); }), 0.15), S.lag(S.write(names), 0.3, 0.8), S.lag(S.write(vls), 0.3, 1.4)]);
     S.step('Nhìn vào bên trong: phân tử khí ở rất xa nhau, còn phân tử nước và thủy ngân nằm sát nhau — thủy ngân lại nặng hơn nhiều.',
       [S.fadeIn(dots, { scale: 0.3 }), run(4)]);
     S.step('Cùng một thể tích nhưng khối lượng rất khác nhau: ' + 'không khí khoảng $1{,}2$ g, nước $1$ kg, thủy ngân tới $13{,}6$ kg.',

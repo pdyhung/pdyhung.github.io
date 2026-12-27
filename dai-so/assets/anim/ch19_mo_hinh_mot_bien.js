@@ -38,7 +38,7 @@ GeoAnim.register('ch19_mo_hinh_mot_bien', {
     var sm = S.tex([14, 0.7], '\\text{lập – giải – diễn giải}', { color: K.yellow, size: 0.9 });
 
     S.step('Ném một quả bóng lên: độ cao sau $t$ giây là $h = -5t^2 + 20t + 1$ (mét). Đồ thị là một parabol.',
-      [S.create(axT), S.create(axH), S.write(lt), S.write(lh), S.lag(ticks, 0.1, 0.5), S.create(curve, { delay: 1, dur: 2 }), S.write(fm, { delay: 1.2 })]);
+      [S.create(axT), S.create(axH), S.write(lt), S.write(lh), S.lag(S.fadeIn(ticks), 0.1, 0.5), S.create(curve, { delay: 1, dur: 2 }), S.write(fm, { delay: 1.2 })]);
     S.step('Bóng bay lên rồi rơi xuống. Khi $t = 2$ giây, bóng lên cao nhất: $h = ' + h(2) + '$ m.',
       [S.fadeIn([ball, drop, rd, rd2]), S.set(tv, { v: 4, dur: 5, delay: 0.3, ease: 'inOut' })]);
     S.step('Câu hỏi: trong khoảng thời gian nào bóng cao hơn $16$ m? Vẽ đường ngang $h = 16$.',

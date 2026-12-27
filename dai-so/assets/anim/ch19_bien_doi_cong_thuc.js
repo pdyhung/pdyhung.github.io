@@ -30,9 +30,9 @@ GeoAnim.register('ch19_bien_doi_cong_thuc', {
     S.step('Công thức đổi độ C sang độ F: $F = \\dfrac95 C + 32$. Nhưng nếu biết $F$ và cần tìm $C$ thì sao?',
       [S.write(title)]);
     S.step('Trước hết xem công thức làm gì với $C$: nhân với $\\dfrac95$ rồi cộng $32$. Ví dụ $C = ' + C + '$ cho $F = ' + fmt(F) + '$.',
-      [S.lag(fw.concat(fwl), 0.15), S.lag(fwa, 0.3, 1.5), S.fadeIn([fvC, fvA, fvF], { delay: 2.2 })]);
+      [S.lag(S.create(fw.concat(fwl)), 0.15), S.lag(S.create(fwa), 0.3, 1.5), S.fadeIn([fvC, fvA, fvF], { delay: 2.2 })]);
     S.step('Muốn quay ngược từ $F$ về $C$: <b>hoàn tác từng phép</b> theo thứ tự ngược lại — trừ $32$ trước, rồi nhân $\\dfrac59$.',
-      [S.fadeOut([fvC, fvA, fvF], { dur: 0.4 }), S.lag(bw.concat(bwl), 0.15, 0.3), S.lag(bwa, 0.3, 1.8), S.fadeIn(bv, { delay: 2.5 }), S.write(say, { delay: 2.6 })]);
+      [S.fadeOut([fvC, fvA, fvF], { dur: 0.4 }), S.lag(S.create(bw.concat(bwl)), 0.15, 0.3), S.lag(S.create(bwa), 0.3, 1.8), S.fadeIn(bv, { delay: 2.5 }), S.write(say, { delay: 2.6 })]);
     S.step('Làm đúng như vậy bằng đại số, quy tắc vàng: <b>làm gì ở vế này thì làm đúng như thế ở vế kia</b>.',
       [S.write(e1)]);
     S.step('Trừ $32$ ở cả hai vế: $F - 32 = \\dfrac95 C$.',

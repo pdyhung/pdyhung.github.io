@@ -47,7 +47,7 @@ GeoAnim.register('ch04_truong_hop_dong_dang', {
     var tSum = S.tex([0, 3.6], '\\text{c.c.c}\\ \\cdot\\ \\text{c.g.c}\\ \\cdot\\ \\text{g.g}', { color: K.yellow, size: 1.3 });
 
     S.step('Hai tam giác $ABC$ và $A\'B\'C\'$ trông cùng “dáng”. Theo định nghĩa phải kiểm tra 3 góc và 3 tỉ số cạnh. Liệu có cách ngắn hơn?',
-      [S.create(t1, { dur: 1.3 }), S.create(t2, { dur: 1.3, delay: 0.5 }), S.lag(lab, 0.15, 1), S.write(tName1, { delay: 1.5 }), S.write(tName2, { delay: 1.7 })]);
+      [S.create(t1, { dur: 1.3 }), S.create(t2, { dur: 1.3, delay: 0.5 }), S.lag(S.create(lab), 0.15, 1), S.write(tName1, { delay: 1.5 }), S.write(tName2, { delay: 1.7 })]);
     S.step('<b>Trường hợp c.c.c</b>: đo ba cạnh của mỗi tam giác.',
       [S.write(L1, { dur: 1.2 }), S.write(L2, { dur: 1.2, delay: 0.6 })]);
     S.step('Ba tỉ số cạnh bằng nhau (cùng $' + f(k) + '$) thì hai tam giác đồng dạng, không cần xét góc.',

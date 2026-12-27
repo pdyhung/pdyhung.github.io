@@ -19,7 +19,7 @@ GeoAnim.register('ch08_in_pdf_dwg_ifc', {
     var bar = S.segment(function () { var k = kv.s.v; return [cx - 1.4 * k, cy - 1.0 * k]; }, function () { var k = kv.s.v; return [cx - 1.4 * k + 50 * u * k, cy - 1.0 * k]; }, { color: K.yellow, width: 5 });
     var barT = S.tex(function () { var k = kv.s.v; return [cx - 1.4 * k + 25 * u * k, cy - 1.0 * k - 0.45]; },
       function () { return '5\\ \\text{m} \\to ' + f1(50 * kv.s.v) + '\\ \\text{mm}'; }, { color: K.yellow, size: 0.75 });
-    var lost = T([cx, -4.3], 'Zoom 100%: phần ngoài giấy bị cắt', { color: K.red, size: 0.75 });
+    var lost = T([cx, -4.3], 'Zoom 100\\%: phần ngoài giấy bị cắt', { color: K.red, size: 0.75 });
     var rx = 5.0;
     var e1 = S.tex([rx, 3.0], '\\kappa=\\min\\!\\left(\\dfrac{297}{420},\\dfrac{210}{297}\\right)', { size: 0.8, color: K.white });
     var e2 = S.tex([rx, 1.5], '\\kappa=' + f1(kap * 100) + '\\%', { size: 1.1, color: K.yellow });
@@ -37,7 +37,7 @@ GeoAnim.register('ch08_in_pdf_dwg_ifc', {
     var dwg = [T([0, -2.5], 'Export Setup: ánh xạ lớp (layer)', { color: K.blue, size: 0.7 }), T([0, -3.2], 'đơn vị và phiên bản AutoCAD', { color: K.blue, size: 0.7 })];
     var ifc = [T([5.2, -2.5], 'Chọn phiên bản IFC2x3 / IFC4', { color: K.green, size: 0.7 }), T([5.2, -3.2], 'mất tham số family, view, sheet', { color: K.orange, size: 0.7 })];
     var px = [Math.round(420 / 25.4 * 300), Math.round(297 / 25.4 * 300)];
-    var pdf = [T([-5.2, -2.5], 'Fit to Page đổi tỷ lệ in', { color: K.red, size: 0.7 }), T([-5.2, -3.2], 'giữ tỷ lệ: Zoom 100%', { color: K.red, size: 0.7 })];
+    var pdf = [T([-5.2, -2.5], 'Fit to Page đổi tỷ lệ in', { color: K.red, size: 0.7 }), T([-5.2, -3.2], 'giữ tỷ lệ: Zoom 100\\%', { color: K.red, size: 0.7 })];
 
     S.step('Bản vẽ A3 cần in ra giấy <b>A4</b>. Đoạn vàng là 5 m thật ở tỷ lệ 1:100, dài 50 mm. Chọn Zoom 100% thì sheet lớn hơn giấy và bị cắt.',
       [S.create(page), S.write(pageT, { delay: 0.5 }), S.create(sheet, { delay: 0.8 }), S.write(sheetT, { delay: 1.2 }), S.create([bar, barT], { delay: 1.6 }), S.write(lost, { delay: 2 })]);

@@ -80,7 +80,7 @@ GeoAnim.register('ch04_ung_dung_dong_dang', {
     S.step('Đồng dạng nghĩa là $\\dfrac ab = \\dfrac{b}{a-b}$: hai tỉ số cùng bằng $' + f(phi, 3) + '$.',
       [S.write(q1), S.write(q2, { delay: 0.8 }), S.write(q3, { delay: 1.6 })]);
     S.step('Cứ cắt mãi: mỗi lần phần còn lại lại là hình chữ nhật vàng. Nối các cung ta được đường xoắn ốc vàng.',
-      [S.lag(sqs, 0.5), S.lag(arcs, 0.5, 0.3)], { wait: 0.5 });
+      [S.lag(S.create(sqs), 0.5), S.lag(S.create(arcs), 0.5, 0.3)], { wait: 0.5 });
     S.step('<b>Tổng kết:</b> đồng dạng giúp đo điều không thể đo trực tiếp, và giải thích tỉ lệ vàng $\\varphi = \\dfrac{1+\\sqrt5}{2}$.',
       [S.write(tPhi), S.write(tEq, { delay: 0.8 }), S.indicate(tPhi, { delay: 1.6 })], { wait: 1.2 });
   }

@@ -694,5 +694,6 @@
     });
   }
   window.GeoAnim = { register: function (name, def) { registry[name] = def; }, K: K, mount: mount, _registry: registry };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else setTimeout(mount, 0);
+  /* Gọi mount nhiều lần vẫn an toàn (data-mounted). Cần cả DOMContentLoaded: script defer chạy lúc readyState = 'interactive', cảnh có thể chưa tải xong. */
+  if (document.readyState !== 'complete') { document.addEventListener('DOMContentLoaded', mount); window.addEventListener('load', mount); } else setTimeout(mount, 0);
 })();
